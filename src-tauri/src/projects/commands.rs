@@ -1,0 +1,231 @@
+use super::paths::{
+  find_all_files_for_id, find_existing_project_file, is_project_filename,
+  resolve_named_project_file, resolve_projects_dir,
+};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::fs;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use tauri::{AppHandle, State};
+
+pub struct PendingOpenFile(pub Mutex<Option<String>>);
+pub struct PendingAccessFile(pub Mutex<Option<String>>);
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AccessOpenPayload {
+  pub file_name: String,
+  pub file_path: String,
+  pub bytes: Vec<u8>,
+}
+
+pub fn build_access_payload(file_path: &str) -> Result<AccessOpenPayload, String> {
+  let path = PathBuf::from(file_path);
+  let file_name = path
+    .file_name()
+    .and_then(|n| n.to_str())
+    .unwrap_or("database.accdb")
+    .to_string();
+  let bytes = fs::read(&path)
+    .map_err(|e| format!("Konnte Access-Datei nicht lesen ({file_path}): {e}"))?;
+  Ok(AccessOpenPayload {
+    file_name,
+    file_path: file_path.to_string(),
+    bytes,
+  })
+}
+
+pub fn save_local_project_inner(app: &AppHandle, project: &Value) -> Result<(), String> {
+  let id = project
+    .get("id")
+    .and_then(|v| v.as_str())
+    .ok_or_else(|| "Projekt enthält keine gültige 'id'".to_string())?;
+  let name = project
+    .get("name")
+    .and_then(|v| v.as_str())
+    .unwrap_or("Datenbank");
+
+  let dir = resolve_projects_dir(app)?;
+  let target_path = resolve_named_project_file(&dir, id, name)?;
+
+  let serialized = serde_json::to_string_pretty(project)
+    .map_err(|e| format!("Fehler beim Serialisieren des Projekts: {e}"))?;
+
+  fs::write(&target_path, serialized)
+    .map_err(|e| format!("Fehler beim Speichern auf dem PC ({}): {e}", target_path.display()))?;
+
+  for old_path in find_all_files_for_id(&dir, id) {
+    if old_path != target_path {
+      let _ = fs::remove_file(&old_path);
+    }
+  }
+
+  Ok(())
+}
+
+pub fn get_local_project_inner(app: &AppHandle, id: &str) -> Result<Option<Value>, String> {
+  let Some(file_path) = find_existing_project_file(app, id)? else {
+    return Ok(None);
+  };
+  let content = fs::read_to_string(&file_path)
+    .map_err(|e| format!("Fehler beim Lesen der Projektdatei: {e}"))?;
+  let parsed: Value = serde_json::from_str(&content)
+    .map_err(|e| format!("Fehler beim Parsen der Projektdatei: {e}"))?;
+  Ok(Some(parsed))
+}
+
+#[tauri::command]
+pub fn get_local_projects_dir(app: AppHandle) -> Result<String, String> {
+  let dir = resolve_projects_dir(&app)?;
+  Ok(dir.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn save_local_project(app: AppHandle, project: Value) -> Result<(), String> {
+  save_local_project_inner(&app, &project)
+}
+
+#[tauri::command]
+pub fn list_local_projects(app: AppHandle) -> Result<Vec<Value>, String> {
+  let dir = resolve_projects_dir(&app)?;
+  let entries = fs::read_dir(&dir)
+    .map_err(|e| format!("Fehler beim Lesen des Projektordners: {e}"))?;
+
+  let mut projects: Vec<Value> = Vec::new();
+
+  for entry in entries.flatten() {
+    let path = entry.path();
+    if !path.is_file() || !is_project_filename(&path) {
+      continue;
+    }
+
+    if let Ok(content) = fs::read_to_string(&path) {
+      if let Ok(parsed) = serde_json::from_str::<Value>(&content) {
+        let id = parsed.get("id").cloned().unwrap_or(Value::Null);
+        let name = parsed.get("name").cloned().unwrap_or_else(|| json!("Unbenannt"));
+        let last_modified = parsed.get("lastModified").cloned().unwrap_or_else(|| json!(0));
+        let is_cloud = parsed.get("isCloud").cloned().unwrap_or_else(|| json!(false));
+        let owner = parsed.get("owner").cloned().unwrap_or(Value::Null);
+        let db_type = parsed
+          .pointer("/data/backendConfig/dbType")
+          .cloned()
+          .unwrap_or(Value::Null);
+        let language = parsed
+          .pointer("/data/backendConfig/language")
+          .cloned()
+          .unwrap_or(Value::Null);
+
+        projects.push(json!({
+          "id": id,
+          "name": name,
+          "lastModified": last_modified,
+          "isCloud": is_cloud,
+          "owner": owner,
+          "isMetadataOnly": true,
+          "localFilePath": path.to_string_lossy().to_string(),
+          "data": {
+            "backendConfig": {
+              "dbType": db_type,
+              "language": language
+            }
+          }
+        }));
+      }
+    }
+  }
+
+  projects.sort_by(|a, b| {
+    let ta = a.get("lastModified").and_then(|v| v.as_i64()).unwrap_or(0);
+    let tb = b.get("lastModified").and_then(|v| v.as_i64()).unwrap_or(0);
+    tb.cmp(&ta)
+  });
+
+  Ok(projects)
+}
+
+#[tauri::command]
+pub fn get_local_project(app: AppHandle, id: String) -> Result<Option<Value>, String> {
+  get_local_project_inner(&app, &id)
+}
+
+#[tauri::command]
+pub fn update_local_project_scope(app: AppHandle, id: String, is_cloud: bool) -> Result<(), String> {
+  let Some(file_path) = find_existing_project_file(&app, &id)? else {
+    return Ok(());
+  };
+  let content = fs::read_to_string(&file_path)
+    .map_err(|e| format!("Fehler beim Lesen der Projektdatei: {e}"))?;
+  let mut parsed: Value = serde_json::from_str(&content)
+    .map_err(|e| format!("Fehler beim Parsen der Projektdatei: {e}"))?;
+
+  if let Some(obj) = parsed.as_object_mut() {
+    obj.insert("isCloud".to_string(), json!(is_cloud));
+    let now_ms = std::time::SystemTime::now()
+      .duration_since(std::time::UNIX_EPOCH)
+      .map(|d| d.as_millis() as u64)
+      .unwrap_or(0);
+    obj.insert("lastModified".to_string(), json!(now_ms));
+  }
+
+  let serialized = serde_json::to_string_pretty(&parsed)
+    .map_err(|e| format!("Fehler beim Serialisieren: {e}"))?;
+  fs::write(&file_path, serialized)
+    .map_err(|e| format!("Fehler beim Schreiben: {e}"))?;
+  Ok(())
+}
+
+#[tauri::command]
+pub fn delete_local_project(app: AppHandle, id: String) -> Result<(), String> {
+  let dir = resolve_projects_dir(&app)?;
+  for file_path in find_all_files_for_id(&dir, &id) {
+    fs::remove_file(&file_path)
+      .map_err(|e| format!("Fehler beim Löschen der Projektdatei: {e}"))?;
+  }
+  Ok(())
+}
+
+#[tauri::command]
+pub fn take_pending_open_file(state: State<'_, PendingOpenFile>) -> Result<Option<Value>, String> {
+  let path_opt = state
+    .0
+    .lock()
+    .map_err(|_| "Interner Lock-Fehler".to_string())?
+    .take();
+
+  let Some(file_path) = path_opt else {
+    return Ok(None);
+  };
+
+  let content = fs::read_to_string(&file_path)
+    .map_err(|e| format!("Konnte geöffnete Datei nicht lesen ({file_path}): {e}"))?;
+  let parsed: Value = serde_json::from_str(&content)
+    .map_err(|e| format!("Ungültiges DB-Studio-Dateiformat ({file_path}): {e}"))?;
+
+  Ok(Some(parsed))
+}
+
+#[tauri::command]
+pub fn is_runtime_mode_requested() -> bool {
+  std::env::args().any(|arg| arg == "--runtime")
+}
+
+#[tauri::command]
+pub fn take_pending_access_file(state: State<'_, PendingAccessFile>) -> Result<Option<AccessOpenPayload>, String> {
+  let path_opt = state
+    .0
+    .lock()
+    .map_err(|_| "Interner Lock-Fehler".to_string())?
+    .take();
+
+  let Some(file_path) = path_opt else {
+    return Ok(None);
+  };
+
+  Ok(Some(build_access_payload(&file_path)?))
+}
+
+#[tauri::command]
+pub fn read_dropped_file_bytes(file_path: String) -> Result<AccessOpenPayload, String> {
+  build_access_payload(&file_path)
+}

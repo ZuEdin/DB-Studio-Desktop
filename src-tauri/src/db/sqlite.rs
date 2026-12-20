@@ -1,0 +1,330 @@
+use crate::projects::paths::sanitize_filename;
+use rusqlite::{params_from_iter, types::ValueRef, Connection};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Map, Value};
+use std::fs;
+use std::path::{Path, PathBuf};
+use tauri::{AppHandle, Manager};
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SqliteColumnMeta {
+  pub name: String,
+  pub col_type: String,
+  pub not_null: bool,
+  pub is_primary_key: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SqliteTableMeta {
+  pub name: String,
+  pub row_count: i64,
+  pub columns: Vec<SqliteColumnMeta>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SqliteQueryResult {
+  pub columns: Vec<String>,
+  pub rows: Vec<Value>,
+  pub rows_affected: usize,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncFieldDef {
+  pub name: String,
+  #[serde(rename = "type")]
+  pub field_type: String,
+  pub is_primary_key: Option<bool>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncTablePayload {
+  pub name: String,
+  pub fields: Vec<SyncFieldDef>,
+  pub data: Option<Vec<Value>>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SqlitePageResult {
+  pub columns: Vec<String>,
+  pub rows: Vec<Value>,
+  pub total_count: i64,
+  pub sqlite_path: String,
+}
+
+fn sqlite_val_to_json(val: ValueRef<'_>) -> Value {
+  match val {
+    ValueRef::Null => Value::Null,
+    ValueRef::Integer(i) => json!(i),
+    ValueRef::Real(f) => json!(f),
+    ValueRef::Text(bytes) => json!(String::from_utf8_lossy(bytes).to_string()),
+    ValueRef::Blob(bytes) => json!(format!("<BLOB {} bytes>", bytes.len())),
+  }
+}
+
+fn resolve_project_sqlite_path(app: &AppHandle, project_name: &str) -> Result<PathBuf, String> {
+  let base_dir = app
+    .path()
+    .document_dir()
+    .or_else(|_| app.path().app_data_dir())
+    .map_err(|e| format!("Konnte Benutzerverzeichnis nicht auflösen: {e}"))?;
+  let dir = base_dir.join("DB Studio Pro").join("Projects");
+  if !dir.exists() {
+    fs::create_dir_all(&dir).map_err(|e| format!("Fehler: {e}"))?;
+  }
+  let safe_name = sanitize_filename(project_name, "Datenbank");
+  Ok(dir.join(format!("{safe_name}.sqlite")))
+}
+
+fn map_to_sqlite_col_type(t: &str) -> &'static str {
+  let upper = t.to_uppercase();
+  if upper.contains("INT") || upper.contains("BOOL") {
+    "INTEGER"
+  } else if upper.contains("REAL") || upper.contains("FLOAT") || upper.contains("DOUBLE") || upper.contains("DEC") || upper.contains("CURR") {
+    "REAL"
+  } else {
+    "TEXT"
+  }
+}
+
+#[tauri::command]
+pub fn sqlite_inspect_file(db_path: String) -> Result<Vec<SqliteTableMeta>, String> {
+  if !Path::new(&db_path).exists() {
+    return Err(format!("SQLite-Datei nicht gefunden: {db_path}"));
+  }
+  let conn = Connection::open(&db_path)
+    .map_err(|e| format!("Konnte SQLite-Datei nicht öffnen: {e}"))?;
+
+  let mut stmt = conn
+    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+    .map_err(|e| format!("Fehler beim Lesen der Tabellenliste: {e}"))?;
+
+  let table_names: Vec<String> = stmt
+    .query_map([], |row| row.get(0))
+    .map_err(|e| format!("Fehler beim Abfragen der Tabellen: {e}"))?
+    .filter_map(Result::ok)
+    .collect();
+
+  let mut result = Vec::new();
+  for table_name in table_names {
+    let escaped = table_name.replace('"', "\"\"");
+    let count_sql = format!("SELECT COUNT(*) FROM \"{escaped}\"");
+    let row_count: i64 = conn.query_row(&count_sql, [], |r| r.get(0)).unwrap_or(0);
+
+    let pragma_sql = format!("PRAGMA table_info(\"{escaped}\")");
+    let mut col_stmt = conn
+      .prepare(&pragma_sql)
+      .map_err(|e| format!("PRAGMA Fehler: {e}"))?;
+
+    let columns: Vec<SqliteColumnMeta> = col_stmt
+      .query_map([], |row| {
+        let pk: i32 = row.get(5)?;
+        let notnull: i32 = row.get(3)?;
+        Ok(SqliteColumnMeta {
+          name: row.get(1)?,
+          col_type: row.get::<_, Option<String>>(2)?.unwrap_or_else(|| "TEXT".to_string()),
+          not_null: notnull != 0,
+          is_primary_key: pk != 0,
+        })
+      })
+      .map_err(|e| format!("Spalten-Fehler: {e}"))?
+      .filter_map(Result::ok)
+      .collect();
+
+    result.push(SqliteTableMeta {
+      name: table_name,
+      row_count,
+      columns,
+    });
+  }
+
+  Ok(result)
+}
+
+#[tauri::command]
+pub fn sqlite_execute_query(
+  db_path: String,
+  sql: String,
+  params: Option<Vec<Value>>,
+) -> Result<SqliteQueryResult, String> {
+  let conn = Connection::open(&db_path)
+    .map_err(|e| format!("Konnte SQLite-Datei nicht öffnen: {e}"))?;
+
+  let trimmed = sql.trim();
+  let upper = trimmed.to_uppercase();
+  let is_select = upper.starts_with("SELECT") || upper.starts_with("PRAGMA") || upper.starts_with("WITH");
+
+  let bound_params: Vec<String> = params
+    .unwrap_or_default()
+    .into_iter()
+    .map(|v| match v {
+      Value::String(s) => s,
+      Value::Null => String::new(),
+      other => other.to_string(),
+    })
+    .collect();
+
+  if is_select {
+    let mut stmt = conn
+      .prepare(trimmed)
+      .map_err(|e| format!("SQL-Fehler: {e}"))?;
+    let col_names: Vec<String> = stmt
+      .column_names()
+      .iter()
+      .map(|s| s.to_string())
+      .collect();
+
+    let mut rows_iter = stmt
+      .query(params_from_iter(bound_params.iter()))
+      .map_err(|e| format!("Abfrage-Fehler: {e}"))?;
+
+    let mut rows = Vec::new();
+    while let Some(row) = rows_iter.next().map_err(|e| format!("Zeilen-Fehler: {e}"))? {
+      let mut obj = Map::new();
+      for (idx, col_name) in col_names.iter().enumerate() {
+        let val = row.get_ref(idx).map(sqlite_val_to_json).unwrap_or(Value::Null);
+        obj.insert(col_name.clone(), val);
+      }
+      rows.push(Value::Object(obj));
+    }
+
+    Ok(SqliteQueryResult {
+      columns: col_names,
+      rows,
+      rows_affected: 0,
+    })
+  } else {
+    let affected = conn
+      .execute(trimmed, params_from_iter(bound_params.iter()))
+      .map_err(|e| format!("Ausführungs-Fehler: {e}"))?;
+    Ok(SqliteQueryResult {
+      columns: Vec::new(),
+      rows: Vec::new(),
+      rows_affected: affected,
+    })
+  }
+}
+
+#[tauri::command]
+pub fn sqlite_sync_project_tables(
+  app: AppHandle,
+  project_name: String,
+  tables: Vec<SyncTablePayload>,
+) -> Result<String, String> {
+  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
+  let mut conn = Connection::open(&sqlite_path)
+    .map_err(|e| format!("Konnte Projekt-SQLite nicht öffnen: {e}"))?;
+
+  let tx = conn.transaction().map_err(|e| format!("Transaktionsfehler: {e}"))?;
+
+  for table in tables {
+    if table.fields.is_empty() {
+      continue;
+    }
+    let tbl = table.name.replace('"', "\"\"");
+    let col_defs: Vec<String> = table
+      .fields
+      .iter()
+      .map(|f| {
+        let col = f.name.replace('"', "\"\"");
+        let sql_t = map_to_sqlite_col_type(&f.field_type);
+        if f.is_primary_key.unwrap_or(false) {
+          format!("\"{col}\" {sql_t} PRIMARY KEY")
+        } else {
+          format!("\"{col}\" {sql_t}")
+        }
+      })
+      .collect();
+
+    let drop_sql = format!("DROP TABLE IF EXISTS \"{tbl}\"");
+    let _ = tx.execute(&drop_sql, []);
+    let create_sql = format!("CREATE TABLE \"{tbl}\" ({})", col_defs.join(", "));
+    tx.execute(&create_sql, [])
+      .map_err(|e| format!("CREATE TABLE Fehler ({tbl}): {e}"))?;
+
+    if let Some(rows) = table.data {
+      let col_names: Vec<String> = table.fields.iter().map(|f| f.name.replace('"', "\"\"")).collect();
+      let placeholders: Vec<&str> = col_names.iter().map(|_| "?").collect();
+      let quoted_cols: Vec<String> = col_names.iter().map(|c| format!("\"{c}\"")).collect();
+      let insert_sql = format!(
+        "INSERT INTO \"{tbl}\" ({}) VALUES ({})",
+        quoted_cols.join(", "),
+        placeholders.join(", ")
+      );
+
+      let mut stmt = tx
+        .prepare(&insert_sql)
+        .map_err(|e| format!("INSERT Prepare Fehler ({tbl}): {e}"))?;
+
+      for row in rows {
+        let vals: Vec<String> = table
+          .fields
+          .iter()
+          .map(|f| match row.get(&f.name) {
+            Some(Value::String(s)) => s.clone(),
+            Some(Value::Null) | None => String::new(),
+            Some(other) => other.to_string(),
+          })
+          .collect();
+        stmt
+          .execute(params_from_iter(vals.iter()))
+          .map_err(|e| format!("INSERT Fehler ({tbl}): {e}"))?;
+      }
+    }
+  }
+
+  tx.commit().map_err(|e| format!("Commit Fehler: {e}"))?;
+  Ok(sqlite_path.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn sqlite_query_project_page(
+  app: AppHandle,
+  project_name: String,
+  table_name: String,
+  limit: i64,
+  offset: i64,
+) -> Result<SqlitePageResult, String> {
+  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
+  if !sqlite_path.exists() {
+    return Err(format!("Keine begleitende SQLite-Datei gefunden: {}", sqlite_path.display()));
+  }
+
+  let conn = Connection::open(&sqlite_path)
+    .map_err(|e| format!("Konnte Projekt-SQLite nicht öffnen: {e}"))?;
+
+  let tbl = table_name.replace('"', "\"\"");
+  let total_count: i64 = conn
+    .query_row(&format!("SELECT COUNT(*) FROM \"{tbl}\""), [], |r| r.get(0))
+    .unwrap_or(0);
+
+  let page_sql = format!("SELECT * FROM \"{tbl}\" LIMIT ?1 OFFSET ?2");
+  let mut stmt = conn.prepare(&page_sql).map_err(|e| format!("SQL Fehler: {e}"))?;
+  let columns: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+
+  let mut rows_iter = stmt
+    .query([limit.max(1), offset.max(0)])
+    .map_err(|e| format!("Query Fehler: {e}"))?;
+
+  let mut rows = Vec::new();
+  while let Some(row) = rows_iter.next().map_err(|e| format!("Row Fehler: {e}"))? {
+    let mut obj = Map::new();
+    for (idx, col_name) in columns.iter().enumerate() {
+      let val = row.get_ref(idx).map(sqlite_val_to_json).unwrap_or(Value::Null);
+      obj.insert(col_name.clone(), val);
+    }
+    rows.push(Value::Object(obj));
+  }
+
+  Ok(SqlitePageResult {
+    columns,
+    rows,
+    total_count,
+    sqlite_path: sqlite_path.to_string_lossy().to_string(),
+  })
+}

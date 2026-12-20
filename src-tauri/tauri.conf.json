@@ -1,0 +1,56 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "DB Studio Pro",
+  "version": "2.5.0",
+  "identifier": "de.dbstudiopro.desktop",
+  "build": {
+    "frontendDist": "../frontend/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm --prefix frontend run dev",
+    "beforeBuildCommand": "npm --prefix frontend run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "DB Studio Pro",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "fileAssociations": [
+      {
+        "ext": ["dbsp"],
+        "name": "DB Studio Pro Projekt",
+        "description": "DB Studio Pro Datenbank-Projekt",
+        "mimeType": "application/x-dbsp"
+      },
+      {
+        "ext": ["accdb", "mdb"],
+        "name": "MS Access Datenbank",
+        "description": "Microsoft Access Datenbank in DB Studio Pro importieren",
+        "mimeType": "application/x-msaccess"
+      }
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "android": {
+      "debugApplicationIdSuffix": ".debug"
+    }
+  }
+}

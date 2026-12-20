@@ -1,0 +1,178 @@
+mod db;
+mod network;
+mod ops;
+mod projects;
+mod runtimes;
+mod system;
+
+use projects::commands::{
+  build_access_payload, PendingAccessFile, PendingOpenFile,
+};
+use projects::paths::{is_access_extension, is_project_extension};
+use serde::Serialize;
+use serde_json::Value;
+use std::fs;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use tauri::{Emitter, Manager};
+
+#[derive(Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct HealthResponse {
+  pub status: String,
+  pub service: String,
+  pub version: String,
+  pub environment: String,
+  pub runtime: String,
+}
+
+#[tauri::command]
+fn health_check() -> HealthResponse {
+  HealthResponse {
+    status: "ok".to_string(),
+    service: "DB Studio Pro Tauri IPC Engine".to_string(),
+    version: env!("CARGO_PKG_VERSION").to_string(),
+    environment: if cfg!(debug_assertions) {
+      "Development Desktop".to_string()
+    } else {
+      "Production Desktop".to_string()
+    },
+    runtime: "rust-tauri-v2".to_string(),
+  }
+}
+
+#[tauri::command]
+fn get_api_ipc_routes() -> Vec<&'static str> {
+  vec![
+    "/api/health -> health_check",
+    "projects/* -> save_local_project, list_local_projects, get_local_project, delete_local_project, take_pending_open_file, take_pending_access_file",
+    "runtimes/* -> get_shared_runtimes_status, prepare_shared_runtime, update_shared_runtime, link_project_to_shared_runtime, deploy_and_run_local_project",
+    "ops/* -> create_local_backup, list_local_backups, local_git_*, run_docker_compose, build_local_tauri_app, clean_local_deploy_dir, reveal_in_explorer, list_running_processes, stop_local_runner",
+    "db/* -> sqlite_inspect_file, sqlite_execute_query, sqlite_sync_project_tables, sqlite_query_project_page, access_inspect_native_oledb",
+    "network/* -> execute_native_http_request, call_gemini_native, check_app_update, send_local_smtp_email, start_lan_team_server, stop_lan_team_server",
+    "system/* -> save_native_file_bytes, save_secure_secret, load_secure_secret, start_express_sidecar, stop_express_sidecar",
+  ]
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+  let initial_file = std::env::args()
+    .skip(1)
+    .find(|arg| is_project_extension(arg) && PathBuf::from(arg).is_file());
+
+  let initial_access_file = std::env::args()
+    .skip(1)
+    .find(|arg| is_access_extension(arg) && PathBuf::from(arg).is_file());
+
+  tauri::Builder::default()
+    .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+      if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+      }
+      if let Some(file_arg) = args.iter().skip(1).find(|arg| is_project_extension(arg) && PathBuf::from(arg).is_file()) {
+        if let Ok(content) = fs::read_to_string(file_arg) {
+          if let Ok(parsed) = serde_json::from_str::<Value>(&content) {
+            let _ = app.emit("open-dbsp-project", parsed);
+          }
+        }
+      } else if let Some(access_arg) = args.iter().skip(1).find(|arg| is_access_extension(arg) && PathBuf::from(arg).is_file()) {
+        if let Ok(payload) = build_access_payload(access_arg) {
+          let _ = app.emit("open-access-file", payload);
+        }
+      }
+    }))
+    .manage(PendingOpenFile(Mutex::new(initial_file)))
+    .manage(PendingAccessFile(Mutex::new(initial_access_file)))
+    .manage(ops::process_manager::ProcessRegistry::default())
+    .manage(network::lan_server::LanServerState::default())
+    .manage(system::sidecar::SidecarState::default())
+    .plugin(tauri_plugin_dialog::init())
+    .plugin(tauri_plugin_fs::init())
+    .plugin(tauri_plugin_opener::init())
+    .plugin(tauri_plugin_shell::init())
+    .invoke_handler(tauri::generate_handler![
+      health_check,
+      get_api_ipc_routes,
+      // projects
+      projects::commands::get_local_projects_dir,
+      projects::commands::save_local_project,
+      projects::commands::list_local_projects,
+      projects::commands::get_local_project,
+      projects::commands::update_local_project_scope,
+      projects::commands::delete_local_project,
+      projects::commands::take_pending_open_file,
+      projects::commands::take_pending_access_file,
+      projects::commands::read_dropped_file_bytes,
+      projects::commands::is_runtime_mode_requested,
+      // runtimes
+      runtimes::cache::get_shared_runtimes_status,
+      runtimes::stacks::set_shared_runtimes_dir,
+      runtimes::cache::prepare_shared_runtime,
+      runtimes::cache::update_shared_runtime,
+      runtimes::cache::link_project_to_shared_runtime,
+      runtimes::cache::clean_shared_runtime,
+      runtimes::deployer::deploy_and_run_local_project,
+      runtimes::deployer::restart_local_runner,
+      runtimes::deployer::open_runner_window,
+      // ops
+      ops::backups::create_local_backup,
+      ops::backups::list_local_backups,
+      ops::git::local_git_status,
+      ops::git::local_git_init,
+      ops::git::local_git_commit,
+      ops::git::local_git_branches,
+      ops::git::local_git_pull,
+      ops::git::local_git_push,
+      ops::git::local_git_clone,
+      ops::git::local_git_set_remote,
+      ops::packaging::run_docker_compose,
+      ops::packaging::build_local_tauri_app,
+      ops::packaging::clean_local_deploy_dir,
+      ops::packaging::reveal_in_explorer,
+      ops::process_manager::list_running_processes,
+      ops::process_manager::stop_local_runner,
+      ops::process_manager::check_port_in_use,
+      // db
+      db::sqlite::sqlite_inspect_file,
+      db::sqlite::sqlite_execute_query,
+      db::sqlite::sqlite_sync_project_tables,
+      db::sqlite::sqlite_query_project_page,
+      db::access_oledb::access_inspect_native_oledb,
+      // network
+      network::http_ai::execute_native_http_request,
+      network::http_ai::call_gemini_native,
+      network::http_ai::check_app_update,
+      network::smtp::send_local_smtp_email,
+      network::lan_server::get_lan_server_status,
+      network::lan_server::start_lan_team_server,
+      network::lan_server::stop_lan_team_server,
+      // system
+      system::files_secrets::save_native_file_bytes,
+      system::files_secrets::save_secure_secret,
+      system::files_secrets::load_secure_secret,
+      system::sidecar::get_sidecar_status,
+      system::sidecar::start_express_sidecar,
+      system::sidecar::stop_express_sidecar
+    ])
+    .setup(|app| {
+      if cfg!(debug_assertions) {
+        app.handle().plugin(
+          tauri_plugin_log::Builder::default()
+            .level(log::LevelFilter::Info)
+            .build(),
+        )?;
+      }
+      system::tray::setup_system_tray(app)?;
+      Ok(())
+    })
+    .build(tauri::generate_context!())
+    .expect("error while building tauri application")
+    .run(|app_handle, event| {
+      if let tauri::RunEvent::Exit = event {
+        ops::process_manager::stop_all_runners(app_handle);
+        network::lan_server::stop_lan_server_internal(app_handle);
+        system::sidecar::stop_sidecar_internal(app_handle);
+      }
+    });
+}

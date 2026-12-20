@@ -1,0 +1,317 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { GripVertical, Loader2, Trash2 } from 'lucide-react';
+import { Relationship, Table } from '../../types/index';
+import { VirtualTable } from '../../components/VirtualTable';
+import { useDataFilter } from '../../hooks/useDataFilter';
+import { KanbanBoard } from './components/KanbanBoard';
+import { DataCellRenderer } from './components/DataCellRenderer';
+import { TableViewHeader } from './components/TableViewHeader';
+import { TableViewFilterBars } from './components/TableViewFilterBars';
+import { TableViewModals } from './components/TableViewModals';
+import { useTableDataOperations } from './hooks/useTableDataOperations';
+import { useTableFormActions } from './hooks/useTableFormActions';
+import { computeRowValues } from './utils/tableCellFormatters';
+import { validateTableRecord } from './utils/validationEngine';
+import { useProjectStore } from '../../stores/useProjectStore';
+
+interface TableViewProps {
+  table: Table;
+  allTables: Table[];
+  relationships: Relationship[];
+  onTableChange: (table: Table) => void;
+  showConfirmation: (
+    title: string,
+    message: string,
+    onConfirm: () => void,
+    confirmText?: string,
+    confirmClass?: string
+  ) => void;
+  formActionTrigger?: { action: string; timestamp: number } | null;
+}
+
+export const TableView: React.FC<TableViewProps> = ({
+  table,
+  allTables,
+  relationships,
+  onTableChange,
+  showConfirmation,
+  formActionTrigger,
+}) => {
+  const headers = table.fields.map((field) => field.name);
+  const headerTooltips = table.fields.reduce((acc, field) => {
+    if (field.comment) acc[field.name] = field.comment;
+    return acc;
+  }, {} as Record<string, string>);
+  const rawData = table.data || [];
+
+  const { updateTable } = useProjectStore();
+
+  const {
+    filteredData,
+    filters,
+    setFilter,
+    clearFilters,
+    showFilters,
+    setShowFilters,
+    columnStats,
+    sortColumn,
+    sortDirection,
+    handleSort,
+    setSort,
+    clearSort,
+    advancedRules,
+    setAdvancedRules,
+    matchMode,
+    setMatchMode,
+  } = useDataFilter(rawData, table.fields);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showParams, setShowParams] = useState(false);
+  const [detailView, setDetailView] = useState<{ targetTableId: string; recordId: any } | null>(null);
+  const [activeColumn, setActiveColumn] = useState<string | null>(null);
+  const [selectedRowIndex] = useState<number | null>(null);
+
+  const [showAdvancedFilterModal, setShowAdvancedFilterModal] = useState(false);
+  const [showCascadeDeleteModal, setShowCascadeDeleteModal] = useState(false);
+  const [showImportBridgeModal, setShowImportBridgeModal] = useState(false);
+  const [showValidationRulesModal, setShowValidationRulesModal] = useState(false);
+  const [recordForDelete, setRecordForDelete] = useState<Record<string, any> | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+
+  const ops = useTableDataOperations({
+    table,
+    allTables,
+    relationships,
+    headers,
+    rawData,
+    fileInputRef,
+    onTableChange,
+    updateTable,
+    showConfirmation,
+    setShowCascadeDeleteModal,
+    recordForDelete,
+    setRecordForDelete,
+  });
+
+  const queryParams = table.apiConfig?.queryParams || [];
+
+  useEffect(() => {
+    if (table.apiConfig?.refreshOnLoad) {
+      ops.handleApiRefresh();
+    }
+  }, [table.id]);
+
+  useEffect(() => {
+    const handleToggleFilters = () => setShowFilters((prev) => !prev);
+    window.addEventListener('toggle-table-filters', handleToggleFilters);
+    return () => window.removeEventListener('toggle-table-filters', handleToggleFilters);
+  }, [setShowFilters]);
+
+  useTableFormActions({
+    formActionTrigger,
+    table,
+    headers,
+    rawData,
+    relationships,
+    activeColumn,
+    selectedRowIndex,
+    sortColumn,
+    addRow: ops.addRow,
+    deleteRow: ops.deleteRow,
+    setFilter,
+    clearFilters,
+    setShowFilters,
+    setSort,
+    clearSort,
+    handleApiRefresh: ops.handleApiRefresh,
+    onTableChange,
+    setRecordForDelete,
+    setShowCascadeDeleteModal,
+    setShowAdvancedFilterModal,
+  });
+
+  const renderRow = (row: any, rowIndex: number) => {
+    const computedRow = computeRowValues(row, table.fields);
+    const rowValidationErrors = validateTableRecord(computedRow, table);
+
+    return (
+      <div
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          const srcIdxStr = e.dataTransfer.getData('text/row-index');
+          if (srcIdxStr) {
+            const srcIdx = parseInt(srcIdxStr, 10);
+            if (!isNaN(srcIdx)) ops.handleRowReorder(srcIdx, rowIndex);
+          }
+        }}
+        className="flex border-b border-slate-100 hover:bg-sky-50/70 group h-full items-center text-sm text-slate-700 transition-colors"
+      >
+        <div
+          draggable
+          onDragStart={(e) => {
+            e.dataTransfer.setData('text/row-index', String(rowIndex));
+            e.dataTransfer.effectAllowed = 'move';
+          }}
+          className="w-8 shrink-0 flex items-center justify-center cursor-grab active:cursor-grabbing text-slate-400 hover:text-indigo-600 border-r border-slate-100 h-full bg-slate-50/50"
+          title="Zeile verschieben (Drag & Drop)"
+        >
+          <GripVertical size={14} />
+        </div>
+
+        {headers.map((header, colIdx) => {
+          const field = table.fields.find((f) => f.name === header);
+          if (!field) return null;
+          const rel = relationships.find((r) => r.fromTableId === table.id && r.fromFieldId === field.id);
+          return (
+            <DataCellRenderer
+              key={`${rowIndex}-${header}-${colIdx}`}
+              field={field}
+              row={row}
+              computedRow={computedRow}
+              rowIndex={rowIndex}
+              colIndex={colIdx}
+              relationship={rel}
+              validationErrors={rowValidationErrors}
+              onDataChange={ops.handleDataChange}
+              onOpenDetailView={(targetTableId, recordId) => setDetailView({ targetTableId, recordId })}
+              onFocus={(hdr) => setActiveColumn(hdr)}
+            />
+          );
+        })}
+
+        <div className="w-10 shrink-0 flex justify-center">
+          <button
+            onClick={() => ops.deleteRow(row)}
+            className="text-slate-300 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
+            title="Zeile löschen"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="p-4 sm:p-8 bg-slate-50 h-full overflow-hidden flex flex-col">
+      <div className="max-w-full mx-auto bg-white shadow-lg border border-slate-200 rounded-lg overflow-hidden flex flex-col h-full w-full">
+        <TableViewHeader
+          table={table}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          advancedRulesCount={advancedRules.length}
+          filtersCount={Object.keys(filters).length}
+          matchMode={matchMode}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          queryParamsCount={queryParams.length}
+          showParams={showParams}
+          setShowParams={setShowParams}
+          isRefreshing={ops.isRefreshing}
+          fileInputRef={fileInputRef}
+          onOpenAdvancedFilter={() => setShowAdvancedFilterModal(true)}
+          onResetAdvancedRules={() => setAdvancedRules([])}
+          onClearSort={clearSort}
+          onApiRefresh={ops.handleApiRefresh}
+          onOpenValidationRules={() => setShowValidationRulesModal(true)}
+          onOpenImportBridge={() => setShowImportBridgeModal(true)}
+          onImportCSV={ops.handleImportCSV}
+          onAddRow={ops.addRow}
+        />
+
+        <TableViewFilterBars
+          table={table}
+          headers={headers}
+          viewMode={viewMode}
+          showParams={showParams}
+          queryParams={queryParams}
+          onUpdateParamValue={ops.updateParamValue}
+          showFilters={showFilters}
+          filters={filters}
+          columnStats={columnStats}
+          onSetFilter={setFilter}
+          onClearFilters={clearFilters}
+        />
+
+        <div className="overflow-hidden flex-1 relative bg-slate-50">
+          {ops.isRefreshing && (
+            <div className="absolute inset-0 bg-white/50 z-20 flex items-center justify-center backdrop-blur-sm">
+              <div className="bg-white p-4 rounded shadow-lg flex items-center gap-3 border border-slate-200">
+                <Loader2 className="animate-spin text-blue-600" size={24} />
+                <span className="text-sm font-semibold text-slate-700">Lade Live-Daten...</span>
+              </div>
+            </div>
+          )}
+
+          {viewMode === 'kanban' ? (
+            <KanbanBoard table={table} onUpdateRow={ops.handleDataChange} />
+          ) : headers.length > 0 ? (
+            <VirtualTable
+              data={filteredData}
+              headers={headers}
+              headerTooltips={headerTooltips}
+              renderRow={renderRow}
+              rowHeight={35}
+              enableRowReorder={true}
+              sortColumn={sortColumn}
+              sortDirection={sortDirection}
+              onSort={handleSort}
+              activeColumn={activeColumn}
+              onSelectColumn={setActiveColumn}
+            />
+          ) : (
+            <div className="p-6 text-center text-slate-500">
+              <p>Die Tabelle &quot;{table.name}&quot; enthält keine Daten.</p>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-slate-50 border-t border-slate-200 p-2 text-xs text-slate-500 text-right flex justify-between shrink-0">
+          <span>
+            {Object.keys(filters).length > 0
+              ? `${filteredData.length} gefiltert von ${rawData.length}`
+              : `${rawData.length} Datensätze`}
+          </span>
+          <span>{table.apiConfig?.refreshOnLoad ? '(Live API)' : '(Lokal)'}</span>
+        </div>
+      </div>
+
+      <TableViewModals
+        table={table}
+        allTables={allTables}
+        relationships={relationships}
+        rawDataLength={rawData.length}
+        filteredDataLength={filteredData.length}
+        detailView={detailView}
+        setDetailView={setDetailView}
+        showAdvancedFilterModal={showAdvancedFilterModal}
+        setShowAdvancedFilterModal={setShowAdvancedFilterModal}
+        advancedRules={advancedRules}
+        setAdvancedRules={setAdvancedRules}
+        matchMode={matchMode}
+        setMatchMode={setMatchMode}
+        showCascadeDeleteModal={showCascadeDeleteModal}
+        setShowCascadeDeleteModal={setShowCascadeDeleteModal}
+        recordForDelete={recordForDelete}
+        setRecordForDelete={setRecordForDelete}
+        showImportBridgeModal={showImportBridgeModal}
+        setShowImportBridgeModal={setShowImportBridgeModal}
+        showValidationRulesModal={showValidationRulesModal}
+        setShowValidationRulesModal={setShowValidationRulesModal}
+        pendingReorder={ops.pendingReorder}
+        setPendingReorder={ops.setPendingReorder}
+        selectedSortField={ops.selectedSortField}
+        setSelectedSortField={ops.setSelectedSortField}
+        reorderMethod={ops.reorderMethod}
+        setReorderMethod={ops.setReorderMethod}
+        rememberReorderRule={ops.rememberReorderRule}
+        setRememberReorderRule={ops.setRememberReorderRule}
+        onCreateSortOrderField={ops.createNewSortOrderField}
+        onExecuteReorder={ops.executeReorder}
+        onCascadeDeleteConfirm={ops.handleCascadeDeleteConfirm}
+        onTableChange={onTableChange}
+      />
+    </div>
+  );
+};

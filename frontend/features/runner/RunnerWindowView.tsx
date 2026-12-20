@@ -1,0 +1,370 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { listen } from '@tauri-apps/api/event';
+import { openUrl } from '@tauri-apps/plugin-opener';
+import {
+  Activity,
+  CheckCircle2,
+  ExternalLink,
+  FolderOpen,
+  Loader2,
+  RefreshCw,
+  RotateCcw,
+  Square,
+  Terminal,
+  Trash2,
+  AlertTriangle,
+} from 'lucide-react';
+import { checkPortInUse, restartLocalRunner, revealInExplorer, stopLocalRunner } from '../../services/localOpsService';
+
+interface RunnerProgressPayload {
+  projectName: string;
+  targetDir: string;
+  port: number;
+  percent: number;
+  phase: string;
+  message: string;
+  url: string;
+  ready: boolean;
+  error?: string | null;
+}
+
+interface LogLine {
+  stream: 'stdout' | 'stderr';
+  line: string;
+  timestampMs: number;
+}
+
+export const RunnerWindowView: React.FC = () => {
+  const params = useMemo(() => {
+    const hash = window.location.hash || '';
+    const queryIdx = hash.indexOf('?');
+    const search = queryIdx >= 0 ? hash.slice(queryIdx) : window.location.search;
+    return new URLSearchParams(search);
+  }, []);
+
+  const initialName = params.get('name') || 'DB Studio App';
+  const initialDir = params.get('dir') || '';
+  const initialPort = Number(params.get('port') || '5174');
+
+  const [progress, setProgress] = useState<RunnerProgressPayload>({
+    projectName: initialName,
+    targetDir: initialDir,
+    port: initialPort,
+    percent: 10,
+    phase: 'Initialisierung',
+    message: 'Starte Build & lokalen Runner...',
+    url: `http://localhost:${initialPort}`,
+    ready: false,
+    error: null,
+  });
+  const [logs, setLogs] = useState<LogLine[]>([]);
+  const [showLogs, setShowLogs] = useState(true);
+  const [iframeKey, setIframeKey] = useState(0);
+  const logEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Falls der Port schon beim Öffnen aktiv ist (z. B. beim erneuten Fokus)
+    void checkPortInUse(initialPort).then((inUse) => {
+      if (inUse) {
+        setProgress((prev) => ({
+          ...prev,
+          percent: 100,
+          phase: 'Bereit',
+          message: `Anwendung läuft auf http://localhost:${initialPort}`,
+          ready: true,
+        }));
+      }
+    });
+
+    let unlistenProgress: (() => void) | undefined;
+    let unlistenLog: (() => void) | undefined;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+    void listen<RunnerProgressPayload>('runner-progress', (ev) => {
+      if (!ev.payload) return;
+      setProgress(ev.payload);
+      if (ev.payload.ready) {
+        setIframeKey((k) => k + 1);
+        if (!ev.payload.error) {
+          if (hideTimer) clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => setShowLogs(false), 1500);
+        }
+      }
+    }).then((fn) => {
+      unlistenProgress = fn;
+    });
+
+    void listen<{ stream: 'stdout' | 'stderr'; line: string; timestampMs: number }>('runner-log', (ev) => {
+      if (!ev.payload) return;
+      setLogs((prev) => [...prev.slice(-300), ev.payload]);
+    }).then((fn) => {
+      unlistenLog = fn;
+    });
+
+    return () => {
+      if (hideTimer) clearTimeout(hideTimer);
+      if (unlistenProgress) unlistenProgress();
+      if (unlistenLog) unlistenLog();
+    };
+  }, [initialPort]);
+
+  const friendlyHint = useMemo(() => {
+    const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
+    if (/EADDRINUSE|address already in use/i.test(joined)) {
+      return `Port ${progress.port} ist bereits belegt. Wähle in den Projekteinstellungen einen anderen Frontend-Port oder stoppe den anderen Prozess.`;
+    }
+    if (/ENOENT|nicht gefunden|not recognized as an internal or external command/i.test(joined)) {
+      return 'Node.js (npm) oder .NET (dotnet) wurde im System-PATH nicht gefunden. Bitte prüfe die Installation.';
+    }
+    if (/ERR_MODULE_NOT_FOUND|Failed to resolve import|Cannot find module/i.test(joined)) {
+      return 'Ein benötigtes Paket fehlt im Shared_Runtimes-Cache. Öffne Datei → Optionen → Zentrale Shared Runtimes und klicke auf „Update“ oder „Cache leeren“.';
+    }
+    return null;
+  }, [logs, progress.error, progress.port]);
+
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [logs]);
+
+  const [restarting, setRestarting] = useState(false);
+
+  const handleStop = async () => {
+    await stopLocalRunner(`runner_${progress.port}`);
+    setProgress((prev) => ({
+      ...prev,
+      ready: false,
+      percent: 0,
+      phase: 'Gestoppt',
+      message: 'Lokaler Server wurde gestoppt.',
+    }));
+  };
+
+  const handleRestart = async () => {
+    if (!progress.targetDir || restarting) return;
+    setRestarting(true);
+    setShowLogs(true);
+    setLogs((prev) => [
+      ...prev.slice(-200),
+      { stream: 'stdout', line: '--- Server-Neustart angefordert ---', timestampMs: Date.now() },
+    ]);
+    setProgress((prev) => ({
+      ...prev,
+      ready: false,
+      percent: 15,
+      phase: 'Neustart',
+      message: 'Stoppe und starte lokalen Server neu...',
+      error: null,
+    }));
+    try {
+      await restartLocalRunner(progress.targetDir, progress.projectName, progress.port);
+    } catch (err: any) {
+      setProgress((prev) => ({
+        ...prev,
+        ready: false,
+        phase: 'Fehler',
+        error: err?.message || String(err),
+        message: 'Neustart fehlgeschlagen.',
+      }));
+    } finally {
+      setRestarting(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-screen bg-slate-950 text-slate-100 select-none overflow-hidden font-sans">
+      {/* Top Usability Toolbar */}
+      <header className="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2">
+            {progress.ready ? (
+              <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+            ) : progress.error ? (
+              <AlertTriangle size={16} className="text-amber-400 shrink-0" />
+            ) : (
+              <Loader2 size={16} className="text-indigo-400 animate-spin shrink-0" />
+            )}
+            <span className="font-bold text-sm truncate">{progress.projectName}</span>
+          </div>
+          <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 shrink-0">
+            {progress.phase} · Port {progress.port}
+          </span>
+          <span className="text-xs text-slate-400 truncate hidden md:inline">{progress.url}</span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIframeKey((k) => k + 1)}
+            disabled={!progress.ready}
+            title="Vorschau neu laden"
+            className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw size={13} />
+            <span className="hidden sm:inline">Neu laden</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void openUrl(progress.url)}
+            disabled={!progress.ready}
+            title="Im Standard-Browser öffnen"
+            className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <ExternalLink size={13} />
+            <span className="hidden sm:inline">Browser</span>
+          </button>
+
+          {progress.targetDir && (
+            <button
+              type="button"
+              onClick={() => void revealInExplorer(progress.targetDir)}
+              title="Zielordner im Explorer öffnen"
+              className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs flex items-center gap-1.5 cursor-pointer"
+            >
+              <FolderOpen size={13} />
+              <span className="hidden sm:inline">Ordner</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowLogs((s) => !s)}
+            className={`px-2.5 py-1.5 rounded text-xs flex items-center gap-1.5 cursor-pointer border ${
+              showLogs
+                ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-300'
+                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+            }`}
+          >
+            <Terminal size={13} />
+            <span>Konsole ({logs.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleRestart()}
+            disabled={!progress.targetDir || restarting}
+            title="Server sauber stoppen und im selben Fenster neu starten"
+            className="px-2.5 py-1.5 rounded bg-indigo-600/90 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw size={12} className={restarting ? 'animate-spin' : ''} />
+            <span>Neu starten</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleStop()}
+            title="Runner stoppen"
+            className="px-2.5 py-1.5 rounded bg-red-700/80 hover:bg-red-600 text-white text-xs flex items-center gap-1 cursor-pointer"
+          >
+            <Square size={12} />
+            <span>Stopp</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Progressbar während Build / Start */}
+      {!progress.ready && (
+        <div className="px-4 py-2 bg-slate-900/80 border-b border-slate-800 space-y-1.5 shrink-0">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-300">{progress.message}</span>
+            <span className="font-mono font-bold text-indigo-400">{progress.percent}%</span>
+          </div>
+          <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div
+              className={`h-full transition-all duration-300 ${
+                progress.error ? 'bg-amber-500' : 'bg-indigo-500'
+              }`}
+              style={{ width: `${Math.max(4, progress.percent)}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Klartext-Fehlerbanner */}
+      {friendlyHint && (
+        <div className="px-4 py-2 bg-amber-950/70 border-b border-amber-700/60 text-xs text-amber-200 flex items-center gap-2 shrink-0">
+          <AlertTriangle size={14} className="text-amber-400 shrink-0" />
+          <span>{friendlyHint}</span>
+        </div>
+      )}
+
+      {/* Hauptbereich: Live-App im Iframe ODER Build-Status-Karte */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {progress.ready ? (
+          <iframe
+            key={iframeKey}
+            src={progress.url}
+            title={progress.projectName}
+            className="flex-1 w-full h-full border-0 bg-white"
+          />
+        ) : (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="max-w-lg w-full p-6 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center">
+                  <Activity size={20} className="text-indigo-400" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-white">{progress.projectName} wird vorbereitet</h2>
+                  <p className="text-xs text-slate-400 font-mono truncate">{progress.targetDir}</p>
+                </div>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between text-slate-300">
+                  <span>{progress.message}</span>
+                  <span className="font-mono text-indigo-300">{progress.percent}%</span>
+                </div>
+                <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      progress.error ? 'bg-amber-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-500'
+                    }`}
+                    style={{ width: `${Math.max(5, progress.percent)}%` }}
+                  />
+                </div>
+              </div>
+
+              {progress.error && (
+                <div className="p-3 rounded-lg bg-amber-950/50 border border-amber-700/50 text-xs text-amber-200">
+                  {progress.error} – prüfe bitte die Live-Konsole unten.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Andockbare Live-Konsole */}
+        {showLogs && (
+          <div className="h-52 border-t border-slate-800 bg-[#0d1117] flex flex-col shrink-0">
+            <div className="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+              <span className="font-semibold">Live-Build &amp; Server-Konsole</span>
+              <button
+                type="button"
+                onClick={() => setLogs([])}
+                className="flex items-center gap-1 hover:text-slate-200 cursor-pointer"
+              >
+                <Trash2 size={11} /> Leeren
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-2.5 font-mono text-[11px] space-y-0.5 select-text">
+              {logs.length === 0 ? (
+                <div className="text-slate-500">Warte auf Terminal-Ausgaben...</div>
+              ) : (
+                logs.map((entry, idx) => (
+                  <div
+                    key={idx}
+                    className={entry.stream === 'stderr' ? 'text-amber-300' : 'text-slate-300'}
+                  >
+                    {entry.line}
+                  </div>
+                ))
+              )}
+              <div ref={logEndRef} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

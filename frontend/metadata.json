@@ -1,0 +1,8 @@
+{
+  "name": "Remix DB Studio Pro",
+  "description": "Eine professionelle Datenbank-Management-Anwendung mit visuellem Abfrage-Designer und Beziehungs-Manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

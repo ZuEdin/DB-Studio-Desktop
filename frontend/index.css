@@ -1,0 +1,105 @@
+/* Global Styles for DB Studio Pro */
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@media print {
+  /* Hide application shell components, navigation bars, ribbons, sidebars, modals and toolbars */
+  .app-header,
+  .app-ribbon,
+  .app-ribbon-sub,
+  .app-sidebar,
+  .app-statusbar,
+  .app-tabbar,
+  .app-chat-panel,
+  .app-modal-layer,
+  .toast-container,
+  .no-print,
+  .d-print-none,
+  .print\:hidden,
+  [data-no-print],
+  [role="dialog"],
+  [aria-modal="true"],
+  .fixed.inset-0,
+  .modal,
+  .modal-backdrop {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  /* Reset container constraints so report flows across natural print pages */
+  html, body, #root, #root > div, .app-container, .app-workspace, .app-workspace-content, main, .flex-1, .min-h-screen {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    position: static !important;
+  }
+
+  /* Make sure Report View container and report paper are 100% visible and unconstrained */
+  .report-view-container {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    display: block !important;
+  }
+
+  .report-paper {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    position: static !important;
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* Ensure all report sections are visible and preserve colors */
+  .report-section,
+  .report-header-band,
+  .report-page-header-band,
+  .report-group-header-band,
+  .report-group-footer-band,
+  .report-page-footer-band,
+  .report-footer-band {
+    visibility: visible !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table.report-detail-band {
+    display: table !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  @page {
+    margin: 12mm;
+    size: auto;
+  }
+}
