@@ -299,6 +299,77 @@ pub async fn build_local_tauri_app(app: AppHandle, target_dir: String) -> Result
 }
 
 #[tauri::command]
+pub fn render_html_to_pdf(html: String, output_path: String) -> Result<String, String> {
+  let out = PathBuf::from(&output_path);
+  if let Some(parent) = out.parent() {
+    if !parent.exists() {
+      fs::create_dir_all(parent)
+        .map_err(|e| format!("Zielordner konnte nicht angelegt werden: {e}"))?;
+    }
+  }
+
+  let tmp_html = std::env::temp_dir().join(format!(
+    "dbsp_report_{}.html",
+    std::time::SystemTime::now()
+      .duration_since(std::time::UNIX_EPOCH)
+      .map(|d| d.as_millis())
+      .unwrap_or(0)
+  ));
+  fs::write(&tmp_html, html)
+    .map_err(|e| format!("Temporäre HTML-Datei konnte nicht geschrieben werden: {e}"))?;
+
+  let browser_candidates = [
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+  ];
+
+  let browser = browser_candidates
+    .iter()
+    .find(|p| Path::new(p).exists())
+    .copied()
+    .ok_or_else(|| {
+      let _ = fs::remove_file(&tmp_html);
+      "Kein Headless-Browser (Microsoft Edge oder Google Chrome) für PDF-Export gefunden."
+        .to_string()
+    })?;
+
+  let file_url = format!("file:///{}", tmp_html.to_string_lossy().replace('\\', "/"));
+  let pdf_arg = format!("--print-to-pdf={}", out.to_string_lossy());
+
+  let mut cmd = Command::new(browser);
+  cmd.args([
+    "--headless",
+    "--disable-gpu",
+    "--no-sandbox",
+    "--print-to-pdf-no-header",
+    &pdf_arg,
+    &file_url,
+  ]);
+  #[cfg(target_os = "windows")]
+  {
+    use std::os::windows::process::CommandExt;
+    cmd.creation_flags(0x08000000);
+  }
+
+  let res = cmd.output();
+  let _ = fs::remove_file(&tmp_html);
+
+  let output = res.map_err(|e| format!("Headless-PDF-Aufruf fehlgeschlagen: {e}"))?;
+  if !output.status.success() || !out.exists() {
+    let err = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    return Err(if err.is_empty() {
+      "PDF-Datei konnte nicht erzeugt werden.".to_string()
+    } else {
+      err
+    });
+  }
+
+  Ok(output_path)
+}
+
+#[tauri::command]
 pub fn clean_local_deploy_dir(target_dir: String) -> Result<usize, String> {
   let dir = PathBuf::from(&target_dir);
   if !dir.exists() {

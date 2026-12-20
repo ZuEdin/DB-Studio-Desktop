@@ -77,7 +77,6 @@ DB Studio Desktop/
 │       ├── projects/         # commands.rs (atomares .dbsp), paths.rs
 │       ├── runtimes/         # cache.rs, deployer.rs, stacks.rs
 │       └── system/           # autostart.rs, files_secrets.rs (DPAPI), logger.rs, tray.rs
-├── server/                   # Optionaler Express-Backend-/Proxy-Anteil
 └── tauri_todo.md             # Dokumentierte Ausbauphasen & Status
 ```
 

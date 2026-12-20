@@ -211,3 +211,25 @@ Dieses Dokument fasst den aktuellen Stand der Tauri-v2-Desktop-Integration sowie
 ### 🔴 Hoher Aufwand
 - [x] **MS SQL Server Treiber (`tiberius`) & integrierter SSH-Tunnel**
   - Native Unterstützung für Microsoft SQL Server (T-SQL / Azure SQL) sowie optionaler SSH-Port-Forwarding-Tunnel für geschützte Online-Datenbanken ohne offene DB-Ports
+
+---
+
+## 🧩 Phase 8: Verbleibende Server-/Team-Funktionen in Rust (`server/`-Ablösung) (nach Aufwand)
+
+### 🟢 Geringer Aufwand
+- [x] **Lokaler API-Daten-Cache in Rust (`network/http_ai.rs` / `apiRoutes.ts`)**
+  - Speichert und aktualisiert externe REST-API-Imports lokal in `DB Studio Pro/api_cache.json` (ersetzt `/api/backend-apis/:name/*`)
+- [x] **Eingehende Webhook-Queue im LAN-Server (`network/lan_server.rs`)**
+  - Nimmt `POST /webhooks/ingest/:hookId` im Axum-LAN-Server entgegen, speichert Events in einer lokalen Queue und liefert `/webhooks/queue` + `ack`
+
+### 🟡 Mittlerer Aufwand
+- [x] **Lokale Benutzer-, Rollen- & Team-Mitgliederverwaltung (`authRoutes.ts` / `projectRoutes.ts`)**
+  - Benutzer-Login, Passwort-Hashing, Admin-Setup und Team-Projekt-Freigaben in `DB Studio Pro/users.json` (mit DPAPI-geschütztem Session-Secret)
+- [x] **Windows Active Directory / LDAP-Abfrage in Rust (`adRoutes.ts`)**
+  - Native Windows-ADSI/PowerShell-Abfrage für `/whoami`, `/me` und Benutzer-Suche ohne Node.js-Express-Server
+
+### 🔴 Hoher Aufwand
+- [x] **Echtzeit-WebSocket-Collaboration in Axum (`collabWsServer.ts`)**
+  - WebSocket-Räume pro `projectId` direkt im Rust-`lan_server.rs` (Live-Cursor, Objekt-Locks und Broadcasts im lokalen Netzwerk)
+- [x] **Natives Headless-PDF-Rendering (`reportRoutes.ts`)**
+  - Automatisches PDF-Rendering über Edge/WebView2-Print-to-PDF oder Headless-Chromium ohne Puppeteer/Node.js

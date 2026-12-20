@@ -5,6 +5,9 @@ import { getAuthHeaders } from '../../../../stores/useAuthStore';
 import { useProjectStore } from '../../../../stores/useProjectStore';
 import { useDisclaimerStore } from '../../../../stores/useDisclaimerStore';
 import { handleDownloadSelfHostZip } from '../utils/zipGenerator';
+import { isTauriRuntime } from '../../../../services/tauriIpc';
+import { deployAndRunLocalProject } from '../../../../services/sharedRuntimeService';
+import { stopLocalRunner } from '../../../../services/localOpsService';
 import { FkError, RbacRole, AuditLog, TeamProject, TeamMember, SystemTable } from '../types';
 
 interface UseDbstudioBackendProps {
@@ -402,6 +405,29 @@ module.exports = app;`;
     setIsDeployingServer(true);
     try {
       const codeToDeploy = generateFullProjectCode();
+      if (isTauriRuntime()) {
+        const targetDir = backendConfig?.localDeployDir;
+        if (!targetDir) {
+          showMessage("Zielordner fehlt", "Bitte zuerst einen lokalen Bereitstellungsordner wählen.", "warning");
+          return;
+        }
+        const port = backendConfig?.frontendPort || backendConfig?.port || 5173;
+        const files = selfHostLang === 'csharp'
+          ? [{ path: 'Program.cs', content: codeToDeploy }]
+          : [{ path: 'server.js', content: codeToDeploy }];
+        const res = await deployAndRunLocalProject({
+          targetDir,
+          projectName: backendConfig?.projectName || 'DB Studio Live App',
+          files,
+          stack: selfHostLang === 'csharp' ? 'dotnet' : 'node-express',
+          port,
+          openWindow: true,
+        });
+        setDeployedPort(port);
+        setRunnerStatus(res.runnerStarted ? 'RUNNING' : 'STOPPED');
+        showMessage("Lokaler Runner gestartet", res.message, "success");
+        return;
+      }
       const res = await fetch(getApiUrl('/api/deploy/run'), {
         method: 'POST',
         headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -433,6 +459,13 @@ module.exports = app;`;
   const handleStopDeployedServer = async () => {
     if (!deployedPort) return;
     try {
+      if (isTauriRuntime()) {
+        await stopLocalRunner(`runner_${deployedPort}`);
+        setRunnerStatus('STOPPED');
+        setRunnerLogs(prev => [...prev, `[SYSTEM] Process on port ${deployedPort} stopped by user.`]);
+        showMessage("Server Gestoppt", `Server auf Port ${deployedPort} wurde beendet.`, "info");
+        return;
+      }
       const res = await fetch(getApiUrl(`/api/deploy/stop/${deployedPort}`), {
         method: 'POST',
         headers: getAuthHeaders()

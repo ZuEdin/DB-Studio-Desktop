@@ -8,8 +8,20 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+frontend/node_modules
+dist
+frontend/dist
 dist-ssr
 *.local
+*.tmp.*
+
+# Rust & Tauri Build Artifacts
+target/
+src-tauri/target/
+src-tauri/gen/
+Shared_Runtimes/
+*.exe
+*.msi
 
 # Editor directories and files
 .vscode/*
@@ -22,9 +34,10 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment & local runtime server state
+# Environment & local runtime state
 .env
-.env.*.local
+.env.*
+!.env.example
 data/server_store.json
 data/server_store.json.tmp
 data/backend_api_configs.json

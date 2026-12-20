@@ -64,6 +64,14 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
   const fetchMessages = async () => {
     try {
       setLoading(true);
+      if (typeof window !== 'undefined' && (window as any).__TAURI_INTERNALS__) {
+        const raw = localStorage.getItem('dbstudio_team_chat_messages');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setMessages(parsed);
+        }
+        return;
+      }
       const primaryUrl = getApiUrl('/api/chat/messages');
       const res = await fetch(primaryUrl, { headers: getAuthHeaders() }).catch(() => null);
 
@@ -115,8 +123,18 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
 
     try {
       setSending(true);
-      setMessages(prev => [...prev, newMsg]);
+      setMessages(prev => {
+        const next = [...prev, newMsg];
+        if (typeof window !== 'undefined' && (window as any).__TAURI_INTERNALS__) {
+          localStorage.setItem('dbstudio_team_chat_messages', JSON.stringify(next.slice(-200)));
+        }
+        return next;
+      });
       setInputText('');
+
+      if (typeof window !== 'undefined' && (window as any).__TAURI_INTERNALS__) {
+        return;
+      }
 
       const primaryUrl = getApiUrl('/api/chat/messages');
       await fetch(primaryUrl, {

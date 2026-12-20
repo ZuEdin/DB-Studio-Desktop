@@ -21,12 +21,12 @@
 
 > **Originaldatei:** `docs/aboutDBStudio.md`
 
-# 📖 DB Studio Pro & DB Studio Local Bridge – Ausführliche Produktdokumentation & Whitepaper
+# 📖 DB Studio Pro Desktop – Ausführliche Produktdokumentation & Architektur
 
-> **Version:** DB Studio Pro `v1.0 Production-Hardening (P3)` • Local Bridge `v0.9.2+`  
-> **Status:** Feature-Roadmap (Module 1–9) & Hardening P0–P2 zu **100% umgesetzt** • P3 Tests/Integrationen in Arbeit (Abgleich mit `todo.md`)  
+> **Version:** DB Studio Pro `v2.5.0` (Tauri v2 Desktop Edition)  
+> **Status:** Alle Desktop- & Rust-Ausbauphasen (Phasen 1–8 in `tauri_todo.md`) umgesetzt  
 > **Entwickler:** Edin Zubovic (Solo-Entwickler, über 14 Monate kontinuierliche Vollzeit-Entwicklungsarbeit)  
-> **Architektur:** 100% Local-First Web-Suite (React/TypeScript) + Abgesichertes Express-Backend (`server/`) + Nativer Windows Host-Daemon (Node.js/C# OLEDB) + Embedded SQLite WASM
+> **Architektur:** Local-First Desktop-Suite (React/TypeScript in `frontend/`) + Native Rust / Tauri v2 Engine (`src-tauri/src/`) + Embedded SQLite (`rusqlite` / WASM) + Native Online-Treiber (`sqlx` / `tiberius`)
 
 ---
 
@@ -48,7 +48,7 @@ Softwareentwicklung ist ein stetiger Prozess der Evolution, des praktischen Stre
 * **Projektumfang & Meilensteine:**
   1. **In-Browser Metamodell & Visual Designer:** Relationales ER-Diagramm mit Kollisionserkennung, 1:1, 1:n und m:n Kaskaden, Formel-Engine, RBAC-Sicherheitsmatrix und nativer `.dbsp` Projekt-Serializer.
   2. **Code-Generierungs-Engine:** Deterministisches AST- und String-Templating für moderne Web-Frameworks (.NET 10 Minimal APIs & Controllers, Entity Framework Core `.UsingEntity<T>()`, Express.js mit TypeScript, PHP 8 PDO sowie React & Angular SDUI).
-  3. **DB Studio Local Bridge Daemon:** Nativer Windows-Dienst (Port 5050 REST/WebSocket) mit 64-Bit OLEDB-Treiberintegration (`Microsoft.ACE.OLEDB.16.0`), topologischer Daten-Migrationsengine, Docker Compose Orchestrierung, Git-Dual-Provider (GitHub/GitLab) und Remote PHP Relay Gateway.
+  3. **Native Rust / Tauri v2 Engine (`src-tauri/src/`):** Ersetzt die frühere externe Local Bridge (Port 5050) und `server.ts` vollständig – mit atomarer `.dbsp`-Speicherung, `Shared_Runtimes`-Cache, 64-Bit Access-OLEDB-Integration, nativen SQL-Treibern (SQLite, PostgreSQL, MySQL, MS SQL + SSH-Tunnel), Git/CI/CD, Docker Compose, FTP/SFTP-Upload, Axum LAN-/WebSocket-Server und Windows DPAPI.
   4. **Branchen-Schnittstellen & Offline-First:** GAEB DA XML 3.2/3.3 & GAEB 90 Parser/Exporter (X81–X86), DATANORM 4/5 Katalog-Streaming, ZUGFeRD 2.2 / XRechnung E-Rechnungen und Offline-Sync mit 3-Wege-Merge.
 
 ---
@@ -59,7 +59,7 @@ Softwareentwicklung ist ein stetiger Prozess der Evolution, des praktischen Stre
 | :--- | :--- | :---: | :--- | :--- |
 | **1. In-Browser Designer & UI** | `v1.0` | **100%** | Produktiv | Tabellen-Designer, Drag-&-Drop Formulare (1–4 Spalten & Subforms), visueller Query-Designer, Berichts-Druckengine, Multi-Tab Split-View & `.dbsp` Workflow. |
 | **2. Code-Generierung** | `v1.0` | **100%** | Produktiv | C# ASP.NET Core (.NET 10), Node.js Express TypeScript, PHP 8.x PDO / Laravel Filament, React, Angular 19 Signals, WordPress, Nextcloud OCP, SQL DDL (Flyway/Liquibase/Drizzle). |
-| **3. DB Studio Local Bridge** | `v0.9.2+` | **~90%** | Produktiv / Ausbau | Nativer Windows-Daemon für Access-Migration (.accdb/.mdb), OLEDB 64-Bit, Desktop-Installer (Tauri/Electron), Git/FTP & PHP Relay (Cross-Platform MDB-WASM in P3). |
+| **3. Native Rust / Tauri v2 Engine** | `v2.5.0` | **100%** | Produktiv | Vollständige Ablösung von `bridge-app` & `server.ts`: `.dbsp`-Dateiverknüpfung, Access-OLEDB, SQLite/PG/MySQL/MSSQL + SSH-Tunnel, `Shared_Runtimes`, Runner-Fenster, Git/CI/CD, Docker, FTP/SFTP & Windows DPAPI. |
 | **4. Branchen-Schnittstellen (GAEB/DATANORM/ZUGFeRD)** | `v1.0` | **100%** | Produktiv | GAEB X83/X84/D83 Parser & Exporter, DATANORM 4/5 inkl. Rabattmatrix, ZUGFeRD 2.2 Factur-X XML mit Leitweg-ID & §13b UStG (Vitest-getestet). |
 | **5. Offline-First & Baustellen-Sync** | `v1.0` | **100%** | Produktiv | IndexedDB mit Outbox-Pattern, CRDT/3-Wege-Merge Konfliktlösung, Multi-DB Sync Matrix, Canvas-Kompression für Fotos, PWA-Service-Worker. |
 | **6. Workflow-Engine & Production-Hardening (P0–P3)** | `v1.0` | **~96%** | P0–P2 ✅ / P3 🔄 | Visueller Flow-Graph, Cron-Scheduler, Debugger, scrypt/HS256-JWT/AES-256-GCM Persistenz, Lazy Loading, ErrorBoundaries, Refactoring (<350 Z.), Vitest + Playwright E2E ✅. Offen in P3: Live-Dienste. |
@@ -350,7 +350,7 @@ DB Studio Pro ist als hochgradig interaktiver, relationaler Schema-Designer und 
 *   **`/stores`**:
     *   `useProjectStore.ts` (Zustand von Tabellen, Spalten/Feldern, Relationen, Queries).
     *   `useUIStore.ts` (Globale Theme- und Layout-Einstellungen).
-*   **`server.ts`**: Ein schlankes, funktionales Express-Backend (Port 3000), welches statische Assets ausliefert, externe APIs proxiet/cached und AI-Refactoring anbietet.
+*   **`src-tauri/src/` (Rust Core)**: Native Tauri-v2-Engine für atomares `.dbsp`-Speichern, SQLite/Access/PostgreSQL/MySQL/MS-SQL-Treiber, `Shared_Runtimes` & Runner-Fenster, Git/Docker/FTP-SFTP, Axum-LAN-/WebSocket-Collaboration-Server und Windows-DPAPI-Secret-Speicher.
 
 ---
 
@@ -368,39 +368,27 @@ DB Studio Pro ist als hochgradig interaktiver, relationaler Schema-Designer und 
     *   In den Unter-Tabs des `ChatPanel` signalisiert ein rotes Badge im **"Team Chat"-Tab** die Anzahl ungelesener Nachrichten. Ein blaues Badge im **"Tickets"-Tab** zeigt die Anzahl offener Aufgaben an.
     *   Die störenden modalen Toasts bei jeder eintreffenden Chatnachricht wurden zugunsten der dezenten Badges deaktiviert, um den Arbeitsfluss nicht zu stören.
 
-### B. Das Express-Backend (`server.ts`)
-Das Backend implementiert wichtige Proxy- und AI-Schnittstellen:
-1.  **API Manager & Caching (Option A & B)**:
-    *   **Option A (Live-Proxy)**: Leitet API-Aufrufe direkt an externe Dienste weiter, um CORS-Restriktionen zu umgehen.
-    *   **Option B (Server-Cache)**: Ruft externe JSON- oder XML-Schnittstellen (z. B. SharePoint-Feeds) auf, parst diese serverseitig in ein standardisiertes JSON und speichert sie im lokalen Ordner `/data`. Ermöglicht manuelles Editieren des Caches direkt über das Backend (`PUT /api/backend-apis/:name/data`).
-    *   **Auth-Support**: Unterstützt API-Keys (Header/Query), Bearer Tokens und Basic Auth.
-2.  **AI Refactoring-Schnittstelle**:
-    *   `/api/refactor` bündelt Prompt und Datei-Kontext und kommuniziert über das `@google/genai` SDK mit dem Modell `gemini-3.5-flash` unter Nutzung des `GEMINI_API_KEY`.
-3.  **Backup-Manager**:
-    *   `/api/backup/download` generiert on-the-fly validierte JSON-Projektbackups zum Herunterladen.
+### B. Die Rust / Tauri v2 Engine (`src-tauri/src/`)
+Das Rust-Backend übernimmt alle lokalen und Online-Systemaufgaben direkt über Tauri-IPC:
+1.  **API Manager & Caching (`network/http_ai.rs`)**:
+    *   CORS-freies `execute_native_http_request` sowie lokaler API-Daten-Cache in `DB Studio Pro/api_cache.json`.
+2.  **AI Refactoring-Schnittstelle (`call_gemini_native`)**:
+    *   Kommuniziert direkt aus Rust über `reqwest` mit der Google Gemini API.
+3.  **Backup-Manager & Multi-Format-Export (`ops/backups.rs`, `db/`)**:
+    *   Automatische Vorher-Backups (`.dbsp`-Snapshots mit Rotation) sowie Export als `.dbsp`, `.db` (SQLite), `schema.sql`, `.accdb` und `.mdb`.
 
 ---
 
-## ☁️ 3. Roadmap zur Backend-Anbindung (Durable Cloud / Production-Ready)
+## ☁️ 3. Team-, Authentifizierungs- & Collaboration-Architektur (Rust)
 
-Um die Anwendung von einer lokalen Offline-First-Umgebung in eine echte mandantenfähige Team-Cloud zu überführen, müssen die folgenden Module an ein stabiles Cloud-Backend angebunden werden:
+### A. Lokale Authentifizierung & Windows Active Directory (`network/auth_ad.rs`)
+*   Gesalzene SHA-256-Passwort-Hashes in `DB Studio Pro/users.json`, DPAPI-geschützte Session-Tokens sowie native Windows-ADSI/LDAP-Abfragen (`ad_whoami`, `ad_search_users`).
 
-### A. Authentifizierung & Mandantenfähigkeit (P0 ✅ Abgeschlossen)
-*   **Ist-Zustand (Umgesetzt):** `scrypt`-Passwort-Hashing, signierte HS256-JWTs (`server/security.ts`, `server/authRoutes.ts`, `stores/useAuthStore.ts`) und zentrale Express Auth-/Rollen-Middleware (`requireAuth` / `requireAdmin`) für alle `/api/*`-Routen inkl. Erst-Setup-Flow.
+### B. Echtzeit-Kollaboration & LAN-Server (`network/lan_server.rs`)
+*   Eingebetteter Axum-HTTP- & WebSocket-Server (`/api/project`, `/ws/collab`, `/webhooks/ingest/{hook_id}`) für Team-Synchronisation, Objekt-Locks und eingehende Webhooks im lokalen Netzwerk.
 
-### B. Datenbank- & Server-Persistenz (P0 ✅ Abgeschlossen / Optionale Cloud-DB)
-*   **Projekt-Metadaten, Team Chat & Tickets (Umgesetzt):** Atomare Server-Persistenz in `data/server_store.json` (`server/persistence.ts`, `server/state.ts`) sowie lokale Offline-Persistenz über IndexedDB / SQLite WASM. Optional erweiterbar auf externes PostgreSQL / Firestore.
-
-### C. Echtzeit-Kollaboration (P3 🔄 Offen)
-*   **Ist-Zustand:** Cursorbewegungen und Aktivitätsindikatoren werden im Studio aktuell lokal simuliert (`CollaboratorCursors.tsx`).
-*   **Backend-Soll:** Integration eines **WebSocket-Servers** (`ws` / Socket.io + Yjs) zur Live-Synchronisation von Cursors, Auswahlen und Editing Locks.
-
-### D. Versionsverwaltung & Git-Integration (P3 🔄 Offen)
-*   **Ist-Zustand:** Die Versionskontrolle in `VersionControlView.tsx` verwaltet Branches und Commits aktuell im lokalen Browser-State.
-*   **Backend-Soll:** Anbindung an die echten **GitHub / GitLab REST APIs** über OAuth/Tokens zum direkten Schema-Commit & Sync.
-
-### E. Sicherheits- & Secrets-Härtung (P0 ✅ Abgeschlossen)
-*   **Ist-Zustand (Umgesetzt):** Externe API-Keys, Bearer-Tokens und Passwörter werden mit **AES-256-GCM** (`SECRETS_ENCRYPTION_KEY`) verschlüsselt gespeichert, in Antworten maskiert und alle Endpunkte per JWT-Middleware sowie SSRF-Zielprüfung geschützt.
+### C. Sicherheits- & Secrets-Härtung (`system/files_secrets.rs`)
+*   FTP-/SFTP-Passwörter, DB-Verbindungspasswörter, SMTP-Zugangsdaten und Git-PATs werden benutzergebunden über **Windows DPAPI** (`ProtectedData`) verschlüsselt gespeichert.
 
 ---
 

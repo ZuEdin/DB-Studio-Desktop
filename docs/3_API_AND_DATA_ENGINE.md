@@ -44,47 +44,26 @@ Das System nutzt als **höchste Priorität** den Browser-Speicher **IndexedDB** 
 
 ---
 
-## 2. Live-Server & Introspection REST APIs (`server.ts`)
+## 2. Native Rust / Tauri IPC Engine (`src-tauri/src/`)
 
-Das Express-Backend stellt REST-Endpunkte für den Live-Sync, die Datenbank-Introspection und die Ausführung von DDL/DML auf externen SQL-Servern bereit:
+Das Rust-Backend stellt typsichere Tauri-IPC-Commands für lokale Projektdateien (`.dbsp`), Datenbank-Introspection, SQL-Ausführung (inkl. SQLite, MS Access OLEDB, PostgreSQL, MySQL/MariaDB und MS SQL Server) sowie den eingebetteten LAN-/Collaboration-Server bereit:
 
-### System & Health Check
-- `GET /api/health`: Überprüft den Server-Status und Antwortzeit.
-- `GET /api/config`: Gibt die aktuelle System- und Serverkonfiguration zurück.
+### System, Diagnose & Sicherheit
+- `health_check`: Prüft den Status der Rust-Tauri-IPC-Engine.
+- `get_environment_health` & `kill_port_process`: Prüft installierte SDKs (`.NET`, `Node`, `npm`, `Docker`, `Git`, `Rust`) und gibt belegte Ports gezielt frei.
+- `save_secure_secret` / `load_secure_secret`: Speichert Zugangsdaten und API-Tokens benutzergebunden verschlüsselt über **Windows DPAPI**.
 
-### Projekte & Live Schema Sync Endpunkte
-- `GET /api/projects`: Lädt alle auf dem Server gespeicherten Projekte und Schemata herunter.
-- `GET /api/projects/:id`: Lädt ein spezifisches Projekt inklusive des vollständigen Daten-Payloads (Tabellen, Abfragen, Formulare).
-- `POST /api/projects`: Persistiert oder aktualisiert ein lokales Schema/Projekt auf dem Server (Push).
-- `DELETE /api/projects/:id`: Löscht ein Projekt vom Server.
-- `POST /api/sync`: Sendet einen Heartbeat/Metadaten-Sync-Request zur Synchronisation.
+### Projekte, Backups & Multi-Format-Export
+- `save_local_project`, `list_local_projects`, `get_local_project`, `delete_local_project`: Atomares Speichern (`*.tmp` + `fs::rename`) und Verwalten lokaler `.dbsp`-Dateien.
+- `create_local_backup` / `list_local_backups`: Automatische und manuelle `.dbsp`-Snapshots inkl. Rotation.
+- `sqlite_export_to_file`, `write_text_file`, `access_export_native_oledb`: Direkter Export als `.dbsp`, `.db`/`.sqlite`, `schema.sql`, `.accdb` und `.mdb`.
 
-### Live SQL Database Introspection & Direct Sync API
-- `POST /api/db/introspect`:
-  - **Funktion**: Verbindet sich mit einem externen SQL Server (Microsoft SQL Server / MSSQL, PostgreSQL, MySQL, SQLite) über Host, Port, Benutzername, Passwort & Datenbankname.
-  - **Payload**:
-    ```json
-    {
-      "type": "mssql" | "postgresql" | "mysql" | "sqlite",
-      "host": "sql.firma.de",
-      "port": 1433,
-      "database": "production_db",
-      "username": "db_user",
-      "password": "secret_password",
-      "ssl": true
-    }
-    ```
-  - **Antwort**: Gibt alle analysierten `INFORMATION_SCHEMA`-Tabellen, Spaltentypen, Primary Keys, Foreign Keys und Datensätze zurück, die direkt in die lokale IndexedDB importiert werden können.
-
-- `POST /api/db/execute-ddl`:
-  - **Funktion**: Führt Schema-Änderungen (z. B. `CREATE TABLE`, `ALTER TABLE ADD COLUMN`, `DROP TABLE`) live auf der externen SQL-Datenbank aus, wenn im DB Studio eine Tabelle oder Spalte geändert wird.
-  - **Payload**:
-    ```json
-    {
-      "connection": { "type": "mssql", "host": "...", "database": "..." },
-      "ddl": "CREATE TABLE \"Invoices\" (\"Id\" INT PRIMARY KEY, \"Amount\" DECIMAL(10,2));"
-    }
-    ```
+### Native Online-Datenbank-Treiber (`sqlx` / `tiberius` + SSH-Tunnel)
+- `list_db_connections` / `save_db_connection` / `delete_db_connection`: Verwaltet Server-Profile (`postgres`, `mysql`, `mssql`) inkl. DPAPI-verschlüsselter Passwörter, SSL-Modus, `readOnly`-Flag und optionalem SSH-Tunnel.
+- `online_db_test_connection`: Testet die Verbindung (inkl. SSH-Port-Forwarding) und meldet Latenz & Server-Version.
+- `online_db_inspect_schema`: Liest Tabellen, Spalten, Datentypen und Primärschlüssel direkt vom Online-Server.
+- `online_db_query` & `check_sql_safety`: Führt SQL-Abfragen mit Read-Only-Sperre und Bestätigungs-Guard bei destruktiven Befehlen (`DROP`, `TRUNCATE`, `ALTER`, `DELETE/UPDATE` ohne `WHERE`) aus.
+- `online_db_import_tables`: Importiert ausgewählte Tabellen inkl. Datensätzen direkt ins aktive `.dbsp`-Projekt.
 
 ---
 

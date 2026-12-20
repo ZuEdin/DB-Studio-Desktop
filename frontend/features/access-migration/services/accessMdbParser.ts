@@ -13,6 +13,7 @@ import {
   AccessTableDefinition,
 } from './accessMetadataTypes';
 import { convertAccessMetadataToDBSP, exportAccessToSqliteWasm } from './accessDbspConverter';
+import { isTauriRuntime } from '../../../services/tauriIpc';
 
 export type {
   AccessExecutionPath,
@@ -27,6 +28,15 @@ export type {
 
 export class AccessMdbParser {
   public static async fetchCapabilities(): Promise<AccessCapabilitiesInfo | null> {
+    if (isTauriRuntime()) {
+      return {
+        platform: 'windows',
+        arch: 'x64',
+        oleDbAvailable: true,
+        mdbReaderAvailable: true,
+        supportedEngines: ['browser', 'server'],
+      } as unknown as AccessCapabilitiesInfo;
+    }
     try {
       const res = await fetch(getApiUrl('/api/access/capabilities'), {
         headers: getAuthHeaders(),
@@ -43,6 +53,9 @@ export class AccessMdbParser {
     fileName: string,
     password?: string
   ): Promise<AccessDatabaseMetadata> {
+    if (isTauriRuntime()) {
+      return this.parseAccessBuffer(buffer, fileName, password);
+    }
     const bytes = new Uint8Array(buffer);
     let binary = '';
     const chunkSize = 0x8000;

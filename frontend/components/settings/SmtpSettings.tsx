@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, Mail, Save, Server, ShieldCheck } from 'lucide-react';
 import { getApiUrl } from '../../stores/useConfigStore';
 import { getAuthHeaders } from '../../stores/useAuthStore';
-import { isTauriRuntime } from '../../services/tauriIpc';
+import { invokeIpc, isTauriRuntime } from '../../services/tauriIpc';
 import { sendLocalSmtpEmail } from '../../services/nativeDesktopService';
 import { useUIStore } from '../../stores/useUIStore';
 
@@ -37,6 +37,15 @@ export const SmtpSettings: React.FC = () => {
   useEffect(() => {
     const loadConfig = async () => {
       try {
+        if (isTauriRuntime()) {
+          const saved = await invokeIpc<string | null>('load_secure_secret', { key: 'smtp_config' });
+          if (saved) {
+            const parsed = JSON.parse(saved) as SmtpFormState;
+            setForm(parsed);
+            setActiveSource(parsed.enabled ? 'SMTP_UI' : 'DEMO_FALLBACK');
+          }
+          return;
+        }
         const res = await fetch(getApiUrl('/api/mailer/config'), { headers: getAuthHeaders() });
         if (res.ok) {
           const data = await res.json();
@@ -58,6 +67,15 @@ export const SmtpSettings: React.FC = () => {
     setIsSaving(true);
     setTestResult(null);
     try {
+      if (isTauriRuntime()) {
+        await invokeIpc('save_secure_secret', {
+          key: 'smtp_config',
+          value: JSON.stringify(form),
+        });
+        setActiveSource(form.enabled ? 'SMTP_UI' : 'DEMO_FALLBACK');
+        ui.addToast('SMTP-Konfiguration per Windows DPAPI verschlüsselt gespeichert.', 'success');
+        return;
+      }
       const res = await fetch(getApiUrl('/api/mailer/config'), {
         method: 'POST',
         headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
@@ -79,6 +97,20 @@ export const SmtpSettings: React.FC = () => {
     setIsTesting(true);
     setTestResult(null);
     try {
+      if (isTauriRuntime()) {
+        const nativeRes = await sendLocalSmtpEmail({
+          host: form.host,
+          port: Number(form.port) || 587,
+          username: form.user,
+          password: form.pass,
+          from: form.from,
+          to: form.from || form.user,
+          subject: 'DB Studio Pro Desktop – SMTP-Verbindungstest',
+          body: 'Dieser Test wurde direkt über die native Rust-SMTP-Engine gesendet.',
+        });
+        setTestResult({ success: nativeRes.success, message: nativeRes.message });
+        return;
+      }
       const res = await fetch(getApiUrl('/api/mailer/test'), {
         method: 'POST',
         headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
