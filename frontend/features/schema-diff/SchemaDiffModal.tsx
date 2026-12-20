@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, DbType } from '../../types/index';
 import { computeSchemaDiff } from './schemaDiffService';
 import { SchemaDiffInspector } from './components/SchemaDiffInspector';
@@ -35,6 +36,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
   onSnapshot,
   onClose
 }) => {
+  const { t } = useTranslation();
   const [activeView, setActiveView] = useState<'diff' | 'preflight' | 'scripts' | 'simulation'>('diff');
   const [selectedDbType, setSelectedDbType] = useState<DbType>(initialDbType || DbType.PostgreSQL);
   const [diffDirection, setDiffDirection] = useState<'UP' | 'DOWN'>('UP'); // 2-Wege: UP (Current vs Prev) or DOWN (Prev vs Current)
@@ -103,22 +105,22 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black tracking-tight">2-Wege Schema-Diff &amp; Migration Hub</h2>
+                <h2 className="text-lg font-black tracking-tight">{t('mid_mod.schema_diff.modal_title')}</h2>
                 <span className="bg-indigo-900/60 text-indigo-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-indigo-700">
-                  {diffDirection === 'UP' ? 'Studio ➔ Remote DB (Up)' : 'Remote DB ➔ Studio (Rollback)'}
+                  {diffDirection === 'UP' ? t('mid_mod.schema_diff.dir_up_badge') : t('mid_mod.schema_diff.dir_down_badge')}
                 </span>
                 {hasChanges ? (
                   <span className="bg-amber-900/60 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-700">
-                    {diffResult.changes.length} Änderung(en)
+                    {t('mid_mod.schema_diff.changes_badge', { count: diffResult.changes.length })}
                   </span>
                 ) : (
                   <span className="bg-emerald-900/60 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-700">
-                    Synchron
+                    {t('mid_mod.schema_diff.sync_badge')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Automatisierter Zwei-Wege-Vergleich zwischen Studio-Schema und Datenbanken (PostgreSQL, SQLite, MySQL, SQL Server).
+                {t('mid_mod.schema_diff.modal_subtitle')}
               </p>
             </div>
           </div>
@@ -142,7 +144,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             <button
               onClick={onClose}
               className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-              title="Schließen (Esc)"
+              title={t('mid_mod.schema_diff.close_esc_title')}
             >
               <X size={20} />
             </button>
@@ -152,7 +154,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
         {/* Sub-bar: Direction Toggle & Snapshot Actions */}
         <div className="bg-slate-100 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-500">2-Wege Diff-Richtung:</span>
+            <span className="font-semibold text-slate-500">{t('mid_mod.schema_diff.direction_label')}</span>
             <div className="flex items-center bg-slate-200 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-300 dark:border-slate-800">
               <button
                 onClick={() => setDiffDirection('UP')}
@@ -162,7 +164,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
-                Vorwärts-Migration (Up)
+                {t('mid_mod.schema_diff.btn_up')}
               </button>
               <button
                 onClick={() => setDiffDirection('DOWN')}
@@ -172,7 +174,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
-                Rückgängig / Rollback (Down)
+                {t('mid_mod.schema_diff.btn_down')}
               </button>
             </div>
           </div>
@@ -185,10 +187,10 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                   ? 'bg-emerald-600 text-white'
                   : 'bg-indigo-600 hover:bg-indigo-700 text-white'
               }`}
-              title="Aktuellen Stand als neuen Baseline-Snapshot speichern"
+              title={t('mid_mod.schema_diff.snapshot_title')}
             >
               {snapshotSuccess ? <Check size={13} /> : <Camera size={13} />}
-              <span>{snapshotSuccess ? 'Snapshot gespeichert!' : 'Baseline Snapshot setzen'}</span>
+              <span>{snapshotSuccess ? t('mid_mod.schema_diff.snapshot_saved') : t('mid_mod.schema_diff.snapshot_set')}</span>
             </button>
           </div>
         </div>
@@ -205,7 +207,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               }`}
             >
               <RefreshCw size={13} />
-              <span>Visueller Schema-Diff</span>
+              <span>{t('mid_mod.schema_diff.tab_diff')}</span>
               {diffResult.changes.length > 0 && (
                 <span className="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">
                   {diffResult.changes.length}
@@ -221,7 +223,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               }`}
             >
               <ShieldCheck size={13} />
-              <span>Pre-Flight Risk Check</span>
+              <span>{t('mid_mod.schema_diff.tab_preflight')}</span>
               {diffResult.preFlight.overallRisk === 'critical' && (
                 <span className="bg-rose-100 text-rose-700 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">
                   !
@@ -237,7 +239,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               }`}
             >
               <Code size={13} />
-              <span>Flyway, Liquibase &amp; SQL Code</span>
+              <span>{t('mid_mod.schema_diff.tab_scripts')}</span>
             </button>
             <button
               onClick={() => setActiveView('simulation')}
@@ -248,7 +250,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               }`}
             >
               <Terminal size={13} />
-              <span>Live Test-Simulation</span>
+              <span>{t('mid_mod.schema_diff.tab_simulation')}</span>
             </button>
           </div>
         </div>
@@ -259,11 +261,11 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-extrabold text-sm text-slate-800 dark:text-slate-200">Erkannte Schema-Änderungen ({selectedDbType})</h3>
+                  <h3 className="font-extrabold text-sm text-slate-800 dark:text-slate-200">{t('mid_mod.schema_diff.detected_changes_heading', { db: selectedDbType })}</h3>
                   <p className="text-xs text-slate-500">
                     {diffDirection === 'UP'
-                      ? 'Änderungen vom aktuellen Studio-Schema gegenüber der Baseline.'
-                      : 'Rollback-Änderungen, um auf den Baseline-Stand zurückzukehren.'}
+                      ? t('mid_mod.schema_diff.diff_up_desc')
+                      : t('mid_mod.schema_diff.diff_down_desc')}
                   </p>
                 </div>
               </div>
@@ -286,10 +288,10 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                   <div className="space-y-1">
                     <h4 className="text-sm font-bold text-white flex items-center gap-2">
                       <Terminal size={16} className="text-indigo-400" />
-                      Live Schema-Diff Simulator für {selectedDbType}
+                      {t('mid_mod.schema_diff.sim_title', { db: selectedDbType })}
                     </h4>
                     <p className="text-xs text-slate-400">
-                      Simuliert die Ausführung der DDL-Migration gegen eine virtuelle {selectedDbType} Sandbox-Instanz.
+                      {t('mid_mod.schema_diff.sim_subtitle', { db: selectedDbType })}
                     </p>
                   </div>
                   <button
@@ -298,13 +300,13 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                     className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer"
                   >
                     <Play size={13} className={simulationRunning ? 'animate-spin' : ''} />
-                    <span>{simulationRunning ? 'Simuliere...' : 'Simulation starten'}</span>
+                    <span>{simulationRunning ? t('mid_mod.schema_diff.sim_running') : t('mid_mod.schema_diff.sim_start')}</span>
                   </button>
                 </div>
 
                 <div className="bg-black/90 p-4 rounded-lg border border-slate-850 font-mono text-xs text-indigo-300/90 space-y-1 min-h-[160px]">
                   {simulationLogs.length === 0 ? (
-                    <div className="text-slate-600 italic">Klicken Sie auf "Simulation starten", um den 2-Wege DDL-Lauf zu testen.</div>
+                    <div className="text-slate-600 italic">{t('mid_mod.schema_diff.sim_empty')}</div>
                   ) : (
                     simulationLogs.map((log, i) => (
                       <div key={i} className="leading-relaxed">{log}</div>
@@ -320,13 +322,13 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
         <div className="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
           <div className="text-xs text-slate-500 flex items-center gap-1.5">
             <AlertCircle size={13} className="text-slate-400" />
-            <span>2-Wege DDL-Generierung mit Zero-Downtime Empfehlungen &amp; Multi-DB Dialekten</span>
+            <span>{t('mid_mod.schema_diff.footer_info')}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors cursor-pointer"
           >
-            Schließen
+            {t('mid_mod.schema_diff.close_btn')}
           </button>
         </div>
 

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, QueryColumn, SelectQuery, Relationship } from '../../../types/index';
 import { 
   Play, 
@@ -26,6 +27,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
   relationships,
   generatedSql,
 }) => {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -41,7 +43,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
           columns: [],
           executionTimeMs: 0,
           totalMatchingCount: 0,
-          error: 'Keine Spalten oder Quelltabellen ausgewählt.'
+          error: t('queries.live_preview.no_cols_error')
         };
       }
 
@@ -54,7 +56,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
           columns: activeColumns.map(c => c.alias || c.fieldName),
           executionTimeMs: 0,
           totalMatchingCount: 0,
-          error: 'Quelltabelle enthält noch keine Daten.'
+          error: t('queries.live_preview.no_data_error')
         };
       }
 
@@ -151,7 +153,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
           if (col.isCalculated && col.expression) {
             // Simple calculation expression simulation
             try {
-              out[header] = 'Berechnet';
+              out[header] = t('queries.live_preview.calculated');
             } catch {
               out[header] = '-';
             }
@@ -178,7 +180,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
         columns: [],
         executionTimeMs: 0,
         totalMatchingCount: 0,
-        error: err?.message || 'Fehler bei der Live-Ausführung'
+        error: err?.message || t('queries.live_preview.exec_error')
       };
     }
   }, [selectQuery, tables, relationships, refreshTrigger]);
@@ -198,10 +200,10 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 font-bold text-emerald-400">
             <CheckCircle2 size={13} className="text-emerald-400 animate-pulse" />
-            Live-Daten-Vorschau
+            {t('queries.live_preview.title')}
           </span>
           <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">
-            {totalMatchingCount} {totalMatchingCount === 1 ? 'Zeile' : 'Zeilen'} (Top 25)
+            {totalMatchingCount} {totalMatchingCount === 1 ? t('queries.live_preview.row_singular') : t('queries.live_preview.row_plural')} (Top 25)
           </span>
           <span className="text-[10px] text-slate-400 flex items-center gap-1">
             <Clock size={11} /> {executionTimeMs} ms
@@ -214,7 +216,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
             <Search size={11} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Treffer filtern..."
+              placeholder={t('queries.live_preview.filter_placeholder')}
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               className="bg-slate-900 border border-slate-700 text-slate-200 text-[11px] rounded pl-6 pr-2 py-0.5 focus:outline-none focus:border-emerald-500 w-36"
@@ -226,7 +228,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
             type="button"
             onClick={() => setRefreshTrigger(prev => prev + 1)}
             className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-slate-200 transition-colors"
-            title="Daten manuell aktualisieren"
+            title={t('queries.live_preview.refresh_tooltip')}
           >
             <RefreshCw size={12} />
           </button>
@@ -243,7 +245,7 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
         ) : filteredPreview.length === 0 ? (
           <div className="p-4 text-center text-slate-500 flex flex-col items-center justify-center h-full gap-1">
             <Database size={20} className="text-slate-600" />
-            <p className="text-xs">Keine Datenzeilen entsprechen den aktuellen Kriterien.</p>
+            <p className="text-xs">{t('queries.live_preview.no_matching_rows')}</p>
           </div>
         ) : (
           <table className="w-full text-left border-collapse font-sans text-xs">

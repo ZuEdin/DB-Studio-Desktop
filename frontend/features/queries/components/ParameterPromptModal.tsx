@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { QueryParameter } from '../../../types';
 import { Play, X, AlertCircle } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
   parameters = [],
   onExecute,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const [values, setValues] = useState<Record<string, any>>(() => {
@@ -31,7 +33,7 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
     const newErrors: Record<string, string> = {};
     parameters.forEach((p) => {
       if (p.required && (values[p.name] === undefined || values[p.name] === '')) {
-        newErrors[p.name] = 'Pflichtfeld';
+        newErrors[p.name] = t('queries.param_prompt.required_error');
       }
     });
 
@@ -52,8 +54,8 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
           <div className="flex items-center gap-2">
             <Play className="w-5 h-5 text-emerald-400" />
             <div>
-              <h3 className="font-bold text-base">Parameterwerte eingeben</h3>
-              <p className="text-xs text-slate-400">Bitte füllen Sie die geforderten Filterwerte für diese Abfrage aus</p>
+              <h3 className="font-bold text-base">{t('queries.param_prompt.title')}</h3>
+              <p className="text-xs text-slate-400">{t('queries.param_prompt.subtitle')}</p>
             </div>
           </div>
           <button
@@ -87,7 +89,7 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
                     onChange={(e) => setValues({ ...values, [param.name]: e.target.checked })}
                     className="w-4 h-4 text-emerald-600 rounded border-slate-300"
                   />
-                  <span className="text-xs text-slate-700 font-medium">Aktivieren (Wahr)</span>
+                  <span className="text-xs text-slate-700 font-medium">{t('queries.param_prompt.enable_true')}</span>
                 </label>
               ) : param.type === 'DATE' ? (
                 <input
@@ -103,7 +105,7 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
                   type={param.type === 'NUMBER' ? 'number' : 'text'}
                   value={values[param.name] || ''}
                   onChange={(e) => setValues({ ...values, [param.name]: e.target.value })}
-                  placeholder={param.defaultValue ? `Standard: ${param.defaultValue}` : ''}
+                  placeholder={param.defaultValue ? t('queries.param_prompt.default_placeholder', { value: param.defaultValue }) : ''}
                   className={`w-full border rounded-lg px-3 py-2 text-xs bg-white ${
                     errors[param.name] ? 'border-red-500 focus:ring-red-400' : 'border-slate-300 focus:ring-indigo-500'
                   }`}
@@ -125,14 +127,14 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
           >
-            Abbrechen
+            {t('queries.common.cancel')}
           </button>
           <button
             onClick={handleRun}
             className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Play size={14} />
-            Abfrage ausführen
+            {t('queries.param_prompt.run_query')}
           </button>
         </div>
       </div>

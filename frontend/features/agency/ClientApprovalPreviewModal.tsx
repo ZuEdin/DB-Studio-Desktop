@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, CheckCircle, ShieldCheck, MessageSquare, Send, Award, Table as TableIcon, Layers } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -17,17 +18,18 @@ interface Comment {
 }
 
 export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProps> = ({ isOpen, onClose }) => {
+  const { t, i18n } = useTranslation();
   const { tables, relationships, projectName } = useProjectStore();
   const { addToast } = useUIStore();
 
   const [selectedTable, setSelectedTable] = useState<string>(tables[0]?.name || '');
-  const [comments, setComments] = useState<Comment[]>([
+  const [comments, setComments] = useState<Comment[]>(() => [
     {
       id: '1',
       tableName: tables[0]?.name || 'System',
-      author: 'Kunde (Projektleiter)',
-      text: 'Bitte noch ein Feld "Kostenstelle" ergänzen, ansonsten passt die Struktur sehr gut.',
-      timestamp: 'Heute, 11:30',
+      author: t('mid_mod.agency.default_comment_author'),
+      text: t('mid_mod.agency.default_comment_text'),
+      timestamp: t('mid_mod.agency.default_comment_time'),
     },
   ]);
   const [newCommentText, setNewCommentText] = useState('');
@@ -44,20 +46,20 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
     const newC: Comment = {
       id: Date.now().toString(),
       tableName: selectedTable,
-      author: clientAuthor || 'Kunde',
+      author: clientAuthor || t('mid_mod.agency.client_fallback'),
       text: newCommentText.trim(),
-      timestamp: 'Gerade eben',
+      timestamp: t('mid_mod.agency.just_now'),
     };
     setComments([...comments, newC]);
     setNewCommentText('');
-    addToast('Kommentar zum Datenmodell erfolgreich hinterlegt.', 'success');
+    addToast(t('mid_mod.agency.comment_added_toast'), 'success');
   };
 
   const handleApprove = () => {
     setIsApproved(true);
-    const dateStr = new Date().toLocaleString('de-DE');
+    const dateStr = new Date().toLocaleString(i18n.language || 'de-DE');
     setApprovedAt(dateStr);
-    addToast(`Datenmodell von ${clientAuthor || 'Kunde'} freigegeben!`, 'success');
+    addToast(t('mid_mod.agency.approved_toast', { author: clientAuthor || t('mid_mod.agency.client_fallback') }), 'success');
   };
 
   return (
@@ -71,15 +73,15 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white">Kunden-Abnahme-Modus (Client Read-Only)</h2>
+                <h2 className="text-lg font-bold text-white">{t('mid_mod.agency.approval_title')}</h2>
                 {isApproved && (
                   <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-full flex items-center gap-1">
-                    <CheckCircle size={12} /> Model Freigegeben
+                    <CheckCircle size={12} /> {t('mid_mod.agency.approved_badge')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-400">
-                Schreibgeschützte Vorab-Präsentation für den Kunden mit Kommentier- &amp; Freigabefunktion
+                {t('mid_mod.agency.approval_subtitle')}
               </p>
             </div>
           </div>
@@ -93,7 +95,7 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
           {/* Sidebar Tables */}
           <div className="w-64 bg-slate-950/60 border-r border-slate-800 p-4 space-y-2 overflow-y-auto">
             <div className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">
-              Tabellen ({tables.length})
+              {t('mid_mod.agency.tables_count', { count: tables.length })}
             </div>
             {tables.map((t) => (
               <button
@@ -123,10 +125,10 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                   <div>
                     <h3 className="text-xl font-black text-white flex items-center gap-2">
-                      <Layers className="text-blue-400" /> Tabelle: {activeTableObj.name}
+                      <Layers className="text-blue-400" /> {t('mid_mod.agency.table_heading', { name: activeTableObj.name })}
                     </h3>
                     <p className="text-xs text-slate-400 mt-1">
-                      Enthält {activeTableObj.fields?.length || 0} Felder und {activeTableObj.data?.length || 0} Beispiel-Datensätze.
+                      {t('mid_mod.agency.table_summary', { fields: activeTableObj.fields?.length || 0, rows: activeTableObj.data?.length || 0 })}
                     </p>
                   </div>
                 </div>
@@ -136,11 +138,11 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
                   <table className="w-full text-left text-xs text-slate-300">
                     <thead className="bg-slate-900/90 text-slate-400 uppercase text-[10px] font-extrabold">
                       <tr>
-                        <th className="px-4 py-3">Feldname</th>
-                        <th className="px-4 py-3">Datentyp</th>
-                        <th className="px-4 py-3">PK</th>
-                        <th className="px-4 py-3">Pflichtfeld</th>
-                        <th className="px-4 py-3">Eindeutig</th>
+                        <th className="px-4 py-3">{t('mid_mod.agency.col_field')}</th>
+                        <th className="px-4 py-3">{t('mid_mod.agency.col_type')}</th>
+                        <th className="px-4 py-3">{t('mid_mod.agency.col_pk')}</th>
+                        <th className="px-4 py-3">{t('mid_mod.agency.col_required')}</th>
+                        <th className="px-4 py-3">{t('mid_mod.agency.col_unique')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800">
@@ -152,11 +154,11 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
                               {f.type}
                             </span>
                           </td>
-                          <td className="px-4 py-2.5">{f.isPrimaryKey ? '🔑 Ja' : '-'}</td>
+                          <td className="px-4 py-2.5">{f.isPrimaryKey ? t('mid_mod.agency.pk_yes') : '-'}</td>
                           <td className="px-4 py-2.5">
-                            {f.allowNull === false || f.isNullable === false ? 'Ja' : 'Nein'}
+                            {f.allowNull === false || f.isNullable === false ? t('mid_mod.agency.yes') : t('mid_mod.agency.no')}
                           </td>
-                          <td className="px-4 py-2.5">{f.isUnique ? 'Ja' : '-'}</td>
+                          <td className="px-4 py-2.5">{f.isUnique ? t('mid_mod.agency.yes') : '-'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -164,7 +166,7 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
                 </div>
               </>
             ) : (
-              <div className="text-center text-slate-500 py-12">Keine Tabelle ausgewählt.</div>
+              <div className="text-center text-slate-500 py-12">{t('mid_mod.agency.no_table_selected')}</div>
             )}
           </div>
 
@@ -173,7 +175,7 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
             {/* Feedback / Comments */}
             <div className="space-y-4">
               <h4 className="text-xs font-extrabold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                <MessageSquare size={14} className="text-amber-400" /> Kunden-Feedback
+                <MessageSquare size={14} className="text-amber-400" /> {t('mid_mod.agency.feedback_heading')}
               </h4>
 
               <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
@@ -185,7 +187,7 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
                     </div>
                     <p className="text-xs text-slate-200">{c.text}</p>
                     <span className="inline-block text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">
-                      Anmerkung zu #{c.tableName}
+                      {t('mid_mod.agency.note_on_table', { table: c.tableName })}
                     </span>
                   </div>
                 ))}
@@ -195,14 +197,14 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
               <div className="space-y-2 pt-2">
                 <input
                   type="text"
-                  placeholder="Ihr Name (z.B. Kunde Max)"
+                  placeholder={t('mid_mod.agency.your_name_placeholder')}
                   value={clientAuthor}
                   onChange={(e) => setClientAuthor(e.target.value)}
                   className="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white"
                 />
                 <textarea
                   rows={2}
-                  placeholder={`Anmerkung zu ${selectedTable}...`}
+                  placeholder={t('mid_mod.agency.note_placeholder', { table: selectedTable })}
                   value={newCommentText}
                   onChange={(e) => setNewCommentText(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white"
@@ -211,7 +213,7 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
                   onClick={handleAddComment}
                   className="w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 transition"
                 >
-                  <Send size={12} /> Kommentar absenden
+                  <Send size={12} /> {t('mid_mod.agency.send_comment_btn')}
                 </button>
               </div>
             </div>
@@ -221,9 +223,9 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
               {isApproved ? (
                 <div className="p-4 bg-emerald-950/60 border border-emerald-800/60 rounded-xl text-center space-y-2">
                   <Award className="w-8 h-8 text-emerald-400 mx-auto" />
-                  <div className="text-xs font-black text-emerald-300">Offiziell Freigegeben</div>
+                  <div className="text-xs font-black text-emerald-300">{t('mid_mod.agency.officially_approved')}</div>
                   <div className="text-[10px] text-emerald-400">
-                    Freigabe erteilt am {approvedAt} von {clientAuthor}
+                    {t('mid_mod.agency.approved_at_by', { date: approvedAt, author: clientAuthor })}
                   </div>
                 </div>
               ) : (
@@ -231,7 +233,7 @@ export const ClientApprovalPreviewModal: React.FC<ClientApprovalPreviewModalProp
                   onClick={handleApprove}
                   className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition"
                 >
-                  <CheckCircle size={16} /> Datenmodell Jetzt Freigeben
+                  <CheckCircle size={16} /> {t('mid_mod.agency.approve_now_btn')}
                 </button>
               )}
             </div>

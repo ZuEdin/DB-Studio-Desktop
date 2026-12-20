@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { NextcloudAppConfig } from '../../../types/nextcloud';
 import { Table, Form, Report, Query } from '../../../types/index';
 import { Database, FileText, Layout, Eye, CheckSquare, Square } from 'lucide-react';
@@ -20,6 +21,7 @@ export const NcEntitySelectorTab: React.FC<NcEntitySelectorTabProps> = ({
   reports,
   queries
 }) => {
+  const { t } = useTranslation();
   const toggleTable = (id: string) => {
     const current = config.includedTableIds || [];
     const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
@@ -60,14 +62,14 @@ export const NcEntitySelectorTab: React.FC<NcEntitySelectorTabProps> = ({
           <div className="flex items-center gap-2">
             <Database size={16} className="text-blue-600" />
             <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              Tabellen & REST-API-Controller ({tables.length})
+              {t('nextcloud.entities.tables_title', { count: tables.length })}
             </h4>
           </div>
           <button
             onClick={toggleAllTables}
             className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline"
           >
-            {(config.includedTableIds || []).length === tables.length ? 'Alle abwählen' : 'Alle auswählen'}
+            {(config.includedTableIds || []).length === tables.length ? t('nextcloud.entities.deselect_all') : t('nextcloud.entities.select_all')}
           </button>
         </div>
 
@@ -89,7 +91,7 @@ export const NcEntitySelectorTab: React.FC<NcEntitySelectorTabProps> = ({
                     <span>📊</span> {table.name}
                   </div>
                   <div className="text-[10px] text-slate-500 mt-1">
-                    {table.fields?.length || 0} Spalten • {table.data?.length || 0} Datensätze
+                    {t('nextcloud.entities.table_stats', { cols: table.fields?.length || 0, rows: table.data?.length || 0 })}
                   </div>
                   <div className="text-[10px] font-mono text-blue-600 dark:text-blue-400 mt-1">
                     /api/v1/{table.name.toLowerCase()}
@@ -110,7 +112,7 @@ export const NcEntitySelectorTab: React.FC<NcEntitySelectorTabProps> = ({
           <div className="bg-slate-50 dark:bg-slate-900/60 px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
             <Layout size={16} className="text-indigo-600" />
             <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              Formulare in Vue.js einbetten ({forms.length})
+              {t('nextcloud.entities.forms_title', { count: forms.length })}
             </h4>
           </div>
           <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -131,7 +133,7 @@ export const NcEntitySelectorTab: React.FC<NcEntitySelectorTabProps> = ({
                       <span>📝</span> {form.name}
                     </div>
                     <div className="text-[10px] text-slate-500 mt-1">
-                      {form.fields?.length || 0} Felder
+                      {t('nextcloud.entities.fields_count', { count: form.fields?.length || 0 })}
                     </div>
                   </div>
                   <div>
@@ -150,7 +152,7 @@ export const NcEntitySelectorTab: React.FC<NcEntitySelectorTabProps> = ({
           <div className="bg-slate-50 dark:bg-slate-900/60 px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
             <Eye size={16} className="text-emerald-600" />
             <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              Gespeicherte Abfragen als REST-Views ({queries.length})
+              {t('nextcloud.entities.queries_title', { count: queries.length })}
             </h4>
           </div>
           <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

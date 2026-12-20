@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FileCode2, Upload, Check, X, Building2, Package, Receipt, Sparkles, FileText } from 'lucide-react';
 import { Table, Field } from '../../../types';
 import { GaebParser } from '../../industry-interfaces/gaeb/gaebParser';
@@ -19,6 +20,7 @@ export const GaebDatanormImportModal: React.FC<GaebDatanormImportModalProps> = (
   onAppendToCurrentTable,
   currentTable,
 }) => {
+  const { t } = useTranslation();
   const [importType, setImportType] = useState<'gaeb' | 'datanorm' | 'zugferd'>('gaeb');
   const [fileContent, setFileContent] = useState<string>('');
   const [fileName, setFileName] = useState<string>('');
@@ -184,8 +186,8 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
               <FileCode2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm">Branchen-Import Bridge (GAEB / DATANORM / ZUGFeRD)</h3>
-              <p className="text-xs text-slate-400">Automatische Tabellenerstellung mit Bau- &amp; Finanz-Datentypen</p>
+              <h3 className="font-bold text-sm">{t('tables_ex.gaeb_import.title')}</h3>
+              <p className="text-xs text-slate-400">{t('tables_ex.gaeb_import.subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
@@ -198,7 +200,7 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
           {/* Format Selector Tabs */}
           <div>
             <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-2">
-              1. Import-Format wählen:
+              {t('tables_ex.gaeb_import.step1_label')}
             </label>
             <div className="grid grid-cols-3 gap-3">
               <button
@@ -211,9 +213,9 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
                 }`}
               >
                 <div className="flex items-center gap-2 font-bold text-slate-800 text-xs">
-                  <Building2 className="w-4 h-4 text-emerald-600" /> GAEB (X83/D83)
+                  <Building2 className="w-4 h-4 text-emerald-600" /> {t('tables_ex.gaeb_import.gaeb_title')}
                 </div>
-                <span className="text-[11px] text-slate-500">Leistungsverzeichnisse, Positionen &amp; OZ</span>
+                <span className="text-[11px] text-slate-500">{t('tables_ex.gaeb_import.gaeb_desc')}</span>
               </button>
 
               <button
@@ -226,9 +228,9 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
                 }`}
               >
                 <div className="flex items-center gap-2 font-bold text-slate-800 text-xs">
-                  <Package className="w-4 h-4 text-emerald-600" /> DATANORM 4/5
+                  <Package className="w-4 h-4 text-emerald-600" /> {t('tables_ex.gaeb_import.datanorm_title')}
                 </div>
-                <span className="text-[11px] text-slate-500">Artikelstammdaten &amp; Materialpreise</span>
+                <span className="text-[11px] text-slate-500">{t('tables_ex.gaeb_import.datanorm_desc')}</span>
               </button>
 
               <button
@@ -241,9 +243,9 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
                 }`}
               >
                 <div className="flex items-center gap-2 font-bold text-slate-800 text-xs">
-                  <Receipt className="w-4 h-4 text-emerald-600" /> ZUGFeRD / Factur-X
+                  <Receipt className="w-4 h-4 text-emerald-600" /> {t('tables_ex.gaeb_import.zugferd_title')}
                 </div>
-                <span className="text-[11px] text-slate-500">E-Rechnungen nach EU-Norm EN16931</span>
+                <span className="text-[11px] text-slate-500">{t('tables_ex.gaeb_import.zugferd_desc')}</span>
               </button>
             </div>
           </div>
@@ -260,10 +262,10 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
             <label htmlFor="industry-file-input" className="cursor-pointer flex flex-col items-center gap-2">
               <Upload className="w-6 h-6 text-slate-400" />
               <span className="text-xs font-semibold text-slate-700">
-                {fileName ? `Ausgewählt: ${fileName}` : 'Datei hierher ziehen oder durchsuchen'}
+                {fileName ? t('tables_ex.gaeb_import.selected_file', { name: fileName }) : t('tables_ex.gaeb_import.drop_hint')}
               </span>
               <span className="text-[11px] text-slate-400">
-                Unterstützt GAEB XML (.x83/.x84), DA11, DATANORM (.001) und ZUGFeRD (.xml)
+                {t('tables_ex.gaeb_import.supported_formats')}
               </span>
             </label>
           </div>
@@ -273,9 +275,9 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Vorschau der geparsten Datensätze ({parsedItems.length}):
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> {t('tables_ex.gaeb_import.preview_heading', { count: parsedItems.length })}
                 </span>
-                <span className="text-emerald-700 font-mono text-[11px]">Bereit für Schema-Mapping</span>
+                <span className="text-emerald-700 font-mono text-[11px]">{t('tables_ex.gaeb_import.ready_for_mapping')}</span>
               </div>
               <div className="max-h-40 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100 text-xs bg-white">
                 {parsedItems.map((item, idx) => (
@@ -296,14 +298,14 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
         {/* Footer */}
         <div className="px-6 py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between shrink-0">
           <button onClick={onClose} className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800">
-            Abbrechen
+            {t('tables.common.cancel')}
           </button>
           <button
             onClick={handleExecuteImport}
             disabled={parsedItems.length === 0}
             className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
           >
-            <Check className="w-4 h-4" /> Tabelle generieren &amp; importieren
+            <Check className="w-4 h-4" /> {t('tables_ex.gaeb_import.generate_and_import')}
           </button>
         </div>
       </div>

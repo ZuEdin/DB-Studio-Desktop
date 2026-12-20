@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal, Plus, Trash2, Filter, X, Check, RotateCcw } from 'lucide-react';
 import { Field } from '../../../types/index';
 import { AdvancedFilterRule, MatchMode, FilterOperator } from '../../../hooks/useDataFilter';
@@ -14,18 +15,18 @@ interface AdvancedFilterModalProps {
   onReset: () => void;
 }
 
-const OPERATOR_OPTIONS: { label: string; value: FilterOperator; needsValue: boolean }[] = [
-  { label: 'Enthält (contains)', value: 'contains', needsValue: true },
-  { label: 'Gleicht (=)', value: 'equals', needsValue: true },
-  { label: 'Ungleich (!=)', value: 'not_equals', needsValue: true },
-  { label: 'Beginnt mit', value: 'starts_with', needsValue: true },
-  { label: 'Endet mit', value: 'ends_with', needsValue: true },
-  { label: 'Größer als (>)', value: 'greater_than', needsValue: true },
-  { label: 'Größer gleich (>=)', value: 'greater_equal', needsValue: true },
-  { label: 'Kleiner als (<)', value: 'less_than', needsValue: true },
-  { label: 'Kleiner gleich (<=)', value: 'less_equal', needsValue: true },
-  { label: 'Ist Leer / NULL', value: 'is_empty', needsValue: false },
-  { label: 'Ist NICHT Leer', value: 'is_not_empty', needsValue: false },
+const OPERATOR_OPTIONS: { labelKey: string; value: FilterOperator; needsValue: boolean }[] = [
+  { labelKey: 'tables_ex.adv_filter.op_contains', value: 'contains', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_equals', value: 'equals', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_not_equals', value: 'not_equals', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_starts_with', value: 'starts_with', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_ends_with', value: 'ends_with', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_greater_than', value: 'greater_than', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_greater_equal', value: 'greater_equal', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_less_than', value: 'less_than', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_less_equal', value: 'less_equal', needsValue: true },
+  { labelKey: 'tables_ex.adv_filter.op_is_empty', value: 'is_empty', needsValue: false },
+  { labelKey: 'tables_ex.adv_filter.op_is_not_empty', value: 'is_not_empty', needsValue: false },
 ];
 
 export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
@@ -38,6 +39,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
   onClose,
   onReset
 }) => {
+  const { t } = useTranslation();
   const [localRules, setLocalRules] = useState<AdvancedFilterRule[]>(
     initialRules.length > 0 
       ? initialRules 
@@ -81,8 +83,8 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
               <SlidersHorizontal className="text-indigo-400" size={20} />
             </div>
             <div>
-              <h2 className="font-bold text-base">Erweiterter Filter & Kriterien</h2>
-              <p className="text-xs text-slate-400">Kombinieren Sie mehrere Bedingungen für präzise Abfragen</p>
+              <h2 className="font-bold text-base">{t('tables_ex.adv_filter.title')}</h2>
+              <p className="text-xs text-slate-400">{t('tables_ex.adv_filter.subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
@@ -95,7 +97,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
           
           {/* Match Mode Toggle */}
           <div className="bg-white p-4 rounded-lg border border-slate-200 flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">Verknüpfungs-Modus:</span>
+            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">{t('tables_ex.adv_filter.match_mode_label')}</span>
             <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
               <button
                 type="button"
@@ -106,7 +108,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                UND (Alle Bedingungen)
+                {t('tables_ex.adv_filter.mode_and')}
               </button>
               <button
                 type="button"
@@ -117,7 +119,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                ODER (Mindestens eine)
+                {t('tables_ex.adv_filter.mode_or')}
               </button>
             </div>
           </div>
@@ -125,13 +127,13 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
           {/* Filter Rules List */}
           <div className="space-y-3">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider px-1">
-              <span>Filter-Bedingungen</span>
-              <span>{localRules.length} Regel(n)</span>
+              <span>{t('tables_ex.adv_filter.conditions_label')}</span>
+              <span>{t('tables_ex.adv_filter.rules_count', { count: localRules.length })}</span>
             </div>
 
             {localRules.length === 0 ? (
               <div className="p-8 text-center bg-white rounded-lg border border-dashed border-slate-300 text-slate-400 text-sm">
-                Keine Filter-Regeln definiert. Klicken Sie unten auf "Bedingung hinzufügen".
+                {t('tables_ex.adv_filter.empty_hint')}
               </div>
             ) : (
               localRules.map((rule, idx) => {
@@ -162,7 +164,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                       className="text-xs bg-slate-50 border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1"
                     >
                       {OPERATOR_OPTIONS.map(op => (
-                        <option key={op.value} value={op.value}>{op.label}</option>
+                        <option key={op.value} value={op.value}>{t(op.labelKey)}</option>
                       ))}
                     </select>
 
@@ -171,13 +173,13 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                       <input
                         type="text"
                         value={rule.value}
-                        placeholder="Wert eingeben..."
+                        placeholder={t('tables_ex.adv_filter.value_placeholder')}
                         onChange={(e) => handleUpdateRule(rule.id, { value: e.target.value })}
                         className="text-xs bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1"
                       />
                     ) : (
                       <div className="flex-1 text-xs text-slate-400 italic px-2 py-1 bg-slate-100 rounded border border-slate-200">
-                        (Kein Wert erforderlich)
+                        {t('tables_ex.adv_filter.no_value_needed')}
                       </div>
                     )}
 
@@ -186,7 +188,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                       type="button"
                       onClick={() => handleRemoveRule(rule.id)}
                       className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors"
-                      title="Regel entfernen"
+                      title={t('tables_ex.adv_filter.remove_rule_tooltip')}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -200,17 +202,17 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
               onClick={handleAddRule}
               className="w-full py-2.5 border-2 border-dashed border-indigo-200 hover:border-indigo-500 text-indigo-600 bg-indigo-50/50 hover:bg-indigo-50 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all"
             >
-              <Plus size={14} /> Weitere Bedingung hinzufügen
+              <Plus size={14} /> {t('tables_ex.adv_filter.add_condition')}
             </button>
           </div>
 
           {/* Wildcard Info Tip */}
           <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-xs text-indigo-900 space-y-1">
             <div className="font-bold flex items-center gap-1.5 text-indigo-950">
-              <span>💡 Platzhalter-Unterstützung (Wildcards):</span>
+              <span>{t('tables_ex.adv_filter.wildcard_title')}</span>
             </div>
             <p className="text-2xs text-indigo-800 leading-relaxed">
-              Verwenden Sie <strong>*</strong> als Platzhalter für beliebige Zeichenfolgen (z. B. <code className="bg-indigo-100 px-1 py-0.5 rounded font-mono text-indigo-900">*GmbH</code> für Endet mit, <code className="bg-indigo-100 px-1 py-0.5 rounded font-mono text-indigo-900">Herr*</code> für Beginnt mit, <code className="bg-indigo-100 px-1 py-0.5 rounded font-mono text-indigo-900">*text*</code> für Enthält) oder <strong>?</strong> für genau ein Zeichen.
+              {t('tables_ex.adv_filter.wildcard_desc')}
             </p>
           </div>
 
@@ -219,11 +221,11 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
             <div className="flex items-center gap-2">
               <Filter size={15} className="text-amber-600" />
               <span>
-                Aktuelle Datenbasis: <strong>{totalRecordsCount}</strong> Datensätze.
+                {t('tables_ex.adv_filter.base_count_prefix')} <strong>{totalRecordsCount}</strong> {t('tables_ex.adv_filter.base_count_suffix')}
               </span>
             </div>
             <span className="font-semibold text-indigo-900">
-              {localRules.length} Kriterium/Kriterien bereit
+              {t('tables_ex.adv_filter.criteria_ready', { count: localRules.length })}
             </span>
           </div>
 
@@ -239,7 +241,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
             }}
             className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg font-medium flex items-center gap-1.5 transition-colors"
           >
-            <RotateCcw size={14} /> Filter zurücksetzen
+            <RotateCcw size={14} /> {t('tables_ex.adv_filter.reset_filter')}
           </button>
 
           <div className="flex items-center gap-3">
@@ -248,14 +250,14 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
             >
-              Abbrechen
+              {t('tables.common.cancel')}
             </button>
             <button
               type="button"
               onClick={handleSave}
               className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-md flex items-center gap-2 transition-colors"
             >
-              <Check size={14} /> Filter anwenden
+              <Check size={14} /> {t('tables_ex.adv_filter.apply_filter')}
             </button>
           </div>
         </div>

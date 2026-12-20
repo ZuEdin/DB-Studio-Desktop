@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Code2, Download, Copy, Check, Terminal, Cpu, Layers, Server, Globe, FileCode, ShieldCheck, Database, Box } from 'lucide-react';
 import { Table, Relationship } from '../../types';
 import { generateDotNet10Solution } from '../../utils/generators/dotnet10Generator';
@@ -49,6 +50,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
   tables,
   relationships,
 }) => {
+  const { t } = useTranslation();
   const [activeStack, setActiveStack] = useState<CodeGenStack>('DOTNET_10');
   const [selectedFilePath, setSelectedFilePath] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -143,7 +145,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
   const { requireConfirmation } = useDisclaimerStore();
 
   const handleCopy = () => {
-    requireConfirmation(`Code-Kopie (${activeStack})`, () => {
+    requireConfirmation(t('small_mod.codegen.confirm_copy', { stack: activeStack }), () => {
       navigator.clipboard.writeText(fileContent);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
@@ -151,7 +153,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
   };
 
   const handleSaveToIndexedDB = () => {
-    requireConfirmation(`IndexedDB Quellcode-Sicherung (${activeStack})`, async () => {
+    requireConfirmation(t('small_mod.codegen.confirm_indexeddb', { stack: activeStack }), async () => {
       await saveCodeProjectToIndexedDB({
         id: `proj_${Date.now()}`,
         projectName: `Project_${activeStack}`,
@@ -161,12 +163,12 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
         zipSizeKb: Math.round(JSON.stringify(generatedFiles).length / 1024),
         filesJson: JSON.stringify(generatedFiles),
       });
-      alert('Projekt erfolgreich in IndexedDB gespeichert!');
+      alert(t('small_mod.codegen.saved_alert'));
     });
   };
 
   const handleDownloadFile = () => {
-    requireConfirmation(`Datei-Export (${currentPath.split('/').pop() || activeStack})`, () => {
+    requireConfirmation(t('small_mod.codegen.confirm_download', { file: currentPath.split('/').pop() || activeStack }), () => {
       const blob = new Blob([fileContent], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -183,7 +185,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
         <div className="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <Code2 size={20} className="text-emerald-400" />
-            <h3 className="font-bold text-base">Full-Stack & Clean Architecture Code-Generierungs-Engine</h3>
+            <h3 className="font-bold text-base">{t('small_mod.codegen.title')}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
@@ -235,7 +237,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
         <div className="flex-1 flex overflow-hidden">
           {/* File Explorer Sidebar */}
           <div className="w-64 bg-slate-50 border-r border-slate-300 p-3 overflow-y-auto text-xs space-y-1">
-            <div className="font-bold text-slate-500 text-[10px] uppercase mb-2">Generierte Dateistruktur</div>
+            <div className="font-bold text-slate-500 text-[10px] uppercase mb-2">{t('small_mod.codegen.file_tree_heading')}</div>
             {filePaths.map((path) => (
               <button
                 key={path}
@@ -260,7 +262,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
                 className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded text-slate-200 flex items-center gap-1 text-[11px]"
               >
                 {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                <span>{copied ? 'Kopiert' : 'Code Kopieren'}</span>
+                <span>{copied ? t('small_mod.codegen.copied_btn') : t('small_mod.codegen.copy_btn')}</span>
               </button>
             </div>
 
@@ -276,19 +278,19 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
             onClick={handleSaveToIndexedDB}
             className="px-3.5 py-1.5 rounded bg-slate-800 text-white font-bold hover:bg-slate-900 text-xs"
           >
-            In IndexedDB speichern
+            {t('small_mod.codegen.save_indexeddb_btn')}
           </button>
 
           <div className="flex gap-2 text-xs">
             <button onClick={onClose} className="px-3.5 py-1.5 rounded border border-slate-300 bg-white font-medium">
-              Schließen
+              {t('small_mod.codegen.close_btn')}
             </button>
             <button
               onClick={handleDownloadFile}
               className="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <Download size={14} />
-              <span>Datei herunterladen</span>
+              <span>{t('small_mod.codegen.download_btn')}</span>
             </button>
           </div>
         </div>

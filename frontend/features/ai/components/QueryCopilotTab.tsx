@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Info, Lock } from 'lucide-react';
 import { QueryPreset, QUERY_PRESETS } from '../copilotData';
 
@@ -11,14 +12,15 @@ export const QueryCopilotTab: React.FC<QueryCopilotTabProps> = ({
   selectedPreset,
   onSelectPreset
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       <div className="p-3.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl border border-indigo-200/80 dark:border-indigo-800/60 flex items-start gap-3 text-xs text-indigo-900 dark:text-indigo-200">
         <Info size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <div className="font-bold">Natural Language Visual Query Engine</div>
+          <div className="font-bold">{t('ai.query_tab.banner_title')}</div>
           <div className="opacity-90 leading-relaxed text-[11px]">
-            Übersetzt natürlichsprachliche Fragestellungen in visuelle Joins, Kriterien und SQL-Aggregatfunktionen.
+            {t('ai.query_tab.banner_desc')}
           </div>
         </div>
       </div>
@@ -28,9 +30,9 @@ export const QueryCopilotTab: React.FC<QueryCopilotTabProps> = ({
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-[11px] font-extrabold uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
             <Lock size={12} className="text-slate-400" />
-            Natural Language Query-Prompt
+            {t('ai.query_tab.prompt_label')}
           </label>
-          <span className="text-[10px] font-bold text-slate-400">Eingabe deaktiviert</span>
+          <span className="text-[10px] font-bold text-slate-400">{t('ai.query_tab.input_disabled')}</span>
         </div>
         <textarea
           disabled
@@ -43,7 +45,7 @@ export const QueryCopilotTab: React.FC<QueryCopilotTabProps> = ({
       {/* Preset Selection */}
       <div>
         <label className="block text-[11px] font-extrabold uppercase text-slate-700 dark:text-slate-300 tracking-wider mb-2">
-          Beispiel-Abfrage auswählen:
+          {t('ai.query_tab.choose_preset')}
         </label>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {QUERY_PRESETS.map(preset => (
@@ -68,7 +70,7 @@ export const QueryCopilotTab: React.FC<QueryCopilotTabProps> = ({
       {/* Generated SQL & Flow Preview */}
       <div className="space-y-2">
         <span className="text-[11px] font-extrabold uppercase text-slate-500 tracking-wider">
-          Generiertes SQL Statement & Logik
+          {t('ai.query_tab.sql_preview_title')}
         </span>
         <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-emerald-400 font-mono text-xs overflow-x-auto shadow-inner">
           <pre>{selectedPreset.sql}</pre>

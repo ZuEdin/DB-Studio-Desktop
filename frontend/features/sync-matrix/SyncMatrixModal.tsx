@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Database, 
   Layers, 
@@ -27,6 +28,7 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { tables } = useProjectStore();
   const { 
     rules, 
@@ -72,14 +74,14 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  Multi-DB Sync Matrix & Hybrid-Replikation
+                  {t('sync_matrix.modal.title')}
                 </h3>
                 <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                  SQLite ⮀ PostgreSQL
+                  {t('sync_matrix.modal.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Heterogene Replikationsregeln, Last-Write-Wins, Server-Authoritative & 3-Wege-Merge
+                {t('sync_matrix.modal.subtitle')}
               </p>
             </div>
           </div>
@@ -103,7 +105,7 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
             }`}
           >
             <Layers className="w-4 h-4" />
-            <span>Replikations-Matrix</span>
+            <span>{t('sync_matrix.modal.tab_matrix')}</span>
           </button>
 
           <button
@@ -115,7 +117,7 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
             }`}
           >
             <Database className="w-4 h-4" />
-            <span>Regel-Editor {selectedRule ? `(${selectedRule.tableName})` : ''}</span>
+            <span>{t('sync_matrix.modal.tab_editor')} {selectedRule ? `(${selectedRule.tableName})` : ''}</span>
           </button>
 
           <button
@@ -127,7 +129,7 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
             }`}
           >
             <AlertTriangle className="w-4 h-4 text-amber-500" />
-            <span>Konflikt-Manager</span>
+            <span>{t('sync_matrix.modal.tab_conflicts')}</span>
             {pendingConflicts.length > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white">
                 {pendingConflicts.length}
@@ -144,7 +146,7 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
             }`}
           >
             <FileCode className="w-4 h-4" />
-            <span>CDC Trigger & SQL DDL</span>
+            <span>{t('sync_matrix.modal.tab_cdc_sql')}</span>
           </button>
 
           <button
@@ -156,7 +158,7 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
             }`}
           >
             <Terminal className="w-4 h-4" />
-            <span>Live Replikator & Logs</span>
+            <span>{t('sync_matrix.modal.tab_logs')}</span>
           </button>
         </div>
 

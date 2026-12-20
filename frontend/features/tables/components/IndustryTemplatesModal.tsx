@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Building2, X, Check, ArrowRight, Layers, Table as TableIcon } from 'lucide-react';
 import { Table } from '../../../types';
 import { INDUSTRY_TABLE_TEMPLATES } from '../config/industryTableTemplates';
@@ -14,6 +15,7 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
   onClose,
   onApplyTemplate,
 }) => {
+  const { t } = useTranslation();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('construction');
   const [selectedTemplate, setSelectedTemplate] = useState<Table | null>(
     INDUSTRY_TABLE_TEMPLATES[0]?.templates[0] || null
@@ -40,8 +42,8 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm">Branchen-Vorlagen (Bau &amp; Handwerk)</h3>
-              <p className="text-xs text-slate-400">Vorkonfigurierte Tabellenstrukturen mit Fachdatentypen &amp; Formeln</p>
+              <h3 className="font-bold text-sm">{t('tables_ex.industry_templates.title')}</h3>
+              <p className="text-xs text-slate-400">{t('tables_ex.industry_templates.subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
@@ -101,8 +103,8 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
 
                 <div className="flex-1 border border-slate-200 rounded-lg overflow-hidden flex flex-col">
                   <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 text-xs font-bold text-slate-700 flex justify-between">
-                    <span>Enthaltene Spalten ({selectedTemplate.fields.length})</span>
-                    <span className="text-slate-400 font-normal">Datentyp &amp; Eigenschaften</span>
+                    <span>{t('tables_ex.industry_templates.columns_heading', { count: selectedTemplate.fields.length })}</span>
+                    <span className="text-slate-400 font-normal">{t('tables_ex.industry_templates.columns_sub')}</span>
                   </div>
                   <div className="flex-1 overflow-y-auto divide-y divide-slate-100 text-xs">
                     {selectedTemplate.fields.map((f) => (
@@ -110,7 +112,7 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
                         <div className="flex items-center gap-2">
                           {f.isPrimaryKey && (
                             <span className="px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
-                              PK
+                              {t('tables.common.pk')}
                             </span>
                           )}
                           <span className="font-mono font-semibold text-slate-800">{f.name}</span>
@@ -123,7 +125,7 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
                         <div className="flex items-center gap-2">
                           {f.isCalculated && (
                             <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-mono font-bold">
-                              ⚡ Formel
+                              {t('tables_ex.industry_templates.formula_badge')}
                             </span>
                           )}
                           <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold text-[11px]">
@@ -137,7 +139,7 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
               </div>
             ) : (
               <div className="flex-1 flex items-center justify-center text-slate-400 text-xs">
-                Wähle links eine Vorlage aus.
+                {t('tables_ex.industry_templates.select_hint')}
               </div>
             )}
           </div>
@@ -149,14 +151,14 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800"
           >
-            Abbrechen
+            {t('tables.common.cancel')}
           </button>
           <button
             onClick={handleApply}
             disabled={!selectedTemplate}
             className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
           >
-            <Check className="w-4 h-4" /> Vorlage in Designer laden
+            <Check className="w-4 h-4" /> {t('tables_ex.industry_templates.load_into_designer')}
           </button>
         </div>
       </div>

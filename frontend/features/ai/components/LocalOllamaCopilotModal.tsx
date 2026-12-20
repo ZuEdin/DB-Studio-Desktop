@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Bot, 
   Cpu, 
@@ -27,6 +28,7 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const [status, setStatus] = useState<OllamaStatus>({
     isAvailable: false,
@@ -35,7 +37,7 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
     selectedModel: LocalOllamaService.getSelectedModel(),
   });
   const [isProbing, setIsProbing] = useState(false);
-  const [prompt, setPrompt] = useState<string>('Erstelle eine SQL-Abfrage für alle offenen Projekte mit Kundenadresse und Summe der Rechnungen.');
+  const [prompt, setPrompt] = useState<string>(t('ai.ollama.default_prompt'));
   const [responseOutput, setResponseOutput] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -91,14 +93,14 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">
-                  Lokale KI &amp; Ollama Copilot (100% Offline)
+                  {t('ai.ollama.title')}
                 </h2>
                 <span className="text-[10px] font-mono bg-purple-950 text-purple-300 px-2 py-0.5 rounded border border-purple-800 font-bold">
-                  Zero-Cloud-Garantie
+                  {t('ai.ollama.zero_cloud_badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Nutzt Ihr lokales Ollama (http://localhost:11434) oder LM Studio für SQL- und Schema-Vorschläge.
+                {t('ai.ollama.subtitle')}
               </p>
             </div>
           </div>
@@ -127,7 +129,7 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
               className="flex items-center gap-1 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold cursor-pointer"
             >
               <RefreshCw size={12} className={isProbing ? 'animate-spin' : ''} />
-              <span>Daemon prüfen</span>
+              <span>{t('ai.ollama.check_daemon')}</span>
             </button>
           </div>
 
@@ -135,12 +137,12 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
             {status.isAvailable ? (
               <div className="flex items-center gap-2 text-emerald-400 font-bold">
                 <CheckCircle2 size={15} />
-                <span>Ollama aktiv ({status.latencyMs}ms)</span>
+                <span>{t('ai.ollama.daemon_active', { ms: status.latencyMs })}</span>
               </div>
             ) : (
               <div className="flex items-center gap-2 text-amber-400 font-bold">
                 <AlertCircle size={15} />
-                <span>Kein Daemon gefunden (Offline-Heuristik aktiv)</span>
+                <span>{t('ai.ollama.daemon_not_found')}</span>
               </div>
             )}
 
@@ -155,7 +157,7 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
               >
                 {status.models.map((m) => (
                   <option key={m.name} value={m.name}>
-                    {m.name} ({m.details?.parameter_size || 'Modell'})
+                    {m.name} ({m.details?.parameter_size || t('ai.ollama.model_label')})
                   </option>
                 ))}
               </select>
@@ -167,9 +169,9 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
         <div className="flex-1 p-6 flex flex-col space-y-4 overflow-hidden">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-300 flex items-center justify-between">
-              <span>Ihre Abfrage- oder Modellierungs-Aufgabe:</span>
+              <span>{t('ai.ollama.prompt_label')}</span>
               <span className="text-[11px] font-normal text-slate-500">
-                Wird 100% lokal verarbeitet – keine Daten verlassen Ihren Computer
+                {t('ai.ollama.local_hint')}
               </span>
             </label>
             <div className="flex gap-2">
@@ -177,7 +179,7 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 rows={3}
-                placeholder="z. B. Schreibe ein SQL-Skript für GAEB Positionen mit Los-Zusammenfassung..."
+                placeholder={t('ai.ollama.prompt_placeholder')}
                 className="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white outline-none focus:border-purple-500 resize-none font-mono"
               />
               <button
@@ -186,7 +188,7 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
                 className="px-5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-bold text-xs flex flex-col items-center justify-center gap-1 cursor-pointer transition-all shadow-md shrink-0"
               >
                 <Zap size={18} className={isGenerating ? 'animate-pulse' : ''} />
-                <span>{isGenerating ? 'Berechne...' : 'Generieren'}</span>
+                <span>{isGenerating ? t('ai.ollama.calculating') : t('ai.ollama.generate')}</span>
               </button>
             </div>
           </div>
@@ -196,7 +198,7 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
             <div className="p-2.5 bg-slate-900 border-b border-slate-800 text-xs font-mono text-slate-400 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Terminal size={14} className="text-purple-400" />
-                <span>Generierter Code / SQL-Statement</span>
+                <span>{t('ai.ollama.output_title')}</span>
               </div>
               {responseOutput && (
                 <button
@@ -204,14 +206,14 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
                   className="flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
                 >
                   {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                  <span>{copied ? 'Kopiert' : 'Kopieren'}</span>
+                  <span>{copied ? t('ai.ollama.copied') : t('ai.ollama.copy')}</span>
                 </button>
               )}
             </div>
             <div className="flex-1 p-4 overflow-auto font-mono text-xs text-emerald-300 whitespace-pre-wrap leading-relaxed">
               {responseOutput || (
                 <span className="text-slate-600">
-                  Klicken Sie auf &quot;Generieren&quot;, um lokale SQL-Abfragen oder Schema-Erweiterungen mit Ollama zu berechnen.
+                  {t('ai.ollama.empty_output')}
                 </span>
               )}
             </div>
@@ -222,9 +224,9 @@ export const LocalOllamaCopilotModal: React.FC<LocalOllamaCopilotModalProps> = (
         <div className="px-6 py-2.5 bg-slate-950 border-t border-slate-800 text-[11px] font-mono text-slate-400 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck size={14} className="text-emerald-400" />
-            <span>Datenschutz: Lokale Ausführung auf eigenem Host</span>
+            <span>{t('ai.ollama.footer_privacy')}</span>
           </div>
-          <div>Modell: {status.selectedModel}</div>
+          <div>{t('ai.ollama.footer_model')} {status.selectedModel}</div>
         </div>
 
       </div>

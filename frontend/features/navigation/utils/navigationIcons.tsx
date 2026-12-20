@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Home,
   Database,
@@ -17,20 +18,25 @@ import {
 } from 'lucide-react';
 
 export const AVAILABLE_NAV_ICONS = [
-  { name: 'home', icon: Home, label: 'Start/Home' },
-  { name: 'database', icon: Database, label: 'Datenbank' },
-  { name: 'search', icon: Search, label: 'Suche/Abfrage' },
-  { name: 'file-text', icon: FileText, label: 'Dokument/Bericht' },
-  { name: 'form', icon: Frame, label: 'Formular' },
-  { name: 'calendar', icon: Calendar, label: 'Zeitplanung' },
-  { name: 'chart', icon: BarChart2, label: 'Graph/Diagramm' },
-  { name: 'shield', icon: Shield, label: 'Sicherheit' },
-  { name: 'settings', icon: Settings, label: 'Optionen' },
-  { name: 'folder', icon: Folder, label: 'Ordner' },
-  { name: 'tasks', icon: CheckSquare, label: 'Aufgaben' },
-  { name: 'sliders', icon: Sliders, label: 'Parameter' },
-  { name: 'link', icon: Link, label: 'Verknüpfung' }
+  { name: 'home', icon: Home, labelKey: 'navigation.icons.home' },
+  { name: 'database', icon: Database, labelKey: 'navigation.icons.database' },
+  { name: 'search', icon: Search, labelKey: 'navigation.icons.search' },
+  { name: 'file-text', icon: FileText, labelKey: 'navigation.icons.file_text' },
+  { name: 'form', icon: Frame, labelKey: 'navigation.icons.form' },
+  { name: 'calendar', icon: Calendar, labelKey: 'navigation.icons.calendar' },
+  { name: 'chart', icon: BarChart2, labelKey: 'navigation.icons.chart' },
+  { name: 'shield', icon: Shield, labelKey: 'navigation.icons.shield' },
+  { name: 'settings', icon: Settings, labelKey: 'navigation.icons.settings' },
+  { name: 'folder', icon: Folder, labelKey: 'navigation.icons.folder' },
+  { name: 'tasks', icon: CheckSquare, labelKey: 'navigation.icons.tasks' },
+  { name: 'sliders', icon: Sliders, labelKey: 'navigation.icons.sliders' },
+  { name: 'link', icon: Link, labelKey: 'navigation.icons.link' }
 ];
+
+export const NavIconLabel: React.FC<{ labelKey: string }> = ({ labelKey }) => {
+  const { t } = useTranslation();
+  return <>{t(labelKey)}</>;
+};
 
 export const renderNavIconComponent = (
   iconName: string,

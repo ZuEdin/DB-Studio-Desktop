@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, ArrowUpDown, Filter, Edit2, Download, Table as TableIcon, Check, EyeOff } from 'lucide-react';
 import { exportQueryResult, ExportFormat } from '../utils/queryExportEngine';
 
@@ -13,8 +14,10 @@ export const VirtualQueryResultGrid: React.FC<VirtualQueryResultGridProps> = ({
   rows = [],
   columns = [],
   onCellEdit,
-  title = 'Abfrageergebnisse',
+  title,
 }) => {
+  const { t } = useTranslation();
+  const resolvedTitle = title || t('queries_ex.virtual_grid.default_title');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortCol, setSortCol] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'ASC' | 'DESC'>('ASC');
@@ -93,7 +96,7 @@ export const VirtualQueryResultGrid: React.FC<VirtualQueryResultGridProps> = ({
             <Search size={14} className="absolute left-2.5 top-1.5 text-slate-400" />
             <input
               type="text"
-              placeholder="In Ergebnissen suchen..."
+              placeholder={t('queries_ex.virtual_grid.search_placeholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-8 pr-3 py-1 bg-white border border-slate-300 rounded text-xs w-56 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
@@ -101,7 +104,7 @@ export const VirtualQueryResultGrid: React.FC<VirtualQueryResultGridProps> = ({
           </div>
 
           <span className="text-slate-500 font-medium text-[11px]">
-            {filteredAndSortedRows.length} von {localRows.length} Zeilen
+            {t('queries_ex.virtual_grid.rows_count', { filtered: filteredAndSortedRows.length, total: localRows.length })}
           </span>
         </div>
 
@@ -110,7 +113,7 @@ export const VirtualQueryResultGrid: React.FC<VirtualQueryResultGridProps> = ({
           {(['EXCEL', 'CSV', 'JSON', 'XML', 'PARQUET'] as ExportFormat[]).map((fmt) => (
             <button
               key={fmt}
-              onClick={() => exportQueryResult(filteredAndSortedRows, columns, fmt, title)}
+              onClick={() => exportQueryResult(filteredAndSortedRows, columns, fmt, resolvedTitle)}
               className="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-50 rounded text-[11px] font-bold text-slate-700 flex items-center gap-1 shadow-2xs"
             >
               <Download size={11} className="text-blue-600" />
@@ -150,7 +153,7 @@ export const VirtualQueryResultGrid: React.FC<VirtualQueryResultGridProps> = ({
             {filteredAndSortedRows.length === 0 ? (
               <tr>
                 <td colSpan={visibleColumns.length + 1} className="p-8 text-center text-slate-400 italic">
-                  Keine passenden Datensätze gefunden.
+                  {t('queries_ex.virtual_grid.no_matching_rows')}
                 </td>
               </tr>
             ) : (

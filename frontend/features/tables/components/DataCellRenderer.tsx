@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Field, Relationship } from '../../../types';
 import {
   formatCurrencyValue,
@@ -35,6 +36,7 @@ export const DataCellRenderer: React.FC<DataCellRendererProps> = ({
   onOpenDetailView,
   onFocus,
 }) => {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const rawVal = computedRow[field.name] ?? '';
   const isAutoInc = field.isAutoIncrement;
@@ -53,7 +55,7 @@ export const DataCellRenderer: React.FC<DataCellRendererProps> = ({
       return (
         <span
           className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-amber-900 truncate"
-          title={`⚡ Berechnet: ${field.calculationFormula} = ${String(rawVal)}`}
+          title={t('tables.cell.calculated_tooltip', { formula: field.calculationFormula, value: String(rawVal) })}
         >
           {field.type === 'CURRENCY' ? formatCurrencyValue(rawVal, field.currencySymbol) : String(rawVal)}
         </span>
@@ -108,7 +110,7 @@ export const DataCellRenderer: React.FC<DataCellRendererProps> = ({
       return (
         <span
           className={`font-mono text-xs truncate ${valid ? 'text-slate-800' : 'text-amber-700 font-bold'}`}
-          title={valid ? 'Gültiges IBAN-Format' : 'IBAN-Format prüfen'}
+          title={valid ? t('tables.cell.iban_valid') : t('tables.cell.iban_invalid')}
         >
           {formatIbanValue(rawVal) || '—'}
         </span>
@@ -180,7 +182,7 @@ export const DataCellRenderer: React.FC<DataCellRendererProps> = ({
               onBlur={() => setIsEditing(false)}
               className="w-full text-xs border border-indigo-500 rounded px-1.5 py-0.5 bg-white shadow-sm"
             >
-              <option value="">(Leer)</option>
+              <option value="">{t('tables.cell.empty')}</option>
               {(field.enumValues || []).map((opt) => (
                 <option key={opt} value={opt}>
                   {opt}
@@ -221,7 +223,7 @@ export const DataCellRenderer: React.FC<DataCellRendererProps> = ({
             onOpenDetailView?.(relationship!.toTableId, rawVal);
           }}
           className="p-1 text-blue-500 hover:text-blue-700 hover:bg-blue-100 rounded transition-colors ml-1"
-          title="Verknüpften Datensatz öffnen"
+          title={t('tables.cell.open_related')}
         >
           <ExternalLink size={12} />
         </button>

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldAlert, Trash2, X, AlertTriangle, Layers, ChevronRight, ShieldCheck, CornerDownRight } from 'lucide-react';
 import { Table, Relationship } from '../../../types/index';
 
@@ -19,11 +20,12 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
   onConfirmDelete,
   onClose
 }) => {
+  const { t } = useTranslation();
   const [selectedMode, setSelectedMode] = useState<'cascade' | 'set_null' | 'restrict'>('cascade');
 
   // Primary key or display title for record
   const pkField = parentTable.fields.find(f => f.isPrimaryKey) || parentTable.fields[0];
-  const recordLabel = pkField ? `${pkField.name}: ${recordToDelete[pkField.name] ?? '(Kein Wert)'}` : 'Datensatz';
+  const recordLabel = pkField ? `${pkField.name}: ${recordToDelete[pkField.name] ?? t('tables_ex.cascade_delete.no_value')}` : t('tables_ex.cascade_delete.record_fallback');
 
   // Find linked dependent tables
   const dependentDetails = useMemo(() => {
@@ -66,8 +68,8 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
               <ShieldAlert className="text-rose-400" size={22} />
             </div>
             <div>
-              <h2 className="font-bold text-base text-rose-100">Erweitertes Löschen & Referenzielle Integrität</h2>
-              <p className="text-xs text-rose-300">Prüfung von Fremdschlüsseln & Löschweitergaben (Cascade)</p>
+              <h2 className="font-bold text-base text-rose-100">{t('tables_ex.cascade_delete.title')}</h2>
+              <p className="text-xs text-rose-300">{t('tables_ex.cascade_delete.subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-rose-900 text-rose-300 hover:text-white transition-colors">
@@ -81,36 +83,36 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
           {/* Target Record Info */}
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
             <div>
-              <span className="text-2xs font-bold uppercase tracking-wider text-slate-400 block">Zu löschender Hauptdatensatz:</span>
+              <span className="text-2xs font-bold uppercase tracking-wider text-slate-400 block">{t('tables_ex.cascade_delete.target_label')}</span>
               <div className="text-sm font-extrabold text-slate-900 mt-0.5">
-                Tabelle "{parentTable.name}" &bull; <span className="text-indigo-600">{recordLabel}</span>
+                {t('tables_ex.cascade_delete.table_prefix')} &quot;{parentTable.name}&quot; &bull; <span className="text-indigo-600">{recordLabel}</span>
               </div>
             </div>
             <div className="text-right text-xs text-slate-500">
-              {Object.keys(recordToDelete).length} Spaltenwerte
+              {t('tables_ex.cascade_delete.columns_count', { count: Object.keys(recordToDelete).length })}
             </div>
           </div>
 
           {/* Relationships Dependent List */}
           <div>
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <Layers size={14} className="text-indigo-600" /> Verknüpfte Tabellen & Abhängige Datensätze:
+              <Layers size={14} className="text-indigo-600" /> {t('tables_ex.cascade_delete.linked_heading')}
             </h3>
 
             {dependentDetails.length === 0 ? (
               <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs text-emerald-800 flex items-center gap-3">
                 <ShieldCheck size={20} className="text-emerald-600 shrink-0" />
                 <div>
-                  <strong>Keine Fremdschlüssel-Abhängigkeiten definiert.</strong>
-                  <p className="text-emerald-700 mt-0.5">Für diese Tabelle sind keine aktivierten Beziehungen vorhanden.</p>
+                  <strong>{t('tables_ex.cascade_delete.no_fk_title')}</strong>
+                  <p className="text-emerald-700 mt-0.5">{t('tables_ex.cascade_delete.no_fk_desc')}</p>
                 </div>
               </div>
             ) : totalDependentCount === 0 ? (
               <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-xs text-emerald-800 flex items-center gap-3">
                 <ShieldCheck size={20} className="text-emerald-600 shrink-0" />
                 <div>
-                  <strong>Sicher löschbar!</strong>
-                  <p className="text-emerald-700 mt-0.5">Es wurden keine abhängigen Datensätze in den verknüpften Tabellen gefunden.</p>
+                  <strong>{t('tables_ex.cascade_delete.safe_title')}</strong>
+                  <p className="text-emerald-700 mt-0.5">{t('tables_ex.cascade_delete.safe_desc')}</p>
                 </div>
               </div>
             ) : (
@@ -118,9 +120,9 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
                 <div className="bg-amber-50 border border-amber-300 p-3 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
                   <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Achtung: Referenzielle Integrität betroffen!</strong>
+                    <strong>{t('tables_ex.cascade_delete.warning_title')}</strong>
                     <p className="mt-0.5 text-amber-800">
-                      Dieser Datensatz besitzt insgesamt <strong>{totalDependentCount}</strong> verknüpfte Datensätze in anderen Tabellen. Wählen Sie unten, wie verfahren werden soll.
+                      {t('tables_ex.cascade_delete.warning_desc_prefix')} <strong>{totalDependentCount}</strong> {t('tables_ex.cascade_delete.warning_desc_suffix')}
                     </p>
                   </div>
                 </div>
@@ -133,14 +135,14 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
                         <div>
                           <span className="font-bold text-slate-800">{dep.childTable?.name}</span>
                           <span className="text-slate-400 ml-2">
-                            (Fremdschlüssel: <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-600">{dep.childField?.name}</code>)
+                            ({t('tables_ex.cascade_delete.fk_label')} <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-600">{dep.childField?.name}</code>)
                           </span>
                         </div>
                       </div>
                       <span className={`px-2.5 py-1 rounded-full font-bold ${
                         dep.count > 0 ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-slate-100 text-slate-500'
                       }`}>
-                        {dep.count} Datensatz/Datensätze
+                        {t('tables_ex.cascade_delete.records_badge', { count: dep.count })}
                       </span>
                     </div>
                   ))}
@@ -151,7 +153,7 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
 
           {/* Strategy Option Selection */}
           <div className="space-y-2 pt-2">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Aktion bei referenzieller Integrität:</h3>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">{t('tables_ex.cascade_delete.strategy_heading')}</h3>
 
             <label className={`block bg-white p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
               selectedMode === 'cascade' ? 'border-rose-500 bg-rose-50/20 shadow-sm' : 'border-slate-200 hover:border-slate-300'
@@ -167,10 +169,10 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
                 />
                 <div>
                   <div className="text-xs font-extrabold text-slate-900 flex items-center gap-2">
-                    <Trash2 size={14} className="text-rose-600" /> Kaskadierend löschen (CASCADE DELETE)
+                    <Trash2 size={14} className="text-rose-600" /> {t('tables_ex.cascade_delete.cascade_title')}
                   </div>
                   <p className="text-2xs text-slate-500 mt-0.5">
-                    Löscht den Hauptdatensatz in "{parentTable.name}" sowie automatisch alle {totalDependentCount} verknüpften Datensätze in den abhängigen Tabellen.
+                    {t('tables_ex.cascade_delete.cascade_desc', { table: parentTable.name, count: totalDependentCount })}
                   </p>
                 </div>
               </div>
@@ -190,10 +192,10 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
                 />
                 <div>
                   <div className="text-xs font-extrabold text-slate-900 flex items-center gap-2">
-                    <X size={14} className="text-amber-600" /> Fremdschlüssel leeren (SET NULL)
+                    <X size={14} className="text-amber-600" /> {t('tables_ex.cascade_delete.set_null_title')}
                   </div>
                   <p className="text-2xs text-slate-500 mt-0.5">
-                    Setzt das Fremdschlüsselfeld in den abhängigen Datensätzen auf LEER/NULL und löscht nur diesen Hauptdatensatz.
+                    {t('tables_ex.cascade_delete.set_null_desc')}
                   </p>
                 </div>
               </div>
@@ -213,10 +215,10 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
                 />
                 <div>
                   <div className="text-xs font-extrabold text-slate-900 flex items-center gap-2">
-                    <ShieldAlert size={14} className="text-indigo-600" /> Löschen sperren bei Abhängigkeit (RESTRICT)
+                    <ShieldAlert size={14} className="text-indigo-600" /> {t('tables_ex.cascade_delete.restrict_title')}
                   </div>
                   <p className="text-2xs text-slate-500 mt-0.5">
-                    Bricht den Löschvorgang ab, falls abhängige Datensätze in verknüpften Tabellen existieren.
+                    {t('tables_ex.cascade_delete.restrict_desc')}
                   </p>
                 </div>
               </div>
@@ -232,14 +234,14 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
           >
-            Abbrechen
+            {t('tables.common.cancel')}
           </button>
           <button
             type="button"
             onClick={() => onConfirmDelete(selectedMode)}
             className="px-5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-md flex items-center gap-2 transition-colors"
           >
-            <Trash2 size={14} /> Löschen ausführen
+            <Trash2 size={14} /> {t('tables_ex.cascade_delete.execute_delete')}
           </button>
         </div>
 

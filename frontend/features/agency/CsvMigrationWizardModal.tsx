@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, FileSpreadsheet, Wand2, ArrowRight, Check, Database, RefreshCw, Layers } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -9,6 +10,7 @@ interface CsvMigrationWizardModalProps {
 }
 
 export const CsvMigrationWizardModal: React.FC<CsvMigrationWizardModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const { addTable } = useProjectStore();
   const { addToast } = useUIStore();
 
@@ -96,7 +98,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
   const handleImport = () => {
     const { fields, rows } = normalizedResult;
     if (!rows.length) {
-      addToast('Keine Daten zum Importieren gefunden.', 'error');
+      addToast(t('mid_mod.agency.csv_no_data_toast'), 'error');
       return;
     }
 
@@ -117,7 +119,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
     };
 
     addTable(newTable as any);
-    addToast(`Tabelle "${newTable.name}" mit ${rows.length} bereinigten Datensätzen importiert!`, 'success');
+    addToast(t('mid_mod.agency.csv_imported_toast', { name: newTable.name, count: rows.length }), 'success');
     onClose();
   };
 
@@ -131,9 +133,9 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
               <Wand2 className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">Intelligenter CSV/Excel-Migration Wizard</h2>
+              <h2 className="text-lg font-bold text-white">{t('mid_mod.agency.csv_title')}</h2>
               <p className="text-xs text-slate-400">
-                Automatische Aufteilung unstrukturierter Kundendaten (Namen, Adressen) &amp; Dublettenbereinigung
+                {t('mid_mod.agency.csv_subtitle')}
               </p>
             </div>
           </div>
@@ -147,7 +149,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
           {/* Left Input & Rules Column */}
           <div className="w-1/2 p-6 bg-slate-950 border-r border-slate-800 flex flex-col space-y-4 overflow-y-auto">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Ziel-Tabellenname</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">{t('mid_mod.agency.target_table_label')}</label>
               <input
                 type="text"
                 value={tableName}
@@ -157,7 +159,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
             </div>
 
             <div className="flex-1 flex flex-col">
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Unstrukturierte Rohdaten (CSV)</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">{t('mid_mod.agency.raw_csv_label')}</label>
               <textarea
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
@@ -169,7 +171,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
             {/* Smart Normalization Options */}
             <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2">
               <div className="text-xs font-bold text-emerald-400 mb-2 flex items-center gap-1.5">
-                <Wand2 size={14} /> Normalisierungs-Regeln
+                <Wand2 size={14} /> {t('mid_mod.agency.norm_rules_heading')}
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                 <input
@@ -178,7 +180,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
                   onChange={(e) => setSplitName(e.target.checked)}
                   className="rounded bg-slate-800 border-slate-700 text-emerald-500"
                 />
-                Namen trennen (`Name` &rarr; `Vorname`, `Nachname`)
+                {t('mid_mod.agency.rule_split_name')}
               </label>
               <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                 <input
@@ -187,7 +189,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
                   onChange={(e) => setSplitAddress(e.target.checked)}
                   className="rounded bg-slate-800 border-slate-700 text-emerald-500"
                 />
-                Adressen trennen (`Adresse` &rarr; `Strasse`, `PLZ/Ort`)
+                {t('mid_mod.agency.rule_split_address')}
               </label>
               <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                 <input
@@ -196,7 +198,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
                   onChange={(e) => setDeduplicate(e.target.checked)}
                   className="rounded bg-slate-800 border-slate-700 text-emerald-500"
                 />
-                Identische Dubletten automatisch filtern
+                {t('mid_mod.agency.rule_dedup')}
               </label>
             </div>
           </div>
@@ -206,7 +208,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
             <div className="flex-1 flex flex-col space-y-3 overflow-hidden">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                  <Database size={14} className="text-emerald-400" /> Bereinigtes Vorschauergebnis ({normalizedResult.rows.length} Zeilen)
+                  <Database size={14} className="text-emerald-400" /> {t('mid_mod.agency.preview_heading', { count: normalizedResult.rows.length })}
                 </h3>
               </div>
 
@@ -241,7 +243,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
                 onClick={handleImport}
                 className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition"
               >
-                <Check size={16} /> Bereinigte Tabelle In Datenbank Übernehmen
+                <Check size={16} /> {t('mid_mod.agency.apply_import_btn')}
               </button>
             </div>
           </div>

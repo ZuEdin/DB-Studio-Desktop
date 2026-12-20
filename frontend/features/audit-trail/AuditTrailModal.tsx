@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../types/index';
 import { AuditEntry } from './auditTypes';
 import { generateSampleAuditHistory, restoreRecordFromSnapshot, exportAuditLogsToCsv } from './auditService';
@@ -17,6 +18,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
   updateTable,
   onClose
 }) => {
+  const { t, i18n } = useTranslation();
   const [entries, setEntries] = useState<AuditEntry[]>(() => generateSampleAuditHistory(tables));
   const [selectedEntry, setSelectedEntry] = useState<AuditEntry | null>(null);
   const [restoreNotification, setRestoreNotification] = useState<string | null>(null);
@@ -32,10 +34,10 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
     // Append new audit entry for the restore action
     const newEntry: AuditEntry = {
       id: `audit_rest_${Date.now()}`,
-      timestamp: new Date().toLocaleString('de-DE'),
+      timestamp: new Date().toLocaleString(i18n.language || 'de-DE'),
       unixTimestamp: Date.now(),
       userId: 'current_user',
-      userName: 'Aktueller Benutzer (Du)',
+      userName: t('small_mod.audit_trail.current_user_name'),
       userRole: 'Admin',
       action: 'RESTORE',
       tableId: targetTable.id,
@@ -43,12 +45,16 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
       recordId: entry.recordId,
       diffs: [],
       snapshotAfter: snapshot,
-      comment: `Point-in-Time Restore auf Stand vom ${entry.timestamp} durchgeführt.`
+      comment: t('small_mod.audit_trail.restore_comment', { timestamp: entry.timestamp })
     };
 
     setEntries(prev => [newEntry, ...prev]);
     setSelectedEntry(null);
-    setRestoreNotification(`Datensatz #${entry.recordId} in Tabelle "${targetTable.name}" erfolgreich auf Stand vom ${entry.timestamp} zurückgesetzt.`);
+    setRestoreNotification(t('small_mod.audit_trail.restore_notification', {
+      recordId: entry.recordId,
+      tableName: targetTable.name,
+      timestamp: entry.timestamp
+    }));
     setTimeout(() => setRestoreNotification(null), 4000);
   };
 
@@ -98,23 +104,23 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black tracking-tight">Audit-Trail & Change Data Capture (CDC)</h2>
+                <h2 className="text-lg font-black tracking-tight">{t('small_mod.audit_trail.title')}</h2>
                 <span className="bg-purple-900/60 text-purple-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-purple-700">
-                  {entries.length} Änderungen protokolliert
+                  {t('small_mod.audit_trail.entries_badge', { count: entries.length })}
                 </span>
                 <span className="bg-emerald-900/60 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-700">
-                  Time-Travel Aktiv
+                  {t('small_mod.audit_trail.time_travel_badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Lückenloses Änderungsprotokoll mit 1-Klick Point-in-Time Datensatz-Wiederherstellung.
+                {t('small_mod.audit_trail.subtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
-            title="Schließen (Esc)"
+            title={t('small_mod.audit_trail.close_esc_title')}
           >
             <X size={20} />
           </button>
@@ -124,7 +130,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
         <div className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-6 py-2.5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
-              {selectedEntry ? 'Side-by-Side Time-Travel Diff' : 'Chronologischer Änderungsverlauf'}
+              {selectedEntry ? t('small_mod.audit_trail.toolbar_diff') : t('small_mod.audit_trail.toolbar_timeline')}
             </span>
           </div>
 
@@ -134,14 +140,14 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold shadow-2xs transition-all"
             >
               <Download size={12} />
-              <span>CSV Export</span>
+              <span>{t('small_mod.audit_trail.csv_export')}</span>
             </button>
             <button
               onClick={handleExportJson}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 rounded-lg text-xs font-bold shadow-2xs transition-all"
             >
               <Download size={12} />
-              <span>JSON Export</span>
+              <span>{t('small_mod.audit_trail.json_export')}</span>
             </button>
           </div>
         </div>
@@ -180,13 +186,13 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
         <div className="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
           <div className="text-xs text-slate-500 flex items-center gap-2">
             <RotateCcw size={13} className="text-purple-500" />
-            <span>Point-in-Time Restore synchronisiert sofort den In-Memory Tabellenstatus</span>
+            <span>{t('small_mod.audit_trail.footer_info')}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors"
           >
-            Schließen
+            {t('small_mod.audit_trail.close_btn')}
           </button>
         </div>
 

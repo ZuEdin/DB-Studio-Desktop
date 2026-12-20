@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   AlertTriangle, 
   Check, 
@@ -21,6 +22,7 @@ interface ConflictResolutionDrawerProps {
 export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> = ({
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { conflicts, activeConflict, setActiveConflict, resolveConflict, resolveAllConflicts } = useSyncMatrixStore();
   const pendingConflicts = conflicts.filter(c => c.status === 'pending');
 
@@ -74,10 +76,10 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
           <AlertTriangle className="w-5 h-5 shrink-0" />
           <div>
             <h4 className="text-sm font-bold">
-              Konflikt-Manager & 3-Wege Replikations-Merge
+              {t('sync_matrix.conflicts.title')}
             </h4>
             <p className="text-xs text-amber-700 dark:text-amber-400">
-              {pendingConflicts.length} offene Datenkollision(en) zwischen SQLite und PostgreSQL
+              {t('sync_matrix.conflicts.pending_desc', { count: pendingConflicts.length })}
             </p>
           </div>
         </div>
@@ -86,16 +88,16 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
           <button
             onClick={() => resolveAllConflicts('last_write_wins')}
             className="px-2.5 py-1 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors shadow-xs"
-            title="Löst alle offenen Konflikte anhand des neuesten Zeitstempels"
+            title={t('sync_matrix.conflicts.resolve_all_lww_title')}
           >
-            Alle mit LWW lösen
+            {t('sync_matrix.conflicts.resolve_all_lww')}
           </button>
           <button
             onClick={() => resolveAllConflicts('server_authoritative')}
             className="px-2.5 py-1 text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-colors shadow-xs"
-            title="Cloud-PostgreSQL überschreibt alle lokalen Konflikte"
+            title={t('sync_matrix.conflicts.resolve_all_cloud_title')}
           >
-            Alle mit Cloud lösen
+            {t('sync_matrix.conflicts.resolve_all_cloud')}
           </button>
         </div>
       </div>
@@ -105,12 +107,12 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
         {/* Left: Conflict List */}
         <div className="w-full md:w-64 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg overflow-y-auto p-2 space-y-1.5 shrink-0">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
-            Offene Konflikte ({pendingConflicts.length})
+            {t('sync_matrix.conflicts.open_conflicts', { count: pendingConflicts.length })}
           </div>
 
           {pendingConflicts.length === 0 ? (
             <div className="p-4 text-center text-xs text-slate-400">
-              Keine ungelösten Konflikte vorhanden.
+              {t('sync_matrix.conflicts.no_conflicts')}
             </div>
           ) : (
             pendingConflicts.map((c) => {
@@ -130,7 +132,7 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
                     <span className="font-mono text-[10px] text-slate-400">#{c.primaryKeyValue}</span>
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {c.conflictingColumns.length} Spalte(n) abweichend
+                    {t('sync_matrix.conflicts.cols_differ', { count: c.conflictingColumns.length })}
                   </div>
                 </div>
               );
@@ -144,18 +146,18 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
             {/* Header info */}
             <div className="p-3 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
               <div>
-                Tabelle: <span className="font-bold text-slate-900 dark:text-slate-100">{selectedConflict.tableName}</span> | ID:{' '}
+                {t('sync_matrix.conflicts.table_label')} <span className="font-bold text-slate-900 dark:text-slate-100">{selectedConflict.tableName}</span> | {t('sync_matrix.conflicts.id_label')}{' '}
                 <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{selectedConflict.primaryKeyValue}</span>
               </div>
               <div className="text-slate-500 dark:text-slate-400">
-                Erkannt: {new Date(selectedConflict.detectedAt).toLocaleTimeString()}
+                {t('sync_matrix.conflicts.detected_label')} {new Date(selectedConflict.detectedAt).toLocaleTimeString()}
               </div>
             </div>
 
             {/* Field Diff List */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               <div className="text-xs text-slate-500 dark:text-slate-400">
-                Klicken Sie pro Feld auf die gewünschte Version oder editieren Sie das zusammengeführte Ergebnis:
+                {t('sync_matrix.conflicts.pick_hint')}
               </div>
 
               <div className="space-y-3">
@@ -172,10 +174,10 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
                       <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
                         <div className="flex items-center gap-1.5">
                           <Layers className="w-3.5 h-3.5 text-amber-500" />
-                          <span>Spalte: {col}</span>
+                          <span>{t('sync_matrix.conflicts.column_label', { col })}</span>
                         </div>
                         <span className="text-[10px] text-slate-400 font-normal">
-                          Quelle: {currentSource === 'local' ? 'Lokale SQLite' : currentSource === 'remote' ? 'Cloud PostgreSQL' : 'Benutzerdefiniert'}
+                          {t('sync_matrix.conflicts.source_label')} {currentSource === 'local' ? t('sync_matrix.conflicts.source_local') : currentSource === 'remote' ? t('sync_matrix.conflicts.source_remote') : t('sync_matrix.conflicts.source_custom')}
                         </span>
                       </div>
 
@@ -190,7 +192,7 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
                           }`}
                         >
                           <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">
-                            <span className="flex items-center gap-1"><Database className="w-3 h-3" /> Lokale SQLite (Edge)</span>
+                            <span className="flex items-center gap-1"><Database className="w-3 h-3" /> {t('sync_matrix.conflicts.local_edge')}</span>
                             {currentSource === 'local' && <Check className="w-3.5 h-3.5" />}
                           </div>
                           <div className="font-mono text-slate-800 dark:text-slate-200 break-all">{String(localVal)}</div>
@@ -206,7 +208,7 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
                           }`}
                         >
                           <div className="flex items-center justify-between text-[11px] font-bold text-indigo-700 dark:text-indigo-300 mb-1">
-                            <span className="flex items-center gap-1"><Cloud className="w-3 h-3" /> Cloud PostgreSQL</span>
+                            <span className="flex items-center gap-1"><Cloud className="w-3 h-3" /> {t('sync_matrix.conflicts.cloud_pg')}</span>
                             {currentSource === 'remote' && <Check className="w-3.5 h-3.5" />}
                           </div>
                           <div className="font-mono text-slate-800 dark:text-slate-200 break-all">{String(remoteVal)}</div>
@@ -220,7 +222,7 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
                           value={mergedData[col] !== undefined ? String(mergedData[col]) : ''}
                           onChange={(e) => handleCustomChange(col, e.target.value)}
                           className="w-full text-xs p-1.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-slate-900 dark:text-slate-100 focus:ring-amber-500"
-                          placeholder="Benutzerdefinierten Wert eingeben..."
+                          placeholder={t('sync_matrix.conflicts.custom_placeholder')}
                         />
                       </div>
                     </div>
@@ -235,7 +237,7 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
                 onClick={() => resolveConflict(selectedConflict.id, 'last_write_wins')}
                 className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors"
               >
-                Als LWW verwerfen
+                {t('sync_matrix.conflicts.discard_lww')}
               </button>
 
               <button
@@ -243,13 +245,13 @@ export const ConflictResolutionDrawer: React.FC<ConflictResolutionDrawerProps> =
                 className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors shadow-xs"
               >
                 <CheckCheck className="w-4 h-4" />
-                <span>3-Wege Merge anwenden & synchronisieren</span>
+                <span>{t('sync_matrix.conflicts.apply_merge')}</span>
               </button>
             </div>
           </div>
         ) : (
           <div className="flex-1 flex items-center justify-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-400">
-            Wählen Sie einen Konflikt aus der linken Liste.
+            {t('sync_matrix.conflicts.select_left')}
           </div>
         )}
       </div>

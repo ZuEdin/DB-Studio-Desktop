@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, BackendConfig } from '../../types/index';
 import { Settings, Plus, Trash2, Code, Copy, Shield, Database, HelpCircle, Check, ArrowRight, Zap, RefreshCw } from 'lucide-react';
 
@@ -25,6 +26,7 @@ interface LifecycleDesignerProps {
 }
 
 export const LifecycleDesigner: React.FC<LifecycleDesignerProps> = ({ config, tables, onUpdateConfig, showMessage }) => {
+    const { t } = useTranslation();
     const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id || '');
     const [statusField, setStatusField] = useState<string>('status');
     const [states, setStates] = useState<string[]>(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']);
@@ -47,21 +49,21 @@ export const LifecycleDesigner: React.FC<LifecycleDesignerProps> = ({ config, ta
     const handleAddState = () => {
         const cleanState = newStateInput.toUpperCase().trim().replace(/[^A-Z0-9_]/g, '');
         if (!cleanState) {
-            showMessage('Fehler', 'Bitte geben Sie einen gültigen Statusnamen ein.', 'error');
+            showMessage(t('small_mod.logic.err_title'), t('small_mod.logic.state_invalid_msg'), 'error');
             return;
         }
         if (states.includes(cleanState)) {
-            showMessage('Fehler', 'Dieser Status existiert bereits.', 'error');
+            showMessage(t('small_mod.logic.err_title'), t('small_mod.logic.state_exists_msg'), 'error');
             return;
         }
         setStates([...states, cleanState]);
         setNewStateInput('');
-        showMessage('Erfolg', `Status ${cleanState} wurde hinzugefügt.`, 'success');
+        showMessage(t('small_mod.logic.ok_title'), t('small_mod.logic.state_added_msg', { state: cleanState }), 'success');
     };
 
     const handleRemoveState = (state: string) => {
         if (states.length <= 2) {
-            showMessage('Fehler', 'Es müssen mindestens zwei Status-Werte existieren.', 'error');
+            showMessage(t('small_mod.logic.err_title'), t('small_mod.logic.min_states_msg'), 'error');
             return;
         }
         setStates(states.filter(s => s !== state));
@@ -70,12 +72,12 @@ export const LifecycleDesigner: React.FC<LifecycleDesignerProps> = ({ config, ta
 
     const handleAddTransition = () => {
         if (fromStateSel === toStateSel) {
-            showMessage('Fehler', 'Start- und Zielstatus dürfen nicht identisch sein.', 'error');
+            showMessage(t('small_mod.logic.err_title'), t('small_mod.logic.same_state_msg'), 'error');
             return;
         }
         const exists = transitions.some(t => t.fromState === fromStateSel && t.toState === toStateSel);
         if (exists) {
-            showMessage('Fehler', 'Diese Transition existiert bereits.', 'error');
+            showMessage(t('small_mod.logic.err_title'), t('small_mod.logic.transition_exists_msg'), 'error');
             return;
         }
 
@@ -87,7 +89,7 @@ export const LifecycleDesigner: React.FC<LifecycleDesignerProps> = ({ config, ta
         };
 
         setTransitions([...transitions, newTransition]);
-        showMessage('Erfolg', 'Transition wurde erfolgreich hinzugefügt.', 'success');
+        showMessage(t('small_mod.logic.ok_title'), t('small_mod.logic.transition_added_msg'), 'success');
     };
 
     const handleRemoveTransition = (id: string) => {
@@ -98,7 +100,7 @@ export const LifecycleDesigner: React.FC<LifecycleDesignerProps> = ({ config, ta
         navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-        showMessage('Erfolg', 'Status-Maschine Code wurde kopiert!', 'success');
+        showMessage(t('small_mod.logic.ok_title'), t('small_mod.logic.code_copied_msg'), 'success');
     };
 
     const generateCode = () => {
@@ -203,9 +205,9 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
         <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800">
             <div className="p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <Zap size={20} className="text-purple-500" /> Visual State Machine (Lifecycle Designer)
+                    <Zap size={20} className="text-purple-500" /> {t('small_mod.logic.lifecycle_title')}
                 </h2>
-                <p className="text-xs text-slate-500">Definieren Sie Zustände, erlaubte Zustandsübergänge und Zugriffsberechtigungen für Geschäfts-Entitäten.</p>
+                <p className="text-xs text-slate-500">{t('small_mod.logic.lifecycle_subtitle')}</p>
             </div>
 
             <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
@@ -214,11 +216,11 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                     {/* Entity Table Selector */}
                     <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                         <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                            <Database size={16} className="text-indigo-500" /> Ziel-Modell & Tabellenauswahl
+                            <Database size={16} className="text-indigo-500" /> {t('small_mod.logic.target_model_heading')}
                         </h3>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Entity-Tabelle</label>
+                                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('small_mod.logic.entity_table_label')}</label>
                                 <select 
                                     value={selectedTableId} 
                                     onChange={e => setSelectedTableId(e.target.value)}
@@ -228,13 +230,13 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Status Feldname</label>
+                                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('small_mod.logic.status_field_label')}</label>
                                 <input 
                                     type="text" 
                                     value={statusField} 
                                     onChange={e => setStatusField(e.target.value)}
                                     className="w-full text-xs font-mono border p-2 rounded bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white"
-                                    placeholder="z.B. status"
+                                    placeholder={t('small_mod.logic.status_field_placeholder')}
                                 />
                             </div>
                         </div>
@@ -244,12 +246,12 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                     <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                         <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-2">
                             <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                                <RefreshCw size={16} className="text-purple-500" /> Definierte Zustände (States)
+                                <RefreshCw size={16} className="text-purple-500" /> {t('small_mod.logic.states_heading')}
                             </h3>
                             <div className="flex gap-1.5 items-center">
                                 <input 
                                     type="text"
-                                    placeholder="Status-Name"
+                                    placeholder={t('small_mod.logic.state_name_placeholder')}
                                     value={newStateInput}
                                     onChange={e => setNewStateInput(e.target.value)}
                                     className="text-xs font-mono border p-1 rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white"
@@ -258,7 +260,7 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                                     onClick={handleAddState}
                                     className="text-[10px] flex items-center gap-1 bg-purple-50 text-purple-700 hover:bg-purple-100 px-2 py-1 rounded font-semibold dark:bg-purple-900/30 dark:text-purple-300"
                                 >
-                                    <Plus size={10}/> Add State
+                                    <Plus size={10}/> {t('small_mod.logic.add_state_btn')}
                                 </button>
                             </div>
                         </div>
@@ -276,12 +278,12 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                     {/* Transitions Config */}
                     <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                         <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                            <ArrowRight size={16} className="text-emerald-500" /> Erlaubte Zustandsübergänge (Transitionen)
+                            <ArrowRight size={16} className="text-emerald-500" /> {t('small_mod.logic.transitions_heading')}
                         </h3>
 
                         <div className="grid grid-cols-4 gap-3 items-end p-3 rounded-lg border border-slate-100 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-900">
                             <div>
-                                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">Von Zustand</label>
+                                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">{t('small_mod.logic.from_state_label')}</label>
                                 <select 
                                     value={fromStateSel} 
                                     onChange={e => setFromStateSel(e.target.value)}
@@ -294,7 +296,7 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                                 <ArrowRight size={16}/>
                             </div>
                             <div>
-                                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">Zu Zustand</label>
+                                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">{t('small_mod.logic.to_state_label')}</label>
                                 <select 
                                     value={toStateSel} 
                                     onChange={e => setToStateSel(e.target.value)}
@@ -304,14 +306,14 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">Rolle (Optional)</label>
+                                <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">{t('small_mod.logic.role_optional_label')}</label>
                                 <div className="flex gap-2">
                                     <select 
                                         value={roleSel} 
                                         onChange={e => setRoleSel(e.target.value)}
                                         className="w-full text-xs border p-1.5 rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 dark:text-white"
                                     >
-                                        <option value="">Jeder</option>
+                                        <option value="">{t('small_mod.logic.role_anyone')}</option>
                                         <option value="ADMIN">ADMIN</option>
                                         <option value="MANAGER">MANAGER</option>
                                         <option value="USER">USER</option>
@@ -320,24 +322,24 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                                         onClick={handleAddTransition}
                                         className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded flex items-center gap-1"
                                     >
-                                        <Plus size={12}/> Hinzufügen
+                                        <Plus size={12}/> {t('small_mod.logic.add_btn')}
                                     </button>
                                 </div>
                             </div>
                         </div>
 
                         <div className="space-y-1">
-                            {transitions.map(t => (
-                                <div key={t.id} className="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-xs font-mono">
+                            {transitions.map(tr => (
+                                <div key={tr.id} className="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-xs font-mono">
                                     <div className="flex items-center gap-3">
-                                        <span className="font-bold text-slate-700 dark:text-slate-300">{t.fromState}</span>
+                                        <span className="font-bold text-slate-700 dark:text-slate-300">{tr.fromState}</span>
                                         <ArrowRight size={12} className="text-slate-400"/>
-                                        <span className="font-bold text-slate-700 dark:text-slate-300">{t.toState}</span>
-                                        {t.requiredRole && (
-                                            <span className="ml-4 px-1.5 py-0.5 bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300 rounded text-[9px] font-bold">Role: {t.requiredRole}</span>
+                                        <span className="font-bold text-slate-700 dark:text-slate-300">{tr.toState}</span>
+                                        {tr.requiredRole && (
+                                            <span className="ml-4 px-1.5 py-0.5 bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300 rounded text-[9px] font-bold">{t('small_mod.logic.role_badge', { role: tr.requiredRole })}</span>
                                         )}
                                     </div>
-                                    <button onClick={() => handleRemoveTransition(t.id)} className="text-slate-400 hover:text-red-500 p-1">
+                                    <button onClick={() => handleRemoveTransition(tr.id)} className="text-slate-400 hover:text-red-500 p-1">
                                         <Trash2 size={12}/>
                                     </button>
                                 </div>
@@ -350,13 +352,13 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                 <div className="w-full md:w-[480px] bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col overflow-hidden text-slate-300 h-full">
                     <div className="p-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center shrink-0">
                         <span className="text-xs font-bold text-slate-400 flex items-center gap-1.5">
-                            <Code size={14} className="text-purple-500" /> Generierter TypeScript-Code
+                            <Code size={14} className="text-purple-500" /> {t('small_mod.logic.generated_ts_heading')}
                         </span>
                         <button 
                             onClick={() => handleCopy(generateCode())}
                             className="text-xs flex items-center gap-1 hover:text-white text-slate-400"
                         >
-                            {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+                            {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? t('small_mod.logic.copied_btn') : t('small_mod.logic.copy_btn')}</span>
                         </button>
                     </div>
                     <div className="flex-grow p-4 overflow-y-auto font-mono text-[11px] leading-relaxed select-all bg-slate-950">

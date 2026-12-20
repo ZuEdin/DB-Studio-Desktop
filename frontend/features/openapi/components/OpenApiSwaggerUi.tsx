@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { OpenApiSpec } from '../openApiTypes';
 import { Play, ChevronDown, ChevronRight, Copy, Check, Send, AlertCircle, Database } from 'lucide-react';
@@ -20,6 +21,7 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
   latencyMs,
   onLogGenerated
 }) => {
+  const { t } = useTranslation();
   const [expandedEndpoints, setExpandedEndpoints] = useState<Record<string, boolean>>({});
   const [tryOutParams, setTryOutParams] = useState<Record<string, { id?: string; query?: string; body?: string }>>({});
   const [endpointResponses, setEndpointResponses] = useState<Record<string, MockServerResponse | null>>({});
@@ -102,11 +104,11 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
       {tables.map(table => {
         const tableName = table.name.toLowerCase();
         const routes = [
-          { method: 'GET' as const, path: `/api/v1/${tableName}`, desc: `Alle ${table.name} abrufen (Paginierung & Suche)` },
-          { method: 'POST' as const, path: `/api/v1/${tableName}`, desc: `Neuen Datensatz in ${table.name} erstellen` },
-          { method: 'GET' as const, path: `/api/v1/${tableName}/{id}`, desc: `Einzelnen Datensatz aus ${table.name} nach ID abrufen` },
-          { method: 'PUT' as const, path: `/api/v1/${tableName}/{id}`, desc: `Datensatz in ${table.name} nach ID aktualisieren` },
-          { method: 'DELETE' as const, path: `/api/v1/${tableName}/{id}`, desc: `Datensatz aus ${table.name} nach ID löschen` }
+          { method: 'GET' as const, path: `/api/v1/${tableName}`, desc: t('openapi.swagger.desc_get_all', { name: table.name }) },
+          { method: 'POST' as const, path: `/api/v1/${tableName}`, desc: t('openapi.swagger.desc_post', { name: table.name }) },
+          { method: 'GET' as const, path: `/api/v1/${tableName}/{id}`, desc: t('openapi.swagger.desc_get_one', { name: table.name }) },
+          { method: 'PUT' as const, path: `/api/v1/${tableName}/{id}`, desc: t('openapi.swagger.desc_put', { name: table.name }) },
+          { method: 'DELETE' as const, path: `/api/v1/${tableName}/{id}`, desc: t('openapi.swagger.desc_delete', { name: table.name }) }
         ];
 
         return (
@@ -117,7 +119,7 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
                 <Database size={16} className="text-indigo-600 dark:text-indigo-400" />
                 <h3 className="font-extrabold text-sm text-slate-800 dark:text-slate-200">{table.name}</h3>
                 <span className="text-[10px] bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold px-2 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800">
-                  {table.data?.length || 0} Datensätze in DB
+                  {t('openapi.swagger.records_in_db', { count: table.data?.length || 0 })}
                 </span>
               </div>
               <span className="text-xs text-slate-400 font-mono">/api/v1/{tableName}</span>
@@ -167,13 +169,13 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
                     {isExpanded && (
                       <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Interaktive Test-Konsole (Try it out)</span>
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">{t('openapi.swagger.try_it_out')}</span>
                           <button
                             onClick={() => handleCopyCurl(key, r.method, r.path)}
                             className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded border"
                           >
                             {copiedCurl === key ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
-                            <span>cURL kopieren</span>
+                            <span>{t('openapi.swagger.copy_curl')}</span>
                           </button>
                         </div>
 
@@ -181,7 +183,7 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
                         {r.path.includes('{id}') && (
                           <div>
                             <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                              ID Parameter:
+                              {t('openapi.swagger.id_param')}
                             </label>
                             <input
                               type="text"
@@ -199,7 +201,7 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
                         {r.method === 'GET' && !r.path.includes('{id}') && (
                           <div>
                             <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                              Query Parameter (z. B. limit=10&search=Linz):
+                              {t('openapi.swagger.query_param')}
                             </label>
                             <input
                               type="text"
@@ -217,7 +219,7 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
                         {(r.method === 'POST' || r.method === 'PUT') && (
                           <div>
                             <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                              Request JSON Body:
+                              {t('openapi.swagger.body_param')}
                             </label>
                             <textarea
                               rows={4}
@@ -239,7 +241,7 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
                             className="flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-extrabold shadow-2xs transition-all"
                           >
                             <Send size={12} />
-                            <span>{isLoading ? 'Ausführen...' : 'Aufruf ausführen (Execute)'}</span>
+                            <span>{isLoading ? t('openapi.swagger.executing') : t('openapi.swagger.execute')}</span>
                           </button>
                         </div>
 
@@ -247,12 +249,12 @@ export const OpenApiSwaggerUi: React.FC<OpenApiSwaggerUiProps> = ({
                         {res && (
                           <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-extrabold text-slate-600 dark:text-slate-300">Server Response:</span>
+                              <span className="font-extrabold text-slate-600 dark:text-slate-300">{t('openapi.swagger.server_response')}</span>
                               <div className="flex items-center gap-2">
                                 <span className={`px-2 py-0.5 rounded font-mono font-bold text-[11px] ${
                                   res.status < 300 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                 }`}>
-                                  Status: {res.status} {res.statusText}
+                                  {t('openapi.swagger.status_label', { status: res.status, text: res.statusText })}
                                 </span>
                                 <span className="text-slate-400 font-mono text-[10px]">{res.durationMs}ms</span>
                               </div>

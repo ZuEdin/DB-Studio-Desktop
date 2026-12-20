@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GeneratedMigrations } from '../schemaDiffTypes';
 import { Copy, Check, Download, FileCode, Layers, Database, ShieldCheck } from 'lucide-react';
 
@@ -20,6 +21,7 @@ type TabType =
   | 'knex';
 
 export const MigrationCodeViewer: React.FC<MigrationCodeViewerProps> = ({ migrations, dbType }) => {
+  const { t } = useTranslation();
   const [subTab, setSubTab] = useState<TabType>('sql_up');
   const [copied, setCopied] = useState(false);
 
@@ -62,7 +64,7 @@ export const MigrationCodeViewer: React.FC<MigrationCodeViewerProps> = ({ migrat
         <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-xs flex items-center gap-2">
           <Database size={15} className="shrink-0 text-amber-400" />
           <span>
-            <strong>SQLite Rebuild-Engine aktiv:</strong> Die Änderungen enthalten Spaltenlöschungen oder Typ-Modifikationen. Es wurde ein atomarer 3-Schritt Rebuild-Code (`_temp` Tabelle ➔ Daten kopieren ➔ Drop &amp; Rename) generiert.
+            <strong>{t('mid_mod.schema_diff.sqlite_rebuild_prefix')}</strong> {t('mid_mod.schema_diff.sqlite_rebuild_desc')}
           </span>
         </div>
       )}
@@ -121,7 +123,7 @@ export const MigrationCodeViewer: React.FC<MigrationCodeViewerProps> = ({ migrat
               className="flex items-center gap-1 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold shadow-2xs transition-all"
             >
               {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-              <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+              <span>{copied ? t('mid_mod.schema_diff.copied_btn') : t('mid_mod.schema_diff.copy_btn')}</span>
             </button>
             <button
               onClick={handleDownload}

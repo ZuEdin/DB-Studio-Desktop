@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BackendConfig, GlobalStateVariable, ProductTour } from '../../types/index';
 import { Settings, Zap, Compass, Plus, Trash2, Cpu, Play, Check, Layers, FileOutput } from 'lucide-react';
 import { Macro, MacroStep, ExportFormat } from '../../types/macro';
@@ -12,6 +13,7 @@ interface LogicDesignerProps {
 }
 
 export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateConfig, showMessage }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<'macros' | 'states' | 'tours'>('macros');
     const { tables, queries, reports } = useProjectStore();
 
@@ -36,19 +38,19 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
     const handleCreateMacro = () => {
         const newM: Macro = {
             id: `macro_${Date.now()}`,
-            name: 'Neues Makro',
-            description: 'Automatisierte Aktion und Workflow-Schritt',
+            name: t('small_mod.logic.macro_new_name'),
+            description: t('small_mod.logic.macro_new_desc'),
             category: 'CUSTOM',
             steps: [
                 {
                     id: `step_${Date.now()}`,
-                    name: 'Schritt 1: Bericht Exportieren',
+                    name: `${t('small_mod.logic.macro_step_name', { num: 1 })}: ${t('small_mod.logic.macro_step_default_title')}`,
                     type: 'EXPORT_REPORT',
                     exportConfig: {
                         sourceType: 'table',
                         sourceId: tables[0]?.id || '',
                         format: 'PDF',
-                        title: 'Automatischer Bericht'
+                        title: t('small_mod.logic.macro_step_default_title')
                     }
                 }
             ],
@@ -58,33 +60,33 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
         const updated = saveMacro(newM);
         setMacros(updated);
         setSelectedMacroId(newM.id);
-        showMessage('Makro erstellt', `Makro "${newM.name}" wurde angelegt.`, 'success');
+        showMessage(t('small_mod.logic.macro_created_title'), t('small_mod.logic.macro_created_msg', { name: newM.name }), 'success');
     };
 
     const handleSaveSelectedMacro = (updatedMacro: Macro) => {
         const updatedList = saveMacro(updatedMacro);
         setMacros(updatedList);
-        showMessage('Makro gespeichert', `Makro "${updatedMacro.name}" wurde erfolgreich gespeichert.`, 'success');
+        showMessage(t('small_mod.logic.macro_saved_title'), t('small_mod.logic.macro_saved_msg', { name: updatedMacro.name }), 'success');
     };
 
     const handleDeleteSelectedMacro = (id: string) => {
         const updated = deleteMacro(id);
         setMacros(updated);
         setSelectedMacroId(updated[0]?.id || null);
-        showMessage('Makro gelöscht', 'Das Makro wurde entfernt.', 'info');
+        showMessage(t('small_mod.logic.macro_deleted_title'), t('small_mod.logic.macro_deleted_msg'), 'info');
     };
 
     const handleAddStep = () => {
         if (!selectedMacro) return;
         const newStep: MacroStep = {
             id: `step_${Date.now()}`,
-            name: `Schritt ${selectedMacro.steps.length + 1}`,
+            name: t('small_mod.logic.macro_step_name', { num: selectedMacro.steps.length + 1 }),
             type: 'EXPORT_REPORT',
             exportConfig: {
                 sourceType: 'table',
                 sourceId: tables[0]?.id || '',
                 format: 'PDF',
-                title: 'Neuer Export'
+                title: t('small_mod.logic.macro_new_export_title')
             }
         };
         const updated = { ...selectedMacro, steps: [...selectedMacro.steps, newStep] };
@@ -96,30 +98,30 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
             tables, 
             queries, 
             reports: useProjectStore.getState().reports,
-            onShowToast: (msg, type) => showMessage('Makro Info', msg, type)
+            onShowToast: (msg, type) => showMessage(t('small_mod.logic.macro_info_title'), msg, type)
         });
-        showMessage('Makro ausgeführt', `Makro "${m.name}" wurde gestartet.`, 'success');
+        showMessage(t('small_mod.logic.macro_run_title'), t('small_mod.logic.macro_run_msg', { name: m.name }), 'success');
     };
 
     return (
         <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800">
             <div className="p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <Zap size={20} className="text-indigo-500" /> App Logik & Automatisierung (Makros)
+                    <Zap size={20} className="text-indigo-500" /> {t('small_mod.logic.designer_title')}
                 </h2>
-                <p className="text-xs text-slate-500">Erstellen Sie Makros, konfigurieren Sie globale State-Variablen und Guided Tours.</p>
+                <p className="text-xs text-slate-500">{t('small_mod.logic.designer_subtitle')}</p>
             </div>
 
             <div className="flex flex-1 overflow-hidden">
                 <div className="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-2 space-y-1">
                     <button onClick={() => setActiveTab('macros')} className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded transition-colors ${activeTab === 'macros' ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
-                        <Cpu size={16} /> Makros & Automation
+                        <Cpu size={16} /> {t('small_mod.logic.tab_macros')}
                     </button>
                     <button onClick={() => setActiveTab('states')} className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded transition-colors ${activeTab === 'states' ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
-                        <Settings size={16} /> Global App State
+                        <Settings size={16} /> {t('small_mod.logic.tab_states')}
                     </button>
                     <button onClick={() => setActiveTab('tours')} className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded transition-colors ${activeTab === 'tours' ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'}`}>
-                        <Compass size={16} /> Product Tours
+                        <Compass size={16} /> {t('small_mod.logic.tab_tours')}
                     </button>
                 </div>
 
@@ -131,24 +133,24 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                     <div>
                                         <h3 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                                             <Cpu size={20} className="text-indigo-600 dark:text-indigo-400" />
-                                            <span>Makro-Verwaltung</span>
+                                            <span>{t('small_mod.logic.macros_heading')}</span>
                                         </h3>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Automatisieren Sie Exporte, Imports, Abfragen und Benachrichtigungen.</p>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{t('small_mod.logic.macros_subtitle')}</p>
                                     </div>
                                     <button 
                                         onClick={handleCreateMacro}
                                         className="text-xs flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded font-semibold transition-colors shadow-sm"
                                     >
-                                        <Plus size={14}/> Neues Makro
+                                        <Plus size={14}/> {t('small_mod.logic.new_macro_btn')}
                                     </button>
                                 </div>
 
                                 <div className="grid grid-cols-12 gap-6 min-h-[400px]">
                                     {/* Macro Sidebar List */}
                                     <div className="col-span-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 space-y-2 h-fit">
-                                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block px-1">Gespeicherte Makros ({macros.length})</span>
+                                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block px-1">{t('small_mod.logic.saved_macros_heading', { count: macros.length })}</span>
                                         {macros.length === 0 ? (
-                                            <p className="text-xs text-slate-400 italic p-3 text-center">Keine Makros vorhanden.</p>
+                                            <p className="text-xs text-slate-400 italic p-3 text-center">{t('small_mod.logic.no_macros')}</p>
                                         ) : (
                                             macros.map(m => {
                                                 const isSel = selectedMacroId === m.id;
@@ -160,7 +162,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                     >
                                                         <div className="flex justify-between items-center font-bold">
                                                             <span className="truncate">{m.name}</span>
-                                                            <span className="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded font-mono">{m.steps.length} Schritte</span>
+                                                            <span className="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded font-mono">{t('small_mod.logic.steps_badge', { count: m.steps.length })}</span>
                                                         </div>
                                                         {m.description && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 truncate">{m.description}</p>}
                                                     </div>
@@ -189,7 +191,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                             <button 
                                                                 onClick={() => handleDeleteSelectedMacro(selectedMacro.id)}
                                                                 className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded transition-colors"
-                                                                title="Makro löschen"
+                                                                title={t('small_mod.logic.delete_macro_title')}
                                                             >
                                                                 <Trash2 size={16} />
                                                             </button>
@@ -197,7 +199,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                 onClick={() => handleRunMacro(selectedMacro)}
                                                                 className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold shadow-xs transition-colors"
                                                             >
-                                                                <Play size={14} /> Ausführen
+                                                                <Play size={14} /> {t('small_mod.logic.run_btn')}
                                                             </button>
                                                         </div>
                                                     </div>
@@ -208,7 +210,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                             const updated = { ...selectedMacro, description: e.target.value };
                                                             setMacros(prev => prev.map(m => m.id === selectedMacro.id ? updated : m));
                                                         }}
-                                                        placeholder="Makro-Beschreibung eingeben..."
+                                                        placeholder={t('small_mod.logic.macro_desc_placeholder')}
                                                         className="w-full text-xs text-slate-600 dark:text-slate-400 bg-transparent border-b border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none"
                                                     />
                                                 </div>
@@ -217,20 +219,20 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                 <div className="space-y-3">
                                                     <div className="flex justify-between items-center">
                                                         <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                                                            <Layers size={14} className="text-indigo-500" /> Aktionen & Schritte
+                                                            <Layers size={14} className="text-indigo-500" /> {t('small_mod.logic.actions_steps_heading')}
                                                         </h4>
                                                         <button 
                                                             onClick={handleAddStep}
                                                             className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-bold flex items-center gap-1"
                                                         >
-                                                            <Plus size={14} /> Schritt hinzufügen
+                                                            <Plus size={14} /> {t('small_mod.logic.add_step_btn')}
                                                         </button>
                                                     </div>
 
                                                     {selectedMacro.steps.map((step, idx) => (
                                                         <div key={step.id} className="bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-3 text-xs">
                                                             <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-700">
-                                                                <span className="font-bold text-slate-800 dark:text-slate-200">Aktion #{idx + 1}: {step.name}</span>
+                                                                <span className="font-bold text-slate-800 dark:text-slate-200">{t('small_mod.logic.action_prefix', { num: idx + 1, name: step.name })}</span>
                                                                 <button 
                                                                     onClick={() => {
                                                                         const filtered = selectedMacro.steps.filter(s => s.id !== step.id);
@@ -245,7 +247,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
 
                                                             <div className="grid grid-cols-2 gap-3">
                                                                 <div>
-                                                                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Aktionstyp</label>
+                                                                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">{t('small_mod.logic.action_type_label')}</label>
                                                                     <select 
                                                                         value={step.type}
                                                                         onChange={e => {
@@ -260,56 +262,56 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                         }}
                                                                         className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-1.5 text-xs text-slate-800 dark:text-slate-200 font-medium"
                                                                     >
-                                                                        <optgroup label="📂 Benutzeroberflächenbefehle">
-                                                                            <option value="SHOW_TOAST">🔔 Benachrichtigung (Toast)</option>
-                                                                            <option value="MESSAGE_BOX">💬 Meldungsfeld (Alert)</option>
-                                                                            <option value="CONFIRM_DIALOG">❓ Bestätigungsdialog</option>
-                                                                            <option value="NAVIGATE">↗️ Navigieren Zu Seite</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_ui')}>
+                                                                            <option value="SHOW_TOAST">{t('small_mod.logic.act_toast')}</option>
+                                                                            <option value="MESSAGE_BOX">{t('small_mod.logic.act_msgbox')}</option>
+                                                                            <option value="CONFIRM_DIALOG">{t('small_mod.logic.act_confirm')}</option>
+                                                                            <option value="NAVIGATE">{t('small_mod.logic.act_navigate')}</option>
                                                                         </optgroup>
-                                                                        <optgroup label="🗄️ Datenbankobjekte">
-                                                                            <option value="OPEN_REPORT">📊 Öffnen Bericht</option>
-                                                                            <option value="PRINT_REPORT">🖨️ Drucken / Seitenansicht Bericht</option>
-                                                                            <option value="OPEN_FORM">📋 Öffnen Formular</option>
-                                                                            <option value="CLOSE_FORM">❌ Schließen Formular</option>
-                                                                            <option value="OPEN_TABLE">📑 Öffnen Tabelle</option>
-                                                                            <option value="REFRESH_OBJECT">🔄 Aktualisieren Objekt</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_db')}>
+                                                                            <option value="OPEN_REPORT">{t('small_mod.logic.act_open_report')}</option>
+                                                                            <option value="PRINT_REPORT">{t('small_mod.logic.act_print_report')}</option>
+                                                                            <option value="OPEN_FORM">{t('small_mod.logic.act_open_form')}</option>
+                                                                            <option value="CLOSE_FORM">{t('small_mod.logic.act_close_form')}</option>
+                                                                            <option value="OPEN_TABLE">{t('small_mod.logic.act_open_table')}</option>
+                                                                            <option value="REFRESH_OBJECT">{t('small_mod.logic.act_refresh_obj')}</option>
                                                                         </optgroup>
-                                                                        <optgroup label="✍️ Dateneingabevorgänge">
-                                                                            <option value="SAVE_RECORD">💾 Datensatz Speichern</option>
-                                                                            <option value="DELETE_RECORD">🗑️ Datensatz Löschen</option>
-                                                                            <option value="CALCULATE_FORMULA">🧮 Formel Berechnen</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_data')}>
+                                                                            <option value="SAVE_RECORD">{t('small_mod.logic.act_save_rec')}</option>
+                                                                            <option value="DELETE_RECORD">{t('small_mod.logic.act_delete_rec')}</option>
+                                                                            <option value="CALCULATE_FORMULA">{t('small_mod.logic.act_calc_formula')}</option>
                                                                         </optgroup>
-                                                                        <optgroup label="📤 Datenimport/-export">
-                                                                            <option value="EXPORT_REPORT">📊 Exportieren Mit Formatierung (Bericht / Tabelle)</option>
-                                                                            <option value="SMART_IMPORT">📥 Smart Upload & Import Wizard</option>
-                                                                            <option value="EMAIL_DATABASE_OBJECT">📧 E-Mail Datenbankobjekt</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_io')}>
+                                                                            <option value="EXPORT_REPORT">{t('small_mod.logic.act_export_report')}</option>
+                                                                            <option value="SMART_IMPORT">{t('small_mod.logic.act_smart_import')}</option>
+                                                                            <option value="EMAIL_DATABASE_OBJECT">{t('small_mod.logic.act_email_obj')}</option>
                                                                         </optgroup>
-                                                                        <optgroup label="🪟 Fensterverwaltung">
-                                                                            <option value="CLOSE_WINDOW">❌ Fenster Schließen</option>
-                                                                            <option value="MAXIMIZE_WINDOW">🔲 Maximieren Fenster</option>
-                                                                            <option value="MINIMIZE_WINDOW">🛋️ Minimieren Fenster</option>
-                                                                            <option value="RESTORE_WINDOW">↩️ Wiederherstellen Fenster</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_win')}>
+                                                                            <option value="CLOSE_WINDOW">{t('small_mod.logic.act_close_win')}</option>
+                                                                            <option value="MAXIMIZE_WINDOW">{t('small_mod.logic.act_max_win')}</option>
+                                                                            <option value="MINIMIZE_WINDOW">{t('small_mod.logic.act_min_win')}</option>
+                                                                            <option value="RESTORE_WINDOW">{t('small_mod.logic.act_rest_win')}</option>
                                                                         </optgroup>
-                                                                        <optgroup label="🔍 Filter / Abfrage / Suche">
-                                                                            <option value="EXECUTE_QUERY">⚡ Abfrage Ausführen / Öffnen</option>
-                                                                            <option value="EXECUTE_ACTION">💥 Aktionsabfrage Ausführen</option>
-                                                                            <option value="SET_FILTER">🎯 Anwenden / Festlegen Filter</option>
-                                                                            <option value="REMOVE_FILTER">🧹 Filter & Sortierung Entfernen</option>
-                                                                            <option value="REQUERY">🔄 Aktualisieren Daten (Requery)</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_filter')}>
+                                                                            <option value="EXECUTE_QUERY">{t('small_mod.logic.act_exec_query')}</option>
+                                                                            <option value="EXECUTE_ACTION">{t('small_mod.logic.act_exec_action')}</option>
+                                                                            <option value="SET_FILTER">{t('small_mod.logic.act_set_filter')}</option>
+                                                                            <option value="REMOVE_FILTER">{t('small_mod.logic.act_rem_filter')}</option>
+                                                                            <option value="REQUERY">{t('small_mod.logic.act_requery')}</option>
                                                                         </optgroup>
-                                                                        <optgroup label="⚡ Makrobefehle">
-                                                                            <option value="RUN_MACRO">▶️ Ausführen Makro</option>
-                                                                            <option value="EXECUTE_JS_SCRIPT">💻 Ausführen Code (JS/TS Sandbox)</option>
-                                                                            <option value="SET_TEMP_VAR">📌 Festlegen TempVar</option>
-                                                                            <option value="REMOVE_TEMP_VAR">🗑️ Entfernen TempVar</option>
-                                                                            <option value="STOP_ALL_MACROS">🛑 Stopp Alle Makros</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_macro')}>
+                                                                            <option value="RUN_MACRO">{t('small_mod.logic.act_run_macro')}</option>
+                                                                            <option value="EXECUTE_JS_SCRIPT">{t('small_mod.logic.act_exec_js')}</option>
+                                                                            <option value="SET_TEMP_VAR">{t('small_mod.logic.act_set_temp')}</option>
+                                                                            <option value="REMOVE_TEMP_VAR">{t('small_mod.logic.act_rem_temp')}</option>
+                                                                            <option value="STOP_ALL_MACROS">{t('small_mod.logic.act_stop_macros')}</option>
                                                                         </optgroup>
-                                                                        <optgroup label="⚙️ Systembefehle (Target-Spezifisch)">
-                                                                            <option value="SYSTEM_CURSOR_BUSY">⏳ Anzeigen Sanduhrzeiger (Busy)</option>
-                                                                            <option value="SYSTEM_BEEP">🔔 Signalton (Beep)</option>
-                                                                            <option value="SYSTEM_QUIT">🚪 Beenden Anwendung (Quit)</option>
-                                                                            <option value="CLOSE_DATABASE">🔒 Schließen Datenbank</option>
-                                                                            <option value="SYSTEM_EXEC_COMMAND">🖥️ Systembefehl Ausführen (Process.Start / Exec)</option>
+                                                                        <optgroup label={t('small_mod.logic.grp_sys')}>
+                                                                            <option value="SYSTEM_CURSOR_BUSY">{t('small_mod.logic.act_cursor_busy')}</option>
+                                                                            <option value="SYSTEM_BEEP">{t('small_mod.logic.act_beep')}</option>
+                                                                            <option value="SYSTEM_QUIT">{t('small_mod.logic.act_quit')}</option>
+                                                                            <option value="CLOSE_DATABASE">{t('small_mod.logic.act_close_db')}</option>
+                                                                            <option value="SYSTEM_EXEC_COMMAND">{t('small_mod.logic.act_exec_cmd')}</option>
                                                                         </optgroup>
                                                                     </select>
                                                                 </div>
@@ -318,7 +320,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                 {step.type === 'SYSTEM_EXEC_COMMAND' && (
                                                                     <div className="col-span-2 space-y-2 bg-slate-100 dark:bg-slate-800/80 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
                                                                         <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                                            <span>Systembefehl / Kommandozeile:</span>
+                                                                            <span>{t('small_mod.logic.sys_cmd_heading')}</span>
                                                                             <span className="text-[10px] text-indigo-600 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded font-mono">Process.Start / shell_exec</span>
                                                                         </div>
                                                                         <div className="grid grid-cols-3 gap-2">
@@ -330,7 +332,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                                     const updatedSteps = selectedMacro.steps.map(s => s.id === step.id ? { ...s, sysCommand: cmd } : s);
                                                                                     setMacros(prev => prev.map(m => m.id === selectedMacro.id ? { ...selectedMacro, steps: updatedSteps } : m));
                                                                                 }}
-                                                                                placeholder="z.B. dotnet run / php script.php / calc.exe"
+                                                                                placeholder={t('small_mod.logic.sys_cmd_placeholder')}
                                                                                 className="col-span-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1.5 text-xs font-mono"
                                                                             />
                                                                             <select
@@ -342,11 +344,11 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                                 }}
                                                                                 className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1.5 text-xs"
                                                                             >
-                                                                                <option value="ALL">Alle Systeme</option>
-                                                                                <option value="DOTNET">.NET (C#)</option>
-                                                                                <option value="PHP">PHP Backend</option>
-                                                                                <option value="ELECTRON">Electron App</option>
-                                                                                <option value="BROWSER">Browser Sandbox</option>
+                                                                                <option value="ALL">{t('small_mod.logic.sys_all')}</option>
+                                                                                <option value="DOTNET">{t('small_mod.logic.sys_dotnet')}</option>
+                                                                                <option value="PHP">{t('small_mod.logic.sys_php')}</option>
+                                                                                <option value="ELECTRON">{t('small_mod.logic.sys_electron')}</option>
+                                                                                <option value="BROWSER">{t('small_mod.logic.sys_browser')}</option>
                                                                             </select>
                                                                         </div>
                                                                     </div>
@@ -355,7 +357,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                 {step.type === 'EXPORT_REPORT' && (
                                                                     <>
                                                                         <div>
-                                                                            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Export-Format</label>
+                                                                            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">{t('small_mod.logic.export_format_label')}</label>
                                                                             <select 
                                                                                 value={step.exportConfig?.format || 'PDF'}
                                                                                 onChange={e => {
@@ -369,17 +371,17 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                                 }}
                                                                                 className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-1.5 text-xs text-slate-800 dark:text-slate-200 font-bold"
                                                                             >
-                                                                                <option value="PDF">📄 PDF Dokument</option>
-                                                                                <option value="XLSX">📈 Excel Arbeitsmappe (.xlsx)</option>
-                                                                                <option value="CSV">📑 CSV Tabelle (.csv)</option>
-                                                                                <option value="JSON">📦 JSON Daten (.json)</option>
-                                                                                <option value="XML">🏷️ XML Markup (.xml)</option>
-                                                                                <option value="HTML_PRINT">🖨️ Druckansicht</option>
+                                                                                <option value="PDF">{t('small_mod.logic.fmt_pdf')}</option>
+                                                                                <option value="XLSX">{t('small_mod.logic.fmt_xlsx')}</option>
+                                                                                <option value="CSV">{t('small_mod.logic.fmt_csv')}</option>
+                                                                                <option value="JSON">{t('small_mod.logic.fmt_json')}</option>
+                                                                                <option value="XML">{t('small_mod.logic.fmt_xml')}</option>
+                                                                                <option value="HTML_PRINT">{t('small_mod.logic.fmt_print')}</option>
                                                                             </select>
                                                                         </div>
 
                                                                         <div>
-                                                                            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Datenquelle</label>
+                                                                            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">{t('small_mod.logic.data_source_label')}</label>
                                                                             <select 
                                                                                 value={step.exportConfig?.sourceType || 'table'}
                                                                                 onChange={e => {
@@ -393,14 +395,14 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                                 }}
                                                                                 className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-1.5 text-xs text-slate-800 dark:text-slate-200"
                                                                             >
-                                                                                <option value="report">Erstellter Bericht</option>
-                                                                                <option value="table">Tabelle</option>
-                                                                                <option value="query">Abfrage (Query)</option>
+                                                                                <option value="report">{t('small_mod.logic.source_report')}</option>
+                                                                                <option value="table">{t('small_mod.logic.source_table')}</option>
+                                                                                <option value="query">{t('small_mod.logic.source_query')}</option>
                                                                             </select>
                                                                         </div>
 
                                                                         <div>
-                                                                            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Quell-Objekt</label>
+                                                                            <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">{t('small_mod.logic.source_object_label')}</label>
                                                                             <select 
                                                                                 value={step.exportConfig?.sourceId || ''}
                                                                                 onChange={e => {
@@ -414,13 +416,13 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                                 }}
                                                                                 className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-1.5 text-xs text-slate-800 dark:text-slate-200"
                                                                             >
-                                                                                <option value="">-- Objekt wählen --</option>
+                                                                                <option value="">{t('small_mod.logic.choose_object')}</option>
                                                                                 {step.exportConfig?.sourceType === 'report' ? (
-                                                                                    reports.map(r => <option key={r.id} value={r.id}>Bericht: {r.name}</option>)
+                                                                                    reports.map(r => <option key={r.id} value={r.id}>{t('small_mod.logic.report_prefix')} {r.name}</option>)
                                                                                 ) : step.exportConfig?.sourceType === 'table' ? (
-                                                                                    tables.map(t => <option key={t.id} value={t.id}>Tabelle: {t.name}</option>)
+                                                                                    tables.map(t => <option key={t.id} value={t.id}>{t('small_mod.logic.table_prefix')} {t.name}</option>)
                                                                                 ) : (
-                                                                                    queries.map(q => <option key={q.id} value={q.id}>Abfrage: {q.name}</option>)
+                                                                                    queries.map(q => <option key={q.id} value={q.id}>{t('small_mod.logic.query_prefix')} {q.name}</option>)
                                                                                 )}
                                                                             </select>
                                                                         </div>
@@ -436,14 +438,14 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                         onClick={() => handleSaveSelectedMacro(selectedMacro)}
                                                         className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-bold transition-colors shadow-sm"
                                                     >
-                                                        <Check size={15} /> Makro Speichern
+                                                        <Check size={15} /> {t('small_mod.logic.save_macro_btn')}
                                                     </button>
                                                 </div>
                                             </>
                                         ) : (
                                             <div className="h-full flex flex-col items-center justify-center text-slate-400 text-xs py-12">
                                                 <Cpu size={36} className="mb-2 text-slate-300 dark:text-slate-600" />
-                                                <span>Wählen Sie links ein Makro aus oder erstellen Sie ein neues.</span>
+                                                <span>{t('small_mod.logic.select_macro_hint')}</span>
                                             </div>
                                         )}
                                     </div>
@@ -454,30 +456,30 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                         {activeTab === 'states' && (
                             <div className="space-y-6 animate-in fade-in">
                                 <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2">
-                                    <h3 className="text-lg font-bold text-slate-800 dark:text-white">Globale State-Variablen</h3>
+                                    <h3 className="text-lg font-bold text-slate-800 dark:text-white">{t('small_mod.logic.global_states_heading')}</h3>
                                     <button 
                                         onClick={() => updateStates([...states, { id: crypto.randomUUID(), name: 'newState', type: 'string', defaultValue: '' }])}
                                         className="text-xs flex items-center gap-1 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-3 py-1.5 rounded font-semibold dark:bg-indigo-900/50 dark:text-indigo-300"
                                     >
-                                        <Plus size={14}/> Variable hinzufügen
+                                        <Plus size={14}/> {t('small_mod.logic.add_variable_btn')}
                                     </button>
                                 </div>
                                 <div className="space-y-4">
-                                    {states.length === 0 && <p className="text-sm text-slate-500">Noch keine globalen Variablen definiert.</p>}
+                                    {states.length === 0 && <p className="text-sm text-slate-500">{t('small_mod.logic.no_states')}</p>}
                                     {states.map((state, i) => (
                                         <div key={state.id} className="flex gap-4 items-end bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm">
                                             <div className="flex-1">
-                                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Variablen-Name</label>
+                                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('small_mod.logic.var_name_label')}</label>
                                                 <input 
                                                     type="text" 
                                                     value={state.name} 
                                                     onChange={e => { const s=[...states]; s[i] = { ...s[i], name: e.target.value.replace(/[^a-zA-Z0-9_]/g,'') }; updateStates(s); }}
                                                     className="w-full text-sm border p-2 rounded bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white font-mono"
-                                                    placeholder="z.B. selectedYear"
+                                                    placeholder={t('small_mod.logic.var_name_placeholder')}
                                                 />
                                             </div>
                                             <div className="w-1/4">
-                                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Datentyp</label>
+                                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('small_mod.logic.data_type_label')}</label>
                                                 <select 
                                                     value={state.type}
                                                     onChange={e => { const s=[...states]; s[i] = { ...s[i], type: e.target.value as any }; updateStates(s); }}
@@ -489,13 +491,13 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                 </select>
                                             </div>
                                             <div className="w-1/4">
-                                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Default</label>
+                                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('small_mod.logic.default_label')}</label>
                                                 <input 
                                                     type="text" 
                                                     value={state.defaultValue} 
                                                     onChange={e => { const s=[...states]; s[i] = { ...s[i], defaultValue: e.target.value }; updateStates(s); }}
                                                     className="w-full text-sm border p-2 rounded bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white"
-                                                    placeholder="Default Wert"
+                                                    placeholder={t('small_mod.logic.default_placeholder')}
                                                 />
                                             </div>
                                             <button onClick={() => updateStates(states.filter(s => s.id !== state.id))} className="text-red-500 hover:bg-red-50 p-2 rounded mb-0.5">
@@ -510,21 +512,21 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                         {activeTab === 'tours' && (
                             <div className="space-y-6 animate-in fade-in">
                                 <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2">
-                                    <h3 className="text-lg font-bold text-slate-800 dark:text-white">Guided Tours (Onboarding)</h3>
+                                    <h3 className="text-lg font-bold text-slate-800 dark:text-white">{t('small_mod.logic.tours_heading')}</h3>
                                     <button 
-                                        onClick={() => updateTours([...tours, { id: crypto.randomUUID(), name: 'Neue Tour', steps: [] }])}
+                                        onClick={() => updateTours([...tours, { id: crypto.randomUUID(), name: t('small_mod.logic.tour_new_name'), steps: [] }])}
                                         className="text-xs flex items-center gap-1 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-3 py-1.5 rounded font-semibold dark:bg-indigo-900/50 dark:text-indigo-300"
                                     >
-                                        <Plus size={14}/> Tour erstellen
+                                        <Plus size={14}/> {t('small_mod.logic.create_tour_btn')}
                                     </button>
                                 </div>
                                 <div className="space-y-6">
-                                    {tours.length === 0 && <p className="text-sm text-slate-500">Noch keine Touren angelegt.</p>}
+                                    {tours.length === 0 && <p className="text-sm text-slate-500">{t('small_mod.logic.no_tours')}</p>}
                                     {tours.map((tour, tourIdx) => (
                                         <div key={tour.id} className="border border-slate-200 dark:border-slate-700 rounded-lg p-5 bg-white dark:bg-slate-800 shadow-sm">
                                             <div className="flex justify-between items-start mb-4">
                                                 <div className="flex-1">
-                                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Tour-Name</label>
+                                                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{t('small_mod.logic.tour_name_label')}</label>
                                                     <input 
                                                         type="text" 
                                                         value={tour.name} 
@@ -532,20 +534,20 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                         className="w-1/2 text-sm border p-2 rounded bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white font-bold"
                                                     />
                                                 </div>
-                                                <button onClick={() => updateTours(tours.filter(t => t.id !== tour.id))} className="text-red-500 hover:text-red-700 text-sm font-semibold">Tour löschen</button>
+                                                <button onClick={() => updateTours(tours.filter(t => t.id !== tour.id))} className="text-red-500 hover:text-red-700 text-sm font-semibold">{t('small_mod.logic.delete_tour_btn')}</button>
                                             </div>
 
                                             <div className="space-y-3 mt-4 border-t border-slate-100 dark:border-slate-700 pt-4">
-                                                <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">Schritte</h4>
+                                                <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">{t('small_mod.logic.steps_heading')}</h4>
                                                 {(tour.steps || []).map((step, stepIdx) => (
                                                     <div key={stepIdx} className="flex gap-4 items-start bg-slate-50 dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-700">
                                                         <div className="pt-2 font-bold text-slate-400">{stepIdx + 1}.</div>
                                                         <div className="flex-1 space-y-2">
                                                             <div className="flex gap-2">
-                                                                <input type="text" placeholder="Titel (z.B. Willkommen)" value={step.title} onChange={e => { const t=[...tours]; const steps=[...(t[tourIdx].steps || [])]; steps[stepIdx] = { ...steps[stepIdx], title: e.target.value }; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} className="w-1/2 text-sm border p-1.5 rounded dark:bg-slate-800 dark:border-slate-600 dark:text-white" />
-                                                                <input type="text" placeholder="CSS Ziel (z.B. #nav-dashboard)" value={step.targetSelector} onChange={e => { const t=[...tours]; const steps=[...(t[tourIdx].steps || [])]; steps[stepIdx] = { ...steps[stepIdx], targetSelector: e.target.value }; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} className="w-1/2 text-sm border p-1.5 rounded font-mono text-indigo-600 dark:text-indigo-400 dark:bg-slate-800 dark:border-slate-600" />
+                                                                <input type="text" placeholder={t('small_mod.logic.step_title_placeholder')} value={step.title} onChange={e => { const t=[...tours]; const steps=[...(t[tourIdx].steps || [])]; steps[stepIdx] = { ...steps[stepIdx], title: e.target.value }; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} className="w-1/2 text-sm border p-1.5 rounded dark:bg-slate-800 dark:border-slate-600 dark:text-white" />
+                                                                <input type="text" placeholder={t('small_mod.logic.step_target_placeholder')} value={step.targetSelector} onChange={e => { const t=[...tours]; const steps=[...(t[tourIdx].steps || [])]; steps[stepIdx] = { ...steps[stepIdx], targetSelector: e.target.value }; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} className="w-1/2 text-sm border p-1.5 rounded font-mono text-indigo-600 dark:text-indigo-400 dark:bg-slate-800 dark:border-slate-600" />
                                                             </div>
-                                                            <textarea placeholder="Text für dieses Popover..." value={step.content} onChange={e => { const t=[...tours]; const steps=[...(t[tourIdx].steps || [])]; steps[stepIdx] = { ...steps[stepIdx], content: e.target.value }; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} rows={2} className="w-full text-sm border p-2 rounded dark:bg-slate-800 dark:border-slate-600 dark:text-white"></textarea>
+                                                            <textarea placeholder={t('small_mod.logic.step_content_placeholder')} value={step.content} onChange={e => { const t=[...tours]; const steps=[...(t[tourIdx].steps || [])]; steps[stepIdx] = { ...steps[stepIdx], content: e.target.value }; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} rows={2} className="w-full text-sm border p-2 rounded dark:bg-slate-800 dark:border-slate-600 dark:text-white"></textarea>
                                                         </div>
                                                         <button onClick={() => { const t=[...tours]; const steps=(t[tourIdx].steps || []).filter((_, idx) => idx !== stepIdx); t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} className="text-red-500 hover:bg-red-50 p-1.5 rounded mt-1">
                                                             <Trash2 size={16}/>
@@ -556,7 +558,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                     onClick={() => { const t=[...tours]; const steps=[...(t[tourIdx].steps || []), { title: '', content: '', targetSelector: '' }]; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }}
                                                     className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 mt-2"
                                                 >
-                                                    <Plus size={14} /> Weiteren Schritt hinzufügen
+                                                    <Plus size={14} /> {t('small_mod.logic.add_tour_step_btn')}
                                                 </button>
                                             </div>
                                         </div>

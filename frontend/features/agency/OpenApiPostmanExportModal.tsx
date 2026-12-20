@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Download, Copy, Check, FileCode, Server, Terminal, Play } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -10,6 +11,7 @@ interface OpenApiPostmanExportModalProps {
 }
 
 export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const { tables, projectName } = useProjectStore();
   const { addToast } = useUIStore();
 
@@ -44,7 +46,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
     navigator.clipboard.writeText(activeContent);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    addToast('Code in Zwischenablage kopiert!', 'success');
+    addToast(t('mid_mod.agency.copy_toast'), 'success');
   };
 
   const handleDownload = () => {
@@ -63,7 +65,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-    addToast(`${filename} heruntergeladen!`, 'success');
+    addToast(t('mid_mod.agency.download_toast', { filename }), 'success');
   };
 
   return (
@@ -76,9 +78,9 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
               <Server className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">OpenAPI 3.1 &amp; Postman Collection Exporter</h2>
+              <h2 className="text-lg font-bold text-white">{t('mid_mod.agency.openapi_title')}</h2>
               <p className="text-xs text-slate-400">
-                Schlüsselfertige OpenAPI Spec (`swagger.json`), Postman v2.1 Collection &amp; cURL Requests
+                {t('mid_mod.agency.openapi_subtitle')}
               </p>
             </div>
           </div>
@@ -98,7 +100,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
             >
-              <FileCode size={14} /> OpenAPI 3.1 Spec
+              <FileCode size={14} /> {t('mid_mod.agency.tab_openapi')}
             </button>
             <button
               onClick={() => setActiveTab('postman')}
@@ -108,7 +110,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
             >
-              <Server size={14} /> Postman Collection
+              <Server size={14} /> {t('mid_mod.agency.tab_postman')}
             </button>
             <button
               onClick={() => setActiveTab('curl')}
@@ -118,7 +120,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
             >
-              <Terminal size={14} /> Live cURL Builder
+              <Terminal size={14} /> {t('mid_mod.agency.tab_curl')}
             </button>
           </div>
 
@@ -127,13 +129,13 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
               onClick={handleCopy}
               className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl flex items-center gap-1.5 transition"
             >
-              {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} Kopieren
+              {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} {t('mid_mod.agency.copy_btn')}
             </button>
             <button
               onClick={handleDownload}
               className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-md transition"
             >
-              <Download size={14} /> Herunterladen
+              <Download size={14} /> {t('mid_mod.agency.download_btn')}
             </button>
           </div>
         </div>
@@ -142,7 +144,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
         {activeTab === 'curl' && (
           <div className="p-4 bg-slate-950/80 border-b border-slate-800 grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 mb-1">Base API URL</label>
+              <label className="block text-[11px] font-semibold text-slate-400 mb-1">{t('mid_mod.agency.base_url_label')}</label>
               <input
                 type="text"
                 value={baseUrl}
@@ -152,7 +154,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                Bearer Auth Token (JWT)
+                {t('mid_mod.agency.bearer_token_label')}
               </label>
               <input
                 type="text"

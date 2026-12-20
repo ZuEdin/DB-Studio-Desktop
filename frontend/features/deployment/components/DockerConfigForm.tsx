@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { DockerStackConfig, BackendLanguageType, DatabaseEngineType, ReverseProxyType, CloudTargetType } from '../types';
 import { Server, Database, Shield, Globe, Layers, Settings2, Cpu } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface DockerConfigFormProps {
 }
 
 export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onChange }) => {
+  const { t } = useTranslation();
   const update = (patch: Partial<DockerStackConfig>) => {
     onChange({ ...config, ...patch });
   };
@@ -20,7 +22,7 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
         <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
           <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
             <Server size={14} className="text-indigo-600" />
-            Backend Technologie & Sprache
+            {t('mid_mod.deployment.cfg_backend_heading')}
           </label>
           <select
             value={config.backendLanguage}
@@ -35,7 +37,7 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             <option value="rust">Rust (Axum / Actix)</option>
           </select>
           <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
-            <span>Container Port:</span>
+            <span>{t('mid_mod.deployment.cfg_container_port')}</span>
             <input
               type="number"
               value={config.backendPort}
@@ -49,7 +51,7 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
         <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
           <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
             <Database size={14} className="text-emerald-600" />
-            Datenbank Container Engine
+            {t('mid_mod.deployment.cfg_db_heading')}
           </label>
           <select
             value={config.dbEngine}
@@ -66,7 +68,7 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
           </select>
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-500">
             <div>
-              <span>DB Name:</span>
+              <span>{t('mid_mod.deployment.cfg_db_name')}</span>
               <input
                 type="text"
                 value={config.dbName}
@@ -75,7 +77,7 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
               />
             </div>
             <div>
-              <span>DB User:</span>
+              <span>{t('mid_mod.deployment.cfg_db_user')}</span>
               <input
                 type="text"
                 value={config.dbUser}
@@ -91,11 +93,11 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
       <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
         <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-3 flex items-center gap-2">
           <Shield size={14} className="text-cyan-600" />
-          Reverse Proxy & Ingress Routing
+          {t('mid_mod.deployment.cfg_proxy_heading')}
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs text-slate-500 mb-1">Gateway Engine:</label>
+            <label className="block text-xs text-slate-500 mb-1">{t('mid_mod.deployment.cfg_gateway_label')}</label>
             <select
               value={config.reverseProxy}
               onChange={(e) => update({ reverseProxy: e.target.value as ReverseProxyType })}
@@ -107,7 +109,7 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             </select>
           </div>
           <div>
-            <label className="block text-xs text-slate-500 mb-1">HTTP Ingress Port:</label>
+            <label className="block text-xs text-slate-500 mb-1">{t('mid_mod.deployment.cfg_http_port')}</label>
             <input
               type="number"
               value={config.httpPort}
@@ -116,11 +118,11 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 mb-1">Domain / Hostname:</label>
+            <label className="block text-xs text-slate-500 mb-1">{t('mid_mod.deployment.cfg_domain_label')}</label>
             <input
               type="text"
               value={config.domainName}
-              placeholder="localhost oder app.example.com"
+              placeholder={t('mid_mod.deployment.cfg_domain_placeholder')}
               onChange={(e) => update({ domainName: e.target.value })}
               className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg font-mono text-sm"
             />
@@ -138,8 +140,8 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             className="w-4 h-4 text-indigo-600 rounded"
           />
           <div>
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Frontend Container</span>
-            <span className="text-[11px] text-slate-500">React/Vite Production Nginx</span>
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">{t('mid_mod.deployment.cfg_frontend_container')}</span>
+            <span className="text-[11px] text-slate-500">{t('mid_mod.deployment.cfg_frontend_desc')}</span>
           </div>
         </label>
 
@@ -151,7 +153,7 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             className="w-4 h-4 text-purple-600 rounded"
           />
           <div>
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">DB Web Admin</span>
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">{t('mid_mod.deployment.cfg_db_admin')}</span>
             <span className="text-[11px] text-slate-500">
               {config.dbEngine === 'postgres' ? 'pgAdmin 4 (:8080)' : 'Adminer (:8080)'}
             </span>
@@ -166,8 +168,8 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             className="w-4 h-4 text-amber-600 rounded"
           />
           <div>
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Redis 7 Cache</span>
-            <span className="text-[11px] text-slate-500">In-Memory Cache & Queues</span>
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">{t('mid_mod.deployment.cfg_redis')}</span>
+            <span className="text-[11px] text-slate-500">{t('mid_mod.deployment.cfg_redis_desc')}</span>
           </div>
         </label>
       </div>
@@ -182,8 +184,8 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             className="w-4 h-4 text-emerald-600 rounded"
           />
           <div>
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Auto-Seed & DDL Bootstrap</span>
-            <span className="text-[11px] text-slate-500">Erstellt Tabellen und Beispieldaten in 01_init.sql</span>
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">{t('mid_mod.deployment.cfg_seed_title')}</span>
+            <span className="text-[11px] text-slate-500">{t('mid_mod.deployment.cfg_seed_desc')}</span>
           </div>
         </label>
 
@@ -195,8 +197,8 @@ export const DockerConfigForm: React.FC<DockerConfigFormProps> = ({ config, onCh
             className="w-4 h-4 text-cyan-600 rounded"
           />
           <div>
-            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">Healthchecks & Auto-Recovery</span>
-            <span className="text-[11px] text-slate-500">Restart policy: unless-stopped + pg_isready</span>
+            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 block">{t('mid_mod.deployment.cfg_health_title')}</span>
+            <span className="text-[11px] text-slate-500">{t('mid_mod.deployment.cfg_health_desc')}</span>
           </div>
         </label>
       </div>

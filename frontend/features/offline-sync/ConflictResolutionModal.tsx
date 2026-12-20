@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Check, RefreshCw, X, ArrowRight, Layers } from 'lucide-react';
 import { SyncConflict } from './outboxTypes';
 import { OfflineSyncService } from './offlineSyncService';
@@ -14,6 +15,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
   onResolved,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [mergedValues, setMergedValues] = useState<Record<string, any>>(() => {
     // Default to client values
     return { ...conflict.serverPayload, ...conflict.clientPayload };
@@ -52,7 +54,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
         <div className="p-4 bg-amber-500/10 border-b border-amber-200 dark:border-amber-800 flex items-center justify-between">
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold">
             <AlertTriangle className="w-5 h-5" />
-            <span>Synchronisations-Konflikt lösen (3-Way Merge)</span>
+            <span>{t('mid_mod.offline_sync.conflict_title')}</span>
           </div>
           <button
             onClick={onClose}
@@ -65,18 +67,17 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
         {/* Info Banner */}
         <div className="p-3 bg-amber-50/50 dark:bg-amber-950/20 text-xs border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-between">
           <div>
-            Tabelle: <span className="font-semibold">{conflict.tableName}</span> | Datensatz-ID:{' '}
-            <span className="font-mono text-xs">{conflict.recordId}</span>
+            {t('mid_mod.offline_sync.conflict_table_id', { table: conflict.tableName, id: conflict.recordId })}
           </div>
           <div className="text-slate-400">
-            Erkannt: {new Date(conflict.detectedAt).toLocaleTimeString()}
+            {t('mid_mod.offline_sync.conflict_detected', { time: new Date(conflict.detectedAt).toLocaleTimeString() })}
           </div>
         </div>
 
         {/* Content Comparison */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           <div className="text-xs text-slate-500 dark:text-slate-400">
-            Auf dem Server existiert eine neuere Version dieses Datensatzes. Wählen Sie pro Feld, welche Version übernommen werden soll:
+            {t('mid_mod.offline_sync.conflict_intro')}
           </div>
 
           <div className="space-y-3">
@@ -92,7 +93,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
                 >
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Feld: {field}</span>
+                    <span>{t('mid_mod.offline_sync.field_label', { field })}</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
@@ -106,7 +107,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1 font-semibold text-indigo-700 dark:text-indigo-300">
-                        <span>Ihre lokale Offline-Version</span>
+                        <span>{t('mid_mod.offline_sync.local_offline_ver')}</span>
                         {currentChoice === 'client' && <Check className="w-3.5 h-3.5" />}
                       </div>
                       <div className="font-mono text-xs break-all text-slate-700 dark:text-slate-300">
@@ -124,7 +125,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1 font-semibold text-emerald-700 dark:text-emerald-300">
-                        <span>Aktuelle Server-Version</span>
+                        <span>{t('mid_mod.offline_sync.server_ver')}</span>
                         {currentChoice === 'server' && <Check className="w-3.5 h-3.5" />}
                       </div>
                       <div className="font-mono text-xs break-all text-slate-700 dark:text-slate-300">
@@ -136,7 +137,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
                   {/* Custom override input */}
                   <div className="pt-1">
                     <label className="text-[11px] text-slate-500 dark:text-slate-400 block mb-1">
-                      Oder manuell bearbeiteten Wert übernehmen:
+                      {t('mid_mod.offline_sync.custom_override_label')}
                     </label>
                     <input
                       type="text"
@@ -157,13 +158,13 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
             onClick={onClose}
             className="px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700"
           >
-            Abbrechen
+            {t('mid_mod.offline_sync.cancel_btn')}
           </button>
           <button
             onClick={handleApplyMerge}
             className="px-4 py-1.5 text-xs font-bold rounded bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-1.5 shadow"
           >
-            <span>Zusammenführung anwenden</span>
+            <span>{t('mid_mod.offline_sync.apply_merge_btn')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

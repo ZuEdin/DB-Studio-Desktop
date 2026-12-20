@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GripVertical, Loader2, Trash2 } from 'lucide-react';
 import { Relationship, Table } from '../../types/index';
 import { VirtualTable } from '../../components/VirtualTable';
@@ -40,6 +41,7 @@ export const TableView: React.FC<TableViewProps> = ({
   showConfirmation,
   formActionTrigger,
 }) => {
+  const { t } = useTranslation();
   const headers = table.fields.map((field) => field.name);
   const headerTooltips = table.fields.reduce((acc, field) => {
     if (field.comment) acc[field.name] = field.comment;
@@ -72,7 +74,7 @@ export const TableView: React.FC<TableViewProps> = ({
       const qres = await onlineDbQuery(found, selectSql, false);
       onTableChange({ ...table, data: qres.rows });
     } catch (err: any) {
-      addToast(`Live-Laden (${table.name}) fehlgeschlagen: ${err?.message || err}`, 'error');
+      addToast(t('tables.view.live_load_failed', { table: table.name, error: err?.message || err }), 'error');
     } finally {
       setLiveLoading(false);
     }
@@ -190,7 +192,7 @@ export const TableView: React.FC<TableViewProps> = ({
             e.dataTransfer.effectAllowed = 'move';
           }}
           className="w-8 shrink-0 flex items-center justify-center cursor-grab active:cursor-grabbing text-slate-400 hover:text-indigo-600 border-r border-slate-100 h-full bg-slate-50/50"
-          title="Zeile verschieben (Drag & Drop)"
+          title={t('tables.view.reorder_row_tooltip')}
         >
           <GripVertical size={14} />
         </div>
@@ -220,7 +222,7 @@ export const TableView: React.FC<TableViewProps> = ({
           <button
             onClick={() => ops.deleteRow(row)}
             className="text-slate-300 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
-            title="Zeile löschen"
+            title={t('tables.view.delete_row_tooltip')}
           >
             <Trash2 size={14} />
           </button>
@@ -241,7 +243,7 @@ export const TableView: React.FC<TableViewProps> = ({
               </span>
               {liveProfile.readOnly && (
                 <span className="px-1.5 py-0.5 rounded bg-emerald-800/80 text-emerald-200 text-[10px] font-bold">
-                  READ-ONLY
+                  {t('tables.view.read_only')}
                 </span>
               )}
             </div>
@@ -251,7 +253,7 @@ export const TableView: React.FC<TableViewProps> = ({
               disabled={liveLoading}
               className="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
             >
-              {liveLoading ? 'Lade...' : 'Live aktualisieren'}
+              {liveLoading ? t('tables.view.loading') : t('tables.view.refresh_live')}
             </button>
           </div>
         )}
@@ -298,7 +300,7 @@ export const TableView: React.FC<TableViewProps> = ({
             <div className="absolute inset-0 bg-white/50 z-20 flex items-center justify-center backdrop-blur-sm">
               <div className="bg-white p-4 rounded shadow-lg flex items-center gap-3 border border-slate-200">
                 <Loader2 className="animate-spin text-blue-600" size={24} />
-                <span className="text-sm font-semibold text-slate-700">Lade Live-Daten...</span>
+                <span className="text-sm font-semibold text-slate-700">{t('tables.view.loading_live_data')}</span>
               </div>
             </div>
           )}
@@ -321,7 +323,7 @@ export const TableView: React.FC<TableViewProps> = ({
             />
           ) : (
             <div className="p-6 text-center text-slate-500">
-              <p>Die Tabelle &quot;{table.name}&quot; enthält keine Daten.</p>
+              <p>{t('tables.view.no_data_in_table', { name: table.name })}</p>
             </div>
           )}
         </div>
@@ -329,10 +331,10 @@ export const TableView: React.FC<TableViewProps> = ({
         <div className="bg-slate-50 border-t border-slate-200 p-2 text-xs text-slate-500 text-right flex justify-between shrink-0">
           <span>
             {Object.keys(filters).length > 0
-              ? `${filteredData.length} gefiltert von ${rawData.length}`
-              : `${rawData.length} Datensätze`}
+              ? t('tables.view.filtered_count', { filtered: filteredData.length, total: rawData.length })
+              : t('tables.view.total_count', { total: rawData.length })}
           </span>
-          <span>{table.apiConfig?.refreshOnLoad ? '(Live API)' : '(Lokal)'}</span>
+          <span>{table.apiConfig?.refreshOnLoad ? t('tables.view.live_api') : t('tables.view.local')}</span>
         </div>
       </div>
 

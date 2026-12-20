@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   FileCode, 
   Copy, 
@@ -13,6 +14,7 @@ import { useSyncMatrixStore } from '../stores/useSyncMatrixStore';
 import { SyncMatrixEngine } from '../services/syncMatrixEngine';
 
 export const CdcSqlGeneratorPanel: React.FC = () => {
+  const { t } = useTranslation();
   const { rules } = useSyncMatrixStore();
   const [activeTab, setActiveTab] = useState<'postgres' | 'sqlite'>('postgres');
   const [copied, setCopied] = useState(false);
@@ -54,7 +56,7 @@ export const CdcSqlGeneratorPanel: React.FC = () => {
               }`}
             >
               <Cloud className="w-3.5 h-3.5" />
-              <span>PostgreSQL CDC Triggers & Pub</span>
+              <span>{t('sync_matrix.cdc_sql.tab_postgres')}</span>
             </button>
             <button
               onClick={() => setActiveTab('sqlite')}
@@ -65,7 +67,7 @@ export const CdcSqlGeneratorPanel: React.FC = () => {
               }`}
             >
               <Database className="w-3.5 h-3.5" />
-              <span>SQLite Shadow Log DDL</span>
+              <span>{t('sync_matrix.cdc_sql.tab_sqlite')}</span>
             </button>
           </div>
         </div>
@@ -76,14 +78,14 @@ export const CdcSqlGeneratorPanel: React.FC = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg transition-colors"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+            <span>{copied ? t('sync_matrix.cdc_sql.copied') : t('sync_matrix.cdc_sql.copy')}</span>
           </button>
           <button
             onClick={handleDownload}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors shadow-xs"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>.SQL Datei exportieren</span>
+            <span>{t('sync_matrix.cdc_sql.export_sql')}</span>
           </button>
         </div>
       </div>

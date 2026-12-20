@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query, Relationship } from '../../../types';
 import { ExcelExportOptions, ExcelExportFormat, ExcelTheme } from '../types';
 import { ExcelExportEngine } from '../services/excelExportEngine';
@@ -21,6 +22,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
   onClose,
   onAddToast
 }) => {
+  const { t } = useTranslation();
   const [selectedTableIds, setSelectedTableIds] = useState<string[]>(
     initialSelectedTableId ? [initialSelectedTableId] : tables.map(t => t.id)
   );
@@ -51,7 +53,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
 
   const handleExport = () => {
     if (selectedTableIds.length === 0 && selectedQueryIds.length === 0) {
-      onAddToast('Bitte wählen Sie mindestens eine Tabelle oder Abfrage aus.', 'warning');
+      onAddToast(t('small_mod.excel_export.select_one_warning'), 'warning');
       return;
     }
 
@@ -70,10 +72,10 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
       };
 
       ExcelExportEngine.exportToWorkbook(tables, queries, relationships, options);
-      onAddToast(`Excel-Export (${format.toUpperCase()}) erfolgreich generiert!`, 'success');
+      onAddToast(t('small_mod.excel_export.success_toast', { format: format.toUpperCase() }), 'success');
       onClose();
     } catch (err: any) {
-      onAddToast(`Export fehlgeschlagen: ${err.message}`, 'error');
+      onAddToast(t('small_mod.excel_export.error_toast', { message: err.message }), 'error');
     }
   };
 
@@ -89,13 +91,13 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-base text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                Native Excel (.xlsx) Export-Engine
+                {t('small_mod.excel_export.title')}
                 <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-300 dark:border-emerald-800">
-                  Multi-Sheet
+                  {t('small_mod.excel_export.badge')}
                 </span>
               </h3>
               <p className="text-xs text-slate-500">
-                Direkter Export von Tabellen und Abfragen mit Formeln, Auto-Spaltenbreiten und Datentyperkennung
+                {t('small_mod.excel_export.subtitle')}
               </p>
             </div>
           </div>
@@ -113,7 +115,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Export-Dateiformat:
+                {t('small_mod.excel_export.format_label')}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
@@ -139,13 +141,13 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Dateiname (optional):
+                {t('small_mod.excel_export.filename_label')}
               </label>
               <input
                 type="text"
                 value={fileName}
                 onChange={(e) => setFileName(e.target.value)}
-                placeholder="Automatisch generiert..."
+                placeholder={t('small_mod.excel_export.filename_placeholder')}
                 className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-mono text-slate-800 dark:text-slate-200"
               />
             </div>
@@ -156,13 +158,13 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <TableIcon size={14} className="text-emerald-600" />
-                Zu exportierende Tabellen ({selectedTableIds.length} von {tables.length} ausgewählt):
+                {t('small_mod.excel_export.tables_heading', { selected: selectedTableIds.length, total: tables.length })}
               </label>
               <button
                 onClick={selectAllTables}
                 className="text-xs text-indigo-600 hover:underline font-medium"
               >
-                {selectedTableIds.length === tables.length ? 'Alle abwählen' : 'Alle auswählen'}
+                {selectedTableIds.length === tables.length ? t('small_mod.excel_export.deselect_all') : t('small_mod.excel_export.select_all')}
               </button>
             </div>
 
@@ -186,7 +188,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                       </span>
                     </div>
                     <span className="text-[11px] text-slate-500 font-mono">
-                      {table.data?.length || 0} Zeilen • {table.fields?.length || 0} Spalten
+                      {t('small_mod.excel_export.table_meta', { rows: table.data?.length || 0, cols: table.fields?.length || 0 })}
                     </span>
                   </div>
                 );
@@ -198,7 +200,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
           <div className="space-y-3 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
             <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
               <Settings2 size={14} className="text-indigo-600" />
-              Erweiterte Formatierungs- & Formeloptionen
+              {t('small_mod.excel_export.options_heading')}
             </h4>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -211,9 +213,9 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 />
                 <div>
                   <span className="text-xs font-medium text-slate-800 dark:text-slate-200 block">
-                    Summenzeile mit Excel-Formeln
+                    {t('small_mod.excel_export.totals_row_label')}
                   </span>
-                  <span className="text-[10px] text-slate-500">=SUM(...) für numerische Spalten</span>
+                  <span className="text-[10px] text-slate-500">{t('small_mod.excel_export.totals_row_desc')}</span>
                 </div>
               </label>
 
@@ -226,9 +228,9 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 />
                 <div>
                   <span className="text-xs font-medium text-slate-800 dark:text-slate-200 block">
-                    Automatische Spaltenbreiten
+                    {t('small_mod.excel_export.autofit_label')}
                   </span>
-                  <span className="text-[10px] text-slate-500">Passt Breite dynamisch an Textlänge an</span>
+                  <span className="text-[10px] text-slate-500">{t('small_mod.excel_export.autofit_desc')}</span>
                 </div>
               </label>
 
@@ -241,9 +243,9 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 />
                 <div>
                   <span className="text-xs font-medium text-slate-800 dark:text-slate-200 block">
-                    Kopfzeile fixieren (Freeze Panes)
+                    {t('small_mod.excel_export.freeze_header_label')}
                   </span>
-                  <span className="text-[10px] text-slate-500">Spaltenüberschriften beim Scrollen sichtbar</span>
+                  <span className="text-[10px] text-slate-500">{t('small_mod.excel_export.freeze_header_desc')}</span>
                 </div>
               </label>
 
@@ -256,9 +258,9 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 />
                 <div>
                   <span className="text-xs font-medium text-slate-800 dark:text-slate-200 block">
-                    Schema-Info Arbeitsblatt anfügen
+                    {t('small_mod.excel_export.schema_sheet_label')}
                   </span>
-                  <span className="text-[10px] text-slate-500">Data Dictionary mit Datentypen & Keys</span>
+                  <span className="text-[10px] text-slate-500">{t('small_mod.excel_export.schema_sheet_desc')}</span>
                 </div>
               </label>
             </div>
@@ -268,21 +270,21 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
         {/* Footer */}
         <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/60">
           <span className="text-xs text-slate-500">
-            {selectedTableIds.length} Tabelle(n) ausgewählt
+            {t('small_mod.excel_export.selected_count', { count: selectedTableIds.length })}
           </span>
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors"
             >
-              Abbrechen
+              {t('small_mod.excel_export.cancel_btn')}
             </button>
             <button
               onClick={handleExport}
               className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-sm transition-all"
             >
               <Download size={14} />
-              Jetzt exportieren ({format.toUpperCase()})
+              {t('small_mod.excel_export.export_btn', { format: format.toUpperCase() })}
             </button>
           </div>
         </div>

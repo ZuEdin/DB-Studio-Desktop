@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FolderPlus,
   Plus,
@@ -37,6 +38,7 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
   onUpdateBackendConfig,
   showMessage
 }) => {
+  const { t } = useTranslation();
   const nav = useNavigationDesigner({
     tables,
     queries,
@@ -55,10 +57,10 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Sparkles size={18} className="text-yellow-500 fill-yellow-100" />
-              Navigations- &amp; Menü-Designer
+              {t('navigation.designer.title')}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Hierarchische Menüs mit Drag &amp; Drop, Ordnern, Rollenberechtigungen, Formular-Verknüpfungen und dynamischen Badges gestalten.
+              {t('navigation.designer.subtitle')}
             </p>
           </div>
 
@@ -67,35 +69,35 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
               <button
                 onClick={nav.handleSyncAllMissing}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-sm"
-                title="Fügt alle neu erstellten Tabellen, Formulare, Abfragen und Berichte automatisch ein"
+                title={t('navigation.designer.sync_missing_title')}
               >
                 <RefreshCw size={13} />
-                <span>{nav.missingInfo.total} fehlende synchronisieren</span>
+                <span>{t('navigation.designer.sync_missing', { count: nav.missingInfo.total })}</span>
               </button>
             )}
 
             <button
               onClick={() => nav.setIsCommandPaletteOpen(true)}
               className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-300 hover:bg-slate-100 text-xs font-semibold rounded-lg text-slate-600 transition-all shadow-sm cursor-pointer"
-              title="Cmd + K oder STRG + K drücken"
+              title={t('navigation.designer.search_palette_title')}
             >
               <Command size={14} className="text-slate-500" />
-              <span>Suche Palette</span>
-              <span className="hidden sm:inline bg-slate-200 text-slate-500 text-[10px] px-1.5 py-0.5 rounded font-mono">Strg + K</span>
+              <span>{t('navigation.designer.search_palette')}</span>
+              <span className="hidden sm:inline bg-slate-200 text-slate-500 text-[10px] px-1.5 py-0.5 rounded font-mono">{t('navigation.designer.shortcut_ctrl_k')}</span>
             </button>
             <button
               onClick={nav.addFolder}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 border border-sky-300 text-sky-700 hover:bg-sky-100 text-xs font-bold rounded-lg transition-colors cursor-pointer"
             >
               <FolderPlus size={14} />
-              Ordner
+              {t('navigation.designer.add_folder')}
             </button>
             <button
               onClick={nav.addCustomLink}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-300 text-emerald-700 hover:bg-emerald-100 text-xs font-bold rounded-lg transition-colors cursor-pointer"
             >
               <Plus size={14} />
-              Eigene Seite
+              {t('navigation.designer.add_page')}
             </button>
           </div>
         </div>
@@ -103,7 +105,7 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
         <div className="border-t border-slate-200 pt-3 flex flex-col md:flex-row md:items-center gap-3">
           <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
             <Layers size={14} className="text-sky-500" />
-            Shell-Layout Preset (Navigationstyp):
+            {t('navigation.designer.layout_preset')}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -115,7 +117,7 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
               }`}
             >
               <Database size={13} />
-              Modern Sidebar
+              {t('navigation.designer.layout_sidebar')}
             </button>
             <button
               onClick={() => nav.handleLayoutChange('top_nav')}
@@ -126,7 +128,7 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
               }`}
             >
               <Sliders size={13} />
-              Top Navigation Dropdown
+              {t('navigation.designer.layout_top_nav')}
             </button>
             <button
               onClick={() => nav.handleLayoutChange('double_rail')}
@@ -137,7 +139,7 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
               }`}
             >
               <Layers size={13} />
-              Double Rail
+              {t('navigation.designer.layout_double_rail')}
             </button>
           </div>
         </div>
@@ -159,10 +161,10 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
         <div className="flex-1 flex flex-col bg-slate-100 overflow-y-auto">
           <div className="p-3 border-b border-slate-200 bg-white shrink-0 flex items-center justify-between">
             <span className="font-bold text-xs text-slate-700 uppercase tracking-wider">
-              Aktive Navigationsstruktur (Sidebar &amp; Menü-Hierarchie)
+              {t('navigation.designer.canvas_title')}
             </span>
             <span className="text-xs text-slate-400">
-              💡 Tipp: Ziehen Sie Elemente einfach per Drag &amp; Drop auf einen Ordner!
+              {t('navigation.designer.canvas_tip')}
             </span>
           </div>
 
@@ -170,9 +172,9 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
             {nav.menuItems.length === 0 ? (
               <div className="my-auto p-12 text-center max-w-sm mx-auto border-2 border-dashed border-slate-300 rounded-xl bg-white shadow">
                 <ShieldAlert className="mx-auto text-slate-400 mb-2" size={32} />
-                <span className="text-sm font-bold block text-slate-700">Navigations-Menü ist leer</span>
+                <span className="text-sm font-bold block text-slate-700">{t('navigation.designer.empty_title')}</span>
                 <span className="text-xs text-slate-500 mt-1 block">
-                  Fügen Sie Ordner oder vorhandene Seiten über das linke Panel hinzu oder klicken Sie oben auf „Ordner“ / „Eigene Seite“.
+                  {t('navigation.designer.empty_desc')}
                 </span>
               </div>
             ) : (
@@ -209,7 +211,7 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
                     if (nav.draggedItemId) {
                       nav.handleUpdateItems(moveItemToFolder(nav.draggedItemId, null, nav.menuItems));
                       nav.setSelectedItemId(nav.draggedItemId);
-                      showMessage('Auf Hauptebene verschoben', 'Element wurde erfolgreich auf die Hauptebene (Root) gelegt.', 'success');
+                      showMessage(t('navigation.designer.drop_root_title'), t('navigation.designer.drop_root_msg'), 'success');
                     }
                     nav.setDraggedItemId(null);
                     nav.setDragOverFolderId(null);
@@ -219,7 +221,7 @@ export const NavigationDesigner: React.FC<NavigationDesignerProps> = ({
                   }
                   className="mt-4 border-2 border-dashed border-slate-300 hover:border-sky-400 hover:bg-sky-50/60 p-3 rounded-xl text-center text-xs text-slate-500 hover:text-sky-800 cursor-pointer select-none font-medium transition-all"
                 >
-                  📥 Element hier ablegen oder anklicken, um es auf die Hauptebene (Root) zu verschieben
+                  {t('navigation.designer.drop_root_zone')}
                 </div>
               </div>
             )}

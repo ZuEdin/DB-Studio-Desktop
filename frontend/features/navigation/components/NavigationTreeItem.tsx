@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
   ChevronRight,
@@ -65,6 +66,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
   onDeleteItem,
   showMessage
 }) => {
+  const { t } = useTranslation();
   const isFolder = item.type === 'folder';
   const isExpanded = expandedFolders[item.id] !== false;
   const isSelected = selectedItemId === item.id;
@@ -108,8 +110,8 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
         });
       }
       showMessage(
-        'CMS Tabellen erstellt',
-        "Die erforderlichen Tabellen 'sys_user_devices' und 'sys_user_tokens' wurden automatisch erstellt.",
+        t('navigation.tree.cms_title'),
+        t('navigation.tree.cms_msg'),
         'success'
       );
     }
@@ -142,7 +144,11 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
             onUpdateItems(updated);
             setExpandedFolders(prev => ({ ...prev, [item.id]: true }));
             setSelectedItemId(draggedItemId);
-            showMessage('In Ordner verschoben', `Element wurde erfolgreich in "${item.title}" abgelegt.`, 'success');
+            showMessage(
+              t('navigation.tree.moved_folder_title'),
+              t('navigation.tree.moved_folder_msg', { title: item.title }),
+              'success'
+            );
           }
           setDraggedItemId(null);
           setDragOverFolderId(null);
@@ -164,7 +170,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
         style={{ marginLeft: `${depth * 20 + 8}px` }}
       >
         <div className="flex items-center gap-2 overflow-hidden flex-1">
-          <div className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-600 p-0.5" title="Ziehen zum Verschieben">
+          <div className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-600 p-0.5" title={t('navigation.tree.drag_title')}>
             <GripVertical size={14} />
           </div>
 
@@ -175,7 +181,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
                 toggleFolder(item.id);
               }}
               className="p-1 hover:bg-slate-200 rounded text-slate-500 hover:text-slate-800 transition-colors"
-              title={isExpanded ? 'Ordner schließen' : 'Ordner öffnen'}
+              title={isExpanded ? t('navigation.tree.close_folder') : t('navigation.tree.open_folder')}
             >
               {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </button>
@@ -196,7 +202,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
 
           {isDragOverThisFolder && (
             <span className="ml-auto text-[10px] font-bold text-amber-700 bg-amber-200/80 px-2 py-0.5 rounded-md animate-pulse">
-              ↳ In diesen Ordner ablegen
+              {t('navigation.tree.drop_here')}
             </span>
           )}
         </div>
@@ -207,10 +213,14 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
               onClick={e => {
                 e.stopPropagation();
                 onUpdateItems(moveItemToFolder(item.id, null, menuItems));
-                showMessage('Auf Hauptebene verschoben', `"${item.title}" wurde auf die Hauptebene (Root) verschoben.`, 'success');
+                showMessage(
+                  t('navigation.tree.moved_root_title'),
+                  t('navigation.tree.moved_root_msg', { title: item.title }),
+                  'success'
+                );
               }}
               className="p-1 hover:bg-sky-100 text-sky-600 rounded text-[10px] flex items-center gap-0.5"
-              title="Aus Ordner herausnehmen (Auf Hauptebene verschieben)"
+              title={t('navigation.tree.move_out_title')}
             >
               <CornerUpLeft size={13} />
             </button>
@@ -223,7 +233,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
                 setQuickMoveMenuId(isQuickMenuOpen ? null : item.id);
               }}
               className={`p-1 rounded transition-colors ${isQuickMenuOpen ? 'bg-sky-200 text-sky-800' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-700'}`}
-              title="In Ordner verschieben..."
+              title={t('navigation.tree.move_to_title')}
             >
               <FolderInput size={13} />
             </button>
@@ -234,20 +244,24 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
                 className="absolute right-0 top-7 z-50 bg-white border border-slate-300 shadow-xl rounded-xl p-2 w-56 flex flex-col gap-1 text-xs animate-scale-up"
               >
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                  Verschieben nach...
+                  {t('navigation.tree.move_to_header')}
                 </div>
 
                 <button
                   onClick={() => {
                     onUpdateItems(moveItemToFolder(item.id, null, menuItems));
                     setQuickMoveMenuId(null);
-                    showMessage('Verschoben', `"${item.title}" liegt nun auf der Hauptebene.`, 'success');
+                    showMessage(
+                      t('navigation.tree.moved_title'),
+                      t('navigation.tree.moved_root_short', { title: item.title }),
+                      'success'
+                    );
                   }}
                   className={`w-full text-left px-2 py-1.5 rounded-lg flex items-center justify-between hover:bg-slate-100 transition-colors ${!isInFolder ? 'bg-sky-50 font-bold text-sky-700' : 'text-slate-700'}`}
                 >
                   <span className="flex items-center gap-1.5">
                     <LayersIcon size={12} className="text-slate-500" />
-                    Hauptebene (Root)
+                    {t('navigation.tree.root_label')}
                   </span>
                   {!isInFolder && <Check size={12} className="text-sky-600" />}
                 </button>
@@ -267,7 +281,11 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
                           onUpdateItems(moveItemToFolder(item.id, folder.id, menuItems));
                           setExpandedFolders(prev => ({ ...prev, [folder.id]: true }));
                           setQuickMoveMenuId(null);
-                          showMessage('Verschoben', `"${item.title}" wurde in Ordner "${folder.title}" verschoben.`, 'success');
+                          showMessage(
+                            t('navigation.tree.moved_title'),
+                            t('navigation.tree.moved_into_folder', { title: item.title, folder: folder.title }),
+                            'success'
+                          );
                         }}
                         className={`w-full text-left px-2 py-1.5 rounded-lg flex items-center justify-between hover:bg-sky-50 transition-colors ${isCurrentParent ? 'bg-sky-50 font-bold text-sky-700' : 'text-slate-700'}`}
                       >
@@ -296,7 +314,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
               onMove(item.id, 'up');
             }}
             className="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-600 rounded"
-            title="Nach oben"
+            title={t('navigation.tree.move_up')}
           >
             <ArrowUp size={12} />
           </button>
@@ -306,7 +324,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
               onMove(item.id, 'down');
             }}
             className="p-1 hover:bg-slate-100 text-slate-400 hover:text-slate-600 rounded"
-            title="Nach unten"
+            title={t('navigation.tree.move_down')}
           >
             <ArrowDown size={12} />
           </button>
@@ -316,7 +334,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
               onDeleteItem(item.id);
             }}
             className="p-1 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded transition-colors"
-            title="Löschen"
+            title={t('navigation.tree.delete')}
           >
             <Trash2 size={12} />
           </button>

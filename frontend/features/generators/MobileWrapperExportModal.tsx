@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Smartphone, 
   Download, 
@@ -26,6 +27,7 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const [selectedFileIdx, setSelectedFileIdx] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
@@ -39,7 +41,7 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
 
   const handleCopy = () => {
     if (activeFile) {
-      useDisclaimerStore.getState().requireConfirmation(`Mobile Code-Kopie (${activeFile.filePath})`, () => {
+      useDisclaimerStore.getState().requireConfirmation(t('mid_mod.generators.mobile_confirm_copy', { file: activeFile.filePath }), () => {
         navigator.clipboard.writeText(activeFile.content);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -49,7 +51,7 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
 
   const handleDownload = () => {
     if (!activeFile) return;
-    useDisclaimerStore.getState().requireConfirmation(`Mobile Datei-Export (${activeFile.filePath})`, () => {
+    useDisclaimerStore.getState().requireConfirmation(t('mid_mod.generators.mobile_confirm_download', { file: activeFile.filePath }), () => {
       const blob = new Blob([activeFile.content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -75,14 +77,14 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">
-                  Native Mobile Companion Scaffolding (Capacitor &amp; Tauri)
+                  {t('mid_mod.generators.mobile_title')}
                 </h2>
                 <span className="text-[10px] font-mono bg-orange-950 text-orange-300 px-2 py-0.5 rounded border border-orange-800 font-bold">
-                  iOS &amp; Android Ready
+                  {t('mid_mod.generators.mobile_badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                1-Klick Scaffolding für Baustellen-Tablets mit nativer Kamera, Geolocation und Offline-SQLite.
+                {t('mid_mod.generators.mobile_subtitle')}
               </p>
             </div>
           </div>
@@ -99,7 +101,7 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
         <div className="px-6 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400">App Name:</span>
+              <span className="text-slate-400">{t('mid_mod.generators.app_name_label')}</span>
               <input
                 type="text"
                 value={appName}
@@ -108,7 +110,7 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400">Bundle ID:</span>
+              <span className="text-slate-400">{t('mid_mod.generators.bundle_id_label')}</span>
               <input
                 type="text"
                 value={appId}
@@ -120,7 +122,7 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
 
           <div className="flex items-center gap-2 text-emerald-400 font-bold">
             <CheckCircle2 size={15} />
-            <span>Capacitor 6 + Tauri 2.0 konfiguriert</span>
+            <span>{t('mid_mod.generators.mobile_configured')}</span>
           </div>
         </div>
 
@@ -130,7 +132,7 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
           <div className="w-72 bg-slate-950/80 border-r border-slate-800 p-4 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="text-[11px] font-bold uppercase text-slate-400">
-                Scaffolding-Dateien ({files.length})
+                {t('mid_mod.generators.scaffolding_files_label', { count: files.length })}
               </div>
               <div className="space-y-1.5">
                 {files.map((f, idx) => (
@@ -158,11 +160,11 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
             <div className="p-3 bg-slate-900 rounded-lg border border-slate-800 text-[11px] text-slate-400 space-y-1">
               <div className="font-bold text-slate-300 flex items-center gap-1.5">
                 <Camera size={13} className="text-orange-400" />
-                <span>Hardware-Features</span>
+                <span>{t('mid_mod.generators.hw_features_heading')}</span>
               </div>
-              <div>• Native Kamera &amp; Foto-Kompression</div>
-              <div>• Offline SQLite Storage</div>
-              <div>• GPS / Geolocation für Baustellen</div>
+              <div>{t('mid_mod.generators.hw_camera')}</div>
+              <div>{t('mid_mod.generators.hw_sqlite')}</div>
+              <div>{t('mid_mod.generators.hw_gps')}</div>
             </div>
           </div>
 
@@ -185,14 +187,14 @@ export const MobileWrapperExportModal: React.FC<MobileWrapperExportModalProps> =
                   className="flex items-center gap-1 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold cursor-pointer"
                 >
                   {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                  <span>{copied ? 'Kopiert' : 'Kopieren'}</span>
+                  <span>{copied ? t('mid_mod.generators.copied_short') : t('mid_mod.generators.copy_short')}</span>
                 </button>
                 <button
                   onClick={handleDownload}
                   className="flex items-center gap-1 px-3 py-1 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-xs font-bold cursor-pointer"
                 >
                   <Download size={13} />
-                  <span>Datei herunterladen</span>
+                  <span>{t('mid_mod.generators.download_file_btn')}</span>
                 </button>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GeneratedDeploymentFile } from '../types';
 import { FileText, Copy, Check, Terminal, Database, Shield, Code, Download } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface DockerFilePreviewProps {
 }
 
 export const DockerFilePreview: React.FC<DockerFilePreviewProps> = ({ files, onDownloadZip }) => {
+  const { t } = useTranslation();
   const [selectedFileIndex, setSelectedFileIndex] = useState(0);
   const [copied, setCopied] = useState(false);
 
@@ -36,7 +38,7 @@ export const DockerFilePreview: React.FC<DockerFilePreviewProps> = ({ files, onD
       <div className="border-r border-slate-800 p-3 flex flex-col justify-between bg-slate-900/60 overflow-y-auto">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 mb-2">
-            Generierte Manifeste ({files.length})
+            {t('mid_mod.deployment.preview_manifests_heading', { count: files.length })}
           </div>
           <div className="space-y-1">
             {files.map((file, idx) => (
@@ -65,7 +67,7 @@ export const DockerFilePreview: React.FC<DockerFilePreviewProps> = ({ files, onD
             className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold shadow-md transition-all"
           >
             <Download size={14} />
-            Alles als .ZIP herunterladen
+            {t('mid_mod.deployment.preview_download_zip')}
           </button>
         </div>
       </div>
@@ -84,7 +86,7 @@ export const DockerFilePreview: React.FC<DockerFilePreviewProps> = ({ files, onD
                 className="flex items-center gap-1.5 px-2.5 py-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded border border-slate-700 transition-colors"
               >
                 {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                {copied ? 'Kopiert!' : 'Kopieren'}
+                {copied ? t('mid_mod.deployment.cicd_copied_btn') : t('mid_mod.deployment.preview_copy_btn')}
               </button>
             </div>
             <div className="flex-1 p-4 overflow-auto font-mono text-xs text-slate-300 leading-relaxed select-text">

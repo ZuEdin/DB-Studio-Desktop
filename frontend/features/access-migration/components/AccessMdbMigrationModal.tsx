@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, CheckCircle2, Code2, Database, Download, X } from 'lucide-react';
 import { Table, Relationship } from '../../../types';
 import { useProjectStore } from '../../../stores/useProjectStore';
@@ -31,6 +32,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
   onClose,
   onShowToast,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 
@@ -56,7 +58,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
     const lowerName = file.name.toLowerCase();
     if (lowerName.endsWith('.ldb') || lowerName.endsWith('.laccdb')) {
       setLockConflict({ fileName: file.name, isLockFile: true });
-      onShowToast?.(`"${file.name}" ist eine MS Access Sperrdatei (.ldb/.laccdb).`, 'warning');
+      onShowToast?.(t('small_mod.access_migration.lock_file_toast', { name: file.name }), 'warning');
       return;
     }
 
@@ -74,7 +76,11 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       setSelectedTableIndex(0);
       setStep(2);
       onShowToast?.(
-        `Access-Datei "${file.name}" (${result.engineUsed || executionPath}) geladen: ${result.tableCount} Tabellen.`,
+        t('small_mod.access_migration.loaded_toast', {
+          name: file.name,
+          engine: result.engineUsed || executionPath,
+          count: result.tableCount,
+        }),
         'success'
       );
     } catch (err: any) {
@@ -82,7 +88,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       if (msg.toLowerCase().includes('lock') || msg.toLowerCase().includes('exclusive')) {
         setLockConflict({ fileName: file.name, isLockFile: false });
       }
-      onShowToast?.(`Fehler beim Lesen der Access-Datei: ${msg}`, 'error');
+      onShowToast?.(t('small_mod.access_migration.read_error_toast', { message: msg }), 'error');
     } finally {
       setLoading(false);
     }
@@ -114,9 +120,9 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       a.download = `${(filtered.fileName || 'access_export').replace(/\.[^/.]+$/, '')}.sqlite`;
       a.click();
       URL.revokeObjectURL(url);
-      onShowToast?.('SQLite-Datenbank (.sqlite) per WASM erfolgreich exportiert!', 'success');
+      onShowToast?.(t('small_mod.access_migration.sqlite_success_toast'), 'success');
     } catch (err: any) {
-      onShowToast?.(`SQLite Export fehlgeschlagen: ${err?.message || String(err)}`, 'error');
+      onShowToast?.(t('small_mod.access_migration.sqlite_error_toast', { message: err?.message || String(err) }), 'error');
     } finally {
       setExportingSqlite(false);
     }
@@ -159,12 +165,18 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       store.loadProject(newProject);
       ui.setIsBackstageOpen(false);
       ui.setActiveTab('home');
-      onShowToast?.(`Neue Datenbank "${projName}.dbsp" mit ${tables.length} Tabellen erstellt.`, 'success');
+      onShowToast?.(t('small_mod.access_migration.new_db_toast', { name: projName, count: tables.length }), 'success');
     } else {
       onSaveTables(tables, relationships, queries, forms, reports);
       ui.setIsBackstageOpen(false);
       ui.setActiveTab('home');
-      onShowToast?.(`${tables.length} Tabellen in "${store.projectName || 'aktuelle Datenbank'}" importiert!`, 'success');
+      onShowToast?.(
+        t('small_mod.access_migration.imported_toast', {
+          count: tables.length,
+          name: store.projectName || t('small_mod.access_migration.current_db_fallback'),
+        }),
+        'success'
+      );
     }
 
     if (tables.length > 0) ui.setCurrentView({ type: 'table_data', tableId: tables[0].id });
@@ -183,9 +195,9 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
               <Database size={22} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">Plattformunabhängige MS Access Migration</h3>
+              <h3 className="text-base font-bold text-white">{t('small_mod.access_migration.title')}</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                macOS, Linux &amp; Windows: Browser mdb-reader, Node Server-Engine &amp; SQLite WASM Export
+                {t('small_mod.access_migration.subtitle')}
               </p>
             </div>
           </div>
@@ -195,7 +207,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold"
             >
               <Code2 size={14} />
-              <span>VBA &rarr; TypeScript</span>
+              <span>{t('small_mod.access_migration.vba_btn')}</span>
             </button>
             <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
               <X size={18} />
@@ -205,7 +217,12 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
 
         <div className="flex items-center justify-between px-6 py-2.5 bg-slate-950/80 border-b border-slate-800 text-xs font-semibold">
           <div className="flex items-center gap-5">
-            {['1. Datei & Engine', '2. Tabellen', '3. Typ-Mapping', '4. Import & SQLite'].map((label, idx) => (
+            {[
+              t('small_mod.access_migration.step_1'),
+              t('small_mod.access_migration.step_2'),
+              t('small_mod.access_migration.step_3'),
+              t('small_mod.access_migration.step_4'),
+            ].map((label, idx) => (
               <span key={label} className={step >= idx + 1 ? 'text-red-400 font-bold' : 'text-slate-500'}>
                 {label}
               </span>
@@ -263,7 +280,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                 onClick={() => setStep((prev) => Math.max(1, prev - 1) as any)}
                 className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
               >
-                Zurück
+                {t('small_mod.access_migration.back_btn')}
               </button>
             )}
           </div>
@@ -275,7 +292,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                 className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold flex items-center gap-2"
               >
                 <Download size={14} />
-                <span>{exportingSqlite ? 'Exportiere...' : 'Als .sqlite (WASM) speichern'}</span>
+                <span>{exportingSqlite ? t('small_mod.access_migration.exporting_sqlite') : t('small_mod.access_migration.export_sqlite_btn')}</span>
               </button>
             )}
             {step < 4 ? (
@@ -284,7 +301,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                 disabled={!meta}
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-bold flex items-center gap-2"
               >
-                <span>Weiter</span>
+                <span>{t('small_mod.access_migration.next_btn')}</span>
                 <ArrowRight size={14} />
               </button>
             ) : (
@@ -296,7 +313,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                     className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold flex items-center gap-2"
                   >
                     <CheckCircle2 size={15} />
-                    <span>In „{store.projectName || 'aktuelle .dbsp'}“ importieren</span>
+                    <span>{t('small_mod.access_migration.import_into_current', { name: store.projectName || 'aktuelle .dbsp' })}</span>
                   </button>
                 )}
                 <button
@@ -309,7 +326,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                   }`}
                 >
                   <CheckCircle2 size={15} />
-                  <span>Als neue .dbsp öffnen ({selectedTableNames.length} Tabellen)</span>
+                  <span>{t('small_mod.access_migration.open_as_new', { count: selectedTableNames.length })}</span>
                 </button>
               </div>
             )}

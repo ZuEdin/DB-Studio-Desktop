@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GitMerge, Sparkles, CheckCircle2, AlertTriangle, Play, RefreshCw, Layers, ShieldCheck } from 'lucide-react';
 import { CrdtFieldMerger } from './crdtFieldMerger';
 import { IndexedDbStorage, CrdtAuditRecord } from './indexedDbStorage';
 import { CrdtFieldMergeResult } from './outboxTypes';
 
 export const CrdtSimulatorPanel: React.FC = () => {
+  const { t } = useTranslation();
   const [auditLogs, setAuditLogs] = useState<CrdtAuditRecord[]>([]);
   
   // Simulation State
@@ -78,13 +80,13 @@ export const CrdtSimulatorPanel: React.FC = () => {
         <GitMerge className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
         <div>
           <div className="font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
-            <span>CRDT Feldebene-Konfliktbereinigung (LWW-Element-Set)</span>
+            <span>{t('mid_mod.offline_sync.crdt_title')}</span>
             <span className="bg-indigo-200 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-300 px-2 py-0.5 rounded text-[10px] font-mono">
-              Kein Benutzerdialog bei disjunkten Spalten
+              {t('mid_mod.offline_sync.crdt_badge')}
             </span>
           </div>
           <p className="text-indigo-700 dark:text-indigo-300 text-[11px] mt-0.5">
-            Wenn Client und Server unterschiedliche Spalten desselben Datensatzes verändern, führt die CRDT-Engine die Daten deterministisch und kollisionsfrei zusammen.
+            {t('mid_mod.offline_sync.crdt_subtitle')}
           </p>
         </div>
       </div>
@@ -94,7 +96,7 @@ export const CrdtSimulatorPanel: React.FC = () => {
         {/* Base Version */}
         <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-2">
           <div className="font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between">
-            <span>1. Basis-Zustand (Ausgangsversion)</span>
+            <span>{t('mid_mod.offline_sync.crdt_base_title')}</span>
           </div>
           <div className="space-y-1 font-mono text-[11px]">
             <div>Status: <span className="font-semibold">{baseDoc.status}</span></div>
@@ -107,12 +109,12 @@ export const CrdtSimulatorPanel: React.FC = () => {
         {/* Client Changes */}
         <div className="p-3 rounded-lg border border-blue-300 dark:border-blue-700 bg-blue-50/40 dark:bg-blue-950/20 space-y-2">
           <div className="font-bold text-blue-700 dark:text-blue-300 flex items-center justify-between">
-            <span>2. Offline Client-Änderung</span>
-            <span className="text-[10px] bg-blue-200 dark:bg-blue-900 text-blue-800 dark:text-blue-300 px-1.5 py-0.5 rounded font-bold">Lokal</span>
+            <span>{t('mid_mod.offline_sync.crdt_client_title')}</span>
+            <span className="text-[10px] bg-blue-200 dark:bg-blue-900 text-blue-800 dark:text-blue-300 px-1.5 py-0.5 rounded font-bold">{t('mid_mod.offline_sync.crdt_local_badge')}</span>
           </div>
           <div className="space-y-1.5 font-mono text-[11px]">
             <div>
-              <label className="text-slate-500 block text-[10px]">Status (lokal geändert):</label>
+              <label className="text-slate-500 block text-[10px]">{t('mid_mod.offline_sync.crdt_status_local')}</label>
               <select
                 value={clientDoc.status}
                 onChange={(e) => setClientDoc({ ...clientDoc, status: e.target.value })}
@@ -124,7 +126,7 @@ export const CrdtSimulatorPanel: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="text-slate-500 block text-[10px]">Arbeiteranzahl (lokal geändert):</label>
+              <label className="text-slate-500 block text-[10px]">{t('mid_mod.offline_sync.crdt_workers_local')}</label>
               <input
                 type="number"
                 value={clientDoc.workerCount}
@@ -138,12 +140,12 @@ export const CrdtSimulatorPanel: React.FC = () => {
         {/* Server Changes */}
         <div className="p-3 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-2">
           <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
-            <span>3. Parallele Server-Änderung</span>
-            <span className="text-[10px] bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">Zentrale</span>
+            <span>{t('mid_mod.offline_sync.crdt_server_title')}</span>
+            <span className="text-[10px] bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">{t('mid_mod.offline_sync.crdt_central_badge')}</span>
           </div>
           <div className="space-y-1.5 font-mono text-[11px]">
             <div>
-              <label className="text-slate-500 block text-[10px]">Temperatur (Server geändert):</label>
+              <label className="text-slate-500 block text-[10px]">{t('mid_mod.offline_sync.crdt_temp_server')}</label>
               <input
                 type="number"
                 value={serverDoc.weatherTemp}
@@ -152,7 +154,7 @@ export const CrdtSimulatorPanel: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-slate-500 block text-[10px]">Notiz (Server geändert):</label>
+              <label className="text-slate-500 block text-[10px]">{t('mid_mod.offline_sync.crdt_notes_server')}</label>
               <input
                 type="text"
                 value={serverDoc.notes}
@@ -171,7 +173,7 @@ export const CrdtSimulatorPanel: React.FC = () => {
           className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg flex items-center gap-1.5 shadow"
         >
           <Play className="w-3.5 h-3.5 fill-white" />
-          <span>CRDT Auto-Merge Test ausführen</span>
+          <span>{t('mid_mod.offline_sync.crdt_run_btn')}</span>
         </button>
       </div>
 
@@ -183,12 +185,12 @@ export const CrdtSimulatorPanel: React.FC = () => {
               {lastResult.autoResolved ? (
                 <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Automatische CRDT-Zusammenführung erfolgreich (0 Dialoge erforderlich)</span>
+                  <span>{t('mid_mod.offline_sync.crdt_auto_ok')}</span>
                 </span>
               ) : (
                 <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1">
                   <AlertTriangle className="w-4 h-4" />
-                  <span>Kollision auf gleichem Feld erkannt: {lastResult.conflictingFields.join(', ')}</span>
+                  <span>{t('mid_mod.offline_sync.crdt_collision', { fields: lastResult.conflictingFields.join(', ') })}</span>
                 </span>
               )}
             </div>
@@ -200,7 +202,7 @@ export const CrdtSimulatorPanel: React.FC = () => {
           </div>
 
           <div className="space-y-1">
-            <div className="font-semibold text-slate-700 dark:text-slate-300 text-[11px]">Audit-Log Protokoll:</div>
+            <div className="font-semibold text-slate-700 dark:text-slate-300 text-[11px]">{t('mid_mod.offline_sync.crdt_audit_heading')}</div>
             {lastResult.auditNotes.map((note, idx) => (
               <div key={idx} className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
@@ -215,13 +217,13 @@ export const CrdtSimulatorPanel: React.FC = () => {
       {auditLogs.length > 0 && (
         <div className="space-y-2 pt-2">
           <div className="font-bold text-slate-700 dark:text-slate-200">
-            Protokollierte CRDT Auto-Merges ({auditLogs.length})
+            {t('mid_mod.offline_sync.crdt_logged_merges', { count: auditLogs.length })}
           </div>
           <div className="space-y-1.5 max-h-40 overflow-y-auto">
             {auditLogs.map((log) => (
               <div key={log.id} className="p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-800/40 text-[11px] flex justify-between items-center">
                 <div>
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">{log.tableName}</span> ({log.recordId}) – Spalten: <span className="font-mono">{log.resolvedFields.join(', ')}</span>
+                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">{log.tableName}</span> ({log.recordId}) – {t('mid_mod.offline_sync.crdt_columns_label')} <span className="font-mono">{log.resolvedFields.join(', ')}</span>
                 </div>
                 <div className="text-slate-400 text-[10px]">
                   {new Date(log.timestamp).toLocaleTimeString()}

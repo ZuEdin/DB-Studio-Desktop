@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Relationship } from '../../../types';
 import { 
   AstCodeSyncEngine, 
@@ -157,6 +158,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
   onClose,
   onShowToast
 }) => {
+  const { t } = useTranslation();
   const [language, setLanguage] = useState<CodeLanguage>('typescript');
   const [code, setCode] = useState<string>(SAMPLE_CODE_SNIPPETS.typescript);
   const [parsedTables, setParsedTables] = useState<AstParsedTable[]>([]);
@@ -192,7 +194,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
     const updated = AstCodeSyncEngine.applyDiffToTables(currentTables, parsedTables, diffs);
     const selectedCount = diffs.filter(d => d.selected).length;
     onApplyChanges(updated);
-    onShowToast?.(`Zwei-Wege-Sync erfolgreich: ${selectedCount} Schema-Änderung(en) ins .dbsp Metamodell synchronisiert!`, 'success');
+    onShowToast?.(t('small_mod.ast_sync.sync_success_toast', { count: selectedCount }), 'success');
     onClose();
   };
 
@@ -200,7 +202,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
     navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    onShowToast?.('Code in Zwischenablage kopiert!', 'success');
+    onShowToast?.(t('small_mod.ast_sync.copy_toast'), 'success');
   };
 
   const selectedCount = diffs.filter(d => d.selected).length;
@@ -216,13 +218,13 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white">Round-Trip AST Code Synchronisation</h3>
+                <h3 className="text-base font-bold text-white">{t('small_mod.ast_sync.title')}</h3>
                 <span className="bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
-                  2-Wege Reverse Sync
+                  {t('small_mod.ast_sync.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Überträgt manuell getunten Quellcode (TypeScript, Prisma, SQL DDL, Go, Python) zurück in das .dbsp Metamodell
+                {t('small_mod.ast_sync.subtitle')}
               </p>
             </div>
           </div>
@@ -237,7 +239,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
         {/* Toolbar: Language Selector */}
         <div className="px-6 py-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-slate-400 font-semibold">Sprache / Quellformat:</span>
+            <span className="text-slate-400 font-semibold">{t('small_mod.ast_sync.language_label')}</span>
             <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800">
               {(['typescript', 'prisma', 'sql', 'go', 'python'] as CodeLanguage[]).map(lang => (
                 <button
@@ -261,7 +263,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
               className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 border border-slate-700"
             >
               {copied ? <Check size={13} /> : <Copy size={13} />}
-              <span>Kopieren</span>
+              <span>{t('small_mod.ast_sync.copy_btn')}</span>
             </button>
           </div>
         </div>
@@ -273,10 +275,10 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                 <Code size={14} className="text-purple-400" />
-                <span>Manueller Quellcode (Exportiertes Projekt):</span>
+                <span>{t('small_mod.ast_sync.source_heading')}</span>
               </span>
               <span className="text-[11px] text-purple-400 font-mono">
-                {parsedTables.length} Tabellen erkannt
+                {t('small_mod.ast_sync.tables_detected', { count: parsedTables.length })}
               </span>
             </div>
 
@@ -294,21 +296,21 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                 <Sliders size={14} className="text-emerald-400" />
-                <span>Erkannte Schema-Änderungen ({diffs.length}):</span>
+                <span>{t('small_mod.ast_sync.diffs_heading', { count: diffs.length })}</span>
               </span>
               <div className="flex items-center gap-2 text-[11px]">
                 <button
                   onClick={() => handleSelectAll(true)}
                   className="text-purple-400 hover:underline cursor-pointer"
                 >
-                  Alle
+                  {t('small_mod.ast_sync.select_all')}
                 </button>
                 <span className="text-slate-600">|</span>
                 <button
                   onClick={() => handleSelectAll(false)}
                   className="text-slate-400 hover:underline cursor-pointer"
                 >
-                  Keine
+                  {t('small_mod.ast_sync.select_none')}
                 </button>
               </div>
             </div>
@@ -317,8 +319,8 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
               {diffs.length === 0 ? (
                 <div className="text-center py-12 text-slate-500 text-xs space-y-2">
                   <CheckCircle2 size={32} className="mx-auto text-emerald-500/60" />
-                  <p>Metamodell und Quellcode sind 100% synchron.</p>
-                  <p className="text-[11px] text-slate-600">Fügen Sie im Quellcode neue Felder oder Tabellen hinzu, um den Live-Sync zu testen.</p>
+                  <p>{t('small_mod.ast_sync.in_sync_title')}</p>
+                  <p className="text-[11px] text-slate-600">{t('small_mod.ast_sync.in_sync_hint')}</p>
                 </div>
               ) : (
                 diffs.map(diff => (
@@ -353,11 +355,11 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
                       </div>
 
                       <div className="text-[11px] font-mono text-slate-400 flex items-center gap-2">
-                        <span>Tabelle: <code className="text-purple-300">{diff.tableName}</code></span>
+                        <span>{t('small_mod.ast_sync.table_label')} <code className="text-purple-300">{diff.tableName}</code></span>
                         {diff.fieldName && (
                           <>
                             <span>•</span>
-                            <span>Spalte: <code className="text-emerald-300">{diff.fieldName}</code></span>
+                            <span>{t('small_mod.ast_sync.column_label')} <code className="text-emerald-300">{diff.fieldName}</code></span>
                           </>
                         )}
                         {diff.oldValue && diff.newValue && (
@@ -379,7 +381,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 text-slate-400">
             <Sparkles size={14} className="text-purple-400" />
-            <span>Ausgewählt: <strong className="text-purple-400">{selectedCount}</strong> von {diffs.length} Schema-Änderungen</span>
+            <span>{t('small_mod.ast_sync.selected_summary', { selected: selectedCount, total: diffs.length })}</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -387,7 +389,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition-all cursor-pointer"
             >
-              Abbrechen
+              {t('small_mod.ast_sync.cancel_btn')}
             </button>
             <button
               onClick={handleApplySync}
@@ -395,7 +397,7 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
               className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold shadow-lg shadow-purple-600/30 transition-all flex items-center gap-2 cursor-pointer"
             >
               <ArrowRightLeft size={14} />
-              <span>Reverse-Sync in Metamodell übernehmen ({selectedCount})</span>
+              <span>{t('small_mod.ast_sync.apply_btn', { count: selectedCount })}</span>
             </button>
           </div>
         </div>

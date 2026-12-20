@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { QueryParameter, QueryParameterType } from '../../../types';
 import { Sliders, Plus, Trash2, X, Check, HelpCircle } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
   parameters = [],
   onSave,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const [localParams, setLocalParams] = useState<QueryParameter[]>(
@@ -58,8 +60,8 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
           <div className="flex items-center gap-2">
             <Sliders className="w-5 h-5 text-indigo-400" />
             <div>
-              <h3 className="font-bold text-base">Abfrage-Parameter verwalten (Query Parameters)</h3>
-              <p className="text-xs text-slate-400">Definieren Sie dynamische Variablen wie :p_projekt_id oder @datumVon</p>
+              <h3 className="font-bold text-base">{t('queries_ex.params_modal.title')}</h3>
+              <p className="text-xs text-slate-400">{t('queries_ex.params_modal.subtitle')}</p>
             </div>
           </div>
           <button
@@ -74,22 +76,22 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
         <div className="p-6 flex-1 overflow-y-auto space-y-4">
           <div className="flex justify-between items-center">
             <span className="text-xs font-semibold text-slate-600">
-              Definierte Parameter ({localParams.length})
+              {t('queries_ex.params_modal.defined_count', { count: localParams.length })}
             </span>
             <button
               onClick={handleAdd}
               className="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-colors"
             >
-              <Plus size={14} /> Parameter hinzufügen
+              <Plus size={14} /> {t('queries_ex.params_modal.add_param')}
             </button>
           </div>
 
           {localParams.length === 0 ? (
             <div className="text-center py-10 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 text-slate-500">
               <Sliders className="w-8 h-8 mx-auto text-slate-300 mb-2" />
-              <p className="text-sm font-medium">Keine Parameter definiert</p>
+              <p className="text-sm font-medium">{t('queries_ex.params_modal.empty_title')}</p>
               <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-                Parameter ermöglichen es, beim Ausführen der Abfrage flexible Werte wie Projekt-IDs oder Datumsbereiche abzufragen.
+                {t('queries_ex.params_modal.empty_desc')}
               </p>
             </div>
           ) : (
@@ -97,12 +99,12 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
                   <tr>
-                    <th className="p-2.5">Parameter-Name (z.B. :id / @p)</th>
-                    <th className="p-2.5">Datentyp</th>
-                    <th className="p-2.5">Standardwert</th>
-                    <th className="p-2.5 text-center">Pflicht</th>
-                    <th className="p-2.5">Beschreibung</th>
-                    <th className="p-2.5 text-center w-10">Aktion</th>
+                    <th className="p-2.5">{t('queries_ex.params_modal.col_name')}</th>
+                    <th className="p-2.5">{t('queries_ex.params_modal.col_type')}</th>
+                    <th className="p-2.5">{t('queries_ex.params_modal.col_default')}</th>
+                    <th className="p-2.5 text-center">{t('queries_ex.params_modal.col_required')}</th>
+                    <th className="p-2.5">{t('queries_ex.params_modal.col_desc')}</th>
+                    <th className="p-2.5 text-center w-10">{t('queries_ex.params_modal.col_action')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -113,7 +115,7 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
                           type="text"
                           value={param.name}
                           onChange={(e) => handleUpdate(idx, { name: e.target.value })}
-                          placeholder="z.B. p_projekt_id"
+                          placeholder={t('queries_ex.params_modal.name_placeholder')}
                           className="w-full border border-slate-200 rounded px-2 py-1 font-mono text-indigo-700 font-semibold focus:outline-indigo-500"
                         />
                       </td>
@@ -123,11 +125,11 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
                           onChange={(e) => handleUpdate(idx, { type: e.target.value as QueryParameterType })}
                           className="w-full border border-slate-200 rounded px-2 py-1 bg-white focus:outline-indigo-500"
                         >
-                          <option value="STRING">Text (STRING)</option>
-                          <option value="NUMBER">Zahl (NUMBER)</option>
-                          <option value="DATE">Datum (DATE)</option>
-                          <option value="BOOLEAN">Ja/Nein (BOOLEAN)</option>
-                          <option value="ARRAY">Menge/Auswahl (ARRAY)</option>
+                          <option value="STRING">{t('queries_ex.params_modal.type_string')}</option>
+                          <option value="NUMBER">{t('queries_ex.params_modal.type_number')}</option>
+                          <option value="DATE">{t('queries_ex.params_modal.type_date')}</option>
+                          <option value="BOOLEAN">{t('queries_ex.params_modal.type_boolean')}</option>
+                          <option value="ARRAY">{t('queries_ex.params_modal.type_array')}</option>
                         </select>
                       </td>
                       <td className="p-2">
@@ -135,7 +137,7 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
                           type="text"
                           value={param.defaultValue || ''}
                           onChange={(e) => handleUpdate(idx, { defaultValue: e.target.value })}
-                          placeholder="z.B. 1001 oder TODAY"
+                          placeholder={t('queries_ex.params_modal.default_placeholder')}
                           className="w-full border border-slate-200 rounded px-2 py-1 focus:outline-indigo-500"
                         />
                       </td>
@@ -152,7 +154,7 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
                           type="text"
                           value={param.description || ''}
                           onChange={(e) => handleUpdate(idx, { description: e.target.value })}
-                          placeholder="Hinweis für Benutzer"
+                          placeholder={t('queries_ex.params_modal.desc_placeholder')}
                           className="w-full border border-slate-200 rounded px-2 py-1 text-slate-600 focus:outline-indigo-500"
                         />
                       </td>
@@ -160,7 +162,7 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
                         <button
                           onClick={() => handleDelete(idx)}
                           className="text-slate-400 hover:text-red-600 p-1 rounded transition-colors"
-                          title="Löschen"
+                          title={t('queries_ex.params_modal.delete_tooltip')}
                         >
                           <Trash2 size={15} />
                         </button>
@@ -177,21 +179,21 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
           <div className="text-[11px] text-slate-500 flex items-center gap-1">
             <HelpCircle size={13} />
-            <span>Syntax in Kriterien: Verwenden Sie <code className="bg-slate-200 px-1 rounded">:parameter_name</code></span>
+            <span>{t('queries_ex.params_modal.syntax_hint_prefix')} <code className="bg-slate-200 px-1 rounded">:parameter_name</code></span>
           </div>
           <div className="flex gap-2">
             <button
               onClick={onClose}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
             >
-              Abbrechen
+              {t('queries.common.cancel')}
             </button>
             <button
               onClick={handleSave}
               className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Check size={14} />
-              Speichern
+              {t('queries.common.save')}
             </button>
           </div>
         </div>

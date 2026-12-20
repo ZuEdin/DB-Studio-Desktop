@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, DbType } from '../../../types';
 import { Table as TableIcon, Columns, Rows, Calculator, X, Play, Code2, Copy, Check, Sparkles } from 'lucide-react';
 import { CrosstabConfig, generateCrosstabSql, executeCrosstabInMemory } from '../utils/crosstabGenerator';
@@ -21,6 +22,7 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
   onApplySql,
   onApplyCrosstab,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id || '');
@@ -103,8 +105,8 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
           <div className="flex items-center gap-2">
             <TableIcon className="w-5 h-5 text-purple-400" />
             <div>
-              <h3 className="font-bold text-base">Kreuztabellen- & Pivot-Assistent (Crosstab Wizard)</h3>
-              <p className="text-xs text-slate-400">Erstellen Sie mehrdimensionale Matrix-Auswertungen (z.B. Lehrberuf × Geschlecht)</p>
+              <h3 className="font-bold text-base">{t('queries.crosstab.title')}</h3>
+              <p className="text-xs text-slate-400">{t('queries.crosstab.subtitle')}</p>
             </div>
           </div>
           <button
@@ -120,28 +122,28 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
           {/* Table Selection */}
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
-              1. Quelltabelle auswählen
+              {t('queries.crosstab.step1_table')}
             </label>
             <select
               value={selectedTableId}
               onChange={(e) => {
                 setSelectedTableId(e.target.value);
-                const t = tables.find((tbl) => tbl.id === e.target.value);
-                if (t && t.fields.length >= 3) {
-                  setRowFieldIds([t.fields[0].id]);
-                  setColFieldId(t.fields[1].id);
-                  setValFieldId(t.fields[2].id);
-                } else if (t && t.fields.length >= 2) {
-                  setRowFieldIds([t.fields[0].id]);
-                  setColFieldId(t.fields[1].id);
-                  setValFieldId(t.fields[0].id);
+                const tbl = tables.find((tbl) => tbl.id === e.target.value);
+                if (tbl && tbl.fields.length >= 3) {
+                  setRowFieldIds([tbl.fields[0].id]);
+                  setColFieldId(tbl.fields[1].id);
+                  setValFieldId(tbl.fields[2].id);
+                } else if (tbl && tbl.fields.length >= 2) {
+                  setRowFieldIds([tbl.fields[0].id]);
+                  setColFieldId(tbl.fields[1].id);
+                  setValFieldId(tbl.fields[0].id);
                 }
               }}
               className="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white focus:ring-2 focus:ring-purple-500 font-semibold"
             >
-              {tables.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} ({t.fields.length} Felder, {(t.data || []).length} Zeilen)
+              {tables.map((tbl) => (
+                <option key={tbl.id} value={tbl.id}>
+                  {t('queries.crosstab.table_meta', { name: tbl.name, fields: tbl.fields.length, rows: (tbl.data || []).length })}
                 </option>
               ))}
             </select>
@@ -152,9 +154,9 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
             {/* Rows */}
             <div>
               <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-2">
-                <Rows size={15} className="text-purple-600" /> Zeilenüberschriften
+                <Rows size={15} className="text-purple-600" /> {t('queries.crosstab.row_headings')}
               </label>
-              <p className="text-[11px] text-slate-500 mb-2">Gruppierung in den Zeilen (z.B. Lehrberuf, Abteilung)</p>
+              <p className="text-[11px] text-slate-500 mb-2">{t('queries.crosstab.row_headings_desc')}</p>
               <div className="space-y-1 max-h-36 overflow-y-auto border border-slate-200 rounded-lg p-2 bg-white">
                 {activeTable?.fields.map((f) => (
                   <label key={f.id} className="flex items-center gap-2 text-xs text-slate-700 hover:bg-slate-50 p-1 rounded cursor-pointer">
@@ -181,9 +183,9 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
             {/* Column Headers */}
             <div>
               <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-2">
-                <Columns size={15} className="text-emerald-600" /> Spaltenüberschriften
+                <Columns size={15} className="text-emerald-600" /> {t('queries.crosstab.col_headings')}
               </label>
-              <p className="text-[11px] text-slate-500 mb-2">Werte werden zu Spalten (z.B. Geschlecht, Status, Jahr)</p>
+              <p className="text-[11px] text-slate-500 mb-2">{t('queries.crosstab.col_headings_desc')}</p>
               <select
                 value={colFieldId}
                 onChange={(e) => setColFieldId(e.target.value)}
@@ -197,7 +199,7 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
               </select>
               {sampleDistinctCols.length > 0 && (
                 <div className="mt-2 text-[10px] text-slate-500">
-                  <span className="font-semibold text-emerald-800">Erkannte Spaltenwerte: </span>
+                  <span className="font-semibold text-emerald-800">{t('queries.crosstab.detected_values')}</span>
                   {sampleDistinctCols.join(', ')}
                 </div>
               )}
@@ -206,9 +208,9 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
             {/* Values / Aggregates */}
             <div>
               <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-2">
-                <Calculator size={15} className="text-amber-600" /> Zellenwert & Funktion
+                <Calculator size={15} className="text-amber-600" /> {t('queries.crosstab.cell_value_fn')}
               </label>
-              <p className="text-[11px] text-slate-500 mb-2">Zu aggregierendes Feld (z.B. Anzahl von ID)</p>
+              <p className="text-[11px] text-slate-500 mb-2">{t('queries.crosstab.cell_value_desc')}</p>
               <div className="space-y-2">
                 <select
                   value={valFieldId}
@@ -234,7 +236,7 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
                           : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
                       }`}
                     >
-                      {fn === 'COUNT' ? 'Anzahl' : fn === 'SUM' ? 'Summe' : fn === 'AVG' ? 'Mittel' : fn}
+                      {fn === 'COUNT' ? t('queries.crosstab.fn_count') : fn === 'SUM' ? t('queries.crosstab.fn_sum') : fn === 'AVG' ? t('queries.crosstab.fn_avg') : fn}
                     </button>
                   ))}
                 </div>
@@ -245,14 +247,14 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
           {/* Action & Preview Header */}
           <div className="flex justify-between items-center pt-1">
             <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <Sparkles size={14} className="text-purple-600" /> Live-Matrix-Ergebnis
+              <Sparkles size={14} className="text-purple-600" /> {t('queries.crosstab.live_matrix')}
             </span>
             <button
               onClick={handleCopy}
               className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
             >
               {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-              <span>SQL kopieren</span>
+              <span>{t('queries.crosstab.copy_sql')}</span>
             </button>
           </div>
 
@@ -260,8 +262,8 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
           {previewData && (
             <div className="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
               <div className="bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 border-b border-slate-200 flex justify-between">
-                <span>Berechnete Matrix-Vorschau</span>
-                <span>{previewData.rows.length} Ergebniszeilen × {previewData.headers.length} Spalten</span>
+                <span>{t('queries.crosstab.preview_heading')}</span>
+                <span>{t('queries.crosstab.preview_meta', { rows: previewData.rows.length, cols: previewData.headers.length })}</span>
               </div>
               <div className="max-h-56 overflow-auto">
                 <table className="w-full text-xs text-left border-collapse">
@@ -303,21 +305,21 @@ export const CrosstabWizardModal: React.FC<CrosstabWizardModalProps> = ({
         {/* Footer */}
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
           <span className="text-[11px] text-slate-500">
-            Kompatibel mit {dbType === DbType.SQL ? 'MS SQL Server (PIVOT)' : 'ANSI SQL (CASE WHEN) & MS Access (TRANSFORM)'}
+            {t('queries.crosstab.compat_prefix')} {dbType === DbType.SQL ? t('queries.crosstab.compat_mssql') : t('queries.crosstab.compat_ansi')}
           </span>
           <div className="flex gap-2">
             <button
               onClick={onClose}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
             >
-              Schließen
+              {t('queries.common.close')}
             </button>
             <button
               onClick={handleApplyToQuery}
               className="px-4 py-2 text-xs font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
             >
               <TableIcon size={14} />
-              Kreuztabelle in Designer übernehmen
+              {t('queries.crosstab.apply_to_designer')}
             </button>
           </div>
         </div>

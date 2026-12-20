@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SelectQuery } from '../../../types';
 import { PivotMatrixResult, PivotHeaderDef } from '../utils/crosstabTransformer';
 import { Calculator, Columns, Rows, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
@@ -24,6 +25,7 @@ export const PivotMatrixView: React.FC<PivotMatrixViewProps> = ({
   onSort,
   getRowVal,
 }) => {
+  const { t } = useTranslation();
   // Detect row header keys vs pivot value columns vs total columns
   const crosstabCfg = query.crosstabConfig;
   const rowCols = query.columns.filter((c) => c.crosstab === 'ROW_HEADING').map((c) => c.alias || c.fieldName);
@@ -35,7 +37,7 @@ export const PivotMatrixView: React.FC<PivotMatrixViewProps> = ({
     if (results.length === 0) return null;
     const totals: Record<string, any> = {};
     const firstKey = dataKeys[0];
-    totals[firstKey] = 'Gesamtergebnis';
+    totals[firstKey] = t('queries.pivot_matrix.total_result');
 
     // Blank out other row headers
     dataKeys.forEach((k) => {
@@ -69,7 +71,7 @@ export const PivotMatrixView: React.FC<PivotMatrixViewProps> = ({
       <div className="bg-purple-950/80 border-b border-purple-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs">
         <div className="flex items-center gap-2">
           <span className="bg-purple-600 text-white font-bold px-2 py-0.5 rounded text-[11px] uppercase tracking-wider">
-            Kreuztabelle (Pivot Matrix)
+            {t('queries.pivot_matrix.badge')}
           </span>
           <span className="font-semibold text-purple-200">
             {query.name}
@@ -79,26 +81,26 @@ export const PivotMatrixView: React.FC<PivotMatrixViewProps> = ({
         <div className="flex items-center gap-4 text-purple-200">
           <div className="flex items-center gap-1.5 bg-purple-900/60 px-2.5 py-1 rounded border border-purple-700/50">
             <Rows size={13} className="text-purple-300" />
-            <span className="text-purple-300">Zeilen:</span>
+            <span className="text-purple-300">{t('queries.pivot_matrix.rows_label')}</span>
             <span className="font-bold text-white">
-              {rowCols.length > 0 ? rowCols.join(', ') : crosstabCfg?.rowHeaders?.join(', ') || 'Zeilenfeld'}
+              {rowCols.length > 0 ? rowCols.join(', ') : crosstabCfg?.rowHeaders?.join(', ') || t('queries.pivot_matrix.row_field_fallback')}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 bg-purple-900/60 px-2.5 py-1 rounded border border-purple-700/50">
             <Columns size={13} className="text-emerald-300" />
-            <span className="text-emerald-300">Spalten:</span>
+            <span className="text-emerald-300">{t('queries.pivot_matrix.cols_label')}</span>
             <span className="font-bold text-white">
-              {colHeaderCol?.alias || colHeaderCol?.fieldName || crosstabCfg?.columnHeader || 'Spaltenfeld'}
+              {colHeaderCol?.alias || colHeaderCol?.fieldName || crosstabCfg?.columnHeader || t('queries.pivot_matrix.col_field_fallback')}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 bg-purple-900/60 px-2.5 py-1 rounded border border-purple-700/50">
             <Calculator size={13} className="text-amber-300" />
-            <span className="text-amber-300">Wert & Aggregation:</span>
+            <span className="text-amber-300">{t('queries.pivot_matrix.value_agg_label')}</span>
             <span className="font-bold text-amber-200">
-              {valueCol?.aggregate || crosstabCfg?.aggregate || 'Anzahl'} (
-              {valueCol?.alias || valueCol?.fieldName || crosstabCfg?.valueField || 'Wert'})
+              {valueCol?.aggregate || crosstabCfg?.aggregate || t('queries.pivot_matrix.agg_fallback')} (
+              {valueCol?.alias || valueCol?.fieldName || crosstabCfg?.valueField || t('queries.pivot_matrix.value_fallback')})
             </span>
           </div>
         </div>

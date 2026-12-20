@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Percent, 
   TrendingUp, 
@@ -32,6 +33,7 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
   articles,
   onImportToTable,
 }) => {
+  const { t } = useTranslation();
   const [discountTiers, setDiscountTiers] = useState<DatanormDiscountTierMatrix[]>(DEFAULT_DISCOUNT_TIERS);
   const [teuerungsMatrix, setTeuerungsMatrix] = useState<DatanormTeuerungsMatrix[]>(DEFAULT_TEUERUNGS_MATRIX);
   const [selectedGroupCode, setSelectedGroupCode] = useState<string>('01');
@@ -111,7 +113,7 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>10-stufige Rabattstaffel-Matrix</span>
+            <span>{t('mid_mod.industry_interfaces.dn_tab_matrix')}</span>
           </button>
           <button
             onClick={() => setActiveSubTab('teuerung')}
@@ -122,7 +124,7 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>Teuerungszuschläge (TZ)</span>
+            <span>{t('mid_mod.industry_interfaces.dn_tab_teuerung')}</span>
           </button>
           <button
             onClick={() => setActiveSubTab('calculator')}
@@ -133,12 +135,12 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
             }`}
           >
             <Calculator className="w-3.5 h-3.5" />
-            <span>Positionskalkulation ({calculations.length} Artikel)</span>
+            <span>{t('mid_mod.industry_interfaces.dn_tab_calc', { count: calculations.length })}</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-600 dark:text-slate-300">Kalkulationsaufschlag:</span>
+          <span className="font-semibold text-slate-600 dark:text-slate-300">{t('mid_mod.industry_interfaces.dn_margin_label')}</span>
           <div className="flex items-center gap-1">
             <input
               type="number"
@@ -148,7 +150,7 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
               min={0}
               max={200}
             />
-            <span className="font-bold">% Marge</span>
+            <span className="font-bold">{t('mid_mod.industry_interfaces.dn_margin_unit')}</span>
           </div>
         </div>
       </div>
@@ -158,9 +160,9 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <div className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-              <span>DATANORM 5.0 Warengruppen- &amp; Rabattgruppen-Matrix (Stufen 1–10)</span>
+              <span>{t('mid_mod.industry_interfaces.dn_matrix_heading')}</span>
               <span className="text-[10px] bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded font-mono">
-                Multi-Kaskade Verrechnung
+                {t('mid_mod.industry_interfaces.dn_matrix_badge')}
               </span>
             </div>
           </div>
@@ -169,14 +171,14 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
             <table className="w-full text-left border-collapse">
               <thead className="bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-600 dark:text-slate-300 uppercase tracking-wider font-mono">
                 <tr>
-                  <th className="p-2 border-b border-slate-200 dark:border-slate-700">Gruppe</th>
-                  <th className="p-2 border-b border-slate-200 dark:border-slate-700">Bezeichnung</th>
+                  <th className="p-2 border-b border-slate-200 dark:border-slate-700">{t('mid_mod.industry_interfaces.dn_col_group')}</th>
+                  <th className="p-2 border-b border-slate-200 dark:border-slate-700">{t('mid_mod.industry_interfaces.dn_col_name')}</th>
                   {[...Array(10)].map((_, i) => (
                     <th key={i} className="p-1.5 border-b border-slate-200 dark:border-slate-700 text-center">
-                      Stufe {i + 1}
+                      {t('mid_mod.industry_interfaces.dn_col_tier', { num: i + 1 })}
                     </th>
                   ))}
-                  <th className="p-2 border-b border-slate-200 dark:border-slate-700 text-right">Rabatt gesamt</th>
+                  <th className="p-2 border-b border-slate-200 dark:border-slate-700 text-right">{t('mid_mod.industry_interfaces.dn_col_total_disc')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono text-[11px]">
@@ -217,7 +219,7 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
       {activeSubTab === 'teuerung' && (
         <div className="space-y-3">
           <div className="font-bold text-slate-700 dark:text-slate-200">
-            Rohstoff- &amp; Teuerungszuschläge (TZ / DEL-Notiz)
+            {t('mid_mod.industry_interfaces.dn_tz_heading')}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {teuerungsMatrix.map((tz) => (
@@ -231,11 +233,11 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
                     <h4 className="font-bold text-xs text-slate-800 dark:text-slate-200">{tz.name}</h4>
                   </div>
                   <span className="text-[10px] bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 font-bold px-2 py-0.5 rounded">
-                    TZ Aktiv
+                    {t('mid_mod.industry_interfaces.dn_tz_active')}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 pt-1">
-                  <label className="text-slate-500">Zuschlagssatz:</label>
+                  <label className="text-slate-500">{t('mid_mod.industry_interfaces.dn_tz_rate')}</label>
                   <input
                     type="number"
                     step="0.1"
@@ -256,7 +258,7 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <div className="font-bold text-slate-700 dark:text-slate-200">
-              Vollständige Kaskaden-Kalkulation (Brutto ➔ Netto-EK ➔ TZ ➔ VK)
+              {t('mid_mod.industry_interfaces.dn_calc_heading')}
             </div>
             {onImportToTable && calculations.length > 0 && (
               <button
@@ -264,7 +266,7 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
                 className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded shadow flex items-center gap-1.5"
               >
                 <TableIcon className="w-3.5 h-3.5" />
-                <span>In Projekt-Tabelle importieren</span>
+                <span>{t('mid_mod.industry_interfaces.dn_import_table_btn')}</span>
               </button>
             )}
           </div>
@@ -273,15 +275,15 @@ export const DatanormMatrixPanel: React.FC<DatanormMatrixPanelProps> = ({
             <table className="w-full text-left border-collapse font-mono text-[11px]">
               <thead className="bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-600 dark:text-slate-300 uppercase sticky top-0">
                 <tr>
-                  <th className="p-2 border-b">Artikelnr</th>
-                  <th className="p-2 border-b font-sans">Bezeichnung</th>
-                  <th className="p-2 border-b text-right">Listenpreis (G)</th>
-                  <th className="p-2 border-b text-right">Rabatt (%)</th>
-                  <th className="p-2 border-b text-right">EK-Netto</th>
-                  <th className="p-2 border-b text-right">TZ (%)</th>
-                  <th className="p-2 border-b text-right">Einstandspreis</th>
-                  <th className="p-2 border-b text-right">Marge (%)</th>
-                  <th className="p-2 border-b text-right text-emerald-600 dark:text-emerald-400">VK-Netto</th>
+                  <th className="p-2 border-b">{t('mid_mod.industry_interfaces.dn_col_artno')}</th>
+                  <th className="p-2 border-b font-sans">{t('mid_mod.industry_interfaces.dn_col_desc')}</th>
+                  <th className="p-2 border-b text-right">{t('mid_mod.industry_interfaces.dn_col_gross')}</th>
+                  <th className="p-2 border-b text-right">{t('mid_mod.industry_interfaces.dn_col_disc')}</th>
+                  <th className="p-2 border-b text-right">{t('mid_mod.industry_interfaces.dn_col_ek')}</th>
+                  <th className="p-2 border-b text-right">{t('mid_mod.industry_interfaces.dn_col_tz')}</th>
+                  <th className="p-2 border-b text-right">{t('mid_mod.industry_interfaces.dn_col_cost')}</th>
+                  <th className="p-2 border-b text-right">{t('mid_mod.industry_interfaces.dn_col_margin')}</th>
+                  <th className="p-2 border-b text-right text-emerald-600 dark:text-emerald-400">{t('mid_mod.industry_interfaces.dn_col_vk')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">

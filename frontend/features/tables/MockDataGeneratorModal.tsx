@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, FieldType } from '../../types/index';
 import { X, Database, Code, Copy, Check, Download } from 'lucide-react';
 import { faker } from '@faker-js/faker';
@@ -9,6 +10,7 @@ interface MockDataGeneratorModalProps {
 }
 
 export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ table, onClose }) => {
+  const { t } = useTranslation();
   const [rowCount, setRowCount] = useState<number>(50);
   const [format, setFormat] = useState<'sql' | 'json'>('sql');
   const [generatedData, setGeneratedData] = useState<string>('');
@@ -131,8 +133,8 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
               <Database size={20} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-800">Mock-Data Generator</h2>
-              <p className="text-sm text-slate-500">Generiere realistische Testdaten für <span className="font-semibold">"{table.name}"</span></p>
+              <h2 className="text-lg font-bold text-slate-800">{t('tables.mock_generator.title')}</h2>
+              <p className="text-sm text-slate-500">{t('tables.mock_generator.subtitle_prefix')} <span className="font-semibold">&quot;{table.name}&quot;</span></p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full text-slate-500 transition-colors">
@@ -144,7 +146,7 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
         <div className="p-6 flex-1 overflow-auto bg-slate-50/50 flex flex-col gap-6">
             <div className="flex gap-4">
                 <div className="flex-1">
-                    <label className="block text-sm font-semibold text-slate-700 mb-1">Anzahl der Datensätze</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-1">{t('tables.mock_generator.row_count')}</label>
                     <input 
                         type="number" 
                         min="1" max="1000"
@@ -154,14 +156,14 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
                     />
                 </div>
                 <div className="flex-1">
-                    <label className="block text-sm font-semibold text-slate-700 mb-1">Export-Format</label>
+                    <label className="block text-sm font-semibold text-slate-700 mb-1">{t('tables.mock_generator.export_format')}</label>
                     <select 
                         value={format}
                         onChange={(e: any) => setFormat(e.target.value)}
                         className="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-blue-500 outline-none"
                     >
-                        <option value="sql">SQL (INSERT INTO)</option>
-                        <option value="json">JSON-Array</option>
+                        <option value="sql">{t('tables.mock_generator.format_sql')}</option>
+                        <option value="json">{t('tables.mock_generator.format_json')}</option>
                     </select>
                 </div>
                 <div className="flex items-end">
@@ -169,7 +171,7 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
                         onClick={handleGenerate}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-bold flex items-center gap-2 transition-colors h-[38px]"
                     >
-                        <Code size={16} /> Generieren
+                        <Code size={16} /> {t('tables.mock_generator.generate')}
                     </button>
                 </div>
             </div>

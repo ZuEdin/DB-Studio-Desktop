@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Layers, Check, AlertTriangle } from 'lucide-react';
 import { Table, Query } from '../../../types/index';
 
@@ -17,6 +18,7 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
   tables,
   onApplySql,
 }) => {
+  const { t } = useTranslation();
   const [operator, setOperator] = useState<'UNION ALL' | 'UNION' | 'INTERSECT' | 'EXCEPT'>('UNION ALL');
   const [query1Sql, setQuery1Sql] = useState(`SELECT "ID", "Name", 'Kunde' AS "Typ" FROM "${tables[0]?.name || 'Kunden'}"`);
   const [query2Sql, setQuery2Sql] = useState(`SELECT "ID", "Name", 'Lieferant' AS "Typ" FROM "${tables[1]?.name || tables[0]?.name || 'Lieferanten'}"`);
@@ -32,7 +34,7 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
         <div className="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <Layers size={20} className="text-teal-400" />
-            <h3 className="font-bold text-base">Mengen-Operatoren (UNION / INTERSECT / EXCEPT)</h3>
+            <h3 className="font-bold text-base">{t('queries_ex.set_ops.title')}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
@@ -42,7 +44,7 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
         {/* Content */}
         <div className="p-6 overflow-y-auto flex-1 space-y-4 text-xs text-slate-700">
           <div>
-            <label className="block font-bold mb-1 text-slate-800">1. Erste Teil-Abfrage (SELECT A):</label>
+            <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.set_ops.query1_label')}</label>
             <textarea
               rows={3}
               value={query1Sql}
@@ -52,13 +54,13 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold mb-1 text-slate-800">Mengen-Operator wählen:</label>
+            <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.set_ops.operator_label')}</label>
             <div className="grid grid-cols-4 gap-2">
               {[
-                { name: 'UNION ALL', desc: 'Alle Zeilen inkl. Duplikate' },
-                { name: 'UNION', desc: 'Eindeutige Zeilen (ohne Duplikate)' },
-                { name: 'INTERSECT', desc: 'Nur Schnittmenge (in A & B)' },
-                { name: 'EXCEPT', desc: 'Differenzmenge (in A aber nicht in B)' },
+                { name: 'UNION ALL', desc: t('queries_ex.set_ops.op_union_all_desc') },
+                { name: 'UNION', desc: t('queries_ex.set_ops.op_union_desc') },
+                { name: 'INTERSECT', desc: t('queries_ex.set_ops.op_intersect_desc') },
+                { name: 'EXCEPT', desc: t('queries_ex.set_ops.op_except_desc') },
               ].map((op) => (
                 <button
                   key={op.name}
@@ -77,7 +79,7 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
           </div>
 
           <div>
-            <label className="block font-bold mb-1 text-slate-800">2. Zweite Teil-Abfrage (SELECT B):</label>
+            <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.set_ops.query2_label')}</label>
             <textarea
               rows={3}
               value={query2Sql}
@@ -90,14 +92,13 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
           <div className="flex items-center gap-2 text-amber-800 bg-amber-50 p-2.5 rounded border border-amber-200 text-[11px]">
             <AlertTriangle size={15} className="shrink-0 text-amber-600" />
             <span>
-              <strong>Spalten-Kompatibilität:</strong> Beide SELECT-Anweisungen müssen die gleiche Anzahl an Spalten
-              und kompatible Datentypen zurückliefern.
+              <strong>{t('queries_ex.set_ops.compat_title')}</strong> {t('queries_ex.set_ops.compat_desc')}
             </span>
           </div>
 
           {/* Combined Preview */}
           <div>
-            <label className="block font-bold mb-1 text-slate-800">Generierter SQL Code:</label>
+            <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.set_ops.preview_label')}</label>
             <div className="bg-slate-900 text-teal-400 p-3 rounded font-mono text-xs overflow-x-auto border border-slate-800 whitespace-pre">
               {combinedSql}
             </div>
@@ -107,7 +108,7 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
         {/* Footer */}
         <div className="bg-slate-100 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
           <button onClick={onClose} className="px-3.5 py-1.5 rounded border border-slate-300 bg-white font-medium">
-            Abbrechen
+            {t('queries.common.cancel')}
           </button>
           <button
             onClick={() => {
@@ -117,7 +118,7 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
             className="px-4 py-1.5 rounded bg-teal-600 hover:bg-teal-700 text-white font-bold flex items-center gap-1.5 shadow-2xs"
           >
             <Check size={14} />
-            <span>Mengen-Abfrage übernehmen</span>
+            <span>{t('queries_ex.set_ops.apply_set_query')}</span>
           </button>
         </div>
       </div>

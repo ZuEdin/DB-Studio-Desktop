@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SequenceConfig, Field } from '../../../types/index';
 import { SEQUENCE_PRESETS, formatSequenceValue } from '../../../utils/sequenceHelper';
 import { Hash, Sparkles, Check, X, RefreshCw, Layers, HelpCircle, ArrowRight } from 'lucide-react';
@@ -16,6 +17,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
   field,
   onSave,
 }) => {
+  const { t } = useTranslation();
   const [config, setConfig] = useState<SequenceConfig>({
     enabled: true,
     prefix: 'LIF-',
@@ -100,10 +102,10 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold flex items-center gap-2">
-                Fortlaufende Nummerierung konfigurieren
+                {t('tables_ex.sequence_modal.title')}
               </h2>
               <p className="text-xs text-blue-100">
-                Feld: <span className="font-mono font-bold bg-white/20 px-1.5 py-0.5 rounded">{field.name}</span> ({field.type})
+                {t('tables_ex.sequence_modal.field_label')} <span className="font-mono font-bold bg-white/20 px-1.5 py-0.5 rounded">{field.name}</span> ({field.type})
               </p>
             </div>
           </div>
@@ -121,7 +123,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <Sparkles size={14} className="text-blue-600" />
-              Schnell-Vorlagen für Nummernkreise:
+              {t('tables_ex.sequence_modal.presets_heading')}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <button
@@ -129,7 +131,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 onClick={() => handleApplyPreset('supplier')}
                 className="text-left px-3 py-2 border border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors text-xs"
               >
-                <div className="font-bold text-slate-800">🚚 Lieferant</div>
+                <div className="font-bold text-slate-800">{t('tables_ex.sequence_modal.preset_supplier')}</div>
                 <div className="text-[11px] text-slate-500 font-mono">LIF-00001, LIF-00010</div>
               </button>
               <button
@@ -137,7 +139,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 onClick={() => handleApplyPreset('customer')}
                 className="text-left px-3 py-2 border border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors text-xs"
               >
-                <div className="font-bold text-slate-800">👤 Kunde</div>
+                <div className="font-bold text-slate-800">{t('tables_ex.sequence_modal.preset_customer')}</div>
                 <div className="text-[11px] text-slate-500 font-mono">KD-10001, KD-10002</div>
               </button>
               <button
@@ -145,7 +147,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 onClick={() => handleApplyPreset('invoice_year')}
                 className="text-left px-3 py-2 border border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors text-xs"
               >
-                <div className="font-bold text-slate-800">📄 Rechnung (mit Jahr)</div>
+                <div className="font-bold text-slate-800">{t('tables_ex.sequence_modal.preset_invoice')}</div>
                 <div className="text-[11px] text-slate-500 font-mono">RE-2026-00001</div>
               </button>
               <button
@@ -153,7 +155,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 onClick={() => handleApplyPreset('article')}
                 className="text-left px-3 py-2 border border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors text-xs"
               >
-                <div className="font-bold text-slate-800">📦 Artikel</div>
+                <div className="font-bold text-slate-800">{t('tables_ex.sequence_modal.preset_article')}</div>
                 <div className="text-[11px] text-slate-500 font-mono">ART-0001, ART-0002</div>
               </button>
               <button
@@ -161,7 +163,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 onClick={() => handleApplyPreset('ticket')}
                 className="text-left px-3 py-2 border border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors text-xs"
               >
-                <div className="font-bold text-slate-800">🎫 Ticket / Vorgang</div>
+                <div className="font-bold text-slate-800">{t('tables_ex.sequence_modal.preset_ticket')}</div>
                 <div className="text-[11px] text-slate-500 font-mono">TICK-00001</div>
               </button>
               <button
@@ -169,7 +171,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 onClick={() => handleApplyPreset('custom_digits')}
                 className="text-left px-3 py-2 border border-slate-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors text-xs"
               >
-                <div className="font-bold text-slate-800">🔢 Reiner Zähler</div>
+                <div className="font-bold text-slate-800">{t('tables_ex.sequence_modal.preset_digits')}</div>
                 <div className="text-[11px] text-slate-500 font-mono">00001, 00002, 00003</div>
               </button>
             </div>
@@ -185,11 +187,11 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                   onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
                   className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
                 />
-                Fortlaufende Nummerierung für dieses Feld aktivieren
+                {t('tables_ex.sequence_modal.enable_label')}
               </label>
               {config.enabled && (
                 <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                  Aktiviert
+                  {t('tables_ex.sequence_modal.enabled_badge')}
                 </span>
               )}
             </div>
@@ -199,21 +201,21 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Präfix (Text vor der Zahl):
+                      {t('tables_ex.sequence_modal.prefix_label')}
                     </label>
                     <input
                       type="text"
                       value={config.prefix || ''}
                       onChange={(e) => setConfig({ ...config, prefix: e.target.value })}
-                      placeholder="z. B. LIF- oder KD-"
+                      placeholder={t('tables_ex.sequence_modal.prefix_placeholder')}
                       className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-mono"
                     />
-                    <span className="text-[11px] text-slate-500">Z. B. "LIF-", "KD-", "ART-"</span>
+                    <span className="text-[11px] text-slate-500">{t('tables_ex.sequence_modal.prefix_hint')}</span>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Führende Nullen (Stellenzahl):
+                      {t('tables_ex.sequence_modal.padding_label')}
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -225,7 +227,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                         className="w-24 border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-mono text-center"
                       />
                       <span className="text-xs text-slate-500">
-                        {config.padding === 5 ? '5 Stellen (z. B. 00010)' : `${config.padding} Stellen`}
+                        {config.padding === 5 ? t('tables_ex.sequence_modal.digits_example') : t('tables_ex.sequence_modal.digits_count', { count: config.padding })}
                       </span>
                     </div>
                   </div>
@@ -234,7 +236,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Startwert:
+                      {t('tables_ex.sequence_modal.start_value')}
                     </label>
                     <input
                       type="number"
@@ -247,7 +249,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Schrittweite (+ pro neuer Eintrag):
+                      {t('tables_ex.sequence_modal.step_label')}
                     </label>
                     <input
                       type="number"
@@ -260,13 +262,13 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Suffix (Text nach der Zahl):
+                      {t('tables_ex.sequence_modal.suffix_label')}
                     </label>
                     <input
                       type="text"
                       value={config.suffix || ''}
                       onChange={(e) => setConfig({ ...config, suffix: e.target.value })}
-                      placeholder="z. B. -DE"
+                      placeholder={t('tables_ex.sequence_modal.suffix_placeholder')}
                       className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-mono"
                     />
                   </div>
@@ -275,7 +277,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Jahr einbinden:
+                      {t('tables_ex.sequence_modal.include_year_label')}
                     </label>
                     <select
                       value={config.includeYear ? (config.yearFormat || 'YYYY') : ''}
@@ -289,21 +291,21 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                       }}
                       className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white"
                     >
-                      <option value="">(Kein Jahr)</option>
-                      <option value="YYYY">Vollständiges Jahr (YYYY, z. B. 2026)</option>
-                      <option value="YY">Kurzes Jahr (YY, z. B. 26)</option>
+                      <option value="">{t('tables_ex.sequence_modal.no_year')}</option>
+                      <option value="YYYY">{t('tables_ex.sequence_modal.year_full')}</option>
+                      <option value="YY">{t('tables_ex.sequence_modal.year_short')}</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Benutzerdefiniertes Muster (Optional):
+                      {t('tables_ex.sequence_modal.pattern_label')}
                     </label>
                     <input
                       type="text"
                       value={config.pattern || ''}
                       onChange={(e) => setConfig({ ...config, pattern: e.target.value })}
-                      placeholder="z. B. {YYYY}-{00000} oder {MM}-{000}"
+                      placeholder={t('tables_ex.sequence_modal.pattern_placeholder')}
                       className="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-mono text-xs"
                     />
                   </div>
@@ -317,9 +319,9 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
             <div className="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <RefreshCw size={14} className="text-blue-700" />
-                Live-Vorschau der nächsten Datensätze:
+                {t('tables_ex.sequence_modal.live_preview')}
               </span>
-              <span className="text-[11px] text-blue-700 font-normal">Wird beim Anlegen automatisch hochgezählt</span>
+              <span className="text-[11px] text-blue-700 font-normal">{t('tables_ex.sequence_modal.auto_increment_hint')}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {previewItems.map((val, idx) => (
@@ -347,7 +349,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
                 onClick={handleDisable}
                 className="text-xs text-red-600 hover:text-red-800 font-medium hover:underline"
               >
-                Nummernkreis entfernen
+                {t('tables_ex.sequence_modal.remove_sequence')}
               </button>
             )}
           </div>
@@ -357,7 +359,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 rounded-lg hover:bg-slate-200 transition-colors"
             >
-              Abbrechen
+              {t('tables.common.cancel')}
             </button>
             <button
               type="button"
@@ -365,7 +367,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
               className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm flex items-center gap-1.5 transition-colors"
             >
               <Check size={16} />
-              Konfiguration speichern
+              {t('tables_ex.sequence_modal.save_config')}
             </button>
           </div>
         </div>

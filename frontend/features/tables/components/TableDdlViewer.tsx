@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types';
 import { DATA_TYPES } from '../../../config/dataTypes';
 import { Copy, Check, Terminal } from 'lucide-react';
@@ -12,13 +13,14 @@ export const TableDdlViewer: React.FC<TableDdlViewerProps> = ({
   table,
   dbType = 'PostgreSQL',
 }) => {
+  const { t } = useTranslation();
   const [selectedDb, setSelectedDb] = useState<'PostgreSQL' | 'MySQL' | 'SQLite' | 'SQL Server'>(dbType);
   const [copied, setCopied] = useState(false);
 
   const generateSql = (): string => {
     const lines: string[] = [];
-    lines.push(`-- DDL Schema Generator für ${table.name}`);
-    lines.push(`-- Dialekt: ${selectedDb}\n`);
+    lines.push(t('tables_ex.ddl.comment_header', { name: table.name }));
+    lines.push(`${t('tables_ex.ddl.comment_dialect', { dialect: selectedDb })}\n`);
     lines.push(`CREATE TABLE "${table.name}" (`);
 
     const fieldLines: string[] = [];
@@ -85,7 +87,7 @@ export const TableDdlViewer: React.FC<TableDdlViewerProps> = ({
       <div className="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
           <Terminal size={14} className="text-emerald-400" />
-          <span>DDL Schema Generator</span>
+          <span>{t('tables_ex.ddl.title')}</span>
         </div>
 
         <div className="flex items-center gap-3">
@@ -94,10 +96,10 @@ export const TableDdlViewer: React.FC<TableDdlViewerProps> = ({
             onChange={(e) => setSelectedDb(e.target.value as any)}
             className="bg-slate-800 border border-slate-700 text-white rounded px-2 py-1 text-xs focus:ring-1 focus:ring-emerald-500"
           >
-            <option value="PostgreSQL">PostgreSQL (Standard)</option>
-            <option value="MySQL">MySQL / MariaDB</option>
-            <option value="SQLite">SQLite 3</option>
-            <option value="SQL Server">Microsoft SQL Server</option>
+            <option value="PostgreSQL">{t('tables_ex.ddl.pg_standard')}</option>
+            <option value="MySQL">{t('tables_ex.ddl.mysql_mariadb')}</option>
+            <option value="SQLite">{t('tables_ex.ddl.sqlite3')}</option>
+            <option value="SQL Server">{t('tables_ex.ddl.mssql')}</option>
           </select>
 
           <button
@@ -105,7 +107,7 @@ export const TableDdlViewer: React.FC<TableDdlViewerProps> = ({
             className="flex items-center gap-1.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold shadow-2xs transition-colors"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Kopiert!' : 'SQL kopieren'}
+            {copied ? t('tables_ex.ddl.copied') : t('tables_ex.ddl.copy_sql')}
           </button>
         </div>
       </div>

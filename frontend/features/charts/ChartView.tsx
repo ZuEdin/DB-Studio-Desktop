@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Chart, Table, Query, ChartType } from '../../types/index';
 import { BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
 import { Settings, BarChart as BarIcon, LineChart as LineIcon, PieChart as PieIcon, Activity, Palette } from 'lucide-react';
@@ -20,6 +21,7 @@ const ChartArea = Area as any;
 const ChartPie = Pie as any;
 
 export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, onChartChange }) => {
+  const { t } = useTranslation();
   const [data, setData] = useState<any[]>([]);
   const [sourceFields, setSourceFields] = useState<{name: string, type: string}[]>([]);
   const [isConfigOpen, setIsConfigOpen] = useState(true); // Start open if new
@@ -72,7 +74,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
   };
 
   const renderChart = () => {
-      if (data.length === 0) return <div className="flex h-full items-center justify-center text-slate-400">Keine Daten verfügbar</div>;
+      if (data.length === 0) return <div className="flex h-full items-center justify-center text-slate-400">{t('small_mod.charts.no_data')}</div>;
 
       const renderCommonAxis = () => (
           <>
@@ -133,13 +135,13 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
         {/* Config Sidebar */}
         <div className={`${isConfigOpen ? 'w-80' : 'w-0'} bg-white border-r border-slate-300 transition-all duration-300 overflow-hidden flex flex-col`}>
             <div className="p-4 bg-slate-800 text-white flex justify-between items-center">
-                <h2 className="font-bold flex items-center gap-2"><Settings size={18}/> Einstellungen</h2>
+                <h2 className="font-bold flex items-center gap-2"><Settings size={18}/> {t('small_mod.charts.settings_title')}</h2>
                 <button onClick={() => setIsConfigOpen(false)}><Settings size={14}/></button>
             </div>
             
             <div className="p-4 space-y-6 overflow-y-auto flex-1">
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Diagramm Typ</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('small_mod.charts.chart_type')}</label>
                     <div className="grid grid-cols-4 gap-2">
                         {['bar', 'line', 'area', 'pie'].map(t => (
                             <button 
@@ -158,7 +160,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Datenquelle</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('small_mod.charts.data_source')}</label>
                     <select 
                         className="w-full border rounded p-2 text-sm"
                         value={chart.sourceType + ':' + chart.sourceId}
@@ -167,17 +169,17 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
                             onChartChange({ ...chart, sourceType: type as any, sourceId: id });
                         }}
                     >
-                        <optgroup label="Tabellen">
+                        <optgroup label={t('small_mod.charts.tables_group')}>
                             {tables.map(t => <option key={t.id} value={`table:${t.id}`}>{t.name}</option>)}
                         </optgroup>
-                        <optgroup label="Abfragen">
+                        <optgroup label={t('small_mod.charts.queries_group')}>
                             {queries.map(q => <option key={q.id} value={`query:${q.id}`}>{q.name}</option>)}
                         </optgroup>
                     </select>
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">X-Achse (Kategorie)</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('small_mod.charts.x_axis')}</label>
                     <select 
                         className="w-full border rounded p-2 text-sm"
                         value={chart.config.xAxisFieldId}
@@ -188,7 +190,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
                 </div>
 
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Y-Achse (Werte)</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('small_mod.charts.y_axis')}</label>
                     <div className="space-y-1 border rounded p-2 max-h-40 overflow-y-auto">
                         {sourceFields.map(f => (
                             <label key={f.name} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-slate-50 p-1 rounded">

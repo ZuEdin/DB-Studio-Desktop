@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal } from 'lucide-react';
 
 interface PropertyInspectorProps {
@@ -9,11 +10,12 @@ interface PropertyInspectorProps {
 }
 
 export const PropertyInspector: React.FC<PropertyInspectorProps> = ({
-  title = 'Eigenschaften',
+  title,
   children,
   className = '',
   id = 'property_inspector_panel',
 }) => {
+  const { t } = useTranslation();
   return (
     <aside
       id={id}
@@ -22,7 +24,7 @@ export const PropertyInspector: React.FC<PropertyInspectorProps> = ({
       <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="w-4 h-4 text-slate-600" />
-          <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+          <h3 className="text-sm font-semibold text-slate-800">{title ?? t('small_mod.shared_ui.properties_title')}</h3>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-4">{children}</div>

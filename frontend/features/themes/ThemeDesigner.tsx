@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Palette, CheckCircle, Image as ImageIcon, Type } from 'lucide-react';
 import { BackendConfig, WhitelabelConfig } from '../../types/index';
 import { LogoUploadField } from '../../components/common/LogoUploadField';
@@ -10,6 +11,7 @@ interface ThemeDesignerProps {
 }
 
 export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateConfig, showMessage }) => {
+    const { t } = useTranslation();
     const defaultWhitelabel: WhitelabelConfig = {
         appName: config.projectName || 'My App',
         companyName: 'My Company',
@@ -30,7 +32,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
     };
 
     const handleSave = () => {
-        showMessage('Theme settings saved successfully');
+        showMessage(t('small_mod.themes.saved_toast'));
     };
 
     return (
@@ -38,7 +40,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
             <div className="bg-slate-800 text-white p-4 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
                     <Palette className="text-pink-400" size={24} />
-                    <h2 className="text-xl font-semibold m-0">Theme & Branding (Whitelabeling)</h2>
+                    <h2 className="text-xl font-semibold m-0">{t('small_mod.themes.title')}</h2>
                 </div>
                 <div>
                      <button
@@ -46,7 +48,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                         className="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded flex items-center gap-2 text-sm font-medium transition-colors"
                      >
                         <CheckCircle size={16} /> 
-                        Speichern
+                        {t('small_mod.common.save')}
                      </button>
                 </div>
             </div>
@@ -56,32 +58,32 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                     <div className="bg-white rounded-lg shadow-sm border border-slate-200">
                         <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
                             <Type size={18} className="text-slate-500" />
-                            <h3 className="font-semibold text-slate-800 m-0">General Branding</h3>
+                            <h3 className="font-semibold text-slate-800 m-0">{t('small_mod.themes.general_heading')}</h3>
                         </div>
                         <div className="p-4 space-y-4">
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">App Name</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('small_mod.themes.app_name')}</label>
                                     <input 
                                         type="text" 
                                         className="w-full border border-slate-300 rounded p-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                                         value={whitelabel.appName}
                                         onChange={e => handleChange('appName', e.target.value)}
-                                        placeholder="e.g. My Awesome CRM"
+                                        placeholder={t('small_mod.themes.app_name_placeholder')}
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Company Name</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('small_mod.themes.company_name')}</label>
                                     <input 
                                         type="text" 
                                         className="w-full border border-slate-300 rounded p-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                                         value={whitelabel.companyName}
                                         onChange={e => handleChange('companyName', e.target.value)}
-                                        placeholder="e.g. Acme Corp"
+                                        placeholder={t('small_mod.themes.company_name_placeholder')}
                                     />
                                 </div>
                                 <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Font Family</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('small_mod.themes.font_family')}</label>
                                     <select 
                                         className="w-full border border-slate-300 rounded p-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                                         value={whitelabel.fontFamily || 'Inter'}
@@ -101,12 +103,12 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                     <div className="bg-white rounded-lg shadow-sm border border-slate-200">
                         <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
                             <Palette size={18} className="text-slate-500" />
-                            <h3 className="font-semibold text-slate-800 m-0">Color Palette</h3>
+                            <h3 className="font-semibold text-slate-800 m-0">{t('small_mod.themes.palette_heading')}</h3>
                         </div>
                         <div className="p-4 space-y-4">
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Primary Color</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('small_mod.themes.primary_color')}</label>
                                     <div className="flex items-center gap-2">
                                         <input 
                                             type="color" 
@@ -123,7 +125,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Secondary Color</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('small_mod.themes.secondary_color')}</label>
                                     <div className="flex items-center gap-2">
                                         <input 
                                             type="color" 
@@ -140,7 +142,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Accent Color</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('small_mod.themes.accent_color')}</label>
                                     <div className="flex items-center gap-2">
                                         <input 
                                             type="color" 
@@ -157,7 +159,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Success Color</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('small_mod.themes.success_color')}</label>
                                     <div className="flex items-center gap-2">
                                         <input 
                                             type="color" 
@@ -180,7 +182,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                     <div className="bg-white rounded-lg shadow-sm border border-slate-200">
                          <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
                             <ImageIcon size={18} className="text-slate-500" />
-                            <h3 className="font-semibold text-slate-800 m-0">Projekt-Logo & Branding Assets</h3>
+                            <h3 className="font-semibold text-slate-800 m-0">{t('small_mod.themes.assets_heading')}</h3>
                         </div>
                         <div className="p-4 space-y-4">
                             <LogoUploadField
@@ -188,8 +190,8 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                                 onLogoUrlChange={(url) => handleChange('logoUrl', url)}
                                 logoPosition={whitelabel.logoPosition || 'left'}
                                 onLogoPositionChange={(pos) => handleChange('logoPosition', pos)}
-                                label="App- / Firmenlogo (SVG, PNG, JPG)"
-                                helperText="Per Drag & Drop oder Klick hochladen. Erscheint in Navigationsleisten, Header und Druckansichten."
+                                label={t('small_mod.themes.logo_label')}
+                                helperText={t('small_mod.themes.logo_helper')}
                                 showPositionSelector={true}
                             />
                         </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Plus, Trash2, X, Check, AlertTriangle, Play } from 'lucide-react';
 import { Table, ValidationRule, ValidationOperator } from '../../../types';
 import { validateTableRecord, ValidationError } from '../utils/validationEngine';
@@ -16,6 +17,7 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
   table,
   onUpdateRules,
 }) => {
+  const { t } = useTranslation();
   const [rules, setRules] = useState<ValidationRule[]>(table.validationRules || []);
   const [testResults, setTestResults] = useState<{ total: number; failed: number; errors: ValidationError[] } | null>(
     null
@@ -31,7 +33,7 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
       operator: 'gt',
       compareType: 'value',
       compareValue: '0',
-      errorMessage: `Wert muss größer als 0 sein.`,
+      errorMessage: t('tables_ex.validation_modal.default_error'),
     };
     setRules([...rules, newRule]);
   };
@@ -83,8 +85,8 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm">Gültigkeits- &amp; Validierungsregeln ({table.name})</h3>
-              <p className="text-xs text-slate-400">Prüfbedingungen für Frontend-Eingabe &amp; Backend-Synchronisation</p>
+              <h3 className="font-bold text-sm">{t('tables_ex.validation_modal.title', { name: table.name })}</h3>
+              <p className="text-xs text-slate-400">{t('tables_ex.validation_modal.subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
@@ -96,7 +98,7 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
         <div className="p-6 space-y-5 overflow-y-auto flex-1 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-              Aktive Regeln ({rules.length})
+              {t('tables_ex.validation_modal.active_rules', { count: rules.length })}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -104,14 +106,14 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
                 onClick={handleRunValidationTest}
                 className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1 border border-slate-300"
               >
-                <Play className="w-3.5 h-3.5 text-indigo-600" /> Auf Datenbestand testen
+                <Play className="w-3.5 h-3.5 text-indigo-600" /> {t('tables_ex.validation_modal.test_data')}
               </button>
               <button
                 type="button"
                 onClick={handleAddRule}
                 className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-lg flex items-center gap-1 border border-indigo-200"
               >
-                <Plus className="w-3.5 h-3.5" /> Neue Regel
+                <Plus className="w-3.5 h-3.5" /> {t('tables_ex.validation_modal.new_rule')}
               </button>
             </div>
           </div>
@@ -127,18 +129,17 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
             >
               <span className="font-semibold">
                 {testResults.failed === 0
-                  ? `✓ Alle ${testResults.total} Datensätze erfüllen sämtliche Validierungsregeln!`
-                  : `⚠ ${testResults.failed} von ${testResults.total} Datensätzen verletzen eine oder mehrere Regeln (${testResults.errors.length} Fehler).`}
+                  ? t('tables_ex.validation_modal.test_pass', { total: testResults.total })
+                  : t('tables_ex.validation_modal.test_fail', { failed: testResults.failed, total: testResults.total, errors: testResults.errors.length })}
               </span>
-              <span className="font-mono text-[11px]">{testResults.errors.length} Befunde</span>
+              <span className="font-mono text-[11px]">{t('tables_ex.validation_modal.findings', { count: testResults.errors.length })}</span>
             </div>
           )}
 
           {/* Rules List */}
           {rules.length === 0 ? (
             <div className="p-8 border-2 border-dashed border-slate-200 rounded-xl text-center text-slate-400 text-xs">
-              Keine Validierungsregeln definiert. Klicke auf &quot;Neue Regel&quot;, um Feldbedingungen wie Wertebereiche,
-              Regex oder Datumsvergleiche hinzuzufügen.
+              {t('tables_ex.validation_modal.empty_hint')}
             </div>
           ) : (
             <div className="space-y-3">
@@ -166,13 +167,13 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
                         onChange={(e) => handleUpdateRule(idx, { operator: e.target.value as ValidationOperator })}
                         className="bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold text-indigo-700"
                       >
-                        <option value="gt">&gt; (Größer als)</option>
-                        <option value="gte">&gt;= (Größer gleich)</option>
-                        <option value="lt">&lt; (Kleiner als)</option>
-                        <option value="lte">&lt;= (Kleiner gleich)</option>
-                        <option value="eq">= (Gleich)</option>
-                        <option value="neq">!= (Ungleich)</option>
-                        <option value="regex">RegEx (Muster)</option>
+                        <option value="gt">{t('tables_ex.validation_modal.op_gt')}</option>
+                        <option value="gte">{t('tables_ex.validation_modal.op_gte')}</option>
+                        <option value="lt">{t('tables_ex.validation_modal.op_lt')}</option>
+                        <option value="lte">{t('tables_ex.validation_modal.op_lte')}</option>
+                        <option value="eq">{t('tables_ex.validation_modal.op_eq')}</option>
+                        <option value="neq">{t('tables_ex.validation_modal.op_neq')}</option>
+                        <option value="regex">{t('tables_ex.validation_modal.op_regex')}</option>
                       </select>
 
                       {/* Compare Type */}
@@ -181,8 +182,8 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
                         onChange={(e) => handleUpdateRule(idx, { compareType: e.target.value as 'value' | 'field' })}
                         className="bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-600"
                       >
-                        <option value="value">Fester Wert</option>
-                        <option value="field">Anderes Feld</option>
+                        <option value="value">{t('tables_ex.validation_modal.compare_value')}</option>
+                        <option value="field">{t('tables_ex.validation_modal.compare_field')}</option>
                       </select>
 
                       {/* Compare Value */}
@@ -192,7 +193,7 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
                           onChange={(e) => handleUpdateRule(idx, { compareValue: e.target.value })}
                           className="bg-white border border-slate-300 rounded px-2 py-1 text-xs flex-1"
                         >
-                          <option value="">Feld wählen...</option>
+                          <option value="">{t('tables_ex.validation_modal.select_field')}</option>
                           {table.fields
                             .filter((f) => f.id !== rule.fieldId)
                             .map((f) => (
@@ -206,7 +207,7 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
                           type="text"
                           value={rule.compareValue}
                           onChange={(e) => handleUpdateRule(idx, { compareValue: e.target.value })}
-                          placeholder="z.B. 0 oder ^[A-Z]+$"
+                          placeholder={t('tables_ex.validation_modal.value_placeholder')}
                           className="bg-white border border-slate-300 rounded px-2 py-1 text-xs flex-1 font-mono"
                         />
                       )}
@@ -215,7 +216,7 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
                         type="button"
                         onClick={() => handleDeleteRule(idx)}
                         className="p-1.5 text-slate-400 hover:text-red-600 rounded transition-colors"
-                        title="Regel löschen"
+                        title={t('tables_ex.validation_modal.delete_rule_tooltip')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -223,12 +224,12 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
 
                     {/* Custom Error Message */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-slate-500 shrink-0">Fehlermeldung:</span>
+                      <span className="text-[11px] font-semibold text-slate-500 shrink-0">{t('tables_ex.validation_modal.error_msg_label')}</span>
                       <input
                         type="text"
                         value={rule.errorMessage || ''}
                         onChange={(e) => handleUpdateRule(idx, { errorMessage: e.target.value })}
-                        placeholder="z.B. Der Betrag muss positiv sein."
+                        placeholder={t('tables_ex.validation_modal.error_msg_placeholder')}
                         className="bg-white border border-slate-300 rounded px-2 py-0.5 text-xs flex-1"
                       />
                     </div>
@@ -242,13 +243,13 @@ export const ValidationRulesModal: React.FC<ValidationRulesModalProps> = ({
         {/* Footer */}
         <div className="px-6 py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between shrink-0">
           <button onClick={onClose} className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800">
-            Abbrechen
+            {t('tables.common.cancel')}
           </button>
           <button
             onClick={handleSave}
             className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
           >
-            <Check className="w-4 h-4" /> Regeln speichern ({rules.length})
+            <Check className="w-4 h-4" /> {t('tables_ex.validation_modal.save_rules', { count: rules.length })}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../types/index';
 import { generateOpenApiSpec } from './openApiGeneratorService';
 import { OpenApiSwaggerUi } from './components/OpenApiSwaggerUi';
@@ -20,6 +21,7 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
   updateTable,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'swagger' | 'graphql' | 'webhooks' | 'console' | 'export'>('swagger');
   const [logs, setLogs] = useState<MockApiLog[]>([]);
   const [latencyMs, setLatencyMs] = useState<number>(80);
@@ -58,24 +60,24 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-black tracking-tight">
-                  Lokaler REST &amp; GraphQL Mock-API Server &amp; Webhook Dispatcher
+                  {t('openapi.modal.title')}
                 </h2>
                 <span className="bg-emerald-900/60 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-700">
-                  Live Mocking Aktiv
+                  {t('openapi.modal.badge_active')}
                 </span>
                 <span className="bg-slate-800 text-slate-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-700">
-                  {tables.length} Entitäten
+                  {t('openapi.modal.entities_count', { count: tables.length })}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                CRUD REST Endpoints, GraphiQL Explorer, und signierte Webhooks mit In-Memory Datensynchronisation.
+                {t('openapi.modal.subtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
-            title="Schließen (Esc)"
+            title={t('openapi.modal.close_title')}
           >
             <X size={20} />
           </button>
@@ -93,7 +95,7 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
               }`}
             >
               <Code size={13} />
-              <span>Swagger REST Explorer</span>
+              <span>{t('openapi.modal.tab_swagger')}</span>
             </button>
 
             <button
@@ -105,7 +107,7 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
               }`}
             >
               <Sparkles size={13} />
-              <span>GraphQL Playground &amp; Schema</span>
+              <span>{t('openapi.modal.tab_graphql')}</span>
             </button>
 
             <button
@@ -117,7 +119,7 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
               }`}
             >
               <Send size={13} />
-              <span>Webhook Dispatcher</span>
+              <span>{t('openapi.modal.tab_webhooks')}</span>
             </button>
 
             <button
@@ -129,7 +131,7 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
               }`}
             >
               <Activity size={13} />
-              <span>Mock Server Logs &amp; Latenz</span>
+              <span>{t('openapi.modal.tab_console')}</span>
               {logs.length > 0 && (
                 <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">
                   {logs.length}
@@ -146,7 +148,7 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
               }`}
             >
               <Download size={13} />
-              <span>Postman &amp; cURL Export</span>
+              <span>{t('openapi.modal.tab_export')}</span>
             </button>
           </div>
         </div>
@@ -193,13 +195,13 @@ export const OpenApiMockServerModal: React.FC<OpenApiMockServerModalProps> = ({
         <div className="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
           <div className="text-xs text-slate-500 flex items-center gap-2">
             <Radio size={13} className="text-emerald-500 animate-pulse" />
-            <span>Mock Server läuft autark in diesem Browser-Tab (In-Memory Data Engine)</span>
+            <span>{t('openapi.modal.footer_status')}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors cursor-pointer"
           >
-            Schließen
+            {t('openapi.modal.close')}
           </button>
         </div>
       </div>

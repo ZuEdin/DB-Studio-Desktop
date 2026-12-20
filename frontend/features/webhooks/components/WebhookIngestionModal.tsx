@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   Check,
@@ -37,6 +38,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
   onClose,
   onShowToast,
 }) => {
+  const { t } = useTranslation();
   const [endpoints] = useState<WebhookEndpoint[]>(() => getDefaultWebhookEndpoints(tables));
   const [selectedEndpointId, setSelectedEndpointId] = useState<string>(endpoints[0]?.id || '');
   const [activeTab, setActiveTab] = useState<'simulator' | 'endpoints' | 'logs' | 'security'>('simulator');
@@ -76,14 +78,14 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
       setLatestResult(result);
       await loadQueue();
       if (result.status === 'QUEUED') {
-        onShowToast?.(`Webhook via Express-Queue akzeptiert! (${result.id})`, 'success');
+        onShowToast?.(t('small_mod.webhooks.queued_toast', { id: result.id }), 'success');
       } else if (result.status === 'REJECTED') {
-        onShowToast?.('HMAC-Signatur abgelehnt (HTTP 401)', 'warning');
+        onShowToast?.(t('small_mod.webhooks.rejected_toast'), 'warning');
       } else {
-        onShowToast?.('Webhook Schema-Validierung fehlgeschlagen!', 'warning');
+        onShowToast?.(t('small_mod.webhooks.validation_failed_toast'), 'warning');
       }
     } catch (err: any) {
-      onShowToast?.(`Webhook-Fehler: ${err.message}`, 'error');
+      onShowToast?.(t('small_mod.webhooks.error_toast', { message: err.message }), 'error');
     } finally {
       setIsSending(false);
     }
@@ -92,7 +94,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
   const handleAck = async (eventId: string) => {
     if (await ackWebhookQueueEvent(eventId)) {
       await loadQueue();
-      onShowToast?.('Event als PROCESSED bestätigt.', 'success');
+      onShowToast?.(t('small_mod.webhooks.ack_toast'), 'success');
     }
   };
 
@@ -100,7 +102,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    onShowToast?.('In Zwischenablage kopiert!', 'success');
+    onShowToast?.(t('small_mod.webhooks.copy_toast'), 'success');
   };
 
   return (
@@ -113,13 +115,13 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white">Webhook &amp; Event-Trigger Ingestion Hub</h3>
+                <h3 className="text-base font-bold text-white">{t('small_mod.webhooks.title')}</h3>
                 <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
-                  Live Express Queue
+                  {t('small_mod.webhooks.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Echter Endpunkt <code>POST /api/webhooks/ingest/:hookId</code> mit HMAC-SHA256 &amp; JSON-Schema-Validierung
+                {t('small_mod.webhooks.subtitle')}
               </p>
             </div>
           </div>
@@ -130,10 +132,10 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
 
         <div className="flex items-center gap-2 px-6 pt-3 bg-slate-950/80 border-b border-slate-800 text-xs font-semibold">
           {[
-            { id: 'simulator', label: 'Live Ingestion Tester', icon: <Play size={14} />, active: 'text-cyan-400 border-cyan-500' },
-            { id: 'endpoints', label: `Endpunkte (${endpoints.length})`, icon: <Database size={14} />, active: 'text-emerald-400 border-emerald-500' },
-            { id: 'logs', label: `Persistente Queue (${logs.length})`, icon: <Terminal size={14} />, active: 'text-amber-400 border-amber-500' },
-            { id: 'security', label: 'HMAC Signatur & Security', icon: <ShieldCheck size={14} />, active: 'text-indigo-400 border-indigo-500' },
+            { id: 'simulator', label: t('small_mod.webhooks.tab_simulator'), icon: <Play size={14} />, active: 'text-cyan-400 border-cyan-500' },
+            { id: 'endpoints', label: t('small_mod.webhooks.tab_endpoints', { count: endpoints.length }), icon: <Database size={14} />, active: 'text-emerald-400 border-emerald-500' },
+            { id: 'logs', label: t('small_mod.webhooks.tab_logs', { count: logs.length }), icon: <Terminal size={14} />, active: 'text-amber-400 border-amber-500' },
+            { id: 'security', label: t('small_mod.webhooks.tab_security'), icon: <ShieldCheck size={14} />, active: 'text-indigo-400 border-indigo-500' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -153,7 +155,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div className="lg:col-span-6 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-300">Webhook-Endpunkt:</label>
+                  <label className="text-xs font-bold text-slate-300">{t('small_mod.webhooks.endpoint_label')}</label>
                   <span className="text-[11px] text-cyan-400 font-mono">
                     POST /api/webhooks/ingest/{selectedEndpoint?.id}
                   </span>
@@ -176,9 +178,9 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                 </div>
                 <div className="space-y-1.5 pt-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-300">JSON-Payload:</span>
+                    <span className="text-xs font-bold text-slate-300">{t('small_mod.webhooks.payload_label')}</span>
                     <button onClick={() => handleCopy(rawJson)} className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1">
-                      {copied ? <Check size={12} /> : <Copy size={12} />} Kopieren
+                      {copied ? <Check size={12} /> : <Copy size={12} />} {t('small_mod.webhooks.copy_btn')}
                     </button>
                   </div>
                   <textarea
@@ -195,7 +197,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                     className="py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <Play size={14} />
-                    <span>Signiert senden (Live)</span>
+                    <span>{t('small_mod.webhooks.send_signed_btn')}</span>
                   </button>
                   <button
                     onClick={() => void handleRunLiveIngest(true)}
@@ -203,13 +205,13 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                     className="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <ShieldCheck size={14} />
-                    <span>Ungültige Signatur testen</span>
+                    <span>{t('small_mod.webhooks.send_invalid_btn')}</span>
                   </button>
                 </div>
               </div>
 
               <div className="lg:col-span-6 space-y-3">
-                <span className="text-xs font-bold text-slate-300 block">Server- &amp; Schema-Validierungsbericht:</span>
+                <span className="text-xs font-bold text-slate-300 block">{t('small_mod.webhooks.report_heading')}</span>
                 {latestResult ? (
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-4">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -224,7 +226,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                           <span>{latestResult.status}</span>
                         </div>
                       )}
-                      <span className="text-[11px] text-slate-400 font-mono">Dauer: {latestResult.durationMs}ms</span>
+                      <span className="text-[11px] text-slate-400 font-mono">{t('small_mod.webhooks.duration_ms', { ms: latestResult.durationMs })}</span>
                     </div>
                     {latestResult.validationResult.issues.length > 0 && (
                       <div className="space-y-1.5">
@@ -237,7 +239,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                       </div>
                     )}
                     <div>
-                      <span className="text-[11px] font-bold text-slate-400 block mb-1">Gemappter Datensatz:</span>
+                      <span className="text-[11px] font-bold text-slate-400 block mb-1">{t('small_mod.webhooks.mapped_record')}</span>
                       <pre className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-[11px] font-mono text-emerald-400 max-h-48 overflow-x-auto">
                         {JSON.stringify(latestResult.validationResult.mappedRecord, null, 2)}
                       </pre>
@@ -246,7 +248,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                 ) : (
                   <div className="bg-slate-950/50 border border-dashed border-slate-800 rounded-xl p-8 text-center text-slate-500 text-xs space-y-2">
                     <Layers size={28} className="mx-auto text-slate-600" />
-                    <p>Senden Sie eine signierte Payload an <code>/api/webhooks/ingest/:hookId</code>, um HMAC &amp; Schema live zu prüfen.</p>
+                    <p>{t('small_mod.webhooks.empty_report')}</p>
                   </div>
                 )}
               </div>
@@ -265,7 +267,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                         <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 text-[10px] font-mono uppercase font-bold">{ep.provider}</span>
                       </div>
                       <p className="text-xs text-slate-400">
-                        URL: <code className="text-cyan-300">/api/webhooks/ingest/{ep.id}</code> • Ziel: <code className="text-emerald-400">{targetTbl?.name || 'Standard'}</code>
+                        URL: <code className="text-cyan-300">/api/webhooks/ingest/{ep.id}</code> • {t('small_mod.webhooks.target_label')} <code className="text-emerald-400">{targetTbl?.name || 'Standard'}</code>
                       </p>
                     </div>
                     <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -279,11 +281,11 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
             <div className="space-y-3">
               <div className="flex justify-end">
                 <button onClick={() => void loadQueue()} className="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-bold">
-                  <RefreshCw size={12} /> Queue aktualisieren
+                  <RefreshCw size={12} /> {t('small_mod.webhooks.refresh_queue')}
                 </button>
               </div>
               {logs.length === 0 ? (
-                <div className="text-center py-8 text-slate-500 text-xs">Noch keine Webhook-Events in der Server-Queue.</div>
+                <div className="text-center py-8 text-slate-500 text-xs">{t('small_mod.webhooks.empty_logs')}</div>
               ) : (
                 logs.map((l) => (
                   <div key={l.id} className="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
@@ -297,7 +299,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
                     <div className="flex items-center gap-3">
                       {l.status === 'QUEUED' && (
                         <button onClick={() => void handleAck(l.id)} className="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold">
-                          Quittieren (ACK)
+                          {t('small_mod.webhooks.ack_btn')}
                         </button>
                       )}
                       <span className="text-[11px] font-mono text-cyan-400">{l.durationMs} ms</span>
@@ -314,10 +316,10 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <Radio size={14} className="text-cyan-400" />
-            <span>HMAC-SHA256 Signaturprüfung &amp; persistente Event-Queue aktiv</span>
+            <span>{t('small_mod.webhooks.footer_info')}</span>
           </div>
           <button onClick={onClose} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">
-            Schließen
+            {t('small_mod.webhooks.close_btn')}
           </button>
         </div>
       </div>

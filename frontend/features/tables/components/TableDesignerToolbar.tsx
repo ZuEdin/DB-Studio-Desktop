@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, ShieldCheck, Building2, Code2, ArrowLeft, FileCode2, CheckSquare, Sparkles } from 'lucide-react';
 
 interface TableDesignerToolbarProps {
@@ -30,6 +31,7 @@ export const TableDesignerToolbar: React.FC<TableDesignerToolbarProps> = ({
   setActiveTab,
   onClose,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white border-b border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-2xs">
       <div className="flex items-center gap-3">
@@ -37,20 +39,20 @@ export const TableDesignerToolbar: React.FC<TableDesignerToolbarProps> = ({
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
-            title="Zurück"
+            title={t('tables_ex.toolbar.back_tooltip')}
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
         )}
         <div>
           <h2 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-            <span>Tabellen-Designer</span>
+            <span>{t('tables_ex.toolbar.title')}</span>
             <span className="text-xs px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono font-semibold border border-blue-200">
-              {tableName || 'Neue Tabelle'}
+              {tableName || t('tables_ex.toolbar.new_table')}
             </span>
           </h2>
           <p className="text-[11px] text-slate-400">
-            {fieldsCount} Felder definiert • Enterprise Schema Studio
+            {t('tables_ex.toolbar.fields_defined', { count: fieldsCount })}
           </p>
         </div>
       </div>
@@ -63,34 +65,34 @@ export const TableDesignerToolbar: React.FC<TableDesignerToolbarProps> = ({
               onClick={onAddField}
               className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
             >
-              <Plus className="w-3.5 h-3.5" /> Feld hinzufügen
+              <Plus className="w-3.5 h-3.5" /> {t('tables_ex.toolbar.add_field')}
             </button>
 
             {onOpenNormalizationModal && (
               <button
                 onClick={onOpenNormalizationModal}
                 className="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
-                title="3NF Normalisierungs-Assistent: Redundanzen erkennen und Tabellen-Splits durchführen"
+                title={t('tables_ex.toolbar.norm_tooltip')}
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" /> 3NF Normalisierung
+                <Sparkles className="w-3.5 h-3.5 text-amber-600" /> {t('tables_ex.toolbar.norm_button')}
               </button>
             )}
 
             <button
               onClick={onOpenAuditModal}
               className="flex items-center gap-1.5 bg-slate-100 hover:bg-indigo-50 border border-slate-300 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
-              title="Standard-Auditspalten (CreatedAt, UpdatedAt, SoftDelete, RowVersion) einfügen"
+              title={t('tables_ex.toolbar.audit_tooltip')}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" /> Audit-Felder
+              <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" /> {t('tables_ex.toolbar.audit_button')}
             </button>
 
             {onOpenValidationModal && (
               <button
                 onClick={onOpenValidationModal}
                 className="flex items-center gap-1.5 bg-slate-100 hover:bg-purple-50 border border-slate-300 hover:border-purple-300 text-slate-700 hover:text-purple-700 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
-                title="Gültigkeitsregeln & Validierungslogik verwalten"
+                title={t('tables_ex.toolbar.validation_tooltip')}
               >
-                <CheckSquare className="w-3.5 h-3.5 text-purple-600" /> Validierung
+                <CheckSquare className="w-3.5 h-3.5 text-purple-600" /> {t('tables_ex.toolbar.validation_button')}
               </button>
             )}
 
@@ -98,18 +100,18 @@ export const TableDesignerToolbar: React.FC<TableDesignerToolbarProps> = ({
               <button
                 onClick={onOpenImportBridge}
                 className="flex items-center gap-1.5 bg-slate-100 hover:bg-emerald-50 border border-slate-300 hover:border-emerald-300 text-slate-700 hover:text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
-                title="GAEB, DATANORM oder ZUGFeRD Datei importieren"
+                title={t('tables_ex.toolbar.gaeb_tooltip')}
               >
-                <FileCode2 className="w-3.5 h-3.5 text-emerald-600" /> GAEB / Datanorm
+                <FileCode2 className="w-3.5 h-3.5 text-emerald-600" /> {t('tables_ex.toolbar.gaeb_button')}
               </button>
             )}
 
             <button
               onClick={onOpenTemplatesModal}
               className="flex items-center gap-1.5 bg-slate-100 hover:bg-blue-50 border border-slate-300 hover:border-blue-300 text-slate-700 hover:text-blue-700 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition-colors"
-              title="Bau & CRM Vorlagen laden"
+              title={t('tables_ex.toolbar.templates_tooltip')}
             >
-              <Building2 className="w-3.5 h-3.5 text-blue-600" /> Branchen-Vorlagen
+              <Building2 className="w-3.5 h-3.5 text-blue-600" /> {t('tables_ex.toolbar.templates_button')}
             </button>
           </>
         )}
@@ -122,7 +124,7 @@ export const TableDesignerToolbar: React.FC<TableDesignerToolbarProps> = ({
               activeTab === 'fields' ? 'bg-white text-slate-800 shadow-2xs font-semibold' : 'text-slate-600'
             }`}
           >
-            Entwurf
+            {t('tables_ex.toolbar.tab_design')}
           </button>
           <button
             onClick={() => setActiveTab('sql')}
@@ -130,7 +132,7 @@ export const TableDesignerToolbar: React.FC<TableDesignerToolbarProps> = ({
               activeTab === 'sql' ? 'bg-white text-slate-800 shadow-2xs font-semibold' : 'text-slate-600'
             }`}
           >
-            <Code2 className="w-3 h-3" /> DDL / SQL
+            <Code2 className="w-3 h-3" /> {t('tables_ex.toolbar.tab_sql')}
           </button>
         </div>
       </div>

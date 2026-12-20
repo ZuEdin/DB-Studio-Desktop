@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Sparkles,
   Layers,
@@ -34,6 +35,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
   table,
   onTableChange,
 }) => {
+  const { t } = useTranslation();
   const allTables = useProjectStore((s) => s.tables);
   const relationships = useProjectStore((s) => s.relationships);
   const addTable = useProjectStore((s) => s.addTable);
@@ -86,14 +88,14 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
     setRelationships([...relationships, splitResult.newRelationship]);
 
     setSuccessMessage(
-      `Tabelle '${splitResult.newTargetTable.name}' erfolgreich erstellt und 1:n Beziehung verknüpft!`
+      t('tables_ex.normalization_modal.success_msg', { name: splitResult.newTargetTable.name })
     );
 
     // Toast notification
     useUIStore
       .getState()
       .addToast(
-        `3NF Normalisierung: Tabelle '${splitResult.newTargetTable.name}' erstellt und 1:n Beziehung verknüpft.`,
+        t('tables_ex.normalization_modal.toast_msg', { name: splitResult.newTargetTable.name }),
         'success'
       );
 
@@ -113,7 +115,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm">3NF Normalisierungs-Assistent</h3>
+                <h3 className="font-bold text-sm">{t('tables_ex.normalization_modal.title')}</h3>
                 <span
                   className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                     analysis.isThirdNormalForm
@@ -121,11 +123,16 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
                       : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                   }`}
                 >
-                  Score: {analysis.overallScore}% ({analysis.isThirdNormalForm ? '3NF Konform' : 'Potenzial erkannt'})
+                  {t('tables_ex.normalization_modal.score_badge', {
+                    score: analysis.overallScore,
+                    status: analysis.isThirdNormalForm
+                      ? t('tables_ex.normalization_modal.status_compliant')
+                      : t('tables_ex.normalization_modal.status_potential'),
+                  })}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Automatische Erkennung transitiver Abhängigkeiten &amp; 1-Klick Tabellen-Splits
+                {t('tables_ex.normalization_modal.subtitle')}
               </p>
             </div>
           </div>
@@ -150,7 +157,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
           <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                Aktueller Normalisierungsstatus für &quot;{table.name}&quot;
+                {t('tables_ex.normalization_modal.status_heading', { name: table.name })}
               </div>
               <p className="text-xs text-slate-700 font-medium">
                 {analysis.recommendationSummary}
@@ -159,7 +166,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
 
             <div className="flex items-center gap-3 shrink-0">
               <div className="text-right">
-                <div className="text-xs text-slate-400">Normalisierungsgrad</div>
+                <div className="text-xs text-slate-400">{t('tables_ex.normalization_modal.norm_degree')}</div>
                 <div className="text-lg font-black text-indigo-700">{analysis.overallScore} / 100</div>
               </div>
               <div className="w-12 h-12 rounded-full border-4 border-indigo-200 border-t-indigo-600 flex items-center justify-center font-bold text-xs text-indigo-900 bg-indigo-50">
@@ -171,10 +178,9 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
           {analysis.suggestions.length === 0 ? (
             <div className="p-10 bg-white rounded-xl border-2 border-dashed border-emerald-200 text-center space-y-2">
               <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
-              <h4 className="font-bold text-slate-800 text-sm">Optimal strukturiert!</h4>
+              <h4 className="font-bold text-slate-800 text-sm">{t('tables_ex.normalization_modal.optimal_title')}</h4>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                In der Tabelle &quot;{table.name}&quot; wurden keine redundanten Attribut-Cluster oder
-                transitive Abhängigkeiten festgestellt. Alle Felder beziehen sich atomar auf den Primärschlüssel.
+                {t('tables_ex.normalization_modal.optimal_desc', { name: table.name })}
               </p>
             </div>
           ) : (
@@ -182,7 +188,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
               {/* Suggestion Selector Tabs */}
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-2">
-                  Erkannte Normalisierungs-Potenziale ({analysis.suggestions.length}):
+                  {t('tables_ex.normalization_modal.potentials_heading', { count: analysis.suggestions.length })}
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {analysis.suggestions.map((sugg, idx) => (
@@ -202,7 +208,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
                           {sugg.title}
                         </span>
                         <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-mono">
-                          +{sugg.scoreImpact} Score
+                          {t('tables_ex.normalization_modal.score_impact', { impact: sugg.scoreImpact })}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
@@ -219,19 +225,19 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h4 className="font-bold text-xs text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                       <Sparkles className="w-4 h-4 text-indigo-600" />
-                      Split-Konfiguration &amp; 1:n Verknüpfung
+                      {t('tables_ex.normalization_modal.split_config_heading')}
                     </h4>
                     <span className="text-xs text-slate-500">
                       {currentSuggestion.totalRowsCount > 0
-                        ? `~${currentSuggestion.uniqueRowsCount} eindeutige Entitäten aus ${currentSuggestion.totalRowsCount} Zeilen`
-                        : 'Schema-basierte Auslagerung'}
+                        ? t('tables_ex.normalization_modal.unique_entities', { unique: currentSuggestion.uniqueRowsCount, total: currentSuggestion.totalRowsCount })
+                        : t('tables_ex.normalization_modal.schema_extraction')}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">
-                        Name der neuen Zieltabelle:
+                        {t('tables_ex.normalization_modal.new_table_name')}
                       </label>
                       <input
                         type="text"
@@ -242,7 +248,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
                     </div>
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">
-                        Fremdschlüssel in &quot;{table.name}&quot;:
+                        {t('tables_ex.normalization_modal.fk_in_table', { name: table.name })}
                       </label>
                       <input
                         type="text"
@@ -256,7 +262,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
                   {/* Field Extraction Checkboxes */}
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1.5">
-                      Auslagernde Felder für &quot;{customTableName || 'Neue Tabelle'}&quot;:
+                      {t('tables_ex.normalization_modal.fields_to_extract', { name: customTableName || t('tables_ex.normalization_modal.new_table_fallback') })}
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {table.fields
@@ -297,19 +303,19 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
                   {/* Schema Transformation Preview */}
                   <div className="p-3 bg-slate-900 text-slate-200 rounded-xl space-y-2 text-xs font-mono">
                     <div className="flex items-center justify-between text-slate-400 text-[11px] pb-1 border-b border-slate-800">
-                      <span>DATENMODELL TRANSFORMATION (3NF)</span>
-                      <span className="text-emerald-400">1:n RELATION</span>
+                      <span>{t('tables_ex.normalization_modal.preview_header')}</span>
+                      <span className="text-emerald-400">{t('tables_ex.normalization_modal.preview_relation')}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <div className="truncate text-indigo-300">
-                        📁 {table.name} ({table.fields.length - selectedFieldIds.length + 1} Spalten)
+                        📁 {table.name} ({t('tables_ex.normalization_modal.preview_columns', { count: table.fields.length - selectedFieldIds.length + 1 })})
                         <span className="text-amber-400 block text-[10px]">
                           + {customFkName} [FK]
                         </span>
                       </div>
                       <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" />
                       <div className="truncate text-emerald-300 text-right">
-                        📦 {customTableName} ({selectedFieldIds.length + 1} Spalten)
+                        📦 {customTableName} ({t('tables_ex.normalization_modal.preview_columns', { count: selectedFieldIds.length + 1 })})
                         <span className="text-emerald-400 block text-[10px]">+ id [PK]</span>
                       </div>
                     </div>
@@ -326,7 +332,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 transition-colors"
           >
-            Schließen
+            {t('tables.common.close')}
           </button>
           {analysis.suggestions.length > 0 && (
             <button
@@ -334,7 +340,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
               disabled={selectedFieldIds.length === 0}
               className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
             >
-              <Check className="w-4 h-4" /> 1-Klick Split &amp; 3NF Migration anwenden
+              <Check className="w-4 h-4" /> {t('tables_ex.normalization_modal.apply_split')}
             </button>
           )}
         </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Form, Report, CustomPage, Query } from '../../../types/index';
 import { WordPressPluginConfig } from '../../../types/wordpress';
 import { Table as TableIcon, FileText, BarChart3, Layout, Database, CheckSquare, Square } from 'lucide-react';
@@ -22,6 +23,7 @@ export const WpEntitySelectorTab: React.FC<WpEntitySelectorTabProps> = ({
   pages,
   queries
 }) => {
+  const { t } = useTranslation();
   const toggleItem = (listKey: keyof WordPressPluginConfig, id: string) => {
     const current = (config[listKey] as string[]) || [];
     const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
@@ -41,10 +43,10 @@ export const WpEntitySelectorTab: React.FC<WpEntitySelectorTabProps> = ({
     <div className="space-y-6">
       <div className="bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-200 dark:border-slate-700 rounded-lg">
         <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">
-          Inhalte & Entitäten für das WordPress Plugin auswählen
+          {t('wordpress.entities.banner_title')}
         </h4>
         <p className="text-xs text-slate-600 dark:text-slate-400">
-          Wählen Sie die Formulare, Tabellen, Berichte und Custom Pages aus, die als REST-Endpunkte, WP-Admin-Menüs und Shortcodes bereitgestellt werden sollen. (Standard: Alle enthalten)
+          {t('wordpress.entities.banner_desc')}
         </p>
       </div>
 
@@ -54,18 +56,18 @@ export const WpEntitySelectorTab: React.FC<WpEntitySelectorTabProps> = ({
           <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2 font-semibold text-xs text-slate-800 dark:text-slate-100">
               <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              Formulare ({forms.length})
+              {t('wordpress.entities.forms_title', { count: forms.length })}
             </div>
             <button
               onClick={() => toggleAll('includedFormIds', forms.map(f => f.id))}
               className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-medium"
             >
-              {config.includedFormIds?.length === forms.length ? 'Keine' : 'Alle'}
+              {config.includedFormIds?.length === forms.length ? t('wordpress.entities.none') : t('wordpress.entities.all')}
             </button>
           </div>
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {forms.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">Keine Formulare vorhanden.</p>
+              <p className="text-xs text-slate-400 italic">{t('wordpress.entities.no_forms')}</p>
             ) : (
               forms.map(form => {
                 const isSelected = config.includedFormIds.length === 0 || config.includedFormIds.includes(form.id);
@@ -93,18 +95,18 @@ export const WpEntitySelectorTab: React.FC<WpEntitySelectorTabProps> = ({
           <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2 font-semibold text-xs text-slate-800 dark:text-slate-100">
               <TableIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              Tabellen & Datenbank ({tables.length})
+              {t('wordpress.entities.tables_title', { count: tables.length })}
             </div>
             <button
               onClick={() => toggleAll('includedTableIds', tables.map(t => t.id))}
               className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-medium"
             >
-              {config.includedTableIds?.length === tables.length ? 'Keine' : 'Alle'}
+              {config.includedTableIds?.length === tables.length ? t('wordpress.entities.none') : t('wordpress.entities.all')}
             </button>
           </div>
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {tables.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">Keine Tabellen vorhanden.</p>
+              <p className="text-xs text-slate-400 italic">{t('wordpress.entities.no_tables')}</p>
             ) : (
               tables.map(table => {
                 const isSelected = config.includedTableIds.length === 0 || config.includedTableIds.includes(table.id);
@@ -119,7 +121,7 @@ export const WpEntitySelectorTab: React.FC<WpEntitySelectorTabProps> = ({
                     }`}
                   >
                     <span className="font-medium truncate">{table.name}</span>
-                    <span className="text-[10px] text-slate-400 font-mono">({table.fields.length} Spalten)</span>
+                    <span className="text-[10px] text-slate-400 font-mono">{t('wordpress.entities.columns_count', { count: table.fields.length })}</span>
                   </div>
                 );
               })
@@ -132,18 +134,18 @@ export const WpEntitySelectorTab: React.FC<WpEntitySelectorTabProps> = ({
           <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2 font-semibold text-xs text-slate-800 dark:text-slate-100">
               <BarChart3 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              Berichte & Analysen ({reports.length})
+              {t('wordpress.entities.reports_title', { count: reports.length })}
             </div>
             <button
               onClick={() => toggleAll('includedReportIds', reports.map(r => r.id))}
               className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-medium"
             >
-              {config.includedReportIds?.length === reports.length ? 'Keine' : 'Alle'}
+              {config.includedReportIds?.length === reports.length ? t('wordpress.entities.none') : t('wordpress.entities.all')}
             </button>
           </div>
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {reports.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">Keine Berichte vorhanden.</p>
+              <p className="text-xs text-slate-400 italic">{t('wordpress.entities.no_reports')}</p>
             ) : (
               reports.map(report => {
                 const isSelected = config.includedReportIds.length === 0 || config.includedReportIds.includes(report.id);
@@ -171,18 +173,18 @@ export const WpEntitySelectorTab: React.FC<WpEntitySelectorTabProps> = ({
           <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-2 font-semibold text-xs text-slate-800 dark:text-slate-100">
               <Layout className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              Custom Pages & Views ({pages.length})
+              {t('wordpress.entities.pages_title', { count: pages.length })}
             </div>
             <button
               onClick={() => toggleAll('includedPageIds', pages.map(p => p.id))}
               className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-medium"
             >
-              {config.includedPageIds?.length === pages.length ? 'Keine' : 'Alle'}
+              {config.includedPageIds?.length === pages.length ? t('wordpress.entities.none') : t('wordpress.entities.all')}
             </button>
           </div>
           <div className="space-y-1.5 max-h-48 overflow-y-auto">
             {pages.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">Keine Custom Pages vorhanden.</p>
+              <p className="text-xs text-slate-400 italic">{t('wordpress.entities.no_pages')}</p>
             ) : (
               pages.map(page => {
                 const isSelected = config.includedPageIds.length === 0 || config.includedPageIds.includes(page.id);

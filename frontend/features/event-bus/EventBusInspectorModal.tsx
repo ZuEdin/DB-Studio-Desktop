@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Radio, RefreshCw, Trash2, Send, ShieldAlert, CheckCircle2, Copy, X } from 'lucide-react';
 import { globalEventBus } from './mfeEventBus';
 import { MfeBaseEvent, MfeDomain } from './mfeEventTypes';
@@ -9,6 +10,7 @@ interface EventBusInspectorModalProps {
 }
 
 export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const [events, setEvents] = useState<ReadonlyArray<MfeBaseEvent>>([]);
   const [deadLetters, setDeadLetters] = useState<ReadonlyArray<MfeBaseEvent>>([]);
   const [selectedEvent, setSelectedEvent] = useState<MfeBaseEvent | null>(null);
@@ -57,7 +59,7 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
       globalEventBus.publish(testEventType, testDomain, parsed);
       refreshData();
     } catch (e: any) {
-      alert('Ungültiges JSON-Format im Test-Payload: ' + e.message);
+      alert(t('small_mod.event_bus.invalid_json') + e.message);
     }
   };
 
@@ -73,13 +75,13 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
             </div>
             <div>
               <h2 className="text-sm font-bold flex items-center gap-2">
-                Cross-MFE Event-Bus Inspector & DevTools
+                {t('small_mod.event_bus.title')}
                 <span className="bg-indigo-500/30 text-indigo-300 text-[10px] px-2 py-0.5 rounded-full border border-indigo-400/30 font-mono">
-                  v1.0 Standard
+                  {t('small_mod.event_bus.badge')}
                 </span>
               </h2>
               <p className="text-[11px] text-slate-400">
-                Echtzeit-Überwachung aller asynchronen Micro-Frontend Ereignisse (Pub/Sub)
+                {t('small_mod.event_bus.subtitle')}
               </p>
             </div>
           </div>
@@ -87,7 +89,7 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
             <button
               onClick={refreshData}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-              title="Aktualisieren"
+              title={t('small_mod.event_bus.refresh_tooltip')}
             >
               <RefreshCw size={15} />
             </button>
@@ -98,7 +100,7 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
                 setSelectedEvent(null);
               }}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 transition-colors"
-              title="Verlauf leeren"
+              title={t('small_mod.event_bus.clear_tooltip')}
             >
               <Trash2 size={15} />
             </button>
@@ -116,7 +118,7 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
           <div className="flex items-center gap-2 flex-1 min-w-[280px]">
             <input
               type="text"
-              placeholder="Events oder Payloads filtern..."
+              placeholder={t('small_mod.event_bus.filter_placeholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs w-full focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
@@ -126,7 +128,7 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
               onChange={(e) => setFilterDomain(e.target.value)}
               className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-hidden"
             >
-              <option value="ALL">Alle Domains</option>
+              <option value="ALL">{t('small_mod.event_bus.all_domains')}</option>
               <option value="SHELL">SHELL</option>
               <option value="CRM">CRM</option>
               <option value="ARTICLES">ARTICLES</option>
@@ -139,11 +141,11 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
           <div className="flex items-center gap-4 text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 size={14} className="text-emerald-500" />
-              <span>Events: <strong className="text-slate-800 dark:text-slate-200">{events.length}</strong></span>
+              <span>{t('small_mod.event_bus.events_label')} <strong className="text-slate-800 dark:text-slate-200">{events.length}</strong></span>
             </span>
             <span className="flex items-center gap-1.5">
               <ShieldAlert size={14} className="text-amber-500" />
-              <span>Dead Letters: <strong className="text-slate-800 dark:text-slate-200">{deadLetters.length}</strong></span>
+              <span>{t('small_mod.event_bus.dead_letters_label')} <strong className="text-slate-800 dark:text-slate-200">{deadLetters.length}</strong></span>
             </span>
           </div>
         </div>
@@ -153,13 +155,13 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
           {/* Left: Event Stream */}
           <div className="w-1/2 border-r border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden bg-slate-50/50 dark:bg-slate-900/40">
             <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 flex justify-between">
-              <span>Event Timeline</span>
-              <span>{filteredEvents.length} Treffer</span>
+              <span>{t('small_mod.event_bus.timeline_heading')}</span>
+              <span>{t('small_mod.event_bus.matches_count', { count: filteredEvents.length })}</span>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800/70 p-1">
               {filteredEvents.length === 0 ? (
                 <div className="p-8 text-center text-slate-400 text-xs italic">
-                  Keine Events im Verlauf aufgezeichnet.
+                  {t('small_mod.event_bus.no_events')}
                 </div>
               ) : (
                 filteredEvents.slice().reverse().map((e) => (
@@ -206,26 +208,26 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
                   <button
                     onClick={() => navigator.clipboard.writeText(JSON.stringify(selectedEvent, null, 2))}
                     className="p-1.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs flex items-center gap-1"
-                    title="JSON kopieren"
+                    title={t('small_mod.event_bus.copy_json_tooltip')}
                   >
-                    <Copy size={13} /> Kopieren
+                    <Copy size={13} /> {t('small_mod.common.copy')}
                   </button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto py-3 space-y-3">
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-2 bg-slate-50 dark:bg-slate-800/60 rounded-lg">
-                      <div className="text-slate-400 text-[10px] uppercase font-bold">Source Domain</div>
+                      <div className="text-slate-400 text-[10px] uppercase font-bold">{t('small_mod.event_bus.source_domain')}</div>
                       <div className="font-semibold text-indigo-600 dark:text-indigo-400 font-mono">{selectedEvent.sourceDomain}</div>
                     </div>
                     <div className="p-2 bg-slate-50 dark:bg-slate-800/60 rounded-lg">
-                      <div className="text-slate-400 text-[10px] uppercase font-bold">Target Domain</div>
+                      <div className="text-slate-400 text-[10px] uppercase font-bold">{t('small_mod.event_bus.target_domain')}</div>
                       <div className="font-semibold text-slate-700 dark:text-slate-300 font-mono">{selectedEvent.targetDomain || '*'}</div>
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Payload Content</div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{t('small_mod.event_bus.payload_content')}</div>
                     <pre className="bg-slate-950 text-emerald-400 p-3 rounded-xl text-xs font-mono overflow-x-auto max-h-56">
                       {JSON.stringify(selectedEvent.payload, null, 2)}
                     </pre>
@@ -235,19 +237,19 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
             ) : (
               <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 text-xs">
                 <Radio size={32} className="mb-2 text-slate-300 dark:text-slate-700" />
-                Wähle ein Event aus der linken Timeline aus, um Payload & Metadaten im Detail zu analysieren.
+                {t('small_mod.event_bus.select_event_hint')}
               </div>
             )}
 
             {/* Bottom: Test Event Publisher */}
             <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
-                <span>Test Event manuell publishen</span>
+                <span>{t('small_mod.event_bus.publish_test_heading')}</span>
                 <button
                   onClick={handleSendTestEvent}
                   className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors"
                 >
-                  <Send size={12} /> Senden
+                  <Send size={12} /> {t('small_mod.common.send')}
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -267,7 +269,7 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
                   type="text"
                   value={testEventType}
                   onChange={(e) => setTestEventType(e.target.value)}
-                  placeholder="EventType z.B. SHELL:PROJECT_SELECTED"
+                  placeholder={t('small_mod.event_bus.event_type_placeholder')}
                   className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 font-mono focus:outline-hidden"
                 />
               </div>

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Code2, 
   Sparkles, 
@@ -53,6 +54,7 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
   formName = 'KundenFormular',
   onClose
 }) => {
+  const { t } = useTranslation();
   const [vbaCode, setVbaCode] = useState(initialVba);
   const [activeTab, setActiveTab] = useState<'handlers' | 'hook' | 'events'>('handlers');
   const [copied, setCopied] = useState(false);
@@ -78,13 +80,13 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                Access VBA &rarr; TypeScript Transpiler
+                {t('small_mod.access_migration.vba_title')}
                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700">
-                  Formular: {formName}
+                  {t('small_mod.access_migration.vba_form_badge', { name: formName })}
                 </span>
               </h3>
               <p className="text-xs text-slate-400">
-                Wandelt Visual Basic for Applications (VBA) Form-Events, DoCmd &amp; DLookup in typsichere React/TypeScript Handler um
+                {t('small_mod.access_migration.vba_subtitle')}
               </p>
             </div>
           </div>
@@ -100,19 +102,19 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
         <div className="px-5 py-3 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-4 text-slate-300">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">Erkannte Events:</span>
+              <span className="text-slate-500">{t('small_mod.access_migration.vba_events_found')}</span>
               <strong className="text-amber-400">{conversion.statistics.convertedFunctions}</strong>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">DoCmd API-Calls:</span>
+              <span className="text-slate-500">{t('small_mod.access_migration.vba_docmd')}</span>
               <strong className="text-indigo-400">{conversion.statistics.recognizedDocmdCalls}</strong>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">DLookup / DCount:</span>
+              <span className="text-slate-500">{t('small_mod.access_migration.vba_aggregates')}</span>
               <strong className="text-emerald-400">{conversion.statistics.recognizedDomainAggregates}</strong>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">MsgBox / Dialoge:</span>
+              <span className="text-slate-500">{t('small_mod.access_migration.vba_msgbox')}</span>
               <strong className="text-cyan-400">{conversion.statistics.recognizedUiAlerts}</strong>
             </div>
           </div>
@@ -121,7 +123,7 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
             onClick={() => setVbaCode(SAMPLE_VBA)}
             className="text-[11px] font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
           >
-            <Sparkles size={12} /> Beispiel-VBA laden
+            <Sparkles size={12} /> {t('small_mod.access_migration.vba_load_sample')}
           </button>
         </div>
 
@@ -131,16 +133,16 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
           <div className="p-4 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-950/30">
             <div className="flex items-center justify-between pb-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
               <div className="flex items-center gap-1.5 text-amber-400">
-                <FileCode size={14} /> MS Access VBA Quellcode
+                <FileCode size={14} /> {t('small_mod.access_migration.vba_source_heading')}
               </div>
               <span className="text-[11px] text-slate-500 font-mono">
-                {conversion.statistics.totalVbaLines} Zeilen
+                {t('small_mod.access_migration.vba_lines', { count: conversion.statistics.totalVbaLines })}
               </span>
             </div>
             <textarea
               value={vbaCode}
               onChange={(e) => setVbaCode(e.target.value)}
-              placeholder="Fügen Sie hier Ihren Access VBA Formular-Code ein (z. B. Sub btn_Click(), DLookup, DoCmd.OpenForm)..."
+              placeholder={t('small_mod.access_migration.vba_placeholder')}
               className="w-full flex-1 p-3.5 bg-slate-950 font-mono text-xs text-amber-200/90 rounded-xl border border-slate-800 focus:outline-hidden focus:border-amber-500/50 resize-none leading-relaxed"
             />
           </div>
@@ -153,19 +155,19 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
                   onClick={() => setActiveTab('handlers')}
                   className={`px-2.5 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${activeTab === 'handlers' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
                 >
-                  TypeScript Handler
+                  {t('small_mod.access_migration.vba_tab_handlers')}
                 </button>
                 <button
                   onClick={() => setActiveTab('hook')}
                   className={`px-2.5 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${activeTab === 'hook' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
                 >
-                  React Hook
+                  {t('small_mod.access_migration.vba_tab_hook')}
                 </button>
                 <button
                   onClick={() => setActiveTab('events')}
                   className={`px-2.5 py-1 rounded text-xs font-bold transition-colors cursor-pointer ${activeTab === 'events' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
                 >
-                  Event-Matrix ({conversion.detectedEvents.length})
+                  {t('small_mod.access_migration.vba_tab_events', { count: conversion.detectedEvents.length })}
                 </button>
               </div>
 
@@ -174,7 +176,7 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
                 className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-750 text-indigo-300 border border-slate-700 transition-colors cursor-pointer"
               >
                 {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                <span>{copied ? 'Kopiert!' : 'Code kopieren'}</span>
+                <span>{copied ? t('small_mod.access_migration.vba_copied') : t('small_mod.access_migration.vba_copy_code')}</span>
               </button>
             </div>
 
@@ -208,7 +210,7 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-400">
-                        {evt.description} {evt.controlName && `• Ziel-Steuerelement: "${evt.controlName}"`}
+                        {evt.description} {evt.controlName && `• ${t('small_mod.access_migration.vba_target_control')} "${evt.controlName}"`}
                       </p>
                     </div>
                   ))}
@@ -222,14 +224,14 @@ export const VbaConverterModal: React.FC<VbaConverterModalProps> = ({
         <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <Sparkles size={14} className="text-amber-400" />
-            <span>Automatische Typsicherheit &amp; Berechnungs-Transpilation aktiv</span>
+            <span>{t('small_mod.access_migration.vba_footer_info')}</span>
           </div>
 
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-colors cursor-pointer"
           >
-            Fertigstellen
+            {t('small_mod.access_migration.vba_done_btn')}
           </button>
         </div>
       </div>

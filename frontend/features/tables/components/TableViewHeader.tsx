@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import {
   ArrowUpDown,
@@ -62,18 +63,19 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
   onImportCSV,
   onAddRow,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-slate-800 text-white px-6 py-4 flex justify-between items-center shrink-0">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h2 className="text-xl font-bold">Datenblatt: {table.name}</h2>
+          <h2 className="text-xl font-bold">{t('tables.view_header.datasheet_title', { name: table.name })}</h2>
           <div className="flex items-center gap-1 ml-4 bg-slate-700 rounded p-1">
             <button
               onClick={() => setViewMode('list')}
               className={`p-1.5 rounded transition-colors ${
                 viewMode === 'list' ? 'bg-white text-slate-800' : 'text-slate-400 hover:text-white'
               }`}
-              title="Liste"
+              title={t('tables.view_header.list_tooltip')}
             >
               <List size={16} />
             </button>
@@ -82,7 +84,7 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
               className={`p-1.5 rounded transition-colors ${
                 viewMode === 'kanban' ? 'bg-white text-slate-800' : 'text-slate-400 hover:text-white'
               }`}
-              title="Kanban Board"
+              title={t('tables.view_header.kanban_tooltip')}
             >
               <Layout size={16} />
             </button>
@@ -97,9 +99,9 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
                     ? 'bg-indigo-600 border-indigo-400 text-white font-bold shadow-xs'
                     : 'bg-slate-700 border-slate-600 hover:bg-slate-600 text-slate-300'
                 }`}
-                title="Erweiterten Filter & Kriterien-Dialog öffnen"
+                title={t('tables.view_header.filter_tooltip')}
               >
-                <SlidersHorizontal size={14} /> Filtern &amp; Kriterien{' '}
+                <SlidersHorizontal size={14} /> {t('tables.view_header.filter_button')}{' '}
                 {advancedRulesCount > 0
                   ? `(${advancedRulesCount})`
                   : filtersCount > 0
@@ -111,12 +113,12 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
                 <div className="flex items-center gap-1.5 bg-indigo-700 text-white text-xs px-2.5 py-1 rounded border border-indigo-400 font-semibold animate-in fade-in-25">
                   <SlidersHorizontal size={13} />
                   <span>
-                    Erweitert ({advancedRulesCount} Regeln - {matchMode})
+                    {t('tables.view_header.advanced_badge', { count: advancedRulesCount, mode: matchMode })}
                   </span>
                   <button
                     onClick={onResetAdvancedRules}
                     className="ml-1 hover:text-indigo-200 transition-colors"
-                    title="Erweiterten Filter zurücksetzen"
+                    title={t('tables.view_header.reset_advanced_tooltip')}
                   >
                     <X size={12} />
                   </button>
@@ -127,12 +129,12 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
                 <div className="flex items-center gap-1.5 bg-indigo-600/90 text-white text-xs px-2.5 py-1 rounded border border-indigo-400 font-semibold animate-in fade-in-25">
                   <ArrowUpDown size={13} />
                   <span>
-                    {sortColumn} ({sortDirection === 'asc' ? '▲ Aufsteigend' : '▼ Absteigend'})
+                    {sortColumn} ({sortDirection === 'asc' ? t('tables.view_header.sort_asc') : t('tables.view_header.sort_desc')})
                   </span>
                   <button
                     onClick={onClearSort}
                     className="ml-1 hover:text-indigo-200 transition-colors"
-                    title="Sortierung zurücksetzen"
+                    title={t('tables.view_header.reset_sort_tooltip')}
                   >
                     <X size={12} />
                   </button>
@@ -147,7 +149,7 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
                       className={`p-1 px-2 rounded text-xs flex items-center gap-1 ${
                         showParams ? 'bg-slate-600 text-white' : 'text-slate-300 hover:text-white'
                       }`}
-                      title="API Parameter"
+                      title={t('tables.view_header.api_params_tooltip')}
                     >
                       <Sliders size={14} /> {queryParamsCount}
                     </button>
@@ -160,7 +162,7 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
                     }`}
                   >
                     {isRefreshing ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-                    {isRefreshing ? 'Lädt...' : 'Refresh'}
+                    {isRefreshing ? t('tables.view_header.loading') : t('tables.view_header.refresh')}
                   </button>
                 </div>
               )}
@@ -178,17 +180,17 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
               ? 'bg-purple-600 border-purple-400 text-white'
               : 'bg-slate-700 border-slate-600 hover:bg-slate-600 text-slate-200'
           }`}
-          title="Gültigkeitsregeln & Validierung"
+          title={t('tables.view_header.validation_tooltip')}
         >
-          <CheckSquare size={14} /> Validierung{' '}
+          <CheckSquare size={14} /> {t('tables.view_header.validation')}{' '}
           {(table.validationRules || []).length > 0 ? `(${(table.validationRules || []).length})` : ''}
         </button>
         <button
           onClick={onOpenImportBridge}
           className="flex items-center gap-1 bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 text-white px-3 py-1 rounded text-xs font-semibold shadow-xs"
-          title="GAEB, DATANORM oder ZUGFeRD Importieren"
+          title={t('tables.view_header.gaeb_tooltip')}
         >
-          <FileCode2 size={14} /> GAEB / Datanorm
+          <FileCode2 size={14} /> {t('tables.view_header.gaeb_button')}
         </button>
         <input
           type="file"
@@ -201,13 +203,13 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
           onClick={() => fileInputRef.current?.click()}
           className="flex items-center gap-1 bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded text-sm border border-slate-600"
         >
-          <Upload size={16} /> CSV
+          <Upload size={16} /> {t('tables.view_header.csv_button')}
         </button>
         <button
           onClick={onAddRow}
           className="flex items-center gap-1 bg-green-600 hover:bg-green-500 px-3 py-1 rounded text-sm font-semibold"
         >
-          <Plus size={16} /> Neu
+          <Plus size={16} /> {t('tables.view_header.new_button')}
         </button>
       </div>
     </div>

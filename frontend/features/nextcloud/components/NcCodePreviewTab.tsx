@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { VirtualFile } from '../../../types/index';
 import { FileCode, Copy, Check, Folder } from 'lucide-react';
 
@@ -7,6 +8,7 @@ interface NcCodePreviewTabProps {
 }
 
 export const NcCodePreviewTab: React.FC<NcCodePreviewTabProps> = ({ files }) => {
+  const { t } = useTranslation();
   const [selectedFileIndex, setSelectedFileIndex] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -26,7 +28,7 @@ export const NcCodePreviewTab: React.FC<NcCodePreviewTabProps> = ({ files }) => 
       <div className="w-72 bg-slate-50 dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0">
         <div className="p-3 border-b border-slate-200 dark:border-slate-800 font-bold text-xs text-slate-700 dark:text-slate-300 flex items-center justify-between">
           <span className="flex items-center gap-1.5">
-            <Folder size={14} className="text-blue-600" /> Generierte Dateien
+            <Folder size={14} className="text-blue-600" /> {t('nextcloud.preview.generated_files')}
           </span>
           <span className="text-[10px] px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
             {files.length}
@@ -64,7 +66,7 @@ export const NcCodePreviewTab: React.FC<NcCodePreviewTabProps> = ({ files }) => 
             className="flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
           >
             {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-            {copied ? 'Kopiert' : 'Kopieren'}
+            {copied ? t('nextcloud.preview.copied') : t('nextcloud.preview.copy')}
           </button>
         </div>
 

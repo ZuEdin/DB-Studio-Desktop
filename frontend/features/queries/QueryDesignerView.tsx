@@ -1,6 +1,7 @@
 
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Canvas } from '../../components/Canvas';
 import { QueryGrid } from './components/QueryGrid';
 import { TableNode, Table, Relationship, Query, QueryColumn, SelectQuery, DbType, Form, QueryParameter } from '../../types/index';
@@ -43,6 +44,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
   relationships,
   dbType,
 }) => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const setRelationships = useProjectStore((state) => state.setRelationships);
 
@@ -82,7 +84,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
   
   useEffect(() => {
     if (queryColumns.length === 0 || nodes.length === 0) {
-      setGeneratedSql('Ziehen Sie Felder in den Grid, um eine Abfrage zu erstellen.');
+      setGeneratedSql(t('queries.designer.drag_fields_hint'));
     } else {
       const crosstabConfig = extractCrosstabConfigFromQuery(selectQuery, tables);
       if (selectQuery.type === 'CROSSTAB' || crosstabConfig) {
@@ -121,14 +123,14 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
           if (sqlSection) {
             sqlSection.scrollIntoView({ behavior: 'smooth' });
           }
-          ui.addToast("SQL-Ansicht im unteren Fensterbereich aktiv.", "info");
+          ui.addToast(t('queries.designer.sql_view_active'), "info");
           break;
         }
         case 'query_open_join_props': {
           if (relationships && relationships.length > 0) {
             setSelectedRelForJoin(relationships[0]);
           } else {
-            ui.addToast("Keine Beziehungslinien in der aktuellen Abfrage vorhanden. Verbinden Sie Tabellen per Drag-and-Drop.", "info");
+            ui.addToast(t('queries.designer.no_rel_toast'), "info");
           }
           break;
         }
@@ -141,7 +143,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         case 'query_open_criteria_helper':
         case 'query_add_calculated_field':
           addCalculatedColumn();
-          ui.addToast("Neues Berechnungs- und Kriterienfeld eingefügt.", "success");
+          ui.addToast(t('queries.designer.calc_field_added'), "success");
           break;
         case 'query_toggle_totals':
           toggleTotals();
@@ -214,8 +216,8 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
          tableId: '',
          fieldId: 'calculated',
          tableName: '',
-         fieldName: 'Ausdr1',
-         alias: 'BerechnetesFeld',
+         fieldName: t('queries.designer.default_calc_field'),
+         alias: t('queries.designer.default_calc_alias'),
          isCalculated: true,
          expression: '',
          sort: '',
@@ -273,7 +275,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         referentialIntegrity: false
       };
       setRelationships([...relationships, newRel]);
-      ui.addToast(`JOIN zwischen "${fromTable.name}.${fromField?.name}" und "${toTable.name}.${toField?.name}" erstellt!`, 'success');
+      ui.addToast(t('queries.designer.join_created', { from: `${fromTable.name}.${fromField?.name}`, to: `${toTable.name}.${toField?.name}` }), 'success');
       setSelectedRelForJoin(newRel);
     }
   };
@@ -426,7 +428,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
     setShowTotals(true);
     setShowCrosstab(true);
     setOverrideSql('');
-    ui.addToast("Kreuztabellen-Konfiguration erfolgreich in den Designer übernommen!", "success");
+    ui.addToast(t('queries.designer.crosstab_applied'), "success");
   };
 
   const [showAccessSqlModal, setShowAccessSqlModal] = useState(false);
@@ -436,7 +438,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
       {/* Top Toolbar */}
       <div className="bg-slate-100 border-b border-slate-300 p-1 flex gap-2 items-center flex-wrap">
          <button onClick={toggleTotals} className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs border font-medium ${showTotals ? 'bg-slate-300 border-slate-400 font-bold text-slate-900' : 'bg-white border-slate-300 hover:bg-slate-50'}`}>
-            <Sigma size={14}/> {showTotals ? 'Aggregation aus' : 'Funktionen / Summen'}
+            <Sigma size={14}/> {showTotals ? t('queries.designer.agg_off') : t('queries.designer.agg_on')}
          </button>
          
          <button 
@@ -455,50 +457,50 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
                ? 'bg-purple-100 border-purple-400 text-purple-900 font-bold shadow-2xs' 
                : 'bg-white border-slate-300 hover:bg-slate-50 text-slate-700'
            }`}
-           title="Kreuztabellen-Modus (Pivot Zeilen/Spalten/Werte) aktivieren/deaktivieren"
+           title={t('queries.designer.crosstab_tooltip')}
          >
             <TableIcon size={14} className={showCrosstab ? 'text-purple-700' : 'text-slate-600'} />
-            <span>Kreuztabelle {showCrosstab ? '(Aktiv)' : ''}</span>
+            <span>{t('queries.designer.crosstab_label')} {showCrosstab ? t('queries.designer.active_suffix') : ''}</span>
          </button>
 
          <button 
            onClick={() => setShowCrosstabModal(true)} 
            className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border bg-purple-50 border-purple-200 text-purple-800 hover:bg-purple-100 font-bold transition shadow-2xs"
-           title="Kreuztabellen- & Matrix-Assistent öffnen"
+           title={t('queries.designer.pivot_wizard_tooltip')}
          >
             <Sparkles size={13} className="text-purple-600" />
-            <span>Pivot Assistent</span>
+            <span>{t('queries.designer.pivot_wizard_label')}</span>
          </button>
 
          <button onClick={addCalculatedColumn} className="flex items-center gap-1 px-2.5 py-1 rounded text-xs border bg-white border-slate-300 hover:bg-slate-50 font-medium">
-            <Calculator size={14}/> Berechnetes Feld
+            <Calculator size={14}/> {t('queries.designer.calc_field_btn')}
          </button>
 
          <button 
            onClick={() => setShowParamsModal(true)} 
            className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border bg-white border-slate-300 hover:bg-slate-50 font-medium"
-           title="Parameter wie :projekt_id verwalten"
+           title={t('queries.designer.params_tooltip')}
          >
             <Sliders size={14} className="text-slate-600" />
-            <span>Parameter {selectQuery.parameters && selectQuery.parameters.length > 0 ? `(${selectQuery.parameters.length})` : ''}</span>
+            <span>{t('queries.designer.params_label')} {selectQuery.parameters && selectQuery.parameters.length > 0 ? `(${selectQuery.parameters.length})` : ''}</span>
          </button>
 
          <button 
            onClick={() => ui.setActiveWizard('maketable')} 
            className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border bg-teal-50 border-teal-200 text-teal-800 hover:bg-teal-100 font-semibold transition shadow-2xs cursor-pointer"
-           title="Erstelle neue permanente oder temporäre Tabelle aus dieser Abfrage"
+           title={t('queries.designer.make_table_tooltip')}
          >
             <TableProperties size={14} className="text-teal-600" />
-            <span>Tabelle erstellen</span>
+            <span>{t('queries.designer.make_table_label')}</span>
          </button>
 
          <button 
            onClick={() => setShowExportModal(true)} 
            className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border bg-white border-slate-300 hover:bg-slate-50 font-medium text-slate-700"
-           title="Exportiere als React Hook oder REST API"
+           title={t('queries.designer.export_tooltip')}
          >
             <FileCode size={14} className="text-indigo-600" />
-            <span>API & Hook Export</span>
+            <span>{t('queries.designer.export_label')}</span>
          </button>
 
          <button 
@@ -506,7 +508,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
            className="flex items-center gap-1.5 px-3 py-1 rounded text-xs bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-2xs transition-colors ml-1"
          >
             <PlayCircle size={14} />
-            <span>Ausführen</span>
+            <span>{t('queries.designer.run_btn')}</span>
          </button>
          
          <button 
@@ -514,7 +516,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
            className="flex items-center gap-1 px-2.5 py-1 rounded text-xs border bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 font-bold transition ml-auto shrink-0 shadow-2xs"
          >
             <Code size={13} className="text-blue-600" />
-            <span>SQL Dialekt Konverter</span>
+            <span>{t('queries.designer.dialect_converter')}</span>
          </button>
 
          <button 
@@ -523,10 +525,10 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
              ui.setShowAiCopilotModal(true);
            }}
            className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-bold transition shrink-0 shadow-2xs"
-           title="AI Query-Copilot öffnen (Vorbereitet)"
+           title={t('queries.designer.ai_copilot_tooltip')}
          >
             <Sparkles size={13} className="text-indigo-500" /> 
-            <span>AI Query-Copilot</span>
+            <span>{t('queries.designer.ai_copilot_label')}</span>
          </button>
       </div>
 
@@ -596,7 +598,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
           tables={tables}
           onApplySql={(sql) => {
             addCalculatedColumn();
-            ui.addToast("Window Function Spalte eingefügt.", "success");
+            ui.addToast(t('queries.designer.window_fn_added'), "success");
           }}
         />
       )}
@@ -649,8 +651,8 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         {nodes.length === 0 && ( 
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none"> 
             <div className="bg-white/90 p-5 rounded-xl border border-slate-300 text-slate-600 text-sm shadow-md text-center max-w-sm"> 
-              <p className="font-bold text-slate-800 text-base mb-1">Visueller Query Designer</p> 
-              <p className="text-xs text-slate-500 mb-2">Ziehen Sie Tabellen aus der linken Navigationsleiste hierher. Verbinden Sie Felder per Drag-and-Drop, um JOINs (INNER, LEFT, RIGHT, CROSS) zu erstellen.</p> 
+              <p className="font-bold text-slate-800 text-base mb-1">{t('queries.designer.empty_canvas_title')}</p> 
+              <p className="text-xs text-slate-500 mb-2">{t('queries.designer.empty_canvas_desc')}</p> 
             </div> 
           </div> 
         )}
@@ -685,7 +687,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
                 }`}
               >
                 <CheckCircle2 size={12} className="text-emerald-400" />
-                <span>Live-Daten-Vorschau (Top 25)</span>
+                <span>{t('queries.designer.tab_preview')}</span>
               </button>
 
               <button
@@ -698,7 +700,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
                 }`}
               >
                 <Terminal size={12} className="text-blue-400" />
-                <span>SQL-Terminal</span>
+                <span>{t('queries.designer.tab_sql')}</span>
               </button>
 
               <button
@@ -711,7 +713,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
                 }`}
               >
                 <Code size={12} className="text-indigo-400" />
-                <span>Dialekt ({selectedDialect})</span>
+                <span>{t('queries.designer.tab_dialect', { dialect: selectedDialect })}</span>
               </button>
             </div>
 
@@ -752,13 +754,13 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
                   <div className="bg-amber-500/10 border-b border-amber-500/30 px-3 py-1 flex justify-between items-center text-[10px] text-amber-400">
                     <span className="flex items-center gap-1 font-bold">
                       <Terminal size={11} />
-                      ⚠️ Manuelles SQL aktiv. Der interaktive Grid-Designer ist pausiert.
+                      {t('queries.designer.manual_sql_warning')}
                     </span>
                     <button 
                       onClick={() => setOverrideSql('')}
                       className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-0.5 rounded font-extrabold"
                     >
-                      Designer reaktivieren
+                      {t('queries.designer.reactivate_designer')}
                     </button>
                   </div>
                 )}

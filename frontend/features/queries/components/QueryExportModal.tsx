@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SelectQuery } from '../../../types';
 import { Code2, Copy, Check, FileJson, Globe, Terminal, X, ShieldCheck } from 'lucide-react';
 import { toPascalCase } from '../../../utils/generators/common';
@@ -16,6 +17,7 @@ export const QueryExportModal: React.FC<QueryExportModalProps> = ({
   query,
   sql,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const [activeTab, setActiveTab] = useState<'REACT_HOOK' | 'REST_API' | 'OPENAPI'>('REACT_HOOK');
@@ -136,8 +138,8 @@ export default router;
           <div className="flex items-center gap-2">
             <Code2 className="w-5 h-5 text-indigo-400" />
             <div>
-              <h3 className="font-bold text-base">API- & Hook-Export Generator</h3>
-              <p className="text-xs text-slate-400">1-Klick Schnittstellencode für Micro Frontends und Services</p>
+              <h3 className="font-bold text-base">{t('queries.export_modal.title')}</h3>
+              <p className="text-xs text-slate-400">{t('queries.export_modal.subtitle')}</p>
             </div>
           </div>
           <button
@@ -158,7 +160,7 @@ export default router;
                 : 'text-slate-600 hover:text-slate-900 border-transparent'
             }`}
           >
-            <Terminal size={14} /> React Data Hook
+            <Terminal size={14} /> {t('queries.export_modal.tab_hook')}
           </button>
           <button
             onClick={() => setActiveTab('REST_API')}
@@ -168,7 +170,7 @@ export default router;
                 : 'text-slate-600 hover:text-slate-900 border-transparent'
             }`}
           >
-            <Globe size={14} /> Express REST Route
+            <Globe size={14} /> {t('queries.export_modal.tab_rest')}
           </button>
           <button
             onClick={() => setActiveTab('OPENAPI')}
@@ -178,7 +180,7 @@ export default router;
                 : 'text-slate-600 hover:text-slate-900 border-transparent'
             }`}
           >
-            <FileJson size={14} /> OpenAPI 3.0 / Swagger
+            <FileJson size={14} /> {t('queries.export_modal.tab_openapi')}
           </button>
         </div>
 
@@ -193,7 +195,7 @@ export default router;
             className="absolute top-4 right-4 flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-md border border-slate-700 text-xs shadow-xs transition-colors"
           >
             {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-            <span>{copied ? 'Kopiert!' : 'Code kopieren'}</span>
+            <span>{copied ? t('queries.export_modal.copied') : t('queries.export_modal.copy_code')}</span>
           </button>
 
           <pre className="overflow-x-auto p-2 leading-relaxed">
@@ -207,13 +209,13 @@ export default router;
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
           <div className="text-[11px] text-slate-500 flex items-center gap-1">
             <ShieldCheck size={14} className="text-emerald-600" />
-            <span>Automatisch typisiert und bereit für TanStack React Query.</span>
+            <span>{t('queries.export_modal.footer_hint')}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
           >
-            Schließen
+            {t('queries.common.close')}
           </button>
         </div>
       </div>

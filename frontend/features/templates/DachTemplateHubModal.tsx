@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DACH_BUSINESS_TEMPLATES, DachBusinessTemplate } from './dachBusinessTemplates';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -25,6 +26,7 @@ interface DachTemplateHubModalProps {
 }
 
 export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const { tables, setTables, relationships, setRelationships, forms, setForms } = useProjectStore();
   const ui = useUIStore();
 
@@ -35,7 +37,13 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
 
   if (!isOpen) return null;
 
-  const categories = ['Alle', 'Finanzen & Faktura', 'DACH Standards', 'Compliance & Recht', 'Vertrieb & CRM'];
+  const categories = [
+    { key: 'Alle', label: t('small_mod.templates.cat_all') },
+    { key: 'Finanzen & Faktura', label: t('small_mod.templates.cat_finance') },
+    { key: 'DACH Standards', label: t('small_mod.templates.cat_dach') },
+    { key: 'Compliance & Recht', label: t('small_mod.templates.cat_compliance') },
+    { key: 'Vertrieb & CRM', label: t('small_mod.templates.cat_crm') },
+  ];
 
   const filteredTemplates = DACH_BUSINESS_TEMPLATES.filter(t => {
     const matchesCat = selectedCategory === 'Alle' || t.category === selectedCategory;
@@ -66,7 +74,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
     setForms(mergedForms);
 
     setAppliedTemplateId(tpl.id);
-    ui.addToast(`Vorlage "${tpl.name}" erfolgreich ins Projekt importiert! (${newTables.length} Tabellen, ${newForms.length} Masken)`, 'success');
+    ui.addToast(t('small_mod.templates.import_toast', { name: tpl.name, tables: newTables.length, forms: newForms.length }), 'success');
 
     setTimeout(() => {
       setAppliedTemplateId(null);
@@ -88,13 +96,13 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
             </div>
             <div>
               <h2 className="font-bold text-base text-white flex items-center gap-2">
-                DACH-Business-Masken & Vorlagenkatalog
+                {t('small_mod.templates.title')}
                 <span className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
-                  Template Hub
+                  {t('small_mod.templates.badge')}
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
-                Normierte DACH-Geschäftsmasken, DIN 5008, Schweizer QR-Rechnung & DSGVO-Prozesse 1-Klick importieren
+                {t('small_mod.templates.subtitle')}
               </p>
             </div>
           </div>
@@ -108,16 +116,16 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
           <div className="flex items-center gap-1.5 overflow-x-auto">
             {categories.map(cat => (
               <button
-                key={cat}
+                key={cat.key}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => setSelectedCategory(cat.key)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                  selectedCategory === cat
+                  selectedCategory === cat.key
                     ? 'bg-amber-600 text-white shadow-xs'
                     : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:bg-slate-100'
                 }`}
               >
-                {cat}
+                {cat.label}
               </button>
             ))}
           </div>
@@ -126,7 +134,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Vorlagen durchsuchen..."
+              placeholder={t('small_mod.templates.search_placeholder')}
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500"
@@ -163,10 +171,10 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
                   </p>
                   <div className="flex items-center gap-3 text-[10px] text-slate-400 font-medium">
                     <span className="flex items-center gap-1">
-                      <Database size={11} /> {tpl.tables.length} Tabellen
+                      <Database size={11} /> {t('small_mod.templates.tables_count', { count: tpl.tables.length })}
                     </span>
                     <span className="flex items-center gap-1">
-                      <FileText size={11} /> {tpl.forms.length} Masken
+                      <FileText size={11} /> {t('small_mod.templates.forms_count', { count: tpl.forms.length })}
                     </span>
                   </div>
                 </div>
@@ -198,7 +206,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
               <div className="bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1.5">
                   <ShieldCheck size={14} className="text-emerald-500" />
-                  Enthaltene Funktionen & Standards
+                  {t('small_mod.templates.highlights_heading')}
                 </h4>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {selectedTemplate.highlights.map((h, i) => (
@@ -214,17 +222,17 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
               <div>
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1.5">
                   <Database size={14} className="text-blue-500" />
-                  Datenbank-Schema & Tabellen
+                  {t('small_mod.templates.schema_heading')}
                 </h4>
                 <div className="space-y-2">
-                  {selectedTemplate.tables.map(t => (
-                    <div key={t.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                  {selectedTemplate.tables.map(tbl => (
+                    <div key={tbl.id} className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
                       <div className="flex justify-between items-center mb-1">
-                        <span className="font-bold text-slate-900 dark:text-white font-mono">{t.name}</span>
-                        <span className="text-[10px] text-slate-400">{t.fields.length} Felder · {t.data?.length || 0} Beispieldatensätze</span>
+                        <span className="font-bold text-slate-900 dark:text-white font-mono">{tbl.name}</span>
+                        <span className="text-[10px] text-slate-400">{t('small_mod.templates.table_meta', { fields: tbl.fields.length, records: tbl.data?.length || 0 })}</span>
                       </div>
                       <div className="flex flex-wrap gap-1">
-                        {t.fields.map(f => (
+                        {tbl.fields.map(f => (
                           <span key={f.id} className="text-[10px] bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 font-mono">
                             {f.name} ({f.type})
                           </span>
@@ -239,7 +247,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
             {/* Bottom Actions */}
             <div className="pt-4 mt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="text-xs text-slate-500">
-                1-Klick Import fügt Tabellen, Felder, Relationen und Formulare ohne Überschreiben hinzu.
+                {t('small_mod.templates.footer_hint')}
               </div>
               <button
                 type="button"
@@ -253,11 +261,11 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
               >
                 {appliedTemplateId === selectedTemplate.id ? (
                   <>
-                    <Check size={16} /> Importiert!
+                    <Check size={16} /> {t('small_mod.templates.imported_btn')}
                   </>
                 ) : (
                   <>
-                    <Sparkles size={15} /> Vorlage ins Projekt importieren
+                    <Sparkles size={15} /> {t('small_mod.templates.import_btn')}
                     <ArrowRight size={14} />
                   </>
                 )}

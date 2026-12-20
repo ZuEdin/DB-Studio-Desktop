@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Field, FieldType } from '../../../../types';
 import { DATA_TYPES } from '../../../../config/dataTypes';
 
@@ -13,6 +14,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
   isReadOnly,
   onUpdate,
 }) => {
+  const { t } = useTranslation();
   const typeConfig = DATA_TYPES[field.type];
 
   return (
@@ -20,7 +22,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Field Name */}
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Feldname (technisch):</label>
+          <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.field_name')}</label>
           <input
             type="text"
             value={field.name}
@@ -32,7 +34,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
 
         {/* Datatype Selection */}
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Datentyp:</label>
+          <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.data_type')}</label>
           <select
             value={field.type}
             disabled={isReadOnly}
@@ -52,7 +54,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {typeConfig?.hasLength && (
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Feldgröße (Länge):</label>
+            <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.field_length')}</label>
             <input
               type="number"
               value={field.length ?? typeConfig.defaultLength ?? 255}
@@ -66,7 +68,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
         {typeConfig?.hasPrecision && (
           <>
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Genauigkeit (Precision):</label>
+              <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.precision')}</label>
               <input
                 type="number"
                 value={field.precision ?? typeConfig.defaultPrecision ?? 18}
@@ -76,7 +78,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
               />
             </div>
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Nachkommastellen (Scale):</label>
+              <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.scale')}</label>
               <input
                 type="number"
                 value={field.scale ?? typeConfig.defaultScale ?? 2}
@@ -92,24 +94,24 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
       {/* Default Value & Comment */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Standardwert (Default):</label>
+          <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.default_value')}</label>
           <input
             type="text"
             value={field.defaultValue || ''}
             disabled={isReadOnly || field.isAutoIncrement}
             onChange={(e) => onUpdate({ defaultValue: e.target.value })}
-            placeholder="z.B. CURRENT_TIMESTAMP oder 0"
+            placeholder={t('tables.field_props.default_placeholder')}
             className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white"
           />
         </div>
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Kommentar / Feldbeschreibung:</label>
+          <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.comment_label')}</label>
           <input
             type="text"
             value={field.comment || ''}
             disabled={isReadOnly}
             onChange={(e) => onUpdate({ comment: e.target.value })}
-            placeholder="Hinweis für Entwickler & Benutzer"
+            placeholder={t('tables.field_props.comment_placeholder')}
             className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white"
           />
         </div>
@@ -125,7 +127,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
             onChange={(e) => onUpdate({ isPrimaryKey: e.target.checked, allowNull: !e.target.checked })}
             className="rounded text-blue-600"
           />
-          <span className="font-medium text-slate-700">🔑 Primärschlüssel</span>
+          <span className="font-medium text-slate-700">{t('tables.field_props.primary_key')}</span>
         </label>
 
         <label className="flex items-center gap-2 cursor-pointer">
@@ -136,7 +138,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
             onChange={(e) => onUpdate({ allowNull: e.target.checked })}
             className="rounded text-blue-600"
           />
-          <span className="font-medium text-slate-700">Nullwerte erlauben (Nullable)</span>
+          <span className="font-medium text-slate-700">{t('tables.field_props.allow_null')}</span>
         </label>
 
         <label className="flex items-center gap-2 cursor-pointer">
@@ -147,7 +149,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
             onChange={(e) => onUpdate({ isUnique: e.target.checked })}
             className="rounded text-blue-600"
           />
-          <span className="font-medium text-slate-700">Eindeutig (Unique)</span>
+          <span className="font-medium text-slate-700">{t('tables.field_props.unique')}</span>
         </label>
 
         <label className="flex items-center gap-2 cursor-pointer">
@@ -158,7 +160,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
             onChange={(e) => onUpdate({ isIndexed: e.target.checked })}
             className="rounded text-blue-600"
           />
-          <span className="font-medium text-slate-700">Indizieren (Index)</span>
+          <span className="font-medium text-slate-700">{t('tables.field_props.indexed')}</span>
         </label>
       </div>
     </div>

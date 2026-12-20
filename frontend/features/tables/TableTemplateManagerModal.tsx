@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../types/database';
 import { TableTemplate, TemplateCategory } from '../../types/tableTemplates';
 import { 
@@ -45,6 +46,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
   initialTableToSave,
   onSelectTemplate
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'catalog' | 'save_as'>('catalog');
   const [templates, setTemplates] = useState<TableTemplate[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -85,14 +87,14 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
   }, [isOpen, initialTableToSave]);
 
   const categories: { key: string; label: string; icon: any }[] = [
-    { key: 'all', label: 'Alle Vorlagen', icon: Layers },
-    { key: 'crm', label: 'CRM & Personen', icon: Users },
-    { key: 'pm', label: 'Projektmanagement', icon: Briefcase },
-    { key: 'finance', label: 'Finanzen & Buchhaltung', icon: DollarSign },
-    { key: 'fakturierung', label: 'Faktura & Handel', icon: Receipt },
-    { key: 'lookup', label: 'Kataloge & Lookup', icon: ListFilter },
-    { key: 'org', label: 'Organisation & HR', icon: Building2 },
-    { key: 'custom', label: 'Eigene Vorlagen', icon: Bookmark },
+    { key: 'all', label: t('tables.templates_modal.cat_all'), icon: Layers },
+    { key: 'crm', label: t('tables.templates_modal.cat_crm'), icon: Users },
+    { key: 'pm', label: t('tables.templates_modal.cat_pm'), icon: Briefcase },
+    { key: 'finance', label: t('tables.templates_modal.cat_finance'), icon: DollarSign },
+    { key: 'fakturierung', label: t('tables.templates_modal.cat_fakturierung'), icon: Receipt },
+    { key: 'lookup', label: t('tables.templates_modal.cat_lookup'), icon: ListFilter },
+    { key: 'org', label: t('tables.templates_modal.cat_org'), icon: Building2 },
+    { key: 'custom', label: t('tables.templates_modal.cat_custom'), icon: Bookmark },
   ];
 
   const filteredTemplates = useMemo(() => {
@@ -108,7 +110,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
 
   const handleDeleteCustom = (templateId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm('Möchten Sie diese benutzerdefinierte Vorlage wirklich löschen?')) {
+    if (confirm(t('tables.templates_modal.confirm_delete'))) {
       deleteCustomTemplate(templateId);
       loadTemplates();
     }
@@ -133,10 +135,10 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
       const content = ev.target?.result as string;
       const res = importCustomTemplatesJson(content);
       if (res.success) {
-        setFeedbackMsg({ text: `${res.count} Vorlage(n) erfolgreich importiert!`, type: 'success' });
+        setFeedbackMsg({ text: t('tables.templates_modal.imported_success', { count: res.count }), type: 'success' });
         loadTemplates();
       } else {
-        setFeedbackMsg({ text: res.error || 'Import fehlgeschlagen.', type: 'error' });
+        setFeedbackMsg({ text: res.error || t('tables.templates_modal.import_failed'), type: 'error' });
       }
       setTimeout(() => setFeedbackMsg(null), 4000);
     };
@@ -148,11 +150,11 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
     e.preventDefault();
     const sourceTable = existingTables.find(t => t.id === selectedTableToSave);
     if (!sourceTable) {
-      setFeedbackMsg({ text: 'Bitte wählen Sie eine Quelltabelle aus.', type: 'error' });
+      setFeedbackMsg({ text: t('tables.templates_modal.err_select_source'), type: 'error' });
       return;
     }
     if (!saveName.trim()) {
-      setFeedbackMsg({ text: 'Bitte geben Sie einen Namen für die Vorlage an.', type: 'error' });
+      setFeedbackMsg({ text: t('tables.templates_modal.err_enter_name'), type: 'error' });
       return;
     }
 
@@ -162,7 +164,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
       includeDataAsSample: saveIncludeSample
     });
 
-    setFeedbackMsg({ text: `Vorlage "${saveName}" erfolgreich gespeichert!`, type: 'success' });
+    setFeedbackMsg({ text: t('tables.templates_modal.saved_success', { name: saveName }), type: 'success' });
     loadTemplates();
     setTimeout(() => {
       setFeedbackMsg(null);
@@ -184,8 +186,8 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
               <TableIcon className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-white">Tabellen-Vorlagen Katalog</h2>
-              <p className="text-xs text-slate-400">Standardisierte Schemas und eigene benutzerdefinierte Tabellenstrukturen verwenden</p>
+              <h2 className="text-lg font-semibold text-white">{t('tables.templates_modal.title')}</h2>
+              <p className="text-xs text-slate-400">{t('tables.templates_modal.subtitle')}</p>
             </div>
           </div>
 
@@ -198,7 +200,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   activeTab === 'catalog' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Katalog durchsuchen
+                {t('tables.templates_modal.tab_catalog')}
               </button>
               <button
                 id="btn-tab-save-as"
@@ -207,7 +209,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   activeTab === 'save_as' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Tabelle als Vorlage sichern
+                {t('tables.templates_modal.tab_save_as')}
               </button>
             </div>
 
@@ -237,7 +239,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
             {/* Sidebar Categories */}
             <div className="w-64 border-r border-slate-800 bg-slate-950/40 p-4 flex flex-col gap-1 overflow-y-auto">
               <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2.5 py-1 mb-1">
-                Kategorien
+                {t('tables.templates_modal.categories_heading')}
               </span>
               {categories.map(cat => {
                 const Icon = cat.icon;
@@ -276,21 +278,21 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
 
               <div className="mt-auto pt-4 border-t border-slate-800 flex flex-col gap-2">
                 <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2.5">
-                  Import / Export
+                  {t('tables.templates_modal.import_export')}
                 </span>
                 <div className="flex gap-2">
                   <button
                     id="btn-export-templates"
                     onClick={handleExportJson}
                     className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md text-xs border border-slate-700 transition-colors"
-                    title="Eigene Vorlagen als JSON exportieren"
+                    title={t('tables.templates_modal.export_tooltip')}
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Export</span>
+                    <span>{t('tables.common.export')}</span>
                   </button>
                   <label className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-md text-xs border border-slate-700 transition-colors cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Import</span>
+                    <span>{t('tables.common.import')}</span>
                     <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
                   </label>
                 </div>
@@ -305,7 +307,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   <input
                     id="input-search-templates"
                     type="text"
-                    placeholder="Vorlagen oder Felder filtern..."
+                    placeholder={t('tables.templates_modal.search_placeholder')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-9 pr-3 py-1.5 bg-slate-800/80 border border-slate-700 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500"
@@ -316,7 +318,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
               <div className="flex-1 overflow-y-auto divide-y divide-slate-800/60 p-2 space-y-1">
                 {filteredTemplates.length === 0 ? (
                   <div className="p-6 text-center text-xs text-slate-500">
-                    Keine passenden Vorlagen gefunden.
+                    {t('tables.templates_modal.no_templates_found')}
                   </div>
                 ) : (
                   filteredTemplates.map(tpl => {
@@ -342,18 +344,18 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                               <button
                                 onClick={(e) => handleDeleteCustom(tpl.id, e)}
                                 className="text-slate-500 hover:text-red-400 p-0.5 rounded transition-colors"
-                                title="Vorlage löschen"
+                                title={t('tables.templates_modal.delete_tooltip')}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             )}
                             <span className="text-[10px] px-1.5 py-0.2 bg-slate-800 text-slate-400 rounded">
-                              {tpl.fields.length} Felder
+                              {t('tables.templates_modal.fields_count', { count: tpl.fields.length })}
                             </span>
                           </div>
                         </div>
                         <p className="text-[11px] text-slate-400 line-clamp-2 mt-1">
-                          {tpl.description || 'Keine Beschreibung verfügbar.'}
+                          {tpl.description || t('tables.templates_modal.no_description')}
                         </p>
                       </div>
                     );
@@ -375,7 +377,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                         </span>
                         {selectedTemplate.isCustom && (
                           <span className="text-xs px-2 py-0.5 bg-purple-900/40 text-purple-300 border border-purple-700/40 rounded-md">
-                            Benutzerdefiniert
+                            {t('tables.templates_modal.custom_badge')}
                           </span>
                         )}
                       </div>
@@ -391,7 +393,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                           onChange={(e) => setIncludeSampleData(e.target.checked)}
                           className="rounded bg-slate-800 border-slate-700 text-blue-600 focus:ring-0 w-4 h-4 cursor-pointer"
                         />
-                        <span>Mit Beispieldaten ({selectedTemplate.sampleData?.length || 0})</span>
+                        <span>{t('tables.templates_modal.with_sample_data', { count: selectedTemplate.sampleData?.length || 0 })}</span>
                       </label>
 
                       <button
@@ -400,7 +402,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                         className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow-md hover:shadow-blue-500/20 transition-all"
                       >
                         <Plus className="w-4 h-4" />
-                        Tabelle erstellen
+                        {t('tables.templates_modal.create_table')}
                       </button>
                     </div>
                   </div>
@@ -410,16 +412,16 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                     <div>
                       <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                         <TableIcon className="w-3.5 h-3.5 text-blue-400" />
-                        Tabellenstruktur ({selectedTemplate.fields.length} Spalten)
+                        {t('tables.templates_modal.schema_heading', { count: selectedTemplate.fields.length })}
                       </h4>
                       <div className="border border-slate-800 rounded-lg overflow-hidden bg-slate-900/60">
                         <table className="w-full text-left text-xs">
                           <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 font-medium">
                             <tr>
-                              <th className="px-3 py-2">Feldname</th>
-                              <th className="px-3 py-2">Datentyp</th>
-                              <th className="px-3 py-2">Attribute</th>
-                              <th className="px-3 py-2">Standardwert / Details</th>
+                              <th className="px-3 py-2">{t('tables.templates_modal.col_field_name')}</th>
+                              <th className="px-3 py-2">{t('tables.templates_modal.col_data_type')}</th>
+                              <th className="px-3 py-2">{t('tables.templates_modal.col_attributes')}</th>
+                              <th className="px-3 py-2">{t('tables.templates_modal.col_default')}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-800/60 text-slate-300">
@@ -439,7 +441,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                                   </div>
                                 </td>
                                 <td className="px-3 py-2 text-slate-400 text-[11px]">
-                                  {f.enumValues ? `Werte: ${f.enumValues.join(', ')}` : (f.defaultValue !== undefined ? `Standard: ${f.defaultValue}` : '-')}
+                                  {f.enumValues ? t('tables.templates_modal.values_prefix', { values: f.enumValues.join(', ') }) : (f.defaultValue !== undefined ? t('tables.templates_modal.default_prefix', { value: f.defaultValue }) : '-')}
                                 </td>
                               </tr>
                             ))}
@@ -453,7 +455,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                       <div>
                         <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                           <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-                          Beispieldaten Vorschau ({selectedTemplate.sampleData.length} Datensätze)
+                          {t('tables.templates_modal.sample_heading', { count: selectedTemplate.sampleData.length })}
                         </h4>
                         <div className="border border-slate-800 rounded-lg overflow-x-auto bg-slate-900/60">
                           <table className="w-full text-left text-xs whitespace-nowrap">
@@ -483,7 +485,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                 </div>
               ) : (
                 <div className="flex-1 flex items-center justify-center text-slate-500 text-xs">
-                  Wählen Sie eine Vorlage aus der Liste aus.
+                  {t('tables.templates_modal.select_template_hint')}
                 </div>
               )}
             </div>
@@ -493,15 +495,15 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
           <div className="flex-1 overflow-y-auto p-8 max-w-2xl mx-auto w-full">
             <form onSubmit={handleSaveAsCustomTemplate} className="space-y-5">
               <div className="bg-slate-950/40 border border-slate-800 p-4 rounded-lg">
-                <h3 className="text-sm font-semibold text-white mb-1">Bestehende Tabelle als Vorlage sichern</h3>
+                <h3 className="text-sm font-semibold text-white mb-1">{t('tables.templates_modal.save_title')}</h3>
                 <p className="text-xs text-slate-400">
-                  Speichern Sie das Schema einer Ihrer Tabellen in Ihrem Vorlagen-Katalog, um es jederzeit in neuen Projekten wiederzuverwenden.
+                  {t('tables.templates_modal.save_desc')}
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Quelltabelle auswählen
+                  {t('tables.templates_modal.source_table')}
                 </label>
                 <select
                   id="select-source-table"
@@ -516,15 +518,15 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   }}
                   className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-blue-500"
                 >
-                  {existingTables.map(t => (
-                    <option key={t.id} value={t.id}>{t.name} ({t.fields.length} Felder, {t.data?.length || 0} Datensätze)</option>
+                  {existingTables.map(tbl => (
+                    <option key={tbl.id} value={tbl.id}>{t('tables.templates_modal.table_meta', { name: tbl.name, fields: tbl.fields.length, records: tbl.data?.length || 0 })}</option>
                   ))}
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Name der Vorlage
+                  {t('tables.templates_modal.template_name')}
                 </label>
                 <input
                   id="input-save-template-name"
@@ -532,21 +534,21 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   required
                   value={saveName}
                   onChange={(e) => setSaveName(e.target.value)}
-                  placeholder="z.B. Kundendaten Premium"
+                  placeholder={t('tables.templates_modal.template_name_placeholder')}
                   className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Beschreibung
+                  {t('tables.templates_modal.template_desc')}
                 </label>
                 <textarea
                   id="textarea-save-template-desc"
                   rows={3}
                   value={saveDescription}
                   onChange={(e) => setSaveDescription(e.target.value)}
-                  placeholder="Kurze Beschreibung des Verwendungszwecks dieser Vorlage..."
+                  placeholder={t('tables.templates_modal.template_desc_placeholder')}
                   className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-blue-500"
                 />
               </div>
@@ -560,7 +562,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                     onChange={(e) => setSaveIncludeSample(e.target.checked)}
                     className="rounded bg-slate-800 border-slate-700 text-blue-600 focus:ring-0 w-4 h-4"
                   />
-                  <span>Bis zu 10 vorhandene Datensätze als Beispieldaten in Vorlage übernehmen</span>
+                  <span>{t('tables.templates_modal.include_sample_rows')}</span>
                 </label>
               </div>
 
@@ -570,7 +572,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   onClick={() => setActiveTab('catalog')}
                   className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-lg transition-colors"
                 >
-                  Abbrechen
+                  {t('tables.common.cancel')}
                 </button>
                 <button
                   id="btn-submit-save-template"
@@ -578,7 +580,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   className="flex items-center gap-1.5 px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow-md transition-all"
                 >
                   <Bookmark className="w-4 h-4" />
-                  Vorlage im Katalog speichern
+                  {t('tables.templates_modal.save_submit')}
                 </button>
               </div>
             </form>

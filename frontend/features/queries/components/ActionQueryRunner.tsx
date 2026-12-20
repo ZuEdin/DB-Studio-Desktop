@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActionQuery, Table, DbType } from '../../../types';
 import { Zap, Play, ShieldAlert, Check, X, ArrowRight, Database, AlertCircle, RefreshCw, PlusCircle, Trash2 } from 'lucide-react';
 import { executeActionQuery } from '../utils/queryExecution';
@@ -17,6 +18,7 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
   dbType,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const setTables = useProjectStore((state) => state.setTables);
 
   const [dryRunDone, setDryRunDone] = useState(false);
@@ -36,7 +38,7 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
     setAffectedCount(res.affectedRows);
     setPreviewTables(res.updatedTables);
     setDryRunDone(true);
-    setExecutionMessage(`Dry-Run erfolgreich: ${res.affectedRows} Datensätze würden modifiziert.`);
+    setExecutionMessage(t('queries.action_runner.dry_run_msg', { count: res.affectedRows }));
   };
 
   // 2. Real Execution with Confirmation
@@ -46,15 +48,15 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
       const res = executeActionQuery(query, tables, []);
       setTables(res.updatedTables);
       setIsExecuting(false);
-      setExecutionMessage(`Erfolgreich ausgeführt: ${res.message}`);
+      setExecutionMessage(t('queries.action_runner.commit_msg', { message: res.message }));
     }, 400);
   };
 
   const getQueryTitle = () => {
-    if (query.type === 'UPDATE') return 'Massen-Aktualisierungs-Abfrage (UPDATE)';
-    if (query.type === 'INSERT') return 'Anfüge- & Duplizier-Abfrage (INSERT INTO ... SELECT)';
-    if (query.type === 'DELETE') return 'Lösch-Abfrage (DELETE FROM)';
-    return 'Aktionsabfrage';
+    if (query.type === 'UPDATE') return t('queries.action_runner.title_update');
+    if (query.type === 'INSERT') return t('queries.action_runner.title_insert');
+    if (query.type === 'DELETE') return t('queries.action_runner.title_delete');
+    return t('queries.action_runner.title_default');
   };
 
   return (
@@ -67,7 +69,7 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
           </div>
           <div>
             <h3 className="text-lg font-bold">{getQueryTitle()}</h3>
-            <p className="text-xs text-slate-400">Abfrage: <span className="text-white font-mono">{query.name}</span></p>
+            <p className="text-xs text-slate-400">{t('queries.action_runner.query_label')} <span className="text-white font-mono">{query.name}</span></p>
           </div>
         </div>
         {onClose && (
@@ -80,28 +82,28 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
       {/* Target Details */}
       <div className="grid grid-cols-2 gap-3 mb-5 text-xs">
         <div className="bg-slate-800/80 p-3 rounded-lg border border-slate-700">
-          <span className="text-slate-400 font-semibold block mb-1">Zieltabelle:</span>
+          <span className="text-slate-400 font-semibold block mb-1">{t('queries.action_runner.target_table')}</span>
           <span className="font-mono text-emerald-400 font-bold text-sm">
             {targetTable?.name || query.targetTableId}
           </span>
-          <span className="text-slate-500 block mt-0.5">({(targetTable?.data || []).length} bestehende Datensätze)</span>
+          <span className="text-slate-500 block mt-0.5">{t('queries.action_runner.existing_records', { count: (targetTable?.data || []).length })}</span>
         </div>
 
         {query.type === 'INSERT' && (
           <div className="bg-slate-800/80 p-3 rounded-lg border border-slate-700">
-            <span className="text-slate-400 font-semibold block mb-1">Quelltabelle:</span>
+            <span className="text-slate-400 font-semibold block mb-1">{t('queries.action_runner.source_table')}</span>
             <span className="font-mono text-indigo-400 font-bold text-sm">
               {sourceTable?.name || query.sourceTableId}
             </span>
-            <span className="text-slate-500 block mt-0.5">({(sourceTable?.data || []).length} Quell-Datensätze)</span>
+            <span className="text-slate-500 block mt-0.5">{t('queries.action_runner.source_records', { count: (sourceTable?.data || []).length })}</span>
           </div>
         )}
 
         {query.type === 'UPDATE' && (
           <div className="bg-slate-800/80 p-3 rounded-lg border border-slate-700">
-            <span className="text-slate-400 font-semibold block mb-1">Modifikationen:</span>
+            <span className="text-slate-400 font-semibold block mb-1">{t('queries.action_runner.modifications')}</span>
             <span className="text-amber-400 font-mono">
-              {Object.keys(query.updateMap || {}).length} Feld-Zuweisungen
+              {t('queries.action_runner.field_assignments', { count: Object.keys(query.updateMap || {}).length })}
             </span>
           </div>
         )}
@@ -111,9 +113,9 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
       <div className="bg-amber-950/40 border border-amber-800/60 rounded-lg p-3.5 mb-5 flex items-start gap-3 text-xs text-amber-200">
         <ShieldAlert size={18} className="text-amber-400 shrink-0 mt-0.5" />
         <div>
-          <p className="font-bold text-amber-300">Transaktions- & Änderungsschutz aktiv</p>
+          <p className="font-bold text-amber-300">{t('queries.action_runner.guard_title')}</p>
           <p className="text-amber-200/80 mt-0.5 leading-relaxed">
-            Aktionsabfragen verändern Daten dauerhaft. Führen Sie zuerst einen risikofreien <b>Dry-Run (Testlauf)</b> durch, um die Anzahl betroffener Zeilen zu prüfen, bevor Änderungen in den Projekt-Datenbestand übernommen werden.
+            {t('queries.action_runner.guard_desc_prefix')} <b>{t('queries.action_runner.guard_desc_bold')}</b> {t('queries.action_runner.guard_desc_suffix')}
           </p>
         </div>
       </div>
@@ -133,7 +135,7 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
           className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-xs font-semibold border border-slate-700 transition-colors"
         >
           <RefreshCw size={14} className="text-indigo-400" />
-          Testlauf ausführen (Dry-Run)
+          {t('queries.action_runner.run_dry_run')}
         </button>
 
         <div className="flex gap-2">
@@ -147,7 +149,7 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
             }`}
           >
             <Play size={14} />
-            {isExecuting ? 'Wird angewendet...' : dryRunDone ? 'Änderungen jetzt anwenden' : 'Direkt ausführen'}
+            {isExecuting ? t('queries.action_runner.applying') : dryRunDone ? t('queries.action_runner.apply_now') : t('queries.action_runner.run_direct')}
           </button>
         </div>
       </div>

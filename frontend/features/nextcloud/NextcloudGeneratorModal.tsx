@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import JSZip from 'jszip';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -30,6 +31,7 @@ interface NextcloudGeneratorModalProps {
 }
 
 export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = ({ onClose }) => {
+  const { t } = useTranslation();
   const { tables, forms, reports, pages, queries, backendConfig, setBackendConfig } = useProjectStore();
   const { addToast } = useUIStore();
   const bridgeStore = useBridgeStore();
@@ -55,7 +57,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
       ...backendConfig,
       nextcloudApp: config
     });
-    addToast('Nextcloud App-Konfiguration im Projekt gespeichert!', 'success');
+    addToast(t('nextcloud.modal.toast_saved'), 'success');
   };
 
   const handleDownloadZip = async () => {
@@ -80,9 +82,9 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      addToast(`Nextcloud App ZIP erfolgreich heruntergeladen: ${a.download}`, 'success');
+      addToast(t('nextcloud.modal.toast_zip_ok', { filename: a.download }), 'success');
     } catch (err: any) {
-      addToast(`Fehler beim Erstellen des ZIPs: ${err.message}`, 'error');
+      addToast(t('nextcloud.modal.toast_zip_err', { error: err.message }), 'error');
     } finally {
       setIsExporting(false);
     }
@@ -93,7 +95,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
     try {
       const isOnline = await bridgeStore.checkHealth();
       if (!isOnline) {
-        addToast('Lokale Bridge ist nicht aktiv (Port 5050). Bitte starten Sie die Bridge.', 'warning');
+        addToast(t('nextcloud.modal.toast_bridge_offline'), 'warning');
         bridgeStore.setRunnerModalOpen(true);
         setIsDeploying(false);
         return;
@@ -122,13 +124,13 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
 
       const res = await bridgeStore.deployProject(payload);
       if (res.success) {
-        addToast('Nextcloud App erfolgreich über Bridge bereitgestellt!', 'success');
+        addToast(t('nextcloud.modal.toast_bridge_ok'), 'success');
         bridgeStore.setRunnerModalOpen(true);
       } else {
-        addToast(`Deploy fehlgeschlagen: ${res.error}`, 'error');
+        addToast(t('nextcloud.modal.toast_bridge_err', { error: res.error }), 'error');
       }
     } catch (err: any) {
-      addToast(`Bridge Deploy Fehler: ${err.message}`, 'error');
+      addToast(t('nextcloud.modal.toast_bridge_exc', { error: err.message }), 'error');
     } finally {
       setIsDeploying(false);
     }
@@ -146,13 +148,13 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                Nextcloud App & OCP REST-API Generator
+                {t('nextcloud.modal.title')}
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 font-semibold">
-                  PHP 8.x • OCP • Vue 3
+                  {t('nextcloud.modal.badge')}
                 </span>
               </h2>
               <p className="text-xs text-slate-500">
-                Generieren Sie native, installierbare Nextcloud-Apps mit Dependency Injection, Doctrine DBAL und @nextcloud/vue Frontend.
+                {t('nextcloud.modal.subtitle')}
               </p>
             </div>
           </div>
@@ -161,10 +163,10 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             <button
               onClick={handleSaveConfig}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
-              title="Konfiguration im aktuellen Projekt sichern"
+              title={t('nextcloud.modal.save_config_title')}
             >
               <Save size={14} />
-              Konfig speichern
+              {t('nextcloud.modal.save_config')}
             </button>
             <button
               onClick={onClose}
@@ -186,7 +188,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             }`}
           >
             <Cloud size={15} />
-            App-Metadaten (info.xml)
+            {t('nextcloud.modal.tab_metadata')}
           </button>
 
           <button
@@ -198,7 +200,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             }`}
           >
             <Database size={15} />
-            Tabellen & REST Endpunkte
+            {t('nextcloud.modal.tab_entities')}
           </button>
 
           <button
@@ -210,7 +212,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             }`}
           >
             <Shield size={15} />
-            Architektur & DI (OCP / DBAL)
+            {t('nextcloud.modal.tab_architecture')}
           </button>
 
           <button
@@ -222,7 +224,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             }`}
           >
             <Layers size={15} />
-            Vue 3 Frontend (@nextcloud/vue)
+            {t('nextcloud.modal.tab_frontend')}
           </button>
 
           <button
@@ -234,7 +236,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             }`}
           >
             <FileText size={15} />
-            API-Doku (Markdown)
+            {t('nextcloud.modal.tab_apidoc')}
           </button>
 
           <button
@@ -246,7 +248,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
             }`}
           >
             <Code size={15} />
-            Code-Vorschau ({generatedFiles.length})
+            {t('nextcloud.modal.tab_preview', { count: generatedFiles.length })}
           </button>
         </div>
 
@@ -287,9 +289,9 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
         {/* Footer Actions */}
         <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
           <div className="flex items-center gap-3 text-xs text-slate-500">
-            <span>📦 <strong>{generatedFiles.length}</strong> Dateien generiert</span>
+            <span>📦 <strong>{generatedFiles.length}</strong> {t('nextcloud.modal.files_count')}</span>
             <span>•</span>
-            <span>🏷️ ID: <strong className="font-mono text-blue-600">{config.appId}</strong></span>
+            <span>🏷️ {t('nextcloud.modal.id_label')} <strong className="font-mono text-blue-600">{config.appId}</strong></span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -299,7 +301,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition disabled:opacity-50"
             >
               <Send size={14} className={isDeploying ? 'animate-spin' : ''} />
-              {isDeploying ? 'Deploye...' : 'Auf lokaler Bridge bereitstellen'}
+              {isDeploying ? t('nextcloud.modal.deploying') : t('nextcloud.modal.deploy_bridge')}
             </button>
 
             <button
@@ -308,7 +310,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
               className="flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition disabled:opacity-50"
             >
               <Download size={14} className={isExporting ? 'animate-spin' : ''} />
-              {isExporting ? 'Erstelle ZIP...' : 'Nextcloud App ZIP herunterladen'}
+              {isExporting ? t('nextcloud.modal.packing_zip') : t('nextcloud.modal.download_zip')}
             </button>
           </div>
         </div>

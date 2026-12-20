@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { listen } from '@tauri-apps/api/event';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import {
@@ -35,6 +36,7 @@ interface LogLine {
 }
 
 export const RunnerWindowView: React.FC = () => {
+  const { t } = useTranslation();
   const params = useMemo(() => {
     const hash = window.location.hash || '';
     const queryIdx = hash.indexOf('?');
@@ -51,8 +53,8 @@ export const RunnerWindowView: React.FC = () => {
     targetDir: initialDir,
     port: initialPort,
     percent: 10,
-    phase: 'Initialisierung',
-    message: 'Starte Build & lokalen Runner...',
+    phase: t('small_mod.runner.init_phase'),
+    message: t('small_mod.runner.init_message'),
     url: `http://localhost:${initialPort}`,
     ready: false,
     error: null,
@@ -69,8 +71,8 @@ export const RunnerWindowView: React.FC = () => {
         setProgress((prev) => ({
           ...prev,
           percent: 100,
-          phase: 'Bereit',
-          message: `Anwendung läuft auf http://localhost:${initialPort}`,
+          phase: t('small_mod.runner.ready_phase'),
+          message: t('small_mod.runner.ready_message', { url: `http://localhost:${initialPort}` }),
           ready: true,
         }));
       }
@@ -115,16 +117,16 @@ export const RunnerWindowView: React.FC = () => {
   const friendlyHint = useMemo(() => {
     const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
     if (/EADDRINUSE|address already in use/i.test(joined)) {
-      return `Port ${progress.port} ist bereits belegt. Wähle in den Projekteinstellungen einen anderen Frontend-Port oder stoppe den anderen Prozess.`;
+      return t('small_mod.runner.hint_port_in_use', { port: progress.port });
     }
     if (/ENOENT|nicht gefunden|not recognized as an internal or external command/i.test(joined)) {
-      return 'Node.js (npm) oder .NET (dotnet) wurde im System-PATH nicht gefunden. Bitte prüfe die Installation.';
+      return t('small_mod.runner.hint_runtime_missing');
     }
     if (/ERR_MODULE_NOT_FOUND|Failed to resolve import|Cannot find module/i.test(joined)) {
-      return 'Ein benötigtes Paket fehlt im Shared_Runtimes-Cache. Öffne Datei → Optionen → Zentrale Shared Runtimes und klicke auf „Update“ oder „Cache leeren“.';
+      return t('small_mod.runner.hint_module_missing');
     }
     return null;
-  }, [logs, progress.error, progress.port]);
+  }, [logs, progress.error, progress.port, t]);
 
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -138,8 +140,8 @@ export const RunnerWindowView: React.FC = () => {
       ...prev,
       ready: false,
       percent: 0,
-      phase: 'Gestoppt',
-      message: 'Lokaler Server wurde gestoppt.',
+      phase: t('small_mod.runner.stopped_phase'),
+      message: t('small_mod.runner.stopped_message'),
     }));
   };
 
@@ -149,14 +151,14 @@ export const RunnerWindowView: React.FC = () => {
     setShowLogs(true);
     setLogs((prev) => [
       ...prev.slice(-200),
-      { stream: 'stdout', line: '--- Server-Neustart angefordert ---', timestampMs: Date.now() },
+      { stream: 'stdout', line: t('small_mod.runner.restart_log'), timestampMs: Date.now() },
     ]);
     setProgress((prev) => ({
       ...prev,
       ready: false,
       percent: 15,
-      phase: 'Neustart',
-      message: 'Stoppe und starte lokalen Server neu...',
+      phase: t('small_mod.runner.restart_phase'),
+      message: t('small_mod.runner.restart_message'),
       error: null,
     }));
     try {
@@ -165,9 +167,9 @@ export const RunnerWindowView: React.FC = () => {
       setProgress((prev) => ({
         ...prev,
         ready: false,
-        phase: 'Fehler',
+        phase: t('small_mod.runner.error_phase'),
         error: err?.message || String(err),
-        message: 'Neustart fehlgeschlagen.',
+        message: t('small_mod.runner.restart_failed'),
       }));
     } finally {
       setRestarting(false);
@@ -190,7 +192,7 @@ export const RunnerWindowView: React.FC = () => {
             <span className="font-bold text-sm truncate">{progress.projectName}</span>
           </div>
           <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 shrink-0">
-            {progress.phase} · Port {progress.port}
+            {progress.phase} · {t('small_mod.runner.port_label')} {progress.port}
           </span>
           <span className="text-xs text-slate-400 truncate hidden md:inline">{progress.url}</span>
         </div>
@@ -200,33 +202,33 @@ export const RunnerWindowView: React.FC = () => {
             type="button"
             onClick={() => setIframeKey((k) => k + 1)}
             disabled={!progress.ready}
-            title="Vorschau neu laden"
+            title={t('small_mod.runner.reload_title')}
             className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw size={13} />
-            <span className="hidden sm:inline">Neu laden</span>
+            <span className="hidden sm:inline">{t('small_mod.runner.reload_btn')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void openUrl(progress.url)}
             disabled={!progress.ready}
-            title="Im Standard-Browser öffnen"
+            title={t('small_mod.runner.browser_title')}
             className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <ExternalLink size={13} />
-            <span className="hidden sm:inline">Browser</span>
+            <span className="hidden sm:inline">{t('small_mod.runner.browser_btn')}</span>
           </button>
 
           {progress.targetDir && (
             <button
               type="button"
               onClick={() => void revealInExplorer(progress.targetDir)}
-              title="Zielordner im Explorer öffnen"
+              title={t('small_mod.runner.folder_title')}
               className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <FolderOpen size={13} />
-              <span className="hidden sm:inline">Ordner</span>
+              <span className="hidden sm:inline">{t('small_mod.runner.folder_btn')}</span>
             </button>
           )}
 
@@ -240,28 +242,28 @@ export const RunnerWindowView: React.FC = () => {
             }`}
           >
             <Terminal size={13} />
-            <span>Konsole ({logs.length})</span>
+            <span>{t('small_mod.runner.console_btn', { count: logs.length })}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleRestart()}
             disabled={!progress.targetDir || restarting}
-            title="Server sauber stoppen und im selben Fenster neu starten"
+            title={t('small_mod.runner.restart_title')}
             className="px-2.5 py-1.5 rounded bg-indigo-600/90 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw size={12} className={restarting ? 'animate-spin' : ''} />
-            <span>Neu starten</span>
+            <span>{t('small_mod.runner.restart_btn')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleStop()}
-            title="Runner stoppen"
+            title={t('small_mod.runner.stop_title')}
             className="px-2.5 py-1.5 rounded bg-red-700/80 hover:bg-red-600 text-white text-xs flex items-center gap-1 cursor-pointer"
           >
             <Square size={12} />
-            <span>Stopp</span>
+            <span>{t('small_mod.runner.stop_btn')}</span>
           </button>
         </div>
       </header>
@@ -299,7 +301,7 @@ export const RunnerWindowView: React.FC = () => {
               }}
               className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
             >
-              Port {progress.port} freigeben &amp; neu starten
+              {t('small_mod.runner.free_port_btn', { port: progress.port })}
             </button>
           )}
         </div>
@@ -322,7 +324,7 @@ export const RunnerWindowView: React.FC = () => {
                   <Activity size={20} className="text-indigo-400" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white">{progress.projectName} wird vorbereitet</h2>
+                  <h2 className="text-base font-bold text-white">{t('small_mod.runner.preparing_title', { name: progress.projectName })}</h2>
                   <p className="text-xs text-slate-400 font-mono truncate">{progress.targetDir}</p>
                 </div>
               </div>
@@ -344,7 +346,7 @@ export const RunnerWindowView: React.FC = () => {
 
               {progress.error && (
                 <div className="p-3 rounded-lg bg-amber-950/50 border border-amber-700/50 text-xs text-amber-200">
-                  {progress.error} – prüfe bitte die Live-Konsole unten.
+                  {t('small_mod.runner.error_console_hint', { error: progress.error })}
                 </div>
               )}
             </div>
@@ -355,18 +357,18 @@ export const RunnerWindowView: React.FC = () => {
         {showLogs && (
           <div className="h-52 border-t border-slate-800 bg-[#0d1117] flex flex-col shrink-0">
             <div className="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-              <span className="font-semibold">Live-Build &amp; Server-Konsole</span>
+              <span className="font-semibold">{t('small_mod.runner.console_heading')}</span>
               <button
                 type="button"
                 onClick={() => setLogs([])}
                 className="flex items-center gap-1 hover:text-slate-200 cursor-pointer"
               >
-                <Trash2 size={11} /> Leeren
+                <Trash2 size={11} /> {t('small_mod.runner.clear_btn')}
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-2.5 font-mono text-[11px] space-y-0.5 select-text">
               {logs.length === 0 ? (
-                <div className="text-slate-500">Warte auf Terminal-Ausgaben...</div>
+                <div className="text-slate-500">{t('small_mod.runner.waiting_logs')}</div>
               ) : (
                 logs.map((entry, idx) => (
                   <div

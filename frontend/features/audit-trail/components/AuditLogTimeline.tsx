@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AuditEntry, AuditActionType } from '../auditTypes';
 import { Search, Filter, History, RotateCcw, ArrowRight, User, Shield, Calendar } from 'lucide-react';
 
@@ -11,6 +12,7 @@ export const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
   entries,
   onSelectEntryForTimeTravel
 }) => {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('ALL');
   const [tableFilter, setTableFilter] = useState<string>('ALL');
@@ -53,7 +55,7 @@ export const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
             type="text"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Suche nach Benutzer, Tabelle, Feld oder Wert..."
+            placeholder={t('small_mod.audit_trail.search_placeholder')}
             className="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
           />
         </div>
@@ -64,7 +66,7 @@ export const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
             onChange={e => setTableFilter(e.target.value)}
             className="w-full text-xs py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
           >
-            <option value="ALL">Alle Tabellen</option>
+            <option value="ALL">{t('small_mod.audit_trail.all_tables')}</option>
             {uniqueTables.map(t => (
               <option key={t} value={t}>{t}</option>
             ))}
@@ -77,11 +79,11 @@ export const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
             onChange={e => setActionFilter(e.target.value)}
             className="w-full text-xs py-1.5 px-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold"
           >
-            <option value="ALL">Alle Aktionen</option>
-            <option value="INSERT">Nur INSERT</option>
-            <option value="UPDATE">Nur UPDATE</option>
-            <option value="DELETE">Nur DELETE</option>
-            <option value="RESTORE">Nur TIME-TRAVEL</option>
+            <option value="ALL">{t('small_mod.audit_trail.all_actions')}</option>
+            <option value="INSERT">{t('small_mod.audit_trail.only_insert')}</option>
+            <option value="UPDATE">{t('small_mod.audit_trail.only_update')}</option>
+            <option value="DELETE">{t('small_mod.audit_trail.only_delete')}</option>
+            <option value="RESTORE">{t('small_mod.audit_trail.only_restore')}</option>
           </select>
         </div>
       </div>
@@ -90,7 +92,7 @@ export const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
       <div className="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
         {filteredEntries.length === 0 ? (
           <div className="p-8 text-center bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 text-xs">
-            Keine Audit-Einträge mit den gewählten Filterkriterien gefunden.
+            {t('small_mod.audit_trail.empty_filtered')}
           </div>
         ) : (
           filteredEntries.map(entry => (
@@ -146,7 +148,7 @@ export const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-xl text-xs font-bold shadow-2xs transition-all"
                 >
                   <RotateCcw size={12} />
-                  <span>Time-Travel Diff</span>
+                  <span>{t('small_mod.audit_trail.time_travel_btn')}</span>
                 </button>
               </div>
             </div>

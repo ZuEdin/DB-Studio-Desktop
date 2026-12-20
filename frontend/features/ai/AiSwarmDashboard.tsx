@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Bot, 
   Cpu, 
@@ -33,7 +34,8 @@ interface Agent {
 }
 
 export const AiSwarmDashboard: React.FC = () => {
-  const [targetSchema, setTargetSchema] = useState('Entwerfe ein Autovermietung-SaaS mit Kunden, Verträgen, Fahrzeugen und Zahlungsverfolgung.');
+  const { t } = useTranslation();
+  const [targetSchema, setTargetSchema] = useState(t('ai.swarm.default_schema_prompt'));
   const [isSimulating, setIsSimulating] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedAgentId, setSelectedAgentId] = useState('architect');
@@ -176,15 +178,15 @@ export const AiSwarmDashboard: React.FC = () => {
           </div>
           <div>
             <h1 className="text-base font-bold flex items-center gap-2 tracking-tight">
-              Deep AI Agent Swarm Dashboard
+              {t('ai.swarm.title')}
             </h1>
-            <p className="text-xs text-slate-400">Verteilte, kollaborative Multi-Agenten-Architektur zur autonomen Software-Optimierung</p>
+            <p className="text-xs text-slate-400">{t('ai.swarm.subtitle')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold">
             <Radio size={12} className="animate-pulse" />
-            Verbindung Offen (Open Endpoints)
+            {t('ai.swarm.open_endpoints')}
           </span>
         </div>
       </div>
@@ -201,44 +203,44 @@ export const AiSwarmDashboard: React.FC = () => {
             <div>
               <h2 className="text-sm font-bold text-slate-200 flex items-center gap-2">
                 <Bot size={16} className="text-purple-400" />
-                Szenario-Prompt für den AI-Schwarm
+                {t('ai.swarm.prompt_title')}
               </h2>
-              <p className="text-[11px] text-slate-500 mt-0.5">Definieren Sie, was der Schwarm konzipieren und designen soll.</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">{t('ai.swarm.prompt_desc')}</p>
             </div>
             <textarea
               className="w-full h-24 bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs outline-none text-slate-500 font-medium resize-none transition-colors cursor-not-allowed"
               value={targetSchema}
               onChange={(e) => setTargetSchema(e.target.value)}
               disabled={true}
-              placeholder="z.B. Erstelle ein Ticket-Management-System..."
+              placeholder={t('ai.swarm.prompt_placeholder')}
             />
             
             {/* Warning banner */}
             <div className="p-2.5 bg-red-950/20 border border-red-900/50 rounded-lg text-xs text-red-400 font-medium flex items-start gap-2">
               <AlertCircle size={15} className="shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">Systemhinweis:</span> AI / KI-Funktionen und Simulationen wurden auf Wunsch des Administrators deaktiviert.
+                <span className="font-bold">{t('ai.swarm.disabled_banner_title')}</span> {t('ai.swarm.disabled_banner_desc')}
               </div>
             </div>
 
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-slate-500 text-xs">
                 <Activity size={14} className="" />
-                <span>Status: Deaktiviert</span>
+                <span>{t('ai.swarm.status_disabled')}</span>
               </div>
               <button
                 disabled={true}
                 className="flex items-center gap-2 px-5 py-2.5 bg-slate-800 text-slate-500 rounded-lg text-xs font-bold transition-all cursor-not-allowed opacity-50"
               >
                 <Play size={14} fill="currentColor" />
-                <span>Schwarm ausführen (Deaktiviert)</span>
+                <span>{t('ai.swarm.run_disabled')}</span>
               </button>
             </div>
           </div>
 
           {/* Interactive Agent Swarm Topology Graph */}
           <div>
-            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Schwarm-Topologie & Agenten-Rollen</h2>
+            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{t('ai.swarm.topology_title')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {agents.map((agent) => {
                 const isActive = agent.status === 'ANALYZING';
@@ -275,7 +277,7 @@ export const AiSwarmDashboard: React.FC = () => {
 
                     <div className="mt-4 pt-3 border-t border-slate-900/60 space-y-2">
                       <div className="flex items-center justify-between text-[10px]">
-                        <span className="text-slate-500">Zustand:</span>
+                        <span className="text-slate-500">{t('ai.swarm.state_label')}</span>
                         <span className={`font-mono font-bold uppercase tracking-wider ${
                           isActive ? 'text-purple-400 animate-pulse' : isDone ? 'text-emerald-400' : 'text-slate-500'
                         }`}>
@@ -297,11 +299,11 @@ export const AiSwarmDashboard: React.FC = () => {
             <div className="px-4 py-2.5 bg-slate-950 border-b border-slate-850 flex items-center justify-between">
               <div className="flex items-center gap-2 text-slate-400">
                 <Terminal size={14} />
-                <span className="text-xs font-mono font-bold uppercase tracking-wider">Swarm-Communication Terminal</span>
+                <span className="text-xs font-mono font-bold uppercase tracking-wider">{t('ai.swarm.terminal_title')}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[9px] font-mono text-slate-500 uppercase">Live Trace</span>
+                <span className="text-[9px] font-mono text-slate-500 uppercase">{t('ai.swarm.live_trace')}</span>
               </div>
             </div>
             <div className="flex-1 p-4 overflow-y-auto font-mono text-xs text-slate-300 space-y-1.5 bg-black/40">
@@ -313,7 +315,7 @@ export const AiSwarmDashboard: React.FC = () => {
               {isSimulating && (
                 <div className="flex items-center gap-1.5 text-purple-400 animate-pulse text-xs">
                   <RefreshCw size={12} className="animate-spin" />
-                  <span>Schwarm berät sich...</span>
+                  <span>{t('ai.swarm.consulting')}</span>
                 </div>
               )}
             </div>
@@ -336,14 +338,14 @@ export const AiSwarmDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Missionsbeschreibung</label>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">{t('ai.swarm.mission_label')}</label>
                 <div className="text-xs text-slate-300 leading-relaxed bg-slate-900 border border-slate-850 p-3 rounded-lg">
                   {selectedAgent.description}
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">System-Instruktion (Prompt)</label>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">{t('ai.swarm.system_prompt_label')}</label>
                 <textarea
                   className="w-full h-32 bg-slate-900 border border-slate-850 focus:border-purple-500 rounded-lg p-3 text-xs outline-none text-slate-300 font-mono resize-none leading-relaxed"
                   value={selectedAgent.systemPrompt}
@@ -364,24 +366,24 @@ export const AiSwarmDashboard: React.FC = () => {
           <div className="p-5 space-y-5 bg-slate-950">
             <div className="flex items-center gap-2">
               <Settings size={14} className="text-slate-400" />
-              <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">Verbindungseinstellungen</span>
+              <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">{t('ai.swarm.conn_settings')}</span>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">KI-Provider</label>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{t('ai.swarm.ai_provider')}</label>
                 <select 
                   className="w-full bg-slate-900 border border-slate-850 rounded-lg p-2 text-xs focus:ring-1 focus:ring-purple-500 outline-none text-slate-300"
                   defaultValue="gemini"
                 >
-                  <option value="gemini">Google Gemini SDK (@google/genai)</option>
-                  <option value="openai">OpenAI REST Proxy</option>
-                  <option value="custom">Eigener LLM-Endpunkt</option>
+                  <option value="gemini">{t('ai.swarm.provider_gemini')}</option>
+                  <option value="openai">{t('ai.swarm.provider_openai')}</option>
+                  <option value="custom">{t('ai.swarm.provider_custom')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Model-Alias</label>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{t('ai.swarm.model_alias')}</label>
                 <input 
                   type="text"
                   className="w-full bg-slate-900 border border-slate-850 rounded-lg p-2 text-xs focus:ring-1 focus:ring-purple-500 outline-none text-slate-300 font-mono"
@@ -392,7 +394,7 @@ export const AiSwarmDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Kreativität (Temp)</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{t('ai.swarm.temperature')}</label>
                   <input 
                     type="number"
                     step="0.1"
@@ -404,7 +406,7 @@ export const AiSwarmDashboard: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Max Tokens</label>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">{t('ai.swarm.max_tokens')}</label>
                   <input 
                     type="number"
                     className="w-full bg-slate-900 border border-slate-850 rounded-lg p-2 text-xs focus:ring-1 focus:ring-purple-500 outline-none text-slate-300 font-mono"
@@ -417,7 +419,7 @@ export const AiSwarmDashboard: React.FC = () => {
                 <div className="bg-slate-900/50 border border-slate-850/50 p-3 rounded-lg flex items-start gap-2.5 text-[10px] text-slate-400 leading-relaxed">
                   <HelpCircle size={14} className="text-purple-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Hinweis:</strong> Die API-Anbindung ist vollständig vorbereitet. Der Code in <code>/features/logic/workflowAST.ts</code> empfängt die Strukturen und kompiliert sie direkt für C# und TypeScript.
+                    <strong>{t('ai.swarm.hint_label')}</strong> {t('ai.swarm.hint_desc')}
                   </span>
                 </div>
               </div>

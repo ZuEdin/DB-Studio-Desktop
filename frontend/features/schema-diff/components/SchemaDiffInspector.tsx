@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { SchemaDiffChange } from '../schemaDiffTypes';
 import { Plus, Trash2, Edit2, AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react';
 
@@ -7,12 +8,13 @@ interface SchemaDiffInspectorProps {
 }
 
 export const SchemaDiffInspector: React.FC<SchemaDiffInspectorProps> = ({ changes }) => {
+  const { t } = useTranslation();
   if (changes.length === 0) {
     return (
       <div className="p-8 text-center bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-800">
         <CheckCircle2 size={36} className="text-emerald-500 mx-auto mb-2" />
-        <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">Schema ist synchron</h4>
-        <p className="text-xs text-slate-500 mt-1">Keine Abweichungen zwischen aktuellem Schema und Snapshot erkannt.</p>
+        <h4 className="font-bold text-sm text-slate-800 dark:text-slate-200">{t('mid_mod.schema_diff.sync_title')}</h4>
+        <p className="text-xs text-slate-500 mt-1">{t('mid_mod.schema_diff.sync_desc')}</p>
       </div>
     );
   }
@@ -29,7 +31,7 @@ export const SchemaDiffInspector: React.FC<SchemaDiffInspectorProps> = ({ change
           badgeColor = 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-300';
           riskBadge = (
             <span className="flex items-center gap-1 text-[10px] font-bold text-rose-600 bg-rose-100 dark:bg-rose-900/40 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800">
-              <ShieldAlert size={11} /> Datenverlust-Risiko
+              <ShieldAlert size={11} /> {t('mid_mod.schema_diff.data_loss_risk')}
             </span>
           );
         } else if (change.riskLevel === 'warning') {
@@ -37,7 +39,7 @@ export const SchemaDiffInspector: React.FC<SchemaDiffInspectorProps> = ({ change
           badgeColor = 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-300';
           riskBadge = (
             <span className="flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800">
-              <AlertTriangle size={11} /> Vorsicht nötig
+              <AlertTriangle size={11} /> {t('mid_mod.schema_diff.caution_needed')}
             </span>
           );
         }

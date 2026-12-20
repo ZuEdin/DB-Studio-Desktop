@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Database, 
   ArrowLeftRight, 
@@ -27,6 +28,7 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
   onOpenConflictModal,
   onRunSync,
 }) => {
+  const { t } = useTranslation();
   const { rules, toggleRule, conflicts, isSyncing, triggerSampleConflict } = useSyncMatrixStore();
   const pendingConflicts = conflicts.filter(c => c.status === 'pending');
 
@@ -44,13 +46,13 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
   const getStrategyBadge = (strat: string) => {
     switch (strat) {
       case 'last_write_wins':
-        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Last-Write-Wins</span>;
+        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">{t('sync_matrix.overview.strat_lww')}</span>;
       case 'server_authoritative':
-        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">Cloud Dominant</span>;
+        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">{t('sync_matrix.overview.strat_server')}</span>;
       case 'client_authoritative':
-        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Local (Edge) Wins</span>;
+        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">{t('sync_matrix.overview.strat_client')}</span>;
       case 'interactive_merge':
-        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">3-Way Merge Dialog</span>;
+        return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">{t('sync_matrix.overview.strat_merge')}</span>;
       default:
         return <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{strat}</span>;
     }
@@ -66,10 +68,10 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
           </div>
           <div>
             <h4 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              Heterogene Replikations-Matrix (SQLite ⮀ PostgreSQL)
+              {t('sync_matrix.overview.title')}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {rules.filter(r => r.enabled).length} von {rules.length} Tabellen aktiv in der Hybrid-Replikation
+              {t('sync_matrix.overview.active_tables', { active: rules.filter(r => r.enabled).length, total: rules.length })}
             </p>
           </div>
         </div>
@@ -81,17 +83,17 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white rounded-lg transition-colors shadow-xs"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>{pendingConflicts.length} Konflikt(e) lösen</span>
+              <span>{t('sync_matrix.overview.resolve_conflicts', { count: pendingConflicts.length })}</span>
             </button>
           )}
 
           <button
             onClick={() => triggerSampleConflict()}
             className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg border border-slate-200 dark:border-slate-600 transition-colors"
-            title="Simuliert einen gleichzeitigen Offline-/Cloud-Schreibzugriff"
+            title={t('sync_matrix.overview.simulate_title')}
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Konflikt simulieren</span>
+            <span>{t('sync_matrix.overview.simulate_btn')}</span>
           </button>
 
           <button
@@ -100,7 +102,7 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
             className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:opacity-50 text-white rounded-lg transition-colors shadow-xs"
           >
             <Play className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span>{isSyncing ? 'Synchronisiere...' : 'Jetzt replizieren'}</span>
+            <span>{isSyncing ? t('sync_matrix.overview.syncing') : t('sync_matrix.overview.run_sync')}</span>
           </button>
         </div>
       </div>
@@ -110,14 +112,14 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
-              <th className="py-2.5 px-3 w-10">Aktiv</th>
-              <th className="py-2.5 px-3">Lokale Tabelle (SQLite)</th>
-              <th className="py-2.5 px-2 text-center w-12">Richtung</th>
-              <th className="py-2.5 px-3">Cloud Ziel (PostgreSQL)</th>
-              <th className="py-2.5 px-3">Konflikt-Strategie</th>
-              <th className="py-2.5 px-3 text-center">Zeilen (L / C)</th>
-              <th className="py-2.5 px-3">Status</th>
-              <th className="py-2.5 px-3 text-right">Aktionen</th>
+              <th className="py-2.5 px-3 w-10">{t('sync_matrix.overview.col_active')}</th>
+              <th className="py-2.5 px-3">{t('sync_matrix.overview.col_local_table')}</th>
+              <th className="py-2.5 px-2 text-center w-12">{t('sync_matrix.overview.col_direction')}</th>
+              <th className="py-2.5 px-3">{t('sync_matrix.overview.col_cloud_target')}</th>
+              <th className="py-2.5 px-3">{t('sync_matrix.overview.col_strategy')}</th>
+              <th className="py-2.5 px-3 text-center">{t('sync_matrix.overview.col_rows')}</th>
+              <th className="py-2.5 px-3">{t('sync_matrix.overview.col_status')}</th>
+              <th className="py-2.5 px-3 text-right">{t('sync_matrix.overview.col_actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 text-slate-700 dark:text-slate-200">
@@ -163,12 +165,12 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
                     {hasConflict ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
                         <AlertTriangle className="w-3 h-3" />
-                        Konflikt
+                        {t('sync_matrix.overview.status_conflict')}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
                         <CheckCircle2 className="w-3 h-3" />
-                        In-Sync
+                        {t('sync_matrix.overview.status_in_sync')}
                       </span>
                     )}
                   </td>
@@ -176,7 +178,7 @@ export const SyncMatrixOverview: React.FC<SyncMatrixOverviewProps> = ({
                     <button
                       onClick={() => onSelectRule(rule)}
                       className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-600 dark:text-slate-300 transition-colors"
-                      title="Replikations-Regel & Feldzuordnung bearbeiten"
+                      title={t('sync_matrix.overview.edit_rule_title')}
                     >
                       <Settings2 className="w-4 h-4" />
                     </button>

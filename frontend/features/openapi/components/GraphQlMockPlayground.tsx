@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { Play, Copy, Check, Sparkles, Database, Layers, RefreshCw } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface GraphQlMockPlaygroundProps {
 }
 
 export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ tables, updateTable }) => {
+  const { t } = useTranslation();
   const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id || '');
   const [copied, setCopied] = useState(false);
   const [executionTime, setExecutionTime] = useState<number | null>(null);
@@ -131,7 +133,7 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 text-fuchsia-400 font-bold">
             <Sparkles size={16} />
-            <span>GraphQL Schema &amp; Playground</span>
+            <span>{t('openapi.graphql.title')}</span>
           </div>
 
           <div className="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1">
@@ -143,7 +145,7 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
             >
               {tables.map((t) => (
                 <option key={t.id} value={t.id} className="bg-slate-900 text-slate-200">
-                  {t.name} ({t.data?.length || 0} Datensätze)
+                  {t('openapi.graphql.records_count', { name: t.name, count: t.data?.length || 0 })}
                 </option>
               ))}
             </select>
@@ -162,7 +164,7 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
             className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 flex items-center gap-1 cursor-pointer transition-colors text-[11px]"
           >
             {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-            <span>{copied ? 'Kopiert!' : 'SDL Schema kopieren'}</span>
+            <span>{copied ? t('openapi.graphql.copied') : t('openapi.graphql.copy_sdl')}</span>
           </button>
 
           <button
@@ -170,7 +172,7 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
             className="px-3.5 py-1 bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors text-xs shadow-2xs"
           >
             <Play size={12} />
-            <span>Query Ausführen</span>
+            <span>{t('openapi.graphql.run_query')}</span>
           </button>
         </div>
       </div>
@@ -180,8 +182,8 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
         {/* Left: Query & Variables Editor */}
         <div className="flex flex-col border-r border-slate-800 bg-slate-950">
           <div className="bg-slate-900/80 px-3 py-1.5 border-b border-slate-800 flex justify-between items-center text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-            <span>GraphQL Query / Mutation</span>
-            <span className="text-fuchsia-400">Endpoint: /api/graphql</span>
+            <span>{t('openapi.graphql.query_header')}</span>
+            <span className="text-fuchsia-400">{t('openapi.graphql.endpoint')}</span>
           </div>
           <textarea
             value={queryText}
@@ -193,7 +195,7 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
           {/* Variables panel */}
           <div className="border-t border-slate-800 h-28 flex flex-col bg-slate-900/40">
             <div className="bg-slate-900 px-3 py-1 border-b border-slate-800 text-[10px] text-slate-400 font-semibold uppercase">
-              Variables (JSON)
+              {t('openapi.graphql.variables_header')}
             </div>
             <textarea
               value={variablesText}
@@ -207,8 +209,8 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
         {/* Right: Response Viewer */}
         <div className="flex flex-col bg-slate-950">
           <div className="bg-slate-900/80 px-3 py-1.5 border-b border-slate-800 flex justify-between items-center text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-            <span>Server Response (JSON)</span>
-            <span className="text-emerald-400">HTTP 200 OK</span>
+            <span>{t('openapi.graphql.response_header')}</span>
+            <span className="text-emerald-400">{t('openapi.graphql.http_ok')}</span>
           </div>
           <textarea
             readOnly

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { Send, Plus, Trash2, Check, Radio, Globe, Shield, RefreshCw, Key, AlertCircle } from 'lucide-react';
 import { eventBus } from '../../../services/eventBus';
@@ -30,6 +31,7 @@ interface WebhookDispatcherConsoleProps {
 }
 
 export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> = ({ tables }) => {
+  const { t } = useTranslation();
   const [webhooks, setWebhooks] = useState<WebhookConfig[]>([
     {
       id: 'wh_1',
@@ -61,7 +63,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
   const handleAddWebhook = () => {
     const newWh: WebhookConfig = {
       id: `wh_${Date.now()}`,
-      name: `Neuer Webhook #${webhooks.length + 1}`,
+      name: t('openapi.webhooks.new_webhook_name', { num: webhooks.length + 1 }),
       url: 'https://api.mein-unternehmen.de/webhooks',
       secret: `whsec_${Math.random().toString(36).substring(2)}${Math.random().toString(36).substring(2)}`,
       events: ['table.inserted'],
@@ -129,10 +131,10 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 text-blue-400 font-bold">
             <Radio size={16} />
-            <span>Outbound Webhook Dispatcher &amp; Event-Stream</span>
+            <span>{t('openapi.webhooks.title')}</span>
           </div>
           <span className="text-[11px] text-slate-400">
-            Signierte HMAC-SHA256 Payloads an externe REST-Endpunkte bei Datenbank-Ereignissen
+            {t('openapi.webhooks.subtitle')}
           </span>
         </div>
 
@@ -140,7 +142,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
           onClick={handleAddWebhook}
           className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
         >
-          <Plus size={13} /> Neuer Endpunkt
+          <Plus size={13} /> {t('openapi.webhooks.new_endpoint')}
         </button>
       </div>
 
@@ -149,7 +151,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
         {/* Left Column: Webhook List */}
         <div className="md:col-span-4 bg-slate-950/70 border-r border-slate-800 p-3 flex flex-col gap-2 overflow-y-auto">
           <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider pb-1">
-            Konfigurierte Webhook-Ziele ({webhooks.length})
+            {t('openapi.webhooks.configured_targets', { count: webhooks.length })}
           </div>
 
           {webhooks.map((wh) => (
@@ -190,7 +192,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
               {/* Webhook Settings Box */}
               <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                 <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                  <div className="font-bold text-slate-200 text-xs">Endpunkt-Einstellungen:</div>
+                  <div className="font-bold text-slate-200 text-xs">{t('openapi.webhooks.endpoint_settings')}</div>
                   <label className="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-300">
                     <input
                       type="checkbox"
@@ -198,13 +200,13 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
                       onChange={(e) => handleUpdateWebhook({ enabled: e.target.checked })}
                       className="rounded text-blue-600"
                     />
-                    <span>Aktiviert</span>
+                    <span>{t('openapi.webhooks.enabled')}</span>
                   </label>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-400 font-medium mb-1">Bezeichnung:</label>
+                    <label className="block text-slate-400 font-medium mb-1">{t('openapi.webhooks.label_name')}</label>
                     <input
                       type="text"
                       value={selectedWebhook.name}
@@ -214,7 +216,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 font-medium mb-1">Webhook URL:</label>
+                    <label className="block text-slate-400 font-medium mb-1">{t('openapi.webhooks.label_url')}</label>
                     <input
                       type="url"
                       value={selectedWebhook.url}
@@ -226,7 +228,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
 
                 <div>
                   <label className="block text-slate-400 font-medium mb-1">
-                    HMAC Secret Key (für `X-Hub-Signature-256` Validierung):
+                    {t('openapi.webhooks.label_secret')}
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -245,7 +247,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
                       }
                       className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 flex items-center gap-1 cursor-pointer"
                     >
-                      <RefreshCw size={12} /> Neu generieren
+                      <RefreshCw size={12} /> {t('openapi.webhooks.regenerate')}
                     </button>
                   </div>
                 </div>
@@ -256,7 +258,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
                 <div className="flex justify-between items-center">
                   <div className="font-bold text-blue-300 flex items-center gap-1.5">
                     <Send size={14} />
-                    <span>Test-Payload an {selectedWebhook.name} senden</span>
+                    <span>{t('openapi.webhooks.send_test_to', { name: selectedWebhook.name })}</span>
                   </div>
 
                   <button
@@ -265,28 +267,28 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
                     className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg flex items-center gap-1.5 cursor-pointer shadow-md disabled:opacity-50"
                   >
                     <Send size={13} />
-                    <span>{isDispatching ? 'Sendet HTTP POST...' : 'Jetzt Test-Event senden'}</span>
+                    <span>{isDispatching ? t('openapi.webhooks.sending') : t('openapi.webhooks.send_test_btn')}</span>
                   </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-slate-400 font-medium mb-1">Event-Typ:</label>
+                    <label className="block text-slate-400 font-medium mb-1">{t('openapi.webhooks.event_type')}</label>
                     <select
                       value={selectedEvent}
                       onChange={(e) => setSelectedEvent(e.target.value)}
                       className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-xs font-semibold"
                     >
-                      <option value="table.inserted">table.inserted (Neuer Datensatz)</option>
-                      <option value="table.updated">table.updated (Datensatz aktualisiert)</option>
-                      <option value="table.deleted">table.deleted (Datensatz gelöscht)</option>
-                      <option value="form.submitted">form.submitted (Formular abgesendet)</option>
-                      <option value="report.exported">report.exported (PDF/Excel Export)</option>
+                      <option value="table.inserted">{t('openapi.webhooks.evt_inserted')}</option>
+                      <option value="table.updated">{t('openapi.webhooks.evt_updated')}</option>
+                      <option value="table.deleted">{t('openapi.webhooks.evt_deleted')}</option>
+                      <option value="form.submitted">{t('openapi.webhooks.evt_form')}</option>
+                      <option value="report.exported">{t('openapi.webhooks.evt_report')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 font-medium mb-1">Entität / Tabelle:</label>
+                    <label className="block text-slate-400 font-medium mb-1">{t('openapi.webhooks.entity_table')}</label>
                     <select
                       value={selectedTableId}
                       onChange={(e) => setSelectedTableId(e.target.value)}
@@ -304,10 +306,10 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
 
               {/* Dispatch Logs */}
               <div className="space-y-2">
-                <div className="font-bold text-slate-300 text-xs">Letzte Webhook-Dispatches ({logs.length}):</div>
+                <div className="font-bold text-slate-300 text-xs">{t('openapi.webhooks.recent_dispatches', { count: logs.length })}</div>
                 {logs.length === 0 ? (
                   <div className="p-6 text-center text-slate-500 bg-slate-950 rounded-xl border border-slate-800">
-                    Noch keine Test-Events gesendet. Klicken Sie auf "Jetzt Test-Event senden".
+                    {t('openapi.webhooks.no_dispatches')}
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -334,18 +336,18 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
                         </div>
 
                         <div className="text-[10px] text-slate-400 truncate">
-                          Header Signature: <span className="text-amber-400">{log.signature}</span>
+                          {t('openapi.webhooks.header_signature')} <span className="text-amber-400">{log.signature}</span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 pt-1">
                           <div>
-                            <div className="text-[9px] text-slate-500 uppercase">Request Payload:</div>
+                            <div className="text-[9px] text-slate-500 uppercase">{t('openapi.webhooks.request_payload')}</div>
                             <pre className="p-2 bg-slate-900 rounded border border-slate-800 text-slate-300 overflow-x-auto max-h-24">
                               {JSON.stringify(log.requestPayload, null, 2)}
                             </pre>
                           </div>
                           <div>
-                            <div className="text-[9px] text-slate-500 uppercase">Response Body:</div>
+                            <div className="text-[9px] text-slate-500 uppercase">{t('openapi.webhooks.response_body')}</div>
                             <pre className="p-2 bg-slate-900 rounded border border-slate-800 text-emerald-400 overflow-x-auto max-h-24">
                               {log.responseBody}
                             </pre>
@@ -358,7 +360,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
               </div>
             </>
           ) : (
-            <div className="text-center py-20 text-slate-500">Wählen Sie links einen Webhook aus.</div>
+            <div className="text-center py-20 text-slate-500">{t('openapi.webhooks.select_left')}</div>
           )}
         </div>
       </div>

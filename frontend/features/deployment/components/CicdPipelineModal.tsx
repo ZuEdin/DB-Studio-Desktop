@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   CiConfig, 
   CiProvider, 
@@ -35,6 +36,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
   onClose,
   onShowToast
 }) => {
+  const { t } = useTranslation();
   const [config, setConfig] = useState<CiConfig>({
     provider: 'github',
     projectName: projectName || 'DBStudioApp',
@@ -62,7 +64,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
     navigator.clipboard.writeText(yamlContent);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    onShowToast?.(`${filename} in die Zwischenablage kopiert!`, 'success');
+    onShowToast?.(t('mid_mod.deployment.cicd_copied_toast', { filename }), 'success');
   };
 
   const handleDownloadZip = async () => {
@@ -85,9 +87,9 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      onShowToast?.('CI/CD Pipeline-Paket erfolgreich heruntergeladen!', 'success');
+      onShowToast?.(t('mid_mod.deployment.cicd_zip_toast'), 'success');
     } catch (e: any) {
-      onShowToast?.(`Fehler beim ZIP-Download: ${e.message}`, 'error');
+      onShowToast?.(t('mid_mod.deployment.cicd_zip_error', { message: e.message }), 'error');
     }
   };
 
@@ -102,13 +104,13 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white">Automatisierter CI/CD Pipeline Generator</h3>
+                <h3 className="text-base font-bold text-white">{t('mid_mod.deployment.cicd_title')}</h3>
                 <span className="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
-                  GitHub &amp; GitLab
+                  {t('mid_mod.deployment.cicd_badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Vorkonfigurierte Pipelines für Tests, Docker Multi-Arch Builds, DB-Migrationen &amp; Cloud Deployment
+                {t('mid_mod.deployment.cicd_subtitle')}
               </p>
             </div>
           </div>
@@ -123,7 +125,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
         {/* Configuration Bar */}
         <div className="px-6 py-3.5 bg-slate-950/90 border-b border-slate-800 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="text-slate-400 font-medium block mb-1">CI/CD Plattform:</label>
+            <label className="text-slate-400 font-medium block mb-1">{t('mid_mod.deployment.cicd_platform')}</label>
             <select
               value={config.provider}
               onChange={(e) => setConfig(prev => ({ ...prev, provider: e.target.value as CiProvider }))}
@@ -135,7 +137,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
           </div>
 
           <div>
-            <label className="text-slate-400 font-medium block mb-1">Deployment Ziel:</label>
+            <label className="text-slate-400 font-medium block mb-1">{t('mid_mod.deployment.cicd_target')}</label>
             <select
               value={config.targetCloud}
               onChange={(e) => setConfig(prev => ({ ...prev, targetCloud: e.target.value as CloudDeployTarget }))}
@@ -149,7 +151,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
           </div>
 
           <div>
-            <label className="text-slate-400 font-medium block mb-1">Container Registry:</label>
+            <label className="text-slate-400 font-medium block mb-1">{t('mid_mod.deployment.cicd_registry')}</label>
             <select
               value={config.registry}
               onChange={(e) => setConfig(prev => ({ ...prev, registry: e.target.value as any }))}
@@ -161,7 +163,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
           </div>
 
           <div>
-            <label className="text-slate-400 font-medium block mb-1">Git Branch:</label>
+            <label className="text-slate-400 font-medium block mb-1">{t('mid_mod.deployment.cicd_branch')}</label>
             <input
               type="text"
               value={config.branch}
@@ -180,7 +182,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
               onChange={(e) => setConfig(prev => ({ ...prev, enableLintAndTest: e.target.checked }))}
               className="rounded bg-slate-800 border-slate-700 text-blue-500"
             />
-            <span>ESLint &amp; Unit Tests</span>
+            <span>{t('mid_mod.deployment.cicd_lint')}</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer">
@@ -190,7 +192,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
               onChange={(e) => setConfig(prev => ({ ...prev, enableSecurityScan: e.target.checked }))}
               className="rounded bg-slate-800 border-slate-700 text-indigo-500"
             />
-            <span className="flex items-center gap-1"><ShieldCheck size={13} className="text-indigo-400" /> Trivy Security Scan</span>
+            <span className="flex items-center gap-1"><ShieldCheck size={13} className="text-indigo-400" /> {t('mid_mod.deployment.cicd_security')}</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer">
@@ -200,7 +202,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
               onChange={(e) => setConfig(prev => ({ ...prev, enableDbMigration: e.target.checked }))}
               className="rounded bg-slate-800 border-slate-700 text-emerald-500"
             />
-            <span className="flex items-center gap-1"><Database size={13} className="text-emerald-400" /> Auto DB-Migration</span>
+            <span className="flex items-center gap-1"><Database size={13} className="text-emerald-400" /> {t('mid_mod.deployment.cicd_migration')}</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer">
@@ -210,7 +212,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
               onChange={(e) => setConfig(prev => ({ ...prev, enableSlackNotification: e.target.checked }))}
               className="rounded bg-slate-800 border-slate-700 text-amber-500"
             />
-            <span className="flex items-center gap-1"><Bell size={13} className="text-amber-400" /> Slack Status-Webhook</span>
+            <span className="flex items-center gap-1"><Bell size={13} className="text-amber-400" /> {t('mid_mod.deployment.cicd_slack')}</span>
           </label>
         </div>
 
@@ -218,7 +220,7 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-4 flex-1">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-300">Generierte Pipeline-Konfiguration:</span>
+              <span className="text-xs font-bold text-slate-300">{t('mid_mod.deployment.cicd_generated_label')}</span>
               <code className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-blue-400 border border-slate-700">
                 {filePath}
               </code>
@@ -229,14 +231,14 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all cursor-pointer"
               >
                 {copied ? <Check size={13} /> : <Copy size={13} />}
-                <span>{copied ? 'Kopiert!' : 'YAML Kopieren'}</span>
+                <span>{copied ? t('mid_mod.deployment.cicd_copied_btn') : t('mid_mod.deployment.cicd_copy_btn')}</span>
               </button>
               <button
                 onClick={handleDownloadZip}
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
               >
                 <Download size={13} />
-                <span>ZIP Herunterladen</span>
+                <span>{t('mid_mod.deployment.cicd_download_zip')}</span>
               </button>
             </div>
           </div>
@@ -250,13 +252,13 @@ export const CicdPipelineModal: React.FC<CicdPipelineModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <Sparkles size={14} className="text-blue-400" />
-            <span>Bereit für automatisierte Zero-Downtime Deployments</span>
+            <span>{t('mid_mod.deployment.cicd_footer')}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition-all"
           >
-            Schließen
+            {t('mid_mod.deployment.close_btn')}
           </button>
         </div>
       </div>

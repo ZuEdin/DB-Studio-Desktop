@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Layers, Plus, Trash2, Check, GitCommit } from 'lucide-react';
 import { Table } from '../../../types/index';
 
@@ -23,6 +24,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
   tables,
   onApplyCteSql,
 }) => {
+  const { t } = useTranslation();
   const [ctes, setCtes] = useState<CteBlock[]>([
     {
       id: 'cte_1',
@@ -64,7 +66,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
         <div className="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <GitCommit size={20} className="text-purple-400" />
-            <h3 className="font-bold text-base">CTE (Common Table Expressions) & Rekursions-Builder</h3>
+            <h3 className="font-bold text-base">{t('queries.cte.title')}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
@@ -77,7 +79,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
             <div key={cte.id} className="border border-slate-300 rounded-lg p-4 bg-slate-50 space-y-3">
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-3">
-                  <span className="font-bold text-slate-800">CTE #{idx + 1} Name:</span>
+                  <span className="font-bold text-slate-800">{t('queries.cte.cte_name_label', { index: idx + 1 })}</span>
                   <input
                     type="text"
                     value={cte.name}
@@ -99,7 +101,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
                       }}
                       className="rounded text-purple-600 focus:ring-purple-500"
                     />
-                    <span>Rekursiv (UNION ALL Hierarchie)</span>
+                    <span>{t('queries.cte.recursive_label')}</span>
                   </label>
                 </div>
 
@@ -116,7 +118,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
               {/* Anchor SQL */}
               <div>
                 <label className="block font-bold mb-1 text-slate-700">
-                  {cte.isRecursive ? '1. Anker-Abfrage (Start-Knoten):' : 'Abfrage-Definition:'}
+                  {cte.isRecursive ? t('queries.cte.anchor_sql_label') : t('queries.cte.query_def_label')}
                 </label>
                 <textarea
                   rows={3}
@@ -134,7 +136,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
               {cte.isRecursive && (
                 <div>
                   <label className="block font-bold mb-1 text-purple-800">
-                    2. Rekursions-Abfrage (UNION ALL Verknüpfung):
+                    {t('queries.cte.recursive_sql_label')}
                   </label>
                   <textarea
                     rows={3}
@@ -153,7 +155,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
 
           {/* Main SQL */}
           <div>
-            <label className="block font-bold mb-1 text-slate-800">Haupt-SELECT Anweisung:</label>
+            <label className="block font-bold mb-1 text-slate-800">{t('queries.cte.main_select_label')}</label>
             <input
               type="text"
               value={mainSelect}
@@ -164,7 +166,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
 
           {/* Complete Generated SQL Preview */}
           <div>
-            <label className="block font-bold mb-1 text-slate-800 font-mono">Generiertes CTE SQL:</label>
+            <label className="block font-bold mb-1 text-slate-800 font-mono">{t('queries.cte.generated_sql_label')}</label>
             <div className="bg-slate-900 text-emerald-400 p-3 rounded font-mono text-xs overflow-x-auto border border-slate-800 whitespace-pre">
               {fullSql}
             </div>
@@ -188,11 +190,11 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
             }
             className="flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900"
           >
-            <Plus size={14} /> CTE hinzufügen
+            <Plus size={14} /> {t('queries.cte.add_cte')}
           </button>
           <div className="flex gap-2">
             <button onClick={onClose} className="px-3.5 py-1.5 rounded border border-slate-300 bg-white font-medium">
-              Abbrechen
+              {t('queries.common.cancel')}
             </button>
             <button
               onClick={() => {
@@ -202,7 +204,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
               className="px-4 py-1.5 rounded bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1.5 shadow-2xs"
             >
               <Check size={14} />
-              <span>CTE-Abfrage übernehmen</span>
+              <span>{t('queries.cte.apply_cte')}</span>
             </button>
           </div>
         </div>

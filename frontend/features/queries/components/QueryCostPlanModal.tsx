@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Query, Table, DbType } from '../../../types';
 import { Activity, Database, AlertTriangle, CheckCircle, Clock, Search, ArrowRight, Zap, Sparkles } from 'lucide-react';
 import { quoteIdentifier } from '../../../utils/generators/common';
@@ -31,6 +32,7 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
   dbType,
   onApplyOptimization,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const [appliedIndices, setAppliedIndices] = useState<string[]>([]);
@@ -99,8 +101,8 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-indigo-400" />
             <div>
-              <h3 className="font-bold text-base">Ausführungsplan & Performance-Analyse (EXPLAIN)</h3>
-              <p className="text-xs text-slate-400">Kostenschätzung und automatische Index-Optimierungsempfehlungen</p>
+              <h3 className="font-bold text-base">{t('queries.cost_plan.title')}</h3>
+              <p className="text-xs text-slate-400">{t('queries.cost_plan.subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-md">
@@ -113,26 +115,26 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
           {/* Summary KPIs */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-              <span className="text-[11px] text-slate-500 font-bold uppercase block">Geschätzte Abfragekosten</span>
+              <span className="text-[11px] text-slate-500 font-bold uppercase block">{t('queries.cost_plan.estimated_cost')}</span>
               <span className="text-xl font-mono font-bold text-slate-800">
-                {Math.round(totalEstimatedCost)} <span className="text-xs font-normal text-slate-500">Cost Units</span>
+                {Math.round(totalEstimatedCost)} <span className="text-xs font-normal text-slate-500">{t('queries.cost_plan.cost_units')}</span>
               </span>
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-              <span className="text-[11px] text-slate-500 font-bold uppercase block">Ausführungs-Timeout</span>
+              <span className="text-[11px] text-slate-500 font-bold uppercase block">{t('queries.cost_plan.timeout_label')}</span>
               <span className="text-xl font-mono font-bold text-emerald-600">5.000 ms</span>
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-              <span className="text-[11px] text-slate-500 font-bold uppercase block">Vorschau-Limit</span>
+              <span className="text-[11px] text-slate-500 font-bold uppercase block">{t('queries.cost_plan.preview_limit')}</span>
               <span className="text-xl font-mono font-bold text-indigo-600">LIMIT 500</span>
             </div>
           </div>
 
           {/* Execution Nodes */}
           <div>
-            <h4 className="text-xs font-bold text-slate-700 uppercase mb-2">Ausführungsschritte (Query Plan Tree)</h4>
+            <h4 className="text-xs font-bold text-slate-700 uppercase mb-2">{t('queries.cost_plan.steps_heading')}</h4>
             <div className="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
               {steps.map((step) => {
                 const isSeq = step.nodeType === 'Seq Scan';
@@ -160,7 +162,7 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
                           {step.targetTable} {step.targetColumn ? `(${step.targetColumn})` : ''}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          ~{step.estimatedRows} Zeilen geschätzt • Kostenfaktor: {Math.round(step.cost)}
+                          {t('queries.cost_plan.rows_est', { rows: step.estimatedRows, cost: Math.round(step.cost) })}
                         </div>
                       </div>
                     </div>
@@ -169,14 +171,14 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
                       <div>
                         {isOptimized ? (
                           <span className="flex items-center gap-1 text-emerald-600 font-bold text-[11px]">
-                            <CheckCircle size={14} /> Index aktiv
+                            <CheckCircle size={14} /> {t('queries.cost_plan.index_active')}
                           </span>
                         ) : (
                           <button
                             onClick={() => handleApplyIndex(step.recommendation!)}
                             className="flex items-center gap-1 bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded text-[11px] font-bold shadow-2xs transition-colors"
                           >
-                            <Zap size={12} /> Index erstellen
+                            <Zap size={12} /> {t('queries.cost_plan.create_index')}
                           </button>
                         )}
                       </div>
@@ -189,9 +191,9 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
 
           {/* Dialect Info */}
           <div className="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs font-mono">
-            <span className="text-indigo-400 font-bold block mb-1">SQL-Dialekt Engine & Injection-Schutz:</span>
+            <span className="text-indigo-400 font-bold block mb-1">{t('queries.cost_plan.dialect_engine')}</span>
             <p className="text-slate-400 text-[11px] leading-relaxed">
-              Parameter werden als typsichere <b>Prepared Statements</b> gebunden (`:p1`, `$1`, `@param`). Vollständige Isolation gegen SQL-Injektionen und native Dialekt-Optimierung für {dbType}.
+              {t('queries.cost_plan.dialect_desc', { dbType })}
             </p>
           </div>
         </div>
@@ -202,7 +204,7 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100"
           >
-            Schließen
+            {t('queries.common.close')}
           </button>
         </div>
       </div>

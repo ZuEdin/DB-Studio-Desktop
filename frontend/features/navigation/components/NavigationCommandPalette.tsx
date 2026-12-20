@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Command } from 'lucide-react';
 import { NavigationItem } from '../../../types/index';
 import { renderNavIconComponent } from '../utils/navigationIcons';
@@ -20,6 +21,7 @@ export const NavigationCommandPalette: React.FC<NavigationCommandPaletteProps> =
   filteredSearchList,
   showMessage
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -29,7 +31,7 @@ export const NavigationCommandPalette: React.FC<NavigationCommandPaletteProps> =
           <Command size={18} className="text-slate-500 animate-spin" />
           <input
             type="text"
-            placeholder="Suche nach Tabellen, Berichten, Formularen, Custom Pages..."
+            placeholder={t('navigation.palette.placeholder')}
             value={commandSearch}
             onChange={e => setCommandSearch(e.target.value)}
             className="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none font-medium"
@@ -39,18 +41,18 @@ export const NavigationCommandPalette: React.FC<NavigationCommandPaletteProps> =
             onClick={onClose}
             className="text-xs text-slate-400 hover:text-slate-600 bg-slate-200 border border-slate-300 rounded-lg px-2 py-1 font-mono cursor-pointer"
           >
-            ESC
+            {t('navigation.palette.esc')}
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
           <span className="text-[10px] uppercase tracking-wider font-extrabold text-slate-400 px-3 py-1.5 block">
-            Command Palette Link Index ({filteredSearchList.length} Resultate gefunden)
+            {t('navigation.palette.index_header', { count: filteredSearchList.length })}
           </span>
 
           {filteredSearchList.length === 0 ? (
             <div className="p-8 text-center text-slate-400 text-xs">
-              Keine passenden Seiten oder Menüpfade für "{commandSearch}" gefunden.
+              {t('navigation.palette.no_results', { query: commandSearch })}
             </div>
           ) : (
             filteredSearchList.map(it => (
@@ -59,8 +61,8 @@ export const NavigationCommandPalette: React.FC<NavigationCommandPaletteProps> =
                 onClick={() => {
                   onClose();
                   showMessage(
-                    'Navigation Trigger',
-                    `Power Palette leitet weiter zu: ${it.route} (Rollenbeschränkung: [${it.requiredRoles.join(', ')}])`,
+                    t('navigation.palette.nav_trigger'),
+                    t('navigation.palette.nav_redirect', { route: it.route, roles: it.requiredRoles.join(', ') }),
                     'success'
                   );
                 }}
@@ -81,7 +83,7 @@ export const NavigationCommandPalette: React.FC<NavigationCommandPaletteProps> =
                     </span>
                   ))}
                   <span className="text-[11px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity ml-2">
-                    Öffnen ↵
+                    {t('navigation.palette.open_enter')}
                   </span>
                 </div>
               </button>
@@ -90,7 +92,7 @@ export const NavigationCommandPalette: React.FC<NavigationCommandPaletteProps> =
         </div>
 
         <div className="bg-slate-50 border-t border-slate-100 p-2 text-center text-[10px] text-slate-400 font-medium">
-          Tipp: Navigieren Sie blitzschnell im generierten Workspace mit der vollautomatischen Command Palette!
+          {t('navigation.palette.footer_tip')}
         </div>
       </div>
     </div>

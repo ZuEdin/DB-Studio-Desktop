@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field, LockInfo, Relationship, ValidationRule } from '../../types';
 import { DATA_TYPES } from '../../config/dataTypes';
 import { TableDesignerToolbar } from './components/TableDesignerToolbar';
@@ -34,6 +35,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
   showConfirmation,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'fields' | 'sql' | 'indexes'>('fields');
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
@@ -113,7 +115,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
     if (isReadOnly) return;
     const newField: Field = {
       id: crypto.randomUUID(),
-      name: `Feld${fields.length + 1}`,
+      name: t('tables.designer.default_field_name', { num: fields.length + 1 }),
       type: 'VARCHAR',
       length: 255,
       allowNull: true,
@@ -165,7 +167,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
   const removeField = (id: string) => {
     if (isReadOnly) return;
     const fieldObj = fields.find((f) => f.id === id);
-    const fieldName = fieldObj?.name || 'Unbekanntes Feld';
+    const fieldName = fieldObj?.name || t('tables.designer.unknown_field');
 
     const isUsedInRelationship = relationships.some(
       (rel) =>
@@ -178,11 +180,11 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
     if (isUsedInRelationship) {
       if (showConfirmation) {
         showConfirmation(
-          'Feld löschen?',
-          `Das Feld "${fieldName}" wird in Tabellenverknüpfungen verwendet. Möchten Sie es wirklich löschen?`,
+          t('tables.designer.delete_field_title'),
+          t('tables.designer.delete_field_in_rel', { name: fieldName }),
           performDelete
         );
-      } else if (window.confirm(`Das Feld "${fieldName}" wird in einer Beziehung verwendet. Wirklich löschen?`)) {
+      } else if (window.confirm(t('tables.designer.delete_field_in_rel_confirm', { name: fieldName }))) {
         performDelete();
       }
     } else {
@@ -252,7 +254,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
       {isLockedByMe && (
         <div className="bg-emerald-50 text-emerald-800 px-6 py-2 text-xs font-semibold flex items-center gap-2 border-b border-emerald-100 shrink-0">
           <UserCheck size={14} />
-          Bearbeitungsmodus: Für andere Benutzer gesperrt.
+          {t('tables.designer.locked_by_me')}
         </div>
       )}
 
@@ -262,7 +264,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-lg border border-slate-200 shadow-2xs">
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Tabellenname
+              {t('tables.designer.table_name_label')}
             </label>
             <input
               type="text"
@@ -274,14 +276,14 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Beschreibung (Optional)
+              {t('tables.designer.description_label')}
             </label>
             <input
               type="text"
               value={tableDescription || ''}
               disabled={isReadOnly}
               onChange={(e) => setTableDescription(e.target.value)}
-              placeholder="Zweck und Kontext dieser Tabelle..."
+              placeholder={t('tables.designer.description_placeholder')}
               className="w-full border border-slate-300 rounded-lg p-2 text-sm disabled:bg-slate-100 disabled:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
           </div>

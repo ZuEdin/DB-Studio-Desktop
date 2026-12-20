@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DockerStackConfig, GeneratedDeploymentFile } from './types';
 import { DockerComposeGenerator } from './services/dockerComposeGenerator';
 import { DockerfileGenerators } from './services/dockerfileGenerators';
@@ -31,6 +32,7 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
   onClose,
   onAddToast
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'topology' | 'config' | 'files' | 'deploy'>('topology');
   const [isDeploying, setIsDeploying] = useState(false);
 
@@ -94,24 +96,24 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
   }, [config, tables, relationships]);
 
   const handleDownloadZip = () => {
-    useDisclaimerStore.getState().requireConfirmation(`Docker Deployment Export (${config.projectName})`, async () => {
+    useDisclaimerStore.getState().requireConfirmation(t('mid_mod.deployment.deployer_confirm_zip', { name: config.projectName }), async () => {
       try {
         await ZipPackageService.downloadDeploymentZip(config.projectName, generatedFiles);
-        onAddToast('Docker Deployment Paket (.zip) erfolgreich heruntergeladen!', 'success');
+        onAddToast(t('mid_mod.deployment.deployer_zip_toast'), 'success');
       } catch (e: any) {
-        onAddToast(`Download fehlgeschlagen: ${e.message}`, 'error');
+        onAddToast(t('mid_mod.deployment.deployer_zip_err', { message: e.message }), 'error');
       }
     });
   };
 
   const handleDeployToBridge = () => {
-    useDisclaimerStore.getState().requireConfirmation(`Container Deployment via Bridge (${config.projectName})`, async () => {
+    useDisclaimerStore.getState().requireConfirmation(t('mid_mod.deployment.deployer_confirm_bridge', { name: config.projectName }), async () => {
       const bridgeStore = useBridgeStore.getState();
       setIsDeploying(true);
       try {
         const isOnline = await bridgeStore.checkHealth();
         if (!isOnline) {
-          onAddToast('Lokale PC-Bridge ist offline. Bitte starten Sie die Bridge.', 'warning');
+          onAddToast(t('mid_mod.deployment.deployer_bridge_offline'), 'warning');
           bridgeStore.setRunnerModalOpen(true);
           setIsDeploying(false);
           return;
@@ -139,10 +141,10 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
         };
 
         await bridgeStore.deployProject(payload);
-        onAddToast('Container-Stack erfolgreich an lokale Bridge übertragen!', 'success');
+        onAddToast(t('mid_mod.deployment.deployer_bridge_ok'), 'success');
         bridgeStore.setRunnerModalOpen(true);
       } catch (err: any) {
-        onAddToast(`Fehler bei Übertragung: ${err.message}`, 'error');
+        onAddToast(t('mid_mod.deployment.deployer_bridge_err', { message: err.message }), 'error');
       } finally {
         setIsDeploying(false);
       }
@@ -161,13 +163,17 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
             </div>
             <div>
               <h3 className="font-bold text-base text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                1-Klick Docker Compose & Cloud Deployer
+                {t('mid_mod.deployment.deployer_title')}
                 <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-300 dark:border-emerald-800">
-                  Ready to Ship
+                  {t('mid_mod.deployment.deployer_badge')}
                 </span>
               </h3>
               <p className="text-xs text-slate-500">
-                Schlüsselfertige Multi-Container Setups ({config.dbEngine.toUpperCase()} + {config.backendLanguage.toUpperCase()} + {config.reverseProxy.toUpperCase()})
+                {t('mid_mod.deployment.deployer_subtitle', {
+                  db: config.dbEngine.toUpperCase(),
+                  backend: config.backendLanguage.toUpperCase(),
+                  proxy: config.reverseProxy.toUpperCase(),
+                })}
               </p>
             </div>
           </div>
@@ -182,10 +188,10 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
         {/* Tab Navigation */}
         <div className="flex border-b border-slate-200 dark:border-slate-800 px-6 gap-2 bg-slate-50/50 dark:bg-slate-950/30">
           {[
-            { id: 'topology', label: 'Architektur & Stack', icon: <Layers size={14} /> },
-            { id: 'config', label: 'Service-Konfiguration', icon: <Box size={14} /> },
-            { id: 'files', label: `Dateien & Manifeste (${generatedFiles.length})`, icon: <Terminal size={14} /> },
-            { id: 'deploy', label: '1-Klick Ausführung', icon: <Play size={14} /> }
+            { id: 'topology', label: t('mid_mod.deployment.tab_topology'), icon: <Layers size={14} /> },
+            { id: 'config', label: t('mid_mod.deployment.tab_config'), icon: <Box size={14} /> },
+            { id: 'files', label: t('mid_mod.deployment.tab_files', { count: generatedFiles.length }), icon: <Terminal size={14} /> },
+            { id: 'deploy', label: t('mid_mod.deployment.tab_deploy'), icon: <Play size={14} /> }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -224,10 +230,10 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
               <div className="p-5 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-800/40 rounded-xl">
                 <h4 className="font-semibold text-sm text-indigo-900 dark:text-indigo-200 mb-2 flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-emerald-500" />
-                  Bereitstellungsschritte für Ihren Container-Stack
+                  {t('mid_mod.deployment.deploy_steps_heading')}
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Das Container-Setup beinhaltet automatisch konfigurierte Healthchecks, Persistenz-Volumes und einen initialen SQL-Seed für alle {tables.length} Tabellen.
+                  {t('mid_mod.deployment.deploy_steps_desc', { count: tables.length })}
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -236,7 +242,7 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
                     className="flex items-center justify-center gap-2 py-3 px-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-indigo-500 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 shadow-sm transition-all"
                   >
                     <Download size={16} className="text-indigo-600" />
-                    ZIP Paket herunterladen (.zip)
+                    {t('mid_mod.deployment.download_zip_btn')}
                   </button>
 
                   <button
@@ -245,17 +251,17 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
                     className="flex items-center justify-center gap-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md transition-all disabled:opacity-50"
                   >
                     <Laptop size={16} />
-                    {isDeploying ? 'Übertrage an Bridge...' : 'Auf lokalem Rechner starten (Bridge)'}
+                    {isDeploying ? t('mid_mod.deployment.bridge_deploying') : t('mid_mod.deployment.bridge_start_btn')}
                   </button>
                 </div>
               </div>
 
               {/* Terminal Snippet */}
               <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300">
-                <div className="text-slate-500 text-[11px] mb-2 font-sans font-semibold">Schnellstart im Terminal:</div>
-                <div className="text-cyan-400"># 1. In das Projektverzeichnis wechseln & starten</div>
+                <div className="text-slate-500 text-[11px] mb-2 font-sans font-semibold">{t('mid_mod.deployment.terminal_quickstart')}</div>
+                <div className="text-cyan-400">{t('mid_mod.deployment.terminal_c1')}</div>
                 <div className="text-slate-200 mt-1">chmod +x deploy.sh && ./deploy.sh</div>
-                <div className="text-cyan-400 mt-3"># Alternativ direkt mit Docker Compose:</div>
+                <div className="text-cyan-400 mt-3">{t('mid_mod.deployment.terminal_c2')}</div>
                 <div className="text-slate-200 mt-1">docker compose up -d --build</div>
               </div>
             </div>
@@ -265,21 +271,21 @@ export const DockerCloudDeployerModal: React.FC<DockerCloudDeployerModalProps> =
         {/* Footer */}
         <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/60">
           <span className="text-xs text-slate-500">
-            {generatedFiles.length} Manifeste generiert • PostgreSQL / Express / Nginx Stack
+            {t('mid_mod.deployment.footer_manifests', { count: generatedFiles.length })}
           </span>
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors"
             >
-              Schließen
+              {t('mid_mod.deployment.close_btn')}
             </button>
             <button
               onClick={handleDownloadZip}
               className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-sm transition-all"
             >
               <Download size={14} />
-              ZIP Export
+              {t('mid_mod.deployment.zip_export_btn')}
             </button>
           </div>
         </div>

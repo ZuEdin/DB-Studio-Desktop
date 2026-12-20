@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   FileCode, Download, CheckCircle2, AlertCircle, 
   Layers, Package, FileText, X, ArrowRight, Table as TableIcon,
@@ -33,6 +34,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
   onClose,
   onImportToTable,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'gaeb' | 'datanorm' | 'zugferd'>('gaeb');
   
   // GAEB State
@@ -111,7 +113,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
       const doc = GaebParser.parse(gaebText);
       setParsedGaeb(doc);
     } catch {
-      alert('Fehler beim Parsen der GAEB-Daten');
+      alert(t('mid_mod.industry_interfaces.hub_gaeb_err'));
     }
   };
 
@@ -120,7 +122,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
       const pkg = DatanormReader.parseFullPackage(datanormText);
       setParsedArticles(pkg.articles);
     } catch {
-      alert('Fehler beim Einlesen der DATANORM-Datei');
+      alert(t('mid_mod.industry_interfaces.hub_dn_err'));
     }
   };
 
@@ -180,10 +182,10 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">
-                Branchen-Schnittstellen (GAEB XML 3.3, DATANORM 5.0, ZUGFeRD 2.2)
+                {t('mid_mod.industry_interfaces.hub_title')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                X83/X84 Re-Export, 10-stufige Rabattstaffel-Matrix, §13b UStG Reverse-Charge &amp; B2G Leitweg-ID
+                {t('mid_mod.industry_interfaces.hub_subtitle')}
               </p>
             </div>
           </div>
@@ -203,7 +205,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>GAEB XML 3.3 (X83 / X84)</span>
+            <span>{t('mid_mod.industry_interfaces.tab_gaeb')}</span>
           </button>
           <button
             onClick={() => setActiveTab('datanorm')}
@@ -214,7 +216,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
             }`}
           >
             <Package className="w-3.5 h-3.5" />
-            <span>DATANORM 5.0 &amp; Rabattstaffel-Matrix</span>
+            <span>{t('mid_mod.industry_interfaces.tab_datanorm')}</span>
           </button>
           <button
             onClick={() => setActiveTab('zugferd')}
@@ -225,7 +227,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>ZUGFeRD 2.2 / XRechnung (§13b UStG)</span>
+            <span>{t('mid_mod.industry_interfaces.tab_zugferd')}</span>
           </button>
         </div>
 
@@ -236,7 +238,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-bold block mb-1">GAEB-Dateiinhalt (XML DA XML 3.3 oder GAEB 90 Text):</label>
+                  <label className="font-bold block mb-1">{t('mid_mod.industry_interfaces.gaeb_input_label')}</label>
                   <textarea
                     value={gaebText}
                     onChange={(e) => setGaebText(e.target.value)}
@@ -249,7 +251,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
                       onClick={handleParseGaeb}
                       className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded shadow"
                     >
-                      GAEB Analysieren
+                      {t('mid_mod.industry_interfaces.gaeb_analyze_btn')}
                     </button>
                     <button
                       onClick={() => {
@@ -297,19 +299,19 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
                       }}
                       className="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded font-semibold text-xs"
                     >
-                      Beispiel-GAEB laden
+                      {t('mid_mod.industry_interfaces.gaeb_load_sample')}
                     </button>
                   </div>
                 </div>
 
                 <div className="border border-slate-200 dark:border-slate-800 rounded p-3 bg-slate-50 dark:bg-slate-800/40 space-y-2">
-                  <div className="font-bold text-slate-700 dark:text-slate-200">LV-Status &amp; Re-Export</div>
+                  <div className="font-bold text-slate-700 dark:text-slate-200">{t('mid_mod.industry_interfaces.gaeb_status_heading')}</div>
                   {parsedGaeb ? (
                     <div className="space-y-2">
                       <div className="p-2 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-                        <div>Projekt: <span className="font-bold">{parsedGaeb.projectName}</span></div>
-                        <div>Nummer: <span className="font-mono">{parsedGaeb.projectNumber}</span> | Phase: X{parsedGaeb.phase}</div>
-                        <div>Positionen: {parsedGaeb.sections.reduce((acc, s) => acc + s.positions.length, 0)}</div>
+                        <div>{t('mid_mod.industry_interfaces.gaeb_proj_label')} <span className="font-bold">{parsedGaeb.projectName}</span></div>
+                        <div>{t('mid_mod.industry_interfaces.gaeb_num_label')} <span className="font-mono">{parsedGaeb.projectNumber}</span> | Phase: X{parsedGaeb.phase}</div>
+                        <div>{t('mid_mod.industry_interfaces.gaeb_pos_label')} {parsedGaeb.sections.reduce((acc, s) => acc + s.positions.length, 0)}</div>
                       </div>
                       <div className="flex gap-2 pt-1">
                         <button
@@ -317,7 +319,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
                           className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-bold flex items-center gap-1.5 shadow"
                         >
                           <Download className="w-3.5 h-3.5" />
-                          <span>GAEB XML 3.3 Re-Export (X83 / X84)</span>
+                          <span>{t('mid_mod.industry_interfaces.gaeb_reexport_btn')}</span>
                         </button>
                         {onImportToTable && (
                           <button
@@ -325,13 +327,13 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
                             className="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded font-bold flex items-center gap-1"
                           >
                             <TableIcon className="w-3.5 h-3.5" />
-                            <span>In Tabelle laden</span>
+                            <span>{t('mid_mod.industry_interfaces.gaeb_load_table_btn')}</span>
                           </button>
                         )}
                       </div>
                     </div>
                   ) : (
-                    <div className="text-slate-400 italic">Noch keine GAEB-Datei eingelesen.</div>
+                    <div className="text-slate-400 italic">{t('mid_mod.industry_interfaces.gaeb_empty')}</div>
                   )}
                 </div>
               </div>
@@ -350,7 +352,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-bold block mb-1">DATANORM.001 / DATPREIS / RAB Textzeilen:</label>
+                  <label className="font-bold block mb-1">{t('mid_mod.industry_interfaces.dn_input_label')}</label>
                   <textarea
                     value={datanormText}
                     onChange={(e) => setDatanormText(e.target.value)}
@@ -363,7 +365,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
                       onClick={handleParseDatanorm}
                       className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded shadow"
                     >
-                      DATANORM Einlesen
+                      {t('mid_mod.industry_interfaces.dn_parse_btn')}
                     </button>
                     <button
                       onClick={() => {
@@ -379,15 +381,15 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
                       }}
                       className="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded font-semibold text-xs"
                     >
-                      Beispiel-Katalog laden
+                      {t('mid_mod.industry_interfaces.dn_load_sample')}
                     </button>
                   </div>
                 </div>
 
                 <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
-                  <div className="font-bold mb-1 text-slate-700 dark:text-slate-200">DATANORM 5.0 Katalogstatus</div>
+                  <div className="font-bold mb-1 text-slate-700 dark:text-slate-200">{t('mid_mod.industry_interfaces.dn_status_heading')}</div>
                   <div className="text-slate-600 dark:text-slate-400">
-                    Geladene Artikel: <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono">{parsedArticles.length}</span>
+                    {t('mid_mod.industry_interfaces.dn_loaded_articles')} <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono">{parsedArticles.length}</span>
                   </div>
                 </div>
               </div>
@@ -406,7 +408,7 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-500 mb-1">Rechnungsnummer:</label>
+                  <label className="block text-slate-500 mb-1">{t('mid_mod.industry_interfaces.zf_inv_no')}</label>
                   <input
                     type="text"
                     value={invoiceData.invoiceNumber}
@@ -415,7 +417,7 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-500 mb-1">B2G Leitweg-ID (Behörde):</label>
+                  <label className="block text-slate-500 mb-1">{t('mid_mod.industry_interfaces.zf_leitweg_label')}</label>
                   <input
                     type="text"
                     value={invoiceData.buyer.buyerReference || ''}
@@ -429,7 +431,7 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-500 mb-1">Profil:</label>
+                  <label className="block text-slate-500 mb-1">{t('mid_mod.industry_interfaces.zf_profile_label')}</label>
                   <select
                     value={selectedProfile}
                     onChange={(e) => setSelectedProfile(e.target.value as ZugferdProfile)}
@@ -451,11 +453,11 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
                     onChange={(e) => handleToggleReverseCharge(e.target.checked)}
                     className="w-4 h-4 rounded text-blue-600"
                   />
-                  <span>§ 13b UStG Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge)</span>
+                  <span>{t('mid_mod.industry_interfaces.zf_13b_checkbox')}</span>
                 </label>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-500 font-medium">Sicherheitseinbehalt:</span>
+                  <span className="text-slate-500 font-medium">{t('mid_mod.industry_interfaces.zf_retention_label')}</span>
                   <span className="font-mono font-bold text-amber-600">{invoiceData.securityRetentionPercent || 0}% ({invoiceData.securityRetentionAmount || 0} €)</span>
                 </div>
               </div>
@@ -466,7 +468,7 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
                   className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded shadow flex items-center gap-1.5"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>Factur-X / {selectedProfile} XML generieren</span>
+                  <span>{t('mid_mod.industry_interfaces.zf_generate_btn', { profile: selectedProfile })}</span>
                 </button>
               </div>
 
@@ -478,7 +480,7 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
 
               {zugferdXml && (
                 <div className="space-y-2">
-                  <div className="font-bold text-slate-700 dark:text-slate-200">Generiertes Factur-X / CII XML:</div>
+                  <div className="font-bold text-slate-700 dark:text-slate-200">{t('mid_mod.industry_interfaces.zf_generated_xml')}</div>
                   <pre className="p-3 rounded bg-slate-950 text-emerald-400 font-mono text-[10px] max-h-48 overflow-y-auto">
                     {zugferdXml}
                   </pre>
@@ -494,7 +496,7 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
             onClick={onClose}
             className="px-4 py-1.5 text-xs font-semibold rounded bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200"
           >
-            Schließen
+            {t('mid_mod.industry_interfaces.close_btn')}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Sliders, Plus, Trash2, Check, Sparkles } from 'lucide-react';
 import { Table } from '../../../types/index';
 import { WindowFunctionConfig, buildWindowFunctionSql } from '../utils/windowFunctionBuilder';
@@ -16,6 +17,7 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
   tables,
   onApplySql,
 }) => {
+  const { t } = useTranslation();
   const allFields = tables.flatMap((t) => t.fields.map((f) => ({ table: t.name, field: f.name })));
 
   const [config, setConfig] = useState<WindowFunctionConfig>({
@@ -48,7 +50,7 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
         <div className="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <Sliders size={20} className="text-blue-400" />
-            <h3 className="font-bold text-base">Window Functions & Analytik Builder</h3>
+            <h3 className="font-bold text-base">{t('queries_ex.window_fn.title')}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
@@ -60,32 +62,32 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
           {/* Function Selector */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold mb-1 text-slate-800">Funktion (Analytik):</label>
+              <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.window_fn.fn_label')}</label>
               <select
                 value={config.functionName}
                 onChange={(e) => setConfig({ ...config, functionName: e.target.value as any })}
                 className="w-full border border-slate-300 rounded px-2.5 py-1.5 font-medium bg-white"
               >
-                <option value="ROW_NUMBER">ROW_NUMBER() - Fortlaufende Nummer</option>
-                <option value="RANK">RANK() - Rangfolge (mit Lücken)</option>
-                <option value="DENSE_RANK">DENSE_RANK() - Lückenlose Rangfolge</option>
-                <option value="LEAD">LEAD() - Wert der Folgezeile</option>
-                <option value="LAG">LAG() - Wert der Vorherigen Zeile</option>
-                <option value="SUM">SUM() OVER () - Kumulierte Summe</option>
-                <option value="AVG">AVG() OVER () - Gleitender Durchschnitt</option>
-                <option value="NTILE">NTILE(n) - Perzentil / Quartil</option>
-                <option value="FIRST_VALUE">FIRST_VALUE() - Erster Wert der Gruppe</option>
+                <option value="ROW_NUMBER">{t('queries_ex.window_fn.opt_row_number')}</option>
+                <option value="RANK">{t('queries_ex.window_fn.opt_rank')}</option>
+                <option value="DENSE_RANK">{t('queries_ex.window_fn.opt_dense_rank')}</option>
+                <option value="LEAD">{t('queries_ex.window_fn.opt_lead')}</option>
+                <option value="LAG">{t('queries_ex.window_fn.opt_lag')}</option>
+                <option value="SUM">{t('queries_ex.window_fn.opt_sum')}</option>
+                <option value="AVG">{t('queries_ex.window_fn.opt_avg')}</option>
+                <option value="NTILE">{t('queries_ex.window_fn.opt_ntile')}</option>
+                <option value="FIRST_VALUE">{t('queries_ex.window_fn.opt_first_value')}</option>
               </select>
             </div>
 
             <div>
-              <label className="block font-bold mb-1 text-slate-800">Spalten-Alias:</label>
+              <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.window_fn.alias_label')}</label>
               <input
                 type="text"
                 value={config.alias}
                 onChange={(e) => setConfig({ ...config, alias: e.target.value })}
                 className="w-full border border-slate-300 rounded px-2.5 py-1.5 font-mono text-xs"
-                placeholder="SpaltenAlias"
+                placeholder={t('queries_ex.window_fn.alias_placeholder')}
               />
             </div>
           </div>
@@ -93,7 +95,7 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
           {/* Target field for value window functions */}
           {['SUM', 'AVG', 'LEAD', 'LAG', 'FIRST_VALUE'].includes(config.functionName) && (
             <div>
-              <label className="block font-bold mb-1 text-slate-800">Ziel-Feld für Berechnung:</label>
+              <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.window_fn.target_field_label')}</label>
               <select
                 value={config.targetField}
                 onChange={(e) => setConfig({ ...config, targetField: e.target.value })}
@@ -110,7 +112,7 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
 
           {/* Partition By */}
           <div>
-            <label className="block font-bold mb-1 text-slate-800">PARTITION BY (Gruppierung):</label>
+            <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.window_fn.partition_label')}</label>
             <div className="flex flex-wrap gap-1.5 p-2 bg-slate-50 border border-slate-200 rounded max-h-24 overflow-y-auto">
               {allFields.map((f, i) => {
                 const isSelected = config.partitionByFields.includes(f.field);
@@ -133,7 +135,7 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
 
           {/* Generated SQL Preview */}
           <div>
-            <label className="block font-bold mb-1 text-slate-800">Vorschau (SQL Window Expression):</label>
+            <label className="block font-bold mb-1 text-slate-800">{t('queries_ex.window_fn.preview_label')}</label>
             <div className="bg-slate-900 text-emerald-400 p-3 rounded font-mono text-xs overflow-x-auto border border-slate-800">
               {generatedSql}
             </div>
@@ -142,13 +144,13 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
 
         {/* Footer */}
         <div className="bg-slate-100 border-t border-slate-200 px-5 py-3 flex justify-between items-center">
-          <span className="text-slate-500 text-[11px]">Unterstützt PostgreSQL, SQLite, MySQL 8+, MSSQL, Oracle</span>
+          <span className="text-slate-500 text-[11px]">{t('queries_ex.window_fn.footer_support')}</span>
           <div className="flex gap-2">
             <button
               onClick={onClose}
               className="px-3.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 font-medium"
             >
-              Abbrechen
+              {t('queries.common.cancel')}
             </button>
             <button
               onClick={() => {
@@ -158,7 +160,7 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
               className="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5 shadow-2xs"
             >
               <Check size={14} />
-              <span>In Abfrage übernehmen</span>
+              <span>{t('queries_ex.window_fn.apply_to_query')}</span>
             </button>
           </div>
         </div>

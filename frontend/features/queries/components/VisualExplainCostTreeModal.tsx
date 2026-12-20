@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Cpu, Zap, Activity, CheckCircle2, AlertCircle, Database } from 'lucide-react';
 import { Table, Relationship, SelectQuery } from '../../../types/index';
 import { analyzeQueryIndexes, IndexRecommendation } from '../utils/indexAdvisor';
@@ -18,6 +19,7 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
   tables,
   relationships,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const recommendations: IndexRecommendation[] = selectQuery
@@ -66,7 +68,7 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
         <div className="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <Cpu size={20} className="text-amber-400" />
-            <h3 className="font-bold text-base">Visual EXPLAIN & Performance Cost-Tree Analyzer</h3>
+            <h3 className="font-bold text-base">{t('queries_ex.visual_explain.title')}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
@@ -78,15 +80,15 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
           {/* Top Performance Banner */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
-              <span className="text-slate-500 block text-[10px] uppercase font-bold">Geschätzte Ausführungszeit</span>
+              <span className="text-slate-500 block text-[10px] uppercase font-bold">{t('queries_ex.visual_explain.est_time')}</span>
               <span className="text-lg font-extrabold text-slate-800">1.42 ms</span>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
-              <span className="text-slate-500 block text-[10px] uppercase font-bold">Gesamtkosten (Cost Units)</span>
+              <span className="text-slate-500 block text-[10px] uppercase font-bold">{t('queries_ex.visual_explain.total_cost')}</span>
               <span className="text-lg font-extrabold text-amber-600">315.2</span>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
-              <span className="text-slate-500 block text-[10px] uppercase font-bold">Scanned Rows Ratio</span>
+              <span className="text-slate-500 block text-[10px] uppercase font-bold">{t('queries_ex.visual_explain.scanned_ratio')}</span>
               <span className="text-lg font-extrabold text-emerald-600">94.8% Efficient</span>
             </div>
           </div>
@@ -94,7 +96,7 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
           {/* Execution Plan Tree */}
           <div>
             <h4 className="font-bold text-slate-800 mb-2.5 text-xs uppercase flex items-center gap-1.5">
-              <Activity size={14} className="text-amber-500" /> Ausführungsplan Baumansicht (Execution Tree)
+              <Activity size={14} className="text-amber-500" /> {t('queries_ex.visual_explain.tree_heading')}
             </h4>
 
             <div className="space-y-2.5">
@@ -108,13 +110,13 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-slate-800 text-xs">{n.title}</div>
                     <div className="text-[11px] text-slate-500 flex gap-4 mt-0.5">
-                      <span>Cost: <strong>{n.cost}</strong></span>
-                      <span>Estimated Rows: <strong>{n.rows}</strong></span>
+                      <span>{t('queries_ex.visual_explain.cost_label')} <strong>{n.cost}</strong></span>
+                      <span>{t('queries_ex.visual_explain.est_rows_label')} <strong>{n.rows}</strong></span>
                     </div>
                   </div>
                   {n.type === 'SEQ_SCAN' && (
                     <span className="bg-rose-100 text-rose-800 text-[10px] font-extrabold px-2 py-0.5 rounded border border-rose-300">
-                      High Cost
+                      {t('queries_ex.visual_explain.high_cost')}
                     </span>
                   )}
                 </div>
@@ -125,13 +127,13 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
           {/* Missing Index Advisor Hints */}
           <div>
             <h4 className="font-bold text-slate-800 mb-2.5 text-xs uppercase flex items-center gap-1.5">
-              <Zap size={14} className="text-emerald-600" /> Automatischer Index-Empfehler (Missing Index Hints)
+              <Zap size={14} className="text-emerald-600" /> {t('queries_ex.visual_explain.index_advisor_heading')}
             </h4>
 
             {recommendations.length === 0 ? (
               <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-lg flex items-center gap-2 text-xs">
                 <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
-                <span>Optimal konfiguriert! Für diese Abfrage wurden keine fehlenden Indizes identifiziert.</span>
+                <span>{t('queries_ex.visual_explain.optimal_msg')}</span>
               </div>
             ) : (
               <div className="space-y-2">
@@ -140,10 +142,10 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
                     <div className="flex justify-between items-start">
                       <div className="font-bold text-amber-900 flex items-center gap-1.5">
                         <Database size={13} className="text-amber-600" />
-                        <span>Empfohlener Index: {rec.suggestedIndexName}</span>
+                        <span>{t('queries_ex.visual_explain.suggested_index', { name: rec.suggestedIndexName })}</span>
                       </div>
                       <span className="bg-emerald-100 text-emerald-800 font-extrabold px-2 py-0.5 rounded text-[10px]">
-                        +{rec.estimatedPerformanceGainPercent}% Performance
+                        {t('queries_ex.visual_explain.perf_gain', { pct: rec.estimatedPerformanceGainPercent })}
                       </span>
                     </div>
                     <p className="text-slate-600 text-[11px]">{rec.reason}</p>
@@ -160,7 +162,7 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
         {/* Footer */}
         <div className="bg-slate-100 border-t border-slate-200 px-5 py-3 flex justify-end">
           <button onClick={onClose} className="px-4 py-1.5 rounded bg-slate-800 text-white font-bold hover:bg-slate-900">
-            Schließen
+            {t('queries.common.close')}
           </button>
         </div>
       </div>

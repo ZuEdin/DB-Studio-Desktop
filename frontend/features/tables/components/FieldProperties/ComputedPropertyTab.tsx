@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, Sparkles } from 'lucide-react';
 import { Field } from '../../../../types';
 
@@ -15,6 +16,7 @@ export const ComputedPropertyTab: React.FC<ComputedPropertyTabProps> = ({
   isReadOnly,
   onUpdate,
 }) => {
+  const { t } = useTranslation();
   const otherFields = availableFields.filter((f) => f.id !== field.id);
 
   const insertField = (name: string) => {
@@ -42,7 +44,7 @@ export const ComputedPropertyTab: React.FC<ComputedPropertyTabProps> = ({
             className="rounded text-amber-600"
           />
           <span className="font-bold text-slate-800 flex items-center gap-1.5">
-            <Calculator className="w-4 h-4 text-amber-600" /> Als berechnete Spalte (Generated Column) deklarieren
+            <Calculator className="w-4 h-4 text-amber-600" /> {t('tables.field_props.computed_toggle')}
           </span>
         </label>
       </div>
@@ -50,20 +52,20 @@ export const ComputedPropertyTab: React.FC<ComputedPropertyTabProps> = ({
       {field.isCalculated && (
         <div className="space-y-3 bg-amber-50/50 p-3.5 rounded-lg border border-amber-200">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Berechnungsformel / SQL-Ausdruck:</label>
+            <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.formula_label')}</label>
             <input
               type="text"
               value={field.calculationFormula || ''}
               disabled={isReadOnly}
               onChange={(e) => onUpdate({ calculationFormula: e.target.value })}
-              placeholder="z.B. [quantity] * [unit_price]"
+              placeholder={t('tables.field_props.formula_placeholder')}
               className="w-full border border-slate-300 rounded px-3 py-2 font-mono text-xs bg-white focus:ring-1 focus:ring-amber-500"
             />
           </div>
 
           <div>
             <span className="text-[11px] font-semibold text-slate-600 mb-1 block flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-amber-600" /> Feld einfügen:
+              <Sparkles className="w-3 h-3 text-amber-600" /> {t('tables.field_props.insert_field')}
             </span>
             <div className="flex flex-wrap gap-1">
               {otherFields.map((f) => (
@@ -80,7 +82,7 @@ export const ComputedPropertyTab: React.FC<ComputedPropertyTabProps> = ({
           </div>
 
           <div className="pt-2 border-t border-amber-200 flex items-center gap-6">
-            <span className="font-bold text-slate-700">Persistenz-Modus:</span>
+            <span className="font-bold text-slate-700">{t('tables.field_props.persistence_mode')}</span>
             <label className="flex items-center gap-1.5 cursor-pointer">
               <input
                 type="radio"
@@ -90,7 +92,7 @@ export const ComputedPropertyTab: React.FC<ComputedPropertyTabProps> = ({
                 onChange={() => onUpdate({ isStored: false })}
                 className="text-amber-600"
               />
-              <span>VIRTUAL (On-The-Fly)</span>
+              <span>{t('tables.field_props.mode_virtual')}</span>
             </label>
             <label className="flex items-center gap-1.5 cursor-pointer">
               <input
@@ -101,7 +103,7 @@ export const ComputedPropertyTab: React.FC<ComputedPropertyTabProps> = ({
                 onChange={() => onUpdate({ isStored: true })}
                 className="text-amber-600"
               />
-              <span>STORED (Physisch abgelegt)</span>
+              <span>{t('tables.field_props.mode_stored')}</span>
             </label>
           </div>
         </div>

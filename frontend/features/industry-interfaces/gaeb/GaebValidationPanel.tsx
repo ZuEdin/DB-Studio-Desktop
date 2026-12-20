@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   CheckCircle2, 
   AlertTriangle, 
@@ -23,6 +24,7 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
   doc,
   onDocUpdated,
 }) => {
+  const { t } = useTranslation();
   const result: GaebValidationResult = React.useMemo(() => {
     return GaebValidator.validate(doc);
   }, [doc]);
@@ -81,19 +83,19 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
           )}
           <div>
             <h4 className="font-bold text-sm text-slate-100 flex items-center gap-2">
-              GAEB DA XML 3.2 / 3.3 Konformitätsprüfung
+              {t('mid_mod.industry_interfaces.gaeb_val_title')}
               {result.isValid ? (
                 <span className="text-[10px] bg-emerald-900/60 text-emerald-300 font-bold px-2 py-0.5 rounded border border-emerald-700">
-                  X84-Bereit
+                  {t('mid_mod.industry_interfaces.gaeb_val_ready')}
                 </span>
               ) : (
                 <span className="text-[10px] bg-rose-900/60 text-rose-300 font-bold px-2 py-0.5 rounded border border-rose-700">
-                  {result.errorCount} Fehler
+                  {t('mid_mod.industry_interfaces.gaeb_val_errors', { count: result.errorCount })}
                 </span>
               )}
             </h4>
             <p className="text-[11px] text-slate-400">
-              Prüfung von Schema, OZ-Hierarchie, Pflichtpreisen, Bietertextergänzungen & Einheiten.
+              {t('mid_mod.industry_interfaces.gaeb_val_subtitle')}
             </p>
           </div>
         </div>
@@ -105,7 +107,7 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
             className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg shadow-md transition-all active:scale-95"
           >
             <Sparkles size={14} className="text-amber-300" />
-            <span>Alle Probleme reparieren</span>
+            <span>{t('mid_mod.industry_interfaces.gaeb_fix_all_btn')}</span>
           </button>
         )}
       </div>
@@ -114,16 +116,16 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
         <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
           <div className="text-[10px] text-slate-400 flex items-center gap-1">
-            <Layers size={12} className="text-blue-400" /> Positionen gesamt
+            <Layers size={12} className="text-blue-400" /> {t('mid_mod.industry_interfaces.gaeb_stat_total')}
           </div>
           <div className="text-base font-bold text-slate-100 mt-0.5">
-            {result.stats.totalPositions} <span className="text-[10px] font-normal text-slate-400">in {result.stats.totalSections} Titeln</span>
+            {result.stats.totalPositions} <span className="text-[10px] font-normal text-slate-400">{t('mid_mod.industry_interfaces.gaeb_stat_in_sections', { count: result.stats.totalSections })}</span>
           </div>
         </div>
 
         <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
           <div className="text-[10px] text-slate-400 flex items-center gap-1">
-            <Coins size={12} className="text-emerald-400" /> Bepreiste Positionen
+            <Coins size={12} className="text-emerald-400" /> {t('mid_mod.industry_interfaces.gaeb_stat_priced')}
           </div>
           <div className="text-base font-bold text-emerald-400 mt-0.5">
             {result.stats.filledPricesCount} / {result.stats.totalPositions} ({priceFillPercentage}%)
@@ -132,7 +134,7 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
 
         <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
           <div className="text-[10px] text-slate-400 flex items-center gap-1">
-            <FileCheck size={12} className="text-amber-400" /> Bietertextergänzungen
+            <FileCheck size={12} className="text-amber-400" /> {t('mid_mod.industry_interfaces.gaeb_stat_bidder')}
           </div>
           <div className="text-base font-bold text-amber-300 mt-0.5">
             {result.stats.bidderTextComplementsCount}
@@ -140,7 +142,7 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
         </div>
 
         <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
-          <div className="text-[10px] text-slate-400">Gesamtsumme Netto</div>
+          <div className="text-[10px] text-slate-400">{t('mid_mod.industry_interfaces.gaeb_stat_net_total')}</div>
           <div className="text-base font-bold text-indigo-300 mt-0.5">
             {new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(result.stats.totalNetValue)}
           </div>
@@ -150,7 +152,7 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
       {/* Progress Bar for Pricing */}
       <div className="space-y-1">
         <div className="flex justify-between text-[11px] text-slate-400 font-mono">
-          <span>Bepreisungsgrad für Angebotsabgabe (X84)</span>
+          <span>{t('mid_mod.industry_interfaces.gaeb_pricing_progress')}</span>
           <span>{priceFillPercentage}%</span>
         </div>
         <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
@@ -168,7 +170,7 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
         {result.issues.length === 0 ? (
           <div className="p-3 bg-emerald-950/40 border border-emerald-800/60 rounded-lg flex items-center gap-2 text-xs text-emerald-300">
             <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
-            <span>Hervorragend! Das Leistungsverzeichnis erfüllt alle GAEB DA XML 3.2 / 3.3 Validierungskriterien ohne Beanstandungen.</span>
+            <span>{t('mid_mod.industry_interfaces.gaeb_val_perfect')}</span>
           </div>
         ) : (
           result.issues.map((issue) => (
@@ -193,7 +195,7 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
                   </div>
                   {issue.suggestion && (
                     <div className="text-[11px] opacity-80 mt-0.5 text-slate-300">
-                      💡 Vorschlag: {issue.suggestion}
+                      {t('mid_mod.industry_interfaces.gaeb_suggestion_prefix')} {issue.suggestion}
                     </div>
                   )}
                 </div>
@@ -203,9 +205,9 @@ export const GaebValidationPanel: React.FC<GaebValidationPanelProps> = ({
                 <button
                   onClick={() => handleFixSingleIssue(issue)}
                   className="shrink-0 flex items-center gap-1 bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded text-[10px] font-bold transition-colors"
-                  title="Dieses Problem automatisch beheben"
+                  title={t('mid_mod.industry_interfaces.gaeb_fix_title')}
                 >
-                  <Wrench size={11} /> Korrigieren
+                  <Wrench size={11} /> {t('mid_mod.industry_interfaces.gaeb_fix_btn')}
                 </button>
               )}
             </div>

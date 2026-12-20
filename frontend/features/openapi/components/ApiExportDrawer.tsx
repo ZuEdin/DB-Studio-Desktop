@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { OpenApiSpec } from '../openApiTypes';
 import { generatePostmanCollection } from '../openApiGeneratorService';
@@ -10,6 +11,7 @@ interface ApiExportDrawerProps {
 }
 
 export const ApiExportDrawer: React.FC<ApiExportDrawerProps> = ({ spec, tables }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'openapi_json' | 'postman' | 'curl_all'>('openapi_json');
   const [copied, setCopied] = useState(false);
 
@@ -93,7 +95,7 @@ curl -X DELETE "http://localhost:3000/api/v1/${tableName}/1"
             }`}
           >
             <FileJson size={13} />
-            <span>OpenAPI 3.1 (JSON)</span>
+            <span>{t('openapi.export.openapi_json')}</span>
           </button>
           <button
             onClick={() => setActiveTab('postman')}
@@ -104,7 +106,7 @@ curl -X DELETE "http://localhost:3000/api/v1/${tableName}/1"
             }`}
           >
             <Send size={13} />
-            <span>Postman v2.1 Collection</span>
+            <span>{t('openapi.export.postman')}</span>
           </button>
           <button
             onClick={() => setActiveTab('curl_all')}
@@ -115,7 +117,7 @@ curl -X DELETE "http://localhost:3000/api/v1/${tableName}/1"
             }`}
           >
             <Terminal size={13} />
-            <span>cURL Skripte (.sh)</span>
+            <span>{t('openapi.export.curl_all')}</span>
           </button>
         </div>
 
@@ -125,14 +127,14 @@ curl -X DELETE "http://localhost:3000/api/v1/${tableName}/1"
             className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold shadow-2xs transition-all text-slate-700 dark:text-slate-200"
           >
             {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-            <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+            <span>{copied ? t('openapi.export.copied') : t('openapi.export.copy')}</span>
           </button>
           <button
             onClick={handleDownload}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-2xs transition-all"
           >
             <Download size={13} />
-            <span>Download ({current.filename})</span>
+            <span>{t('openapi.export.download', { filename: current.filename })}</span>
           </button>
         </div>
       </div>

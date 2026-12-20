@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AuditEntry } from '../auditTypes';
 import { Table } from '../../../types/index';
 import { RotateCcw, ArrowLeft, CheckCircle2, History, AlertTriangle, Shield } from 'lucide-react';
@@ -16,6 +17,7 @@ export const TimeTravelDiffViewer: React.FC<TimeTravelDiffViewerProps> = ({
   onBack,
   onRestore
 }) => {
+  const { t } = useTranslation();
   const pkField = currentTable?.fields.find(f => f.isPrimaryKey)?.name || currentTable?.fields[0]?.name || 'id';
   const currentRecord = currentTable?.data?.find(r => String(r[pkField]) === String(entry.recordId)) || {};
   const historicalSnapshot = entry.snapshotAfter || entry.snapshotBefore || {};
@@ -34,19 +36,19 @@ export const TimeTravelDiffViewer: React.FC<TimeTravelDiffViewerProps> = ({
           className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900"
         >
           <ArrowLeft size={14} />
-          <span>Zurück zur Timeline</span>
+          <span>{t('small_mod.audit_trail.back_to_timeline')}</span>
         </button>
 
         <div className="flex items-center gap-3">
           <span className="text-xs text-slate-500 font-mono">
-            Stand: <strong>{entry.timestamp}</strong> ({entry.userName})
+            {t('small_mod.audit_trail.stand_label')} <strong>{entry.timestamp}</strong> ({entry.userName})
           </span>
           <button
             onClick={() => onRestore(entry)}
             className="flex items-center gap-1.5 px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-extrabold shadow-2xs transition-all"
           >
             <RotateCcw size={13} />
-            <span>Diesen Stand wiederherstellen (Point-in-Time Restore)</span>
+            <span>{t('small_mod.audit_trail.restore_btn')}</span>
           </button>
         </div>
       </div>
@@ -56,10 +58,10 @@ export const TimeTravelDiffViewer: React.FC<TimeTravelDiffViewerProps> = ({
         <div className="flex items-center gap-2">
           <History size={16} className="text-purple-600" />
           <span>
-            Vergleich zwischen <strong>Historischem Stand ({entry.timestamp})</strong> und dem <strong>Aktuellen Stand in der Datenbank</strong>.
+            {t('small_mod.audit_trail.diff_comparing_prefix')} <strong>{t('small_mod.audit_trail.diff_historical_state', { timestamp: entry.timestamp })}</strong> {t('small_mod.audit_trail.diff_and_the')} <strong>{t('small_mod.audit_trail.diff_current_state')}</strong>.
           </span>
         </div>
-        <span className="font-mono font-bold text-[11px]">Tabelle: {entry.tableName} (ID #{entry.recordId})</span>
+        <span className="font-mono font-bold text-[11px]">{t('small_mod.audit_trail.diff_table_id', { table: entry.tableName, id: entry.recordId })}</span>
       </div>
 
       {/* Side-by-Side Table Comparison */}
@@ -67,9 +69,9 @@ export const TimeTravelDiffViewer: React.FC<TimeTravelDiffViewerProps> = ({
         <table className="w-full text-left text-xs border-collapse font-mono">
           <thead>
             <tr className="bg-slate-100 dark:bg-slate-800/80 text-slate-500 font-bold border-b border-slate-200 dark:border-slate-800">
-              <th className="p-3 w-1/4">Feld</th>
-              <th className="p-3 w-3/8 text-purple-700 dark:text-purple-300">Historischer Wert ({entry.timestamp})</th>
-              <th className="p-3 w-3/8 text-slate-700 dark:text-slate-300">Aktueller Wert (Jetzt)</th>
+              <th className="p-3 w-1/4">{t('small_mod.audit_trail.col_field')}</th>
+              <th className="p-3 w-3/8 text-purple-700 dark:text-purple-300">{t('small_mod.audit_trail.col_historical', { timestamp: entry.timestamp })}</th>
+              <th className="p-3 w-3/8 text-slate-700 dark:text-slate-300">{t('small_mod.audit_trail.col_current')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">

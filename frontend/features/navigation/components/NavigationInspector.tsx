@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Sparkles,
   FolderInput,
@@ -40,6 +41,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
   onUpdateItems,
   showMessage
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="w-80 border-l border-slate-300 bg-white flex flex-col shrink-0 overflow-y-auto">
       <div className="p-2 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
@@ -51,7 +53,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
               : 'text-slate-500 hover:text-slate-800'
           }`}
         >
-          Allgemein
+          {t('navigation.inspector.tab_general')}
         </button>
         <button
           onClick={() => setInspectorTab('power_ups')}
@@ -62,7 +64,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
           }`}
         >
           <Sparkles className="inline mr-1 text-yellow-500 fill-yellow-200" size={12} />
-          Power-Ups
+          {t('navigation.inspector.tab_power_ups')}
         </button>
       </div>
 
@@ -71,7 +73,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
           {inspectorTab === 'general' ? (
             <>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-600">Menü-Beschriftung (Label)</label>
+                <label className="text-xs font-bold text-slate-600">{t('navigation.inspector.menu_label')}</label>
                 <input
                   type="text"
                   value={selectedItem.title}
@@ -81,7 +83,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-600">Routen-Pfad (Relative URL)</label>
+                <label className="text-xs font-bold text-slate-600">{t('navigation.inspector.route_path')}</label>
                 <input
                   type="text"
                   value={selectedItem.route}
@@ -100,17 +102,21 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                       <FolderInput size={13} className="text-amber-500" />
-                      Ordner-Zugehörigkeit
+                      {t('navigation.inspector.folder_membership')}
                     </label>
                     {findParentFolderId(selectedItem.id, menuItems) !== 'root' && (
                       <button
                         onClick={() => {
                           onUpdateItems(moveItemToFolder(selectedItem.id, null, menuItems));
-                          showMessage('Auf Hauptebene verschoben', `"${selectedItem.title}" liegt nun auf der Hauptebene.`, 'success');
+                          showMessage(
+                            t('navigation.inspector.moved_root_title'),
+                            t('navigation.inspector.moved_root_msg', { title: selectedItem.title }),
+                            'success'
+                          );
                         }}
                         className="text-[10px] text-sky-700 hover:text-sky-900 font-bold underline"
                       >
-                        Auf Hauptebene
+                        {t('navigation.inspector.to_root')}
                       </button>
                     )}
                   </div>
@@ -123,11 +129,11 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
                       if (targetId) {
                         setExpandedFolders(prev => ({ ...prev, [targetId]: true }));
                       }
-                      showMessage('Ordner geändert', 'Zugehörigkeit wurde aktualisiert.', 'success');
+                      showMessage(t('navigation.inspector.folder_changed_title'), t('navigation.inspector.folder_changed_msg'), 'success');
                     }}
                     value={findParentFolderId(selectedItem.id, menuItems)}
                   >
-                    <option value="root">📂 Hauptmenü (Hauptebene / Root)</option>
+                    <option value="root">{t('navigation.inspector.root_option')}</option>
                     {getAllFolders(menuItems)
                       .filter(({ folder }) => {
                         if (folder.id === selectedItem.id) return false;
@@ -144,7 +150,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
 
                   {allFoldersList.length > 0 && (
                     <div className="flex flex-col gap-1 mt-1">
-                      <span className="text-[10px] text-slate-400 font-semibold uppercase">Schnellzuweisung:</span>
+                      <span className="text-[10px] text-slate-400 font-semibold uppercase">{t('navigation.inspector.quick_assign')}</span>
                       <div className="flex flex-wrap gap-1">
                         {allFoldersList
                           .filter(({ folder }) => folder.id !== selectedItem.id && !isDescendantOf(selectedItem.id, folder.id, menuItems))
@@ -154,12 +160,16 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
                               onClick={() => {
                                 onUpdateItems(moveItemToFolder(selectedItem.id, folder.id, menuItems));
                                 setExpandedFolders(prev => ({ ...prev, [folder.id]: true }));
-                                showMessage('In Ordner verschoben', `"${selectedItem.title}" wurde in "${folder.title}" abgelegt.`, 'success');
+                                showMessage(
+                                  t('navigation.inspector.moved_folder_title'),
+                                  t('navigation.inspector.moved_folder_msg', { title: selectedItem.title, folder: folder.title }),
+                                  'success'
+                                );
                               }}
                               className="text-[10px] bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 px-2 py-1 rounded-md flex items-center gap-1 font-medium transition-all"
                             >
                               <Folder size={10} className="text-amber-500" />
-                              <span>In "{folder.title}"</span>
+                              <span>{t('navigation.inspector.in_folder_btn', { folder: folder.title })}</span>
                             </button>
                           ))}
                       </div>
@@ -169,10 +179,11 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
               )}
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-600 mb-1">Menü-Symbol (Icon)</label>
+                <label className="text-xs font-bold text-slate-600 mb-1">{t('navigation.inspector.menu_icon')}</label>
                 <div className="grid grid-cols-4 gap-1.5 max-h-48 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-lg">
                   {AVAILABLE_NAV_ICONS.map(i => {
                     const isSelected = selectedItem.icon === i.name;
+                    const iconLabel = t(i.labelKey);
                     return (
                       <button
                         key={i.name}
@@ -182,10 +193,10 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
                             ? 'bg-sky-100 border-sky-400 text-sky-800 shadow-sm'
                             : 'bg-white border-slate-200 hover:border-slate-300 text-slate-500'
                         }`}
-                        title={i.label}
+                        title={iconLabel}
                       >
                         <i.icon size={16} />
-                        <span className="text-[8px] truncate max-w-full text-slate-500">{i.label}</span>
+                        <span className="text-[8px] truncate max-w-full text-slate-500">{iconLabel}</span>
                       </button>
                     );
                   })}
@@ -195,10 +206,10 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
               <div className="flex flex-col gap-1.5 border-t border-slate-200 pt-3">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1">
                   <UserCheck size={14} className="text-slate-500" />
-                  Sichtbarkeit & Rollen (Userlevels)
+                  {t('navigation.inspector.visibility_roles')}
                 </span>
                 <p className="text-[10px] leading-normal font-medium text-slate-500 mb-1">
-                  Zuweisung der Sichtbarkeit an Admin, Editor, etc.
+                  {t('navigation.inspector.visibility_desc')}
                 </p>
 
                 <div className="flex flex-col gap-1 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
@@ -226,7 +237,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
                           />
                           <span className="font-medium">{role}</span>
                         </span>
-                        {role === 'Admin' && <span className="text-[9px] bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded">Vollzugriff</span>}
+                        {role === 'Admin' && <span className="text-[9px] bg-red-100 text-red-800 font-bold px-1.5 py-0.5 rounded">{t('navigation.inspector.full_access')}</span>}
                       </label>
                     );
                   })}
@@ -238,16 +249,16 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
               <div className="p-3 bg-purple-50 rounded-xl border border-purple-200 flex flex-col gap-2">
                 <span className="font-bold text-xs text-purple-900 flex items-center gap-1.5">
                   <Sparkles size={14} className="text-purple-600" />
-                  Dynamische Badges (Counter)
+                  {t('navigation.inspector.badges_title')}
                 </span>
                 <p className="text-[11px] text-purple-700 leading-relaxed">
-                  Lassen Sie Menüpunkte wie "Offene Bestellungen" mit einer dynamischen Anzahl oder Warn-Plakette pulsieren.
+                  {t('navigation.inspector.badges_desc')}
                 </p>
                 <div className="flex flex-col gap-1 mt-1">
-                  <label className="text-[10px] font-bold text-purple-900 uppercase">Zähler-Abfrage / Bedingung</label>
+                  <label className="text-[10px] font-bold text-purple-900 uppercase">{t('navigation.inspector.badge_query_label')}</label>
                   <input
                     type="text"
-                    placeholder="Z. B. SELECT COUNT(*) FROM orders WHERE status='open'"
+                    placeholder={t('navigation.inspector.badge_query_placeholder')}
                     value={selectedItem.badgeCountQuery || ''}
                     onChange={e => onUpdateItems(updateItemInTree(selectedItem.id, { badgeCountQuery: e.target.value }, menuItems))}
                     className="w-full text-xs p-2 rounded-lg border border-purple-300 bg-white text-slate-800 outline-none focus:border-purple-500 font-mono"
@@ -258,20 +269,20 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
               <div className="p-3 bg-teal-50 rounded-xl border border-teal-200 flex flex-col gap-2">
                 <span className="font-bold text-xs text-teal-900 flex items-center gap-1.5">
                   <Globe size={14} className="text-teal-600" />
-                  Mehrsprachigkeit (i18n)
+                  {t('navigation.inspector.i18n_title')}
                 </span>
                 <p className="text-[11px] text-teal-700 leading-relaxed">
-                  Lokalisierte Bezeichnungen für mehrsprachige Benutzer-Oberflächen.
+                  {t('navigation.inspector.i18n_desc')}
                 </p>
                 <div className="flex flex-col gap-2 mt-1">
                   {(['de', 'en', 'fr'] as const).map(lang => (
                     <div key={lang} className="flex flex-col gap-0.5">
                       <label className="text-[10px] font-bold text-teal-900">
-                        {lang === 'de' ? 'Deutsch (DE)' : lang === 'en' ? 'Englisch (EN)' : 'Französisch (FR)'}
+                        {lang === 'de' ? t('navigation.inspector.lang_de') : lang === 'en' ? t('navigation.inspector.lang_en') : t('navigation.inspector.lang_fr')}
                       </label>
                       <input
                         type="text"
-                        placeholder={lang === 'de' ? 'Z. B. Übersicht' : lang === 'en' ? 'Z. B. Overview' : 'Z. B. Tableau de bord'}
+                        placeholder={lang === 'de' ? t('navigation.inspector.placeholder_de') : lang === 'en' ? t('navigation.inspector.placeholder_en') : t('navigation.inspector.placeholder_fr')}
                         value={selectedItem.translations?.[lang] || ''}
                         onChange={e => {
                           const currentTrans = selectedItem.translations || {};
@@ -296,7 +307,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
         <div className="p-8 text-center text-slate-400 my-auto">
           <HelpCircle className="mx-auto mb-1 text-slate-300" size={24} />
           <span className="text-xs">
-            Wählen Sie ein Navigations-Element aus dem Baum aus, um die Eigenschaften (Titel, Route, AD-Gruppen und Rollensichtbarkeit) anzupassen.
+            {t('navigation.inspector.empty_hint')}
           </span>
         </div>
       )}

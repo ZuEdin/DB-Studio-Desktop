@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Query, SelectQuery, DbType } from '../../types/index';
 import {
   FileSpreadsheet,
@@ -27,6 +28,7 @@ interface QueryResultsViewProps {
 }
 
 export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, results }) => {
+  const { t } = useTranslation();
   const [showCostPlan, setShowCostPlan] = useState(false);
   const tables = useProjectStore((state) => state.tables);
   const backendConfig = useProjectStore((state) => state.backendConfig);
@@ -37,7 +39,7 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
   if (query.type !== 'SELECT' && query.type !== 'CROSSTAB') {
     return (
       <div className="p-6 text-center text-slate-500">
-        Ergebnisse können nur für SELECT- und Kreuztabellen-Abfragen angezeigt werden.
+        {t('queries.results.select_only_hint')}
       </div>
     );
   }
@@ -136,9 +138,9 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
   const exportPDF = () => {
     if (filteredData.length === 0) return;
     const doc = new jsPDF();
-    doc.text(`Abfrage: ${query.name}${isCrosstab ? ' (Kreuztabelle/Pivot)' : ''}`, 14, 15);
+    doc.text(t('queries.results.pdf_title', { name: query.name, suffix: isCrosstab ? t('queries.results.pdf_crosstab_suffix') : '' }), 14, 15);
     doc.setFontSize(10);
-    doc.text(`Erstellt am: ${new Date().toLocaleDateString()}`, 14, 22);
+    doc.text(t('queries.results.pdf_created_at', { date: new Date().toLocaleDateString() }), 14, 22);
 
     const tableBody = filteredData.map((row) => dataKeys.map((key) => String(getRowVal(row, key) ?? '')));
 
@@ -174,7 +176,7 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
               <span>{query.name}</span>
               {isCrosstab && (
                 <span className="bg-purple-600/90 text-white text-[11px] px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                  Kreuztabelle
+                  {t('queries.results.crosstab_badge')}
                 </span>
               )}
             </h2>
@@ -184,9 +186,9 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
             <button
               onClick={() => setShowCostPlan(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border bg-indigo-950/80 border-indigo-700 hover:bg-indigo-900 text-indigo-200 transition-colors font-semibold"
-              title="Ausführungsplan und Index-Empfehlungen anzeigen"
+              title={t('queries.results.explain_tooltip')}
             >
-              <Activity size={14} className="text-indigo-400" /> EXPLAIN Plan
+              <Activity size={14} className="text-indigo-400" /> {t('queries.results.explain_btn')}
             </button>
 
             <button
@@ -196,32 +198,32 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
                   ? 'bg-amber-600 border-amber-500 text-white shadow-xs'
                   : 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-300'
               }`}
-              title="Filter anzeigen"
+              title={t('queries.results.show_filter_tooltip')}
             >
-              <Filter size={14} /> Filter {Object.keys(filters).length > 0 ? `(${Object.keys(filters).length})` : ''}
+              <Filter size={14} /> {t('queries.common.filter')} {Object.keys(filters).length > 0 ? `(${Object.keys(filters).length})` : ''}
             </button>
 
             <div className="flex gap-1.5 border-l border-slate-700 pl-3">
               <button
                 onClick={exportExcel}
                 className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-white shadow-2xs"
-                title="Export als Excel"
+                title={t('queries.results.export_excel_tooltip')}
               >
-                <FileSpreadsheet size={14} /> Excel
+                <FileSpreadsheet size={14} /> {t('queries.common.excel')}
               </button>
               <button
                 onClick={exportPDF}
                 className="flex items-center gap-1.5 bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-white shadow-2xs"
-                title="Export als PDF"
+                title={t('queries.results.export_pdf_tooltip')}
               >
-                <FileText size={14} /> PDF
+                <FileText size={14} /> {t('queries.common.pdf')}
               </button>
               <button
                 onClick={exportJSON}
                 className="flex items-center gap-1.5 bg-amber-700 hover:bg-amber-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-white shadow-2xs"
-                title="Export als JSON"
+                title={t('queries.results.export_json_tooltip')}
               >
-                <FileJson size={14} /> JSON
+                <FileJson size={14} /> {t('queries.common.json')}
               </button>
             </div>
           </div>
@@ -232,13 +234,13 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
           <div className="bg-amber-50/70 border-b border-amber-200 p-2.5 flex overflow-x-auto gap-2 items-center animate-in slide-in-from-top-2 shadow-inner shrink-0">
             <div className="flex items-center gap-2 pr-4 border-r border-amber-200 mr-2 shrink-0">
               <span className="text-xs font-bold text-amber-900 uppercase flex items-center gap-1">
-                <Filter size={13} /> Filter
+                <Filter size={13} /> {t('queries.common.filter')}
               </span>
               <button
                 onClick={clearFilters}
                 className="text-amber-700 hover:text-amber-950 text-xs underline font-medium"
               >
-                Alle löschen
+                {t('queries.common.clear_all')}
               </button>
             </div>
             {headers.map((h, i) => {
@@ -262,7 +264,7 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
                         hasFilter ? 'border-amber-400 bg-amber-50 font-bold text-amber-950' : 'border-slate-300 bg-white'
                       }`}
                     >
-                      <option value="">(Alle)</option>
+                      <option value="">{t('queries.common.all')}</option>
                       {stats.uniqueValues.map((val) => (
                         <option key={val} value={val}>
                           {val}
@@ -275,7 +277,7 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
                         type="text"
                         value={filters[key] || ''}
                         onChange={(e) => setFilter(key, e.target.value)}
-                        placeholder="Suchen..."
+                        placeholder={t('queries.common.search_placeholder')}
                         className={`w-full border rounded-md px-1.5 py-1 text-xs outline-none pr-5 ${
                           hasFilter ? 'border-amber-400 bg-amber-50 font-bold text-amber-950' : 'border-slate-300 bg-white'
                         }`}
@@ -362,8 +364,8 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
           ) : (
             <div className="p-10 text-center text-slate-500 my-auto">
               {results.length > 0
-                ? 'Keine Treffer für die aktuellen Filterkriterien.'
-                : `Die Abfrage "${query.name}" hat keine Datensätze geliefert.`}
+                ? t('queries.results.no_filter_matches')
+                : t('queries.results.no_results', { name: query.name })}
             </div>
           )}
         </div>
@@ -372,13 +374,13 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
         <div className="bg-slate-100 border-t border-slate-300 px-4 py-2.5 text-xs text-slate-600 flex justify-between items-center shrink-0">
           <span>
             {isCrosstab
-              ? `Kreuztabellen-Matrix (${filteredData.length} Zeilengruppen × ${headers.length} Spalten)`
-              : 'Standard-Auswahlabfrage'}
+              ? t('queries.results.crosstab_footer', { rows: filteredData.length, cols: headers.length })
+              : t('queries.results.standard_footer')}
           </span>
           <span className="font-semibold">
             {Object.keys(filters).length > 0
-              ? `${filteredData.length} von ${results.length} Datensätzen angezeigt`
-              : `${results.length} Zeilen gesamt`}
+              ? t('queries.results.filtered_rows', { filtered: filteredData.length, total: results.length })
+              : t('queries.results.total_rows', { total: results.length })}
           </span>
         </div>
       </div>

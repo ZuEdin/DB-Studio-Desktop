@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, BackendConfig } from '../../types/index';
 import { Database, Plus, Trash2, Code, Copy, Check, Info, Settings, Shield, RefreshCw } from 'lucide-react';
 
@@ -9,6 +10,7 @@ interface DataSeederViewProps {
 }
 
 export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendConfig, showMessage }) => {
+    const { t } = useTranslation();
     const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id || '');
     const [rows, setRows] = useState<Record<string, any>[]>([]);
     const [copied, setCopied] = useState(false);
@@ -56,7 +58,7 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
 
     const handleRemoveRow = (idx: number) => {
         if (rows.length <= 1) {
-            showMessage('Fehler', 'Es muss mindestens eine Zeile zum Seeden konfiguriert sein.', 'error');
+            showMessage(t('tables.common.error'), t('tables.seeder.min_one_row_error'), 'error');
             return;
         }
         setRows(rows.filter((_, i) => i !== idx));
@@ -66,11 +68,11 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
         navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-        showMessage('Erfolg', 'Seed-Script wurde kopiert!', 'success');
+        showMessage(t('tables.common.success'), t('tables.seeder.script_copied'), 'success');
     };
 
     const generateSeedScript = () => {
-        if (!activeTable) return '// Keine Tabelle ausgewählt';
+        if (!activeTable) return t('tables.seeder.no_table_selected');
         const tableName = activeTable.name;
         const fields = activeTable.fields.map(f => f.name);
 
@@ -138,9 +140,9 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
         <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800">
             <div className="p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <Database size={20} className="text-emerald-500" /> Advanced Data Seeding & Master Data Manager
+                    <Database size={20} className="text-emerald-500" /> {t('tables.seeder.title')}
                 </h2>
-                <p className="text-xs text-slate-500">Erfassen Sie Master- und Stammdaten (z.B. Ländercodes, Systemrollen, Status) und generieren Sie performante Seed-Dateien.</p>
+                <p className="text-xs text-slate-500">{t('tables.seeder.subtitle')}</p>
             </div>
 
             <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
@@ -150,19 +152,19 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
                     <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
                         <div className="flex justify-between items-center">
                             <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                                <Settings size={16} className="text-emerald-500" /> Seeding Zieltabelle
+                                <Settings size={16} className="text-emerald-500" /> {t('tables.seeder.target_table')}
                             </h3>
                             <button 
                                 onClick={handleAddRow}
                                 className="text-xs flex items-center gap-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded font-semibold dark:bg-emerald-900/30 dark:text-emerald-300"
                             >
-                                <Plus size={12}/> Zeile hinzufügen
+                                <Plus size={12}/> {t('tables.seeder.add_row')}
                             </button>
                         </div>
                         
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Stammdaten Tabelle</label>
+                                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('tables.seeder.master_table_label')}</label>
                                 <select 
                                     value={selectedTableId} 
                                     onChange={e => setSelectedTableId(e.target.value)}
@@ -177,7 +179,7 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
                     {/* Interactive Table Data Grid */}
                     {activeTable && (
                         <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4 overflow-x-auto">
-                            <h3 className="text-sm font-bold text-slate-800 dark:text-white">Master-Datensätze bearbeiten</h3>
+                            <h3 className="text-sm font-bold text-slate-800 dark:text-white">{t('tables.seeder.edit_records')}</h3>
                             
                             <table className="w-full border-collapse text-left text-xs">
                                 <thead>
@@ -185,7 +187,7 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
                                         {activeTable.fields.map(f => (
                                             <th key={f.id} className="p-2 font-bold font-mono">
                                                 {f.name} <span className="text-[10px] text-slate-400 font-normal">({f.type})</span>
-                                                {f.isPrimaryKey && <span className="ml-1 text-[9px] bg-amber-100 text-amber-800 px-1 rounded">PK</span>}
+                                                {f.isPrimaryKey && <span className="ml-1 text-[9px] bg-amber-100 text-amber-800 px-1 rounded">{t('tables.common.pk')}</span>}
                                             </th>
                                         ))}
                                         <th className="p-2 w-10"></th>
@@ -278,7 +280,7 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
                             onClick={() => handleCopy(generateSeedScript())}
                             className="text-xs flex items-center gap-1 hover:text-white text-slate-400"
                         >
-                            {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+                            {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? t('tables.common.copied') : t('tables.common.copy')}</span>
                         </button>
                     </div>
                     <div className="flex-grow p-4 overflow-y-auto font-mono text-[11px] leading-relaxed select-all bg-slate-950">

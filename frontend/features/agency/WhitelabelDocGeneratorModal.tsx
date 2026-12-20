@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, FileText, Download, Printer, Copy, Check, Sparkles, Building, Palette, Eye } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -9,6 +10,7 @@ interface WhitelabelDocGeneratorModalProps {
 }
 
 export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const { tables, relationships, projectName } = useProjectStore();
   const { addToast } = useUIStore();
 
@@ -124,14 +126,14 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
     a.download = `${projectName || 'datenmodell'}_kunden_handbuch.html`;
     a.click();
     URL.revokeObjectURL(url);
-    addToast('White-Label Kundenhandbuch erfolgreich heruntergeladen!', 'success');
+    addToast(t('mid_mod.agency.whitelabel_downloaded_toast'), 'success');
   };
 
   const handleCopy = () => {
     navigator.clipboard.writeText(generatedHtml);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    addToast('HTML-Code in Zwischenablage kopiert!', 'success');
+    addToast(t('mid_mod.agency.whitelabel_copied_toast'), 'success');
   };
 
   const handlePrint = () => {
@@ -153,8 +155,8 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
               <FileText className="w-6 h-6 text-blue-200" />
             </div>
             <div>
-              <h2 className="text-lg font-bold">White-Label Kunden-Dokumentation</h2>
-              <p className="text-xs text-blue-200">CI-konformes Datenmodell-Handbuch (HTML & Druck-PDF)</p>
+              <h2 className="text-lg font-bold">{t('mid_mod.agency.whitelabel_title')}</h2>
+              <p className="text-xs text-blue-200">{t('mid_mod.agency.whitelabel_subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-white/10 rounded-lg transition text-slate-200">
@@ -173,7 +175,7 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
-              <Eye size={14} /> Vorschau
+              <Eye size={14} /> {t('mid_mod.agency.tab_preview')}
             </button>
             <button
               onClick={() => setActiveTab('config')}
@@ -183,7 +185,7 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
               }`}
             >
-              <Building size={14} /> Branding & CI
+              <Building size={14} /> {t('mid_mod.agency.tab_config')}
             </button>
           </div>
 
@@ -192,19 +194,19 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
               onClick={handleCopy}
               className="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-lg flex items-center gap-1.5 transition"
             >
-              {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />} Copy HTML
+              {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />} {t('mid_mod.agency.copy_html_btn')}
             </button>
             <button
               onClick={handlePrint}
               className="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-lg flex items-center gap-1.5 transition"
             >
-              <Printer size={14} /> Drucken / PDF
+              <Printer size={14} /> {t('mid_mod.agency.print_pdf_btn')}
             </button>
             <button
               onClick={handleDownload}
               className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg flex items-center gap-1.5 shadow-md transition"
             >
-              <Download size={14} /> HTML Download
+              <Download size={14} /> {t('mid_mod.agency.html_download_btn')}
             </button>
           </div>
         </div>
@@ -214,12 +216,12 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
           {activeTab === 'config' ? (
             <div className="max-w-xl mx-auto bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
               <h3 className="font-bold text-slate-900 dark:text-white text-md flex items-center gap-2">
-                <Palette className="w-5 h-5 text-blue-600" /> Agency & Client Branding
+                <Palette className="w-5 h-5 text-blue-600" /> {t('mid_mod.agency.branding_heading')}
               </h3>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                  Name Ihrer Agentur
+                  {t('mid_mod.agency.agency_name_label')}
                 </label>
                 <input
                   type="text"
@@ -231,7 +233,7 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                  Kunden-Firma
+                  {t('mid_mod.agency.client_name_label')}
                 </label>
                 <input
                   type="text"
@@ -243,7 +245,7 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                  CI Primärfarbe
+                  {t('mid_mod.agency.primary_color_label')}
                 </label>
                 <div className="flex items-center gap-3">
                   <input
@@ -266,7 +268,7 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
                   onClick={() => setActiveTab('preview')}
                   className="w-full py-2 bg-blue-600 text-white font-bold text-xs rounded-lg hover:bg-blue-700 transition"
                 >
-                  Vorschau aktualisieren &rarr;
+                  {t('mid_mod.agency.update_preview_btn')}
                 </button>
               </div>
             </div>
@@ -274,7 +276,7 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
             <div className="bg-white rounded-xl shadow-lg p-8 border border-slate-200 max-w-4xl mx-auto min-h-full">
               <iframe
                 srcDoc={generatedHtml}
-                title="Dokumentation Vorschau"
+                title={t('mid_mod.agency.preview_iframe_title')}
                 className="w-full min-h-[600px] border-0 rounded-lg"
               />
             </div>

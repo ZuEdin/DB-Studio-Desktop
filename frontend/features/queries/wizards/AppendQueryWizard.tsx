@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field, InsertQuery } from '../../../types/index';
 import { X, ArrowRight, CopyPlus, CheckCircle2, AlertCircle } from 'lucide-react';
 
@@ -11,8 +12,9 @@ interface AppendQueryWizardProps {
 }
 
 export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, onExecute, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2>(1);
-  const [queryName, setQueryName] = useState('Neue Anfügeabfrage');
+  const [queryName, setQueryName] = useState(t('queries_ex.append_wizard.default_name'));
   const [sourceTableId, setSourceTableId] = useState('');
   const [targetTableId, setTargetTableId] = useState('');
   
@@ -73,9 +75,9 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
         <div className="flex justify-between items-center p-5 bg-blue-700 border-b border-blue-800 text-white shrink-0">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-               <CopyPlus className="text-blue-200"/> Anfügeabfrage Assistent
+               <CopyPlus className="text-blue-200"/> {t('queries_ex.append_wizard.title')}
             </h2>
-            <p className="text-blue-100 text-sm mt-1">Daten von einer Tabelle in eine andere kopieren.</p>
+            <p className="text-blue-100 text-sm mt-1">{t('queries_ex.append_wizard.subtitle')}</p>
           </div>
           <button onClick={onClose} className="text-blue-200 hover:text-white transition-colors">
             <X size={24} />
@@ -89,18 +91,18 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                 <div className="space-y-8 animate-in slide-in-from-right-4">
                     <div className="grid grid-cols-[1fr_auto_1fr] gap-4 items-center">
                         <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm">
-                            <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">Von (Quelle)</label>
+                            <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">{t('queries_ex.append_wizard.from_source')}</label>
                             <select 
                                 className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                 value={sourceTableId}
                                 onChange={e => setSourceTableId(e.target.value)}
                             >
-                                <option value="">Bitte wählen...</option>
+                                <option value="">{t('queries_ex.append_wizard.please_select')}</option>
                                 {tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                             </select>
                             {sourceTable && (
                                 <div className="mt-2 text-xs text-slate-500">
-                                    {sourceTable.fields.length} Felder, {sourceTable.data?.length || 0} Datensätze
+                                    {t('queries_ex.append_wizard.table_meta', { fields: sourceTable.fields.length, rows: sourceTable.data?.length || 0 })}
                                 </div>
                             )}
                         </div>
@@ -110,18 +112,18 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                         </div>
 
                         <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm">
-                            <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">Nach (Ziel)</label>
+                            <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">{t('queries_ex.append_wizard.to_target')}</label>
                             <select 
                                 className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                 value={targetTableId}
                                 onChange={e => setTargetTableId(e.target.value)}
                             >
-                                <option value="">Bitte wählen...</option>
+                                <option value="">{t('queries_ex.append_wizard.please_select')}</option>
                                 {tables.filter(t => t.id !== sourceTableId).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                             </select>
                             {targetTable && (
                                 <div className="mt-2 text-xs text-slate-500">
-                                    {targetTable.fields.length} Felder, {targetTable.data?.length || 0} Datensätze
+                                    {t('queries_ex.append_wizard.table_meta', { fields: targetTable.fields.length, rows: targetTable.data?.length || 0 })}
                                 </div>
                             )}
                         </div>
@@ -130,8 +132,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                     <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg flex items-start gap-3">
                         <AlertCircle className="text-blue-600 shrink-0 mt-0.5" size={20}/>
                         <p className="text-sm text-blue-800 leading-relaxed">
-                            <strong>Hinweis:</strong> Im nächsten Schritt können Sie definieren, welche Felder übertragen werden sollen. 
-                            Felder mit gleichem Namen werden automatisch vorgeschlagen.
+                            <strong>{t('queries_ex.append_wizard.hint_title')}</strong> {t('queries_ex.append_wizard.hint_desc')}
                         </p>
                     </div>
                 </div>
@@ -140,9 +141,9 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
             {step === 2 && sourceTable && targetTable && (
                 <div className="animate-in slide-in-from-right-4 h-full flex flex-col">
                     <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-bold text-slate-700">Feld-Zuordnung (Mapping)</h3>
+                        <h3 className="font-bold text-slate-700">{t('queries_ex.append_wizard.mapping_heading')}</h3>
                         <span className="text-xs bg-slate-200 px-2 py-1 rounded text-slate-600">
-                            Quelle: {sourceTable.name} &rarr; Ziel: {targetTable.name}
+                            {t('queries_ex.append_wizard.mapping_badge', { source: sourceTable.name, target: targetTable.name })}
                         </span>
                     </div>
 
@@ -150,8 +151,8 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                         <table className="w-full text-sm">
                             <thead className="bg-slate-100 text-slate-500 font-semibold border-b">
                                 <tr>
-                                    <th className="p-3 text-left w-1/2 border-r">Ziel-Feld (in {targetTable.name})</th>
-                                    <th className="p-3 text-left w-1/2">Quell-Feld (aus {sourceTable.name})</th>
+                                    <th className="p-3 text-left w-1/2 border-r">{t('queries_ex.append_wizard.col_target', { name: targetTable.name })}</th>
+                                    <th className="p-3 text-left w-1/2">{t('queries_ex.append_wizard.col_source', { name: sourceTable.name })}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -166,7 +167,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                                                 {isPK && <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-200">🔑 PK</span>}
                                                 {targetField.name}
                                                 <span className="text-[10px] text-slate-400 font-normal border px-1 rounded bg-slate-50">{targetField.type}</span>
-                                                {targetField.allowNull === false && <span className="text-red-500 text-[10px] ml-auto">*Pflicht</span>}
+                                                {targetField.allowNull === false && <span className="text-red-500 text-[10px] ml-auto">{t('queries_ex.append_wizard.required_badge')}</span>}
                                             </td>
                                             <td className="p-3">
                                                 <div className="flex gap-2">
@@ -182,8 +183,8 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                                                             }
                                                         }}
                                                     >
-                                                        <option value="">(Ignorieren / Auto)</option>
-                                                        <option value="CUSTOM">⚡ Manuelle Konstante / Wert</option>
+                                                        <option value="">{t('queries_ex.append_wizard.ignore_auto')}</option>
+                                                        <option value="CUSTOM">{t('queries_ex.append_wizard.custom_const')}</option>
                                                         {sourceTable.fields.map(sf => (
                                                             <option key={sf.id} value={sf.id}>
                                                                 {sf.name} ({sf.type})
@@ -193,7 +194,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                                                     {selectedSourceId.startsWith('CONST:') && (
                                                         <input 
                                                             type="text"
-                                                            placeholder="Konstanter Wert..."
+                                                            placeholder={t('queries_ex.append_wizard.const_placeholder')}
                                                             value={selectedSourceId.substring(6)}
                                                             onChange={e => setFieldMapping({...fieldMapping, [targetField.id]: `CONST:${e.target.value}`})}
                                                             className="w-40 border border-blue-300 bg-blue-50/50 rounded px-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -209,7 +210,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                     </div>
                     
                     <div className="mt-4 text-right text-xs text-slate-500">
-                        Es werden <strong>{sourceTable.data?.length || 0}</strong> Datensätze angefügt.
+                        {t('queries_ex.append_wizard.rows_to_append', { count: sourceTable.data?.length || 0 })}
                     </div>
                 </div>
             )}
@@ -220,7 +221,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
         <div className="p-5 bg-white border-t border-slate-200 flex justify-between shrink-0">
             {step === 2 ? (
                 <button onClick={() => setStep(1)} className="px-6 py-2 text-slate-600 hover:bg-slate-100 rounded font-medium border border-slate-300">
-                    Zurück
+                    {t('queries_ex.append_wizard.back')}
                 </button>
             ) : (
                 <div></div>
@@ -232,7 +233,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                     disabled={!sourceTableId || !targetTableId || sourceTableId === targetTableId}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-bold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    Weiter <ArrowRight size={18}/>
+                    {t('queries_ex.append_wizard.next')} <ArrowRight size={18}/>
                 </button>
             )}
             
@@ -241,7 +242,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                     onClick={handleExecute} 
                     className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2"
                 >
-                    <CheckCircle2 size={18}/> Abfrage ausführen
+                    <CheckCircle2 size={18}/> {t('queries_ex.append_wizard.execute')}
                 </button>
             )}
         </div>

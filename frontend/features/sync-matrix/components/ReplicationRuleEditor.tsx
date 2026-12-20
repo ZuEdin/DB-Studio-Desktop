@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeftRight, 
   ArrowRight, 
@@ -25,6 +26,7 @@ export const ReplicationRuleEditor: React.FC<ReplicationRuleEditorProps> = ({
   rule,
   onBack,
 }) => {
+  const { t } = useTranslation();
   const { updateRule } = useSyncMatrixStore();
 
   const [direction, setDirection] = useState<ReplicationDirection>(rule.direction);
@@ -80,10 +82,10 @@ return {
           </button>
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Replikationsregel: {rule.tableName}
+              {t('sync_matrix.rule_editor.title', { table: rule.tableName })}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Konfiguration der heterogenen Synchronisation & Konflikt-Strategie
+              {t('sync_matrix.rule_editor.subtitle')}
             </p>
           </div>
         </div>
@@ -93,7 +95,7 @@ return {
           className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition-colors shadow-xs"
         >
           <Save className="w-3.5 h-3.5" />
-          <span>Regel speichern</span>
+          <span>{t('sync_matrix.rule_editor.save_rule')}</span>
         </button>
       </div>
 
@@ -105,23 +107,23 @@ return {
             {/* Replication Direction */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                Replikations-Richtung
+                {t('sync_matrix.rule_editor.direction_label')}
               </label>
               <select
                 value={direction}
                 onChange={(e) => setDirection(e.target.value as ReplicationDirection)}
                 className="w-full text-xs p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:ring-indigo-500"
               >
-                <option value="bidirectional">🔄 Bidirektional (2-Wege SQLite ⮀ PostgreSQL)</option>
-                <option value="sqlite_to_postgres">➔ Upload (SQLite ➔ PostgreSQL)</option>
-                <option value="postgres_to_sqlite">⬅ Download (PostgreSQL ➔ SQLite)</option>
+                <option value="bidirectional">{t('sync_matrix.rule_editor.dir_bi')}</option>
+                <option value="sqlite_to_postgres">{t('sync_matrix.rule_editor.dir_up')}</option>
+                <option value="postgres_to_sqlite">{t('sync_matrix.rule_editor.dir_down')}</option>
               </select>
             </div>
 
             {/* Target PostgreSQL Table Name */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                PostgreSQL Ziel-Tabelle (Cloud)
+                {t('sync_matrix.rule_editor.target_label')}
               </label>
               <input
                 type="text"
@@ -135,18 +137,18 @@ return {
             {/* Sync Frequency */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                Intervall / Trigger-Modus
+                {t('sync_matrix.rule_editor.frequency_label')}
               </label>
               <select
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as ReplicationFrequency)}
                 className="w-full text-xs p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:ring-indigo-500"
               >
-                <option value="realtime_event">⚡ Realtime (Event-Bus & CDC Triggers)</option>
-                <option value="interval_5s">⏱️ Alle 5 Sekunden (Ultra-Fast)</option>
-                <option value="interval_30s">⏱️ Alle 30 Sekunden (Standard)</option>
-                <option value="interval_5m">⏱️ Alle 5 Minuten (Netzwerk-sparend)</option>
-                <option value="manual">🖐️ Nur manuell (On-Demand)</option>
+                <option value="realtime_event">{t('sync_matrix.rule_editor.freq_realtime')}</option>
+                <option value="interval_5s">{t('sync_matrix.rule_editor.freq_5s')}</option>
+                <option value="interval_30s">{t('sync_matrix.rule_editor.freq_30s')}</option>
+                <option value="interval_5m">{t('sync_matrix.rule_editor.freq_5m')}</option>
+                <option value="manual">{t('sync_matrix.rule_editor.freq_manual')}</option>
               </select>
             </div>
           </div>
@@ -154,29 +156,29 @@ return {
           {/* Conflict Strategy Selector */}
           <div className="pt-2 border-t border-slate-100 dark:border-slate-700">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-              Automatische Konfliktlösungs-Strategie bei Kollisionen
+              {t('sync_matrix.rule_editor.strategy_label')}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {[
                 {
                   id: 'last_write_wins',
-                  title: 'Last-Write-Wins (LWW)',
-                  desc: 'Neuester Zeitstempel gewinnt atomar (Standard bei Offline-Sync).'
+                  title: t('sync_matrix.rule_editor.opt_lww_title'),
+                  desc: t('sync_matrix.rule_editor.opt_lww_desc')
                 },
                 {
                   id: 'server_authoritative',
-                  title: 'Cloud / Server Authoritative',
-                  desc: 'PostgreSQL gewinnt immer und überschreibt lokale SQLite-Änderungen.'
+                  title: t('sync_matrix.rule_editor.opt_server_title'),
+                  desc: t('sync_matrix.rule_editor.opt_server_desc')
                 },
                 {
                   id: 'client_authoritative',
-                  title: 'Client / Edge Authoritative',
-                  desc: 'Lokale SQLite-Baustellenänderungen haben Vorrang vor der Zentrale.'
+                  title: t('sync_matrix.rule_editor.opt_client_title'),
+                  desc: t('sync_matrix.rule_editor.opt_client_desc')
                 },
                 {
                   id: 'interactive_merge',
-                  title: '3-Wege Merge-Dialog',
-                  desc: 'Pausiert bei Konflikten und öffnet den interaktiven Feld-Editor.'
+                  title: t('sync_matrix.rule_editor.opt_merge_title'),
+                  desc: t('sync_matrix.rule_editor.opt_merge_desc')
                 }
               ].map((opt) => (
                 <div
@@ -204,10 +206,10 @@ return {
           <div className="flex items-center justify-between">
             <h5 className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-indigo-500" />
-              <span>Heterogenes Spalten-Mapping & Typ-Casting</span>
+              <span>{t('sync_matrix.rule_editor.mapping_title')}</span>
             </h5>
             <span className="text-[11px] text-slate-400">
-              {columnMappings.length} Spalten zugeordnet
+              {t('sync_matrix.rule_editor.mapping_count', { count: columnMappings.length })}
             </span>
           </div>
 
@@ -215,10 +217,10 @@ return {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-slate-500">
                 <tr>
-                  <th className="p-2">SQLite Spalte (Typ)</th>
+                  <th className="p-2">{t('sync_matrix.rule_editor.col_sqlite')}</th>
                   <th className="p-2">➔</th>
-                  <th className="p-2">PostgreSQL Spalte (Typ)</th>
-                  <th className="p-2">Transformation</th>
+                  <th className="p-2">{t('sync_matrix.rule_editor.col_postgres')}</th>
+                  <th className="p-2">{t('sync_matrix.rule_editor.col_transform')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700 text-slate-700 dark:text-slate-200">
@@ -244,11 +246,11 @@ return {
                         onChange={(e) => handleUpdateMapping(idx, { transform: e.target.value as any })}
                         className="text-xs p-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                       >
-                        <option value="none">Keine (Direkt)</option>
-                        <option value="trim">Trim Whitespace</option>
-                        <option value="uppercase">Uppercase</option>
-                        <option value="json_stringify">JSON Stringify</option>
-                        <option value="coalesce_null">Coalesce Null</option>
+                        <option value="none">{t('sync_matrix.rule_editor.trans_none')}</option>
+                        <option value="trim">{t('sync_matrix.rule_editor.trans_trim')}</option>
+                        <option value="uppercase">{t('sync_matrix.rule_editor.trans_upper')}</option>
+                        <option value="json_stringify">{t('sync_matrix.rule_editor.trans_json')}</option>
+                        <option value="coalesce_null">{t('sync_matrix.rule_editor.trans_coalesce')}</option>
                       </select>
                     </td>
                   </tr>

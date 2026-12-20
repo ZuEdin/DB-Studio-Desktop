@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, UpdateQuery, Criterion } from '../../../types/index';
 import { X, RefreshCw, AlertTriangle, Plus, Filter, Database, Trash2 } from 'lucide-react';
 
@@ -9,7 +10,8 @@ interface UpdateQueryWizardProps {
 }
 
 export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, onSave, onClose }) => {
-  const [queryName, setQueryName] = useState('Neue Aktualisierungsabfrage');
+  const { t } = useTranslation();
+  const [queryName, setQueryName] = useState(t('queries_ex.update_wizard.default_name'));
   const [tableId, setTableId] = useState('');
   
   // Mapping: fieldId -> newValueExpression
@@ -70,9 +72,9 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
         <div className="flex justify-between items-center p-5 bg-blue-700 border-b border-blue-800 text-white shrink-0">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2"> 
-              <RefreshCw className="text-blue-200"/> Aktualisierungsabfrage Assistent
+              <RefreshCw className="text-blue-200"/> {t('queries_ex.update_wizard.title')}
             </h2>
-            <p className="text-blue-100 text-sm mt-1">Datensätze in einer Tabelle ändern.</p>
+            <p className="text-blue-100 text-sm mt-1">{t('queries_ex.update_wizard.subtitle')}</p>
           </div>
           <button onClick={onClose} className="text-blue-200 hover:text-white transition-colors">
             <X size={24} />
@@ -84,19 +86,19 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                 
                 {/* Abfrage Name */}
                 <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">Abfrage Name</label>
+                    <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">{t('queries_ex.update_wizard.query_name_label')}</label>
                     <input 
                         type="text" 
                         className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                         value={queryName}
                         onChange={e => setQueryName(e.target.value)}
-                        placeholder="Z.B. Preise erhöhen"
+                        placeholder={t('queries_ex.update_wizard.query_name_placeholder')}
                     />
                 </div>
 
                 {/* Table Selection */}
                 <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">Zieltabelle</label>
+                    <label className="block text-sm font-bold text-slate-700 mb-2 uppercase">{t('queries_ex.update_wizard.target_table')}</label>
                     <select 
                         className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                         value={tableId}
@@ -106,8 +108,8 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                             setUpdateMap({}); 
                         }}
                     >
-                        <option value="">Bitte wählen...</option>
-                        {tables.map(t => <option key={t.id} value={t.id}>{t.name} ({t.data?.length || 0} Zeilen)</option>)}
+                        <option value="">{t('queries_ex.append_wizard.please_select')}</option>
+                        {tables.map(tbl => <option key={tbl.id} value={tbl.id}>{t('queries_ex.delete_wizard.table_option', { name: tbl.name, rows: tbl.data?.length || 0 })}</option>)}
                     </select>
                 </div>
 
@@ -116,14 +118,14 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                         {/* Update Fields (SET) */}
                         <div>
                             <label className="block text-sm font-bold text-slate-700 uppercase flex items-center gap-2 mb-2">
-                                <Database size={14}/> Aktualisieren auf (SET)
+                                <Database size={14}/> {t('queries_ex.update_wizard.set_label')}
                             </label>
                             <div className="bg-white p-4 rounded border border-slate-200 shadow-sm max-h-64 overflow-y-auto">
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="text-left text-slate-500 border-b">
-                                            <th className="pb-2 font-semibold">Feld</th>
-                                            <th className="pb-2 font-semibold">Neuer Wert / Ausdruck</th>
+                                            <th className="pb-2 font-semibold">{t('queries_ex.update_wizard.col_field')}</th>
+                                            <th className="pb-2 font-semibold">{t('queries_ex.update_wizard.col_new_value')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
@@ -139,7 +141,7 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                                                         <input 
                                                             type="text" 
                                                             className="w-full border border-slate-300 rounded p-1.5 focus:border-blue-500 outline-none"
-                                                            placeholder="Z.B. 'Neuer Wert' oder FeldName * 1.1"
+                                                            placeholder={t('queries_ex.update_wizard.value_placeholder')}
                                                             value={updateMap[f.id] || ''}
                                                             onChange={e => handleUpdateMapChange(f.id, e.target.value)}
                                                         />
@@ -156,20 +158,20 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                         <div>
                             <div className="flex justify-between items-center mb-2">
                                 <label className="block text-sm font-bold text-slate-700 uppercase flex items-center gap-2">
-                                    <Filter size={14}/> Kriterien (WHERE)
+                                    <Filter size={14}/> {t('queries_ex.delete_wizard.criteria_label')}
                                 </label>
                                 <button onClick={addCriterion} className="text-xs bg-white border border-slate-300 px-2 py-1 rounded hover:bg-slate-50 flex items-center gap-1">
-                                    <Plus size={12}/> Kriterium hinzufügen
+                                    <Plus size={12}/> {t('queries_ex.delete_wizard.add_criterion')}
                                 </button>
                             </div>
                             <div className="space-y-2 bg-white p-4 rounded border border-slate-200 shadow-sm min-h-[100px]">
                                 {criteria.length === 0 && (
-                                    <p className="text-sm text-slate-400 italic text-center py-4">Keine Einschränkungen. Alle Datensätze werden aktualisiert.</p>
+                                    <p className="text-sm text-slate-400 italic text-center py-4">{t('queries_ex.update_wizard.no_restrictions')}</p>
                                 )}
                                 
                                 {criteria.map((crit, idx) => (
                                     <div key={crit.id} className="flex gap-2 items-center">
-                                        <span className="text-xs font-bold text-slate-400 w-6 text-right">{idx === 0 ? 'WO' : 'UND'}</span>
+                                        <span className="text-xs font-bold text-slate-400 w-6 text-right">{idx === 0 ? t('queries_ex.delete_wizard.where_kw') : t('queries_ex.delete_wizard.and_kw')}</span>
                                         <select 
                                             className="border rounded p-1.5 text-sm w-1/3"
                                             value={crit.fieldId}
@@ -188,13 +190,13 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                                             <option value="<">&lt;</option>
                                             <option value=">=">&ge;</option>
                                             <option value="<=">&le;</option>
-                                            <option value="contains">enthält</option>
-                                            <option value="between">zwischen</option>
+                                            <option value="contains">{t('queries_ex.delete_wizard.op_contains')}</option>
+                                            <option value="between">{t('queries_ex.delete_wizard.op_between')}</option>
                                         </select>
                                         <input 
                                             type="text" 
                                             className="border rounded p-1.5 text-sm flex-1"
-                                            placeholder={crit.operator === 'between' ? '10 und 50' : 'Wert'}
+                                            placeholder={crit.operator === 'between' ? t('queries_ex.delete_wizard.between_placeholder') : t('queries_ex.delete_wizard.value_placeholder')}
                                             value={crit.value}
                                             onChange={e => updateCriterion(crit.id, 'value', e.target.value)}
                                         />
@@ -211,7 +213,7 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
         {/* Footer */}
         <div className="p-5 bg-white border-t border-slate-200 flex justify-between shrink-0">
             <button onClick={onClose} className="px-6 py-2 text-slate-600 hover:bg-slate-100 rounded font-medium border border-slate-300">
-                Abbrechen
+                {t('queries.common.cancel')}
             </button>
             
             <button 
@@ -219,7 +221,7 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                 disabled={!selectedTable || Object.keys(updateMap).length === 0}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-                <RefreshCw size={18}/> Abfrage Speichern
+                <RefreshCw size={18}/> {t('queries_ex.update_wizard.save_query')}
             </button>
         </div>
       </div>

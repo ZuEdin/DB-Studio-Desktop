@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Wifi, WifiOff, RefreshCw, AlertTriangle, CheckCircle2, Clock, 
   Trash2, X, Download, HardHat, FileText, Camera, Smartphone, Database,
@@ -21,6 +22,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'outbox' | 'crdt' | 'compression' | 'conflicts' | 'construction' | 'pwa'>('outbox');
   const [stats, setStats] = useState<OfflineSyncStats>({
     pendingCount: 0,
@@ -89,7 +91,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
   const handleTriggerBackgroundSync = async () => {
     const success = await BackgroundSyncService.requestBackgroundSync();
     if (success) {
-      alert('Background Sync Request erfolgreich beim Service Worker registriert.');
+      alert(t('mid_mod.offline_sync.bg_sync_registered_alert'));
     } else {
       await handleManualSync();
     }
@@ -106,19 +108,19 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                <span>Baustellen Offline- &amp; Synchronisations-Zentrale</span>
+                <span>{t('mid_mod.offline_sync.dash_title')}</span>
                 {stats.isOnline ? (
                   <span className="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded-full flex items-center gap-1">
-                    <Wifi className="w-3 h-3" /> Online
+                    <Wifi className="w-3 h-3" /> {t('mid_mod.offline_sync.online_badge')}
                   </span>
                 ) : (
                   <span className="px-2 py-0.5 text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 rounded-full flex items-center gap-1">
-                    <WifiOff className="w-3 h-3" /> Offline (Funkloch-Modus)
+                    <WifiOff className="w-3 h-3" /> {t('mid_mod.offline_sync.offline_badge')}
                   </span>
                 )}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Background Sync API, Brotli/GZIP Payload-Kompression, CRDT Feldebene-Merge &amp; Outbox
+                {t('mid_mod.offline_sync.dash_subtitle')}
               </p>
             </div>
           </div>
@@ -130,7 +132,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
               className="px-3 py-1.5 text-xs font-semibold rounded bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white flex items-center gap-1.5 transition shadow"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-              <span>{isSyncing ? 'Synchronisiere...' : 'Jetzt Syncen'}</span>
+              <span>{isSyncing ? t('mid_mod.offline_sync.syncing_btn') : t('mid_mod.offline_sync.sync_now_btn')}</span>
             </button>
             <button
               onClick={onClose}
@@ -145,23 +147,23 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
         <div className="px-4 py-2 bg-slate-100/70 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between text-[11px] gap-2">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">Service Worker Background Sync:</span>
+              <span className="text-slate-500">{t('mid_mod.offline_sync.sw_bg_sync')}</span>
               <span className={`px-1.5 py-0.5 rounded font-mono font-bold ${
                 stats.backgroundSyncRegistered
                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'
                   : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
               }`}>
-                {stats.backgroundSyncRegistered ? 'Aktiviert (Service Worker)' : 'Bereit'}
+                {stats.backgroundSyncRegistered ? t('mid_mod.offline_sync.sw_active') : t('mid_mod.offline_sync.sw_ready')}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">Auto-CRDT Merges:</span>
+              <span className="text-slate-500">{t('mid_mod.offline_sync.auto_crdt_label')}</span>
               <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                {stats.autoResolvedCrdtCount} gelöst
+                {t('mid_mod.offline_sync.auto_crdt_solved', { count: stats.autoResolvedCrdtCount })}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-500">Eingespartes Volumen:</span>
+              <span className="text-slate-500">{t('mid_mod.offline_sync.saved_vol_label')}</span>
               <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
                 {(stats.totalBytesSavedByCompression / 1024).toFixed(1)} KB
               </span>
@@ -173,7 +175,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             className="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1"
           >
             <Radio className="w-3 h-3 text-indigo-500" />
-            <span>Background Sync anfordern</span>
+            <span>{t('mid_mod.offline_sync.request_bg_sync_btn')}</span>
           </button>
         </div>
 
@@ -188,7 +190,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Outbox Warteschlange ({mutations.length})</span>
+            <span>{t('mid_mod.offline_sync.tab_outbox', { count: mutations.length })}</span>
           </button>
           <button
             onClick={() => setActiveTab('crdt')}
@@ -199,7 +201,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             }`}
           >
             <GitMerge className="w-3.5 h-3.5" />
-            <span>CRDT Feldebene-Merge</span>
+            <span>{t('mid_mod.offline_sync.tab_crdt')}</span>
           </button>
           <button
             onClick={() => setActiveTab('compression')}
@@ -210,7 +212,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             }`}
           >
             <Archive className="w-3.5 h-3.5" />
-            <span>Payload-Kompression</span>
+            <span>{t('mid_mod.offline_sync.tab_compression')}</span>
           </button>
           <button
             onClick={() => setActiveTab('conflicts')}
@@ -221,7 +223,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
-            <span>3-Way Konflikte ({conflicts.length})</span>
+            <span>{t('mid_mod.offline_sync.tab_conflicts', { count: conflicts.length })}</span>
           </button>
           <button
             onClick={() => setActiveTab('construction')}
@@ -232,7 +234,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>Lokale Baustellendaten</span>
+            <span>{t('mid_mod.offline_sync.tab_construction')}</span>
           </button>
           <button
             onClick={() => setActiveTab('pwa')}
@@ -243,7 +245,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             }`}
           >
             <Smartphone className="w-3.5 h-3.5" />
-            <span>PWA &amp; Background Sync</span>
+            <span>{t('mid_mod.offline_sync.tab_pwa')}</span>
           </button>
         </div>
 
@@ -252,11 +254,11 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
           {activeTab === 'outbox' && (
             <div className="space-y-3">
               <div className="text-xs text-slate-500">
-                Alle lokalen Schreibmutationen werden transaktionssicher in IndexedDB gepuffert und bei Online-Verbindung abgearbeitet:
+                {t('mid_mod.offline_sync.outbox_desc')}
               </div>
               {mutations.length === 0 ? (
                 <div className="p-8 text-center text-slate-400 text-xs border border-dashed rounded-lg border-slate-300 dark:border-slate-700">
-                  Keine anstehenden Mutationen in der Outbox. Alle Daten sind synchron.
+                  {t('mid_mod.offline_sync.outbox_empty')}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -294,11 +296,11 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
                       <div className="flex items-center gap-3">
                         <div className="text-right text-[11px] text-slate-400">
                           <div>Status: <span className="font-semibold text-slate-700 dark:text-slate-200">{m.status}</span></div>
-                          <div>Versuche: {m.retryCount}</div>
+                          <div>{t('mid_mod.offline_sync.attempts_label')} {m.retryCount}</div>
                         </div>
                         <button
                           onClick={() => handleClearSynced(m.id)}
-                          title="Lokal verwerfen"
+                          title={t('mid_mod.offline_sync.discard_local_title')}
                           className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -319,7 +321,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             <div className="space-y-3">
               {conflicts.length === 0 ? (
                 <div className="p-8 text-center text-slate-400 text-xs border border-dashed rounded-lg border-slate-300 dark:border-slate-700">
-                  Keine ungelösten 3-Way Versionskonflikte vorhanden.
+                  {t('mid_mod.offline_sync.conflicts_empty')}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -331,17 +333,17 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
                       <div>
                         <div className="font-bold text-amber-800 dark:text-amber-200 flex items-center gap-1.5">
                           <AlertTriangle className="w-4 h-4 text-amber-600" />
-                          <span>Konflikt in Tabelle {c.tableName} (ID: {c.recordId})</span>
+                          <span>{t('mid_mod.offline_sync.conflict_in_table', { table: c.tableName, id: c.recordId })}</span>
                         </div>
                         <div className="text-slate-500 dark:text-slate-400 mt-1">
-                          Betroffene Felder: <span className="font-mono">{c.conflictFields.join(', ')}</span>
+                          {t('mid_mod.offline_sync.affected_fields')} <span className="font-mono">{c.conflictFields.join(', ')}</span>
                         </div>
                       </div>
                       <button
                         onClick={() => setSelectedConflict(c)}
                         className="px-3 py-1.5 text-xs font-semibold rounded bg-amber-600 hover:bg-amber-700 text-white shadow"
                       >
-                        Konflikt lösen
+                        {t('mid_mod.offline_sync.resolve_conflict_btn')}
                       </button>
                     </div>
                   ))}
@@ -354,10 +356,10 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             <div className="space-y-4 text-xs">
               <div>
                 <h3 className="font-bold text-slate-700 dark:text-slate-200 mb-2">
-                  Lokale Bautagesberichte ({reports.length})
+                  {t('mid_mod.offline_sync.local_reports_heading', { count: reports.length })}
                 </h3>
                 {reports.length === 0 ? (
-                  <p className="text-slate-400 italic">Noch keine lokalen Tagesberichte gespeichert.</p>
+                  <p className="text-slate-400 italic">{t('mid_mod.offline_sync.no_local_reports')}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {reports.map((r) => (
@@ -374,10 +376,10 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
 
               <div>
                 <h3 className="font-bold text-slate-700 dark:text-slate-200 mb-2">
-                  Lokale Mängelerfassungen mit Plan-Verortung ({defects.length})
+                  {t('mid_mod.offline_sync.local_defects_heading', { count: defects.length })}
                 </h3>
                 {defects.length === 0 ? (
-                  <p className="text-slate-400 italic">Keine lokalen Mängel gespeichert.</p>
+                  <p className="text-slate-400 italic">{t('mid_mod.offline_sync.no_local_defects')}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {defects.map((d) => (
@@ -399,23 +401,23 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 space-y-3">
                 <div className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center gap-2">
                   <Smartphone className="w-4 h-4 text-indigo-500" />
-                  <span>Progressive Web App (PWA) &amp; Background Sync Engine</span>
+                  <span>{t('mid_mod.offline_sync.pwa_heading')}</span>
                 </div>
                 <p className="text-slate-600 dark:text-slate-300">
-                  DB Studio Pro nutzt Service Worker mit W3C Background Sync API zur asynchronen Hintergrundübertragung von Outbox-Paketen, selbst wenn das Browser-Tab geschlossen wird oder das Gerät erst Stunden später wieder Mobilfunkempfang erhält.
+                  {t('mid_mod.offline_sync.pwa_desc')}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
                   <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-                    <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1">Background Sync API</div>
-                    <div className="text-slate-500">Automatisches Leeren der IndexedDB-Outbox via Service Worker Sync Event</div>
+                    <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1">{t('mid_mod.offline_sync.pwa_card1_title')}</div>
+                    <div className="text-slate-500">{t('mid_mod.offline_sync.pwa_card1_desc')}</div>
                   </div>
                   <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-                    <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1">Streams Compression</div>
-                    <div className="text-slate-500">Native GZIP &amp; Brotli Kompression für Dokumente &amp; Baustellenfotos</div>
+                    <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1">{t('mid_mod.offline_sync.pwa_card2_title')}</div>
+                    <div className="text-slate-500">{t('mid_mod.offline_sync.pwa_card2_desc')}</div>
                   </div>
                   <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-                    <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1">CRDT Feldebene</div>
-                    <div className="text-slate-500">LWW-Element-Set Merging ohne blockierende Benutzerdialoge</div>
+                    <div className="font-semibold text-slate-700 dark:text-slate-200 mb-1">{t('mid_mod.offline_sync.pwa_card3_title')}</div>
+                    <div className="text-slate-500">{t('mid_mod.offline_sync.pwa_card3_desc')}</div>
                   </div>
                 </div>
               </div>
@@ -429,7 +431,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
             onClick={onClose}
             className="px-4 py-1.5 text-xs font-semibold rounded bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200"
           >
-            Schließen
+            {t('mid_mod.offline_sync.close_btn')}
           </button>
         </div>
       </div>

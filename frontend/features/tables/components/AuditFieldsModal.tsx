@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Check, X, Sparkles, AlertCircle } from 'lucide-react';
 import { Field } from '../../../types';
 import { AuditFieldsConfig, generateEnterpriseAuditFields } from '../config/auditColumnsPreset';
@@ -16,6 +17,7 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
   onApply,
   existingFieldNames,
 }) => {
+  const { t } = useTranslation();
   const [config, setConfig] = useState<AuditFieldsConfig>({
     includeCreated: true,
     includeUpdated: true,
@@ -46,8 +48,8 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm tracking-wide">Enterprise Audit- & Systemfelder</h3>
-              <p className="text-xs text-slate-400">Automatische Nachverfolgung, DSGVO/GoBD & Concurrency-Locking</p>
+              <h3 className="font-bold text-sm tracking-wide">{t('tables_ex.audit_modal.title')}</h3>
+              <p className="text-xs text-slate-400">{t('tables_ex.audit_modal.subtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
@@ -59,7 +61,7 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
         <div className="p-6 space-y-5 text-sm">
           <div className="space-y-3">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-              Einzufügende Standardfelder auswählen:
+              {t('tables_ex.audit_modal.select_label')}
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -71,8 +73,8 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
                   className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <div>
-                  <span className="font-semibold text-slate-800 block text-xs">CreatedAt &amp; CreatedBy</span>
-                  <span className="text-[11px] text-slate-500">Erstellungszeitpunkt &amp; Benutzer</span>
+                  <span className="font-semibold text-slate-800 block text-xs">{t('tables_ex.audit_modal.created_title')}</span>
+                  <span className="text-[11px] text-slate-500">{t('tables_ex.audit_modal.created_desc')}</span>
                 </div>
               </label>
 
@@ -84,8 +86,8 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
                   className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <div>
-                  <span className="font-semibold text-slate-800 block text-xs">UpdatedAt &amp; UpdatedBy</span>
-                  <span className="text-[11px] text-slate-500">Änderungszeitpunkt &amp; Bearbeiter</span>
+                  <span className="font-semibold text-slate-800 block text-xs">{t('tables_ex.audit_modal.updated_title')}</span>
+                  <span className="text-[11px] text-slate-500">{t('tables_ex.audit_modal.updated_desc')}</span>
                 </div>
               </label>
 
@@ -97,8 +99,8 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
                   className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <div>
-                  <span className="font-semibold text-slate-800 block text-xs">IsDeleted (Soft-Delete)</span>
-                  <span className="text-[11px] text-slate-500">Revisionssicheres Archivieren</span>
+                  <span className="font-semibold text-slate-800 block text-xs">{t('tables_ex.audit_modal.soft_delete_title')}</span>
+                  <span className="text-[11px] text-slate-500">{t('tables_ex.audit_modal.soft_delete_desc')}</span>
                 </div>
               </label>
 
@@ -110,8 +112,8 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
                   className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                 />
                 <div>
-                  <span className="font-semibold text-slate-800 block text-xs">RowVersion (Concurrency)</span>
-                  <span className="text-[11px] text-slate-500">Optimistisches Sperren bei Konflikten</span>
+                  <span className="font-semibold text-slate-800 block text-xs">{t('tables_ex.audit_modal.row_version_title')}</span>
+                  <span className="text-[11px] text-slate-500">{t('tables_ex.audit_modal.row_version_desc')}</span>
                 </div>
               </label>
             </div>
@@ -121,7 +123,7 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
           <div className="bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-2">
             <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              Vorschau der generierten Spalten ({generated.length}):
+              {t('tables_ex.audit_modal.preview_label', { count: generated.length })}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {generated.map((f) => (
@@ -140,7 +142,7 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2.5 text-amber-800 text-xs">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
-                <strong>Hinweis:</strong> Folgende Spalten existieren bereits und werden übersprungen bzw. ergänzt: {conflicts.map((c) => c.name).join(', ')}.
+                <strong>{t('tables_ex.audit_modal.conflict_prefix')}</strong> {t('tables_ex.audit_modal.conflict_text', { fields: conflicts.map((c) => c.name).join(', ') })}
               </span>
             </div>
           )}
@@ -152,14 +154,14 @@ export const AuditFieldsModal: React.FC<AuditFieldsModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800"
           >
-            Abbrechen
+            {t('tables.common.cancel')}
           </button>
           <button
             onClick={handleApply}
             disabled={generated.length === 0}
             className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
           >
-            <Check className="w-4 h-4" /> Spalten einfügen
+            <Check className="w-4 h-4" /> {t('tables_ex.audit_modal.insert_columns')}
           </button>
         </div>
       </div>

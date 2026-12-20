@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { NextcloudAppConfig } from '../../../types/nextcloud';
 import { Layout, Palette, Code, CheckCircle } from 'lucide-react';
 
@@ -8,14 +9,15 @@ interface NcFrontendTabProps {
 }
 
 export const NcFrontendTab: React.FC<NcFrontendTabProps> = ({ config, onChange }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       <div className="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/60 dark:border-indigo-900/40 rounded-xl p-4 text-xs text-indigo-900 dark:text-indigo-200">
         <h4 className="font-bold text-sm mb-1 flex items-center gap-1.5">
-          <span>🎨</span> Vue 3 & @nextcloud/vue Frontend Integration
+          <span>🎨</span> {t('nextcloud.frontend.banner_title')}
         </h4>
         <p className="opacity-90">
-          Nextcloud empfiehlt Vue.js und TypeScript für moderne App-Oberflächen. Die generierte App nutzt <code>@nextcloud/vue</code>, standardisierte CSS-Variablen und integriert sich nahtlos in das Nextcloud App-Layout.
+          {t('nextcloud.frontend.banner_desc')}
         </p>
       </div>
 
@@ -28,9 +30,9 @@ export const NcFrontendTab: React.FC<NcFrontendTabProps> = ({ config, onChange }
             className="mt-1 rounded text-indigo-600 focus:ring-indigo-500"
           />
           <div className="text-xs">
-            <div className="font-bold text-slate-800 dark:text-slate-200 text-sm">Vue 3 Single Page Application generieren</div>
+            <div className="font-bold text-slate-800 dark:text-slate-200 text-sm">{t('nextcloud.frontend.vue_spa_title')}</div>
             <div className="text-slate-500 mt-1">
-              Erstellt <code>src/App.vue</code>, <code>src/views/TableView.vue</code>, Axios-Service und Vite-Konfiguration für interaktive Tabellen, Filter und Detailansichten direkt in Nextcloud.
+              {t('nextcloud.frontend.vue_spa_desc')}
             </div>
           </div>
         </label>
@@ -43,16 +45,16 @@ export const NcFrontendTab: React.FC<NcFrontendTabProps> = ({ config, onChange }
             className="mt-1 rounded text-indigo-600 focus:ring-indigo-500"
           />
           <div className="text-xs">
-            <div className="font-bold text-slate-800 dark:text-slate-200 text-sm">Nextcloud Hauptnavigations-Eintrag</div>
+            <div className="font-bold text-slate-800 dark:text-slate-200 text-sm">{t('nextcloud.frontend.nav_menu_title')}</div>
             <div className="text-slate-500 mt-1">
-              Fügt die App der oberen Nextcloud-Hauptnavigationsleiste hinzu (Icon: <code>img/app.svg</code>).
+              {t('nextcloud.frontend.nav_menu_desc')}
             </div>
           </div>
         </label>
       </div>
 
       <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-4 bg-slate-50 dark:bg-slate-900/60">
-        <h5 className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Enthaltene Vue-Bibliotheken im Frontend:</h5>
+        <h5 className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">{t('nextcloud.frontend.libs_title')}</h5>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
           <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-950 rounded-lg border border-slate-200 dark:border-slate-800">
             <CheckCircle size={14} className="text-emerald-500" />
@@ -60,15 +62,15 @@ export const NcFrontendTab: React.FC<NcFrontendTabProps> = ({ config, onChange }
           </div>
           <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-950 rounded-lg border border-slate-200 dark:border-slate-800">
             <CheckCircle size={14} className="text-emerald-500" />
-            <span className="font-mono text-[11px]">@nextcloud/axios (CSRF-Safe)</span>
+            <span className="font-mono text-[11px]">{t('nextcloud.frontend.lib_axios')}</span>
           </div>
           <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-950 rounded-lg border border-slate-200 dark:border-slate-800">
             <CheckCircle size={14} className="text-emerald-500" />
-            <span className="font-mono text-[11px]">@nextcloud/router (generateUrl)</span>
+            <span className="font-mono text-[11px]">{t('nextcloud.frontend.lib_router')}</span>
           </div>
           <div className="flex items-center gap-2 p-2 bg-white dark:bg-slate-950 rounded-lg border border-slate-200 dark:border-slate-800">
             <CheckCircle size={14} className="text-emerald-500" />
-            <span className="font-mono text-[11px]">Vue 3 + TypeScript Composition API</span>
+            <span className="font-mono text-[11px]">{t('nextcloud.frontend.lib_vue3')}</span>
           </div>
         </div>
       </div>

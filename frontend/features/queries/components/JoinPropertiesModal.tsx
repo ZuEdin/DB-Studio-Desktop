@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Relationship, JoinType, Table } from '../../../types';
 import { GitCommit, X, Check, ArrowRight, ArrowLeft, ArrowLeftRight, HelpCircle } from 'lucide-react';
 
@@ -17,6 +18,7 @@ export const JoinPropertiesModal: React.FC<JoinPropertiesModalProps> = ({
   tables,
   onSave,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   const fromTable = tables.find((t) => t.id === relationship.fromTableId || t.name === relationship.fromTableId);
@@ -25,39 +27,39 @@ export const JoinPropertiesModal: React.FC<JoinPropertiesModalProps> = ({
   const fromField = fromTable?.fields.find((f) => f.id === relationship.fromFieldId || f.name === relationship.fromFieldId);
   const toField = toTable?.fields.find((f) => f.id === relationship.toFieldId || f.name === relationship.toFieldId);
 
-  const fromName = fromTable?.name || 'Tabelle 1';
-  const toName = toTable?.name || 'Tabelle 2';
-  const fromFieldName = fromField?.name || 'Feld 1';
-  const toFieldName = toField?.name || 'Feld 2';
+  const fromName = fromTable?.name || t('queries.join_props.table1');
+  const toName = toTable?.name || t('queries.join_props.table2');
+  const fromFieldName = fromField?.name || t('queries.join_props.field1');
+  const toFieldName = toField?.name || t('queries.join_props.field2');
 
   const [selectedJoin, setSelectedJoin] = React.useState<JoinType>(relationship.joinType || 'LEFT');
 
   const joinOptions: { type: JoinType; title: string; description: string; sqlName: string; icon: any }[] = [
     {
       type: 'INNER',
-      title: '1: Nur Datensätze einschließen, bei denen die Inhalte beider Tabellen übereinstimmen',
-      description: `Gibt nur Zeilen zurück, wenn ${fromName}.${fromFieldName} = ${toName}.${toFieldName} existiert (Schnittmenge).`,
+      title: t('queries.join_props.opt1_title'),
+      description: t('queries.join_props.opt1_desc', { from: `${fromName}.${fromFieldName}`, to: `${toName}.${toFieldName}` }),
       sqlName: 'INNER JOIN',
       icon: GitCommit,
     },
     {
       type: 'LEFT',
-      title: `2: ALLE Datensätze aus '${fromName}' und nur die passenden aus '${toName}'`,
-      description: `Standard. Behält jeden Eintrag der Basistabelle '${fromName}', auch wenn keine Verknüpfung vorliegt.`,
+      title: t('queries.join_props.opt2_title', { from: fromName, to: toName }),
+      description: t('queries.join_props.opt2_desc', { from: fromName }),
       sqlName: 'LEFT OUTER JOIN',
       icon: ArrowRight,
     },
     {
       type: 'RIGHT',
-      title: `3: ALLE Datensätze aus '${toName}' und nur die passenden aus '${fromName}'`,
-      description: `Behält jeden Eintrag der Zieltabelle '${toName}', auch wenn die Quelltabelle leer ist.`,
+      title: t('queries.join_props.opt3_title', { from: fromName, to: toName }),
+      description: t('queries.join_props.opt3_desc', { to: toName }),
       sqlName: 'RIGHT OUTER JOIN',
       icon: ArrowLeft,
     },
     {
       type: 'FULL',
-      title: `4: ALLE Datensätze aus beiden Tabellen einschließen (Vollständigkeitsanalyse)`,
-      description: `Gibt alle Zeilen aus beiden Tabellen aus; füllt fehlende Werte mit NULL auf.`,
+      title: t('queries.join_props.opt4_title'),
+      description: t('queries.join_props.opt4_desc'),
       sqlName: 'FULL OUTER JOIN',
       icon: ArrowLeftRight,
     },
@@ -78,7 +80,7 @@ export const JoinPropertiesModal: React.FC<JoinPropertiesModalProps> = ({
         <div className="px-6 py-4 bg-slate-800 text-white flex items-center justify-between border-b border-slate-700">
           <div className="flex items-center gap-2">
             <GitCommit className="w-5 h-5 text-indigo-400" />
-            <h3 className="font-bold text-base">Verknüpfungs-Eigenschaften (Join Properties)</h3>
+            <h3 className="font-bold text-base">{t('queries.join_props.title')}</h3>
           </div>
           <button
             onClick={onClose}
@@ -91,12 +93,12 @@ export const JoinPropertiesModal: React.FC<JoinPropertiesModalProps> = ({
         {/* Join Connection Summary */}
         <div className="bg-indigo-50/60 px-6 py-3 border-b border-indigo-100 flex items-center justify-between text-xs text-indigo-900">
           <div>
-            <span className="font-semibold text-slate-700">Linke Tabelle: </span>
+            <span className="font-semibold text-slate-700">{t('queries.join_props.left_table')}</span>
             <span className="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200">{fromName}.{fromFieldName}</span>
           </div>
           <span className="font-bold text-indigo-500">↔</span>
           <div>
-            <span className="font-semibold text-slate-700">Rechte Tabelle: </span>
+            <span className="font-semibold text-slate-700">{t('queries.join_props.right_table')}</span>
             <span className="font-mono bg-white px-1.5 py-0.5 rounded border border-indigo-200">{toName}.{toFieldName}</span>
           </div>
         </div>
@@ -142,21 +144,21 @@ export const JoinPropertiesModal: React.FC<JoinPropertiesModalProps> = ({
         <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
           <div className="text-[11px] text-slate-500 flex items-center gap-1">
             <HelpCircle size={13} />
-            <span>Bestimmt, wie verknüpfte Zeilen im SQL-Statement kombiniert werden.</span>
+            <span>{t('queries.join_props.footer_hint')}</span>
           </div>
           <div className="flex gap-2">
             <button
               onClick={onClose}
               className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors"
             >
-              Abbrechen
+              {t('queries.common.cancel')}
             </button>
             <button
               onClick={handleApply}
               className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Check size={14} />
-              Übernehmen
+              {t('queries.common.apply')}
             </button>
           </div>
         </div>

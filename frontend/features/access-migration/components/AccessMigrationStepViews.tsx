@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FileText,
   Image as ImageIcon,
@@ -40,7 +41,9 @@ export const AccessStepOneUpload: React.FC<StepOneProps> = ({
   fileInputRef,
   onFileUpload,
   loading,
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <div className="space-y-5">
     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
       <button
@@ -54,10 +57,10 @@ export const AccessStepOneUpload: React.FC<StepOneProps> = ({
       >
         <div className="flex items-center gap-2 text-xs font-bold text-white">
           <Laptop size={15} className="text-red-400" />
-          <span>Browser JS / WASM</span>
+          <span>{t('small_mod.access_migration.browser_engine_title')}</span>
         </div>
         <p className="text-[11px] text-slate-400 mt-1">
-          macOS, Linux &amp; Windows offline direkt im Browser (mdb-reader + sql.js).
+          {t('small_mod.access_migration.browser_engine_desc')}
         </p>
       </button>
 
@@ -72,22 +75,22 @@ export const AccessStepOneUpload: React.FC<StepOneProps> = ({
       >
         <div className="flex items-center gap-2 text-xs font-bold text-white">
           <Server size={15} className="text-indigo-400" />
-          <span>Node Server Engine</span>
+          <span>{t('small_mod.access_migration.server_engine_title')}</span>
         </div>
         <p className="text-[11px] text-slate-400 mt-1">
-          Serverseitiges Parsing via /api/access/inspect ({capabilities?.platform || 'linux/mac/win'}).
+          {t('small_mod.access_migration.server_engine_desc', { platform: capabilities?.platform || 'linux/mac/win' })}
         </p>
       </button>
 
       <div className="p-3 rounded-xl border bg-slate-950/40 border-slate-800 text-left">
         <div className="flex items-center justify-between text-xs font-bold text-slate-300">
-          <span>Windows ACE/OLEDB</span>
+          <span>{t('small_mod.access_migration.oledb_title')}</span>
           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
-            {capabilities?.windowsOledbSupported ? 'Verfügbar' : 'Optional (Bridge)'}
+            {capabilities?.windowsOledbSupported ? t('small_mod.access_migration.oledb_available') : t('small_mod.access_migration.oledb_optional')}
           </span>
         </div>
         <p className="text-[11px] text-slate-500 mt-1">
-          Für native ODBC/OLEDB-Treiber über die lokale Windows Desktop-Bridge.
+          {t('small_mod.access_migration.oledb_desc')}
         </p>
       </div>
     </div>
@@ -98,7 +101,7 @@ export const AccessStepOneUpload: React.FC<StepOneProps> = ({
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="Optionales Datenbank-Passwort (.mdb/.accdb falls verschlüsselt)"
+        placeholder={t('small_mod.access_migration.password_placeholder')}
         className="w-full bg-transparent text-xs text-slate-200 placeholder-slate-500 outline-none"
       />
     </div>
@@ -107,18 +110,18 @@ export const AccessStepOneUpload: React.FC<StepOneProps> = ({
       <div className="p-4 bg-amber-950/70 border border-amber-500/50 rounded-xl flex items-start gap-3 text-amber-200">
         <Lock size={18} className="text-amber-400 shrink-0 mt-0.5" />
         <div className="flex-1 text-xs">
-          <div className="font-bold text-amber-300">MDB / ACCDB Sperrkonflikt erkannt</div>
+          <div className="font-bold text-amber-300">{t('small_mod.access_migration.lock_title')}</div>
           <p className="mt-1 text-amber-200/90">
             {lockConflict.isLockFile
-              ? `"${lockConflict.fileName}" ist eine temporäre Access-Lock-Datei (.ldb/.laccdb). Bitte wählen Sie die Hauptdatenbank (.mdb oder .accdb).`
-              : `"${lockConflict.fileName}" ist möglicherweise exklusiv in Access geöffnet.`}
+              ? t('small_mod.access_migration.lock_file_msg', { name: lockConflict.fileName })
+              : t('small_mod.access_migration.lock_exclusive_msg', { name: lockConflict.fileName })}
           </p>
           <button
             type="button"
             onClick={() => setLockConflict(null)}
             className="mt-2 px-3 py-1 rounded bg-slate-800 text-slate-200 text-xs"
           >
-            Hinweis ausblenden
+            {t('small_mod.access_migration.dismiss_hint')}
           </button>
         </div>
       </div>
@@ -141,14 +144,15 @@ export const AccessStepOneUpload: React.FC<StepOneProps> = ({
         <Upload size={32} />
       </div>
       <h4 className="text-sm font-bold text-white">
-        {loading ? 'Analysiere Microsoft Access Datei...' : 'Microsoft Access Datei auswählen (.mdb / .accdb)'}
+        {loading ? t('small_mod.access_migration.upload_analyzing') : t('small_mod.access_migration.upload_prompt')}
       </h4>
       <p className="text-xs text-slate-400 max-w-md mx-auto">
-        Plattformunabhängiges Binär-Parsing für Jet 3.5, Jet 4.0 und ACE 12–16 inkl. OLE-Stripping, RTF-Memos und direktem SQLite-WASM-Export.
+        {t('small_mod.access_migration.upload_desc')}
       </p>
     </div>
   </div>
-);
+  );
+};
 
 export const AccessStepTwoCatalog: React.FC<{
   meta: AccessDatabaseMetadata;
@@ -156,12 +160,14 @@ export const AccessStepTwoCatalog: React.FC<{
   setShowSystemTables: (v: boolean) => void;
   selectedTableNames: string[];
   onToggleTable: (name: string) => void;
-}> = ({ meta, showSystemTables, setShowSystemTables, selectedTableNames, onToggleTable }) => (
+}> = ({ meta, showSystemTables, setShowSystemTables, selectedTableNames, onToggleTable }) => {
+  const { t } = useTranslation();
+  return (
   <div className="space-y-4">
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
         <span className="text-xs font-bold text-slate-300">
-          Gefundene Tabellen ({meta.tables.filter((t) => !t.isSystem).length}):
+          {t('small_mod.access_migration.found_tables', { count: meta.tables.filter((t) => !t.isSystem).length })}
         </span>
         <label className="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
           <input
@@ -170,23 +176,23 @@ export const AccessStepTwoCatalog: React.FC<{
             onChange={(e) => setShowSystemTables(e.target.checked)}
             className="rounded bg-slate-800 border-slate-700 text-red-500"
           />
-          <span>System-Tabellen (MSys*)</span>
+          <span>{t('small_mod.access_migration.system_tables')}</span>
         </label>
       </div>
       <div className="text-xs text-slate-400">
-        Ausgewählt: <strong className="text-red-400">{selectedTableNames.length}</strong>
+        {t('small_mod.access_migration.selected_label')} <strong className="text-red-400">{selectedTableNames.length}</strong>
       </div>
     </div>
 
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
       {meta.tables
         .filter((t) => showSystemTables || !t.isSystem)
-        .map((t) => {
-          const isSelected = selectedTableNames.includes(t.name);
+        .map((tbl) => {
+          const isSelected = selectedTableNames.includes(tbl.name);
           return (
             <div
-              key={t.name}
-              onClick={() => onToggleTable(t.name)}
+              key={tbl.name}
+              onClick={() => onToggleTable(tbl.name)}
               className={`p-4 rounded-xl border cursor-pointer transition-all ${
                 isSelected ? 'bg-slate-950 border-red-500/50' : 'bg-slate-950/40 border-slate-800 opacity-60'
               }`}
@@ -196,10 +202,10 @@ export const AccessStepTwoCatalog: React.FC<{
                 <div>
                   <div className="text-xs font-bold text-white flex items-center gap-2">
                     <TableIcon size={14} className="text-red-400" />
-                    <span>{t.name}</span>
+                    <span>{tbl.name}</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
-                    {t.rowCount} Zeilen • {t.columns.length} Spalten {t.primaryKey ? `• PK: ${t.primaryKey}` : ''}
+                    {t('small_mod.access_migration.table_meta', { rows: tbl.rowCount, cols: tbl.columns.length })} {tbl.primaryKey ? `• PK: ${tbl.primaryKey}` : ''}
                   </div>
                 </div>
               </div>
@@ -212,7 +218,7 @@ export const AccessStepTwoCatalog: React.FC<{
       <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
         <div className="flex items-center gap-2 text-xs font-bold text-indigo-400">
           <Link2 size={15} />
-          <span>Beziehungen ({meta.relationships.length}):</span>
+          <span>{t('small_mod.access_migration.relationships_heading', { count: meta.relationships.length })}</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-300">
           {meta.relationships.map((r, i) => (
@@ -226,25 +232,28 @@ export const AccessStepTwoCatalog: React.FC<{
       </div>
     )}
   </div>
-);
+  );
+};
 
 export const AccessStepThreeMapping: React.FC<{
   tables: AccessTableDefinition[];
   selectedTableIndex: number;
   setSelectedTableIndex: (idx: number) => void;
   currentTable?: AccessTableDefinition;
-}> = ({ tables, selectedTableIndex, setSelectedTableIndex, currentTable }) => (
+}> = ({ tables, selectedTableIndex, setSelectedTableIndex, currentTable }) => {
+  const { t } = useTranslation();
+  return (
   <div className="space-y-4">
     <div className="flex items-center gap-2 overflow-x-auto pb-2">
-      {tables.map((t, idx) => (
+      {tables.map((tbl, idx) => (
         <button
-          key={t.name}
+          key={tbl.name}
           onClick={() => setSelectedTableIndex(idx)}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
             selectedTableIndex === idx ? 'bg-red-600 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'
           }`}
         >
-          {t.name} ({t.columns.length})
+          {tbl.name} ({tbl.columns.length})
         </button>
       ))}
     </div>
@@ -253,10 +262,10 @@ export const AccessStepThreeMapping: React.FC<{
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-900 text-slate-400 border-b border-slate-800 text-[11px]">
             <tr>
-              <th className="p-3">Spaltenname</th>
-              <th className="p-3">Access Typ</th>
-              <th className="p-3">SQL Zieltyp</th>
-              <th className="p-3">Transpiler</th>
+              <th className="p-3">{t('small_mod.access_migration.col_name')}</th>
+              <th className="p-3">{t('small_mod.access_migration.col_access_type')}</th>
+              <th className="p-3">{t('small_mod.access_migration.col_sql_type')}</th>
+              <th className="p-3">{t('small_mod.access_migration.col_transpiler')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800 text-slate-300">
@@ -271,7 +280,7 @@ export const AccessStepThreeMapping: React.FC<{
                   ) : col.isMemoRtf ? (
                     <span className="inline-flex items-center gap-1 text-indigo-400"><FileText size={12} /> RTF to HTML</span>
                   ) : (
-                    <span className="text-slate-500">Nativ</span>
+                    <span className="text-slate-500">{t('small_mod.access_migration.native_label')}</span>
                   )}
                 </td>
               </tr>
@@ -281,25 +290,28 @@ export const AccessStepThreeMapping: React.FC<{
       </div>
     )}
   </div>
-);
+  );
+};
 
 export const AccessStepFourPreview: React.FC<{
   tables: AccessTableDefinition[];
   selectedTableIndex: number;
   setSelectedTableIndex: (idx: number) => void;
   currentTable?: AccessTableDefinition;
-}> = ({ tables, selectedTableIndex, setSelectedTableIndex, currentTable }) => (
+}> = ({ tables, selectedTableIndex, setSelectedTableIndex, currentTable }) => {
+  const { t } = useTranslation();
+  return (
   <div className="space-y-4">
     <div className="flex items-center gap-2 overflow-x-auto pb-2">
-      {tables.map((t, idx) => (
+      {tables.map((tbl, idx) => (
         <button
-          key={t.name}
+          key={tbl.name}
           onClick={() => setSelectedTableIndex(idx)}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap ${
             selectedTableIndex === idx ? 'bg-red-600 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'
           }`}
         >
-          {t.name} ({t.rows.length} Zeilen)
+          {t('small_mod.access_migration.preview_tab_rows', { name: tbl.name, count: tbl.rows.length })}
         </button>
       ))}
     </div>
@@ -326,4 +338,5 @@ export const AccessStepFourPreview: React.FC<{
       </div>
     )}
   </div>
-);
+  );
+};

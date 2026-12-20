@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Users, 
   Radio, 
@@ -26,10 +27,11 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const [peers, setPeers] = useState<PeerPresence[]>([]);
   const [locks, setLocks] = useState<FieldLockState[]>([]);
-  const [localName, setLocalName] = useState<string>('Lokaler Entwickler (Tab 1)');
+  const [localName, setLocalName] = useState<string>(t('small_mod.collaboration.default_name'));
   const [localRole, setLocalRole] = useState<'Architect' | 'SiteManager' | 'Estimator' | 'Developer'>('Developer');
 
   useEffect(() => {
@@ -70,14 +72,14 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">
-                  P2P / LAN Multi-User Kollaboration (CRDTs)
+                  {t('small_mod.collaboration.title')}
                 </h2>
                 <span className="text-[10px] font-mono bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 font-bold">
-                  Serverless Live-Sync
+                  {t('small_mod.collaboration.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Echtzeit-Synchronisation und kollaboratives Feld-Locking im lokalen Netzwerk / Browser-Tabs.
+                {t('small_mod.collaboration.subtitle')}
               </p>
             </div>
           </div>
@@ -95,16 +97,16 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
           <div className="flex items-center gap-2">
             <Radio size={15} className="text-emerald-400 animate-pulse" />
             <span className="font-bold text-white">
-              BroadcastChannel &amp; WebRTC Datenkanal aktiv
+              {t('small_mod.collaboration.channel_active')}
             </span>
           </div>
 
           <div className="flex items-center gap-4">
             <div className="text-[11px] text-slate-400">
-              Erkannte Peers im LAN/Browser: <span className="text-emerald-400 font-bold">{peers.length + 1}</span>
+              {t('small_mod.collaboration.peers_count')} <span className="text-emerald-400 font-bold">{peers.length + 1}</span>
             </div>
             <div className="text-[11px] text-slate-400">
-              Aktive Feld-Locks: <span className="text-amber-400 font-bold">{locks.length}</span>
+              {t('small_mod.collaboration.locks_count')} <span className="text-amber-400 font-bold">{locks.length}</span>
             </div>
           </div>
         </div>
@@ -114,11 +116,11 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
           {/* Identity Editor */}
           <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
             <div className="text-xs font-bold text-slate-300 uppercase">
-              Eigene Identität im Peer-Netzwerk
+              {t('small_mod.collaboration.identity_heading')}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Benutzername:</label>
+                <label className="text-[11px] text-slate-400 block mb-1">{t('small_mod.collaboration.username')}</label>
                 <input
                   type="text"
                   value={localName}
@@ -127,16 +129,16 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[11px] text-slate-400 block mb-1">Rolle:</label>
+                <label className="text-[11px] text-slate-400 block mb-1">{t('small_mod.collaboration.role')}</label>
                 <select
                   value={localRole}
                   onChange={(e) => setLocalRole(e.target.value as any)}
                   className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-white outline-none focus:border-emerald-500 font-bold"
                 >
-                  <option value="Developer">Entwickler / Architekt</option>
-                  <option value="SiteManager">Bauleiter (Vor-Ort)</option>
-                  <option value="Estimator">Kalkulator / Baukosten</option>
-                  <option value="Architect">Planer / GAEB-Ersteller</option>
+                  <option value="Developer">{t('small_mod.collaboration.role_dev')}</option>
+                  <option value="SiteManager">{t('small_mod.collaboration.role_site')}</option>
+                  <option value="Estimator">{t('small_mod.collaboration.role_est')}</option>
+                  <option value="Architect">{t('small_mod.collaboration.role_arch')}</option>
                 </select>
               </div>
               <div className="flex items-end">
@@ -144,7 +146,7 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
                   onClick={handleUpdateIdentity}
                   className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold cursor-pointer transition-all"
                 >
-                  Presence aktualisieren
+                  {t('small_mod.collaboration.update_presence')}
                 </button>
               </div>
             </div>
@@ -156,7 +158,7 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
             <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
               <div>
                 <div className="text-xs font-bold text-slate-300 uppercase mb-3 flex items-center justify-between">
-                  <span>Aktive Teilnehmer (Peers)</span>
+                  <span>{t('small_mod.collaboration.active_peers')}</span>
                   <Activity size={14} className="text-emerald-400" />
                 </div>
                 <div className="space-y-2">
@@ -164,12 +166,12 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
                     <div className="flex items-center gap-2">
                       <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                       <div>
-                        <div className="font-bold text-white">{localName} (Du)</div>
+                        <div className="font-bold text-white">{localName} {t('small_mod.collaboration.you_suffix')}</div>
                         <div className="text-[10px] text-emerald-300">{localRole}</div>
                       </div>
                     </div>
                     <span className="text-[10px] font-mono bg-emerald-900/80 px-2 py-0.5 rounded text-emerald-200">
-                      Lokal
+                      {t('small_mod.collaboration.local_badge')}
                     </span>
                   </div>
 
@@ -196,7 +198,7 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
 
                   {peers.length === 0 && (
                     <div className="text-xs text-slate-500 text-center py-4">
-                      Öffnen Sie DB Studio in einem zweiten Browser-Tab, um Multi-User Sync live zu sehen.
+                      {t('small_mod.collaboration.open_second_tab')}
                     </div>
                   )}
                 </div>
@@ -206,7 +208,7 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
             {/* Field Locking Simulator */}
             <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
               <div className="text-xs font-bold text-slate-300 uppercase mb-3 flex items-center justify-between">
-                <span>CRDT Feld-Locking Test</span>
+                <span>{t('small_mod.collaboration.lock_test_heading')}</span>
                 <Lock size={14} className="text-amber-400" />
               </div>
               <div className="space-y-2 text-xs">
@@ -247,9 +249,9 @@ export const CollaborativeP2PModal: React.FC<CollaborativeP2PModalProps> = ({
         <div className="px-6 py-3 bg-slate-950 border-t border-slate-800 text-[11px] font-mono text-slate-400 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck size={14} className="text-emerald-400" />
-            <span>Konfliktfreie Replikation ohne externe Server (CRDT Yjs Standard)</span>
+            <span>{t('small_mod.collaboration.footer_note')}</span>
           </div>
-          <div>Kanal: dbstudio_crdt_channel</div>
+          <div>{t('small_mod.collaboration.channel_label')}</div>
         </div>
 
       </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Laptop, Download, Copy, Check, Terminal, Shield, Sparkles, FileCode, CheckCircle2 } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { DesktopPackagingGenerator, DesktopPackageOptions, GeneratedDesktopFile } from './desktopPackagingGenerator';
@@ -10,6 +11,7 @@ interface DesktopPackageModalProps {
 }
 
 export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen, onClose, onShowToast }) => {
+  const { t } = useTranslation();
   const { projectName } = useProjectStore();
 
   const [options, setOptions] = useState<DesktopPackageOptions>({
@@ -38,7 +40,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
     if (!currentFile) return;
     navigator.clipboard.writeText(currentFile.code);
     setCopied(true);
-    if (onShowToast) onShowToast(`"${currentFile.filePath}" kopiert!`, 'success');
+    if (onShowToast) onShowToast(t('mid_mod.generators.copied_file_toast', { file: currentFile.filePath }), 'success');
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -57,7 +59,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
     link.download = `${options.appName.replace(/\s+/g, '_')}-${options.engine.toUpperCase()}-DesktopConfig.txt`;
     link.click();
     URL.revokeObjectURL(url);
-    if (onShowToast) onShowToast(`Desktop-Konfiguration exportiert!`, 'success');
+    if (onShowToast) onShowToast(t('mid_mod.generators.desktop_exported_toast'), 'success');
   };
 
   return (
@@ -73,14 +75,14 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-white tracking-tight">
-                  1-Klick Desktop Wrapper Generator (Tauri 2.0 & Electron)
+                  {t('mid_mod.generators.desktop_title')}
                 </h2>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                  Windows (.msi/.exe) • macOS (.dmg) • Linux
+                  {t('mid_mod.generators.desktop_badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Transformiert die Web-App in eine native Desktop-Anwendung mit vollem Offline-Dateisystem-Zugriff für GAEB/Datanorm
+                {t('mid_mod.generators.desktop_subtitle')}
               </p>
             </div>
           </div>
@@ -91,7 +93,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
               className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-semibold shadow-md transition-colors cursor-pointer"
             >
               <Download size={14} />
-              Konfiguration herunterladen
+              {t('mid_mod.generators.download_config_btn')}
             </button>
             <button
               onClick={onClose}
@@ -111,7 +113,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
             {/* Engine Selection */}
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                Desktop Engine & Runtime
+                {t('mid_mod.generators.engine_label')}
               </label>
               
               <div className="grid grid-cols-2 gap-2">
@@ -127,7 +129,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
                     <span className="font-bold text-xs">Tauri 2.0</span>
                     {options.engine === 'tauri' && <CheckCircle2 size={13} className="text-teal-400" />}
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-1">Rust-basiert (~5MB, extrem schnell)</span>
+                  <span className="text-[10px] text-slate-400 mt-1">{t('mid_mod.generators.tauri_desc')}</span>
                 </button>
 
                 <button
@@ -142,7 +144,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
                     <span className="font-bold text-xs">Electron 34</span>
                     {options.engine === 'electron' && <CheckCircle2 size={13} className="text-teal-400" />}
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-1">Node.js Main Process & IPC</span>
+                  <span className="text-[10px] text-slate-400 mt-1">{t('mid_mod.generators.electron_desc')}</span>
                 </button>
               </div>
             </div>
@@ -150,7 +152,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
             {/* App Details */}
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-slate-400 block mb-1">App Name:</span>
+                <span className="text-slate-400 block mb-1">{t('mid_mod.generators.app_name_label')}</span>
                 <input
                   type="text"
                   value={options.appName}
@@ -160,7 +162,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
               </div>
 
               <div>
-                <span className="text-slate-400 block mb-1">Bundle ID:</span>
+                <span className="text-slate-400 block mb-1">{t('mid_mod.generators.bundle_id_label')}</span>
                 <input
                   type="text"
                   value={options.bundleIdentifier}
@@ -171,7 +173,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <span className="text-slate-400 block mb-1">Breite (px):</span>
+                  <span className="text-slate-400 block mb-1">{t('mid_mod.generators.width_label')}</span>
                   <input
                     type="number"
                     value={options.width}
@@ -180,7 +182,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
                   />
                 </div>
                 <div>
-                  <span className="text-slate-400 block mb-1">Höhe (px):</span>
+                  <span className="text-slate-400 block mb-1">{t('mid_mod.generators.height_label')}</span>
                   <input
                     type="number"
                     value={options.height}
@@ -198,7 +200,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
                     onChange={(e) => setOptions({ ...options, enableNativeFs: e.target.checked })}
                     className="rounded border-slate-700 text-teal-600 bg-slate-800"
                   />
-                  <span className="text-slate-300">Natives Dateisystem (GAEB/Datanorm)</span>
+                  <span className="text-slate-300">{t('mid_mod.generators.native_fs_label')}</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -208,7 +210,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
                     onChange={(e) => setOptions({ ...options, enableAutoUpdate: e.target.checked })}
                     className="rounded border-slate-700 text-teal-600 bg-slate-800"
                   />
-                  <span className="text-slate-300">Auto-Update & CI/CD Pipeline</span>
+                  <span className="text-slate-300">{t('mid_mod.generators.auto_update_label')}</span>
                 </label>
               </div>
             </div>
@@ -216,7 +218,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
             {/* Generated Files Explorer */}
             <div className="flex-1 flex flex-col min-h-0 pt-2 border-t border-slate-800">
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                Paketdateien ({generatedFiles.length})
+                {t('mid_mod.generators.package_files_label', { count: generatedFiles.length })}
               </label>
 
               <div className="flex-1 overflow-y-auto space-y-1 pr-1">
@@ -257,7 +259,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
                 className="flex items-center gap-1.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs transition-colors cursor-pointer"
               >
                 {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                <span>{copied ? 'Kopiert!' : 'Code kopieren'}</span>
+                <span>{copied ? t('mid_mod.generators.copied_btn') : t('mid_mod.generators.copy_code_btn')}</span>
               </button>
             </div>
 
@@ -272,12 +274,12 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
             <div className="px-5 py-2.5 border-t border-slate-800/80 bg-slate-950 flex items-center justify-between text-xs text-slate-400">
               <div className="flex items-center gap-2">
                 <Terminal size={14} className="text-teal-400" />
-                <span>Build-Befehl:</span>
+                <span>{t('mid_mod.generators.build_cmd_label')}</span>
                 <code className="bg-slate-800 px-2 py-0.5 rounded text-teal-300 font-mono text-[11px]">
                   {options.engine === 'tauri' ? 'npm run tauri build' : 'npm run electron:build'}
                 </code>
               </div>
-              <span className="text-emerald-400 font-medium">Bereit für Windows/macOS Installer</span>
+              <span className="text-emerald-400 font-medium">{t('mid_mod.generators.ready_installer')}</span>
             </div>
           </div>
         </div>

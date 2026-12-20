@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { DashboardWidgetConfig } from './dashboardBuilderTypes';
 
@@ -13,6 +14,7 @@ export const KpiWidgetRenderer: React.FC<KpiWidgetProps> = ({
   value = 148250.0,
   id = `kpi_widget_${widget.id}`,
 }) => {
+  const { t } = useTranslation();
   const formatValue = (val: number) => {
     if (widget.kpiSettings?.format === 'currency') {
       return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val);
@@ -49,7 +51,7 @@ export const KpiWidgetRenderer: React.FC<KpiWidgetProps> = ({
               <TrendingDown className="w-3.5 h-3.5" /> {trend}%
             </span>
           )}
-          <span className="text-slate-400">ggü. Vormonat</span>
+          <span className="text-slate-400">{t('small_mod.kpi_widget.vs_prev_month')}</span>
         </div>
       </div>
     </div>

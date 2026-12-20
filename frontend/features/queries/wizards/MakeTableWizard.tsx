@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query, Field } from '../../../types/index';
 import { X, TableProperties, CheckCircle2, AlertCircle, ArrowRight, Key, Clock, Database, Sparkles, Code } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
@@ -19,6 +20,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   initialSourceId,
   initialSourceType = 'query'
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 
@@ -27,8 +29,8 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   const [tempScope, setTempScope] = useState<'session' | 'transaction' | 'global'>('session');
   
   const defaultName = isTemporary 
-    ? '#TempTabelle_' + Math.floor(Math.random() * 1000)
-    : 'TabellenExport_' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    ? t('queries_ex.make_table_wizard.default_temp_prefix') + Math.floor(Math.random() * 1000)
+    : t('queries_ex.make_table_wizard.default_perm_prefix') + new Date().toISOString().slice(0, 10).replace(/-/g, '');
 
   const [newTableName, setNewTableName] = useState(defaultName);
   const [sourceType, setSourceType] = useState<'table' | 'query'>(
@@ -70,7 +72,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
       const colsToUse = visibleCols.length > 0 ? visibleCols : selectedSourceQuery.columns;
 
       const fieldsList = colsToUse.map(c => {
-        const displayName = (c.alias && c.alias.trim()) ? c.alias.trim() : (c.fieldName || (c.isCalculated ? 'Berechnet' : 'Spalte'));
+        const displayName = (c.alias && c.alias.trim()) ? c.alias.trim() : (c.fieldName || (c.isCalculated ? t('queries_ex.make_table_wizard.calculated') : t('queries_ex.make_table_wizard.column_fallback')));
         
         let fieldType: any = 'VARCHAR';
         
@@ -220,7 +222,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
       }));
 
     if (newFields.length === 0) {
-      ui.addToast('Bitte wählen Sie mindestens ein Feld aus.', 'error');
+      ui.addToast(t('queries_ex.make_table_wizard.select_at_least_one'), 'error');
       return;
     }
 
@@ -290,7 +292,11 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
     const newTable: Table = {
       id: crypto.randomUUID(),
       name: newTableName.trim(),
-      description: `${isTemporary ? 'Temporäre Tabelle' : 'Tabelle'} erstellt aus ${sourceType === 'table' ? selectedSourceTable?.name : selectedSourceQuery?.name} am ${new Date().toLocaleDateString('de-DE')}`,
+      description: t('queries_ex.make_table_wizard.desc_template', {
+        type: isTemporary ? t('queries_ex.make_table_wizard.temp_table_label') : t('queries_ex.make_table_wizard.perm_table_label'),
+        source: sourceType === 'table' ? selectedSourceTable?.name : selectedSourceQuery?.name,
+        date: new Date().toLocaleDateString(),
+      }),
       fields: newFields,
       data: newTableData,
       isTemporary,
@@ -299,7 +305,12 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
 
     store.addTable(newTable);
     ui.addToast(
-      `${isTemporary ? '⚡ Temporäre Tabelle' : 'Neue Tabelle'} "${newTable.name}" mit ${newTableData.length} Datensätzen und ${newFields.length} Feldern erstellt.`,
+      t('queries_ex.make_table_wizard.toast_created', {
+        prefix: isTemporary ? t('queries_ex.make_table_wizard.toast_temp_prefix') : t('queries_ex.make_table_wizard.toast_perm_prefix'),
+        name: newTable.name,
+        rows: newTableData.length,
+        fields: newFields.length,
+      }),
       'success'
     );
 
@@ -318,10 +329,10 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
         <div className="flex justify-between items-center p-5 bg-teal-700 border-b border-teal-800 text-white shrink-0">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <TableProperties className="text-teal-200" /> Tabellenerstellungsabfrage (Make-Table Query)
+              <TableProperties className="text-teal-200" /> {t('queries_ex.make_table_wizard.title')}
             </h2>
             <p className="text-teal-100 text-sm mt-1">
-              Erstellt eine neue permanente oder temporäre Tabelle (TEMP Table / SELECT INTO) aus Daten oder Abfragen.
+              {t('queries_ex.make_table_wizard.subtitle')}
             </p>
           </div>
           <button onClick={onClose} className="text-teal-200 hover:text-white transition-colors cursor-pointer p-1 rounded">
@@ -337,7 +348,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               {/* Type toggle: Permanent vs Temporary */}
               <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800 shadow-2xs">
                 <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
-                  Tabellen-Persistenz / Lebensdauer
+                  {t('queries_ex.make_table_wizard.persistence_label')}
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -351,9 +362,9 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                   >
                     <Database className={`shrink-0 mt-0.5 ${!isTemporary ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400'}`} size={20} />
                     <div>
-                      <div className="font-bold text-sm">Permanente Tabelle</div>
+                      <div className="font-bold text-sm">{t('queries_ex.make_table_wizard.perm_title')}</div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Wird dauerhaft im Schema gespeichert (Standard `SELECT INTO` / `CREATE TABLE`).
+                        {t('queries_ex.make_table_wizard.perm_desc')}
                       </div>
                     </div>
                   </button>
@@ -370,11 +381,11 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                     <Clock className={`shrink-0 mt-0.5 ${isTemporary ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}`} size={20} />
                     <div>
                       <div className="font-bold text-sm flex items-center gap-1.5">
-                        Temporäre Tabelle (TEMP)
-                        <span className="px-1.5 py-0.2 bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 text-[10px] rounded font-mono font-bold">#TEMP</span>
+                        {t('queries_ex.make_table_wizard.temp_title')}
+                        <span className="px-1.5 py-0.2 bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 text-[10px] rounded font-mono font-bold">{t('queries_ex.make_table_wizard.temp_badge')}</span>
                       </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Arbeitsspeicher / Session-Scope. Ideal für Zwischenrechnungen & Transformationen.
+                        {t('queries_ex.make_table_wizard.temp_desc')}
                       </div>
                     </div>
                   </button>
@@ -382,7 +393,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
 
                 {isTemporary && (
                   <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-4 text-xs">
-                    <span className="font-semibold text-slate-600 dark:text-slate-400">Gültigkeitsbereich (Scope):</span>
+                    <span className="font-semibold text-slate-600 dark:text-slate-400">{t('queries_ex.make_table_wizard.scope_label')}</span>
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input 
                         type="radio" 
@@ -391,7 +402,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                         onChange={() => setTempScope('session')}
                         className="text-amber-600 focus:ring-amber-500 cursor-pointer"
                       />
-                      <span>Session (Sitzungsdauer)</span>
+                      <span>{t('queries_ex.make_table_wizard.scope_session')}</span>
                     </label>
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input 
@@ -401,7 +412,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                         onChange={() => setTempScope('transaction')}
                         className="text-amber-600 focus:ring-amber-500 cursor-pointer"
                       />
-                      <span>Transaktion (DROP ON COMMIT)</span>
+                      <span>{t('queries_ex.make_table_wizard.scope_transaction')}</span>
                     </label>
                   </div>
                 )}
@@ -410,7 +421,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               {/* Table Name */}
               <div>
                 <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                  Name der neuen {isTemporary ? 'temporären' : ''} Tabelle
+                  {isTemporary ? t('queries_ex.make_table_wizard.new_table_name_temp') : t('queries_ex.make_table_wizard.new_table_name_perm')}
                 </label>
                 <div className="relative">
                   <input 
@@ -431,27 +442,27 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               {/* Source Type & Source Object */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">Datenquelle Typ</label>
+                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">{t('queries_ex.make_table_wizard.source_type_label')}</label>
                   <select 
                     className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none"
                     value={sourceType}
                     onChange={e => { setSourceType(e.target.value as any); setSourceId(''); }}
                   >
-                    <option value="query">Abfrage (Query)</option>
-                    <option value="table">Tabelle</option>
+                    <option value="query">{t('queries_ex.make_table_wizard.source_query')}</option>
+                    <option value="table">{t('queries_ex.make_table_wizard.source_table')}</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">Quellobjekt wählen</label>
+                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">{t('queries_ex.make_table_wizard.select_source_label')}</label>
                   <select 
                     className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none font-medium"
                     value={sourceId}
                     onChange={e => setSourceId(e.target.value)}
                   >
-                    <option value="">Bitte wählen...</option>
+                    <option value="">{t('queries_ex.append_wizard.please_select')}</option>
                     {sourceType === 'table' ? (
-                      tables.map(t => <option key={t.id} value={t.id}>{t.name} ({t.data?.length || 0} Zeilen)</option>)
+                      tables.map(tbl => <option key={tbl.id} value={tbl.id}>{t('queries_ex.delete_wizard.table_option', { name: tbl.name, rows: tbl.data?.length || 0 })}</option>)
                     ) : (
                       queries.map(q => <option key={q.id} value={q.id}>{q.name}</option>)
                     )}
@@ -462,7 +473,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               {/* SQL Statement Preview Box */}
               <div className="bg-slate-900 text-slate-200 p-3 rounded-lg font-mono text-xs overflow-x-auto border border-slate-800 shadow-inner">
                 <div className="text-slate-400 text-[10px] uppercase font-bold flex items-center gap-1.5 mb-1.5">
-                  <Code size={12} className="text-teal-400" /> Generiertes SQL Statement (Vorschau):
+                  <Code size={12} className="text-teal-400" /> {t('queries_ex.make_table_wizard.sql_preview_label')}
                 </div>
                 <pre className="text-teal-300 font-mono whitespace-pre-wrap">{generatedSql}</pre>
               </div>
@@ -474,13 +485,13 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
             <div className="space-y-4 animate-in slide-in-from-right-4 h-full flex flex-col">
               <div className="flex justify-between items-center">
                 <div>
-                  <h3 className="font-bold text-slate-800 dark:text-slate-100">Spaltenauswahl & Primärschlüssel</h3>
+                  <h3 className="font-bold text-slate-800 dark:text-slate-100">{t('queries_ex.make_table_wizard.cols_pk_heading')}</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Wählen Sie die zu übernehmenden Felder und legen Sie optional einen Primärschlüssel fest.
+                    {t('queries_ex.make_table_wizard.cols_pk_subtitle')}
                   </p>
                 </div>
                 <span className="text-xs bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-semibold px-2.5 py-1 rounded-full">
-                  {selectedFieldNames.length} von {availableFields.length} Spalten gewählt
+                  {t('queries_ex.make_table_wizard.cols_selected_badge', { selected: selectedFieldNames.length, total: availableFields.length })}
                 </span>
               </div>
 
@@ -489,10 +500,10 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                   <table className="w-full text-sm">
                     <thead className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700 sticky top-0">
                       <tr>
-                        <th className="p-3 text-center w-12 border-r border-slate-200 dark:border-slate-700">Inkl.</th>
-                        <th className="p-3 text-left border-r border-slate-200 dark:border-slate-700">Spaltenname</th>
-                        <th className="p-3 text-left border-r border-slate-200 dark:border-slate-700">Datentyp</th>
-                        <th className="p-3 text-center w-36">Primärschlüssel</th>
+                        <th className="p-3 text-center w-12 border-r border-slate-200 dark:border-slate-700">{t('queries_ex.make_table_wizard.col_incl')}</th>
+                        <th className="p-3 text-left border-r border-slate-200 dark:border-slate-700">{t('queries_ex.make_table_wizard.col_name')}</th>
+                        <th className="p-3 text-left border-r border-slate-200 dark:border-slate-700">{t('queries_ex.make_table_wizard.col_type')}</th>
+                        <th className="p-3 text-center w-36">{t('queries_ex.make_table_wizard.col_pk')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -528,7 +539,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                 }`}
                               >
-                                <Key size={12} className={isPK ? 'text-amber-600 dark:text-amber-300' : ''} /> {isPK ? 'PK gesetzt' : 'Setzen'}
+                                <Key size={12} className={isPK ? 'text-amber-600 dark:text-amber-300' : ''} /> {isPK ? t('queries_ex.make_table_wizard.pk_set') : t('queries_ex.make_table_wizard.pk_set_btn')}
                               </button>
                             </td>
                           </tr>
@@ -548,7 +559,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                   className="rounded text-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
                 <label htmlFor="openAfterCreation" className="text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
-                  Tabelle nach Erstellung sofort in der Datenblattansicht öffnen
+                  {t('queries_ex.make_table_wizard.open_after_creation')}
                 </label>
               </div>
             </div>
@@ -559,11 +570,11 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
         <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
           {step === 2 ? (
             <button onClick={() => setStep(1)} className="px-5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-medium border border-slate-300 dark:border-slate-700 cursor-pointer">
-              Zurück
+              {t('queries_ex.append_wizard.back')}
             </button>
           ) : (
             <button onClick={onClose} className="px-5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-medium border border-slate-300 dark:border-slate-700 cursor-pointer">
-              Abbrechen
+              {t('queries.common.cancel')}
             </button>
           )}
 
@@ -573,7 +584,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               disabled={!newTableName.trim() || !sourceId}
               className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-bold shadow-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
-              Weiter <ArrowRight size={18}/>
+              {t('queries_ex.append_wizard.next')} <ArrowRight size={18}/>
             </button>
           )}
 
@@ -587,7 +598,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                   : 'bg-emerald-600 hover:bg-emerald-700'
               } text-white px-6 py-2 rounded-lg font-bold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer`}
             >
-              <CheckCircle2 size={18}/> {isTemporary ? 'Temporäre Tabelle Erstellen' : 'Tabelle Erstellen (SELECT INTO)'}
+              <CheckCircle2 size={18}/> {isTemporary ? t('queries_ex.make_table_wizard.create_temp_btn') : t('queries_ex.make_table_wizard.create_perm_btn')}
             </button>
           )}
         </div>

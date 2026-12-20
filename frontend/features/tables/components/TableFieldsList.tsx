@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Field, FieldType } from '../../../types';
 import { DATA_TYPES } from '../../../config/dataTypes';
 import { Key, GripVertical, Trash2, Hash, Sparkles, Plus, Calculator } from 'lucide-react';
@@ -33,12 +34,13 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
   onDragOver,
   onDrop,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="border border-slate-300 rounded-lg overflow-hidden bg-white shadow-sm">
       <div className="bg-slate-100 px-3 py-2 border-b border-slate-300 text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
-        <span>Felderliste ({fields.length} Felder)</span>
+        <span>{t('tables_ex.fields_list.heading', { count: fields.length })}</span>
         <span className="text-[11px] text-slate-500 font-normal">
-          Klicken Sie auf eine Zeile, um unten die Feldeigenschaften &amp; Formeln zu bearbeiten.
+          {t('tables_ex.fields_list.hint')}
         </span>
       </div>
 
@@ -48,13 +50,13 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
             <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <th className="p-2 w-6 text-center"></th>
               {!isReadOnly && <th className="p-2 w-8"></th>}
-              <th className="p-2 w-10 text-center" title="Primärschlüssel">PK</th>
-              <th className="p-2 w-1/4">Feldname</th>
-              <th className="p-2 w-48">Datentyp</th>
-              <th className="p-2 w-16 text-center" title="Erlaubt NULL-Werte">Null</th>
-              <th className="p-2 w-20 text-center" title="Automatisch hochzählen">Auto</th>
-              <th className="p-2 flex-1">Standard / Berechnete Formel</th>
-              <th className="p-2 w-1/4">Kommentar</th>
+              <th className="p-2 w-10 text-center" title={t('tables_ex.fields_list.pk_tooltip')}>{t('tables_ex.fields_list.col_pk')}</th>
+              <th className="p-2 w-1/4">{t('tables_ex.fields_list.col_name')}</th>
+              <th className="p-2 w-48">{t('tables_ex.fields_list.col_type')}</th>
+              <th className="p-2 w-16 text-center" title={t('tables_ex.fields_list.null_tooltip')}>{t('tables_ex.fields_list.col_null')}</th>
+              <th className="p-2 w-20 text-center" title={t('tables_ex.fields_list.auto_tooltip')}>{t('tables_ex.fields_list.col_auto')}</th>
+              <th className="p-2 flex-1">{t('tables_ex.fields_list.col_default_formula')}</th>
+              <th className="p-2 w-1/4">{t('tables_ex.fields_list.col_comment')}</th>
               {!isReadOnly && <th className="p-2 w-10"></th>}
             </tr>
           </thead>
@@ -97,7 +99,7 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                       className={`p-1 rounded ${
                         field.isPrimaryKey ? 'text-amber-500' : 'text-slate-300'
                       } ${!isReadOnly ? 'hover:bg-slate-200' : ''}`}
-                      title="Primärschlüssel umschalten"
+                      title={t('tables_ex.fields_list.toggle_pk_tooltip')}
                     >
                       <Key size={16} />
                     </button>
@@ -140,17 +142,17 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                         disabled={isReadOnly}
                         onClick={() => onOpenSequenceModal(field)}
                         className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-mono font-bold hover:bg-emerald-200 transition-colors"
-                        title={`Nummernkreis: ${field.sequenceConfig.prefix || ''}000...`}
+                        title={t('tables_ex.fields_list.sequence_tooltip', { prefix: field.sequenceConfig.prefix || '' })}
                       >
                         <Sparkles size={10} className="text-emerald-600" />
-                        {field.sequenceConfig.prefix ? field.sequenceConfig.prefix.replace('-', '') : 'SEQ'}
+                        {field.sequenceConfig.prefix ? field.sequenceConfig.prefix.replace('-', '') : t('tables_ex.fields_list.seq_badge')}
                       </button>
                     ) : field.type === 'INTEGER' ? (
                       <button
                         disabled={isReadOnly}
                         onClick={() => onUpdateField(field.id, { isAutoIncrement: !field.isAutoIncrement })}
                         className={`p-1 rounded ${field.isAutoIncrement ? 'text-green-600' : 'text-slate-300'} ${!isReadOnly ? 'hover:bg-slate-200' : ''}`}
-                        title="Auto-Inkrement umschalten"
+                        title={t('tables_ex.fields_list.toggle_autoinc_tooltip')}
                       >
                         <Hash size={16} />
                       </button>
@@ -159,7 +161,7 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                         disabled={isReadOnly}
                         onClick={() => onOpenSequenceModal(field)}
                         className="p-1 rounded text-slate-300 hover:text-blue-600 hover:bg-slate-200 transition-colors opacity-60 hover:opacity-100"
-                        title="Nummernkreis einrichten"
+                        title={t('tables_ex.fields_list.setup_sequence_tooltip')}
                       >
                         <Hash size={14} />
                       </button>
@@ -171,15 +173,15 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                         type="button"
                         onClick={() => onOpenComputedModal(field)}
                         className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-mono font-bold cursor-pointer transition-colors"
-                        title="Berechnete Spalte anpassen"
+                        title={t('tables_ex.fields_list.edit_computed_tooltip')}
                       >
                         <Calculator size={12} className="text-amber-700" />
-                        ⚡ {field.calculationFormula || 'Berechnet'}
+                        ⚡ {field.calculationFormula || t('tables_ex.fields_list.computed_fallback')}
                       </button>
                     ) : field.type === 'ENUM' ? (
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-semibold">
-                          🏷️ {(field.enumValues || []).length} Werte
+                          {t('tables_ex.fields_list.enum_values_count', { count: (field.enumValues || []).length })}
                         </span>
                         {field.defaultValue && (
                           <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
@@ -196,9 +198,9 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                         type="button"
                         onClick={() => onOpenComputedModal(field)}
                         className="text-xs text-slate-400 hover:text-amber-600 italic hover:not-italic flex items-center gap-1"
-                        title="Als berechnete Formel definieren"
+                        title={t('tables_ex.fields_list.define_formula_tooltip')}
                       >
-                        (Standard / + Formel)
+                        {t('tables_ex.fields_list.define_formula_text')}
                       </button>
                     )}
                   </td>
@@ -208,7 +210,7 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                       value={field.comment || ''}
                       disabled={isReadOnly}
                       onChange={(e) => onUpdateField(field.id, { comment: e.target.value })}
-                      placeholder="Kommentar..."
+                      placeholder={t('tables_ex.fields_list.comment_placeholder')}
                       className="w-full border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-2 py-1 bg-transparent text-xs text-slate-600 disabled:text-slate-400"
                     />
                   </td>
@@ -217,7 +219,7 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                       <button
                         onClick={() => onRemoveField(field.id)}
                         className="text-slate-400 hover:text-red-600 p-1"
-                        title="Feld löschen"
+                        title={t('tables_ex.fields_list.delete_field_tooltip')}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -236,7 +238,7 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
             onClick={onAddField}
             className="flex items-center gap-1.5 text-blue-600 hover:text-blue-800 text-xs font-bold px-2 py-1 rounded hover:bg-blue-50 transition-colors"
           >
-            <Plus size={16} /> Neues Feld hinzufügen
+            <Plus size={16} /> {t('tables_ex.fields_list.add_new_field')}
           </button>
         </div>
       )}

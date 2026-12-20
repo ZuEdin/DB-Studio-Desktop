@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../types';
 import { ShieldCheck, Info } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
   isReadOnly,
   onUpdate,
 }) => {
+  const { t } = useTranslation();
   const [enumInput, setEnumInput] = useState('');
 
   const handleAddEnum = () => {
@@ -41,8 +43,8 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
             className="w-4 h-4 text-indigo-600 rounded border-slate-300"
           />
           <div>
-            <span className="font-semibold text-slate-800 block">Pflichtfeld (NOT NULL)</span>
-            <span className="text-[11px] text-slate-500">Darf beim Speichern nicht leer bleiben</span>
+            <span className="font-semibold text-slate-800 block">{t('tables.field_props.required_label')}</span>
+            <span className="text-[11px] text-slate-500">{t('tables.field_props.required_desc')}</span>
           </div>
         </label>
 
@@ -55,8 +57,8 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
             className="w-4 h-4 text-indigo-600 rounded border-slate-300"
           />
           <div>
-            <span className="font-semibold text-slate-800 block">Eindeutiger Wert (UNIQUE)</span>
-            <span className="text-[11px] text-slate-500">Keine Duplikate in dieser Spalte zulassen</span>
+            <span className="font-semibold text-slate-800 block">{t('tables.field_props.unique_label')}</span>
+            <span className="text-[11px] text-slate-500">{t('tables.field_props.unique_desc')}</span>
           </div>
         </label>
       </div>
@@ -66,19 +68,19 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
         <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg flex items-start gap-2.5 text-indigo-900">
           <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
           <div className="text-[11px]">
-            <span className="font-bold">Integrierte Domain-Validierung aktiv: </span>
-            {field.type === 'IBAN' && 'Automatische Prüfung der Prüfziffern und Ländercodes (ISO 13616).'}
-            {field.type === 'BIC' && 'Formatprüfung für SWIFT/BIC 8 oder 11 Stellen.'}
-            {field.type === 'EMAIL' && 'Reguläre Syntaxprüfung für E-Mail-Adressen.'}
-            {field.type === 'ORDNUNGSZAHL' && 'GAEB-Gliederungsschema (z.B. 01.02.0030) wird formatkonform überwacht.'}
-            {field.type === 'CURRENCY' && 'Präzisions- und Nachkommastellenrundung für Währungsbeträge.'}
+            <span className="font-bold">{t('tables.field_props.domain_active')}</span>
+            {field.type === 'IBAN' && t('tables.field_props.domain_iban')}
+            {field.type === 'BIC' && t('tables.field_props.domain_bic')}
+            {field.type === 'EMAIL' && t('tables.field_props.domain_email')}
+            {field.type === 'ORDNUNGSZAHL' && t('tables.field_props.domain_oz')}
+            {field.type === 'CURRENCY' && t('tables.field_props.domain_currency')}
           </div>
         </div>
       )}
 
       {field.type === 'ENUM' ? (
         <div className="space-y-3">
-          <label className="font-bold text-slate-700 block">Zulässige Auswahlwerte (Enum Options):</label>
+          <label className="font-bold text-slate-700 block">{t('tables.field_props.enum_options_label')}</label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -86,7 +88,7 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
               disabled={isReadOnly}
               onChange={(e) => setEnumInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAddEnum()}
-              placeholder="Neuen Wert eingeben..."
+              placeholder={t('tables.field_props.enum_placeholder')}
               className="flex-1 border border-slate-300 rounded px-2.5 py-1.5 bg-white"
             />
             <button
@@ -95,7 +97,7 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
               disabled={isReadOnly || !enumInput.trim()}
               className="px-3 py-1.5 bg-indigo-600 text-white rounded font-medium disabled:opacity-50"
             >
-              Hinzufügen
+              {t('tables.field_props.add')}
             </button>
           </div>
 
@@ -118,20 +120,20 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
               </span>
             ))}
             {(field.enumValues || []).length === 0 && (
-              <span className="text-slate-400 italic">Noch keine Werte definiert.</span>
+              <span className="text-slate-400 italic">{t('tables.field_props.no_enum_values')}</span>
             )}
           </div>
         </div>
       ) : (
         <div className="space-y-3">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Standardwert (Default Value):</label>
+            <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.default_value_label')}</label>
             <input
               type="text"
               value={field.defaultValue || ''}
               disabled={isReadOnly}
               onChange={(e) => onUpdate({ defaultValue: e.target.value })}
-              placeholder="z.B. 0, 'aktiv' oder CURRENT_TIMESTAMP"
+              placeholder={t('tables.field_props.default_value_placeholder')}
               className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white font-mono"
             />
           </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Code2, 
   Layers, 
@@ -26,6 +27,7 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const plugins = astPluginRegistry.getAllPlugins();
   const [selectedPluginId, setSelectedPluginId] = useState<string>(plugins[0]?.id || 'plugin_go_gorm');
@@ -43,7 +45,7 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
 
   const handleCopy = () => {
     if (activeFile) {
-      useDisclaimerStore.getState().requireConfirmation(`Plugin-Code Kopie (${activeFile.fileName})`, () => {
+      useDisclaimerStore.getState().requireConfirmation(t('mid_mod.generators.plugin_confirm_copy', { file: activeFile.fileName }), () => {
         navigator.clipboard.writeText(activeFile.code);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -53,7 +55,7 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
 
   const handleDownloadFile = () => {
     if (!activeFile) return;
-    useDisclaimerStore.getState().requireConfirmation(`Plugin-Datei Download (${activeFile.fileName})`, () => {
+    useDisclaimerStore.getState().requireConfirmation(t('mid_mod.generators.plugin_confirm_download', { file: activeFile.fileName }), () => {
       const blob = new Blob([activeFile.code], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -79,14 +81,14 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">
-                  AST Code Generator Plugin Hub
+                  {t('mid_mod.generators.plugin_title')}
                 </h2>
                 <span className="text-[10px] font-mono bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded border border-indigo-800 font-bold">
-                  {plugins.length} Native Plugins
+                  {t('mid_mod.generators.plugin_badge', { count: plugins.length })}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Generiert idiomatische Backend-ORM Models &amp; Schemas für Go, Python, Rust und .NET C#.
+                {t('mid_mod.generators.plugin_subtitle')}
               </p>
             </div>
           </div>
@@ -129,7 +131,7 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
             <div className="space-y-4">
               <div>
                 <div className="text-[11px] font-bold uppercase text-slate-400 mb-1">
-                  Plugin-Details
+                  {t('mid_mod.generators.plugin_details_label')}
                 </div>
                 <h3 className="text-sm font-bold text-white">{currentPlugin?.name}</h3>
                 <p className="text-xs text-slate-300 mt-1 leading-relaxed">
@@ -142,7 +144,7 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
 
               <div>
                 <div className="text-[11px] font-bold uppercase text-slate-400 mb-2">
-                  Generierte Dateien ({generatedFiles.length})
+                  {t('mid_mod.generators.generated_files_label', { count: generatedFiles.length })}
                 </div>
                 <div className="space-y-1.5">
                   {generatedFiles.map((file, idx) => (
@@ -170,7 +172,7 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
 
             <div className="pt-4 border-t border-slate-800">
               <div className="text-[11px] text-slate-500">
-                Tabellen im Modell: <span className="text-white font-bold">{store.tables.length}</span>
+                {t('mid_mod.generators.tables_in_model')} <span className="text-white font-bold">{store.tables.length}</span>
               </div>
             </div>
           </div>
@@ -194,21 +196,21 @@ export const PluginGeneratorModal: React.FC<PluginGeneratorModalProps> = ({
                   className="flex items-center gap-1 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold cursor-pointer"
                 >
                   {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                  <span>{copied ? 'Kopiert' : 'Kopieren'}</span>
+                  <span>{copied ? t('mid_mod.generators.copied_short') : t('mid_mod.generators.copy_short')}</span>
                 </button>
                 <button
                   onClick={handleDownloadFile}
                   className="flex items-center gap-1 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold cursor-pointer"
                 >
                   <Download size={13} />
-                  <span>Datei herunterladen</span>
+                  <span>{t('mid_mod.generators.download_file_btn')}</span>
                 </button>
               </div>
             </div>
 
             <div className="flex-1 p-5 overflow-auto">
               <pre className="font-mono text-xs text-indigo-300 leading-relaxed">
-                {activeFile?.code || '// Keine Daten generiert'}
+                {activeFile?.code || t('mid_mod.generators.no_data_generated')}
               </pre>
             </div>
           </div>

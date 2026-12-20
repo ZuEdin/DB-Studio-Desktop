@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { QueryColumn, Table, AggregateFunction, Form, Query } from '../../../types/index';
 import { Trash2, GripVertical, Plus, Wand2, Sparkles, BookOpen } from 'lucide-react';
 import { FORMULA_TEMPLATES, transpileExpression } from '../utils/expressionTranspiler';
@@ -9,6 +10,7 @@ const CalculatedFieldEditor: React.FC<{
   tables: Table[];
   onUpdate: (expr: string) => void;
 }> = ({ column, tables, onUpdate }) => {
+  const { t } = useTranslation();
   const [isFocused, setIsFocused] = useState(false);
   const [activeTab, setActiveTab] = useState<'FIELDS' | 'TEMPLATES'>('TEMPLATES');
 
@@ -18,7 +20,7 @@ const CalculatedFieldEditor: React.FC<{
         type="text" 
         className="w-full h-full p-1 border-none bg-indigo-50/50 font-mono text-indigo-950 text-xs outline-none focus:ring-1 focus:ring-indigo-400" 
         value={column.expression || ''} 
-        placeholder='z.B. "Tabelle"."Menge" * "Tabelle"."Preis" oder Nz([Rabatt], 0)'
+        placeholder={t('queries.grid.calc_placeholder')}
         onChange={e => onUpdate(e.target.value)} 
         onFocus={() => setIsFocused(true)}
         onBlur={() => setTimeout(() => setIsFocused(false), 250)}
@@ -27,20 +29,20 @@ const CalculatedFieldEditor: React.FC<{
         <div className="absolute top-full left-0 mt-1 w-80 max-h-72 overflow-y-auto bg-white border border-slate-200 shadow-2xl rounded-lg z-50 text-xs p-3 whitespace-normal flex flex-col gap-2">
             <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
               <span className="font-bold text-slate-800 flex items-center gap-1">
-                <Sparkles size={13} className="text-indigo-600" /> Baukalkulations-Formeln
+                <Sparkles size={13} className="text-indigo-600" /> {t('queries.grid.calc_formulas_title')}
               </span>
               <div className="flex gap-1 bg-slate-100 p-0.5 rounded text-[10px]">
                 <button
                   onClick={() => setActiveTab('TEMPLATES')}
                   className={`px-1.5 py-0.5 rounded font-semibold transition-colors ${activeTab === 'TEMPLATES' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}`}
                 >
-                  Vorlagen
+                  {t('queries.grid.tab_templates')}
                 </button>
                 <button
                   onClick={() => setActiveTab('FIELDS')}
                   className={`px-1.5 py-0.5 rounded font-semibold transition-colors ${activeTab === 'FIELDS' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}`}
                 >
-                  Felder
+                  {t('queries.grid.tab_fields')}
                 </button>
               </div>
             </div>
@@ -115,6 +117,7 @@ const CriteriaInput: React.FC<{
   forms: Form[];
   tables: Table[];
 }> = ({ value, onChange, placeholder, forms, tables }) => {
+  const { t } = useTranslation();
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isFocused, setIsFocused] = useState(false);
@@ -203,7 +206,7 @@ const CriteriaInput: React.FC<{
        />
        {/* Expression Builder Button Stub */}
        <button 
-         title="Ausdrucks-Generator"
+         title={t('queries.grid.expr_builder_tooltip')}
          className="absolute right-1 opacity-0 group-hover:opacity-100 hover:text-blue-600 text-slate-400 p-1 bg-white"
          onClick={() => {
              // In a full implementation, this would open a dialog.
@@ -218,7 +221,7 @@ const CriteriaInput: React.FC<{
        {showSuggestions && suggestions.length > 0 && (
          <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-slate-200 shadow-2xl rounded z-[9999] text-xs py-1">
            <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50 border-b border-slate-100 mb-1">
-               Vorschläge
+               {t('queries.grid.suggestions_heading')}
            </div>
            {suggestions.map(s => (
              <div 
@@ -239,6 +242,7 @@ const CriteriaInput: React.FC<{
 };
 
 export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [], queries = [], onUpdateColumns, showTotals, showCrosstab }) => {
+  const { t } = useTranslation();
   const [draggedColIndex, setDraggedColIndex] = useState<number | null>(null);
 
   const updateColumn = (id: string, updates: Partial<QueryColumn>) => {
@@ -308,7 +312,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
           </tr>
 
           <tr>
-            <th className="border border-slate-300 p-1 font-semibold text-left">Feld:</th>
+            <th className="border border-slate-300 p-1 font-semibold text-left">{t('queries.grid.row_field')}</th>
             {columns.map(col => (
               <td key={col.id} className="border border-slate-300 p-0 !overflow-visible">
                 {col.isCalculated ? (
@@ -325,16 +329,16 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
           </tr>
 
           <tr>
-            <th className="border border-slate-300 p-1 font-semibold text-left">Tabelle:</th>
+            <th className="border border-slate-300 p-1 font-semibold text-left">{t('queries.grid.row_table')}</th>
             {columns.map(col => (
               <td key={col.id} className="border border-slate-300 p-1 text-slate-500 truncate">
-                {col.isCalculated ? 'Berechnet' : col.tableName}
+                {col.isCalculated ? t('queries.grid.calculated_label') : col.tableName}
               </td>
             ))}
           </tr>
 
           <tr>
-            <th className="border border-slate-300 p-1 font-semibold text-left">Alias:</th>
+            <th className="border border-slate-300 p-1 font-semibold text-left">{t('queries.grid.row_alias')}</th>
             {columns.map(col => (
                <td key={col.id} className="border border-slate-300 p-0">
                  <input 
@@ -350,7 +354,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
 
           {showTotals && (
              <tr>
-                <th className="border border-slate-300 p-1 font-semibold text-left bg-yellow-50/50">Funktion:</th>
+                <th className="border border-slate-300 p-1 font-semibold text-left bg-yellow-50/50">{t('queries.grid.row_function')}</th>
                 {columns.map(col => (
                   <td key={col.id} className="border border-slate-300 p-0 bg-yellow-50/30">
                     <select 
@@ -358,15 +362,15 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
                       value={col.aggregate || 'GROUP_BY'}
                       onChange={e => updateColumn(col.id, { aggregate: e.target.value as AggregateFunction })}
                     >
-                      <option value="GROUP_BY">Gruppierung</option>
-                      <option value="SUM">Summe</option>
-                      <option value="COUNT">Anzahl</option>
-                      <option value="AVG">Mittelwert</option>
-                      <option value="MIN">Minimum</option>
-                      <option value="MAX">Maximum</option>
-                      <option value="FIRST">Erster Wert</option>
-                      <option value="LAST">Letzter Wert</option>
-                      <option value="EXPRESSION">Ausdruck</option>
+                      <option value="GROUP_BY">{t('queries.grid.agg_group_by')}</option>
+                      <option value="SUM">{t('queries.grid.agg_sum')}</option>
+                      <option value="COUNT">{t('queries.grid.agg_count')}</option>
+                      <option value="AVG">{t('queries.grid.agg_avg')}</option>
+                      <option value="MIN">{t('queries.grid.agg_min')}</option>
+                      <option value="MAX">{t('queries.grid.agg_max')}</option>
+                      <option value="FIRST">{t('queries.grid.agg_first')}</option>
+                      <option value="LAST">{t('queries.grid.agg_last')}</option>
+                      <option value="EXPRESSION">{t('queries.grid.agg_expr')}</option>
                     </select>
                   </td>
                 ))}
@@ -375,7 +379,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
 
           {(showCrosstab || columns.some(c => c.crosstab)) && (
              <tr>
-                <th className="border border-slate-300 p-1 font-semibold text-left bg-purple-50/70 text-purple-900">Kreuztabelle:</th>
+                <th className="border border-slate-300 p-1 font-semibold text-left bg-purple-50/70 text-purple-900">{t('queries.grid.row_crosstab')}</th>
                 {columns.map(col => (
                   <td key={col.id} className="border border-slate-300 p-0 bg-purple-50/40">
                     <select 
@@ -395,10 +399,10 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
                         updateColumn(col.id, extraUpdates);
                       }}
                     >
-                      <option value="NONE">(keine)</option>
-                      <option value="ROW_HEADING">Zeilenüberschrift</option>
-                      <option value="COLUMN_HEADING">Spaltenüberschrift</option>
-                      <option value="VALUE">Wert</option>
+                      <option value="NONE">{t('queries.common.none')}</option>
+                      <option value="ROW_HEADING">{t('queries.grid.ct_row')}</option>
+                      <option value="COLUMN_HEADING">{t('queries.grid.ct_col')}</option>
+                      <option value="VALUE">{t('queries.grid.ct_val')}</option>
                     </select>
                   </td>
                 ))}
@@ -406,7 +410,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
           )}
 
           <tr>
-            <th className="border border-slate-300 p-1 font-semibold text-left">Sortierung:</th>
+            <th className="border border-slate-300 p-1 font-semibold text-left">{t('queries.grid.row_sort')}</th>
             {columns.map(col => (
                <td key={col.id} className="border border-slate-300 p-0">
                  <select 
@@ -414,16 +418,16 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
                     value={col.sort}
                     onChange={e => updateColumn(col.id, { sort: e.target.value as any })}
                   >
-                    <option value="">(keine)</option>
-                    <option value="ASC">Aufsteigend</option>
-                    <option value="DESC">Absteigend</option>
+                    <option value="">{t('queries.common.none')}</option>
+                    <option value="ASC">{t('queries.grid.sort_asc')}</option>
+                    <option value="DESC">{t('queries.grid.sort_desc')}</option>
                   </select>
                </td>
             ))}
           </tr>
 
           <tr>
-            <th className="border border-slate-300 p-1 font-semibold text-left">Anzeigen:</th>
+            <th className="border border-slate-300 p-1 font-semibold text-left">{t('queries.grid.row_show')}</th>
             {columns.map(col => (
               <td key={col.id} className="border border-slate-300 p-1 text-center">
                 <input type="checkbox" checked={col.show} onChange={e => updateColumn(col.id, { show: e.target.checked })}/>
@@ -434,14 +438,14 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
           {Array.from({ length: maxCriteriaRows }).map((_, rowIndex) => (
             <tr key={rowIndex}>
               <th className="border border-slate-300 p-1 font-semibold text-left text-slate-500">
-                {rowIndex === 0 ? 'Kriterien:' : 'oder:'}
+                {rowIndex === 0 ? t('queries.grid.row_criteria') : t('queries.grid.row_or')}
               </th>
               {columns.map((col) => (
                 <td key={col.id} className="border border-slate-300 p-0 relative focus-within:z-50">
                   <CriteriaInput
                     value={col.criteria[rowIndex] ?? ''}
                     onChange={(val) => handleCriteriaChange(col.id, rowIndex, val)}
-                    placeholder={rowIndex === 0 ? 'z.B. >10' : ''}
+                    placeholder={rowIndex === 0 ? t('queries.grid.criteria_placeholder') : ''}
                     forms={forms}
                     tables={tables}
                   />
@@ -453,7 +457,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
       </table>
       {columns.length === 0 && (
         <div className="text-center text-slate-400 py-8 border border-dashed border-slate-300 mt-2 rounded">
-          Ziehen Sie Felder aus den obigen Tabellen hierher.
+          {t('queries.grid.empty_grid_hint')}
         </div>
       )}
     </div>

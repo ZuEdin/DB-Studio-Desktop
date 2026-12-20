@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { WordPressPluginConfig } from '../../../types/wordpress';
 import { Package, Globe, Tag, User, Layers, Shield } from 'lucide-react';
 
@@ -8,61 +9,62 @@ interface WpPluginMetadataTabProps {
 }
 
 export const WpPluginMetadataTab: React.FC<WpPluginMetadataTabProps> = ({ config, onChange }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       <div className="bg-slate-50 dark:bg-slate-800/60 p-4 border border-slate-200 dark:border-slate-700 rounded-lg">
         <div className="flex items-center gap-2 mb-2 text-slate-800 dark:text-slate-100 font-semibold text-sm">
           <Package className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          Plugin Stammdaten & WordPress Header
+          {t('wordpress.metadata.header_title')}
         </div>
         <p className="text-xs text-slate-600 dark:text-slate-400">
-          Diese Metadaten werden im offiziellen WordPress Plugin-Header hinterlegt und im WP-Admin-Dashboard angezeigt.
+          {t('wordpress.metadata.header_desc')}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Plugin Name
+            {t('wordpress.metadata.plugin_name')}
           </label>
           <input
             type="text"
             value={config.pluginName}
             onChange={(e) => onChange({ pluginName: e.target.value })}
             className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-900 dark:text-slate-100"
-            placeholder="Mein DB Studio Plugin"
+            placeholder={t('wordpress.metadata.plugin_name_ph')}
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Plugin Slug (Ordner- & Datei-Präfix)
+            {t('wordpress.metadata.plugin_slug')}
           </label>
           <input
             type="text"
             value={config.pluginSlug}
             onChange={(e) => onChange({ pluginSlug: e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, '') })}
             className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono text-slate-900 dark:text-slate-100"
-            placeholder="mein-db-plugin"
+            placeholder={t('wordpress.metadata.plugin_slug_ph')}
           />
         </div>
 
         <div className="md:col-span-2">
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Beschreibung
+            {t('wordpress.metadata.description')}
           </label>
           <textarea
             rows={2}
             value={config.description}
             onChange={(e) => onChange({ description: e.target.value })}
             className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-900 dark:text-slate-100"
-            placeholder="Plugin zur Erfassung und Auswertung von Betriebsdaten via DB Studio Pro."
+            placeholder={t('wordpress.metadata.description_ph')}
           />
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Version
+            {t('wordpress.metadata.version')}
           </label>
           <input
             type="text"
@@ -75,7 +77,7 @@ export const WpPluginMetadataTab: React.FC<WpPluginMetadataTabProps> = ({ config
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Autor & Lizenz
+            {t('wordpress.metadata.author_license')}
           </label>
           <div className="grid grid-cols-2 gap-2">
             <input
@@ -83,7 +85,7 @@ export const WpPluginMetadataTab: React.FC<WpPluginMetadataTabProps> = ({ config
               value={config.author}
               onChange={(e) => onChange({ author: e.target.value })}
               className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-900 dark:text-slate-100"
-              placeholder="Autor"
+              placeholder={t('wordpress.metadata.author_ph')}
             />
             <input
               type="text"
@@ -97,7 +99,7 @@ export const WpPluginMetadataTab: React.FC<WpPluginMetadataTabProps> = ({ config
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            WordPress Menütitel
+            {t('wordpress.metadata.menu_title')}
           </label>
           <input
             type="text"
@@ -110,25 +112,25 @@ export const WpPluginMetadataTab: React.FC<WpPluginMetadataTabProps> = ({ config
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Dashicon Symbol
+            {t('wordpress.metadata.dashicon')}
           </label>
           <select
             value={config.menuIcon}
             onChange={(e) => onChange({ menuIcon: e.target.value })}
             className="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-900 dark:text-slate-100"
           >
-            <option value="dashicons-database">dashicons-database (Datenbank)</option>
-            <option value="dashicons-forms">dashicons-forms (Formulare)</option>
-            <option value="dashicons-chart-bar">dashicons-chart-bar (Berichte)</option>
-            <option value="dashicons-layout">dashicons-layout (Layouts)</option>
-            <option value="dashicons-admin-generic">dashicons-admin-generic (Zahnrad)</option>
-            <option value="dashicons-admin-plugins">dashicons-admin-plugins (Plugin)</option>
+            <option value="dashicons-database">{t('wordpress.metadata.icon_db')}</option>
+            <option value="dashicons-forms">{t('wordpress.metadata.icon_forms')}</option>
+            <option value="dashicons-chart-bar">{t('wordpress.metadata.icon_chart')}</option>
+            <option value="dashicons-layout">{t('wordpress.metadata.icon_layout')}</option>
+            <option value="dashicons-admin-generic">{t('wordpress.metadata.icon_generic')}</option>
+            <option value="dashicons-admin-plugins">{t('wordpress.metadata.icon_plugins')}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Tabellen-Präfix in WordPress DB ($wpdb-&gt;prefix)
+            {t('wordpress.metadata.table_prefix')}
           </label>
           <input
             type="text"
@@ -141,7 +143,7 @@ export const WpPluginMetadataTab: React.FC<WpPluginMetadataTabProps> = ({ config
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-            Mindestanforderung (PHP / WordPress)
+            {t('wordpress.metadata.min_req')}
           </label>
           <div className="grid grid-cols-2 gap-2">
             <input

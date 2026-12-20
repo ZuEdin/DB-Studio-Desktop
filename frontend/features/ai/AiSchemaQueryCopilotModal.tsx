@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Sparkles, 
   Database, 
@@ -27,6 +28,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
   initialTab = 'schema',
   onSetView
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'schema' | 'query' | 'optimizer'>(initialTab);
   const [selectedSchemaPreset, setSelectedSchemaPreset] = useState<SchemaPreset>(SCHEMA_PRESETS[0]);
   const [selectedQueryPreset, setSelectedQueryPreset] = useState<QueryPreset>(QUERY_PRESETS[0]);
@@ -56,7 +58,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
     });
     store.setRelationships(updatedRels);
 
-    ui.addToast(`AI-Schema übernommen: ${addedCount} Tabellen & Relationen integriert!`, 'success');
+    ui.addToast(t('ai.copilot.toast_schema_applied', { count: addedCount }), 'success');
     onClose();
     if (onSetView) {
       onSetView({ type: 'relationships' });
@@ -84,7 +86,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
     };
 
     store.setQueries([...store.queries, newQuery]);
-    ui.addToast(`Abfrage "${newQuery.name}" erfolgreich erstellt!`, 'success');
+    ui.addToast(t('ai.copilot.toast_query_created', { name: newQuery.name }), 'success');
     onClose();
     if (onSetView) {
       onSetView({ type: 'query_designer', queryId: newQuery.id });
@@ -103,13 +105,13 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-extrabold text-base text-white tracking-tight">AI Schema- & Query-Copilot</h2>
+                <h2 className="font-extrabold text-base text-white tracking-tight">{t('ai.copilot.title')}</h2>
                 <span className="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400/30">
-                  Offline-Architektur & Presets
+                  {t('ai.copilot.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
-                Modellierung von relationalen Schemata, komplexen Abfragen & Performance-Analysen
+                {t('ai.copilot.subtitle')}
               </p>
             </div>
           </div>
@@ -133,7 +135,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
             }`}
           >
             <Database size={14} />
-            <span>1. Schema-Copilot (Natural Language zu DB)</span>
+            <span>{t('ai.copilot.tab_schema')}</span>
           </button>
 
           <button
@@ -145,7 +147,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
             }`}
           >
             <Search size={14} />
-            <span>2. Query-Copilot (Natural Language zu Abfrage)</span>
+            <span>{t('ai.copilot.tab_query')}</span>
           </button>
 
           <button
@@ -157,7 +159,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
             }`}
           >
             <Zap size={14} />
-            <span>3. SQL Explainer & Optimizer</span>
+            <span>{t('ai.copilot.tab_optimizer')}</span>
           </button>
         </div>
 
@@ -186,7 +188,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
         <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
           <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Vorbereitete Vorlagen sofort integrierbar</span>
+            <span>{t('ai.copilot.footer_hint')}</span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -194,7 +196,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
               onClick={onClose}
               className="px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition-colors"
             >
-              Schließen
+              {t('ai.copilot.close')}
             </button>
 
             {activeTab === 'schema' && (
@@ -202,7 +204,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
                 onClick={handleApplySchema}
                 className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold rounded-xl shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5"
               >
-                <span>Schema in Projekt übernehmen</span>
+                <span>{t('ai.copilot.apply_schema')}</span>
                 <ArrowRight size={13} />
               </button>
             )}
@@ -212,7 +214,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
                 onClick={handleApplyQuery}
                 className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold rounded-xl shadow-md shadow-indigo-600/30 transition-all flex items-center gap-1.5"
               >
-                <span>Abfrage im Designer öffnen</span>
+                <span>{t('ai.copilot.open_query')}</span>
                 <ArrowRight size={13} />
               </button>
             )}

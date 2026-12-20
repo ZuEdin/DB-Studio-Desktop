@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { Settings2, Plus, Trash2, CheckCircle, HelpCircle, Play, Sparkles } from 'lucide-react';
 
@@ -9,6 +10,7 @@ interface KanbanBoardProps {
 }
 
 export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) => {
+  const { t } = useTranslation();
   const [groupBy, setGroupBy] = useState<string>('');
   const [titleField, setTitleField] = useState<string>('');
   
@@ -131,7 +133,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
   };
 
   if (!groupBy || !titleField) {
-      return <div className="p-8 text-center text-slate-400">Bitte wählen Sie Spalten für die Gruppierung aus.</div>;
+      return <div className="p-8 text-center text-slate-400">{t('tables.kanban.select_columns_hint')}</div>;
   }
 
   return (
@@ -140,16 +142,16 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
         <div className="flex gap-4 p-2 bg-slate-100 border-b border-slate-200 items-center text-sm">
             <div className="flex items-center gap-2">
                 <Settings2 size={14} className="text-slate-500"/>
-                <span className="font-bold text-slate-600">Board Config:</span>
+                <span className="font-bold text-slate-600">{t('tables.kanban.board_config')}</span>
             </div>
             <div className="flex items-center gap-2">
-                <label className="text-xs text-slate-500 uppercase font-bold">Spalten (Status):</label>
+                <label className="text-xs text-slate-500 uppercase font-bold">{t('tables.kanban.columns_status')}</label>
                 <select value={groupBy} onChange={e => setGroupBy(e.target.value)} className="border rounded px-2 py-1 text-xs bg-white">
                     {table.fields.map(f => <option key={f.id} value={f.name}>{f.name}</option>)}
                 </select>
             </div>
             <div className="flex items-center gap-2">
-                <label className="text-xs text-slate-500 uppercase font-bold">Karten-Titel:</label>
+                <label className="text-xs text-slate-500 uppercase font-bold">{t('tables.kanban.card_title')}</label>
                 <select value={titleField} onChange={e => setTitleField(e.target.value)} className="border rounded px-2 py-1 text-xs bg-white">
                     {table.fields.map(f => <option key={f.id} value={f.name}>{f.name}</option>)}
                 </select>
@@ -167,7 +169,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                         onDrop={e => handleDrop(e, colVal)}
                     >
                         <div className="p-3 font-bold text-slate-700 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-lg">
-                            <span className="truncate">{colVal || 'Ohne Wert'}</span>
+                            <span className="truncate">{colVal || t('tables.kanban.no_value')}</span>
                             <span className="bg-slate-200 text-slate-600 text-xs px-2 py-0.5 rounded-full">
                                 {table.data?.filter(r => String(r[groupBy]) === colVal).length}
                             </span>
@@ -192,7 +194,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                     </div>
                 ))}
                 {columns.length === 0 && (
-                    <div className="m-auto text-slate-400">Keine Gruppen gefunden. Prüfen Sie die Daten.</div>
+                    <div className="m-auto text-slate-400">{t('tables.kanban.no_groups_found')}</div>
                 )}
             </div>
         </div>
@@ -206,33 +208,33 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                             <Sparkles size={20} className="text-white animate-pulse" />
                         </div>
                         <div>
-                            <h3 className="text-base font-bold">Drag & Drop-Regel anwenden</h3>
-                            <p className="text-xs text-indigo-100 mt-0.5">Zusätzliche Updates für dieses Board festlegen</p>
+                            <h3 className="text-base font-bold">{t('tables.kanban.modal_title')}</h3>
+                            <p className="text-xs text-indigo-100 mt-0.5">{t('tables.kanban.modal_subtitle')}</p>
                         </div>
                     </div>
 
                     {/* Body */}
                     <div className="p-6 space-y-5 flex-1 overflow-y-auto max-h-[60vh]">
                         <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                            <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">Verschiebung</p>
+                            <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">{t('tables.kanban.movement_label')}</p>
                             <p className="text-sm text-slate-800 leading-normal">
-                                Karte <span className="font-bold text-slate-900">"{pendingDrop.row[titleField]}"</span> wechselt von <span className="line-through text-red-500 font-medium">{pendingDrop.fromCol || 'unbekannt'}</span> nach <span className="text-emerald-600 font-bold">{pendingDrop.toCol}</span>.
+                                {t('tables.kanban.card_prefix')} <span className="font-bold text-slate-900">&quot;{pendingDrop.row[titleField]}&quot;</span> {t('tables.kanban.changes_from')} <span className="line-through text-red-500 font-medium">{pendingDrop.fromCol || t('tables.kanban.unknown')}</span> {t('tables.kanban.to_word')} <span className="text-emerald-600 font-bold">{pendingDrop.toCol}</span>.
                             </p>
                         </div>
 
                         {/* Main Group Update */}
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">1. Primäres Feld (Wird aktualisiert)</label>
+                            <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">{t('tables.kanban.primary_field')}</label>
                             <div className="flex items-center gap-2.5 p-3 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs text-indigo-800">
                                 <CheckCircle size={16} className="text-indigo-600 shrink-0" />
-                                <span>Spalte <span className="font-bold">"{groupBy}"</span> wird auf <span className="font-bold">"{pendingDrop.toCol}"</span> gesetzt.</span>
+                                <span>{t('tables.kanban.column_prefix')} <span className="font-bold">&quot;{groupBy}&quot;</span> {t('tables.kanban.will_be_set_to')} <span className="font-bold">&quot;{pendingDrop.toCol}&quot;</span> {t('tables.kanban.set_suffix')}</span>
                             </div>
                         </div>
 
                         {/* Additional Fields Update */}
                         <div className="space-y-3">
                             <div className="flex justify-between items-center">
-                                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">2. Zusatzfelder anpassen</label>
+                                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">{t('tables.kanban.additional_fields')}</label>
                                 <button 
                                     type="button"
                                     onClick={() => {
@@ -245,13 +247,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                     }}
                                     className="text-xs text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"
                                 >
-                                    + Zusatzfeld hinzufügen
+                                    {t('tables.kanban.add_additional_field')}
                                 </button>
                             </div>
 
                             {additionalUpdates.length === 0 ? (
                                 <p className="text-xs text-slate-400 italic bg-slate-50 p-4 border border-dashed rounded-xl text-center">
-                                    Keine Zusatzfelder konfiguriert. Nur das Haupt-Gruppenfeld wird aktualisiert.
+                                    {t('tables.kanban.no_additional_fields')}
                                 </p>
                             ) : (
                                 <div className="space-y-2.5">
@@ -280,7 +282,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
 
                                             {update.value === 'NOW' ? (
                                                 <div className="flex-1 flex gap-2 items-center">
-                                                    <span className="text-xs font-semibold text-slate-600 bg-slate-200 px-2.5 py-1 rounded-lg font-mono">Uhrzeit (NOW)</span>
+                                                    <span className="text-xs font-semibold text-slate-600 bg-slate-200 px-2.5 py-1 rounded-lg font-mono">{t('tables.kanban.time_now')}</span>
                                                     <button 
                                                         type="button" 
                                                         onClick={() => {
@@ -290,7 +292,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                                         }}
                                                         className="text-[10px] text-indigo-600 underline font-medium"
                                                     >
-                                                        Eigener Wert
+                                                        {t('tables.kanban.custom_value')}
                                                     </button>
                                                 </div>
                                             ) : (
@@ -303,7 +305,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                                             newUpdates[idx] = { ...newUpdates[idx], value: e.target.value };
                                                             setAdditionalUpdates(newUpdates);
                                                         }}
-                                                        placeholder="Wert..."
+                                                        placeholder={t('tables.kanban.value_placeholder')}
                                                         className="flex-1 border border-slate-200 bg-white rounded-lg text-xs py-1 px-2"
                                                     />
                                                     <button 
@@ -315,7 +317,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                                         }}
                                                         className="text-[10px] text-indigo-600 underline font-medium"
                                                     >
-                                                        Uhrzeit (NOW)
+                                                        {t('tables.kanban.time_now')}
                                                     </button>
                                                 </div>
                                             )}
@@ -343,7 +345,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                 className="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
                             />
                             <label htmlFor="remember_kanban" className="text-xs text-slate-600 font-medium select-none cursor-pointer">
-                                Als Standard-Automatisierungsregel für dieses Board speichern
+                                {t('tables.kanban.remember_rule')}
                             </label>
                         </div>
                     </div>
@@ -355,11 +357,11 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                 type="button" 
                                 onClick={() => {
                                     localStorage.removeItem(`kanban_rule_${table.id}_${groupBy}`);
-                                    alert("Automatisierungsregeln gelöscht.");
+                                    alert(t('tables.kanban.rules_deleted_alert'));
                                 }}
                                 className="text-xs text-red-600 hover:text-red-800 underline font-medium"
                             >
-                                Regel löschen
+                                {t('tables.kanban.delete_rule')}
                             </button>
                         )}
                         <div className="flex gap-2 ml-auto">
@@ -368,14 +370,14 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                 onClick={() => setPendingDrop(null)} 
                                 className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-xl transition-colors"
                             >
-                                Abbrechen
+                                {t('tables.common.cancel')}
                             </button>
                             <button 
                                 type="button" 
                                 onClick={() => executeDrop(pendingDrop.row, pendingDrop.toCol, additionalUpdates)} 
                                 className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
                             >
-                                Ausführen
+                                {t('tables.kanban.execute')}
                             </button>
                         </div>
                     </div>

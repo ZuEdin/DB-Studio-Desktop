@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { DockerStackConfig } from '../types';
 import { Server, Database, Globe, Layers, ShieldCheck, Activity, Cpu, Box, Radio } from 'lucide-react';
 
@@ -8,15 +9,16 @@ interface DockerTopologyDiagramProps {
 }
 
 export const DockerTopologyDiagram: React.FC<DockerTopologyDiagramProps> = ({ config }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 text-white shadow-inner">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
         <div className="flex items-center gap-2">
           <Box className="text-cyan-400" size={18} />
-          <span className="font-semibold text-sm text-slate-200">Container Topology & Network Architecture</span>
+          <span className="font-semibold text-sm text-slate-200">{t('mid_mod.deployment.topo_title')}</span>
         </div>
         <span className="text-xs px-2.5 py-1 rounded-full bg-cyan-950 text-cyan-400 border border-cyan-800 font-mono">
-          Network: bridge (app-network)
+          {t('mid_mod.deployment.topo_network')}
         </span>
       </div>
 
@@ -26,7 +28,7 @@ export const DockerTopologyDiagram: React.FC<DockerTopologyDiagramProps> = ({ co
           <div className="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 mb-2 shadow-sm">
             <Globe size={24} />
           </div>
-          <span className="font-medium text-xs text-slate-300">Client / Browser</span>
+          <span className="font-medium text-xs text-slate-300">{t('mid_mod.deployment.topo_client')}</span>
           <span className="text-[11px] text-slate-400 mt-1 font-mono">Port :{config.httpPort}</span>
           <div className="mt-2 text-[10px] bg-slate-900/60 px-2 py-0.5 rounded text-slate-400">
             HTTP / HTTPS / WS
@@ -99,7 +101,7 @@ export const DockerTopologyDiagram: React.FC<DockerTopologyDiagramProps> = ({ co
           </span>
         </div>
         <div className="flex items-center gap-1 text-slate-500 font-mono text-[11px]">
-          <Activity size={12} className="text-emerald-400" /> Auto Healthchecks: Active
+          <Activity size={12} className="text-emerald-400" /> {t('mid_mod.deployment.topo_health_active')}
         </div>
       </div>
     </div>

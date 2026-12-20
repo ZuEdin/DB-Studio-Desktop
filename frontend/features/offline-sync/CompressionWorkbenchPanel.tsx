@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Archive, ArrowDownToLine, Zap, CheckCircle2, FileImage, FileText, Code2, Sparkles } from 'lucide-react';
 import { PayloadCompressionUtil } from './payloadCompressionUtil';
 import { CompressedPayload } from './outboxTypes';
 
 export const CompressionWorkbenchPanel: React.FC = () => {
+  const { t } = useTranslation();
   const [inputText, setInputText] = useState<string>(() => {
     return JSON.stringify(
       {
@@ -88,13 +90,13 @@ export const CompressionWorkbenchPanel: React.FC = () => {
         <Archive className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
         <div>
           <div className="font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
-            <span>High-Efficiency Payload-Kompression (GZIP / Brotli / Deflate)</span>
+            <span>{t('mid_mod.offline_sync.comp_title')}</span>
             <span className="bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded text-[10px] font-mono">
-              Streams Compression API
+              {t('mid_mod.offline_sync.comp_badge')}
             </span>
           </div>
           <p className="text-emerald-700 dark:text-emerald-300 text-[11px] mt-0.5">
-            Große Offline-Pakete (z. B. Baustellenfotos, Abnahmeprotokolle, LV-Kataloge) werden vor der IndexedDB-Pufferung und Funkübertragung hochgradig komprimiert.
+            {t('mid_mod.offline_sync.comp_subtitle')}
           </p>
         </div>
       </div>
@@ -102,32 +104,32 @@ export const CompressionWorkbenchPanel: React.FC = () => {
       {/* Preset selector bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-slate-500 font-medium">Testdaten-Vorlage:</span>
+          <span className="text-slate-500 font-medium">{t('mid_mod.offline_sync.sample_label')}</span>
           <button
             onClick={() => handleLoadSample('report')}
             className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1"
           >
             <FileText className="w-3 h-3" />
-            <span>Bautagesbericht</span>
+            <span>{t('mid_mod.offline_sync.sample_report')}</span>
           </button>
           <button
             onClick={() => handleLoadSample('photo')}
             className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1"
           >
             <FileImage className="w-3 h-3" />
-            <span>Baustellenfoto (45 KB)</span>
+            <span>{t('mid_mod.offline_sync.sample_photo')}</span>
           </button>
           <button
             onClick={() => handleLoadSample('large')}
             className="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1"
           >
             <Code2 className="w-3 h-3" />
-            <span>Großes Tabellenpaket (50 Zeilen)</span>
+            <span>{t('mid_mod.offline_sync.sample_large')}</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-slate-500">Algorithmus:</span>
+          <span className="text-slate-500">{t('mid_mod.offline_sync.algo_label')}</span>
           <select
             value={selectedAlgo}
             onChange={(e) => setSelectedAlgo(e.target.value as 'gzip' | 'deflate')}
@@ -142,7 +144,7 @@ export const CompressionWorkbenchPanel: React.FC = () => {
             className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded shadow flex items-center gap-1"
           >
             <Zap className="w-3.5 h-3.5 fill-white" />
-            <span>Komprimieren</span>
+            <span>{t('mid_mod.offline_sync.compress_btn')}</span>
           </button>
         </div>
       </div>
@@ -152,9 +154,9 @@ export const CompressionWorkbenchPanel: React.FC = () => {
         {/* Uncompressed Input */}
         <div className="space-y-1">
           <div className="flex justify-between items-center text-slate-500 font-semibold">
-            <span>Unkomprimierte Nutzlast (JSON / Rohdaten)</span>
+            <span>{t('mid_mod.offline_sync.uncompressed_label')}</span>
             <span className="font-mono text-slate-700 dark:text-slate-300">
-              {new TextEncoder().encode(inputText).byteLength} Bytes
+              {t('mid_mod.offline_sync.bytes_suffix', { count: new TextEncoder().encode(inputText).byteLength })}
             </span>
           </div>
           <textarea
@@ -167,7 +169,7 @@ export const CompressionWorkbenchPanel: React.FC = () => {
 
         {/* Compression Result & Metrics */}
         <div className="space-y-2">
-          <div className="text-slate-500 font-semibold">Kompressions-Ergebnis &amp; Metriken</div>
+          <div className="text-slate-500 font-semibold">{t('mid_mod.offline_sync.metrics_heading')}</div>
           {result ? (
             <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-3">
               {/* Ratio Banner */}
@@ -175,7 +177,7 @@ export const CompressionWorkbenchPanel: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span className="font-bold text-emerald-900 dark:text-emerald-200">
-                    {result.compressionRatio}% Datenvolumen eingespart
+                    {t('mid_mod.offline_sync.saved_percent', { percent: result.compressionRatio })}
                   </span>
                 </div>
                 <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300">
@@ -186,13 +188,13 @@ export const CompressionWorkbenchPanel: React.FC = () => {
               {/* Byte Comparison Grid */}
               <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
                 <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                  <div className="text-slate-400 text-[10px]">Originalgröße</div>
+                  <div className="text-slate-400 text-[10px]">{t('mid_mod.offline_sync.original_size')}</div>
                   <div className="font-bold text-slate-800 dark:text-slate-200">
                     {result.originalSizeBytes.toLocaleString()} Bytes ({(result.originalSizeBytes / 1024).toFixed(2)} KB)
                   </div>
                 </div>
                 <div className="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                  <div className="text-slate-400 text-[10px]">Komprimiert ({result.algorithm.toUpperCase()})</div>
+                  <div className="text-slate-400 text-[10px]">{t('mid_mod.offline_sync.compressed_size', { algo: result.algorithm.toUpperCase() })}</div>
                   <div className="font-bold text-emerald-600 dark:text-emerald-400">
                     {result.compressedSizeBytes.toLocaleString()} Bytes ({(result.compressedSizeBytes / 1024).toFixed(2)} KB)
                   </div>
@@ -202,7 +204,7 @@ export const CompressionWorkbenchPanel: React.FC = () => {
               {/* Decompressed round-trip check */}
               <div>
                 <div className="text-[10px] text-slate-500 font-bold uppercase mb-1">
-                  Round-Trip Dekomprimierung verifiziert:
+                  {t('mid_mod.offline_sync.roundtrip_verified')}
                 </div>
                 <pre className="p-2 rounded bg-slate-950 text-emerald-400 font-mono text-[10px] max-h-24 overflow-y-auto">
                   {decompressedText.slice(0, 400)}...
@@ -211,7 +213,7 @@ export const CompressionWorkbenchPanel: React.FC = () => {
             </div>
           ) : (
             <div className="p-8 text-center text-slate-400 border border-dashed rounded-lg border-slate-300 dark:border-slate-700">
-              Klicken Sie auf &quot;Komprimieren&quot;, um die Streams-Kompression zu testen.
+              {t('mid_mod.offline_sync.compress_empty_hint')}
             </div>
           )}
         </div>

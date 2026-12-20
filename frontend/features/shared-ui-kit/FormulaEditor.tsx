@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator } from 'lucide-react';
 
 interface FormulaEditorProps {
@@ -13,9 +14,10 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
   value,
   onChange,
   availableFields = [],
-  placeholder = 'z.B. [Menge] * [Einzelpreis]',
+  placeholder,
   id = 'formula_editor_input',
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
   const insertField = (field: string) => {
@@ -30,14 +32,14 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('small_mod.shared_ui.formula_placeholder')}
           className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none pr-8"
         />
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className="absolute right-2 top-2.5 text-slate-400 hover:text-blue-600"
-          title="Felder einfügen"
+          title={t('small_mod.shared_ui.insert_fields_title')}
         >
           <Calculator className="w-4 h-4" />
         </button>
@@ -45,7 +47,7 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
 
       {isOpen && availableFields.length > 0 && (
         <div className="p-2 bg-slate-50 border border-slate-200 rounded-md">
-          <p className="text-xs text-slate-500 mb-1 font-medium">Verfügbare Felder:</p>
+          <p className="text-xs text-slate-500 mb-1 font-medium">{t('small_mod.shared_ui.available_fields')}</p>
           <div className="flex flex-wrap gap-1">
             {availableFields.map((f) => (
               <button

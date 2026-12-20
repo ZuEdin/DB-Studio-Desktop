@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Play, 
   CheckCircle2, 
@@ -13,6 +14,7 @@ import { useSyncMatrixStore } from '../stores/useSyncMatrixStore';
 import { useProjectStore } from '../../../stores/useProjectStore';
 
 export const ReplicationExecutionLog: React.FC = () => {
+  const { t } = useTranslation();
   const { tables } = useProjectStore();
   const { isSyncing, syncProgress, lastReport, runSyncBatch } = useSyncMatrixStore();
   const [dryRun, setDryRun] = useState(false);
@@ -28,10 +30,10 @@ export const ReplicationExecutionLog: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Live Replikator & CDC Event-Log
+              {t('sync_matrix.logs.title')}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Führt die heterogene Replikation zwischen lokalem SQLite WASM und Cloud PostgreSQL aus
+              {t('sync_matrix.logs.subtitle')}
             </p>
           </div>
 
@@ -43,7 +45,7 @@ export const ReplicationExecutionLog: React.FC = () => {
                 onChange={(e) => setDryRun(e.target.checked)}
                 className="rounded text-indigo-600 focus:ring-indigo-500"
               />
-              <span>Dry-Run (Testlauf ohne Schreiboperationen)</span>
+              <span>{t('sync_matrix.logs.dry_run')}</span>
             </label>
 
             <button
@@ -52,7 +54,7 @@ export const ReplicationExecutionLog: React.FC = () => {
               className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:opacity-50 text-white rounded-lg transition-colors shadow-xs"
             >
               <Play className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-              <span>{isSyncing ? 'Replikation läuft...' : 'Replikations-Lauf starten'}</span>
+              <span>{isSyncing ? t('sync_matrix.logs.running') : t('sync_matrix.logs.start_sync')}</span>
             </button>
           </div>
         </div>
@@ -61,7 +63,7 @@ export const ReplicationExecutionLog: React.FC = () => {
         {isSyncing && (
           <div className="space-y-1">
             <div className="flex items-center justify-between text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
-              <span>Synchronisiere Tabellen & Konfliktprüfung...</span>
+              <span>{t('sync_matrix.logs.progress_label')}</span>
               <span>{syncProgress}%</span>
             </div>
             <div className="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -77,19 +79,19 @@ export const ReplicationExecutionLog: React.FC = () => {
         {lastReport && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700 text-xs">
             <div className="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
-              <span className="text-slate-400 block text-[10px] uppercase">Tabellen</span>
+              <span className="text-slate-400 block text-[10px] uppercase">{t('sync_matrix.logs.metric_tables')}</span>
               <span className="font-bold text-slate-800 dark:text-slate-200">{lastReport.totalTables}</span>
             </div>
             <div className="p-2 bg-emerald-50/50 dark:bg-emerald-950/30 rounded-lg">
-              <span className="text-emerald-600 dark:text-emerald-400 block text-[10px] uppercase">Lokal aktualisiert</span>
+              <span className="text-emerald-600 dark:text-emerald-400 block text-[10px] uppercase">{t('sync_matrix.logs.metric_local')}</span>
               <span className="font-bold text-emerald-700 dark:text-emerald-300">{lastReport.updatedLocal}</span>
             </div>
             <div className="p-2 bg-indigo-50/50 dark:bg-indigo-950/30 rounded-lg">
-              <span className="text-indigo-600 dark:text-indigo-400 block text-[10px] uppercase">Cloud synchronisiert</span>
+              <span className="text-indigo-600 dark:text-indigo-400 block text-[10px] uppercase">{t('sync_matrix.logs.metric_cloud')}</span>
               <span className="font-bold text-indigo-700 dark:text-indigo-300">{lastReport.insertedCloud}</span>
             </div>
             <div className="p-2 bg-amber-50/50 dark:bg-amber-950/30 rounded-lg">
-              <span className="text-amber-600 dark:text-amber-400 block text-[10px] uppercase">Konflikte / Gelöst</span>
+              <span className="text-amber-600 dark:text-amber-400 block text-[10px] uppercase">{t('sync_matrix.logs.metric_conflicts')}</span>
               <span className="font-bold text-amber-700 dark:text-amber-300">{lastReport.conflictCount} / {lastReport.resolvedCount}</span>
             </div>
           </div>
@@ -100,7 +102,7 @@ export const ReplicationExecutionLog: React.FC = () => {
       <div className="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-4 font-mono text-xs text-slate-200 overflow-y-auto space-y-1.5 shadow-inner">
         <div className="text-slate-500 pb-2 border-b border-slate-800 flex items-center gap-1.5">
           <Terminal className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Replikations-Konsole & CDC Event-Trace</span>
+          <span>{t('sync_matrix.logs.console_title')}</span>
         </div>
 
         {lastReport?.logs && lastReport.logs.length > 0 ? (
@@ -125,7 +127,7 @@ export const ReplicationExecutionLog: React.FC = () => {
           ))
         ) : (
           <div className="text-slate-500 text-xs py-8 text-center">
-            Noch kein Replikations-Lauf protokolliert. Klicken Sie auf "Replikations-Lauf starten".
+            {t('sync_matrix.logs.empty_logs')}
           </div>
         )}
       </div>
