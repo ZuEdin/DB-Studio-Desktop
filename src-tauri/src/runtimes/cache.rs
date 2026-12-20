@@ -195,8 +195,10 @@ pub fn link_project_to_shared_runtime(
   if link_path.exists() {
     #[cfg(target_os = "windows")]
     {
+      use std::os::windows::process::CommandExt;
       let _ = Command::new("cmd")
         .args(["/C", "rmdir", &link_path.to_string_lossy()])
+        .creation_flags(0x08000000)
         .output();
     }
     #[cfg(not(target_os = "windows"))]

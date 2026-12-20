@@ -65,12 +65,12 @@ fn emit_progress(
   );
 }
 
-fn find_dir_with_file_recursive(root: &Path, filename: &str, depth: usize) -> Option<PathBuf> {
+fn find_all_dirs_with_file_recursive(root: &Path, filename: &str, depth: usize, out: &mut Vec<PathBuf>) {
   if root.join(filename).exists() {
-    return Some(root.to_path_buf());
+    out.push(root.to_path_buf());
   }
   if depth == 0 {
-    return None;
+    return;
   }
   if let Ok(entries) = fs::read_dir(root) {
     for entry in entries.flatten() {
@@ -80,13 +80,23 @@ fn find_dir_with_file_recursive(root: &Path, filename: &str, depth: usize) -> Op
         if matches!(name, "node_modules" | ".git" | "target" | "bin" | "obj" | "dist") {
           continue;
         }
-        if let Some(found) = find_dir_with_file_recursive(&path, filename, depth - 1) {
-          return Some(found);
-        }
+        find_all_dirs_with_file_recursive(&path, filename, depth - 1, out);
       }
     }
   }
-  None
+}
+
+fn detect_stack_for_package_json(dir: &Path, fallback_stack: &str) -> String {
+  let pkg_content = fs::read_to_string(dir.join("package.json")).unwrap_or_default();
+  if pkg_content.contains("\"@tauri-apps") || dir.join("src-tauri").join("Cargo.toml").exists() {
+    "tauri-desktop".to_string()
+  } else if pkg_content.contains("\"vite\"") || pkg_content.contains("\"react\"") {
+    "react-vite".to_string()
+  } else if pkg_content.contains("\"express\"") || dir.to_string_lossy().to_lowercase().contains("backend") {
+    "node-express".to_string()
+  } else {
+    fallback_stack.to_string()
+  }
 }
 
 fn find_csproj_run_dir(root: &Path, depth: usize) -> Option<PathBuf> {
@@ -175,46 +185,50 @@ fn spawn_project_runner_and_wait(
   target_dir: &str,
   project_name: &str,
   port: u16,
+  backend_port: u16,
   open_window: bool,
 ) -> Result<bool, String> {
-  let run_dir = find_dir_with_file_recursive(root, "package.json", 3).unwrap_or_else(|| root.to_path_buf());
-  let mut runner_started = false;
-  let runner_id = format!("runner_{port}");
-  let port_str = port.to_string();
+  let mut pkg_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(root, "package.json", 4, &mut pkg_dirs);
 
-  if run_dir.join("package.json").exists() {
-    let pkg_content = fs::read_to_string(run_dir.join("package.json")).unwrap_or_default();
-    let is_vite = pkg_content.contains("\"vite\"");
-    let npm_args: Vec<&str> = if is_vite {
-      vec!["run", "dev", "--", "--port", &port_str]
-    } else {
-      vec!["run", "dev"]
-    };
-    if crate::ops::process_manager::spawn_managed_process(
-      app,
-      &runner_id,
-      project_name,
-      &run_dir,
-      port,
-      "npm",
-      &npm_args,
-      None,
-    )
-    .is_ok()
-    {
-      runner_started = true;
+  let mut frontend_dir: Option<PathBuf> = None;
+  let mut node_backend_dir: Option<PathBuf> = None;
+
+  for dir in &pkg_dirs {
+    let pkg_content = fs::read_to_string(dir.join("package.json")).unwrap_or_default();
+    let is_fe = pkg_content.contains("\"vite\"")
+      || pkg_content.contains("\"react\"")
+      || pkg_content.contains("\"@tauri-apps")
+      || dir.to_string_lossy().to_lowercase().contains("frontend");
+    if is_fe && frontend_dir.is_none() {
+      frontend_dir = Some(dir.clone());
+    } else if node_backend_dir.is_none() {
+      node_backend_dir = Some(dir.clone());
     }
-  } else if let Some(dotnet_dir) = find_csproj_run_dir(root, 3) {
+  }
+
+  let dotnet_dir = find_csproj_run_dir(root, 4);
+  let mut runner_started = false;
+  let mut primary_wait_port = port;
+
+  // 1. Backend starten (falls .NET oder Node-Backend vorhanden)
+  if let Some(ref csproj_dir) = dotnet_dir {
+    let be_port = if frontend_dir.is_some() { backend_port } else { port };
+    let be_runner_id = if frontend_dir.is_some() {
+      format!("runner_be_{be_port}")
+    } else {
+      format!("runner_{port}")
+    };
     let base_shared = resolve_shared_runtimes_dir(app)?;
     let nuget_cache = base_shared.join("dotnet-ef").join("packages");
     let _ = fs::create_dir_all(&nuget_cache);
-    let url_arg = format!("http://localhost:{port}");
+    let url_arg = format!("http://localhost:{be_port}");
     if crate::ops::process_manager::spawn_managed_process(
       app,
-      &runner_id,
-      project_name,
-      &dotnet_dir,
-      port,
+      &be_runner_id,
+      &format!("{project_name} (Backend)"),
+      csproj_dir,
+      be_port,
       "dotnet",
       &["run", "--urls", &url_arg],
       Some(("NUGET_PACKAGES", nuget_cache.to_string_lossy().to_string())),
@@ -222,8 +236,76 @@ fn spawn_project_runner_and_wait(
     .is_ok()
     {
       runner_started = true;
+      if frontend_dir.is_none() {
+        primary_wait_port = be_port;
+      }
+    }
+  } else if let Some(ref be_dir) = node_backend_dir {
+    let be_port = if frontend_dir.is_some() { backend_port } else { port };
+    let be_runner_id = if frontend_dir.is_some() {
+      format!("runner_be_{be_port}")
+    } else {
+      format!("runner_{port}")
+    };
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &be_runner_id,
+      &format!("{project_name} (Backend)"),
+      be_dir,
+      be_port,
+      "npm",
+      &["run", "dev"],
+      Some(("PORT", be_port.to_string())),
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      if frontend_dir.is_none() {
+        primary_wait_port = be_port;
+      }
     }
   }
+
+  // 2. Frontend starten (falls React / Vite / Tauri vorhanden)
+  if let Some(ref fe_dir) = frontend_dir {
+    let runner_id = format!("runner_{port}");
+    let port_str = port.to_string();
+    let pkg_content = fs::read_to_string(fe_dir.join("package.json")).unwrap_or_default();
+    let is_vite = pkg_content.contains("\"vite\"");
+    let npm_args: Vec<&str> = if is_vite {
+      vec!["run", "dev", "--", "--port", &port_str]
+    } else {
+      vec!["run", "dev"]
+    };
+    let is_tauri_proj = root.join("src-tauri").join("Cargo.toml").exists()
+      || fe_dir.join("src-tauri").join("Cargo.toml").exists();
+    let cargo_env = if is_tauri_proj {
+      resolve_shared_runtimes_dir(app).ok().map(|d| {
+        let ct = d.join("tauri-desktop").join("cargo-target");
+        let _ = fs::create_dir_all(&ct);
+        ("CARGO_TARGET_DIR", ct.to_string_lossy().to_string())
+      })
+    } else {
+      None
+    };
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &runner_id,
+      project_name,
+      fe_dir,
+      port,
+      "npm",
+      &npm_args,
+      cargo_env,
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      primary_wait_port = port;
+    }
+  }
+
+  let port = primary_wait_port;
 
   if open_window && runner_started {
     let app_wait = app.clone();
@@ -332,7 +414,7 @@ pub async fn restart_local_runner(
   );
 
   let root = PathBuf::from(&target_dir);
-  spawn_project_runner_and_wait(&app, &root, &target_dir, &project_name, port, true)
+  spawn_project_runner_and_wait(&app, &root, &target_dir, &project_name, port, 5000, true)
 }
 
 #[tauri::command]
@@ -343,6 +425,7 @@ pub async fn deploy_and_run_local_project(
   files: Vec<GeneratedFileEntry>,
   stack: String,
   port: u16,
+  backend_port: Option<u16>,
   open_window: bool,
 ) -> Result<LocalDeployResult, String> {
   if open_window {
@@ -405,10 +488,12 @@ pub async fn deploy_and_run_local_project(
   );
 
   let mut junction_linked = false;
-  let run_dir = find_dir_with_file_recursive(&root, "package.json", 3).unwrap_or_else(|| root.clone());
+  let mut pkg_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(&root, "package.json", 4, &mut pkg_dirs);
 
-  if run_dir.join("package.json").exists() {
-    let shared_nm = resolve_shared_runtimes_dir(&app)?.join(&stack).join("node_modules");
+  for pkg_dir in &pkg_dirs {
+    let dir_stack = detect_stack_for_package_json(pkg_dir, &stack);
+    let shared_nm = resolve_shared_runtimes_dir(&app)?.join(&dir_stack).join("node_modules");
     if !shared_nm.exists() {
       emit_progress(
         &app,
@@ -417,15 +502,15 @@ pub async fn deploy_and_run_local_project(
         port,
         40,
         "Erst-Installation",
-        &format!("Lade einmalig Basis-Abhängigkeiten für '{stack}' in Shared_Runtimes..."),
+        &format!("Lade einmalig Basis-Abhängigkeiten für '{dir_stack}' in Shared_Runtimes..."),
         false,
         None,
       );
       let app_prep = app.clone();
-      let stack_prep = stack.clone();
+      let stack_prep = dir_stack.clone();
       let _ = tauri::async_runtime::spawn_blocking(move || prepare_shared_runtime(app_prep, stack_prep)).await;
     }
-    if link_project_to_shared_runtime(app.clone(), run_dir.to_string_lossy().to_string(), stack.clone()).is_ok() {
+    if link_project_to_shared_runtime(app.clone(), pkg_dir.to_string_lossy().to_string(), dir_stack).is_ok() {
       junction_linked = true;
     }
   }
@@ -442,8 +527,15 @@ pub async fn deploy_and_run_local_project(
     None,
   );
 
-  let runner_started =
-    spawn_project_runner_and_wait(&app, &root, &target_dir, &project_name, port, open_window)?;
+  let runner_started = spawn_project_runner_and_wait(
+    &app,
+    &root,
+    &target_dir,
+    &project_name,
+    port,
+    backend_port.unwrap_or(5000),
+    open_window,
+  )?;
   let url = format!("http://localhost:{port}");
 
   Ok(LocalDeployResult {

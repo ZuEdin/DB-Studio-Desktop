@@ -337,14 +337,20 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
             files = [...files, ...deployFiles];
           }
 
-          const stack =
-            store.backendConfig.frontendFramework === 'react'
+          const isTauriStack =
+            store.backendConfig.frontendFramework === 'tauri' ||
+            (store.backendConfig.language as string) === 'tauri';
+          const stack = isTauriStack
+            ? 'tauri-desktop'
+            : store.backendConfig.frontendFramework === 'react'
               ? 'react-vite'
               : store.backendConfig.language === 'nodejs'
                 ? 'node-express'
-                : 'react-vite';
+                : store.backendConfig.language === 'dotnet'
+                  ? 'dotnet-ef'
+                  : 'react-vite';
           const port =
-            stack === 'react-vite'
+            stack === 'react-vite' || stack === 'tauri-desktop'
               ? store.backendConfig.frontendPort || 5174
               : store.backendConfig.port || 5000;
 
@@ -354,6 +360,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
             files: files.map((f: any) => ({ path: f.path, content: f.content })),
             stack,
             port,
+            backendPort: store.backendConfig.port || 5000,
             openWindow: true,
           });
 

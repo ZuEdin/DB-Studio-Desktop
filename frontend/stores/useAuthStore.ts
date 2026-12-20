@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { AuthState, User } from '../types';
 import { getApiUrl } from './useConfigStore';
+import { invokeIpc, isTauriRuntime } from '../services/tauriIpc';
 
 function mapBackendUser(raw: any): User {
   const rawRole = String(raw?.role || '').toUpperCase();
@@ -80,6 +81,49 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   checkAdSession: async () => {
+    if (isTauriRuntime()) {
+      try {
+        const ad = await invokeIpc<{
+          username: string;
+          domain: string;
+          displayName: string;
+          email: string;
+          department: string;
+        }>('ad_whoami');
+        if (ad?.username) {
+          const currentUser = get().user;
+          const mappedUser: User = currentUser?.isAuthenticated
+            ? currentUser
+            : {
+                id: `win_${ad.username}`,
+                name: ad.username,
+                displayName: ad.displayName || ad.username,
+                email: ad.email || `${ad.username}@${ad.domain.toLowerCase()}.local`,
+                role: 'admin',
+                roles: ['ADMIN', 'ENTWICKLER'],
+                isAuthenticated: true,
+                isAdUser: true,
+              };
+          set({
+            user: mappedUser,
+            isAdConfigured: true,
+            adUser: ad.username,
+            whoamiData: {
+              isAuthenticated: true,
+              username: ad.username,
+              domain: ad.domain,
+              displayName: ad.displayName || ad.username,
+              email: ad.email || '',
+              department: ad.department || '',
+            } as any,
+          });
+          return true;
+        }
+      } catch {
+        // fallback below
+      }
+    }
+
     const token = get().accessToken;
     if (!token) {
       set({ isAdConfigured: false, adUser: null, whoamiData: null });

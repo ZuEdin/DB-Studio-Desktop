@@ -75,6 +75,7 @@ export async function deployAndRunLocalProject(params: {
   files: GeneratedFileEntry[];
   stack: string;
   port: number;
+  backendPort?: number;
   openWindow: boolean;
 }): Promise<LocalDeployResult> {
   return invokeIpc<LocalDeployResult>('deploy_and_run_local_project', params);

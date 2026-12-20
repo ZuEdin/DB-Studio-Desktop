@@ -193,6 +193,14 @@ pub async fn build_local_tauri_app(app: AppHandle, target_dir: String) -> Result
       c
     };
 
+    let shared_cargo_target = crate::runtimes::stacks::resolve_shared_runtimes_dir(&app)
+      .map(|d| d.join("tauri-desktop").join("cargo-target"))
+      .ok();
+    if let Some(ref ct) = shared_cargo_target {
+      let _ = fs::create_dir_all(ct);
+      cmd.env("CARGO_TARGET_DIR", ct);
+    }
+
     cmd
       .current_dir(&dir_clone)
       .stdout(Stdio::piped())
@@ -426,14 +434,19 @@ pub fn reveal_in_explorer(path: String) -> Result<(), String> {
 
   #[cfg(target_os = "windows")]
   {
+    use std::os::windows::process::CommandExt;
+
+    let raw = target.to_string_lossy().replace('/', "\\");
+    let win_path = raw.strip_prefix(r"\\?\").unwrap_or(&raw);
+
     if target.is_file() {
       Command::new("explorer.exe")
-        .arg(format!("/select,{}", target.display()))
+        .raw_arg(format!("/select,\"{win_path}\""))
         .spawn()
         .map_err(|e| format!("Explorer konnte nicht gestartet werden: {e}"))?;
     } else {
       Command::new("explorer.exe")
-        .arg(target)
+        .arg(win_path)
         .spawn()
         .map_err(|e| format!("Explorer konnte nicht gestartet werden: {e}"))?;
     }

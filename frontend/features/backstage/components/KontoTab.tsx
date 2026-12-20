@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 export const KontoTab: React.FC = () => {
-  const { user, logout, isAdmin } = useAuthStore();
+  const { user, whoamiData, logout, isAdmin } = useAuthStore();
   const { darkMode, toggleDarkMode } = useUIStore();
 
   return (
@@ -62,7 +62,9 @@ export const KontoTab: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-neutral-400">Domäne:</span>
-                <span className="font-semibold text-white">CORP.LOCAL</span>
+                <span className="font-semibold text-white">
+                  {(whoamiData as any)?.domain || 'LOKAL'}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-neutral-400">Berechtigungsstufe:</span>
