@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { listen } from '@tauri-apps/api/event';
 import {
   Activity,
@@ -43,6 +44,7 @@ const emptyProfile = (): DeployProfile => ({
 });
 
 export const FtpDeployPanel: React.FC = () => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
   const deployDir = store.backendConfig?.localDeployDir || '';
@@ -101,8 +103,8 @@ export const FtpDeployPanel: React.FC = () => {
       setProfiles(updated);
       const saved = updated.find((p) => p.host === form.host && p.name === form.name) || updated[updated.length - 1];
       if (saved) setForm(saved);
-      setStatusMsg({ text: 'Deployment-Profil gespeichert.', ok: true });
-      ui.addToast('Deployment-Profil gespeichert.', 'success');
+      setStatusMsg({ text: t('ftp_deploy.profile_saved'), ok: true });
+      ui.addToast(t('ftp_deploy.profile_saved'), 'success');
     } catch (err: any) {
       const msg = err?.message || String(err);
       setStatusMsg({ text: msg, ok: false });
@@ -118,8 +120,8 @@ export const FtpDeployPanel: React.FC = () => {
     try {
       const updated = await deleteDeployProfile(form.id);
       setProfiles(updated);
-      setForm(updated[0] || emptyProfile());
-      setStatusMsg({ text: 'Profil gelöscht.', ok: true });
+      setForm(updated[0] || { ...emptyProfile(), name: t('ftp_deploy.default_profile_name') });
+      setStatusMsg({ text: t('ftp_deploy.profile_deleted'), ok: true });
     } catch (err: any) {
       ui.addToast(err?.message || String(err), 'error');
     } finally {
@@ -129,7 +131,7 @@ export const FtpDeployPanel: React.FC = () => {
 
   const handleDetectFiles = async () => {
     if (!deployDir) {
-      ui.addToast('Bitte zuerst einen lokalen Bereitstellungsordner wählen.', 'warning');
+      ui.addToast(t('ftp_deploy.select_deploy_dir'), 'warning');
       return;
     }
     setBusy('detect');
@@ -138,7 +140,7 @@ export const FtpDeployPanel: React.FC = () => {
       const res = await detectDeployFiles(deployDir);
       setDetected(res);
       setStatusMsg({
-        text: `${res.fileCount} Datei(en) (${res.totalSizeKb} KB) in ${res.buildRoot} erkannt.`,
+        text: t('ftp_deploy.detected_msg', { count: res.fileCount, size: res.totalSizeKb, root: res.buildRoot }),
         ok: true,
       });
     } catch (err: any) {
@@ -158,7 +160,7 @@ export const FtpDeployPanel: React.FC = () => {
     } catch (err: any) {
       const msg = err?.message || String(err);
       setStatusMsg({ text: msg, ok: false });
-      ui.addToast(`Verbindungstest fehlgeschlagen: ${msg}`, 'error');
+      ui.addToast(t('ftp_deploy.test_failed', { msg }), 'error');
     } finally {
       setBusy(null);
     }
@@ -166,7 +168,7 @@ export const FtpDeployPanel: React.FC = () => {
 
   const handleUpload = async () => {
     if (!deployDir) {
-      ui.addToast('Bitte zuerst einen lokalen Bereitstellungsordner wählen.', 'warning');
+      ui.addToast(t('ftp_deploy.select_deploy_dir'), 'warning');
       return;
     }
     setBusy('upload');
@@ -179,7 +181,7 @@ export const FtpDeployPanel: React.FC = () => {
     } catch (err: any) {
       const msg = err?.message || String(err);
       setStatusMsg({ text: msg, ok: false });
-      ui.addToast(`Upload fehlgeschlagen: ${msg}`, 'error');
+      ui.addToast(t('ftp_deploy.upload_failed', { msg }), 'error');
     } finally {
       setBusy(null);
     }
@@ -187,7 +189,7 @@ export const FtpDeployPanel: React.FC = () => {
 
   const handleHealthCheck = async () => {
     if (!form.healthCheckUrl?.trim()) {
-      ui.addToast('Bitte eine Health-Check-URL angeben.', 'warning');
+      ui.addToast(t('ftp_deploy.enter_health_url'), 'warning');
       return;
     }
     setBusy('health');
@@ -211,7 +213,7 @@ export const FtpDeployPanel: React.FC = () => {
         <div className="flex items-center gap-2">
           <Globe size={16} className="text-sky-400" />
           <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-            FTP / SFTP-Upload &amp; Deployment-Profile
+            {t('ftp_deploy.title')}
           </h3>
         </div>
         <div className="flex items-center gap-2">
@@ -223,7 +225,7 @@ export const FtpDeployPanel: React.FC = () => {
             }}
             className="px-2.5 py-1 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
           >
-            <option value="">-- Profil wählen --</option>
+            <option value="">{t('ftp_deploy.select_profile')}</option>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} ({p.protocol.toUpperCase()} · {p.host})
@@ -233,12 +235,12 @@ export const FtpDeployPanel: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setForm(emptyProfile());
+              setForm({ ...emptyProfile(), name: t('ftp_deploy.default_profile_name') });
               setStatusMsg(null);
             }}
             className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1 cursor-pointer"
           >
-            <Plus size={12} /> Neu
+            <Plus size={12} /> {t('ftp_deploy.new_btn')}
           </button>
         </div>
       </div>
@@ -248,7 +250,7 @@ export const FtpDeployPanel: React.FC = () => {
           type="text"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          placeholder="Profilname (z. B. Produktion)"
+          placeholder={t('ftp_deploy.ph_name')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
         />
         <select
@@ -271,42 +273,42 @@ export const FtpDeployPanel: React.FC = () => {
           type="text"
           value={form.host}
           onChange={(e) => setForm({ ...form, host: e.target.value })}
-          placeholder="Host / Server (z. B. ftp.meinedomain.de)"
+          placeholder={t('ftp_deploy.ph_host')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
         />
         <input
           type="number"
           value={form.port}
           onChange={(e) => setForm({ ...form, port: Number(e.target.value) || 21 })}
-          placeholder="Port"
+          placeholder={t('ftp_deploy.ph_port')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs font-mono text-neutral-100"
         />
         <input
           type="text"
           value={form.username}
           onChange={(e) => setForm({ ...form, username: e.target.value })}
-          placeholder="Benutzername"
+          placeholder={t('ftp_deploy.ph_user')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
         />
         <input
           type="password"
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
-          placeholder="Passwort (bei FTP/FTPS)"
+          placeholder={t('ftp_deploy.ph_pass')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
         />
         <input
           type="text"
           value={form.remotePath}
           onChange={(e) => setForm({ ...form, remotePath: e.target.value })}
-          placeholder="Remote-Pfad (z. B. /httpdocs)"
+          placeholder={t('ftp_deploy.ph_remote')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs font-mono text-neutral-100"
         />
         <input
           type="text"
           value={form.healthCheckUrl || ''}
           onChange={(e) => setForm({ ...form, healthCheckUrl: e.target.value })}
-          placeholder="Health-Check-URL (optional)"
+          placeholder={t('ftp_deploy.ph_health')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
         />
       </div>
@@ -318,7 +320,7 @@ export const FtpDeployPanel: React.FC = () => {
           disabled={busy !== null}
           className="px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
         >
-          <Save size={12} /> Profil speichern
+          <Save size={12} /> {t('ftp_deploy.save_profile')}
         </button>
         {form.id && (
           <button
@@ -327,7 +329,7 @@ export const FtpDeployPanel: React.FC = () => {
             disabled={busy !== null}
             className="px-2.5 py-1.5 rounded bg-red-900/60 hover:bg-red-800 text-red-200 text-xs flex items-center gap-1 cursor-pointer"
           >
-            <Trash2 size={12} /> Löschen
+            <Trash2 size={12} /> {t('ftp_deploy.delete_btn')}
           </button>
         )}
         <button
@@ -337,7 +339,7 @@ export const FtpDeployPanel: React.FC = () => {
           className="px-2.5 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] disabled:opacity-50 text-neutral-100 text-xs flex items-center gap-1 cursor-pointer"
         >
           {busy === 'test' ? <Loader2 size={12} className="animate-spin" /> : <Wifi size={12} />}
-          <span>Verbindung testen</span>
+          <span>{t('ftp_deploy.test_conn')}</span>
         </button>
         <button
           type="button"
@@ -345,7 +347,7 @@ export const FtpDeployPanel: React.FC = () => {
           disabled={busy !== null || !deployDir}
           className="px-2.5 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] disabled:opacity-50 text-neutral-100 text-xs flex items-center gap-1 cursor-pointer"
         >
-          <FolderSearch size={12} /> Build-Dateien erkennen
+          <FolderSearch size={12} /> {t('ftp_deploy.detect_files')}
         </button>
         <button
           type="button"
@@ -358,7 +360,7 @@ export const FtpDeployPanel: React.FC = () => {
           ) : (
             <UploadCloud size={12} />
           )}
-          <span>{busy === 'upload' ? 'Lade hoch...' : 'Jetzt hochladen'}</span>
+          <span>{busy === 'upload' ? t('ftp_deploy.uploading') : t('ftp_deploy.upload_now')}</span>
         </button>
         {busy === 'upload' && (
           <button
@@ -366,7 +368,7 @@ export const FtpDeployPanel: React.FC = () => {
             onClick={() => void cancelFtpUpload()}
             className="px-2.5 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white text-xs flex items-center gap-1 cursor-pointer"
           >
-            <Square size={12} /> Upload abbrechen
+            <Square size={12} /> {t('ftp_deploy.cancel_upload')}
           </button>
         )}
         <button
@@ -375,7 +377,7 @@ export const FtpDeployPanel: React.FC = () => {
           disabled={busy !== null || !form.healthCheckUrl?.trim()}
           className="px-2.5 py-1.5 rounded bg-sky-700 hover:bg-sky-600 disabled:opacity-50 text-white text-xs flex items-center gap-1 cursor-pointer"
         >
-          <Activity size={12} /> Health-Check
+          <Activity size={12} /> {t('ftp_deploy.health_check')}
         </button>
       </div>
 
@@ -409,11 +411,11 @@ export const FtpDeployPanel: React.FC = () => {
       {detected && (
         <div className="p-3 rounded-lg bg-[#2a2a2a] border border-[#404040] text-[11px] text-neutral-300 space-y-1">
           <div className="font-semibold text-neutral-100">
-            Erkannter Build-Ordner: <span className="font-mono">{detected.buildRoot}</span> ({detected.fileCount} Dateien · {detected.totalSizeKb} KB)
+            {t('ftp_deploy.detected_folder')} <span className="font-mono">{detected.buildRoot}</span> {t('ftp_deploy.files_info', { count: detected.fileCount, size: detected.totalSizeKb })}
           </div>
           {detected.sampleFiles.length > 0 && (
             <div className="font-mono text-[10px] text-neutral-400 truncate">
-              Beispiele: {detected.sampleFiles.join(', ')}
+              {t('ftp_deploy.examples')} {detected.sampleFiles.join(', ')}
             </div>
           )}
         </div>

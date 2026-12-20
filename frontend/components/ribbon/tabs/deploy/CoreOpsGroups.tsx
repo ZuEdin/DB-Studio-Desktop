@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CircuitBoard,
   CloudLightning,
@@ -19,13 +20,14 @@ interface CoreOpsGroupsProps {
 }
 
 export const CoreOpsGroups: React.FC<CoreOpsGroupsProps> = ({ onAction }) => {
+  const { t } = useTranslation();
   return (
     <>
-      <RibbonGroup label="Schema & DB Ops">
+      <RibbonGroup label={t('deploy_ribbon.group_schema_ops')}>
         <RibbonDropdownButton
           icon={<GitCommit className="text-indigo-600" />}
-          label="Schema & DB Ops"
-          menuHeader="Schema & Datenbank-Operationen"
+          label={t('deploy_ribbon.group_schema_ops')}
+          menuHeader={t('deploy_ribbon.menu_schema_ops')}
           onMainClick={() => onAction('open_schema_diff')}
           size="large"
           items={[
@@ -69,11 +71,11 @@ export const CoreOpsGroups: React.FC<CoreOpsGroupsProps> = ({ onAction }) => {
         />
       </RibbonGroup>
 
-      <RibbonGroup label="Live API & Mocking">
+      <RibbonGroup label={t('deploy_ribbon.group_live_api')}>
         <RibbonDropdownButton
           icon={<Globe className="text-emerald-600" />}
-          label="Live API & Mocking"
-          menuHeader="REST API & Simulation"
+          label={t('deploy_ribbon.group_live_api')}
+          menuHeader={t('deploy_ribbon.menu_live_api')}
           onMainClick={() => onAction('open_openapi_mock')}
           size="large"
           items={[
@@ -108,11 +110,11 @@ export const CoreOpsGroups: React.FC<CoreOpsGroupsProps> = ({ onAction }) => {
         />
       </RibbonGroup>
 
-      <RibbonGroup label="Security & Data Gov">
+      <RibbonGroup label={t('deploy_ribbon.group_sec_gov')}>
         <RibbonDropdownButton
           icon={<ShieldAlert className="text-rose-600" />}
-          label="Security & Data Gov"
-          menuHeader="Sicherheit & Data Governance"
+          label={t('deploy_ribbon.group_sec_gov')}
+          menuHeader={t('deploy_ribbon.menu_sec_gov')}
           onMainClick={() => onAction('open_security_rls')}
           size="large"
           items={[
@@ -147,11 +149,11 @@ export const CoreOpsGroups: React.FC<CoreOpsGroupsProps> = ({ onAction }) => {
         />
       </RibbonGroup>
 
-      <RibbonGroup label="Extensions">
+      <RibbonGroup label={t('deploy_ribbon.group_extensions')}>
         <RibbonDropdownButton
           icon={<CircuitBoard className="text-purple-600" />}
-          label="Integrations Hub"
-          menuHeader="Erweiterungen & Schnittstellen"
+          label={t('deploy_ribbon.integrations_hub')}
+          menuHeader={t('deploy_ribbon.menu_extensions')}
           onMainClick={() => onAction('open_integrations')}
           size="large"
           items={[

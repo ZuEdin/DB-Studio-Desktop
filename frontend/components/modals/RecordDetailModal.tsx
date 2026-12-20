@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field } from '../../types/index';
 import { X, Database, FileText, Code2, Eye } from 'lucide-react';
 import { MarkdownViewer, isLikelyMarkdown } from '../common/MarkdownViewer';
@@ -10,7 +11,7 @@ interface RecordDetailModalProps {
 }
 
 export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ table, recordId, onClose }) => {
-  // Find record based on Primary Key (heuristically ID or first PK)
+  const { t } = useTranslation();
   const pkField = table.fields.find(f => f.isPrimaryKey) || table.fields[0];
   const record = table.data?.find(r => String(r[pkField.name]) === String(recordId));
 
@@ -52,7 +53,7 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ table, rec
                 {table.name}
               </h3>
               <p className="text-xs text-slate-400">
-                Datensatz <span className="text-slate-200 font-mono">#{recordId}</span>
+                {t('modals.record_detail.record_num')} <span className="text-slate-200 font-mono">#{recordId}</span>
               </p>
             </div>
           </div>
@@ -104,15 +105,15 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ table, rec
                           type="button"
                           onClick={() => toggleRawView(field.id)}
                           className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1 px-2 py-0.5 rounded hover:bg-slate-200/70 transition-colors"
-                          title={showRaw ? "Formatierte Ansicht anzeigen" : "Quelltext anzeigen"}
+                          title={showRaw ? t('modals.record_detail.formatted_view') : t('modals.record_detail.raw_view')}
                         >
                           {showRaw ? (
                             <>
-                              <Eye size={12} /> Formatierte Ansicht
+                              <Eye size={12} /> {t('modals.record_detail.formatted_view')}
                             </>
                           ) : (
                             <>
-                              <Code2 size={12} /> Quelltext
+                              <Code2 size={12} /> {t('modals.record_detail.raw_view')}
                             </>
                           )}
                         </button>
@@ -133,7 +134,7 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ table, rec
                         </pre>
                       ) : (
                         <span className="text-sm font-medium text-slate-900">
-                          {typeof val === 'boolean' ? (val ? 'Ja (true)' : 'Nein (false)') : String(val)}
+                          {typeof val === 'boolean' ? (val ? t('modals.record_detail.bool_true') : t('modals.record_detail.bool_false')) : String(val)}
                         </span>
                       )}
                     </div>
@@ -143,7 +144,7 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ table, rec
             </div>
           ) : (
             <div className="p-8 text-center text-slate-500 text-sm">
-              Datensatz nicht gefunden.
+              {t('modals.record_detail.not_found')}
             </div>
           )}
         </div>
@@ -151,13 +152,13 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ table, rec
         {/* Footer */}
         <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
           <div className="text-xs text-slate-400">
-            {table.fields.length} Felder
+            {t('modals.record_detail.fields_count', { count: table.fields.length })}
           </div>
           <button
             onClick={onClose}
             className="px-4 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors shadow-2xs"
           >
-            Schließen
+            {t('modals.common.close')}
           </button>
         </div>
       </div>

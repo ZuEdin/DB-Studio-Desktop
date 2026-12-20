@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import { BackstageTabType } from './BackstageNavSidebar';
@@ -16,15 +17,16 @@ interface InfoTabProps {
 }
 
 export const InfoTab: React.FC<InfoTabProps> = ({ onSelectTab }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 
   const handleCompactAndRepair = async () => {
     try {
       await store.saveProject();
-      ui.addToast("Datenbank erfolgreich komprimiert, bereinigt und in IndexedDB gesichert.", 'success');
+      ui.addToast(t('backstage.info.compact_success'), 'success');
     } catch (e) {
-      ui.addToast("Komprimierung fehlgeschlagen.", 'error');
+      ui.addToast(t('backstage.info.compact_error'), 'error');
     }
   };
 
@@ -35,10 +37,10 @@ export const InfoTab: React.FC<InfoTabProps> = ({ onSelectTab }) => {
     <div className="flex-1 flex flex-col h-full bg-[#2b2b2b] text-neutral-100 overflow-y-auto px-10 py-6 select-none">
       <div className="mb-6">
         <h1 className="text-2xl font-light tracking-tight text-white mb-1">
-          Informationen zu {store.projectName || 'Datenbank'}
+          {t('backstage.info.title', { name: store.projectName || t('backstage.info.default_db') })}
         </h1>
         <p className="text-xs text-neutral-400">
-          Status, Speicherort, Datenbank-Objekte und Wartungstools in DB Studio
+          {t('backstage.info.subtitle')}
         </p>
       </div>
 
@@ -47,15 +49,15 @@ export const InfoTab: React.FC<InfoTabProps> = ({ onSelectTab }) => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider bg-indigo-950/90 px-2 py-0.5 rounded border border-indigo-700/60 flex items-center gap-1">
-              <Sparkles size={11} className="text-amber-400" /> Über DB Studio
+              <Sparkles size={11} className="text-amber-400" /> {t('backstage.info.about_badge')}
             </span>
-            <span className="text-xs text-emerald-400 font-semibold">MS Access &amp; Low-Code Alternative</span>
+            <span className="text-xs text-emerald-400 font-semibold">{t('backstage.info.about_subbadge')}</span>
           </div>
           <h2 className="text-sm font-bold text-white">
-            Was ist DB Studio und was kann es?
+            {t('backstage.info.about_heading')}
           </h2>
           <p className="text-xs text-neutral-300 mt-0.5 max-w-2xl">
-            Erfahren Sie mehr über die Funktionsweise, Spezifikationen, den Quellcode-Export (.NET, Node.js, Angular) und warum DB Studio die ideale Zukunftslösung für Datenbank-Projekte ist.
+            {t('backstage.info.about_desc')}
           </p>
         </div>
         <button
@@ -68,7 +70,7 @@ export const InfoTab: React.FC<InfoTabProps> = ({ onSelectTab }) => {
           }}
           className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-bold rounded-lg transition-colors shrink-0 shadow-md flex items-center gap-1.5"
         >
-          <Sparkles size={14} /> Über DB Studio öffnen <ArrowRight size={14} />
+          <Sparkles size={14} /> {t('backstage.info.about_btn')} <ArrowRight size={14} />
         </button>
       </div>
 
@@ -80,17 +82,17 @@ export const InfoTab: React.FC<InfoTabProps> = ({ onSelectTab }) => {
               <Wrench size={20} />
             </div>
             <h3 className="text-sm font-semibold text-white mb-1">
-              Komprimieren & Bereinigen
+              {t('backstage.info.compact_title')}
             </h3>
             <p className="text-xs text-neutral-400 leading-relaxed">
-              Bereinigt fragmentierten Speicher in IndexedDB, reorganisiert Indizes und optimiert die Abfrageleistung.
+              {t('backstage.info.compact_desc')}
             </p>
           </div>
           <button
             onClick={handleCompactAndRepair}
             className="mt-4 w-full py-2 bg-[#383838] hover:bg-[#444444] border border-[#555555] rounded-md text-xs font-semibold text-white transition-colors"
           >
-            Jetzt ausführen
+            {t('backstage.info.compact_btn')}
           </button>
         </div>
 
@@ -101,15 +103,15 @@ export const InfoTab: React.FC<InfoTabProps> = ({ onSelectTab }) => {
               <HardDrive size={20} />
             </div>
             <h3 className="text-sm font-semibold text-white mb-1">
-              Primäre Speicher-Engine
+              {t('backstage.info.engine_title')}
             </h3>
             <p className="text-xs text-neutral-400 leading-relaxed">
-              <strong>IndexedDB (Browser-Datenbank)</strong> ist aktiv mit direkter Kompatibilität für SQLite, MySQL und PostgreSQL.
+              {t('backstage.info.engine_desc')}
             </p>
           </div>
           <div className="mt-4 inline-flex items-center gap-1.5 text-xs text-emerald-400 font-semibold">
             <ShieldCheck size={16} />
-            <span>Persistenz aktiv</span>
+            <span>{t('backstage.info.persistence_active')}</span>
           </div>
         </div>
 

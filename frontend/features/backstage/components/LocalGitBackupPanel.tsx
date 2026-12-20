@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { listen } from '@tauri-apps/api/event';
 import { Archive, GitBranch, GitCommit, DownloadCloud, UploadCloud, RefreshCw, Container, Hammer, Activity, Square, Database, Share2, Image } from 'lucide-react';
 import {
@@ -28,6 +29,7 @@ import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 
 export const LocalGitBackupPanel: React.FC = () => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
   const deployDir = store.backendConfig?.localDeployDir || '';
@@ -111,7 +113,7 @@ export const LocalGitBackupPanel: React.FC = () => {
 
   const handleBackupNow = async () => {
     if (!store.projectId) {
-      ui.addToast('Bitte zuerst ein Projekt öffnen.', 'info');
+      ui.addToast(t('local_git_backup.open_project_first'), 'info');
       return;
     }
     setBusy('backup');
@@ -139,10 +141,10 @@ export const LocalGitBackupPanel: React.FC = () => {
         2
       );
       const res = await createLocalBackup(store.projectName || 'Datenbank', payload);
-      ui.addToast(`Backup gespeichert (${res.totalBackups} Stände aktiv).`, 'success');
+      ui.addToast(t('local_git_backup.backup_saved', { count: res.totalBackups }), 'success');
       await refreshBackups();
     } catch (e: any) {
-      ui.addToast(`Backup fehlgeschlagen: ${e?.message || e}`, 'error');
+      ui.addToast(t('local_git_backup.backup_error', { msg: e?.message || e }), 'error');
     } finally {
       setBusy(null);
     }
@@ -150,17 +152,17 @@ export const LocalGitBackupPanel: React.FC = () => {
 
   const runGitAction = async (name: string, fn: () => Promise<{ success: boolean; stdout: string; stderr: string }>) => {
     if (!deployDir) {
-      ui.addToast('Bitte zuerst einen Zielordner unter Bereitstellung wählen.', 'warning');
+      ui.addToast(t('local_git_backup.select_deploy_dir'), 'warning');
       return;
     }
     setBusy(name);
     try {
       const res = await fn();
-      setGitOutput([res.stdout, res.stderr].filter(Boolean).join('\n') || (res.success ? 'OK' : 'Fehler'));
-      ui.addToast(res.success ? `Git ${name} erfolgreich.` : `Git ${name} fehlgeschlagen.`, res.success ? 'success' : 'error');
+      setGitOutput([res.stdout, res.stderr].filter(Boolean).join('\n') || (res.success ? 'OK' : 'Error'));
+      ui.addToast(res.success ? t('local_git_backup.git_ok', { name }) : t('local_git_backup.git_fail', { name }), res.success ? 'success' : 'error');
       await refreshGit();
     } catch (e: any) {
-      ui.addToast(`Git-Fehler: ${e?.message || e}`, 'error');
+      ui.addToast(t('local_git_backup.git_error', { msg: e?.message || e }), 'error');
     } finally {
       setBusy(null);
     }
@@ -174,7 +176,7 @@ export const LocalGitBackupPanel: React.FC = () => {
           <div className="flex items-center gap-2">
             <Archive size={16} className="text-amber-400" />
             <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-              Lokale Backups &amp; Rotation (.dbsp)
+              {t('local_git_backup.backups_title')}
             </h2>
           </div>
           <button
@@ -182,7 +184,7 @@ export const LocalGitBackupPanel: React.FC = () => {
             disabled={busy === 'backup'}
             className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-semibold"
           >
-            {busy === 'backup' ? 'Sichert...' : 'Backup jetzt erstellen'}
+            {busy === 'backup' ? t('local_git_backup.backing_up') : t('local_git_backup.backup_now')}
           </button>
         </div>
         {backups.length > 0 ? (
@@ -195,7 +197,7 @@ export const LocalGitBackupPanel: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-neutral-400">Noch keine lokalen Backups in Dokumente\DB Studio Pro\Backups.</p>
+          <p className="text-[11px] text-neutral-400">{t('local_git_backup.no_backups')}</p>
         )}
       </div>
 
@@ -205,19 +207,19 @@ export const LocalGitBackupPanel: React.FC = () => {
           <div className="flex items-center gap-2">
             <GitBranch size={16} className="text-indigo-400" />
             <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-              Lokales Git &amp; Packaging (Zielordner)
+              {t('local_git_backup.git_title')}
             </h2>
           </div>
           <button
             onClick={() => void refreshGit()}
             className="px-2 py-1 rounded bg-[#2a2a2a] hover:bg-[#3a3a3a] text-neutral-300 text-[11px] flex items-center gap-1"
           >
-            <RefreshCw size={11} /> Status
+            <RefreshCw size={11} /> {t('local_git_backup.status_btn')}
           </button>
         </div>
 
         <p className="text-[11px] font-mono text-neutral-400 truncate">
-          Zielordner: {deployDir || 'Noch kein Zielordner für dieses Projekt gewählt'}
+          {t('local_git_backup.target_dir')} {deployDir || t('local_git_backup.no_target_dir')}
         </p>
 
         {deployDir && (
@@ -253,7 +255,7 @@ export const LocalGitBackupPanel: React.FC = () => {
                     type="text"
                     value={commitMsg}
                     onChange={(e) => setCommitMsg(e.target.value)}
-                    placeholder="Commit-Nachricht..."
+                    placeholder={t('local_git_backup.commit_ph')}
                     className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
                   />
                   <button
@@ -282,7 +284,7 @@ export const LocalGitBackupPanel: React.FC = () => {
                       type="text"
                       value={remoteUrl}
                       onChange={(e) => setRemoteUrl(e.target.value)}
-                      placeholder="Remote-URL (origin) setzen, z. B. https://github.com/user/repo.git"
+                      placeholder={t('local_git_backup.remote_ph')}
                       className="flex-1 min-w-[220px] px-2.5 py-1 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
                     />
                     <button
@@ -290,7 +292,7 @@ export const LocalGitBackupPanel: React.FC = () => {
                       disabled={busy !== null || !remoteUrl.trim()}
                       className="px-2.5 py-1 rounded bg-indigo-700 hover:bg-indigo-600 disabled:opacity-50 text-white text-xs font-semibold"
                     >
-                      Remote (origin) setzen
+                      {t('local_git_backup.set_remote')}
                     </button>
                   </div>
                 </>
@@ -315,13 +317,13 @@ export const LocalGitBackupPanel: React.FC = () => {
                       store.backendConfig?.port || 3001,
                       store.backendConfig?.frontendPort || 5173
                     );
-                    return { success: true, stdout: `docker-compose.yml erstellt: ${p}`, stderr: '' };
+                    return { success: true, stdout: t('local_git_backup.compose_created', { path: p }), stderr: '' };
                   })
                 }
                 disabled={busy !== null}
                 className="px-2.5 py-1.5 rounded bg-cyan-800 hover:bg-cyan-700 text-white text-xs flex items-center gap-1"
               >
-                <Container size={12} /> Compose erzeugen
+                <Container size={12} /> {t('local_git_backup.compose_create')}
               </button>
               <button
                 onClick={() => void runGitAction('docker up', () => runDockerCompose(deployDir, 'up'))}
@@ -336,7 +338,7 @@ export const LocalGitBackupPanel: React.FC = () => {
                     const count = await syncTauriIconsToProject(deployDir);
                     return {
                       success: true,
-                      stdout: `${count} Tauri-Icon(s) nach src-tauri/icons synchronisiert.`,
+                      stdout: t('local_git_backup.icons_synced', { count }),
                       stderr: '',
                     };
                   })
@@ -344,21 +346,21 @@ export const LocalGitBackupPanel: React.FC = () => {
                 disabled={busy !== null}
                 className="px-2.5 py-1.5 rounded bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs flex items-center gap-1"
               >
-                <Image size={12} /> Icons sync
+                <Image size={12} /> {t('local_git_backup.icons_sync')}
               </button>
               <button
                 onClick={() => void runGitAction('tauri build', () => buildLocalTauriApp(deployDir))}
                 disabled={busy !== null}
                 className="px-2.5 py-1.5 rounded bg-purple-700 hover:bg-purple-600 text-white text-xs flex items-center gap-1"
               >
-                <Hammer size={12} /> {busy === 'tauri build' ? 'Baue...' : 'Tauri Build'}
+                <Hammer size={12} /> {busy === 'tauri build' ? t('local_git_backup.building') : 'Tauri Build'}
               </button>
               {busy === 'tauri build' && (
                 <button
                   onClick={() => void stopLocalRunner('tauri_build')}
                   className="px-2.5 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white text-xs flex items-center gap-1 cursor-pointer"
                 >
-                  <Square size={12} /> Build abbrechen
+                  <Square size={12} /> {t('local_git_backup.cancel_build')}
                 </button>
               )}
             </div>
@@ -377,14 +379,14 @@ export const LocalGitBackupPanel: React.FC = () => {
           <div className="flex items-center gap-2">
             <Activity size={16} className="text-emerald-400" />
             <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-              Laufende lokale Runner (PID-Verwaltung)
+              {t('local_git_backup.runners_title')}
             </h2>
           </div>
           <button
             onClick={() => void refreshProcesses()}
             className="px-2 py-1 rounded bg-[#2a2a2a] hover:bg-[#3a3a3a] text-neutral-300 text-[11px] flex items-center gap-1"
           >
-            <RefreshCw size={11} /> Aktualisieren
+            <RefreshCw size={11} /> {t('local_git_backup.refresh')}
           </button>
         </div>
         {processes.length > 0 ? (
@@ -399,18 +401,18 @@ export const LocalGitBackupPanel: React.FC = () => {
                 <button
                   onClick={async () => {
                     await stopLocalRunner(proc.id);
-                    ui.addToast(`Runner ${proc.projectName} (PID ${proc.pid}) gestoppt.`, 'info');
+                    ui.addToast(t('local_git_backup.runner_stopped', { name: proc.projectName, pid: proc.pid }), 'info');
                     await refreshProcesses();
                   }}
                   className="px-2 py-1 rounded bg-red-700/80 hover:bg-red-600 text-white text-[11px] flex items-center gap-1 shrink-0"
                 >
-                  <Square size={10} /> Stoppen
+                  <Square size={10} /> {t('local_git_backup.stop_btn')}
                 </button>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-neutral-400">Aktuell läuft kein lokaler Runner-Prozess.</p>
+          <p className="text-[11px] text-neutral-400">{t('local_git_backup.no_runners')}</p>
         )}
       </div>
 
@@ -419,23 +421,23 @@ export const LocalGitBackupPanel: React.FC = () => {
         <div className="p-3 rounded-lg bg-[#2a2a2a] border border-[#3e3e3e] space-y-2">
           <div className="flex items-center gap-2">
             <Database size={14} className="text-sky-400" />
-            <span className="text-xs font-semibold text-white">Lokale .sqlite-Persistenz</span>
+            <span className="text-xs font-semibold text-white">{t('local_git_backup.sqlite_title')}</span>
           </div>
           <p className="text-[11px] text-neutral-400">
-            Synchronisiert alle Tabellen &amp; Datensätze in eine begleitende <code className="text-neutral-300">.sqlite</code>-Datei auf der Festplatte.
+            {t('local_git_backup.sqlite_desc')}
           </p>
           <button
             onClick={async () => {
               if (!store.projectId) {
-                ui.addToast('Bitte zuerst ein Projekt öffnen.', 'info');
+                ui.addToast(t('local_git_backup.open_project_first'), 'info');
                 return;
               }
               setBusy('sqlite');
               try {
                 const path = await sqliteSyncProjectTables(store.projectName || 'Datenbank', store.tables as any);
-                ui.addToast(`SQLite synchronisiert: ${path}`, 'success');
+                ui.addToast(t('local_git_backup.sqlite_synced', { path }), 'success');
               } catch (e: any) {
-                ui.addToast(`SQLite-Sync Fehler: ${e?.message || e}`, 'error');
+                ui.addToast(t('local_git_backup.sqlite_error', { msg: e?.message || e }), 'error');
               } finally {
                 setBusy(null);
               }
@@ -443,34 +445,34 @@ export const LocalGitBackupPanel: React.FC = () => {
             disabled={busy !== null}
             className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-semibold"
           >
-            {busy === 'sqlite' ? 'Synchronisiert...' : 'Jetzt in .sqlite sichern'}
+            {busy === 'sqlite' ? t('local_git_backup.sqlite_busy') : t('local_git_backup.sqlite_btn')}
           </button>
         </div>
 
         <div className="p-3 rounded-lg bg-[#2a2a2a] border border-[#3e3e3e] space-y-2">
           <div className="flex items-center gap-2">
             <Share2 size={14} className="text-purple-400" />
-            <span className="text-xs font-semibold text-white">LAN-Team-Server (Rust)</span>
+            <span className="text-xs font-semibold text-white">{t('local_git_backup.lan_title')}</span>
           </div>
           <p className="text-[11px] text-neutral-400">
             {lanStatus.running && lanStatus.lanUrl
-              ? `Aktiv im Büro-LAN unter ${lanStatus.lanUrl}/api/project`
-              : 'Teilt das aktuelle .dbsp-Projekt im lokalen Netzwerk ohne Node.js.'}
+              ? t('local_git_backup.lan_active', { url: lanStatus.lanUrl })
+              : t('local_git_backup.lan_desc')}
           </p>
           {!lanStatus.running ? (
             <button
               onClick={async () => {
                 if (!store.projectId) {
-                  ui.addToast('Bitte zuerst ein Projekt öffnen.', 'info');
+                  ui.addToast(t('local_git_backup.open_project_first'), 'info');
                   return;
                 }
                 setBusy('lan');
                 try {
                   const st = await startLanTeamServer(3030, store.projectId);
                   setLanStatus(st);
-                  ui.addToast(`LAN-Server aktiv: ${st.lanUrl}`, 'success');
+                  ui.addToast(t('local_git_backup.lan_started', { url: st.lanUrl }), 'success');
                 } catch (e: any) {
-                  ui.addToast(`LAN-Server Fehler: ${e?.message || e}`, 'error');
+                  ui.addToast(t('local_git_backup.lan_error', { msg: e?.message || e }), 'error');
                 } finally {
                   setBusy(null);
                 }
@@ -478,17 +480,17 @@ export const LocalGitBackupPanel: React.FC = () => {
               disabled={busy !== null}
               className="px-3 py-1.5 rounded bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-xs font-semibold"
             >
-              LAN-Server starten (Port 3030)
+              {t('local_git_backup.lan_start')}
             </button>
           ) : (
             <button
               onClick={async () => {
                 setLanStatus(await stopLanTeamServer());
-                ui.addToast('LAN-Team-Server gestoppt.', 'info');
+                ui.addToast(t('local_git_backup.lan_stopped'), 'info');
               }}
               className="px-3 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white text-xs font-semibold"
             >
-              LAN-Server stoppen
+              {t('local_git_backup.lan_stop')}
             </button>
           )}
         </div>
@@ -498,9 +500,9 @@ export const LocalGitBackupPanel: React.FC = () => {
       {store.projectId && (
         <div className="pt-3 border-t border-[#444444] flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <div className="text-xs font-semibold text-white">Standalone „Access-Runtime-Modus“</div>
+            <div className="text-xs font-semibold text-white">{t('local_git_backup.runtime_title')}</div>
             <div className="text-[11px] text-neutral-400">
-              Öffnet diese .dbsp-Datei direkt im Endanwender-Modus ohne Designer-Ribbon (auch per <code className="text-neutral-300">--runtime</code>).
+              {t('local_git_backup.runtime_desc')}
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -514,10 +516,10 @@ export const LocalGitBackupPanel: React.FC = () => {
               }}
               className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
             >
-              <option value="">Startformular: Automatisch</option>
+              <option value="">{t('local_git_backup.start_form_auto')}</option>
               {store.forms.map((f) => (
                 <option key={f.id} value={f.id}>
-                  Formular: {f.name}
+                  {t('local_git_backup.start_form_prefix', { name: f.name })}
                 </option>
               ))}
             </select>
@@ -532,12 +534,12 @@ export const LocalGitBackupPanel: React.FC = () => {
                   });
                   await store.saveProject();
                   ui.addToast(
-                    e.target.checked ? 'Runtime-Modus in .dbsp aktiviert.' : 'Runtime-Modus deaktiviert.',
+                    e.target.checked ? t('local_git_backup.runtime_on') : t('local_git_backup.runtime_off'),
                     'success'
                   );
                 }}
               />
-              <span>Runtime-Modus aktiv</span>
+              <span>{t('local_git_backup.runtime_active')}</span>
             </label>
           </div>
         </div>

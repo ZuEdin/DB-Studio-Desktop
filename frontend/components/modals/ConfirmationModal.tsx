@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 
 interface ConfirmationModalProps {
@@ -18,12 +19,15 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   message, 
   onConfirm, 
   onCancel,
-  confirmText = 'Löschen',
-  cancelText = 'Abbrechen',
+  confirmText,
+  cancelText,
   alternateText,
   onAlternate,
   confirmClass = 'bg-red-600 hover:bg-red-700 text-white'
 }) => {
+  const { t } = useTranslation();
+  const resolvedConfirm = confirmText ?? t('modals.common.delete');
+  const resolvedCancel = cancelText ?? t('modals.common.cancel');
   return (
     <div className="fixed inset-0 bg-black/60 z-[1000] flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in-25">
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-md p-6 border border-slate-200" onClick={e => e.stopPropagation()}>
@@ -40,7 +44,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         </div>
         <div className="flex flex-wrap justify-end gap-2 mt-6">
           <button onClick={onCancel} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm transition-colors">
-            {cancelText}
+            {resolvedCancel}
           </button>
           {onAlternate && alternateText && (
             <button onClick={onAlternate} className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded text-sm font-semibold transition-colors">
@@ -48,7 +52,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             </button>
           )}
           <button onClick={onConfirm} className={`${confirmClass} px-4 py-2 rounded text-sm font-semibold transition-colors`}>
-            {confirmText}
+            {resolvedConfirm}
           </button>
         </div>
       </div>

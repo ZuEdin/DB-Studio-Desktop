@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Project } from '../../../types/index';
 import { isTauriRuntime } from '../../../services/tauriIpc';
 import { revealInExplorer } from '../../../services/localOpsService';
@@ -27,6 +28,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
   onExport,
   onToggleScope,
 }) => {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Format date in German standard
@@ -160,7 +162,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
                   className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#3d3d3d] text-left text-neutral-200 hover:text-white"
                 >
                   <FolderOpen size={14} className="text-indigo-400" />
-                  <span>Projekt öffnen</span>
+                  <span>{t('backstage.home.row_open')}</span>
                 </button>
 
                 {isTauriRuntime() && (project as any).localFilePath && (
@@ -173,7 +175,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
                     className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#3d3d3d] text-left text-neutral-200 hover:text-white"
                   >
                     <FolderOpen size={14} className="text-amber-400" />
-                    <span>Im Explorer anzeigen</span>
+                    <span>{t('backstage.home.row_reveal')}</span>
                   </button>
                 )}
 
@@ -189,12 +191,12 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
                     {isCloudProject ? (
                       <>
                         <Lock size={14} className="text-indigo-400" />
-                        <span>Als Privat (IndexedDB) festlegen</span>
+                        <span>{t('backstage.home.row_set_private')}</span>
                       </>
                     ) : (
                       <>
                         <Cloud size={14} className="text-sky-400" />
-                        <span>Als Cloud-Projekt festlegen</span>
+                        <span>{t('backstage.home.row_set_cloud')}</span>
                       </>
                     )}
                   </button>
@@ -209,7 +211,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
                   className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#3d3d3d] text-left text-neutral-200 hover:text-white"
                 >
                   <Edit2 size={14} className="text-neutral-400" />
-                  <span>Umbenennen</span>
+                  <span>{t('backstage.home.row_rename')}</span>
                 </button>
 
                 <button
@@ -221,7 +223,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
                   className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#3d3d3d] text-left text-neutral-200 hover:text-white"
                 >
                   <Copy size={14} className="text-neutral-400" />
-                  <span>Duplizieren</span>
+                  <span>{t('backstage.home.row_duplicate')}</span>
                 </button>
 
                 <button
@@ -233,7 +235,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
                   className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-[#3d3d3d] text-left text-neutral-200 hover:text-white"
                 >
                   <Download size={14} className="text-neutral-400" />
-                  <span>Projektdatei exportieren (.dbsp)</span>
+                  <span>{t('backstage.home.row_export')}</span>
                 </button>
 
                 <div className="h-px bg-[#444444] my-1" />
@@ -247,7 +249,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
                   className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-red-950/60 text-left text-red-400 hover:text-red-300"
                 >
                   <Trash2 size={14} />
-                  <span>Löschen</span>
+                  <span>{t('backstage.home.row_delete')}</span>
                 </button>
               </div>
             </>

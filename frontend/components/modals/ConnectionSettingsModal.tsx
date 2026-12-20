@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DbType } from '../../types/index';
 import { X, Save, Server, Database, User, Key, FileCode, CheckCircle, Globe } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
@@ -14,6 +15,7 @@ interface ConnectionSettingsModalProps {
 }
 
 export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = ({ dbType, currentConnectionString, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [server, setServer] = useState('localhost');
   const [database, setDatabase] = useState('my_db');
   const [user, setUser] = useState('root');
@@ -118,23 +120,23 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
         <div className="flex justify-between items-center p-4 bg-slate-100 border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-2">
             <Server className="text-blue-600" size={20} />
-            <h2 className="text-lg font-bold text-slate-800">Verbindung konfigurieren</h2>
+            <h2 className="text-lg font-bold text-slate-800">{t('modals.connection.title')}</h2>
           </div>
           <button 
             onClick={onClose} 
             className="text-slate-500 hover:text-slate-800 p-1 rounded hover:bg-slate-200 transition-colors"
-            title="Schließen (Esc)"
+            title={t('modals.connection.close_title')}
           >
             <X size={20} />
           </button>
         </div>
         
         <div className="p-6 space-y-4 flex-1 overflow-y-auto">
-          <div className="text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">{dbType} Einstellungen</div>
+          <div className="text-xs font-bold uppercase text-slate-500 tracking-wider mb-2">{t('modals.connection.settings_heading', { type: dbType })}</div>
           
           {dbType === DbType.SQLite ? (
              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Datenbank-Datei</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('modals.connection.db_file')}</label>
                 <div className="flex items-center gap-2 border border-slate-300 rounded p-2 focus-within:ring-2 focus-within:ring-blue-500">
                     <FileCode size={16} className="text-slate-400" />
                     <input 
@@ -148,7 +150,7 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
              </div>
           ) : dbType === DbType.NoSQL ? (
              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Connection URI (z.B. MongoDB)</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('modals.connection.uri_label')}</label>
                 <div className="flex items-center gap-2 border border-slate-300 rounded p-2 focus-within:ring-2 focus-within:ring-blue-500">
                     <Globe size={16} className="text-slate-400" />
                     <input 
@@ -159,13 +161,13 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
                         placeholder="mongodb://localhost:27017/my_db"
                     />
                 </div>
-                <p className="text-xs text-slate-500 mt-2">Geben Sie den vollständigen Connection String inklusive Datenbankname an.</p>
+                <p className="text-xs text-slate-500 mt-2">{t('modals.connection.uri_hint')}</p>
              </div>
           ) : (
              <>
                 <div className="grid grid-cols-3 gap-4">
                     <div className="col-span-2">
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Server / Host</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">{t('modals.connection.server_host')}</label>
                         <div className="flex items-center gap-2 border border-slate-300 rounded p-2 focus-within:ring-2 focus-within:ring-blue-500">
                             <Server size={16} className="text-slate-400" />
                             <input 
@@ -178,7 +180,7 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
                         </div>
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Port</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">{t('modals.connection.port')}</label>
                         <input 
                             type="text" 
                             value={port} 
@@ -190,7 +192,7 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Datenbank Name</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('modals.connection.db_name')}</label>
                     <div className="flex items-center gap-2 border border-slate-300 rounded p-2 focus-within:ring-2 focus-within:ring-blue-500">
                         <Database size={16} className="text-slate-400" />
                         <input 
@@ -212,14 +214,14 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
                             onChange={e => setTrusted(e.target.checked)}
                             className="rounded text-blue-600 focus:ring-blue-500"
                         />
-                        <label htmlFor="trusted" className="text-sm text-slate-700">Windows Authentication (Trusted)</label>
+                        <label htmlFor="trusted" className="text-sm text-slate-700">{t('modals.connection.win_auth')}</label>
                     </div>
                 )}
 
                 {(!trusted || dbType === 'MySQL') && (
                     <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-1">
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">User</label>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">{t('modals.connection.user')}</label>
                             <div className="flex items-center gap-2 border border-slate-300 rounded p-2 focus-within:ring-2 focus-within:ring-blue-500">
                                 <User size={16} className="text-slate-400" />
                                 <input 
@@ -232,7 +234,7 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">{t('modals.connection.password')}</label>
                             <div className="flex items-center gap-2 border border-slate-300 rounded p-2 focus-within:ring-2 focus-within:ring-blue-500">
                                 <Key size={16} className="text-slate-400" />
                                 <input 
@@ -253,17 +255,17 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
             <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200 space-y-2">
               <div className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
                 <Server size={14} className="text-indigo-600" />
-                <span>Direkt Online verbinden (DPAPI-Profil verknüpfen)</span>
+                <span>{t('modals.connection.online_title')}</span>
               </div>
               <p className="text-[11px] text-indigo-700">
-                Verknüpfe ein gespeichertes Online-Profil (Passwort bleibt lokal per DPAPI verschlüsselt, nicht in der .dbsp-Datei).
+                {t('modals.connection.online_desc')}
               </p>
               <select
                 value={onlineConnectionId}
                 onChange={(e) => setOnlineConnectionId(e.target.value)}
                 className="w-full px-2.5 py-1.5 rounded bg-white border border-indigo-300 text-xs text-slate-800"
               >
-                <option value="">-- Kein Online-Profil verknüpft --</option>
+                <option value="">{t('modals.connection.online_none')}</option>
                 {onlineProfiles.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} ({p.engine.toUpperCase()} · {p.host}/{p.database})
@@ -278,7 +280,7 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
                     onChange={(e) => setOnlineLiveMode(e.target.checked)}
                     className="accent-indigo-600"
                   />
-                  <span>Live-Modus direkt aktivieren (Tabellen live vom Server laden)</span>
+                  <span>{t('modals.connection.online_live')}</span>
                 </label>
               )}
             </div>
@@ -286,9 +288,9 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
         </div>
 
         <div className="flex justify-end gap-3 p-4 bg-slate-50 border-t border-slate-200">
-          <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">Abbrechen</button>
+          <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">{t('modals.common.cancel')}</button>
           <button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold flex items-center gap-2">
-              <CheckCircle size={16} /> Übernehmen
+              <CheckCircle size={16} /> {t('modals.common.apply')}
           </button>
         </div>
       </div>

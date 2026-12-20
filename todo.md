@@ -229,3 +229,58 @@ Priorisierte Aufgabenliste für den Sprung von der funktionsstarken Beta zu eine
   - [x] Verbleibende Inline-SVG-Icons & CSS-Gradients in `components/` und `features/` vollständig durch `lucide-react`-Icons und Flat-Design-Klassen ersetzt.
   - [x] Status-Angaben zwischen `todo.md`, `features/tools/RoadmapView.tsx` und `docs/1_ARCHITECTURE_AND_ROADMAPS.md` synchronisiert.
   - [x] Weitere Großdateien > 500 Zeilen modularisiert (< 350 Zeilen pro Datei): `components/ribbon/tabs/DeployTab.tsx` (→ `deploy/`), `features/reports/ReportDesignerView.tsx` (→ `designer/`), `features/tables/TableView.tsx` (→ `components/` + `hooks/useTableDataOperations.ts`) und `features/forms/designer/PropertiesPanel.tsx` (→ `properties/`).
+
+---
+
+### 🌍 P4 – Vollständige Mehrsprachigkeit (i18n: `de` → `en` → `fr`, `it`, `bs`, `no`)
+> **Verbindlicher Workflow:** Jede Änderung zuerst in der deutschen Sprachdatei (`de`) manifestieren, anschließend ins Englische (`en`) und danach in `fr`, `it`, `bs` und `no` übersetzen.
+
+#### 1. i18n-Basis & Backstage (`Datei`-Menü)
+- [x] **Basis-Konfiguration & Sprachumschalter (`i18n.ts`, `resources.ts`, `LanguageSelector.tsx`, `backstageTranslations.ts`):**
+  - [x] `supportedLngs` (`de`, `en`, `fr`, `it`, `bs`, `no`) & `nonExplicitSupportedLngs: true` in `i18n.ts` aktiviert; `i18n.resolvedLanguage` im Dropdown genutzt.
+  - [x] `backstageTranslations.ts` mit Referenz-Manifest `de` und vollständigen Übersetzungen für `en`, `fr`, `it`, `bs`, `no` angelegt.
+- [x] **Backstage-Haupttabs auf `useTranslation()` (`t(...)`) umgestellt:**
+  - [x] `BackstageNavSidebar.tsx` (komplette Seitenleiste)
+  - [x] `StartseiteTab.tsx` & `RecentProjectRow.tsx` (Begrüßung, Filter, Projektliste, Kontextmenü)
+  - [x] `NeuTab.tsx` (Leere Datenbank, Merge-Banner, Vorlagen-Katalog)
+  - [x] `OeffnenTab.tsx` (Seitenleiste, Speicherorte, Import-Dropzone)
+  - [x] `ExportTab.tsx` (`.dbsp`, `.db` SQLite, `schema.sql`, `.accdb`, `.mdb`)
+  - [x] `InfoTab.tsx` & `KontoTab.tsx` (Projektinfo, Wartung, Benutzerprofil, AD-Domäne, Theme)
+  - [x] `OptionenTab.tsx` (Auto-Save, Haftungsausschluss, Tastaturkürzel, Speichern-Toast)
+  - [x] `about/UeberDbStudioHeader.tsx` (Hero-Banner, Laufzeit-Anzeige, 5 Tab-Buttons)
+- [ ] **Verbleibende Backstage-Unterkomponenten (15 Dateien in `features/backstage/`):**
+  - [x] `about/`-Inhaltssektionen (`DesktopOverviewSection`, `DatabasesAndDriversSection`, `CodegenAndDevopsSection`, `DachAndSecuritySection`, `FaqAndTechStackSection`)
+  - [x] Options-Panels (`SharedRuntimesPanel`, `SystemHealthPanel`, `FtpDeployPanel`, `LocalGitBackupPanel`) & `FeedbackBugReportTab`
+  - [ ] Hilfs- & Rahmenkomponenten (`AccessBackstageView`, `NewDatabaseModal`, `TemplateFilterToolbar`, `AccessDatabaseCard`, `UeberDbStudioTab`)
+
+#### 2. Shell & Ribbon (`frontend/components/ribbon/`, `locales/shellTranslations.ts`)
+- [x] `HomeTab.tsx` auf `t(...)` umgestellt (`home_ribbon.*` in allen 6 Sprachen).
+- [x] **Shell-Übersetzungen für `fr`, `it`, `bs`, `no` vervollständigen** (`extraShellTranslations.ts` → `resources.ts`).
+- [x] **Verbleibende 6 Haupt-Ribbon-Tabs auf `t(...)` umstellen:**
+  - [x] `TableDesignTab.tsx`
+  - [x] `QueryDesignTab.tsx`
+  - [x] `DeployTab.tsx` (`deploy/ActiveConfigCard.tsx`, `CloudBridgeGroups.tsx`, `CoreOpsGroups.tsx`, `EcosystemRibbonGroups.tsx`)
+  - [x] `SecurityTab.tsx`
+  - [x] `ProjectsTab.tsx`
+  - [x] `PageDesignTab.tsx`
+
+#### 3. Globale Modals (`frontend/components/modals/` – 9 Dateien erledigt)
+- [x] `ConnectionSettingsModal.tsx`
+- [x] `ConfirmationModal.tsx`, `InputModal.tsx`, `MessageModal.tsx`, `SaveChangesModal.tsx`
+- [x] `CodeGenDisclaimerModal.tsx`, `RecordDetailModal.tsx`, `ButtonInfoModal.tsx`, `BridgeRunnerModal.tsx`
+
+#### 4. Feature-Module & Designer (`frontend/features/` – Scan-Stand)
+- [ ] **Kern-Designer & Datenansichten:**
+  - [ ] `tables/` (`28 / 28` ohne `useTranslation` – u. a. `TableView`, `TableDesigner`)
+  - [ ] `queries/` (`23 / 23` ohne `useTranslation` – u. a. `QueryDesignerView`)
+  - [ ] `forms/` (`50 / 50` ohne `useTranslation` – u. a. `FormDesignerView`, `FormView`)
+  - [ ] `reports/` (`31 / 31` ohne `useTranslation` – u. a. `ReportDesignerView`, `ReportView`)
+  - [ ] `relationships/` (`16 / 16` ohne `useTranslation`)
+  - [ ] `pages/` (`67 / 67` ohne `useTranslation`) & `workflows/` (`7 / 7`) & `logic/` (`3 / 3`) & `navigation/` (`6 / 6`)
+- [ ] **Migration, Live-DB & Code-Generatoren:**
+  - [ ] `access-migration/` (`3 / 3`), `ast-sync/` (`1 / 1`), `schema-diff/` (`4 / 4`), `sync-matrix/` (`6 / 6`), `offline-sync/` (`4 / 4`)
+  - [ ] `backend/` (`36 / 37`), `codegen/` (`1 / 1`), `generators/` (`4 / 4`), `nextcloud/` (`7 / 7`), `wordpress/` (`6 / 6`), `openapi/` (`6 / 6`)
+- [ ] **Projektmanagement, Sicherheit, DACH & Tools:**
+  - [ ] `dashboard/` (`21 / 21`), `dashboard-builder/` (`1 / 1`), `charts/` (`1 / 1`), `projects/` (`11 / 11`), `security/` (`8 / 8`), `audit-trail/` (`3 / 3`)
+  - [ ] `industry-interfaces/` (`5 / 5`), `excel-engine/` (`1 / 1`), `ai/` (`6 / 6`), `agency/` (`4 / 4`), `deployment/` (`5 / 5`), `runner/` (`1 / 1`)
+  - [ ] `tools/` (`52 / 52` – u. a. `OnlineDbManagerPanel`, `VersionControlView`, `RoadmapView`), `collaboration/` (`1 / 1`), `webhooks/` (`2 / 2`), `scheduler/` (`2 / 2`), `versioning/` (`1 / 1`), `automation/` (`1 / 1`), `event-bus/` (`1 / 1`), `templates/` (`1 / 1`), `themes/` (`1 / 1`), `shared-ui-kit/` (`3 / 3`)

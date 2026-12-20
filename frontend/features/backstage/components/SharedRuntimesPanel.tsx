@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Boxes, CheckCircle2, Download, FolderOpen, RefreshCw, Trash2, Link2 } from 'lucide-react';
 import {
   cleanSharedRuntime,
@@ -12,6 +13,7 @@ import { isTauriRuntime } from '../../../services/tauriIpc';
 import { useUIStore } from '../../../stores/useUIStore';
 
 export const SharedRuntimesPanel: React.FC = () => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const [overview, setOverview] = useState<SharedRuntimesOverview | null>(null);
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,7 @@ export const SharedRuntimesPanel: React.FC = () => {
       const data = await getSharedRuntimesStatus();
       setOverview(data);
     } catch (e: any) {
-      ui.addToast(`Fehler beim Laden der Shared Runtimes: ${e?.message || e}`, 'error');
+      ui.addToast(t('shared_runtimes.load_error', { msg: e?.message || e }), 'error');
     } finally {
       setLoading(false);
     }
@@ -40,11 +42,11 @@ export const SharedRuntimesPanel: React.FC = () => {
         <div className="flex items-center gap-2 mb-2">
           <Boxes size={16} className="text-emerald-400" />
           <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-            Zentrale Shared Runtimes (Desktop)
+            {t('shared_runtimes.desktop_title')}
           </h2>
         </div>
         <p className="text-xs text-neutral-400">
-          Der zentrale Cache (Windows-Junctions für React, Node.js, Tauri, .NET &amp; CMS) ist in der Tauri-Desktop-App aktiv.
+          {t('shared_runtimes.desktop_desc')}
         </p>
       </div>
     );
@@ -57,7 +59,7 @@ export const SharedRuntimesPanel: React.FC = () => {
       ui.addToast(res.message, res.success ? 'success' : 'error');
       await loadStatus();
     } catch (e: any) {
-      ui.addToast(`Fehler: ${e?.message || e}`, 'error');
+      ui.addToast(t('shared_runtimes.generic_error', { msg: e?.message || e }), 'error');
     } finally {
       setBusyStack(null);
     }
@@ -70,7 +72,7 @@ export const SharedRuntimesPanel: React.FC = () => {
       ui.addToast(res.message, res.success ? 'success' : 'error');
       await loadStatus();
     } catch (e: any) {
-      ui.addToast(`Update-Fehler: ${e?.message || e}`, 'error');
+      ui.addToast(t('shared_runtimes.update_error', { msg: e?.message || e }), 'error');
     } finally {
       setBusyStack(null);
     }
@@ -83,7 +85,7 @@ export const SharedRuntimesPanel: React.FC = () => {
       ui.addToast(res.message, res.success ? 'info' : 'error');
       await loadStatus();
     } catch (e: any) {
-      ui.addToast(`Fehler beim Leeren: ${e?.message || e}`, 'error');
+      ui.addToast(t('shared_runtimes.clean_error', { msg: e?.message || e }), 'error');
     } finally {
       setBusyStack(null);
     }
@@ -96,11 +98,11 @@ export const SharedRuntimesPanel: React.FC = () => {
           <div className="flex items-center gap-2">
             <Boxes size={16} className="text-emerald-400" />
             <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-              Zentrale Shared Runtimes &amp; Cache (Anti-Zumüllung)
+              {t('shared_runtimes.title')}
             </h2>
           </div>
           <p className="text-[11px] text-neutral-400 mt-1">
-            Pakete werden nur einmal heruntergeladen und per Windows-Junction (<code className="text-neutral-300">mklink /J</code>) in generierte Projekte verlinkt.
+            {t('shared_runtimes.subtitle')}
           </p>
           {overview?.baseDir && (
             <p className="text-[10px] font-mono text-neutral-400 mt-1">
@@ -117,24 +119,24 @@ export const SharedRuntimesPanel: React.FC = () => {
                   directory: true,
                   multiple: false,
                   defaultPath: overview?.baseDir,
-                  title: 'Lokalen Shared_Runtimes-Ordner wählen (ideal außerhalb von OneDrive)',
+                  title: t('shared_runtimes.dialog_title'),
                 });
                 if (typeof selected === 'string' && selected.trim()) {
                   if (selected.toLowerCase().includes('onedrive')) {
-                    ui.addToast('Hinweis: Der gewählte Ordner liegt in OneDrive – ein rein lokaler Pfad (z. B. C:\\DevCache) ist deutlich schneller.', 'warning');
+                    ui.addToast(t('shared_runtimes.onedrive_warn'), 'warning');
                   }
                   await setSharedRuntimesDir(selected);
-                  ui.addToast(`Shared_Runtimes-Ordner geändert: ${selected}`, 'success');
+                  ui.addToast(t('shared_runtimes.dir_changed', { path: selected }), 'success');
                   await loadStatus();
                 }
               } catch (e: any) {
-                ui.addToast(`Ordnerwechsel fehlgeschlagen: ${e?.message || e}`, 'error');
+                ui.addToast(t('shared_runtimes.dir_error', { msg: e?.message || e }), 'error');
               }
             }}
             className="px-2.5 py-1.5 rounded bg-[#2d2d2d] hover:bg-[#3d3d3d] border border-[#4c4c4c] text-xs text-neutral-200 flex items-center gap-1.5"
           >
             <FolderOpen size={12} />
-            <span>Ordner ändern</span>
+            <span>{t('shared_runtimes.change_dir')}</span>
           </button>
           <button
             onClick={() => void loadStatus()}
@@ -142,7 +144,7 @@ export const SharedRuntimesPanel: React.FC = () => {
             className="px-2.5 py-1.5 rounded bg-[#2d2d2d] hover:bg-[#3d3d3d] border border-[#4c4c4c] text-xs text-neutral-200 flex items-center gap-1.5"
           >
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-            <span>Aktualisieren</span>
+            <span>{t('shared_runtimes.refresh')}</span>
           </button>
         </div>
       </div>
@@ -160,11 +162,11 @@ export const SharedRuntimesPanel: React.FC = () => {
                   <span className="text-xs font-semibold text-white">{stack.label}</span>
                   {stack.installed ? (
                     <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-700/50 font-mono">
-                      <CheckCircle2 size={10} /> Bereit ({stack.sizeMb} MB)
+                      <CheckCircle2 size={10} /> {t('shared_runtimes.ready_mb', { size: stack.sizeMb })}
                     </span>
                   ) : (
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#383838] text-neutral-400 font-mono">
-                      Noch nicht geladen
+                      {t('shared_runtimes.not_loaded')}
                     </span>
                   )}
                 </div>
@@ -184,7 +186,7 @@ export const SharedRuntimesPanel: React.FC = () => {
                     className="px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5"
                   >
                     <Download size={12} />
-                    <span>{isBusy ? 'Lädt...' : 'Einrichten'}</span>
+                    <span>{isBusy ? t('shared_runtimes.loading') : t('shared_runtimes.setup')}</span>
                   </button>
                 ) : (
                   <>
@@ -194,12 +196,12 @@ export const SharedRuntimesPanel: React.FC = () => {
                       className="px-2.5 py-1.5 rounded bg-[#363636] hover:bg-[#444444] disabled:opacity-50 text-neutral-100 text-xs font-medium flex items-center gap-1"
                     >
                       <RefreshCw size={12} className={isBusy ? 'animate-spin' : ''} />
-                      <span>Update</span>
+                      <span>{t('shared_runtimes.update')}</span>
                     </button>
                     <button
                       onClick={() => void handleClean(stack.id)}
                       disabled={isBusy}
-                      title="Cache leeren"
+                      title={t('shared_runtimes.clean_tooltip')}
                       className="p-1.5 rounded bg-[#363636] hover:bg-red-900/60 text-neutral-300 hover:text-red-200 disabled:opacity-50"
                     >
                       <Trash2 size={12} />

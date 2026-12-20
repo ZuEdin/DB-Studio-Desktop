@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CloudLightning,
   FolderOpen,
@@ -31,13 +32,14 @@ export const CloudBridgeGroups: React.FC<CloudBridgeGroupsProps> = ({
   isRelayBridge,
   bridgeLabelText,
 }) => {
+  const { t } = useTranslation();
   return (
     <>
-      <RibbonGroup label="Cloud & DevOps">
+      <RibbonGroup label={t('deploy_ribbon.group_cloud_devops')}>
         <RibbonDropdownButton
           icon={<UploadCloud className="text-indigo-600" />}
-          label="Cloud & DevOps"
-          menuHeader="Cloud Deployment & DevOps"
+          label={t('deploy_ribbon.group_cloud_devops')}
+          menuHeader={t('deploy_ribbon.menu_cloud_devops')}
           onMainClick={() => onAction('open_docker_deployer')}
           size="large"
           items={[
@@ -126,19 +128,19 @@ export const CloudBridgeGroups: React.FC<CloudBridgeGroupsProps> = ({
         />
       </RibbonGroup>
 
-      <RibbonGroup label="Lokale Ausführung">
+      <RibbonGroup label={t('deploy_ribbon.group_local_exec')}>
         {(() => {
           const isTauri = isTauriRuntime();
           const effectiveOnline = isTauri || isBridgeOnline;
           const effectiveSublabel = isTauri
-            ? 'Lokal bereit (Tauri)'
+            ? 'Tauri Desktop'
             : isBridgeOnline
               ? `Online (${bridgeLabelText})`
               : `Offline (${bridgeLabelText})`;
           return (
             <RibbonDropdownButton
               icon={<Laptop className={effectiveOnline ? 'text-emerald-600' : 'text-slate-400'} />}
-              label="Auf PC ausführen"
+              label={t('deploy_ribbon.local_runner')}
               sublabel={effectiveSublabel}
               menuHeader={isTauri ? 'Lokale Tauri-Ausführung & Zielordner' : isRelayBridge ? 'PHP Relay Gateway & Local Runner' : `Lokale Bridge & Runner (${bridgeLabelText})`}
               onMainClick={() => onAction('deploy_to_bridge')}

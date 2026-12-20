@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Layers, LayoutTemplate, FolderPlus, TrendingUp, Sparkles, 
   Search, Play, AlertCircle, Tag, Square, Columns, Rows, CreditCard, 
@@ -19,6 +20,7 @@ interface PageDesignTabProps {
 }
 
 export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
+  const { t } = useTranslation();
   const { customComponents = [] } = useProjectStore();
   const ui = useUIStore();
   const { isPageToolboxOpen, setIsPageToolboxOpen, isPagePropertiesOpen, setIsPagePropertiesOpen } = ui;
@@ -60,25 +62,25 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
     <div className="flex gap-1 h-full select-none items-center overflow-visible">
       
       {/* 1. Gruppe: Vorlagen & Presets (Dropdown wie bei Tabellen) */}
-      <RibbonGroup label="Vorlagen & Presets">
+      <RibbonGroup label={t('page_design_ribbon.group_presets')}>
         <PagePresetsSplitButton 
-          label="Vorlagen & Presets"
+          label={t('page_design_ribbon.group_presets')}
           onApplyPreset={(preset: PagePreset) => onAction('page_apply_preset', preset.layout)}
           onOpenModal={() => onAction('page_open_presets_modal')}
           onClearLayout={() => onAction('page_clear_layout')}
         />
         <RibbonButton 
           icon={<Sparkles className="text-purple-600 dark:text-purple-400" />} 
-          label="Katalog" 
+          label={t('page_design_ribbon.catalog')} 
           onClick={() => onAction('page_open_presets_modal')} 
         />
       </RibbonGroup>
 
       {/* 2. Gruppe: Subformulare & Subpages */}
-      <RibbonGroup label="Subformulare & Subpages">
+      <RibbonGroup label={t('page_design_ribbon.group_subforms')}>
         <RibbonButton 
           icon={<Layers className="text-indigo-600 dark:text-indigo-400" />} 
-          label="Subformular (Master-Detail)" 
+          label={t('page_design_ribbon.subform')} 
           onClick={() => addComponent('subform', {
             title: 'Untergeordnete Positionen',
             foreignKeyField: 'parent_id',
@@ -90,7 +92,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
         />
         <RibbonButton 
           icon={<LayoutTemplate className="text-indigo-600 dark:text-indigo-400" />} 
-          label="Tabs (Register)" 
+          label={t('page_design_ribbon.tabs')} 
           onClick={() => addComponent('tabs_container', {
             tabs: [
               { id: 'tab1', label: 'Übersicht' },
@@ -102,7 +104,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
         />
         <RibbonButton 
           icon={<Layers className="text-emerald-600 dark:text-emerald-400" />} 
-          label="Sub-Page Container" 
+          label={t('page_design_ribbon.subpage')} 
           onClick={() => addComponent('subpage_container', {
             subpageId: '',
             syncParams: true
@@ -110,16 +112,16 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
         />
         <RibbonButton 
           icon={<div className="p-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold">LOOP</div>} 
-          label="List-Repeater" 
+          label={t('page_design_ribbon.list_repeater')} 
           onClick={() => addComponent('list_repeater')} 
         />
       </RibbonGroup>
 
       {/* 3. Gruppe: KPI & Widgets */}
-      <RibbonGroup label="KPI & Widgets">
+      <RibbonGroup label={t('page_design_ribbon.group_kpi')}>
         <RibbonButton 
           icon={<TrendingUp className="text-amber-600 dark:text-amber-400" />} 
-          label="KPI Stat-Card" 
+          label={t('page_design_ribbon.kpi_card')} 
           onClick={() => addComponent('kpi_widget', {
             label: 'Monatsumsatz',
             value: '48.500,00',
@@ -131,14 +133,14 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
         />
         <RibbonButton 
           icon={<Search className="text-sky-600 dark:text-sky-400" />} 
-          label="Suchleiste" 
+          label={t('page_design_ribbon.search_bar')} 
           onClick={() => addComponent('search_filter_bar', {
             placeholder: 'Suche nach Positionen, Kunden, etc...'
           })} 
         />
         <RibbonButton 
           icon={<Play className="text-emerald-600 dark:text-emerald-400" />} 
-          label="Aktionsleiste" 
+          label={t('page_design_ribbon.action_bar')} 
           onClick={() => addComponent('action_group')} 
         />
 
@@ -146,7 +148,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
         <div className="relative" ref={widgetsDropdownRef}>
           <RibbonButton 
             icon={<div className="flex items-center gap-0.5"><AlertCircle size={14} className="text-amber-500" /><ChevronDown size={11} className="text-slate-500" /></div>} 
-            label="Hinweis / Pill" 
+            label={t('page_design_ribbon.alert_pill')} 
             onClick={() => setShowWidgetsDropdown(p => !p)} 
           />
           {showWidgetsDropdown && (
@@ -162,7 +164,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
                 }}
                 className="flex items-center gap-2 w-full p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-slate-700 dark:text-slate-200"
               >
-                <AlertCircle size={14} className="text-amber-500" /> Hinweis / Alert-Box
+                <AlertCircle size={14} className="text-amber-500" /> {t('page_design_ribbon.alert_box')}
               </button>
               <button
                 onClick={() => {
@@ -174,7 +176,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
                 }}
                 className="flex items-center gap-2 w-full p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-slate-700 dark:text-slate-200"
               >
-                <Tag size={14} className="text-emerald-500" /> Status-Badge / Pill
+                <Tag size={14} className="text-emerald-500" /> {t('page_design_ribbon.badge_pill')}
               </button>
             </div>
           )}
@@ -182,22 +184,22 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 4. Gruppe: Layout & Struktur */}
-      <RibbonGroup label="Layout & Struktur">
+      <RibbonGroup label={t('page_design_ribbon.group_layout')}>
         <RibbonButton 
           icon={<Grid className="text-blue-600 dark:text-blue-400" />} 
-          label="Grid (Spalten)" 
+          label={t('page_design_ribbon.grid_cols')} 
           onClick={() => addComponent('grid_layout', { columns: 3, gap: 4 })} 
         />
         <RibbonButton 
           icon={<CreditCard className="text-blue-600 dark:text-blue-400" />} 
-          label="Card (Karte)" 
+          label={t('page_design_ribbon.card')} 
           onClick={() => addComponent('card')} 
         />
 
         <div className="relative" ref={layoutDropdownRef}>
           <RibbonButton 
             icon={<div className="flex items-center gap-0.5"><Columns size={14} className="text-blue-600" /><ChevronDown size={11} className="text-slate-500" /></div>} 
-            label="Zeile / Spalte" 
+            label={t('page_design_ribbon.row_col')} 
             onClick={() => setShowLayoutDropdown(p => !p)} 
           />
           {showLayoutDropdown && (
@@ -209,7 +211,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
                 }}
                 className="flex items-center gap-2 w-full p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-slate-700 dark:text-slate-200"
               >
-                <Columns size={14} className="text-blue-600" /> Zeile (Row Layout)
+                <Columns size={14} className="text-blue-600" /> {t('page_design_ribbon.row_layout')}
               </button>
               <button
                 onClick={() => {
@@ -218,7 +220,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
                 }}
                 className="flex items-center gap-2 w-full p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-slate-700 dark:text-slate-200"
               >
-                <Rows size={14} className="text-blue-600" /> Spalte (Column Layout)
+                <Rows size={14} className="text-blue-600" /> {t('page_design_ribbon.col_layout')}
               </button>
               <button
                 onClick={() => {
@@ -227,7 +229,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
                 }}
                 className="flex items-center gap-2 w-full p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left text-slate-700 dark:text-slate-200"
               >
-                <Square size={14} className="text-blue-600" /> Container (Box)
+                <Square size={14} className="text-blue-600" /> {t('page_design_ribbon.container_box')}
               </button>
             </div>
           )}
@@ -235,25 +237,25 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 5. Gruppe: Standard & SDUI */}
-      <RibbonGroup label="Standard & SDUI">
+      <RibbonGroup label={t('page_design_ribbon.group_sdui')}>
         <RibbonButton 
           icon={<Table2 className="text-emerald-600 dark:text-emerald-400" />} 
-          label="Daten-Tabelle" 
+          label={t('page_design_ribbon.data_table')} 
           onClick={() => addComponent('table_view')} 
         />
         <RibbonButton 
           icon={<Layout className="text-indigo-600 dark:text-indigo-400" />} 
-          label="Formular" 
+          label={t('page_design_ribbon.form')} 
           onClick={() => addComponent('form_view')} 
         />
         <RibbonButton 
           icon={<Type className="text-slate-600 dark:text-slate-400" />} 
-          label="Textblock" 
+          label={t('page_design_ribbon.text_block')} 
           onClick={() => addComponent('text', { text: 'Text Block' })} 
         />
         <RibbonButton 
           icon={<MousePointerClick className="text-indigo-600 dark:text-indigo-400" />} 
-          label="Button" 
+          label={t('page_design_ribbon.button')} 
           onClick={() => addComponent('button', { label: 'Aktion' })} 
         />
 
@@ -261,13 +263,13 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
         <div className="relative" ref={customDropdownRef}>
           <RibbonButton 
             icon={<div className="flex items-center gap-0.5"><Box size={14} className="text-emerald-600" /><ChevronDown size={11} className="text-slate-500" /></div>} 
-            label="Custom (SDUI)" 
+            label={t('page_design_ribbon.custom_sdui')} 
             onClick={() => setShowCustomDropdown(p => !p)} 
           />
           {showCustomDropdown && (
             <div className="absolute top-full left-0 mt-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl shadow-xl z-[100] p-2 w-56 max-h-60 overflow-y-auto text-xs animate-in fade-in zoom-in-95 duration-100">
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 px-1 flex items-center justify-between">
-                <span>Eigene Komponenten</span>
+                <span>{t('page_design_ribbon.custom_components')}</span>
                 <button
                   onClick={() => {
                     ui.setCurrentView({ type: 'custom_component_designer' });
@@ -275,7 +277,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
                   }}
                   className="text-emerald-600 hover:underline flex items-center gap-0.5"
                 >
-                  <Plus size={10} /> Neu
+                  <Plus size={10} /> {t('page_design_ribbon.new_btn')}
                 </button>
               </div>
               {customComponents.length > 0 ? (
@@ -294,7 +296,7 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
                 ))
               ) : (
                 <div className="p-2 text-center text-slate-400 text-[11px] italic">
-                  Keine Custom Components vorhanden.
+                  {t('page_design_ribbon.no_custom')}
                 </div>
               )}
             </div>
@@ -303,11 +305,11 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 6. Gruppe: Landingpage Sektionen */}
-      <RibbonGroup label="Landingpage Blöcke">
+      <RibbonGroup label={t('page_design_ribbon.group_landing')}>
         <div className="relative" ref={landingDropdownRef}>
           <RibbonButton 
             icon={<div className="flex items-center gap-0.5"><Rocket size={14} className="text-amber-500" /><ChevronDown size={11} className="text-slate-500" /></div>} 
-            label="Sektionen" 
+            label={t('page_design_ribbon.sections')} 
             onClick={() => setShowLandingDropdown(p => !p)} 
           />
           {showLandingDropdown && (
@@ -354,22 +356,22 @@ export const PageDesignTab: React.FC<PageDesignTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 7. Gruppe: Canvas & Platz-Optimierung */}
-      <RibbonGroup label="Ansicht & Platz" isLast>
+      <RibbonGroup label={t('page_design_ribbon.group_view')} isLast>
         <RibbonButton 
           icon={<Sidebar className={isPageToolboxOpen ? "text-indigo-600 font-bold" : "text-slate-400"} />} 
-          label={isPageToolboxOpen ? "Toolbox (Ein)" : "Toolbox (Aus)"} 
+          label={isPageToolboxOpen ? t('page_design_ribbon.toolbox_on') : t('page_design_ribbon.toolbox_off')} 
           onClick={() => setIsPageToolboxOpen(!isPageToolboxOpen)} 
           className={isPageToolboxOpen ? "bg-indigo-50 dark:bg-indigo-950/50" : ""}
         />
         <RibbonButton 
           icon={<Sliders className={isPagePropertiesOpen ? "text-indigo-600 font-bold" : "text-slate-400"} />} 
-          label={isPagePropertiesOpen ? "Eigenschaften" : "Eigenschaften (Aus)"} 
+          label={isPagePropertiesOpen ? t('page_design_ribbon.props_on') : t('page_design_ribbon.props_off')} 
           onClick={() => setIsPagePropertiesOpen(!isPagePropertiesOpen)} 
           className={isPagePropertiesOpen ? "bg-indigo-50 dark:bg-indigo-950/50" : ""}
         />
         <RibbonButton 
           icon={<Eye className="text-emerald-600" />} 
-          label="Live Vorschau" 
+          label={t('page_design_ribbon.live_preview')} 
           onClick={() => onAction('page_live_preview')} 
         />
       </RibbonGroup>

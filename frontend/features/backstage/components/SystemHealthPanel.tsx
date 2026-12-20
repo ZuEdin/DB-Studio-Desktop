@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Activity,
   CheckCircle2,
@@ -24,6 +25,7 @@ import { isTauriRuntime } from '../../../services/tauriIpc';
 import { useUIStore } from '../../../stores/useUIStore';
 
 export const SystemHealthPanel: React.FC = () => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const [health, setHealth] = useState<EnvironmentHealth | null>(null);
   const [loadingHealth, setLoadingHealth] = useState(false);
@@ -45,7 +47,7 @@ export const SystemHealthPanel: React.FC = () => {
       setHealth(h);
       setAutostart(auto);
     } catch (err: any) {
-      ui.addToast(`System-Check fehlgeschlagen: ${err?.message || err}`, 'error');
+      ui.addToast(t('system_health.check_error', { msg: err?.message || err }), 'error');
     } finally {
       setLoadingHealth(false);
     }
@@ -62,11 +64,11 @@ export const SystemHealthPanel: React.FC = () => {
       const next = await setWindowsAutostart(!autostart);
       setAutostart(next);
       ui.addToast(
-        next ? 'Windows-Autostart aktiviert.' : 'Windows-Autostart deaktiviert.',
+        next ? t('system_health.autostart_on') : t('system_health.autostart_off'),
         'success'
       );
     } catch (err: any) {
-      ui.addToast(`Autostart-Fehler: ${err?.message || err}`, 'error');
+      ui.addToast(t('system_health.autostart_error', { msg: err?.message || err }), 'error');
     } finally {
       setAutostartBusy(false);
     }
@@ -75,7 +77,7 @@ export const SystemHealthPanel: React.FC = () => {
   const handleKillPort = async () => {
     const portNum = Number(portInput);
     if (!Number.isInteger(portNum) || portNum <= 0 || portNum > 65535) {
-      ui.addToast('Bitte einen gültigen Port (1–65535) eingeben.', 'warning');
+      ui.addToast(t('system_health.invalid_port'), 'warning');
       return;
     }
     setPortBusy(true);
@@ -87,7 +89,7 @@ export const SystemHealthPanel: React.FC = () => {
     } catch (err: any) {
       const msg = err?.message || String(err);
       setPortMessage(msg);
-      ui.addToast(`Port-Freigabe fehlgeschlagen: ${msg}`, 'error');
+      ui.addToast(t('system_health.port_error', { msg }), 'error');
     } finally {
       setPortBusy(false);
     }
@@ -120,7 +122,7 @@ export const SystemHealthPanel: React.FC = () => {
         <div className="flex items-center gap-2">
           <Cpu size={16} className="text-emerald-400" />
           <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-            System-Diagnose, Port-Killer &amp; Windows-Autostart
+            {t('system_health.title')}
           </h3>
           {health?.osPlatform && (
             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#252525] border border-[#444444] text-neutral-300">
@@ -134,12 +136,12 @@ export const SystemHealthPanel: React.FC = () => {
             onClick={() => {
               void getAppLogsDir()
                 .then((dir) => revealInExplorer(dir))
-                .catch((err) => ui.addToast(`Log-Ordner-Fehler: ${err?.message || err}`, 'error'));
+                .catch((err) => ui.addToast(t('system_health.logs_dir_error', { msg: err?.message || err }), 'error'));
             }}
             className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <FolderOpen size={12} />
-            <span>Log-Ordner öffnen</span>
+            <span>{t('system_health.open_logs_dir')}</span>
           </button>
           <button
             type="button"
@@ -148,14 +150,14 @@ export const SystemHealthPanel: React.FC = () => {
                 setAppLogsPreview(null);
               } else {
                 void readRecentAppLogs(80)
-                  .then((txt) => setAppLogsPreview(txt || 'Noch keine Log-Einträge vorhanden.'))
-                  .catch((err) => ui.addToast(`Log-Fehler: ${err?.message || err}`, 'error'));
+                  .then((txt) => setAppLogsPreview(txt || t('system_health.no_logs')))
+                  .catch((err) => ui.addToast(t('system_health.logs_error', { msg: err?.message || err }), 'error'));
               }
             }}
             className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <FileText size={12} />
-            <span>{appLogsPreview !== null ? 'Log ausblenden' : 'App-Log anzeigen'}</span>
+            <span>{appLogsPreview !== null ? t('system_health.hide_log') : t('system_health.show_log')}</span>
           </button>
           <button
             type="button"
@@ -164,7 +166,7 @@ export const SystemHealthPanel: React.FC = () => {
             className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw size={12} className={loadingHealth ? 'animate-spin' : ''} />
-            <span>{loadingHealth ? 'Prüfe...' : 'Erneut prüfen'}</span>
+            <span>{loadingHealth ? t('system_health.checking') : t('system_health.recheck')}</span>
           </button>
         </div>
       </div>
@@ -194,9 +196,9 @@ export const SystemHealthPanel: React.FC = () => {
               className={`text-[11px] font-mono truncate ${
                 tool.installed ? 'text-emerald-300' : 'text-neutral-500'
               }`}
-              title={tool.version || 'Nicht installiert'}
+              title={tool.version || t('system_health.not_installed')}
             >
-              {tool.installed ? tool.version || 'Installiert' : 'Fehlt'}
+              {tool.installed ? tool.version || t('system_health.installed') : t('system_health.missing')}
             </span>
           </div>
         ))}
@@ -207,7 +209,7 @@ export const SystemHealthPanel: React.FC = () => {
         <div className="p-3.5 rounded-lg bg-[#2a2a2a] border border-[#404040] space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-white">
             <Activity size={14} className="text-amber-400" />
-            <span>Belegten Port freigeben (Port-Killer)</span>
+            <span>{t('system_health.port_killer_title')}</span>
           </div>
           <div className="flex items-center gap-2">
             <input
@@ -226,7 +228,7 @@ export const SystemHealthPanel: React.FC = () => {
               className="px-3 py-1.5 rounded bg-amber-700 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Skull size={13} />
-              <span>{portBusy ? 'Beende...' : 'Port freigeben'}</span>
+              <span>{portBusy ? t('system_health.stopping') : t('system_health.free_port')}</span>
             </button>
           </div>
           {portMessage && <p className="text-[11px] text-neutral-300">{portMessage}</p>}
@@ -236,10 +238,10 @@ export const SystemHealthPanel: React.FC = () => {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
               <Power size={14} className="text-indigo-400" />
-              <span>Windows-Autostart</span>
+              <span>{t('system_health.autostart_title')}</span>
             </div>
             <p className="text-[11px] text-neutral-400">
-              DB Studio Pro automatisch beim Anmelden an Windows starten.
+              {t('system_health.autostart_desc')}
             </p>
           </div>
           <button
@@ -252,7 +254,7 @@ export const SystemHealthPanel: React.FC = () => {
                 : 'bg-[#383838] border-[#4e4e4e] text-neutral-300 hover:bg-[#444444]'
             }`}
           >
-            {autostart ? 'Aktiviert' : 'Deaktiviert'}
+            {autostart ? t('system_health.enabled') : t('system_health.disabled')}
           </button>
         </div>
       </div>

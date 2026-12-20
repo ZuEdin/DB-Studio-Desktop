@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Project } from '../../../types/index';
 import { RecentProjectRow } from './RecentProjectRow';
 import { 
@@ -41,6 +42,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
   onImportFile,
   onToggleScope,
 }) => {
+  const { t } = useTranslation();
   const [subSection, setSubSection] = useState<'recent' | 'indexeddb' | 'cloud' | 'browse' | 'server'>('recent');
   const [isDragging, setIsDragging] = useState(false);
   const { config, updateConfig } = useConfigStore();
@@ -102,7 +104,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
       {/* Sub-Sidebar */}
       <div className="w-60 bg-[#262626] border-r border-[#383838] p-3 space-y-1">
         <h2 className="text-xs font-semibold text-neutral-400 uppercase tracking-wider px-3 py-2">
-          Öffnen aus
+          {t('backstage.open.sidebar_title')}
         </h2>
 
         <button
@@ -115,7 +117,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
         >
           <div className="flex items-center gap-2.5">
             <Clock size={15} className={subSection === 'recent' ? 'text-indigo-400' : 'text-neutral-400'} />
-            <span>Zuletzt verwendet</span>
+            <span>{t('backstage.open.recent')}</span>
           </div>
           <span className="text-[10px] text-neutral-400 bg-[#383838] px-1.5 py-0.5 rounded font-mono">
             {projects.length}
@@ -132,7 +134,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
         >
           <div className="flex items-center gap-2.5">
             <Lock size={15} className={subSection === 'indexeddb' ? 'text-indigo-400' : 'text-neutral-400'} />
-            <span>Privat (IndexedDB)</span>
+            <span>{t('backstage.open.private')}</span>
           </div>
           <span className="text-[10px] text-indigo-300 bg-indigo-950/60 px-1.5 py-0.5 rounded font-mono">
             {privateCount}
@@ -149,7 +151,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
         >
           <div className="flex items-center gap-2.5">
             <Cloud size={15} className={subSection === 'cloud' ? 'text-sky-400' : 'text-neutral-400'} />
-            <span>Cloud Workspace</span>
+            <span>{t('backstage.open.cloud')}</span>
           </div>
           <span className="text-[10px] text-sky-300 bg-sky-950/60 px-1.5 py-0.5 rounded font-mono">
             {cloudCount}
@@ -167,7 +169,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
           }`}
         >
           <Upload size={15} className={subSection === 'browse' ? 'text-indigo-400' : 'text-neutral-400'} />
-          <span>Durchsuchen & Import</span>
+          <span>{t('backstage.open.browse')}</span>
         </button>
 
         <button
@@ -179,7 +181,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
           }`}
         >
           <Server size={15} className={subSection === 'server' ? 'text-emerald-400' : 'text-neutral-400'} />
-          <span>Datenbank-Server</span>
+          <span>{t('backstage.open.server')}</span>
         </button>
       </div>
 
@@ -191,21 +193,21 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
               <div>
                 <h1 className="text-xl font-light text-white">
                   {subSection === 'indexeddb' 
-                    ? 'Privater IndexedDB Speicher' 
+                    ? t('backstage.open.header_private') 
                     : subSection === 'cloud' 
-                    ? 'Cloud Workspace Projekte' 
-                    : 'Zuletzt geöffnete Datenbanken'}
+                    ? t('backstage.open.header_cloud') 
+                    : t('backstage.open.header_recent')}
                 </h1>
                 <p className="text-xs text-neutral-400 mt-0.5">
                   {subSection === 'indexeddb'
-                    ? '100% lokal im Browser gespeicherte und autarke Datenbanken'
+                    ? t('backstage.open.sub_private')
                     : subSection === 'cloud'
-                    ? 'Zentralisierte Cloud-Projekte für Zusammenarbeit und ortsunabhängigen Zugriff'
-                    : 'Alle lokal in IndexedDB und in der Cloud gesicherten DB Studio Projekte'}
+                    ? t('backstage.open.sub_cloud')
+                    : t('backstage.open.sub_recent')}
                 </p>
               </div>
               <span className="text-xs text-neutral-400">
-                {displayedProjects.length} Einträge
+                {t('backstage.open.entries_count', { count: displayedProjects.length })}
               </span>
             </div>
 
@@ -214,10 +216,10 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
                 <div className="py-12 text-center text-neutral-400">
                   <p className="text-xs">
                     {subSection === 'indexeddb'
-                      ? 'Keine privaten IndexedDB-Datenbanken vorhanden.'
+                      ? t('backstage.open.empty_private')
                       : subSection === 'cloud'
-                      ? 'Keine Cloud-Projekte vorhanden.'
-                      : 'Keine Datenbanken gefunden.'}
+                      ? t('backstage.open.empty_cloud')
+                      : t('backstage.open.empty_recent')}
                   </p>
                 </div>
               ) : (
@@ -242,10 +244,10 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
           <div className="max-w-xl space-y-4">
             <div>
               <h1 className="text-xl font-light text-white mb-1">
-                Projektdatei importieren & öffnen
+                {t('backstage.open.browse_title')}
               </h1>
               <p className="text-xs text-neutral-400">
-                Laden Sie bestehende MS Access (.accdb / .mdb), SQLite (.sqlite / .db), .dbsp, JSON oder SQL Schemadateien direkt in DB Studio Pro.
+                {t('backstage.open.browse_sub')}
               </p>
             </div>
 
@@ -267,15 +269,15 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
                 <FolderOpen size={24} />
               </div>
               <h3 className="text-sm font-semibold text-white mb-1">
-                Datei hierher ziehen oder durchsuchen
+                {t('backstage.open.drop_title')}
               </h3>
               <p className="text-xs text-neutral-400 mb-3.5">
-                Unterstützte Formate: .accdb, .mdb (MS Access), .sqlite, .db, .dbsp, .json, .sql
+                {t('backstage.open.drop_formats')}
               </p>
 
               <label className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-md cursor-pointer transition-colors shadow-xs">
                 <Upload size={14} />
-                <span>Datei auswählen</span>
+                <span>{t('backstage.open.pick_file')}</span>
                 <input
                   type="file"
                   accept=".accdb,.mdb,.sqlite,.db,.sqlite3,.dbsp,.json,.sql"
@@ -311,7 +313,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
                   onClick={() => ui.setShowAccessMdbModal(true)}
                   className="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-lg cursor-pointer transition-all shadow shrink-0"
                 >
-                  Access Studio öffnen
+                  {t('backstage.open.access_btn')}
                 </button>
               </div>
 
@@ -339,7 +341,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
                   onClick={() => ui.setShowSqliteWasmModal(true)}
                   className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg cursor-pointer transition-all shadow shrink-0"
                 >
-                  Studio öffnen
+                  {t('backstage.open.sqlite_btn')}
                 </button>
               </div>
 

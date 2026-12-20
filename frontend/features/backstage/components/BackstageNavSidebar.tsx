@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   ArrowLeft, 
   Home, 
@@ -48,6 +49,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
   onSaveProject,
   onCloseProject,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="w-56 bg-[#232323] border-r border-[#383838] flex flex-col justify-between shrink-0 select-none py-2 text-neutral-300">
       {/* Top Part: Back button + Studio Logo + Main Navigation */}
@@ -58,7 +60,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
             <button
               onClick={onBackToProject}
               className="group flex items-center justify-center w-9 h-9 rounded-lg bg-[#333333] hover:bg-indigo-600 border border-[#484848] hover:border-indigo-500 text-white transition-all shadow-xs"
-              title="Zurück zur Datenbank (Esc)"
+              title={t('backstage.nav.back_tooltip')}
             >
               <ArrowLeft size={18} className="group-hover:-translate-x-0.5 transition-transform" />
             </button>
@@ -86,7 +88,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
             }`}
           >
             <Home size={16} className={activeTab === 'startseite' ? 'text-indigo-400' : 'text-neutral-400'} />
-            <span>Startseite</span>
+            <span>{t('backstage.nav.home')}</span>
           </button>
 
           <button
@@ -98,7 +100,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
             }`}
           >
             <FilePlus size={16} className={activeTab === 'neu' ? 'text-indigo-400' : 'text-neutral-400'} />
-            <span>Neu</span>
+            <span>{t('backstage.nav.new')}</span>
           </button>
 
           <button
@@ -110,7 +112,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
             }`}
           >
             <FolderOpen size={16} className={activeTab === 'oeffnen' ? 'text-indigo-400' : 'text-neutral-400'} />
-            <span>Öffnen</span>
+            <span>{t('backstage.nav.open')}</span>
           </button>
 
           <button
@@ -122,7 +124,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
             }`}
           >
             <Sparkles size={16} className={activeTab === 'ueber_db_studio' ? 'text-indigo-400' : 'text-neutral-400'} />
-            <span>Über DB Studio</span>
+            <span>{t('backstage.nav.about')}</span>
           </button>
 
           {/* Project Specific Actions */}
@@ -139,7 +141,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
                 }`}
               >
                 <Info size={16} className={activeTab === 'info' ? 'text-indigo-400' : 'text-neutral-400'} />
-                <span>Informationen</span>
+                <span>{t('backstage.nav.info')}</span>
               </button>
 
               <button
@@ -149,7 +151,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium text-neutral-300 hover:bg-[#2c2c2c] hover:text-white transition-colors"
               >
                 <Save size={16} className="text-neutral-400" />
-                <span>Speichern</span>
+                <span>{t('backstage.nav.save')}</span>
               </button>
 
               <button
@@ -161,7 +163,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
                 }`}
               >
                 <Share2 size={16} className={activeTab === 'speichern_unter' ? 'text-indigo-400' : 'text-neutral-400'} />
-                <span>Speichern unter</span>
+                <span>{t('backstage.nav.save_as')}</span>
               </button>
 
               <button
@@ -173,7 +175,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
                 }`}
               >
                 <Download size={16} className={activeTab === 'export' ? 'text-indigo-400' : 'text-neutral-400'} />
-                <span>Export</span>
+                <span>{t('backstage.nav.export')}</span>
               </button>
 
               <button
@@ -185,7 +187,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
                 }`}
               >
                 <Printer size={16} className={activeTab === 'drucken' ? 'text-indigo-400' : 'text-neutral-400'} />
-                <span>Drucken</span>
+                <span>{t('backstage.nav.print')}</span>
               </button>
 
               <button
@@ -195,7 +197,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium text-red-400 hover:bg-red-950/40 hover:text-red-300 transition-colors"
               >
                 <XSquare size={16} />
-                <span>Schließen</span>
+                <span>{t('backstage.nav.close')}</span>
               </button>
             </>
           )}
@@ -213,8 +215,8 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
           }`}
         >
           <Bug size={16} className={activeTab === 'feedback_bug' ? 'text-rose-400' : 'text-rose-400/80'} />
-          <span className="flex-1 text-left">Feedback & Bug</span>
-          <span className="text-[9px] bg-rose-950 text-rose-300 border border-rose-800 px-1 py-0.2 rounded font-mono">NEU</span>
+          <span className="flex-1 text-left">{t('backstage.nav.feedback_bug')}</span>
+          <span className="text-[9px] bg-rose-950 text-rose-300 border border-rose-800 px-1 py-0.2 rounded font-mono">{t('backstage.nav.new_badge')}</span>
         </button>
 
         <button
@@ -226,7 +228,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
           }`}
         >
           <UserCircle2 size={16} className={activeTab === 'konto' ? 'text-indigo-400' : 'text-neutral-400'} />
-          <span>Konto</span>
+          <span>{t('backstage.nav.account')}</span>
         </button>
 
         <button
@@ -238,7 +240,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
           }`}
         >
           <Sliders size={16} className={activeTab === 'optionen' ? 'text-indigo-400' : 'text-neutral-400'} />
-          <span>Optionen</span>
+          <span>{t('backstage.nav.options')}</span>
         </button>
       </div>
     </div>

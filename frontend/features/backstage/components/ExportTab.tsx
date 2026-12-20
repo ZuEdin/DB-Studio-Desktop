@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Database,
   FileCode2,
@@ -21,6 +22,7 @@ interface ExportTabProps {
 type ExportKind = 'dbsp' | 'sqlite' | 'sql' | 'accdb' | 'mdb';
 
 export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 
@@ -67,9 +69,9 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
     try {
       if (isTauriRuntime()) {
         const targetPath = await pickSavePath(
-          'Als SQLite-Datenbank (.db) exportieren',
+          t('backstage.export.sqlite_dialog_title'),
           `${safeBaseName}.db`,
-          'SQLite-Datenbank (*.db, *.sqlite)',
+          t('backstage.export.sqlite_dialog_filter'),
           ['db', 'sqlite']
         );
         if (!targetPath) return;
@@ -77,7 +79,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
           targetPath,
           tables: mapTablesForNative(),
         });
-        const msg = `SQLite-Datenbank gespeichert: ${savedPath}`;
+        const msg = t('backstage.export.sqlite_saved', { path: savedPath });
         setLastResult({ kind: 'sqlite', message: msg, ok: true });
         ui.addToast(msg, 'success');
       } else {
@@ -97,7 +99,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
     } catch (err: any) {
       const msg = err?.message || String(err);
       setLastResult({ kind: 'sqlite', message: msg, ok: false });
-      ui.addToast(`SQLite-Export fehlgeschlagen: ${msg}`, 'error');
+      ui.addToast(t('backstage.export.sqlite_error', { msg }), 'error');
     } finally {
       setBusy(null);
     }
@@ -126,14 +128,14 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
 
       if (isTauriRuntime()) {
         const targetPath = await pickSavePath(
-          'Als SQL-Schema (schema.sql) exportieren',
+          t('backstage.export.sql_dialog_title'),
           `${safeBaseName}_schema.sql`,
-          'SQL-Skript (*.sql)',
+          t('backstage.export.sql_dialog_filter'),
           ['sql']
         );
         if (!targetPath) return;
         const savedPath = await invokeIpc<string>('write_text_file', { targetPath, content });
-        const msg = `SQL-Skript gespeichert: ${savedPath}`;
+        const msg = t('backstage.export.sql_saved', { path: savedPath });
         setLastResult({ kind: 'sql', message: msg, ok: true });
         ui.addToast(msg, 'success');
       } else {
@@ -150,7 +152,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
     } catch (err: any) {
       const msg = err?.message || String(err);
       setLastResult({ kind: 'sql', message: msg, ok: false });
-      ui.addToast(`SQL-Export fehlgeschlagen: ${msg}`, 'error');
+      ui.addToast(t('backstage.export.sql_error', { msg }), 'error');
     } finally {
       setBusy(null);
     }
@@ -159,7 +161,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
   const handleExportAccess = async (format: 'accdb' | 'mdb') => {
     if (!isTauriRuntime()) {
       ui.addToast(
-        `Der Export als .${format} erfordert die Windows-Desktop-App mit Microsoft ACE/Jet OLEDB-Treiber.`,
+        t('backstage.export.access_requires_desktop', { format }),
         'warning'
       );
       return;
@@ -168,7 +170,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
     setLastResult(null);
     try {
       const targetPath = await pickSavePath(
-        `Als Microsoft Access (.${format}) exportieren`,
+        t('backstage.export.access_dialog_title', { format }),
         `${safeBaseName}.${format}`,
         `Microsoft Access (*.${format})`,
         [format]
@@ -179,13 +181,13 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
         format,
         tables: mapTablesForNative(),
       });
-      const msg = `Access-Datenbank (.${format}) erstellt: ${savedPath}`;
+      const msg = t('backstage.export.access_saved', { format, path: savedPath });
       setLastResult({ kind: format, message: msg, ok: true });
       ui.addToast(msg, 'success');
     } catch (err: any) {
       const msg = err?.message || String(err);
       setLastResult({ kind: format, message: msg, ok: false });
-      ui.addToast(`Access-Export (.${format}) fehlgeschlagen: ${msg}`, 'error');
+      ui.addToast(t('backstage.export.access_error', { format, msg }), 'error');
     } finally {
       setBusy(null);
     }
@@ -193,9 +195,9 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
 
   return (
     <div className="flex-1 overflow-y-auto p-8 md:p-10 max-w-4xl">
-      <h1 className="text-2xl font-light text-white mb-1">Datenbank exportieren</h1>
+      <h1 className="text-2xl font-light text-white mb-1">{t('backstage.export.title')}</h1>
       <p className="text-xs text-neutral-400 mb-6">
-        Exportieren Sie <span className="text-neutral-200 font-semibold">{store.projectName || 'diese Datenbank'}</span> in das gewünschte Zielformat.
+        {t('backstage.export.subtitle', { name: store.projectName || t('backstage.export.default_db') })}
       </p>
 
       {lastResult && (
@@ -230,13 +232,13 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
               <HardDriveDownload size={18} className="text-indigo-400" />
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">DB Studio Projekt (.dbsp)</div>
+              <div className="text-sm font-semibold text-white">{t('backstage.export.dbsp_title')}</div>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Komplettes Projekt inkl. Tabellen, Daten, Beziehungen, Abfragen, Formularen &amp; Berichten.
+                {t('backstage.export.dbsp_desc')}
               </p>
             </div>
           </div>
-          <div className="text-xs font-semibold text-indigo-400 text-right">Als .dbsp exportieren →</div>
+          <div className="text-xs font-semibold text-indigo-400 text-right">{t('backstage.export.dbsp_cta')}</div>
         </button>
 
         {/* 2. .db (SQLite) */}
@@ -255,14 +257,14 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
               )}
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">SQLite-Datenbank (.db / .sqlite)</div>
+              <div className="text-sm font-semibold text-white">{t('backstage.export.sqlite_title')}</div>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Native binäre SQLite-Datei mit allen Tabellen und Datensätzen – ohne Zusatztreiber nutzbar.
+                {t('backstage.export.sqlite_desc')}
               </p>
             </div>
           </div>
           <div className="text-xs font-semibold text-emerald-400 text-right">
-            {busy === 'sqlite' ? 'Exportiere...' : 'Als .db (SQLite) exportieren →'}
+            {busy === 'sqlite' ? t('backstage.export.sqlite_busy') : t('backstage.export.sqlite_cta')}
           </div>
         </button>
 
@@ -274,9 +276,9 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
                 <FileCode2 size={18} className="text-sky-400" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-white">SQL-Schema &amp; Seed (schema.sql)</div>
+                <div className="text-sm font-semibold text-white">{t('backstage.export.sql_title')}</div>
                 <p className="text-xs text-neutral-400 mt-0.5">
-                  Erzeugt standardkonforme <code className="text-neutral-200">CREATE TABLE</code>-, Index-, Foreign-Key- und optional <code className="text-neutral-200">INSERT</code>-Statements.
+                  {t('backstage.export.sql_desc')}
                 </p>
               </div>
             </div>
@@ -300,7 +302,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
                   onChange={(e) => setIncludeSqlData(e.target.checked)}
                   className="accent-sky-500"
                 />
-                <span>Mit Daten (INSERT)</span>
+                <span>{t('backstage.export.sql_with_data')}</span>
               </label>
 
               <button
@@ -309,7 +311,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
                 disabled={busy !== null}
                 className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
               >
-                {busy === 'sql' ? 'Exportiere...' : 'schema.sql speichern'}
+                {busy === 'sql' ? t('backstage.export.sqlite_busy') : t('backstage.export.sql_save_btn')}
               </button>
             </div>
           </div>
@@ -331,14 +333,14 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
               )}
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">Microsoft Access (.accdb)</div>
+              <div className="text-sm font-semibold text-white">{t('backstage.export.accdb_title')}</div>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Erstellt eine Access-2007+-Datenbank mit Tabellen &amp; Daten über Windows ACE OLEDB (benötigt Access/ACE-Treiber).
+                {t('backstage.export.accdb_desc')}
               </p>
             </div>
           </div>
           <div className="text-xs font-semibold text-rose-400 text-right">
-            {busy === 'accdb' ? 'Erstelle .accdb...' : 'Als .accdb exportieren →'}
+            {busy === 'accdb' ? t('backstage.export.accdb_busy') : t('backstage.export.accdb_cta')}
           </div>
         </button>
 
@@ -358,14 +360,14 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
               )}
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">Microsoft Access Legacy (.mdb)</div>
+              <div className="text-sm font-semibold text-white">{t('backstage.export.mdb_title')}</div>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Erstellt eine klassische Jet-4.0-`.mdb`-Datenbank über Windows Jet/ACE OLEDB (benötigt Access/ACE-Treiber).
+                {t('backstage.export.mdb_desc')}
               </p>
             </div>
           </div>
           <div className="text-xs font-semibold text-amber-400 text-right">
-            {busy === 'mdb' ? 'Erstelle .mdb...' : 'Als .mdb exportieren →'}
+            {busy === 'mdb' ? t('backstage.export.mdb_busy') : t('backstage.export.mdb_cta')}
           </div>
         </button>
       </div>

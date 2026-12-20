@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Table2,
   SearchCode,
@@ -31,32 +32,34 @@ export const DesktopOverviewSection: React.FC<DesktopOverviewSectionProps> = ({
   projectLoaded,
   stats,
 }) => {
+  const { t } = useTranslation();
+
   const quickActions = [
     {
-      title: 'Tabellen-Designer',
-      desc: 'Felder, Datentypen, Primärschlüssel, Indizes und Beziehungen visuell modellieren.',
-      count: `${stats.tables} Tabellen`,
+      title: t('about_sections.overview.mod_tables'),
+      desc: t('about_sections.overview.mod_tables_desc'),
+      count: t('about_sections.overview.mod_tables_count', { count: stats.tables }),
       icon: <Table2 size={18} className="text-indigo-400" />,
       action: () => onNavigateAction('table_create'),
     },
     {
-      title: 'Abfragen & SQL',
-      desc: 'Visueller Query-Designer und SQL-Editor mit direkter Ausführung auf Projektdaten.',
-      count: `${stats.queries} Abfragen`,
+      title: t('about_sections.overview.mod_queries'),
+      desc: t('about_sections.overview.mod_queries_desc'),
+      count: t('about_sections.overview.mod_queries_count', { count: stats.queries }),
       icon: <SearchCode size={18} className="text-emerald-400" />,
       action: () => onNavigateAction('query_designer'),
     },
     {
-      title: 'Formular-Designer',
-      desc: 'Interaktive Eingabemasken, Validierungen, Unterformulare und Navigationen bauen.',
-      count: `${stats.forms} Formulare`,
+      title: t('about_sections.overview.mod_forms'),
+      desc: t('about_sections.overview.mod_forms_desc'),
+      count: t('about_sections.overview.mod_forms_count', { count: stats.forms }),
       icon: <LayoutTemplate size={18} className="text-amber-400" />,
       action: () => onNavigateAction('create_form'),
     },
     {
-      title: 'Berichte & Druck',
-      desc: 'Druckfertige Reports, Gruppierungen, Summen und PDF-/Beleg-Layouts erstellen.',
-      count: `${stats.reports} Berichte`,
+      title: t('about_sections.overview.mod_reports'),
+      desc: t('about_sections.overview.mod_reports_desc'),
+      count: t('about_sections.overview.mod_reports_count', { count: stats.reports }),
       icon: <FileText size={18} className="text-sky-400" />,
       action: () => onNavigateAction('create_report'),
     },
@@ -64,62 +67,55 @@ export const DesktopOverviewSection: React.FC<DesktopOverviewSectionProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Architektur-Karten */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-[#232736] border border-[#32384d] rounded-xl p-4 space-y-2">
           <div className="flex items-center gap-2 text-indigo-300 font-bold text-sm">
-            <Cpu size={16} /> Native Rust-Engine
+            <Cpu size={16} /> {t('about_sections.overview.card_rust_title')}
           </div>
           <p className="text-xs text-neutral-300 leading-relaxed">
-            Alle Datei-, Datenbank-, Import/Export-, Git- und Systemoperationen laufen direkt über
-            Tauri-IPC im nativen Rust-Backend – ohne separaten Node.js-Server oder Local Bridge.
+            {t('about_sections.overview.card_rust_desc')}
           </p>
         </div>
 
         <div className="bg-[#232736] border border-[#32384d] rounded-xl p-4 space-y-2">
           <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
-            <HardDrive size={16} /> Portables .dbsp-Format
+            <HardDrive size={16} /> {t('about_sections.overview.card_dbsp_title')}
           </div>
           <p className="text-xs text-neutral-300 leading-relaxed">
-            Projekte werden als eigenständige <code className="text-emerald-300">.dbsp</code>-Dateien
-            (SQLite-Container) gespeichert und lassen sich per Doppelklick oder über „Öffnen mit“
-            direkt starten.
+            {t('about_sections.overview.card_dbsp_desc')}
           </p>
         </div>
 
         <div className="bg-[#232736] border border-[#32384d] rounded-xl p-4 space-y-2">
           <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-            <FolderGit2 size={16} /> Integriertes DevOps
+            <FolderGit2 size={16} /> {t('about_sections.overview.card_devops_title')}
           </div>
           <p className="text-xs text-neutral-300 leading-relaxed">
-            Lokale Git-Synchronisation (Commit, Pull, Push, Clone), FTP-Deployment, Code-Export und
-            lokale Build-/Installer-Steuerung sind direkt in die Desktop-App integriert.
+            {t('about_sections.overview.card_devops_desc')}
           </p>
         </div>
 
         <div className="bg-[#232736] border border-[#32384d] rounded-xl p-4 space-y-2">
           <div className="flex items-center gap-2 text-sky-300 font-bold text-sm">
-            <Shield size={16} /> Windows-Integration
+            <Shield size={16} /> {t('about_sections.overview.card_win_title')}
           </div>
           <p className="text-xs text-neutral-300 leading-relaxed">
-            Automatische Windows-Benutzer- &amp; Domänen-Erkennung (<code className="text-sky-300">ad_whoami</code>),
-            Single-Instance-Verhalten, Datei-Assoziationen und Explorer-Integration.
+            {t('about_sections.overview.card_win_desc')}
           </p>
         </div>
       </div>
 
-      {/* Schnellstart in die Designer */}
       <div className="bg-[#1b1f2c] border border-[#2f3548] rounded-xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Sparkles size={16} className="text-amber-400" />
-              Kernmodule &amp; Designer
+              {t('about_sections.overview.modules_title')}
             </h2>
             <p className="text-xs text-neutral-400 mt-0.5">
               {projectLoaded
-                ? 'Direkt in einen Designer des aktuell geöffneten Projekts springen:'
-                : 'Öffne oder erstelle ein Projekt, um direkt in die Designer zu wechseln:'}
+                ? t('about_sections.overview.modules_loaded')
+                : t('about_sections.overview.modules_empty')}
             </p>
           </div>
         </div>

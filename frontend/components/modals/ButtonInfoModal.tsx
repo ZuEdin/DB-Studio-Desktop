@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   X, Search, HelpCircle, Info, MousePointer, Database, Key, 
   ChevronRight, Filter, Sparkles, CheckCircle2, ArrowRight
@@ -17,20 +18,21 @@ export const ButtonInfoModal: React.FC<ButtonInfoModalProps> = ({
   onClose,
   onExecuteAction
 }) => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedItem, setSelectedItem] = useState<ButtonInfoItem | null>(null);
 
   const categories = useMemo(() => {
     return [
-      { id: 'all', label: 'Alle Schaltflächen' },
-      { id: 'home', label: 'Start / Home' },
-      { id: 'create', label: 'Erstellen' },
-      { id: 'external', label: 'Externe Daten' },
-      { id: 'pages', label: 'Pages & SDUI' },
-      { id: 'deploy', label: 'Bereitstellung' },
+      { id: 'all', label: t('modals.button_info.cat_all') },
+      { id: 'home', label: t('modals.button_info.cat_home') },
+      { id: 'create', label: t('modals.button_info.cat_create') },
+      { id: 'external', label: t('modals.button_info.cat_external') },
+      { id: 'pages', label: t('modals.button_info.cat_pages') },
+      { id: 'deploy', label: t('modals.button_info.cat_deploy') },
     ];
-  }, []);
+  }, [t]);
 
   const filteredItems = useMemo(() => {
     return BUTTON_INFO_DATA.filter(item => {
@@ -63,20 +65,20 @@ export const ButtonInfoModal: React.FC<ButtonInfoModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold flex items-center gap-2">
-                Schaltflächen-Informationen & Referenz
+                {t('modals.button_info.title')}
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-400/30">
-                  {BUTTON_INFO_DATA.length} Funktionen
+                  {t('modals.button_info.count_functions', { count: BUTTON_INFO_DATA.length })}
                 </span>
               </h2>
               <p className="text-xs text-slate-300">
-                Übersicht über alle Schaltflächen im Menüband, deren Funktionen & IndexedDB-Datenbankauswirkungen.
+                {t('modals.button_info.subtitle')}
               </p>
             </div>
           </div>
           <button 
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
-            title="Schließen"
+            title={t('modals.common.close')}
           >
             <X size={20} />
           </button>
@@ -89,7 +91,7 @@ export const ButtonInfoModal: React.FC<ButtonInfoModalProps> = ({
             <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
             <input 
               type="text"
-              placeholder="Schaltfläche suchen..."
+              placeholder={t('modals.button_info.search_ph')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100"
@@ -127,8 +129,8 @@ export const ButtonInfoModal: React.FC<ButtonInfoModalProps> = ({
           {filteredItems.length === 0 ? (
             <div className="col-span-full py-12 flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400">
               <Info size={36} className="mb-2 opacity-50 text-blue-500" />
-              <p className="font-semibold text-sm">Keine passenden Schaltflächen gefunden</p>
-              <p className="text-xs mt-1">Versuchen Sie einen anderen Suchbegriff oder wählen Sie "Alle Schaltflächen".</p>
+              <p className="font-semibold text-sm">{t('modals.button_info.empty_title')}</p>
+              <p className="text-xs mt-1">{t('modals.button_info.empty_hint')}</p>
             </div>
           ) : (
             filteredItems.map((item) => {
@@ -193,7 +195,7 @@ export const ButtonInfoModal: React.FC<ButtonInfoModalProps> = ({
                         }}
                         className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-all text-[11px] font-semibold"
                       >
-                        <span>Aktion ausführen</span>
+                        <span>{t('modals.button_info.run_action')}</span>
                         <ArrowRight size={12} />
                       </button>
                     </div>
@@ -208,14 +210,14 @@ export const ButtonInfoModal: React.FC<ButtonInfoModalProps> = ({
         <div className="px-6 py-3 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Sparkles size={14} className="text-amber-500" />
-            <span>IndexedDB ist die primäre Datenquelle für alle Schaltflächen-Operationen.</span>
+            <span>{t('modals.button_info.footer_note')}</span>
           </div>
 
           <button
             onClick={onClose}
             className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold transition-colors shadow"
           >
-            Verstehen & Schließen
+            {t('modals.button_info.footer_close')}
           </button>
         </div>
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccessDatabaseCard } from './AccessDatabaseCard';
 import { 
   Users, 
@@ -43,6 +44,7 @@ export const NeuTab: React.FC<NeuTabProps> = ({
   onOpenNewModal,
   onApplyTemplate,
 }) => {
+  const { t } = useTranslation();
   const { config } = useConfigStore();
   const [updateTick, setUpdateTick] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -146,10 +148,10 @@ export const NeuTab: React.FC<NeuTabProps> = ({
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-light tracking-tight text-white mb-1">
-          Neu
+          {t('backstage.new.title')}
         </h1>
         <p className="text-xs text-neutral-400">
-          Erstellen Sie eine neue leere Datenbank oder wählen Sie eine betriebliche Vorlage
+          {t('backstage.new.subtitle')}
         </p>
       </div>
 
@@ -157,27 +159,26 @@ export const NeuTab: React.FC<NeuTabProps> = ({
       <div className="mb-8">
         <div className="flex items-center gap-6 p-6 rounded-xl bg-[#333333] border border-[#444444] shadow-sm">
           <AccessDatabaseCard
-            title="Leere Datenbank"
-            subtitle="Standard (IndexedDB)"
+            title={t('backstage.new.blank_title')}
+            subtitle={t('backstage.new.blank_sub')}
             onClick={onOpenNewModal}
           />
           <div className="max-w-md">
             <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-500/40 text-indigo-300 text-[10px] font-bold uppercase tracking-wider mb-2">
               <HardDrive size={11} />
-              <span>DB Studio Engine</span>
+              <span>{t('backstage.new.engine_badge')}</span>
             </div>
             <h2 className="text-base font-semibold text-white mb-1">
-              Benutzerdefinierte leere Datenbank
+              {t('backstage.new.blank_heading')}
             </h2>
             <p className="text-xs text-neutral-300 leading-relaxed mb-3">
-              Erstellen Sie ein neues Schema von Grund auf mit vollem Tabellen-Designer, Abfragen, Formularen, Berichten und SQL-Unterstützung.
-              Als primäre Speicher-Engine ist standardmäßig <strong>IndexedDB (Browser-Datenbank)</strong> aktiv.
+              {t('backstage.new.blank_desc')}
             </p>
             <button
               onClick={onOpenNewModal}
               className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-bold rounded-md shadow-xs transition-colors cursor-pointer"
             >
-              Jetzt erstellen
+              {t('backstage.new.create_now')}
             </button>
           </div>
         </div>
@@ -191,13 +192,13 @@ export const NeuTab: React.FC<NeuTabProps> = ({
           </div>
           <div>
             <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-500/40 text-indigo-300 text-[10px] font-bold uppercase tracking-wider mb-1">
-              <span>Multi-Projekt Zusammenführung</span>
+              <span>{t('backstage.new.merge_badge')}</span>
             </div>
             <h2 className="text-sm font-bold text-white">
-              Mehrere Projekte oder Vorlagen mit Leichtigkeit vereinen
+              {t('backstage.new.merge_heading')}
             </h2>
             <p className="text-xs text-neutral-300 leading-relaxed max-w-xl">
-              Führen Sie relationale Domänen (z.B. E-Commerce, HR, IoT, Projektmanagement) in eine konsolidierte Enterprise-Suite zusammen – mit automatischer Konflikt-Präfixierung und intelligenten Cross-Domänen-Brücken.
+              {t('backstage.new.merge_desc')}
             </p>
           </div>
         </div>
@@ -209,7 +210,7 @@ export const NeuTab: React.FC<NeuTabProps> = ({
           className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg shadow transition-colors flex items-center gap-2 cursor-pointer flex-shrink-0"
         >
           <GitMerge size={15} />
-          <span>Assistent öffnen</span>
+          <span>{t('backstage.new.open_wizard')}</span>
         </button>
       </div>
 
@@ -217,10 +218,10 @@ export const NeuTab: React.FC<NeuTabProps> = ({
       <div>
         <div className="flex items-center justify-between border-b border-[#3d3d3d] pb-2 mb-4">
           <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-            Geschäftsvorlagen & Suite-Schemas
+            {t('backstage.new.catalog_heading')}
           </h2>
           <span className="text-xs text-neutral-400">
-            {filteredTemplates.length} von {fullTemplates.length} Vorlagen
+            {t('backstage.new.templates_count', { filtered: filteredTemplates.length, total: fullTemplates.length })}
           </span>
         </div>
 
@@ -243,11 +244,11 @@ export const NeuTab: React.FC<NeuTabProps> = ({
             <div className="w-12 h-12 rounded-full bg-[#3e3e3e] flex items-center justify-center text-neutral-400 mx-auto">
               <Layers size={24} />
             </div>
-            <h3 className="text-sm font-semibold text-white">Keine Vorlagen gefunden</h3>
+            <h3 className="text-sm font-semibold text-white">{t('backstage.new.empty_title')}</h3>
             <p className="text-xs text-neutral-400">
               {searchQuery
-                ? `Keine Vorlagen stimmen mit dem Suchbegriff "${searchQuery}" überein.`
-                : 'Für diesen Anbieter sind aktuell noch keine Schemen geladen.'}
+                ? t('backstage.new.empty_search', { query: searchQuery })
+                : t('backstage.new.empty_provider')}
             </p>
             <div className="flex items-center justify-center gap-2 pt-2">
               {searchQuery && (
@@ -255,14 +256,14 @@ export const NeuTab: React.FC<NeuTabProps> = ({
                   onClick={() => setSearchQuery('')}
                   className="px-3 py-1.5 rounded bg-[#3e3e3e] hover:bg-[#484848] text-neutral-200 text-xs font-medium cursor-pointer"
                 >
-                  Suche leeren
+                  {t('backstage.new.clear_search')}
                 </button>
               )}
               <button
                 onClick={() => setActiveProviderTab('all')}
                 className="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer"
               >
-                Alle Vorlagen anzeigen
+                {t('backstage.new.show_all')}
               </button>
             </div>
           </div>
@@ -328,11 +329,11 @@ export const NeuTab: React.FC<NeuTabProps> = ({
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] text-neutral-400">{tpl.category || 'Business'}</span>
                       <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#282828] text-neutral-400 border border-[#3e3e3e]">
-                        {tableCount} {tableCount === 1 ? 'Tabelle' : 'Tabellen'}
+                        {tableCount} {tableCount === 1 ? t('backstage.new.table_singular') : t('backstage.new.table_plural')}
                       </span>
                     </div>
                     <span className="text-xs font-semibold text-indigo-400 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                      Vorlage nutzen <ArrowRight size={12} />
+                      {t('backstage.new.use_template')} <ArrowRight size={12} />
                     </span>
                   </div>
                 </div>

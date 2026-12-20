@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   ShieldAlert, 
   CheckCircle2, 
@@ -14,6 +15,7 @@ import {
 import { useDisclaimerStore } from '../../stores/useDisclaimerStore';
 
 export const CodeGenDisclaimerModal: React.FC = () => {
+  const { t } = useTranslation();
   const { isModalOpen, actionTitle, closeModal, acceptDisclaimer } = useDisclaimerStore();
   
   const [storageMode, setStorageMode] = useState<'persistent' | 'session'>('persistent');
@@ -42,18 +44,18 @@ export const CodeGenDisclaimerModal: React.FC = () => {
             </div>
             <div>
               <h2 id="disclaimer-title" className="text-base font-bold text-white flex items-center gap-2">
-                Haftungsausschluss & Code-Nutzungsbedingungen
+                {t('modals.disclaimer.title')}
               </h2>
               <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <FileCode size={13} className="text-indigo-400" />
-                <span>Aktion: <strong className="text-slate-200">{actionTitle || 'Code-Generierung & Export'}</strong></span>
+                <span>{t('modals.disclaimer.action_label')} <strong className="text-slate-200">{actionTitle || t('modals.disclaimer.default_action')}</strong></span>
               </p>
             </div>
           </div>
           <button
             onClick={closeModal}
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/60 transition-colors"
-            title="Abbrechen & Schließen"
+            title={t('modals.disclaimer.close_title')}
           >
             <X size={18} />
           </button>
@@ -65,9 +67,9 @@ export const CodeGenDisclaimerModal: React.FC = () => {
             <ShieldAlert size={20} className="shrink-0 text-amber-400 mt-0.5" />
             <div>
               <strong className="block text-amber-300 text-xs font-semibold mb-0.5">
-                Wichtiger rechtlicher Hinweis vor dem Export & der Nutzung:
+                {t('modals.disclaimer.notice_title')}
               </strong>
-              Bitte bestätigen Sie vor der Generierung und dem Herunterladen von Quellcode, dass Sie die folgenden Bedingungen und den Haftungsausschluss anerkennen.
+              {t('modals.disclaimer.notice_desc')}
             </div>
           </div>
 
@@ -75,30 +77,30 @@ export const CodeGenDisclaimerModal: React.FC = () => {
             <div className="space-y-1">
               <h4 className="font-semibold text-slate-100 text-[13px] flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                1. Vollständiger Haftungsausschluss für Schäden & Datenverlust
+                {t('modals.disclaimer.h1')}
               </h4>
               <p className="text-[11.5px] text-slate-400 pl-3">
-                Der Softwarehersteller und die Autoren von DB Studio Pro übernehmen <strong>keinerlei Gewährleistung oder Haftung</strong> für direkte, indirekte, zufällige oder Folgeschäden, Datenverluste, Produktionsausfälle, Sicherheitslücken, rechtliche Auseinandersetzungen oder entgangene Gewinne, die durch die Nutzung, Kompilierung oder Ausführung des generierten Quellcodes, der Datenbank-Skripte oder Konfigurationen entstehen.
+                {t('modals.disclaimer.p1')}
               </p>
             </div>
 
             <div className="space-y-1">
               <h4 className="font-semibold text-slate-100 text-[13px] flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                2. Bereitstellung "AS IS" (Ohne Mängelgewähr)
+                {t('modals.disclaimer.h2')}
               </h4>
               <p className="text-[11.5px] text-slate-400 pl-3">
-                Jeder exportierte Code (C#, TypeScript, Node.js, Python, PHP, SQL, Docker, Helm etc.) wird <strong>"wie besehen" (AS IS)</strong> zur Verfügung gestellt. Der Generator dient als Prototyping- und Produktivitäts-Beschleuniger, ersetzt jedoch keine manuelle Software-Architekturprüfung.
+                {t('modals.disclaimer.p2')}
               </p>
             </div>
 
             <div className="space-y-1">
               <h4 className="font-semibold text-slate-100 text-[13px] flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                3. Eigenverantwortliche Prüfpflicht des Anwenders
+                {t('modals.disclaimer.h3')}
               </h4>
               <p className="text-[11.5px] text-slate-400 pl-3">
-                Der Anwender bzw. der betreibende Entwickler verpflichtet sich, den generierten Code vor jedem Einsatz in Test- oder Produktivumgebungen einer <strong>vollständigen Code-Review, Sicherheitsanalyse und Funktionsprüfung</strong> zu unterziehen.
+                {t('modals.disclaimer.p3')}
               </p>
             </div>
           </div>
@@ -106,7 +108,7 @@ export const CodeGenDisclaimerModal: React.FC = () => {
           {/* Storage Duration Selection (Dauerhaft vs. Kurzfristig / Sitzung) */}
           <div className="space-y-2 pt-1">
             <span className="block font-semibold text-slate-200 text-xs uppercase tracking-wider">
-              Speicherdauer Ihrer Bestätigung auswählen:
+              {t('modals.disclaimer.storage_label')}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <label 
@@ -126,10 +128,10 @@ export const CodeGenDisclaimerModal: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                     <HardDrive size={13} className="text-indigo-400" />
-                    <span>Dauerhaft speichern</span>
+                    <span>{t('modals.disclaimer.persistent_title')}</span>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Entscheidung im Browser speichern. Künftige Code-Generierungen starten direkt. (Jederzeit in Optionen widerrufbar)
+                    {t('modals.disclaimer.persistent_desc')}
                   </p>
                 </div>
               </label>
@@ -151,10 +153,10 @@ export const CodeGenDisclaimerModal: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                     <Clock size={13} className="text-amber-400" />
-                    <span>Nur für diese Sitzung</span>
+                    <span>{t('modals.disclaimer.session_title')}</span>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Gilt nur bis zum Schließen des Browser-Tabs. Beim nächsten Start wird erneut nachgefragt.
+                    {t('modals.disclaimer.session_desc')}
                   </p>
                 </div>
               </label>
@@ -171,7 +173,7 @@ export const CodeGenDisclaimerModal: React.FC = () => {
                 className="mt-1 w-4 h-4 rounded-sm border-slate-600 bg-slate-800 text-indigo-600 accent-indigo-500 focus:ring-indigo-500"
               />
               <span className="text-xs text-slate-200 font-medium">
-                Ich habe den Haftungsausschluss verstanden und bestätige, dass der <strong>Softwarehersteller von jeglicher Haftung für Schäden, Datenverluste und den generierten Code freigestellt</strong> ist. Ich prüfe allen Code eigenverantwortlich vor dem Einsatz.
+                {t('modals.disclaimer.ack_text')}
               </span>
             </label>
           </div>
@@ -184,7 +186,7 @@ export const CodeGenDisclaimerModal: React.FC = () => {
             onClick={closeModal}
             className="px-4 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-xl transition-colors cursor-pointer"
           >
-            Abbrechen
+            {t('modals.common.cancel')}
           </button>
 
           <button
@@ -197,7 +199,7 @@ export const CodeGenDisclaimerModal: React.FC = () => {
                 : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
             }`}
           >
-            <span>Bedingungen akzeptieren & fortfahren</span>
+            <span>{t('modals.disclaimer.accept_btn')}</span>
             <ArrowRight size={14} />
           </button>
         </div>

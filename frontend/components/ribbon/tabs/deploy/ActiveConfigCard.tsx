@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Settings } from 'lucide-react';
 import { BackendConfig } from '../../../../types/index';
 import {
@@ -20,19 +21,20 @@ export const ActiveConfigCard: React.FC<ActiveConfigCardProps> = ({
   backendConfig,
   onOpenSettingsModal,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="relative flex flex-col justify-between h-[88px] w-[270px] shrink-0 px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-2xs">
       <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 font-extrabold uppercase tracking-wider truncate">
-            Aktive Konfiguration
+            {t('deploy_ribbon.active_config')}
           </span>
         </div>
         <button
           onClick={onOpenSettingsModal}
           className="text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 p-0.5 rounded transition-colors cursor-pointer"
-          title="Generator- & Backend-Einstellungen anpassen"
+          title={t('deploy_ribbon.adjust_settings')}
         >
           <Settings size={12} />
         </button>

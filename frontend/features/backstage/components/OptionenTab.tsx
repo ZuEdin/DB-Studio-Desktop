@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../../stores/useUIStore';
 import { 
   Save, 
@@ -21,6 +22,7 @@ import { FtpDeployPanel } from './FtpDeployPanel';
 import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPanel';
 
 export const OptionenTab: React.FC = () => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const { 
     status: disclaimerStatus, 
@@ -30,17 +32,17 @@ export const OptionenTab: React.FC = () => {
   } = useDisclaimerStore();
 
   const handleSaveOptions = () => {
-    ui.addToast("Optionen erfolgreich gespeichert.", 'success');
+    ui.addToast(t('backstage.options.saved_toast'), 'success');
   };
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#2b2b2b] text-neutral-100 overflow-y-auto px-10 py-6 select-none">
       <div className="mb-6">
         <h1 className="text-2xl font-light tracking-tight text-white mb-1">
-          DB Studio Optionen &amp; Systemeinstellungen
+          {t('backstage.options.title')}
         </h1>
         <p className="text-xs text-neutral-400">
-          Konfigurieren Sie Auto-Save, Shared Runtimes, Backups, System-Diagnose, FTP/SFTP-Deployment und Online-Datenbanken
+          {t('backstage.options.subtitle')}
         </p>
       </div>
 
@@ -49,15 +51,15 @@ export const OptionenTab: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-bold text-rose-300 uppercase tracking-wider bg-rose-950/90 px-2 py-0.5 rounded border border-rose-700/60 flex items-center gap-1">
-              <Bug size={11} className="text-rose-400" /> Feedback &amp; Fehler melden
+              <Bug size={11} className="text-rose-400" /> {t('backstage.options.bug_badge')}
             </span>
-            <span className="text-xs text-neutral-300 font-semibold">Diagnose &amp; Protokoll-Export</span>
+            <span className="text-xs text-neutral-300 font-semibold">{t('backstage.options.bug_subbadge')}</span>
           </div>
           <h2 className="text-sm font-bold text-white">
-            Haben Sie einen Fehler entdeckt oder einen Verbesserungswunsch?
+            {t('backstage.options.bug_heading')}
           </h2>
           <p className="text-xs text-neutral-300 mt-0.5">
-            Nutzen Sie das integrierte Bug-Report-Formular mit automatischer Live-Systemdiagnose (App-Version, Tabellen, Speichertyp) und Ticket-Integration.
+            {t('backstage.options.bug_desc')}
           </p>
         </div>
         <button
@@ -66,7 +68,7 @@ export const OptionenTab: React.FC = () => {
           }}
           className="px-4 py-2 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors shrink-0 shadow-md flex items-center gap-1.5 cursor-pointer"
         >
-          <Bug size={14} /> Bug Report öffnen <ArrowRight size={14} />
+          <Bug size={14} /> {t('backstage.options.bug_btn')} <ArrowRight size={14} />
         </button>
       </div>
 
@@ -77,18 +79,18 @@ export const OptionenTab: React.FC = () => {
           <div className="flex items-center gap-2 mb-3">
             <Save size={16} className="text-emerald-400" />
             <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-              Automatisches Speichern (Auto-Save)
+              {t('backstage.options.autosave_title')}
             </h2>
           </div>
           <div className="flex items-center justify-between text-xs">
             <div>
-              <span className="font-medium text-white">Änderungen fortlaufend lokal als .dbsp-Datei sichern</span>
+              <span className="font-medium text-white">{t('backstage.options.autosave_heading')}</span>
               <p className="text-[11px] text-neutral-400 mt-0.5">
-                Atomares Speichern + automatische Vorher-Backups vor Clean Rebuilds und Schema-Importen
+                {t('backstage.options.autosave_desc')}
               </p>
             </div>
             <span className="px-2 py-1 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 text-xs font-semibold">
-              Aktiviert
+              {t('backstage.options.autosave_active')}
             </span>
           </div>
         </div>
@@ -99,36 +101,36 @@ export const OptionenTab: React.FC = () => {
             <div className="flex items-center gap-2">
               <Scale size={16} className="text-amber-400" />
               <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-                Haftungsausschluss für generierten Code & Exporte
+                {t('backstage.options.disclaimer_title')}
               </h2>
             </div>
             {disclaimerStatus === 'persistent' && (
               <span className="px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold flex items-center gap-1.5">
                 <ShieldCheck size={13} className="text-emerald-400" />
-                Dauerhaft bestätigt
+                {t('backstage.options.disclaimer_persistent')}
               </span>
             )}
             {disclaimerStatus === 'session' && (
               <span className="px-2.5 py-1 rounded-full bg-amber-950/70 text-amber-300 border border-amber-500/40 text-[11px] font-bold flex items-center gap-1.5">
                 <Clock size={13} className="text-amber-400" />
-                Nur für diese Sitzung
+                {t('backstage.options.disclaimer_session')}
               </span>
             )}
             {disclaimerStatus === 'unconfirmed' && (
               <span className="px-2.5 py-1 rounded-full bg-rose-950/70 text-rose-300 border border-rose-500/40 text-[11px] font-bold flex items-center gap-1.5">
                 <ShieldAlert size={13} className="text-rose-400" />
-                Nicht bestätigt
+                {t('backstage.options.disclaimer_unconfirmed')}
               </span>
             )}
           </div>
 
           <div className="text-xs text-neutral-300 space-y-2 bg-[#2a2a2a] p-3.5 rounded-lg border border-[#404040]">
             <p className="leading-relaxed text-[11.5px] text-neutral-300">
-              Der Softwarehersteller übernimmt keine Haftung für Fehler, Datenverluste, Sicherheitsrisiken oder Schäden, die durch die Verwendung von automatisch generiertem Quellcode (C#, TypeScript, Python, PHP, SQL, Docker etc.) entstehen.
+              {t('backstage.options.disclaimer_text')}
             </p>
             {disclaimerAcceptedAt && (
               <p className="text-[11px] text-neutral-400">
-                Zuletzt bestätigt: <strong className="text-neutral-200">{new Date(disclaimerAcceptedAt).toLocaleString('de-DE')}</strong>
+                {t('backstage.options.disclaimer_last')} <strong className="text-neutral-200">{new Date(disclaimerAcceptedAt).toLocaleString()}</strong>
               </p>
             )}
           </div>
@@ -140,7 +142,7 @@ export const OptionenTab: React.FC = () => {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 text-xs font-semibold transition-colors cursor-pointer"
             >
               <FileText size={13} />
-              <span>Haftungsausschluss einsehen & anpassen</span>
+              <span>{t('backstage.options.disclaimer_review')}</span>
             </button>
 
             {disclaimerStatus !== 'unconfirmed' && (
@@ -148,12 +150,12 @@ export const OptionenTab: React.FC = () => {
                 type="button"
                 onClick={() => {
                   revokeDisclaimer();
-                  ui.addToast("Haftungsausschluss-Zustimmung widerrufen. Sie werden beim nächsten Export erneut gefragt.", 'info');
+                  ui.addToast(t('backstage.options.disclaimer_revoked_toast'), 'info');
                 }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-red-950/40 hover:bg-red-900/50 text-red-300 border border-red-500/30 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <RefreshCcw size={13} />
-                <span>Zustimmung widerrufen & zurücksetzen</span>
+                <span>{t('backstage.options.disclaimer_revoke')}</span>
               </button>
             )}
           </div>
@@ -184,36 +186,36 @@ export const OptionenTab: React.FC = () => {
           <div className="flex items-center gap-2 mb-3">
             <Keyboard size={16} className="text-blue-400" />
             <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-              Tastaturkürzel (DB Studio Shortcuts)
+              {t('backstage.options.shortcuts_title')}
             </h2>
           </div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
-              <span className="text-neutral-400">Speichern:</span>
+              <span className="text-neutral-400">{t('backstage.options.shortcut_save')}</span>
               <span className="font-mono font-bold text-neutral-200">Strg + S</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
-              <span className="text-neutral-400">Befehlspalette:</span>
+              <span className="text-neutral-400">{t('backstage.options.shortcut_palette')}</span>
               <span className="font-mono font-bold text-neutral-200">Strg + K</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
-              <span className="text-neutral-400">Neue Tabelle:</span>
+              <span className="text-neutral-400">{t('backstage.options.shortcut_new_table')}</span>
               <span className="font-mono font-bold text-neutral-200">Alt + N</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
-              <span className="text-neutral-400">Suchen / Filter:</span>
+              <span className="text-neutral-400">{t('backstage.options.shortcut_search')}</span>
               <span className="font-mono font-bold text-neutral-200">Strg + F</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
-              <span className="text-neutral-400">Backstage verlassen:</span>
+              <span className="text-neutral-400">{t('backstage.options.shortcut_backstage')}</span>
               <span className="font-mono font-bold text-neutral-200">Esc</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
-              <span className="text-neutral-400">Kompilieren &amp; Starten:</span>
+              <span className="text-neutral-400">{t('backstage.options.shortcut_run')}</span>
               <span className="font-mono font-bold text-neutral-200">F5</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
-              <span className="text-neutral-400">Clean Rebuild &amp; Starten:</span>
+              <span className="text-neutral-400">{t('backstage.options.shortcut_rebuild')}</span>
               <span className="font-mono font-bold text-neutral-200">Strg + F5</span>
             </div>
           </div>
@@ -224,7 +226,7 @@ export const OptionenTab: React.FC = () => {
             onClick={handleSaveOptions}
             className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-bold rounded-md shadow-xs transition-colors"
           >
-            Einstellungen übernehmen
+            {t('backstage.options.apply_btn')}
           </button>
         </div>
       </div>

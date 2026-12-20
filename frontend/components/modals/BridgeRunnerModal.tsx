@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useBridgeStore, stripAnsiCodes, getBridgeDisplayUrl } from '../../stores/useBridgeStore';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { 
@@ -27,6 +28,7 @@ interface BridgeRunnerModalProps {
 }
 
 export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, onClose, onOpenSettings }) => {
+  const { t } = useTranslation();
   const { 
     config, 
     isOnline, 
@@ -127,15 +129,15 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-white text-base">
-                  Lokale Bridge: {activeProject.projectName || 'DB Studio Projekt'}
+                  {t('modals.bridge_runner.title_prefix')} {activeProject.projectName || 'DB Studio Projekt'}
                 </h3>
                 {getStatusBadge()}
               </div>
               <p className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
-                <span>Ziel: <strong className="text-slate-300">{getBridgeDisplayUrl(config)}</strong></span>
+                <span>{t('modals.bridge_runner.target')} <strong className="text-slate-300">{getBridgeDisplayUrl(config)}</strong></span>
                 <span>•</span>
                 <span className="text-emerald-400 font-medium flex items-center gap-1">
-                  <Layers size={11} /> Shared Dependencies aktiv (Kein Datenmüll)
+                  <Layers size={11} /> {t('modals.bridge_runner.shared_deps')}
                 </span>
               </p>
             </div>
@@ -145,7 +147,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
             <button
               onClick={() => checkHealth()}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-700 transition-colors"
-              title="Bridge-Status aktualisieren"
+              title={t('modals.bridge_runner.refresh_title')}
             >
               <Activity size={16} />
             </button>
@@ -165,7 +167,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
               <AlertTriangle className="text-amber-400 shrink-0 mt-0.5" size={18} />
               <div>
                 <p className="font-bold text-amber-300">
-                  Bridge ist nicht erreichbar ({getBridgeDisplayUrl(config)})
+                  {t('modals.bridge_runner.offline_title', { url: getBridgeDisplayUrl(config) })}
                 </p>
                 <p className="text-[11px] text-amber-200/80 mt-0.5">
                   Um das Projekt direkt auf Ihrem PC auszuführen, starten Sie bitte den Bridge-Server lokal (z. B. über <code className="bg-black/40 px-1 py-0.5 rounded text-amber-300 font-mono">start-bridge.bat</code> oder <code className="bg-black/40 px-1 py-0.5 rounded text-amber-300 font-mono">node server.js</code>).
@@ -177,7 +179,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                 onClick={() => checkHealth()}
                 className="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-black font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs"
               >
-                <RotateCw size={12} /> Verbindung prüfen
+                <RotateCw size={12} /> {t('modals.bridge_runner.check_conn')}
               </button>
             </div>
           </div>
@@ -194,7 +196,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-all shadow-xs"
               >
                 <ExternalLink size={13} />
-                Frontend öffnen ({activeProject.frontendUrl})
+                {t('modals.bridge_runner.open_frontend', { url: activeProject.frontendUrl })}
               </a>
             )}
 
@@ -206,7 +208,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-xs"
               >
                 <ExternalLink size={13} />
-                Backend API / Swagger ({activeProject.backendUrl})
+                {t('modals.bridge_runner.open_swagger', { url: activeProject.backendUrl })}
               </a>
             )}
           </div>
@@ -224,7 +226,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                 ) : (
                   <Play size={13} className="fill-white" />
                 )}
-                Starten
+                {t('modals.bridge_runner.start')}
               </button>
             ) : (
               <>
@@ -239,7 +241,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                   ) : (
                     <RotateCw size={13} />
                   )}
-                  Neustart
+                  {t('modals.bridge_runner.restart')}
                 </button>
                 <button
                   onClick={() => handleAction('stop')}
@@ -252,16 +254,16 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                   ) : (
                     <Square size={13} className="fill-rose-300" />
                   )}
-                  Stoppen
+                  {t('modals.bridge_runner.stop')}
                 </button>
               </>
             )}
             <button
               onClick={clearLogs}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition-colors"
-              title="Terminal leeren"
+              title={t('modals.bridge_runner.clear')}
             >
-              <Trash2 size={13} /> Leeren
+              <Trash2 size={13} /> {t('modals.bridge_runner.clear')}
             </button>
           </div>
         </div>
@@ -271,14 +273,14 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-neutral-800 text-[11px] text-neutral-500">
             <span className="flex items-center gap-1.5 text-neutral-400">
               <Terminal size={13} className="text-emerald-400" />
-              Live Console Output (WebSocket Stream)
+              {t('modals.bridge_runner.console_title')}
             </span>
-            <span>{activeProject.logs.length} Zeilen</span>
+            <span>{t('modals.bridge_runner.lines_count', { count: activeProject.logs.length })}</span>
           </div>
 
           {activeProject.logs.length === 0 ? (
             <div className="text-neutral-500 py-12 text-center">
-              <p>Warte auf Ausgaben der lokalen Bridge...</p>
+              <p>{t('modals.bridge_runner.waiting_output')}</p>
               <p className="text-[11px] mt-1 text-neutral-600">
                 Verbindung: {getBridgeDisplayUrl(config)}
               </p>
@@ -318,7 +320,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5">
               <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : isChecking ? 'bg-blue-400 animate-spin' : 'bg-amber-400'}`}></span>
-              Bridge: <strong className="text-slate-200">{isOnline ? 'Verbunden (Local Daemon)' : isChecking ? 'Prüfe Verbindung...' : 'Wartet auf Verbindung'}</strong>
+              Bridge: <strong className="text-slate-200">{isOnline ? t('modals.bridge_runner.connected') : isChecking ? t('modals.bridge_runner.checking') : t('modals.bridge_runner.waiting_conn')}</strong>
             </span>
 
             {isOnline && latencyMs !== null && (
@@ -340,7 +342,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
               className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium transition-colors flex items-center gap-1.5"
             >
               <Download size={13} />
-              Bridge-Starterpaket (ZIP)
+              {t('modals.bridge_runner.download_zip')}
             </button>
             {onOpenSettings && (
               <button
@@ -351,14 +353,14 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                 className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium transition-colors flex items-center gap-1.5"
               >
                 <Settings size={13} />
-                Optionen anpassen
+                {t('modals.bridge_runner.open_options')}
               </button>
             )}
             <button
               onClick={onClose}
               className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors"
             >
-              Schließen
+              {t('modals.common.close')}
             </button>
           </div>
         </div>

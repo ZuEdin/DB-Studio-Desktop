@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Bug, 
   Send, 
@@ -29,6 +30,7 @@ interface FeedbackBugReportTabProps {
 }
 
 export const FeedbackBugReportTab: React.FC<FeedbackBugReportTabProps> = ({ onGoToTickets }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
   const bridge = useBridgeStore();
@@ -60,8 +62,8 @@ export const FeedbackBugReportTab: React.FC<FeedbackBugReportTabProps> = ({ onGo
       timestamp: new Date().toISOString(),
       app: {
         name: 'DB Studio Pro',
-        version: '1.0.0 (2026 Gold Master)',
-        mode: 'Client-Side / Local-First',
+        version: '2.5.0 (Tauri 2 Desktop)',
+        mode: 'Tauri 2 + Rust Backend',
         theme: ui.darkMode ? 'Dark Mode' : 'Light Mode'
       },
       currentView: {
@@ -71,7 +73,7 @@ export const FeedbackBugReportTab: React.FC<FeedbackBugReportTabProps> = ({ onGo
       },
       project: {
         id: store.projectId || 'none',
-        name: store.projectName || 'Unbenannt',
+        name: store.projectName || t('bug_report.unnamed_project'),
         tablesCount: tableCount,
         fieldsCount: totalFields,
         queriesCount: queryCount,
@@ -102,7 +104,7 @@ export const FeedbackBugReportTab: React.FC<FeedbackBugReportTabProps> = ({ onGo
   const generateReportPayload = () => {
     return {
       reportType: 'BUG_REPORT',
-      title: title.trim() || 'Unbenannter Fehlerbericht',
+      title: title.trim() || t('bug_report.unnamed_report'),
       description: description.trim(),
       stepsToReproduce: stepsToReproduce.trim(),
       severity,
@@ -140,7 +142,7 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
     const md = generateReportMarkdown();
     navigator.clipboard.writeText(md);
     setCopied(true);
-    ui.addToast("Fehlerbericht als formatierter Text in die Zwischenablage kopiert.", "info");
+    ui.addToast(t('bug_report.copied_toast'), "info");
     setTimeout(() => setCopied(false), 2500);
   };
 
@@ -153,12 +155,12 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
     a.download = `db-studio-bug-report-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    ui.addToast("Diagnose-JSON erfolgreich heruntergeladen.", "success");
+    ui.addToast(t('bug_report.json_toast'), "success");
   };
 
   const handleSaveToTicketBoard = async () => {
     if (!title.trim()) {
-      ui.addToast("Bitte geben Sie einen Kurztitel für den Fehlerbericht ein.", "error");
+      ui.addToast(t('bug_report.missing_title'), "error");
       return;
     }
 
@@ -189,11 +191,11 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
 
       await saveLocalTicket(newTicket);
       setSavedToTickets(true);
-      ui.addToast("Fehlerbericht erfolgreich im lokalen Ticket-Board hinterlegt!", "success");
+      ui.addToast(t('bug_report.ticket_saved'), "success");
       setTimeout(() => setSavedToTickets(false), 3000);
     } catch (e) {
       console.error(e);
-      ui.addToast("Fehler beim Speichern im Ticket-Board.", "error");
+      ui.addToast(t('bug_report.ticket_error'), "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -206,15 +208,15 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider bg-rose-950/80 text-rose-300 px-2.5 py-0.5 rounded border border-rose-800 flex items-center gap-1.5">
-              <Bug size={12} className="text-rose-400" /> Diagnose &amp; Fehlererfassung
+              <Bug size={12} className="text-rose-400" /> {t('bug_report.badge')}
             </span>
-            <span className="text-xs text-neutral-400">Backstage Feedback-Portal</span>
+            <span className="text-xs text-neutral-400">{t('bug_report.subbadge')}</span>
           </div>
           <h1 className="text-2xl font-light tracking-tight text-white flex items-center gap-2.5">
-            Feedback &amp; Fehlerbericht (Bug Report)
+            {t('bug_report.title')}
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Erfassen Sie reproduzierbare Fehler oder Verbesserungsvorschläge inklusive automatischer Systemdiagnose.
+            {t('bug_report.subtitle')}
           </p>
         </div>
 
@@ -222,10 +224,10 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
           <button
             onClick={gatherDiagnostics}
             className="px-3 py-1.5 rounded-lg bg-[#333333] hover:bg-[#3d3d3d] border border-[#484848] text-xs text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Diagnosedaten jetzt neu auslesen"
+            title={t('bug_report.refresh_title')}
           >
             <RefreshCw size={13} />
-            <span>Diagnose aktualisieren</span>
+            <span>{t('bug_report.refresh_btn')}</span>
           </button>
         </div>
       </div>
@@ -237,19 +239,19 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
           <div className="bg-[#333333] border border-[#444444] rounded-2xl p-6 space-y-4 shadow-sm">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
               <FileText size={16} className="text-indigo-400" />
-              1. Fehler- &amp; Feedback-Details
+              {t('bug_report.section_details')}
             </h2>
 
             {/* Title */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                Kurztitel / Zusammenfassung <span className="text-rose-400">*</span>
+                {t('bug_report.label_title')} <span className="text-rose-400">*</span>
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="z.B. SQL-Abfrageeditor meldet Syntaxfehler bei LEFT JOIN oder Formular speichert Feld nicht"
+                placeholder={t('bug_report.ph_title')}
                 className="w-full bg-[#242424] border border-[#444444] focus:border-indigo-500 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-500 outline-none transition-colors"
               />
             </div>
@@ -258,35 +260,35 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                  Dringlichkeitsstufe (Severity)
+                  {t('bug_report.label_severity')}
                 </label>
                 <select
                   value={severity}
                   onChange={(e) => setSeverity(e.target.value as any)}
                   className="w-full bg-[#242424] border border-[#444444] focus:border-indigo-500 rounded-lg px-3 py-2 text-xs text-white outline-none cursor-pointer"
                 >
-                  <option value="low">Niedrig (Kosmetisch / Tippfehler)</option>
-                  <option value="medium">Mittel (Funktion teilweise beeinträchtigt)</option>
-                  <option value="high">Hoch (Wesentliche Funktion blockiert)</option>
-                  <option value="critical">Kritisch (Datenverlust / Absturz)</option>
+                  <option value="low">{t('bug_report.sev_low')}</option>
+                  <option value="medium">{t('bug_report.sev_medium')}</option>
+                  <option value="high">{t('bug_report.sev_high')}</option>
+                  <option value="critical">{t('bug_report.sev_critical')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                  Betroffener Bereich
+                  {t('bug_report.label_category')}
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as any)}
                   className="w-full bg-[#242424] border border-[#444444] focus:border-indigo-500 rounded-lg px-3 py-2 text-xs text-white outline-none cursor-pointer"
                 >
-                  <option value="ui">Benutzeroberfläche / Ribbon / Navigation</option>
-                  <option value="database">Tabellen, Relationen &amp; Schema</option>
-                  <option value="code_export">Code-Export (.NET, Node, Python, SQL)</option>
-                  <option value="einvoice">E-Invoicing (ZUGFeRD / Swiss QR)</option>
-                  <option value="performance">Leistung / IndexedDB / Local Bridge</option>
-                  <option value="other">Sonstiges / Allgemeines Feedback</option>
+                  <option value="ui">{t('bug_report.cat_ui')}</option>
+                  <option value="database">{t('bug_report.cat_database')}</option>
+                  <option value="code_export">{t('bug_report.cat_code_export')}</option>
+                  <option value="einvoice">{t('bug_report.cat_einvoice')}</option>
+                  <option value="performance">{t('bug_report.cat_performance')}</option>
+                  <option value="other">{t('bug_report.cat_other')}</option>
                 </select>
               </div>
             </div>
@@ -294,13 +296,13 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
             {/* Description */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                Detaillierte Fehlerbeschreibung
+                {t('bug_report.label_description')}
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                placeholder="Was genau ist passiert? Was war das erwartete Verhalten und was ist stattdessen aufgetreten?"
+                placeholder={t('bug_report.ph_description')}
                 className="w-full bg-[#242424] border border-[#444444] focus:border-indigo-500 rounded-lg p-3 text-xs text-white placeholder-neutral-500 outline-none resize-y transition-colors"
               />
             </div>
@@ -308,13 +310,13 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
             {/* Steps to Reproduce */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                Schritte zur Reproduktion (How to reproduce)
+                {t('bug_report.label_steps')}
               </label>
               <textarea
                 value={stepsToReproduce}
                 onChange={(e) => setStepsToReproduce(e.target.value)}
                 rows={3}
-                placeholder="1. Klick auf Tabelle erstellen&#10;2. Feld 'Rechnungsbetrag' als DECIMAL hinzufügen&#10;3. Klick auf Speichern..."
+                placeholder={t('bug_report.ph_steps')}
                 className="w-full bg-[#242424] border border-[#444444] focus:border-indigo-500 rounded-lg p-3 text-xs text-white placeholder-neutral-500 outline-none resize-y font-mono text-[11px] transition-colors"
               />
             </div>
@@ -329,7 +331,7 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
                 className="rounded accent-indigo-500 cursor-pointer size-4"
               />
               <label htmlFor="check-diagnostics" className="text-xs text-neutral-300 cursor-pointer select-none">
-                Automatische System- und Projekt-Diagnosedaten anhängen (empfohlen für schnelle Analyse)
+                {t('bug_report.attach_diag')}
               </label>
             </div>
           </div>
@@ -343,7 +345,7 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
                 className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <ClipboardList size={15} />
-                <span>Als internes Ticket speichern</span>
+                <span>{t('bug_report.save_ticket_btn')}</span>
               </button>
 
               <button
@@ -351,7 +353,7 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
                 className="px-4 py-2.5 rounded-xl bg-[#2b2b2b] hover:bg-[#383838] border border-[#484848] text-white text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Copy size={15} className={copied ? 'text-emerald-400' : 'text-neutral-400'} />
-                <span>{copied ? 'Kopiert! ✔' : 'Bericht kopieren (Markdown)'}</span>
+                <span>{copied ? t('bug_report.copied_btn') : t('bug_report.copy_btn')}</span>
               </button>
 
               <button
@@ -359,13 +361,13 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
                 className="px-4 py-2.5 rounded-xl bg-[#2b2b2b] hover:bg-[#383838] border border-[#484848] text-white text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Download size={15} className="text-neutral-400" />
-                <span>JSON herunterladen</span>
+                <span>{t('bug_report.download_json')}</span>
               </button>
             </div>
 
             {savedToTickets && (
               <span className="text-xs text-emerald-400 font-bold flex items-center gap-1.5">
-                <CheckCircle2 size={14} /> Ticket erfolgreich angelegt!
+                <CheckCircle2 size={14} /> {t('bug_report.ticket_created')}
               </span>
             )}
           </div>
@@ -377,54 +379,51 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
             <div className="flex items-center justify-between border-b border-[#444444] pb-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-200 flex items-center gap-1.5">
                 <Cpu size={15} className="text-emerald-400" />
-                Live-Diagnosedaten
+                {t('bug_report.live_diag_title')}
               </h3>
               <span className="text-[10px] text-emerald-400 font-mono bg-emerald-950/80 border border-emerald-800 px-2 py-0.5 rounded">
-                Echtzeit-Check
+                {t('bug_report.live_check')}
               </span>
             </div>
 
             {diagnostics && (
               <div className="space-y-3 text-xs">
                 <div className="bg-[#242424] p-3 rounded-xl border border-[#3d3d3d] space-y-1.5">
-                  <div className="text-[11px] font-bold text-indigo-300">Software &amp; Version</div>
+                  <div className="text-[11px] font-bold text-indigo-300">{t('bug_report.diag_software')}</div>
                   <div className="text-neutral-300 flex justify-between">
-                    <span>App:</span> <span className="font-mono text-white">{diagnostics.app.name}</span>
+                    <span>{t('bug_report.diag_app')}</span> <span className="font-mono text-white">{diagnostics.app.name}</span>
                   </div>
                   <div className="text-neutral-300 flex justify-between">
-                    <span>Build:</span> <span className="font-mono text-neutral-400">{diagnostics.app.version}</span>
+                    <span>{t('bug_report.diag_build')}</span> <span className="font-mono text-neutral-400">{diagnostics.app.version}</span>
                   </div>
                   <div className="text-neutral-300 flex justify-between">
-                    <span>Aktiver Tab:</span> <span className="font-mono text-amber-400">{diagnostics.currentView.activeTab}</span>
-                  </div>
-                </div>
-
-                <div className="bg-[#242424] p-3 rounded-xl border border-[#3d3d3d] space-y-1.5">
-                  <div className="text-[11px] font-bold text-emerald-300">Projekt &amp; Speicher</div>
-                  <div className="text-neutral-300 flex justify-between">
-                    <span>Projektname:</span> <span className="font-mono text-white">{diagnostics.project.name}</span>
-                  </div>
-                  <div className="text-neutral-300 flex justify-between">
-                    <span>Tabellen / Spalten:</span> <span className="font-mono text-neutral-400">{diagnostics.project.tablesCount} / {diagnostics.project.fieldsCount}</span>
-                  </div>
-                  <div className="text-neutral-300 flex justify-between">
-                    <span>Abfragen / Masken:</span> <span className="font-mono text-neutral-400">{diagnostics.project.queriesCount} / {diagnostics.project.formsCount}</span>
-                  </div>
-                  <div className="text-neutral-300 flex justify-between">
-                    <span>Ungespeicherte Änd.:</span> <span className={`font-mono font-bold ${diagnostics.project.hasUnsavedChanges ? 'text-amber-400' : 'text-emerald-400'}`}>{diagnostics.project.hasUnsavedChanges ? 'Ja (Dirty)' : 'Keine'}</span>
+                    <span>{t('bug_report.diag_tab')}</span> <span className="font-mono text-amber-400">{diagnostics.currentView.activeTab}</span>
                   </div>
                 </div>
 
                 <div className="bg-[#242424] p-3 rounded-xl border border-[#3d3d3d] space-y-1.5">
-                  <div className="text-[11px] font-bold text-sky-300">Systemumgebung &amp; Bridge</div>
+                  <div className="text-[11px] font-bold text-emerald-300">{t('bug_report.diag_project')}</div>
                   <div className="text-neutral-300 flex justify-between">
-                    <span>IndexedDB:</span> <span className="font-mono text-emerald-400">Verfügbar (OK)</span>
+                    <span>{t('bug_report.diag_proj_name')}</span> <span className="font-mono text-white">{diagnostics.project.name}</span>
                   </div>
                   <div className="text-neutral-300 flex justify-between">
-                    <span>Local Bridge:</span> <span className={`font-mono font-bold ${diagnostics.bridge.isOnline ? 'text-emerald-400' : 'text-neutral-500'}`}>{diagnostics.bridge.isOnline ? 'Online' : 'Offline'}</span>
+                    <span>{t('bug_report.diag_tables_cols')}</span> <span className="font-mono text-neutral-400">{diagnostics.project.tablesCount} / {diagnostics.project.fieldsCount}</span>
                   </div>
                   <div className="text-neutral-300 flex justify-between">
-                    <span>Auflösung:</span> <span className="font-mono text-neutral-400">{diagnostics.environment.screenResolution}</span>
+                    <span>{t('bug_report.diag_queries_forms')}</span> <span className="font-mono text-neutral-400">{diagnostics.project.queriesCount} / {diagnostics.project.formsCount}</span>
+                  </div>
+                  <div className="text-neutral-300 flex justify-between">
+                    <span>{t('bug_report.diag_unsaved')}</span> <span className={`font-mono font-bold ${diagnostics.project.hasUnsavedChanges ? 'text-amber-400' : 'text-emerald-400'}`}>{diagnostics.project.hasUnsavedChanges ? t('bug_report.yes_dirty') : t('bug_report.no_dirty')}</span>
+                  </div>
+                </div>
+
+                <div className="bg-[#242424] p-3 rounded-xl border border-[#3d3d3d] space-y-1.5">
+                  <div className="text-[11px] font-bold text-sky-300">{t('bug_report.diag_env')}</div>
+                  <div className="text-neutral-300 flex justify-between">
+                    <span>{t('bug_report.diag_runtime')}</span> <span className="font-mono text-emerald-400">Tauri 2 + Rust</span>
+                  </div>
+                  <div className="text-neutral-300 flex justify-between">
+                    <span>{t('bug_report.diag_resolution')}</span> <span className="font-mono text-neutral-400">{diagnostics.environment.screenResolution}</span>
                   </div>
                 </div>
               </div>
@@ -435,15 +434,15 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
           <div className="bg-[#2b2938] border border-indigo-500/30 rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-indigo-300">
               <Info size={16} className="text-indigo-400" />
-              <span>Wohin geht dieser Bericht?</span>
+              <span>{t('bug_report.where_title')}</span>
             </div>
             <p className="text-[11px] text-neutral-300 leading-relaxed">
-              DB Studio Pro ist 100% Local-First. Es werden keine Daten ungefragt an externe Server gesendet. Sie entscheiden selbst:
+              {t('bug_report.where_desc')}
             </p>
             <ul className="text-[11px] text-neutral-400 space-y-1 list-disc list-inside">
-              <li>Lokal im <strong>internen Kanban-Board</strong> für Ihr Team speichern</li>
-              <li>Als Markdown für <strong>GitHub Issues oder E-Mails</strong> kopieren</li>
-              <li>Als JSON-Datei für Support-Zwecke exportieren</li>
+              <li>{t('bug_report.where_1')}</li>
+              <li>{t('bug_report.where_2')}</li>
+              <li>{t('bug_report.where_3')}</li>
             </ul>
           </div>
         </div>

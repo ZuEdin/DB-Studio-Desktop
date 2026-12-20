@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface InputModalProps {
   title: string;
@@ -9,6 +10,7 @@ interface InputModalProps {
 }
 
 export const InputModal: React.FC<InputModalProps> = ({ title, label, initialValue, onConfirm, onCancel }) => {
+  const { t } = useTranslation();
   const [value, setValue] = useState(initialValue);
 
   const handleConfirm = () => {
@@ -46,10 +48,10 @@ export const InputModal: React.FC<InputModalProps> = ({ title, label, initialVal
         </div>
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={onCancel} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">
-            Abbrechen
+            {t('modals.common.cancel')}
           </button>
           <button onClick={handleConfirm} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold">
-            OK
+            {t('modals.common.ok')}
           </button>
         </div>
       </div>

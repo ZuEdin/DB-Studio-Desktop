@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import { 
@@ -14,17 +15,18 @@ import {
 } from 'lucide-react';
 
 export const KontoTab: React.FC = () => {
-  const { user, whoamiData, logout, isAdmin } = useAuthStore();
+  const { t } = useTranslation();
+  const { user, whoamiData, logout } = useAuthStore();
   const { darkMode, toggleDarkMode } = useUIStore();
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[#2b2b2b] text-neutral-100 overflow-y-auto px-10 py-6 select-none">
       <div className="mb-6">
         <h1 className="text-2xl font-light tracking-tight text-white mb-1">
-          Konto
+          {t('backstage.account.title')}
         </h1>
         <p className="text-xs text-neutral-400">
-          Benutzerprofil, Active Directory Anbindung und Benutzeroberflächen-Design
+          {t('backstage.account.subtitle')}
         </p>
       </div>
 
@@ -33,7 +35,7 @@ export const KontoTab: React.FC = () => {
         <div className="space-y-6">
           <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">
             <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-4">
-              Benutzerinformationen
+              {t('backstage.account.user_info')}
             </h2>
 
             <div className="flex items-center gap-4 mb-4">
@@ -42,14 +44,14 @@ export const KontoTab: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-white">
-                  {user?.displayName || user?.name || 'Lokaler Administrator'}
+                  {user?.displayName || user?.name || t('backstage.account.local_admin')}
                 </h3>
                 <p className="text-xs text-neutral-400">
                   {user?.email || 'admin@firma.local'}
                 </p>
                 {user?.isAdUser && (
                   <span className="inline-block mt-1 text-[10px] bg-indigo-900/60 text-indigo-300 font-bold px-1.5 py-0.5 rounded border border-indigo-500/30">
-                    Active Directory Verifiziert
+                    {t('backstage.account.ad_verified')}
                   </span>
                 )}
               </div>
@@ -57,18 +59,18 @@ export const KontoTab: React.FC = () => {
 
             <div className="space-y-2 text-xs border-t border-[#444444] pt-3">
               <div className="flex justify-between">
-                <span className="text-neutral-400">Rolle:</span>
+                <span className="text-neutral-400">{t('backstage.account.role')}</span>
                 <span className="font-semibold text-white">{user?.role || 'Administrator'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Domäne:</span>
+                <span className="text-neutral-400">{t('backstage.account.domain')}</span>
                 <span className="font-semibold text-white">
-                  {(whoamiData as any)?.domain || 'LOKAL'}
+                  {(whoamiData as any)?.domain || t('backstage.account.local_domain')}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Berechtigungsstufe:</span>
-                <span className="font-semibold text-emerald-400">Vollzugriff (Schema & Daten)</span>
+                <span className="text-neutral-400">{t('backstage.account.permission_level')}</span>
+                <span className="font-semibold text-emerald-400">{t('backstage.account.full_access')}</span>
               </div>
             </div>
 
@@ -78,7 +80,7 @@ export const KontoTab: React.FC = () => {
                 className="mt-4 w-full flex items-center justify-center gap-2 py-2 bg-red-950/40 hover:bg-red-900/60 border border-red-500/30 rounded-md text-xs font-semibold text-red-300 transition-colors"
               >
                 <LogOut size={14} />
-                <span>Abmelden</span>
+                <span>{t('backstage.account.logout')}</span>
               </button>
             )}
           </div>
@@ -88,11 +90,11 @@ export const KontoTab: React.FC = () => {
             <div className="flex items-center gap-2 mb-3">
               <Palette size={16} className="text-indigo-400" />
               <h2 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
-                Design-Farbschema
+                {t('backstage.account.theme_title')}
               </h2>
             </div>
             <p className="text-xs text-neutral-400 mb-3">
-              Wählen Sie das visuelle Design für DB Studio Pro
+              {t('backstage.account.theme_desc')}
             </p>
 
             <div className="grid grid-cols-2 gap-3">
@@ -143,13 +145,13 @@ export const KontoTab: React.FC = () => {
 
             <div className="space-y-2 text-xs border-t border-[#444444] pt-3 text-neutral-300">
               <p>
-                <strong>Version:</strong> 2026.4 (Build 18420.20000)
+                <strong>Version:</strong> 2.5.0 (Tauri 2 Desktop)
               </p>
               <p>
-                <strong>Architektur:</strong> 64-Bit WebAssembly / IndexedDB Core
+                <strong>Architektur:</strong> 64-Bit Rust Backend + React UI
               </p>
               <p>
-                <strong>Unterstützte Engines:</strong> IndexedDB (Standard), SQLite WASM, MySQL, PostgreSQL, MSSQL, MariaDB
+                <strong>Engines:</strong> .dbsp (SQLite), Access (.accdb/.mdb), MySQL, PostgreSQL, MSSQL
               </p>
               <p className="text-neutral-400 text-[11px] pt-2">
                 Enthält: Tabellen-Designer, Abfrage-Entwurf (SQL & QBE), Formular-Generator, Berichts-Assistent, Workflow-Engine, Backend-Generator.

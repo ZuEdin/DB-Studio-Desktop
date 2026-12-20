@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Play,
   Eye,
@@ -33,6 +34,7 @@ interface QueryDesignTabProps {
 }
 
 export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const store = useProjectStore();
 
@@ -50,10 +52,10 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
   return (
     <div className="flex gap-2 h-full items-stretch">
       {/* 1. Ergebnisse & Ansichten */}
-      <RibbonGroup label="Ergebnisse & Ansichten">
+      <RibbonGroup label={t('query_design_ribbon.group_results')}>
         <RibbonButton
           icon={<Play className="text-emerald-600 fill-emerald-500" />}
-          label="Ausführen"
+          label={t('query_design_ribbon.run')}
           onClick={() => onAction('query_run')}
           size="large"
           title="Führt die Abfrage aus und zeigt die Ergebnisdaten an (Access '! Ausführen')"
@@ -76,7 +78,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Visueller Abfrage-Designer mit QBE-Grid"
           >
             <Eye size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="truncate">Entwurfsansicht</span>
+            <span className="truncate">{t('query_design_ribbon.design_view')}</span>
           </button>
           <button
             onClick={() => {
@@ -94,7 +96,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Ergebnistabelle mit Live-Daten anzeigen"
           >
             <TableIcon size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="truncate">Datenblattansicht</span>
+            <span className="truncate">{t('query_design_ribbon.datasheet_view')}</span>
           </button>
           <button
             onClick={() => onAction('query_open_sql_view')}
@@ -102,16 +104,16 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Generierten SQL-Code anzeigen / bearbeiten"
           >
             <Code size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span className="truncate">SQL-Ansicht</span>
+            <span className="truncate">{t('query_design_ribbon.sql_view')}</span>
           </button>
         </div>
       </RibbonGroup>
 
       {/* 2. Abfragetyp (Access Query Types & Make-Table) */}
-      <RibbonGroup label="Abfragetyp">
+      <RibbonGroup label={t('query_design_ribbon.group_type')}>
         <RibbonButton
           icon={<TableIcon className="text-blue-600 dark:text-blue-400" />}
-          label="Auswahl (SELECT)"
+          label={t('query_design_ribbon.select')}
           active={isSelectQuery}
           onClick={() => onAction('query_set_type_select')}
           size="large"
@@ -120,7 +122,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
 
         <RibbonButton
           icon={<TableProperties className="text-teal-600 dark:text-teal-400" />}
-          label="Tabelle erstellen"
+          label={t('query_design_ribbon.make_table')}
           onClick={() => ui.setActiveWizard('maketable')}
           size="large"
           title="Erstellt eine neue permanente oder temporäre Tabelle aus dieser Abfrage (SELECT INTO / TEMP TABLE)"
@@ -133,7 +135,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Kreuztabellen-Assistent für Matrix- und Pivot-Auswertungen"
           >
             <FileSpreadsheet size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
-            <span className="truncate">Kreuztabelle (Pivot)</span>
+            <span className="truncate">{t('query_design_ribbon.crosstab')}</span>
           </button>
           <button
             onClick={() => ui.setActiveWizard('append')}
@@ -141,7 +143,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Anfügeabfrage (INSERT INTO) mit Assistent"
           >
             <Plus size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="truncate">Anfügen (INSERT)</span>
+            <span className="truncate">{t('query_design_ribbon.append')}</span>
           </button>
           <button
             onClick={() => ui.setActiveWizard('update')}
@@ -149,7 +151,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Aktualisierungsabfrage (UPDATE) mit Assistent"
           >
             <RefreshCw size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
-            <span className="truncate">Aktualisieren (UPDATE)</span>
+            <span className="truncate">{t('query_design_ribbon.update')}</span>
           </button>
         </div>
 
@@ -160,7 +162,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Löschabfrage (DELETE FROM) mit Assistent"
           >
             <Trash2 size={13} className="text-rose-500 shrink-0" />
-            <span className="truncate">Löschen (DELETE)</span>
+            <span className="truncate">{t('query_design_ribbon.delete')}</span>
           </button>
           <button
             onClick={() => ui.setActiveWizard('duplicate')}
@@ -168,7 +170,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Duplikatsuche-Assistent"
           >
             <Layers size={13} className="text-blue-500 shrink-0" />
-            <span className="truncate">Duplikatsuche</span>
+            <span className="truncate">{t('query_design_ribbon.duplicates')}</span>
           </button>
           <button
             onClick={() => ui.setActiveWizard('inconsistency')}
@@ -176,16 +178,16 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Inkonsistenzsuche (verwaiste Datensätze ohne Foreign Key)"
           >
             <HelpCircle size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span className="truncate">Inkonsistenzsuche</span>
+            <span className="truncate">{t('query_design_ribbon.inconsistency')}</span>
           </button>
         </div>
       </RibbonGroup>
 
       {/* 3. Abfrage-Setup & Entwurf */}
-      <RibbonGroup label="Abfrage-Setup">
+      <RibbonGroup label={t('query_design_ribbon.group_setup')}>
         <RibbonButton
           icon={<Sigma className="text-indigo-600 dark:text-indigo-400" />}
-          label="Summen (Σ)"
+          label={t('query_design_ribbon.totals')}
           onClick={() => onAction('query_toggle_totals')}
           size="large"
           title="Blendet die Summen-Zeile (GROUP BY / Aggregationen) im QBE-Grid ein/aus"
@@ -198,7 +200,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Weitere Tabelle zur visuellen Abfrage hinzufügen"
           >
             <Plus size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="truncate">Tabelle einfügen</span>
+            <span className="truncate">{t('query_design_ribbon.add_table')}</span>
           </button>
           <button
             onClick={() => onAction('query_add_calculated_field')}
@@ -206,7 +208,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Neues berechnetes Feld (Formel/Ausdruck) in Abfrage einfügen"
           >
             <Calculator size={13} className="text-teal-600 dark:text-teal-400 shrink-0" />
-            <span className="truncate">Berechnetes Feld</span>
+            <span className="truncate">{t('query_design_ribbon.calc_field')}</span>
           </button>
           <button
             onClick={() => onAction('query_open_join_props')}
@@ -214,7 +216,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="JOIN-Eigenschaften konfigurieren (INNER JOIN, LEFT JOIN, RIGHT JOIN)"
           >
             <ArrowRightLeft size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="truncate">JOIN-Typen...</span>
+            <span className="truncate">{t('query_design_ribbon.join_types')}</span>
           </button>
         </div>
 
@@ -225,7 +227,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Parameter definieren (z.B. [Bitte Kundennummer eingeben])"
           >
             <Sliders size={13} className="text-amber-500 shrink-0" />
-            <span className="truncate">Parameter ([?])...</span>
+            <span className="truncate">{t('query_design_ribbon.parameters')}</span>
           </button>
           <button
             onClick={() => onAction('query_toggle_distinct')}
@@ -233,7 +235,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Keine Duplikate (SELECT DISTINCT)"
           >
             <CheckSquare size={13} className="text-teal-600 dark:text-teal-400 shrink-0" />
-            <span className="truncate">Eindeutig (DISTINCT)</span>
+            <span className="truncate">{t('query_design_ribbon.distinct')}</span>
           </button>
           <button
             onClick={() => onAction('query_open_criteria_helper')}
@@ -241,44 +243,44 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Formel- und Kriterien-Assistent für WHERE-Bedingungen"
           >
             <Sparkles size={13} className="text-purple-500 shrink-0" />
-            <span className="truncate">Kriterien-Assistent</span>
+            <span className="truncate">{t('query_design_ribbon.criteria_helper')}</span>
           </button>
         </div>
       </RibbonGroup>
 
       {/* 4. Analytik & SQL-Mächtigkeit */}
-      <RibbonGroup label="Analytik & Performance">
+      <RibbonGroup label={t('query_design_ribbon.group_analytics')}>
         <RibbonButton
           icon={<Sliders className="text-blue-600 dark:text-blue-400" />}
-          label="Window Functions"
+          label={t('query_design_ribbon.window_fn')}
           onClick={() => onAction('query_open_window_functions')}
           title="OVER (PARTITION BY ... ORDER BY ...) ROW_NUMBER, RANK, LEAD, LAG"
         />
         <RibbonButton
           icon={<Layers className="text-purple-600 dark:text-purple-400" />}
-          label="CTE & Rekursion"
+          label={t('query_design_ribbon.cte_recursion')}
           onClick={() => onAction('query_open_cte_builder')}
           title="WITH-Blöcke & Rekursive UNION ALL Hierarchie-Abfragen"
         />
         <RibbonButton
           icon={<ArrowRightLeft className="text-teal-600 dark:text-teal-400" />}
-          label="UNION / Mengen"
+          label={t('query_design_ribbon.union_sets')}
           onClick={() => onAction('query_open_set_operations')}
           title="Mengen-Operatoren: UNION, UNION ALL, INTERSECT, EXCEPT"
         />
         <RibbonButton
           icon={<Filter className="text-amber-500" />}
-          label="EXPLAIN Plan"
+          label={t('query_design_ribbon.explain_plan')}
           onClick={() => onAction('query_open_explain_plan')}
           title="Visueller Cost-Tree Ausführungsplan & Missing Index Empfehler"
         />
       </RibbonGroup>
 
       {/* 5. Konvertierung, KI & Export */}
-      <RibbonGroup label="Konvertierung & Export" isLast>
+      <RibbonGroup label={t('query_design_ribbon.group_export')} isLast>
         <RibbonButton
           icon={<FileCode className="text-purple-600 dark:text-purple-400" />}
-          label="Access SQL Converter"
+          label={t('query_design_ribbon.access_sql')}
           onClick={() => onAction('query_open_access_converter')}
           size="large"
           title="Konvertiert MS Access SQL Dialekt in PostgreSQL, SQLite, MySQL und SQL Server"
@@ -291,7 +293,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Erstellt ein CREATE VIEW Skript aus dieser Abfrage"
           >
             <Database size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span className="truncate">Als SQL-View</span>
+            <span className="truncate">{t('query_design_ribbon.as_view')}</span>
           </button>
           <button
             onClick={() => onAction('query_open_export_modal')}
@@ -299,7 +301,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="Query-Export als JSON, SQL, React Hook oder C# LINQ"
           >
             <FileSpreadsheet size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="truncate">Exportieren...</span>
+            <span className="truncate">{t('query_design_ribbon.export_btn')}</span>
           </button>
           <button
             onClick={() => {
@@ -310,7 +312,7 @@ export const QueryDesignTab: React.FC<QueryDesignTabProps> = ({ onAction }) => {
             title="AI Query-Copilot öffnen"
           >
             <Bot size={13} className="text-indigo-500 shrink-0" />
-            <span className="truncate">AI Copilot</span>
+            <span className="truncate">{t('query_design_ribbon.ai_copilot')}</span>
           </button>
         </div>
       </RibbonGroup>

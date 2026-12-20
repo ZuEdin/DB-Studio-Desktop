@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CircuitBoard,
   Cloud,
@@ -19,12 +20,13 @@ interface EcosystemRibbonGroupsProps {
 }
 
 export const EcosystemRibbonGroups: React.FC<EcosystemRibbonGroupsProps> = ({ onAction }) => {
+  const { t } = useTranslation();
   return (
     <>
-      <RibbonGroup label="CMS & Headless">
+      <RibbonGroup label={t('deploy_ribbon.group_cms')}>
         <RibbonDropdownButton
           icon={<Package className="text-blue-600" />}
-          label="WordPress Suite"
+          label={t('deploy_ribbon.wp_suite')}
           sublabel="CPT, ACF & Blocks"
           menuHeader="WordPress Plugin, CPT & REST Generator"
           onMainClick={() => onAction('open_wordpress_generator')}
@@ -71,7 +73,7 @@ export const EcosystemRibbonGroups: React.FC<EcosystemRibbonGroupsProps> = ({ on
 
         <RibbonDropdownButton
           icon={<Layers className="text-purple-600" />}
-          label="Headless CMS"
+          label={t('deploy_ribbon.headless_cms')}
           sublabel="Strapi & Directus"
           menuHeader="Headless CMS Schema & API Engine"
           onMainClick={() => onAction('backend_generate')}
@@ -100,7 +102,7 @@ export const EcosystemRibbonGroups: React.FC<EcosystemRibbonGroupsProps> = ({ on
 
         <RibbonDropdownButton
           icon={<Cloud className="text-sky-600" />}
-          label="Nextcloud App"
+          label={t('deploy_ribbon.nextcloud_app')}
           sublabel="OCP REST & Vue"
           menuHeader="Nextcloud App & OCP REST Generator"
           onMainClick={() => onAction('open_nextcloud_generator')}
@@ -177,10 +179,10 @@ export const EcosystemRibbonGroups: React.FC<EcosystemRibbonGroupsProps> = ({ on
         />
       </RibbonGroup>
 
-      <RibbonGroup label="Export" isLast>
+      <RibbonGroup label={t('deploy_ribbon.group_desktop')} isLast>
         <RibbonDropdownButton
           icon={<Download className="text-emerald-600" />}
-          label="Export & ZIP"
+          label={t('deploy_ribbon.desktop_pkg')}
           sublabel="Codegenerierung"
           menuHeader="Projekt-Export & Quellcode"
           onMainClick={() => onAction('backend_generate')}

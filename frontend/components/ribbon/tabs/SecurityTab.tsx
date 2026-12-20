@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Shield, 
   ShieldCheck, 
@@ -28,23 +29,24 @@ interface SecurityTabProps {
 }
 
 export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
+  const { t } = useTranslation();
   return (
     <div id="security_tab_container" className="flex gap-3 items-center h-full relative">
       
       {/* 1. Identität, Login & Active Directory */}
-      <RibbonGroup label="Identität & Login">
+      <RibbonGroup label={t('security_ribbon.group_identity')}>
         <RibbonDropdownButton
           icon={<Key className="text-emerald-600" />}
-          label="Login & Auth"
-          sublabel="AD & Session"
-          menuHeader="Authentifizierung & Identitätsverwaltung"
+          label={t('security_ribbon.login_auth')}
+          sublabel={t('security_ribbon.ad_session')}
+          menuHeader={t('security_ribbon.auth_header')}
           onMainClick={() => onAction('open_security_auth')}
           size="large"
           items={[
             {
               id: 'auth_settings',
-              label: 'Authentifizierungs-Methoden',
-              description: 'Formular-Login (JWT, sys_users) und Passwortverwaltung konfigurieren',
+              label: t('security_ribbon.auth_methods'),
+              description: t('security_ribbon.auth_methods_desc'),
               icon: <Key size={14} className="text-emerald-600" />,
               onClick: () => onAction('open_security_auth'),
               badge: 'Auth',
@@ -52,8 +54,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'ad_windows_auth',
-              label: 'Windows Authentifizierung & AD',
-              description: 'Active Directory Gruppen für Windows-Netzwerke & Domänen-Rollen-Mapping',
+              label: t('security_ribbon.win_ad'),
+              description: t('security_ribbon.win_ad_desc'),
               icon: <Server size={14} className="text-blue-600" />,
               onClick: () => onAction('open_security_ad'),
               badge: 'AD/LDAP',
@@ -61,8 +63,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'session_marker',
-              label: 'Login-Merker & Session Tracking',
-              description: 'Automatische Speicherung des eingeloggten Benutzers & Audit-Stempel (CreatedBy, LastLogin)',
+              label: t('security_ribbon.session_track'),
+              description: t('security_ribbon.session_track_desc'),
               icon: <UserCheck size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_auth'),
               badge: 'Session',
@@ -70,8 +72,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'auth_forms_quickgen',
-              label: 'Login- & Registrierungs-Masken',
-              description: 'Vorgefertigte Login- und Benutzerverwaltungs-Formulare erzeugen',
+              label: t('security_ribbon.auth_forms'),
+              description: t('security_ribbon.auth_forms_desc'),
               icon: <UserCog size={14} className="text-amber-600" />,
               onClick: () => onAction('open_security_auth'),
               badge: 'UI',
@@ -82,19 +84,19 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 2. Rollen & RBAC Matrix */}
-      <RibbonGroup label="Rollen & RBAC">
+      <RibbonGroup label={t('security_ribbon.group_rbac')}>
         <RibbonDropdownButton
           icon={<ShieldCheck className="text-blue-600" />}
-          label="Berechtigungen"
-          sublabel="CRUD & Rollen"
-          menuHeader="Rollenbasierte Zugriffskontrolle (RBAC)"
+          label={t('security_ribbon.permissions')}
+          sublabel={t('security_ribbon.crud_roles')}
+          menuHeader={t('security_ribbon.rbac_header')}
           onMainClick={() => onAction('open_security_matrix')}
           size="large"
           items={[
             {
               id: 'matrix_view',
-              label: 'CRUD Berechtigungs-Matrix',
-              description: 'Granulare Lese-, Schreib- & Löschrechte für alle Tabellen, Felder und Abfragen',
+              label: t('security_ribbon.crud_matrix'),
+              description: t('security_ribbon.crud_matrix_desc'),
               icon: <ShieldCheck size={14} className="text-emerald-600" />,
               onClick: () => onAction('open_security_matrix'),
               badge: 'Matrix',
@@ -102,8 +104,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'roles_manager',
-              label: 'Rollen definieren (sys_roles)',
-              description: 'Administrator, Manager, Editor, User, Gast und benutzerdefinierte Rollen verwalten',
+              label: t('security_ribbon.roles_def'),
+              description: t('security_ribbon.roles_def_desc'),
               icon: <Users size={14} className="text-blue-600" />,
               onClick: () => onAction('open_security_roles'),
               badge: 'sys_roles',
@@ -111,17 +113,17 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'group_permissions',
-              label: 'Gruppen-Rechteverwaltung',
-              description: 'Kollektive Berechtigungen für Tabellen-Gruppen und Schemata mit einem Klick',
+              label: t('security_ribbon.group_perms'),
+              description: t('security_ribbon.group_perms_desc'),
               icon: <FolderLock size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_matrix'),
-              badge: 'Gruppen',
+              badge: 'RBAC',
               badgeColor: 'indigo'
             },
             {
               id: 'reset_rbac',
-              label: 'System-Rechte initialisieren / Reset',
-              description: 'Standard-Rollen und Tabellenrechte auf sichere Werkseinstellungen zurücksetzen',
+              label: t('security_ribbon.reset_rbac'),
+              description: t('security_ribbon.reset_rbac_desc'),
               icon: <RotateCcw size={14} className="text-rose-600" />,
               onClick: () => onAction('open_security_roles'),
               badge: 'Reset',
@@ -132,19 +134,19 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 3. Row Level Security (RLS) & Mandanten */}
-      <RibbonGroup label="Row Level Security">
+      <RibbonGroup label={t('security_ribbon.group_rls')}>
         <RibbonDropdownButton
           icon={<ShieldAlert className="text-rose-600" />}
-          label="RLS & Mandanten"
-          sublabel="Zeilenfilter"
-          menuHeader="Row Level Security & Mandantentrennung"
+          label={t('security_ribbon.rls_tenants')}
+          sublabel={t('security_ribbon.row_filter')}
+          menuHeader={t('security_ribbon.rls_header')}
           onMainClick={() => onAction('open_security_rls')}
           size="large"
           items={[
             {
               id: 'rls_designer',
-              label: 'RLS & Mandanten-Trennung',
-              description: 'Zeilenebene-Sicherheitsregeln (TenantId / UserId Isolation) für alle Tabellen',
+              label: t('security_ribbon.rls_sep'),
+              description: t('security_ribbon.rls_sep_desc'),
               icon: <ShieldAlert size={14} className="text-rose-600" />,
               onClick: () => onAction('open_security_rls'),
               badge: 'RLS',
@@ -152,8 +154,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'rls_sql_policies',
-              label: 'Native SQL & PostgreSQL Policies',
-              description: 'Automatisch generierte CREATE POLICY DDL Skripte für Datenbank-Engines',
+              label: t('security_ribbon.rls_sql'),
+              description: t('security_ribbon.rls_sql_desc'),
               icon: <Database size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_rls'),
               badge: 'SQL DDL',
@@ -161,8 +163,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'rls_middleware_guards',
-              label: 'API & Middleware Policy Guards',
-              description: 'ASP.NET Core & Express Middleware Handler für Token-basierte Zeilenfilterung',
+              label: t('security_ribbon.rls_guards'),
+              description: t('security_ribbon.rls_guards_desc'),
               icon: <FileCode size={14} className="text-teal-600" />,
               onClick: () => onAction('open_security_rls'),
               badge: 'Guards',
@@ -173,19 +175,19 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 4. Audit Trail & Governance */}
-      <RibbonGroup label="Audit & Historie">
+      <RibbonGroup label={t('security_ribbon.group_audit')}>
         <RibbonDropdownButton
           icon={<History className="text-purple-600" />}
-          label="Audit Trail"
-          sublabel="Time-Travel"
-          menuHeader="Audit Trail & Data Governance"
+          label={t('security_ribbon.audit_trail')}
+          sublabel={t('security_ribbon.time_travel')}
+          menuHeader={t('security_ribbon.audit_header')}
           onMainClick={() => onAction('open_audit_trail')}
           size="large"
           items={[
             {
               id: 'audit_timeline',
-              label: 'Revisionssichere Änderungshistorie',
-              description: 'Vollständiges Protokoll aller Datensatz-Änderungen (INSERT, UPDATE, DELETE) mit Benutzer-Stempel',
+              label: t('security_ribbon.audit_timeline'),
+              description: t('security_ribbon.audit_timeline_desc'),
               icon: <History size={14} className="text-purple-600" />,
               onClick: () => onAction('open_audit_trail'),
               badge: 'Audit',
@@ -193,8 +195,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'audit_timetravel',
-              label: 'Time-Travel & Wiederherstellung',
-              description: 'Point-in-Time Diff und Ein-Klick-Wiederherstellung früherer Tabellenstände',
+              label: t('security_ribbon.audit_tt'),
+              description: t('security_ribbon.audit_tt_desc'),
               icon: <RotateCcw size={14} className="text-blue-600" />,
               onClick: () => onAction('open_audit_trail'),
               badge: 'Time-Travel',
@@ -202,8 +204,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'audit_export',
-              label: 'Audit-Logs Exportieren (CSV / JSON)',
-              description: 'Revisionssicherer Export für Compliance- und Sicherheits-Audits',
+              label: t('security_ribbon.audit_export'),
+              description: t('security_ribbon.audit_export_desc'),
               icon: <FileCode size={14} className="text-emerald-600" />,
               onClick: () => onAction('open_audit_trail'),
               badge: 'Export',
@@ -214,25 +216,25 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
       </RibbonGroup>
 
       {/* 5. Sicherheits-Cockpit & Export */}
-      <RibbonGroup label="Sicherheits-Cockpit" isLast>
+      <RibbonGroup label={t('security_ribbon.group_cockpit')} isLast>
         <RibbonButton
           icon={<Shield className="text-indigo-600" />}
-          label="Sicherheits-Cockpit"
+          label={t('security_ribbon.cockpit')}
           onClick={() => onAction('security_manager')}
           size="large"
         />
         <RibbonDropdownButton
           icon={<FileCode className="text-slate-700 dark:text-slate-300" />}
-          label="Sicherheits-Skripte"
-          sublabel="DDL & Code"
-          menuHeader="Generierte Sicherheits- & Auth-Skripte"
+          label={t('security_ribbon.scripts')}
+          sublabel={t('security_ribbon.ddl_code')}
+          menuHeader={t('security_ribbon.scripts_header')}
           onMainClick={() => onAction('open_security_scripts')}
           size="large"
           items={[
             {
               id: 'scripts_sql',
-              label: 'RBAC SQL DDL & Migrationsskripte',
-              description: 'DDL-Skripte für sys_roles, sys_permissions und sys_users generieren',
+              label: t('security_ribbon.scripts_sql'),
+              description: t('security_ribbon.scripts_sql_desc'),
               icon: <Database size={14} className="text-blue-600" />,
               onClick: () => onAction('open_security_scripts'),
               badge: 'DDL',
@@ -240,8 +242,8 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
             },
             {
               id: 'scripts_middleware',
-              label: 'Auth- & RBAC-Middleware (C# / TS)',
-              description: 'ASP.NET Core AuthorizationHandler & Express JWT Middleware kopieren',
+              label: t('security_ribbon.scripts_mw'),
+              description: t('security_ribbon.scripts_mw_desc'),
               icon: <FileCode size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_scripts'),
               badge: 'Backend',
