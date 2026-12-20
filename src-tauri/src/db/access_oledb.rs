@@ -193,9 +193,9 @@ function Map-AccessType([string]$t, [bool]$isPk) {{
   if ($u -match 'REAL|FLOAT|DOUBLE|DEC|NUM|CURR') {{ return 'DOUBLE' }}
   if ($u -match 'BOOL|BIT') {{ return 'BIT' }}
   if ($u -match 'DATE|TIME') {{ return 'DATETIME' }}
-  if ($u -match 'MEMO|LONG|CLOB|JSON') {{ return 'LONGTEXT' }}
+  if ($u -match 'MEMO|LONGTEXT|CLOB|JSON|RICH') {{ return 'LONGTEXT' }}
   if ($isPk) {{ return 'TEXT(120)' }}
-  return 'LONGTEXT'
+  return 'TEXT(255)'
 }}
 
 $conn = New-Object System.Data.OleDb.OleDbConnection($usedCs)
@@ -234,11 +234,54 @@ try {{
         $insCmd.CommandText = $insertSql
         foreach ($f in $tbl.fields) {{
           $val = $row.($f.name)
-          $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::VarWChar)
-          if ($null -eq $val) {{
-            $p.Value = [DBNull]::Value
+          $fType = Map-AccessType $f.type ([bool]$f.isPrimaryKey)
+          $strVal = if ($null -eq $val) {{ '' }} else {{ ([string]$val).Trim() }}
+
+          if ($fType -eq 'INTEGER') {{
+            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Integer)
+            $parsedInt = 0
+            if ($null -ne $val -and $strVal -ne '' -and [int]::TryParse($strVal, [ref]$parsedInt)) {{
+              $p.Value = $parsedInt
+            }} else {{
+              $p.Value = [DBNull]::Value
+            }}
+          }} elseif ($fType -eq 'DOUBLE') {{
+            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Double)
+            $parsedDbl = 0.0
+            $normDbl = $strVal.Replace(',', '.')
+            if ($null -ne $val -and $normDbl -ne '' -and [double]::TryParse($normDbl, [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$parsedDbl)) {{
+              $p.Value = $parsedDbl
+            }} else {{
+              $p.Value = [DBNull]::Value
+            }}
+          }} elseif ($fType -eq 'BIT') {{
+            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Boolean)
+            $isTrue = ($strVal -eq '1' -or $strVal -ieq 'true' -or $strVal -ieq 'ja' -or $strVal -ieq 'yes')
+            $p.Value = $isTrue
+          }} elseif ($fType -eq 'DATETIME') {{
+            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Date)
+            $parsedDt = [datetime]::MinValue
+            if ($null -ne $val -and $strVal -ne '' -and [datetime]::TryParse($strVal, [ref]$parsedDt)) {{
+              $p.Value = $parsedDt
+            }} else {{
+              $p.Value = [DBNull]::Value
+            }}
+          }} elseif ($fType -eq 'LONGTEXT') {{
+            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::LongVarWChar)
+            if ($null -eq $val) {{
+              $p.Value = [DBNull]::Value
+            }} else {{
+              $p.Value = [string]$val
+            }}
           }} else {{
-            $p.Value = [string]$val
+            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::VarWChar)
+            if ($null -eq $val) {{
+              $p.Value = [DBNull]::Value
+            }} else {{
+              $s = [string]$val
+              $maxLen = if ($fType -eq 'TEXT(120)') {{ 120 }} else {{ 255 }}
+              $p.Value = if ($s.Length -gt $maxLen) {{ $s.Substring(0, $maxLen) }} else {{ $s }}
+            }}
           }}
         }}
         [void]$insCmd.ExecuteNonQuery()
