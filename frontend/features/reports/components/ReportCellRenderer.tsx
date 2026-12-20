@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import JsBarcode from 'jsbarcode';
 import { ColumnRenderType } from '../../../types/report';
@@ -16,6 +17,7 @@ export const ReportCellRenderer: React.FC<ReportCellRendererProps> = ({
   className = '',
   style
 }) => {
+  const { t } = useTranslation();
   const barcodeRef = useRef<SVGSVGElement | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
@@ -59,7 +61,7 @@ export const ReportCellRenderer: React.FC<ReportCellRendererProps> = ({
           {qrDataUrl ? (
             <img src={qrDataUrl} alt={`QR: ${strValue}`} className="w-16 h-16 object-contain mx-auto" />
           ) : (
-            <span className="text-[10px] text-slate-400">QR Laden...</span>
+            <span className="text-[10px] text-slate-400">{t('reports.qrLoading')}</span>
           )}
         </div>
       );

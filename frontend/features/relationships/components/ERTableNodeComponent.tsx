@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Handle, Position, useReactFlow } from '@xyflow/react';
 import { Database, Globe, Info, Zap, Lock, Sparkles, Sliders } from 'lucide-react';
 
 export const ERTableNodeComponent = ({ id, data, selected }: any) => {
+  const { t } = useTranslation();
   const { table, relationships, nodes, tableGroups, onDoubleClick, onOpenConstraints } = data;
   const [activeCommentFieldId, setActiveCommentFieldId] = useState<string | null>(null);
   const { setNodes } = useReactFlow();
@@ -44,7 +46,7 @@ export const ERTableNodeComponent = ({ id, data, selected }: any) => {
       <div 
         className="bg-slate-900 border-b border-slate-800 text-white p-3 font-bold flex items-center justify-between cursor-pointer select-none rounded-t-[10px]"
         onDoubleClick={onDoubleClick}
-        title="Doppelklick zum Bearbeiten im Tabellen-Designer"
+        title={t('relationships.table_node.edit_title')}
       >
         <div className="flex items-center gap-2 min-w-0">
           {table.isApiImport ? (
@@ -59,7 +61,7 @@ export const ERTableNodeComponent = ({ id, data, selected }: any) => {
             <span 
               style={{ backgroundColor: `${groupColor}25`, borderColor: `${groupColor}50`, color: groupColor }}
               className="text-[9px] border px-1 py-0.5 rounded font-medium max-w-[80px] truncate" 
-              title={`Domäne: ${group.name}`}
+              title={t('relationships.table_node.domain_title', { name: group.name })}
             >
               📁 {group.name}
             </span>
@@ -71,7 +73,7 @@ export const ERTableNodeComponent = ({ id, data, selected }: any) => {
                 onOpenConstraints(table);
               }}
               className="p-1 hover:bg-slate-700 rounded text-slate-400 hover:text-amber-300 transition-colors"
-              title="Indizes, Constraints & Composite PKs"
+              title={t('relationships.table_node.constraints_title')}
             >
               <Sliders size={12} />
             </button>
@@ -121,11 +123,11 @@ export const ERTableNodeComponent = ({ id, data, selected }: any) => {
 
               {/* Field Label and Key Icons */}
               <div className="flex items-center gap-1.5 truncate max-w-[70%]">
-                {isPrimaryKey && <span className="text-yellow-500 font-bold" title="Primary Key">🔑</span>}
-                {isForeignKey && <span className="text-cyan-500 text-[10px] font-extrabold tracking-wider" title="Foreign Key">FK</span>}
-                {isIndexed && !isPrimaryKey && <span title="Indexiert (BTREE)" className="inline-flex items-center"><Zap size={11} className="text-amber-500 shrink-0" /></span>}
-                {isUnique && !isPrimaryKey && <span title="UNIQUE Constraint" className="inline-flex items-center"><Lock size={10} className="text-emerald-500 shrink-0" /></span>}
-                {isCalculated && <span className="text-purple-500 font-mono text-[10px] font-bold" title="Berechnete Spalte (Formula)">𝑓𝑥</span>}
+                {isPrimaryKey && <span className="text-yellow-500 font-bold" title={t('relationships.table_node.pk_title')}>🔑</span>}
+                {isForeignKey && <span className="text-cyan-500 text-[10px] font-extrabold tracking-wider" title={t('relationships.table_node.fk_title')}>FK</span>}
+                {isIndexed && !isPrimaryKey && <span title={t('relationships.table_node.indexed_title')} className="inline-flex items-center"><Zap size={11} className="text-amber-500 shrink-0" /></span>}
+                {isUnique && !isPrimaryKey && <span title={t('relationships.table_node.unique_title')} className="inline-flex items-center"><Lock size={10} className="text-emerald-500 shrink-0" /></span>}
+                {isCalculated && <span className="text-purple-500 font-mono text-[10px] font-bold" title={t('relationships.table_node.calc_title')}>𝑓𝑥</span>}
                 <span className={`truncate font-medium ${isPrimaryKey ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-300'}`}>
                   {field.name}
                 </span>
@@ -152,7 +154,7 @@ export const ERTableNodeComponent = ({ id, data, selected }: any) => {
                 >
                   <div className="flex items-center gap-2 mb-1.5 text-purple-400 font-bold uppercase tracking-wider text-[10px]">
                     <Info size={12} />
-                    <span>Feld-Information</span>
+                    <span>{t('relationships.table_node.field_info')}</span>
                   </div>
                   <div className="text-[11px] leading-relaxed text-slate-200 whitespace-pre-wrap">
                     {field.comment}
@@ -162,7 +164,7 @@ export const ERTableNodeComponent = ({ id, data, selected }: any) => {
                       onClick={() => setActiveCommentFieldId(null)}
                       className="text-[9px] text-slate-500 hover:text-white transition-colors"
                     >
-                      Schließen
+                      {t('relationships.table_node.close')}
                     </button>
                   </div>
                 </div>

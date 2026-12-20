@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ResponsiveContainer, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { ReportChartConfig } from '../../../types/report';
 import { Field } from '../../../types/index';
@@ -15,6 +16,7 @@ const BarComponent = Bar as any;
 const LineComponent = Line as any;
 
 export const ReportChartRenderer: React.FC<ReportChartRendererProps> = ({ config, data, sourceFields }) => {
+  const { t } = useTranslation();
   if (!config.enabled || !config.xAxisFieldId || !config.yAxisFieldId || !data || data.length === 0) {
     return null;
   }
@@ -24,15 +26,15 @@ export const ReportChartRenderer: React.FC<ReportChartRendererProps> = ({ config
 
   // Prepare Chart Data
   const chartData = data.map(item => ({
-    name: String(item[xAxisField] ?? 'Unbekannt'),
+    name: String(item[xAxisField] ?? t('reports.unknown')),
     val: parseFloat(item[yAxisField]) || 0
   })).slice(0, 15); // Limit max bars to 15 for clean layout
 
   return (
     <div className="my-4 p-4 bg-white border border-slate-300 rounded-lg shadow-2xs">
       <div className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center justify-between">
-        <span>{config.title || `Diagramm: ${yAxisField} nach ${xAxisField}`}</span>
-        <span className="text-[10px] text-slate-400 font-mono font-normal">Eingebettetes Recharts Diagramm</span>
+        <span>{config.title || t('reports.chartRenderer.defaultTitle', { y: yAxisField, x: xAxisField })}</span>
+        <span className="text-[10px] text-slate-400 font-mono font-normal">{t('reports.chartRenderer.embeddedHint')}</span>
       </div>
 
       <div className="h-52 w-full">

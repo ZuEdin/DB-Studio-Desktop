@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, FileText } from 'lucide-react';
 import { Field, Query, Relationship, Report, Table } from '../../../types/index';
 import { ReportView } from '../ReportView';
@@ -33,11 +34,12 @@ export const ReportDesignerWorkspace: React.FC<ReportDesignerWorkspaceProps> = (
   onOpenExpressionBuilder,
   onOpenPrintProfile,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex-1 overflow-hidden flex flex-col">
       <div className="bg-slate-900 p-2 text-xs text-slate-300 border-b border-slate-800 shrink-0 flex items-center justify-between px-4">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-amber-400 uppercase tracking-wide">Ansichtsmodus:</span>
+          <span className="font-bold text-amber-400 uppercase tracking-wide">{t('reports.workspace.viewModeLabel')}</span>
           <div className="flex rounded-md bg-slate-800 p-0.5 border border-slate-700">
             <button
               onClick={() => setViewMode('wysiwyg')}
@@ -47,7 +49,7 @@ export const ReportDesignerWorkspace: React.FC<ReportDesignerWorkspaceProps> = (
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              📐 WYSIWYG Entwurfsansicht
+              {t('reports.workspace.modeWysiwyg')}
             </button>
             <button
               onClick={() => setViewMode('preview')}
@@ -57,7 +59,7 @@ export const ReportDesignerWorkspace: React.FC<ReportDesignerWorkspaceProps> = (
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              📄 Seitenansicht (Preview)
+              {t('reports.workspace.modePreview')}
             </button>
             <button
               onClick={() => setViewMode('split')}
@@ -67,7 +69,7 @@ export const ReportDesignerWorkspace: React.FC<ReportDesignerWorkspaceProps> = (
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              🎛️ Geteilt (Split)
+              {t('reports.workspace.modeSplit')}
             </button>
           </div>
         </div>
@@ -77,13 +79,13 @@ export const ReportDesignerWorkspace: React.FC<ReportDesignerWorkspaceProps> = (
             onClick={onOpenExpressionBuilder}
             className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-amber-300 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
           >
-            <Calculator size={13} /> Formel-Generator
+            <Calculator size={13} /> {t('reports.workspace.expressionBuilder')}
           </button>
           <button
             onClick={onOpenPrintProfile}
             className="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-black font-bold rounded text-[11px] flex items-center gap-1 cursor-pointer"
           >
-            <FileText size={13} /> OS Druck-Manager
+            <FileText size={13} /> {t('reports.workspace.osPrintManager')}
           </button>
         </div>
       </div>

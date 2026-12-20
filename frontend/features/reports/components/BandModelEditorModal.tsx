@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Layers, Plus, Trash2, Check, ArrowUp, ArrowDown, Settings, Ruler } from 'lucide-react';
 
 export interface ReportBand {
@@ -19,6 +20,7 @@ interface BandModelEditorModalProps {
 }
 
 export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOpen, onClose, onSaveBands }) => {
+  const { t } = useTranslation();
   const [bands, setBands] = useState<ReportBand[]>([
     {
       id: 'b_rep_hdr',
@@ -112,7 +114,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
         <div className="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <Layers size={20} className="text-blue-400" />
-            <h3 className="font-bold text-base">Hochentwickeltes Bänder-Modell & Seitenumbruch-Manager</h3>
+            <h3 className="font-bold text-base">{t('reports.bandModelModal.headerTitle', 'Hochentwickeltes Bänder-Modell & Seitenumbruch-Manager')}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
@@ -125,7 +127,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
             <div className="flex items-center gap-2">
               <Ruler size={16} className="text-blue-600" />
               <span>
-                <strong>Millimeter-genaue Bänderstruktur:</strong> Konfigurieren Sie Höhen, Keep-Together Verhalten und Gruppen-Kopfzeilen.
+                <strong>{t('reports.bandModelModal.precisionTitle', 'Millimeter-genaue Bänderstruktur:')}</strong> {t('reports.bandModelModal.precisionDesc', 'Konfigurieren Sie Höhen, Keep-Together Verhalten und Gruppen-Kopfzeilen.')}
               </span>
             </div>
             <button
@@ -134,7 +136,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
                   ...bands,
                   {
                     id: `b_custom_${Date.now()}`,
-                    name: `Zusätzliches Gruppenband ${bands.length + 1}`,
+                    name: t('reports.bandModelModal.customBandName', 'Zusätzliches Gruppenband {{num}}', { num: bands.length + 1 }),
                     type: 'GROUP_HEADER',
                     heightMm: 15,
                     keepTogether: true,
@@ -146,7 +148,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
               }
               className="px-2.5 py-1 bg-blue-600 text-white font-bold rounded hover:bg-blue-700 flex items-center gap-1 shrink-0"
             >
-              <Plus size={13} /> Band hinzufügen
+              <Plus size={13} /> {t('reports.bandModelModal.addBandBtn', 'Band hinzufügen')}
             </button>
           </div>
 
@@ -187,7 +189,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
 
                 <div className="grid grid-cols-4 gap-3 pt-1 border-t border-slate-200 text-[11px]">
                   <div>
-                    <label className="block text-slate-500 font-bold mb-0.5">Höhe (mm):</label>
+                    <label className="block text-slate-500 font-bold mb-0.5">{t('reports.bandManager.heightMm')}:</label>
                     <input
                       type="number"
                       value={band.heightMm}
@@ -211,7 +213,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
                       }}
                       className="rounded text-blue-600"
                     />
-                    <span>Gruppe zusammenhalten (Keep Together)</span>
+                    <span>{t('reports.bandModelModal.keepTogetherLabel', 'Gruppe zusammenhalten (Keep Together)')}</span>
                   </label>
 
                   <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
@@ -225,7 +227,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
                       }}
                       className="rounded text-blue-600"
                     />
-                    <span>Auf jeder Seite wiederholen</span>
+                    <span>{t('reports.bandModelModal.repeatEveryPageLabel', 'Auf jeder Seite wiederholen')}</span>
                   </label>
 
                   <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
@@ -239,7 +241,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
                       }}
                       className="rounded text-blue-600"
                     />
-                    <span>Seitenumbruch danach erzwingen</span>
+                    <span>{t('reports.bandModelModal.forcePageBreakLabel', 'Seitenumbruch danach erzwingen')}</span>
                   </label>
                 </div>
               </div>
@@ -250,7 +252,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
         {/* Footer */}
         <div className="bg-slate-100 border-t border-slate-200 px-5 py-3 flex justify-end gap-2">
           <button onClick={onClose} className="px-3.5 py-1.5 rounded border border-slate-300 bg-white font-medium">
-            Abbrechen
+            {t('reports.cancel')}
           </button>
           <button
             onClick={() => {
@@ -260,7 +262,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
             className="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5 shadow-2xs"
           >
             <Check size={14} />
-            <span>Bänder-Konfiguration speichern</span>
+            <span>{t('reports.bandModelModal.saveConfigBtn', 'Bänder-Konfiguration speichern')}</span>
           </button>
         </div>
       </div>

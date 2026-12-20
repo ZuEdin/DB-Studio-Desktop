@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Key, Database, Users, AlertTriangle, Check, Eye } from 'lucide-react';
 import { Table } from '../../../types/index';
 
@@ -13,6 +14,7 @@ export const ScriptGeneratorTab: React.FC<ScriptGeneratorTabProps> = ({
   roles,
   getPerm,
 }) => {
+  const { t } = useTranslation();
   const [rlsFormat, setRlsFormat] = useState<'postgresql' | 'express'>('postgresql');
   const [copiedScript, setCopiedScript] = useState(false);
 
@@ -80,10 +82,10 @@ export const ScriptGeneratorTab: React.FC<ScriptGeneratorTabProps> = ({
       <div className="flex-1 p-6 space-y-6 overflow-y-auto">
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <Key size={16} className="text-emerald-500" /> Skript-Typ auswählen
+            <Key size={16} className="text-emerald-500" /> {t('security.scripts.title')}
           </h3>
           <p className="text-xs text-slate-500">
-            Generieren Sie SQL RLS Skripte für Ihre relationale Datenbank oder Code-Schnittstellen für Ihr Express/NestJS Backend.
+            {t('security.scripts.subtitle')}
           </p>
 
           <div className="grid grid-cols-2 gap-4">
@@ -98,11 +100,11 @@ export const ScriptGeneratorTab: React.FC<ScriptGeneratorTabProps> = ({
               <div className="flex items-center gap-2 mb-2">
                 <Database size={16} className="text-emerald-600" />
                 <span className="text-xs font-bold text-slate-800">
-                  PostgreSQL RLS (Row-Level Security)
+                  {t('security.scripts.pg_title')}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 leading-normal">
-                Erzeugt native DDL-Skripte für PostgreSQL. Aktiviert RLS auf den Tabellen und schützt Zeilen basierend auf den JWT-Rollen.
+                {t('security.scripts.pg_desc')}
               </p>
             </div>
 
@@ -117,11 +119,11 @@ export const ScriptGeneratorTab: React.FC<ScriptGeneratorTabProps> = ({
               <div className="flex items-center gap-2 mb-2">
                 <Users size={16} className="text-emerald-600" />
                 <span className="text-xs font-bold text-slate-800">
-                  Express/NestJS Middleware Guard
+                  {t('security.scripts.express_title')}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 leading-normal">
-                Erzeugt Node.js Route-Middlewares, die eingehende HTTP-Requests anhand der aktuellen Rollen-Konfiguration filtern.
+                {t('security.scripts.express_desc')}
               </p>
             </div>
           </div>
@@ -129,17 +131,17 @@ export const ScriptGeneratorTab: React.FC<ScriptGeneratorTabProps> = ({
 
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
           <h4 className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <AlertTriangle size={14} className="text-amber-500" /> Best Practices für Produktiv-Systeme
+            <AlertTriangle size={14} className="text-amber-500" /> {t('security.scripts.bp_title')}
           </h4>
           <ul className="text-[11px] text-slate-600 space-y-2 list-disc pl-4 leading-relaxed">
             <li>
-              <strong>Prinzip des geringsten Privilegs:</strong> Geben Sie Rollen standardmäßig nur Lesezugriff und schalten Sie Schreibrechte explizit frei.
+              <strong>{t('security.scripts.bp_1_title')}</strong> {t('security.scripts.bp_1_desc')}
             </li>
             <li>
-              <strong>Sichere Fallbacks:</strong> Wenn ein Benutzer keine zugewiesene Rolle besitzt, sollte der Zugriff verweigert werden (Fail Closed).
+              <strong>{t('security.scripts.bp_2_title')}</strong> {t('security.scripts.bp_2_desc')}
             </li>
             <li>
-              <strong>Audit Logs:</strong> Protokollieren Sie sicherheitsrelevante Aktionen und unautorisierte Zugriffsversuche in einer separaten Tabelle.
+              <strong>{t('security.scripts.bp_3_title')}</strong> {t('security.scripts.bp_3_desc')}
             </li>
           </ul>
         </div>
@@ -149,14 +151,14 @@ export const ScriptGeneratorTab: React.FC<ScriptGeneratorTabProps> = ({
       <div className="w-full md:w-[500px] bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col overflow-hidden text-slate-300">
         <div className="p-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center shrink-0">
           <span className="text-xs font-bold text-slate-400 flex items-center gap-1.5 font-mono">
-            <Check size={14} className="text-emerald-500" /> Generierter Code
+            <Check size={14} className="text-emerald-500" /> {t('security.scripts.output_title')}
           </span>
           <button
             onClick={copyToClipboard}
             className="text-xs flex items-center gap-1 hover:text-white text-slate-400 font-semibold"
           >
             {copiedScript ? <Check size={14} className="text-emerald-400" /> : <Eye size={14} />}{' '}
-            <span>{copiedScript ? 'Kopiert!' : 'Kopieren'}</span>
+            <span>{copiedScript ? t('security.scripts.copied') : t('security.scripts.copy')}</span>
           </button>
         </div>
         <div className="flex-grow p-4 overflow-y-auto font-mono text-[11px] leading-relaxed select-all bg-slate-950">

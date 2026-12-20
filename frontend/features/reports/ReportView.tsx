@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Report,
   Field,
@@ -86,6 +87,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   allQueries = [],
   widgetMode,
 }) => {
+  const { t } = useTranslation();
   const [detailView, setDetailView] = useState<{ targetTableId: string; recordId: any } | null>(null);
 
   // Normalize group levels
@@ -201,7 +203,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
     if (report.settings?.subtitle) {
       doc.text(report.settings.subtitle, titleX, 22);
     }
-    doc.text(`Erstellt am: ${new Date().toLocaleDateString('de-DE')}`, titleX, report.settings?.subtitle ? 27 : 22);
+    doc.text(`${t('reports.view.createdOn')} ${new Date().toLocaleDateString('de-DE')}`, titleX, report.settings?.subtitle ? 27 : 22);
 
     let finalY = Math.max(report.settings?.vectorLogoSvg ? 32 : 28, report.settings?.subtitle ? 34 : 28);
 
@@ -233,7 +235,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
         }
         doc.rect(indentX, finalY, 182 - node.level * 6, 7, 'F');
         doc.setTextColor(30, 41, 59);
-        doc.text(`[Ebene ${node.level + 1}] ${node.fieldLabel}: ${node.groupValue} (${node.totalCount} Zeilen)`, indentX + 2, finalY + 5);
+        doc.text(`[${t('reports.levelN', { level: node.level + 1 })}] ${node.fieldLabel}: ${node.groupValue} (${node.totalCount})`, indentX + 2, finalY + 5);
         finalY += 10;
       }
 
@@ -280,7 +282,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(51, 65, 85);
         const summaryText = node.summaries.map((s) => `${s.label}: ${s.value}`).join('   |   ');
-        doc.text(`[Zwischensumme ${node.fieldLabel}: ${node.groupValue}]: ${summaryText}`, indentX, finalY);
+        doc.text(`[${t('reports.view.subTotal')} ${node.fieldLabel}: ${node.groupValue}]: ${summaryText}`, indentX, finalY);
         finalY += 8;
       }
     }
@@ -299,7 +301,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       doc.rect(14, finalY, 182, 8, 'F');
       doc.setTextColor(15, 23, 42);
       const text = grandTotalSummaries.map((s) => `${s.label}: ${s.value}`).join('   |   ');
-      doc.text(`GESAMTERGEBNIS: ${text}`, 16, finalY + 5.5);
+      doc.text(`${t('reports.view.grandTotal').toUpperCase()}: ${text}`, 16, finalY + 5.5);
       finalY += 14;
     }
 
@@ -329,7 +331,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
     const ws = XLSX.utils.json_to_sheet(exportData);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Bericht');
+    XLSX.utils.book_append_sheet(wb, ws, t('reports.view.sheetName', 'Bericht'));
     XLSX.writeFile(wb, `${report.name.replace(/[^a-z0-9]/gi, '_')}.xlsx`);
   };
 
@@ -441,18 +443,21 @@ export const ReportView: React.FC<ReportViewProps> = ({
         <div className="app-ribbon-sub bg-white border-b border-slate-300 p-2 flex justify-between items-center flex-shrink-0 sticky top-0 z-20 shadow-sm no-print print:hidden">
           <div className="flex items-center gap-2 pl-2 text-xs font-bold text-slate-700">
             <Printer size={16} className="text-blue-600" />
-            <span>Berichtsvorschau (Banded Report Engine)</span>
+            <span>{t('reports.view.previewHeader', 'Berichtsvorschau (Banded Report Engine)')}</span>
             <span className="text-slate-400 font-normal">
-              | {groupLevels.length > 0 ? `${groupLevels.length}-stufig gruppiert` : 'Ohne Gruppierung'} ({data.length} Datensätze)
+              | {groupLevels.length > 0
+                ? t('reports.view.groupedLevels', '{{count}}-stufig gruppiert', { count: groupLevels.length })
+                : t('reports.view.noGroupingLabel', 'Ohne Gruppierung')}{' '}
+              ({t('reports.recordsCountPlural', { count: data.length })})
             </span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowEmailModal(true)}
               className="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded font-semibold text-xs transition-colors shadow-sm cursor-pointer"
-              title="Bericht direkt per E-Mail versenden"
+              title={t('reports.view.emailTooltip', 'Bericht direkt per E-Mail versenden')}
             >
-              <Mail size={14} /> E-Mail
+              <Mail size={14} /> {t('reports.view.emailButton')}
             </button>
             {zugferdConfig?.enabled && (
               <button
@@ -462,7 +467,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                     ? 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-600'
                     : 'bg-amber-600 hover:bg-amber-700 text-white border-amber-500 animate-pulse'
                 }`}
-                title="ZUGFeRD 2.2 / EN 16931 Konformitätsbericht prüfen"
+                title={t('reports.view.zugferdTooltip', 'ZUGFeRD 2.2 / EN 16931 Konformitätsbericht prüfen')}
               >
                 <FileCode size={14} />
                 <span>ZUGFeRD {zugferdValidation.score}%</span>
@@ -472,29 +477,29 @@ export const ReportView: React.FC<ReportViewProps> = ({
               id="report-print-profile-btn"
               onClick={() => setShowPrintProfileModal(true)}
               className="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-black font-bold px-3 py-1.5 rounded text-xs transition-all shadow-sm cursor-pointer"
-              title="Plattformunabhängiger Druck-Manager (AirPrint, CUPS, Windows Spooler, PDF/A-3b)"
+              title={t('reports.view.osPrintTooltip', 'Plattformunabhängiger Druck-Manager (AirPrint, CUPS, Windows Spooler, PDF/A-3b)')}
             >
-              <Printer size={14} /> OS Druck-Manager
+              <Printer size={14} /> {t('reports.view.osPrintButton')}
             </button>
             <button
               id="report-print-btn"
               onClick={handlePrint}
               className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white px-3 py-1.5 rounded font-semibold text-xs transition-all shadow-sm cursor-pointer"
-              title="Bericht drucken"
+              title={t('reports.view.printTooltip', 'Bericht drucken')}
             >
-              <Printer size={14} /> Drucken
+              <Printer size={14} /> {t('reports.view.printButton')}
             </button>
             <button
               onClick={handleExportExcel}
               className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded font-semibold text-xs transition-colors shadow-sm cursor-pointer"
             >
-              <FileSpreadsheet size={14} /> Excel
+              <FileSpreadsheet size={14} /> {t('reports.view.excelButton')}
             </button>
             <button
               onClick={handleExportPDF}
               className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded font-semibold text-xs transition-colors shadow-sm cursor-pointer"
             >
-              <FileText size={14} /> PDF
+              <FileText size={14} /> {t('reports.view.pdfButton')}
             </button>
           </div>
         </div>
@@ -550,10 +555,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
                       <p className="text-xs text-slate-600 font-medium">{report.settings.subtitle}</p>
                     )}
                     <div className="flex items-center gap-4 text-xs text-slate-500 font-mono pt-1">
-                      <span>Datum: {new Date().toLocaleDateString('de-DE')}</span>
+                      <span>{t('reports.din5008Letterhead.date')} {new Date().toLocaleDateString('de-DE')}</span>
                       <span>•</span>
                       <span>
-                        Uhrzeit:{' '}
+                        {t('reports.view.timeLabel', 'Uhrzeit:')}{' '}
                         {new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -572,8 +577,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
                       )}
                       <div className="text-xs text-slate-500 font-mono pt-1">
                         <span>
-                          Datum: {new Date().toLocaleDateString('de-DE')} (
-                          {new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr)
+                          {t('reports.din5008Letterhead.date')} {new Date().toLocaleDateString('de-DE')} (
+                          {new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })})
                         </span>
                       </div>
                     </div>
@@ -609,15 +614,15 @@ export const ReportView: React.FC<ReportViewProps> = ({
                         <p className="text-xs text-slate-600 font-medium">{report.settings.subtitle}</p>
                       )}
                       <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold pt-1">
-                        BERICHT • SEKTION: BERICHTSKOPF
+                        {t('reports.view.sectionReportHeader', 'BERICHT • SEKTION: BERICHTSKOPF')}
                       </p>
                     </div>
                     <div className="text-right text-xs text-slate-500 font-mono">
                       <p className="font-semibold text-slate-700">
-                        Datum: {new Date().toLocaleDateString('de-DE')}
+                        {t('reports.din5008Letterhead.date')} {new Date().toLocaleDateString('de-DE')}
                       </p>
                       <p className="text-[10px]">
-                        Uhrzeit:{' '}
+                        {t('reports.view.timeLabel', 'Uhrzeit:')}{' '}
                         {new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
@@ -670,7 +675,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
             {/* Top Carry-Over (Übertrag am Seitenanfang) if enabled */}
             {vobConfig?.enabled && vobConfig.enableCarryOver && (
               <div className="bg-slate-100 border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-700 flex justify-between items-center font-mono">
-                <span className="font-semibold text-slate-600">Übertrag von vorheriger Seite:</span>
+                <span className="font-semibold text-slate-600">{t('reports.view.carryOverFromPrev', 'Übertrag von vorheriger Seite:')}</span>
                 <span className="font-bold text-slate-900">0,00 €</span>
               </div>
             )}
@@ -700,7 +705,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
             {/* Bottom Carry-Over (Übertrag auf Folgeseite) if enabled */}
             {vobConfig?.enabled && vobConfig.enableCarryOver && (
               <div className="bg-slate-100 border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-700 flex justify-between items-center font-mono mt-2">
-                <span className="font-semibold text-slate-600">Übertrag auf Folgeseite:</span>
+                <span className="font-semibold text-slate-600">{t('reports.view.carryOverToNext', 'Übertrag auf Folgeseite:')}</span>
                 <span className="font-bold text-slate-900">
                   {new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(baseNetTotal)}
                 </span>
@@ -723,7 +728,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
             {data.length === 0 && (
               <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-lg text-slate-400">
-                Keine Daten für diesen Bericht vorhanden.
+                {t('reports.view.noData')}
               </div>
             )}
           </div>
@@ -743,7 +748,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
                           <Calculator size={16} />
-                          <span>Berichtsfuss — Gesamtergebnisse ({data.length} Datensätze gesamt)</span>
+                          <span>{t('reports.view.reportFooterGrandTotals', 'Berichtsfuss — Gesamtergebnisse ({{count}} Datensätze gesamt)', { count: data.length })}</span>
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-4 pt-1">
@@ -774,12 +779,12 @@ export const ReportView: React.FC<ReportViewProps> = ({
                 {(bandSections?.reportFooter?.signatureBox ?? true) && (
                   <div className="pt-4 grid grid-cols-2 gap-8 text-xs text-slate-600">
                     <div className="border-t border-dashed border-slate-400 pt-2">
-                      <div className="font-semibold text-slate-800">Ort, Datum / Ersteller / Bauleitung</div>
-                      <div className="text-[10px] text-slate-400">Geprüft & Freigegeben</div>
+                      <div className="font-semibold text-slate-800">{t('reports.view.sigCreatorLabel', 'Ort, Datum / Ersteller / Bauleitung')}</div>
+                      <div className="text-[10px] text-slate-400">{t('reports.view.sigCreatorSub', 'Geprüft & Freigegeben')}</div>
                     </div>
                     <div className="border-t border-dashed border-slate-400 pt-2">
-                      <div className="font-semibold text-slate-800">Ort, Datum / Auftraggeber / Prüfer</div>
-                      <div className="text-[10px] text-slate-400">Zur Kenntnis genommen & akzeptiert</div>
+                      <div className="font-semibold text-slate-800">{t('reports.view.sigClientLabel', 'Ort, Datum / Auftraggeber / Prüfer')}</div>
+                      <div className="text-[10px] text-slate-400">{t('reports.view.sigClientSub', 'Zur Kenntnis genommen & akzeptiert')}</div>
                     </div>
                   </div>
                 )}

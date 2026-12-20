@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database, Layout, Layers, Code, Plus, Shield, Copy, Check, FileCheck, QrCode } from 'lucide-react';
 
 interface PromoInteractiveShowcaseProps {
@@ -6,6 +7,7 @@ interface PromoInteractiveShowcaseProps {
 }
 
 export const PromoInteractiveShowcase: React.FC<PromoInteractiveShowcaseProps> = ({ device }) => {
+  const { t } = useTranslation();
   const [selectedFeature, setSelectedFeature] = useState<'schema' | 'forms' | 'einvoice' | 'export'>('schema');
   const [selectedLang, setSelectedLang] = useState<'react-node' | 'dotnet' | 'python' | 'sql'>('react-node');
   const [schemaFields, setSchemaFields] = useState<Array<{ name: string; type: string }>>([
@@ -151,10 +153,10 @@ WHERE table_name = 'rechnungen';`
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-2xl font-black text-white flex items-center gap-2">
-            Interaktiver Live-Showroom &amp; Code-Engine
+            {t('dashboard.promo.showcase.title')}
           </h3>
           <p className="text-xs text-slate-400">
-            Erleben Sie live, wie Schema-Änderungen in Echtzeit sofortigen, validierten Quellcode und Formularmasken erzeugen.
+            {t('dashboard.promo.showcase.subtitle')}
           </p>
         </div>
       </div>
@@ -177,7 +179,7 @@ WHERE table_name = 'rechnungen';`
             https://dbstudio.pro/app/sandbox-live
           </div>
           <div className="text-slate-500 text-[10px] uppercase font-bold tracking-widest hidden sm:block">
-            In-Browser Compiler
+            {t('dashboard.promo.showcase.compiler_badge')}
           </div>
         </div>
 
@@ -186,10 +188,10 @@ WHERE table_name = 'rechnungen';`
           {/* Sub-Feature Tabs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[
-              { id: 'schema', label: '1. Tabellen & Schema', icon: Database },
-              { id: 'forms', label: '2. Formulare & Rollen', icon: Layout },
-              { id: 'einvoice', label: '3. E-Invoicing / DACH', icon: FileCheck },
-              { id: 'export', label: '4. Code Export (Multi-Lang)', icon: Code }
+              { id: 'schema', label: t('dashboard.promo.showcase.tab_schema'), icon: Database },
+              { id: 'forms', label: t('dashboard.promo.showcase.tab_forms'), icon: Layout },
+              { id: 'einvoice', label: t('dashboard.promo.showcase.tab_einvoice'), icon: FileCheck },
+              { id: 'export', label: t('dashboard.promo.showcase.tab_export'), icon: Code }
             ].map(tab => {
               const TabIcon = tab.icon;
               return (
@@ -213,42 +215,42 @@ WHERE table_name = 'rechnungen';`
           {selectedFeature === 'schema' && (
             <div className="space-y-4 animate-fadeIn">
               <div className="bg-indigo-950/30 p-3 rounded-lg border border-indigo-900/40 text-xs text-indigo-200">
-                💡 <strong>Echtzeit-Schema-Builder:</strong> Fügen Sie Felder hinzu. Das Datenmodell wird sofort im Code-Export Tab in echtes TypeScript, C#, Python und SQL übersetzt!
+                💡 <strong>{t('dashboard.promo.showcase.schema_tip_bold')}</strong>{t('dashboard.promo.showcase.schema_tip_text')}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-                  <h4 className="text-xs font-bold uppercase text-slate-300 tracking-wide">Feld hinzufügen</h4>
+                  <h4 className="text-xs font-bold uppercase text-slate-300 tracking-wide">{t('dashboard.promo.showcase.add_field')}</h4>
                   <div className="space-y-2">
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-1 font-medium">Spaltenname</label>
+                      <label className="block text-[10px] text-slate-400 mb-1 font-medium">{t('dashboard.promo.showcase.col_name')}</label>
                       <input 
                         type="text" 
                         value={newFieldName}
                         onChange={e => setNewFieldName(e.target.value)}
-                        placeholder="z.B. rabatt, steuer_id, lieferdatum" 
+                        placeholder={t('dashboard.promo.showcase.col_name_ph')} 
                         className="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-500 font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-400 mb-1 font-medium">Datentyp</label>
+                      <label className="block text-[10px] text-slate-400 mb-1 font-medium">{t('dashboard.promo.showcase.col_type')}</label>
                       <select 
                         value={newFieldType}
                         onChange={e => setNewFieldType(e.target.value)}
                         className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1.5 text-xs text-slate-200 outline-none focus:border-indigo-500 cursor-pointer"
                       >
-                        <option value="varchar">VARCHAR(255) / Text</option>
-                        <option value="decimal">DECIMAL(12,2) / Währung</option>
-                        <option value="integer">INTEGER / Ganzzahl</option>
-                        <option value="boolean">BOOLEAN / Checkbox</option>
-                        <option value="timestamp">TIMESTAMP / Datum</option>
+                        <option value="varchar">{t('dashboard.promo.showcase.type_varchar')}</option>
+                        <option value="decimal">{t('dashboard.promo.showcase.type_decimal')}</option>
+                        <option value="integer">{t('dashboard.promo.showcase.type_integer')}</option>
+                        <option value="boolean">{t('dashboard.promo.showcase.type_boolean')}</option>
+                        <option value="timestamp">{t('dashboard.promo.showcase.type_timestamp')}</option>
                       </select>
                     </div>
                     <button 
                       onClick={addSchemaField}
                       className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded py-2 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
                     >
-                      <Plus size={14} /> Spalte hinzufügen
+                      <Plus size={14} /> {t('dashboard.promo.showcase.add_col_btn')}
                     </button>
                   </div>
                 </div>
@@ -256,7 +258,7 @@ WHERE table_name = 'rechnungen';`
                 <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
                   <div className="flex justify-between items-center mb-2 pb-2 border-b border-slate-800">
                     <span className="text-xs font-bold font-mono text-indigo-400">table: rechnungen</span>
-                    <span className="text-[10px] text-slate-400 font-mono">{schemaFields.length} Spalten</span>
+                    <span className="text-[10px] text-slate-400 font-mono">{t('dashboard.promo.showcase.cols_count', { count: schemaFields.length })}</span>
                   </div>
                   <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
                     {schemaFields.map((field, index) => (
@@ -276,31 +278,31 @@ WHERE table_name = 'rechnungen';`
             <div className="space-y-4 animate-fadeIn">
               <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 max-w-xl mx-auto space-y-4">
                 <div className="flex justify-between items-center border-b border-slate-800 pb-2">
-                  <span className="text-xs font-bold text-white">Formular-Vorschau (Live-Binding)</span>
+                  <span className="text-xs font-bold text-white">{t('dashboard.promo.showcase.form_preview')}</span>
                   <span className="text-[10px] text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-2 py-0.5 rounded font-semibold">
-                    RLS / Role-Security Aktiv
+                    {t('dashboard.promo.showcase.rls_active')}
                   </span>
                 </div>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1">Empfänger / Firma</label>
+                    <label className="block text-xs text-slate-400 mb-1">{t('dashboard.promo.showcase.f_company')}</label>
                     <input type="text" disabled value="Musterbau GmbH & Co. KG" className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-slate-300" />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Netto-Betrag (€)</label>
+                      <label className="block text-xs text-slate-400 mb-1">{t('dashboard.promo.showcase.f_net')}</label>
                       <input type="text" disabled value="14.850,00" className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-slate-300 font-mono" />
                     </div>
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">MwSt. (19%)</label>
+                      <label className="block text-xs text-slate-400 mb-1">{t('dashboard.promo.showcase.f_vat')}</label>
                       <input type="text" disabled value="2.821,50" className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-slate-300 font-mono" />
                     </div>
                   </div>
                   <div className="border border-indigo-900/60 bg-indigo-950/30 rounded-lg p-3 space-y-1">
                     <div className="flex items-center gap-1 text-[11px] font-bold text-indigo-300">
-                      <Shield size={12} /> Freigabe-Stufe (Nur Buchhaltung &amp; GF)
+                      <Shield size={12} /> {t('dashboard.promo.showcase.f_approval')}
                     </div>
-                    <span className="text-[10px] text-slate-400 block">Status: Freigegeben für Rechnungsversand (ZUGFeRD 2.3 XML)</span>
+                    <span className="text-[10px] text-slate-400 block">{t('dashboard.promo.showcase.f_status')}</span>
                   </div>
                 </div>
               </div>
@@ -316,7 +318,7 @@ WHERE table_name = 'rechnungen';`
                     <FileCheck size={16} /> ZUGFeRD 2.3 &amp; XRechnung 3.0
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Vollständige Konformität nach EN16931 für Deutschland &amp; Österreich. Erzeugt hybride PDF/A-3 Rechnungen mit eingebettetem XML-Datensatz.
+                    {t('dashboard.promo.showcase.einv_zugferd_desc')}
                   </p>
                   <div className="p-2.5 bg-slate-900 rounded border border-slate-800 text-[11px] font-mono text-emerald-300">
                     &lt;rsm:CrossIndustryInvoice&gt;<br />
@@ -327,14 +329,14 @@ WHERE table_name = 'rechnungen';`
 
                 <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                   <div className="flex items-center gap-2 text-rose-400 font-bold text-xs">
-                    <QrCode size={16} /> Schweizer QR-Rechnung (Swiss QR-Bill)
+                    <QrCode size={16} /> {t('dashboard.promo.showcase.einv_swiss_title')}
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Offizieller Zahlteil mit Schweizer Kreuz, QR-IBAN, Referenznummer und Betrag in CHF / EUR.
+                    {t('dashboard.promo.showcase.einv_swiss_desc')}
                   </p>
                   <div className="p-2.5 bg-slate-900 rounded border border-slate-800 text-[11px] text-slate-300 flex items-center justify-between">
-                    <span>Validierung: ISO 20022 Standard</span>
-                    <span className="text-emerald-400 font-bold">100% Gültig ✔</span>
+                    <span>{t('dashboard.promo.showcase.einv_swiss_val')}</span>
+                    <span className="text-emerald-400 font-bold">{t('dashboard.promo.showcase.einv_swiss_ok')}</span>
                   </div>
                 </div>
               </div>
@@ -346,7 +348,7 @@ WHERE table_name = 'rechnungen';`
             <div className="space-y-4 animate-fadeIn">
               <div className="flex justify-between items-center flex-wrap gap-2">
                 <p className="text-xs text-slate-400">
-                  Kompilierbarer Quellcode für Ihr definiertes Schema:
+                  {t('dashboard.promo.showcase.export_desc')}
                 </p>
                 <div className="bg-slate-950 border border-slate-800 p-0.5 rounded-lg flex text-xs font-bold">
                   {[
@@ -371,12 +373,12 @@ WHERE table_name = 'rechnungen';`
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex flex-col h-64">
                   <div className="bg-slate-900 border-b border-slate-800/80 px-3 py-1.5 flex justify-between items-center">
-                    <span className="text-xs text-indigo-400 font-mono font-bold">Backend / Server</span>
+                    <span className="text-xs text-indigo-400 font-mono font-bold">{t('dashboard.promo.showcase.backend_server')}</span>
                     <button 
                       onClick={() => copyToClipboard(codeSnippets[selectedLang].server)}
                       className="text-[10px] text-slate-400 hover:text-white bg-slate-950 border border-slate-800 px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer"
                     >
-                      <Copy size={10} /> Kopieren
+                      <Copy size={10} /> {t('dashboard.promo.showcase.copy')}
                     </button>
                   </div>
                   <pre className="p-3 text-[10px] font-mono text-slate-300 overflow-auto flex-1 leading-relaxed whitespace-pre bg-slate-950/90">
@@ -386,12 +388,12 @@ WHERE table_name = 'rechnungen';`
 
                 <div className="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex flex-col h-64">
                   <div className="bg-slate-900 border-b border-slate-800/80 px-3 py-1.5 flex justify-between items-center">
-                    <span className="text-xs text-indigo-400 font-mono font-bold">Client / Entity Model</span>
+                    <span className="text-xs text-indigo-400 font-mono font-bold">{t('dashboard.promo.showcase.client_model')}</span>
                     <button 
                       onClick={() => copyToClipboard(codeSnippets[selectedLang].client)}
                       className="text-[10px] text-slate-400 hover:text-white bg-slate-950 border border-slate-800 px-2 py-0.5 rounded flex items-center gap-1 cursor-pointer"
                     >
-                      <Copy size={10} /> Kopieren
+                      <Copy size={10} /> {t('dashboard.promo.showcase.copy')}
                     </button>
                   </div>
                   <pre className="p-3 text-[10px] font-mono text-slate-300 overflow-auto flex-1 leading-relaxed whitespace-pre bg-slate-950/90">
@@ -402,7 +404,7 @@ WHERE table_name = 'rechnungen';`
 
               {copied && (
                 <div className="text-center text-xs text-emerald-400 font-bold bg-emerald-950/30 py-2 rounded border border-emerald-800 flex items-center justify-center gap-1.5">
-                  <Check size={14} /> Quellcode erfolgreich in die Zwischenablage kopiert!
+                  <Check size={14} /> {t('dashboard.promo.showcase.copied_msg')}
                 </div>
               )}
             </div>

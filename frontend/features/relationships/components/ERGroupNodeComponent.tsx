@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Handle, Position } from '@xyflow/react';
 import { LocalInput, LocalTextarea } from '../../../components/canvas/LocalInputs';
 
 export const ERGroupNodeComponent = ({ data }: any) => {
+  const { t } = useTranslation();
   const { group, width, height, onNameChange, onCommentChange, onSelectMembers, onToggleCollapse, tablesInGroup, onColorChange } = data;
   const isCollapsed = group.isCollapsed;
 
@@ -67,11 +69,11 @@ export const ERGroupNodeComponent = ({ data }: any) => {
             className="shrink-0 text-[10px] bg-white/20 hover:bg-white/30 text-white px-2.5 py-0.5 rounded-md transition-all font-semibold shadow-sm hover:shadow"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            Maximieren
+            {t('relationships.group_node.maximize')}
           </button>
         </div>
-        <div className="px-3 py-2 text-[10px] opacity-70 font-sans truncate" title={tablesInGroup?.join(', ') || 'Keine Tabellen'}>
-          {tablesInGroup && tablesInGroup.length > 0 ? `${tablesInGroup.length} Tabellen: ${tablesInGroup.join(', ')}` : 'Keine Tabellen'}
+        <div className="px-3 py-2 text-[10px] opacity-70 font-sans truncate" title={tablesInGroup?.join(', ') || t('relationships.group_node.no_tables')}>
+          {tablesInGroup && tablesInGroup.length > 0 ? t('relationships.group_node.tables_count', { count: tablesInGroup.length, names: tablesInGroup.join(', ') }) : t('relationships.group_node.no_tables')}
         </div>
       </div>
     );
@@ -88,7 +90,7 @@ export const ERGroupNodeComponent = ({ data }: any) => {
               className="bg-transparent font-bold text-xs outline-none w-full text-slate-800 dark:text-slate-200 border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-purple-500 font-sans tracking-tight truncate"
               value={group.name}
               onChange={(e: any) => onNameChange(group.id, e.target.value)}
-              placeholder="Gruppenname"
+              placeholder={t('relationships.group_node.name_placeholder')}
               onMouseDown={(e: any) => e.stopPropagation()} // Prevent node drag when typing
             />
           </div>
@@ -109,25 +111,25 @@ export const ERGroupNodeComponent = ({ data }: any) => {
             <button
               onClick={onSelectMembers}
               className="shrink-0 text-[10px] bg-slate-200/60 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded transition-all font-medium border border-slate-300/50 dark:border-slate-750"
-              title="Alle Tabellen in dieser Gruppe markieren"
+              title={t('relationships.group_node.select_all_title')}
               onMouseDown={(e) => e.stopPropagation()}
             >
-              Alle wählen
+              {t('relationships.group_node.select_all')}
             </button>
             <button
               onClick={() => onToggleCollapse(group.id)}
               className="shrink-0 text-[10px] bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-600 dark:text-purple-400 px-2 py-0.5 rounded transition-all font-semibold border border-purple-200/40"
-              title="Gruppe minimieren"
+              title={t('relationships.group_node.minimize_title')}
               onMouseDown={(e) => e.stopPropagation()}
             >
-              Minimieren
+              {t('relationships.group_node.minimize')}
             </button>
           </div>
         </div>
         <LocalTextarea
           className="text-[11px] outline-none w-full resize-none leading-relaxed border rounded p-1.5 bg-white/90 dark:bg-slate-900/90 shadow-sm text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 focus:border-purple-500 placeholder-slate-400 font-sans h-12 shrink-0"
           value={group.comment || ''}
-          placeholder="Kommentar hinzufügen..."
+          placeholder={t('relationships.group_node.comment_placeholder')}
           onChange={(e: any) => onCommentChange(group.id, e.target.value)}
           onMouseDown={(e: any) => e.stopPropagation()} // Prevent node drag when typing
         />

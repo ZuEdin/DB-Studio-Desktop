@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Din5008Config } from '../../../types';
 import { Building2, Mail, Phone, Calendar, Hash, FileText } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
   companyLogoUrl,
   reportName,
 }) => {
+  const { t } = useTranslation();
   if (!config || !config.enabled) return null;
 
   const isFormB = config.formType === 'FormB';
@@ -30,7 +32,7 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
             title="DIN 5008 Falzmarke 1"
           >
             <div className="w-3.5 h-[0.75px] bg-slate-500" />
-            <span className="text-[7px] text-slate-400 uppercase tracking-tighter opacity-70">Falz 1</span>
+            <span className="text-[7px] text-slate-400 uppercase tracking-tighter opacity-70">{t('reports.din5008Letterhead.fold1', 'Falz 1')}</span>
           </div>
 
           {/* Lochmarke Mitte (148.5mm) */}
@@ -40,7 +42,7 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
             title="DIN 5008 Lochmarke (Blattmitte)"
           >
             <div className="w-5 h-[1px] bg-slate-700" />
-            <span className="text-[7px] text-slate-500 font-bold uppercase tracking-tighter opacity-80">Loch</span>
+            <span className="text-[7px] text-slate-500 font-bold uppercase tracking-tighter opacity-80">{t('reports.din5008Letterhead.punch', 'Loch')}</span>
           </div>
 
           {/* Falzmarke 2 (Form B: 210mm, Form A: 192mm) */}
@@ -50,7 +52,7 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
             title="DIN 5008 Falzmarke 2"
           >
             <div className="w-3.5 h-[0.75px] bg-slate-500" />
-            <span className="text-[7px] text-slate-400 uppercase tracking-tighter opacity-70">Falz 2</span>
+            <span className="text-[7px] text-slate-400 uppercase tracking-tighter opacity-70">{t('reports.din5008Letterhead.fold2', 'Falz 2')}</span>
           </div>
         </div>
       )}
@@ -70,7 +72,7 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
             }`}
           >
             <div className="text-[9px] text-slate-400 font-semibold mb-1 uppercase tracking-wider">
-              Empfänger (Fensterbrief DIN 5008 {config.formType})
+              {t('reports.din5008Letterhead.recipientWindow', 'Empfänger (Fensterbrief DIN 5008 {{form}})', { form: config.formType })}
             </div>
             <pre className="font-sans whitespace-pre-wrap font-medium">
               {config.recipientAddress ||
@@ -93,42 +95,42 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
           {/* Reference Info Block */}
           <div className="w-full bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs space-y-1.5 shadow-2xs">
             <div className="font-bold text-slate-800 border-b border-slate-200 pb-1 flex items-center justify-between">
-              <span>Geschäftsangaben</span>
+              <span>{t('reports.din5008Letterhead.businessDetails', 'Geschäftsangaben')}</span>
               <span className="text-[10px] text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-mono">
                 DIN 5008
               </span>
             </div>
 
             <div className="flex justify-between text-[11px]">
-              <span className="text-slate-500">Unser Zeichen:</span>
+              <span className="text-slate-500">{t('reports.din5008Letterhead.ourRef', 'Unser Zeichen:')}</span>
               <span className="font-mono font-semibold text-slate-800">
                 {config.infoblock?.ourRef || 'MB/BL-2026'}
               </span>
             </div>
 
             <div className="flex justify-between text-[11px]">
-              <span className="text-slate-500">Kundennummer:</span>
+              <span className="text-slate-500">{t('reports.din5008Letterhead.customerNo')}</span>
               <span className="font-mono font-semibold text-slate-800">
                 {config.infoblock?.customerNo || 'KD-9042'}
               </span>
             </div>
 
             <div className="flex justify-between text-[11px]">
-              <span className="text-slate-500">Vorgangs-/Rechnungs-Nr.:</span>
+              <span className="text-slate-500">{t('reports.din5008Letterhead.invoiceNo', 'Vorgangs-/Rechnungs-Nr.:')}</span>
               <span className="font-mono font-bold text-indigo-700">
                 {config.infoblock?.invoiceNo || 'RE-2026-0814'}
               </span>
             </div>
 
             <div className="flex justify-between text-[11px]">
-              <span className="text-slate-500">Projekt-/Baustellen-Nr.:</span>
+              <span className="text-slate-500">{t('reports.din5008Letterhead.projectNo', 'Projekt-/Baustellen-Nr.:')}</span>
               <span className="font-mono text-slate-800">
                 {config.infoblock?.projectNo || 'BV-BER-Nord-04'}
               </span>
             </div>
 
             <div className="flex justify-between text-[11px] border-t border-slate-200 pt-1">
-              <span className="text-slate-500">Datum:</span>
+              <span className="text-slate-500">{t('reports.din5008Letterhead.date')}</span>
               <span className="font-semibold text-slate-800">
                 {config.infoblock?.date || new Date().toLocaleDateString('de-DE')}
               </span>
@@ -142,7 +144,7 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
         <h1 className="text-xl font-bold text-slate-900 tracking-tight">{reportName}</h1>
         {config.infoblock?.servicePeriod && (
           <p className="text-xs text-slate-500 mt-0.5">
-            Leistungszeitraum: {config.infoblock.servicePeriod}
+            {t('reports.din5008Letterhead.servicePeriod', 'Leistungszeitraum: {{period}}', { period: config.infoblock.servicePeriod })}
           </p>
         )}
       </div>
@@ -151,6 +153,7 @@ export const Din5008Letterhead: React.FC<Din5008LetterheadProps> = ({
 };
 
 export const Din5008ThreeColumnFooter: React.FC<{ config?: Din5008Config }> = ({ config }) => {
+  const { t } = useTranslation();
   if (!config || !config.enabled || !config.threeColumnFooter) return null;
 
   const f = config.threeColumnFooter;
@@ -158,21 +161,21 @@ export const Din5008ThreeColumnFooter: React.FC<{ config?: Din5008Config }> = ({
   return (
     <div className="w-full mt-10 pt-4 border-t-2 border-slate-300 grid grid-cols-3 gap-4 text-[10px] text-slate-600 font-sans leading-normal bg-slate-50/70 p-3 rounded-b-lg">
       <div>
-        <div className="font-bold text-slate-800 mb-0.5">{f.col1Title || 'Firmensitz & Register'}</div>
+        <div className="font-bold text-slate-800 mb-0.5">{f.col1Title || t('reports.din5008Letterhead.footerCol1Title', 'Firmensitz & Register')}</div>
         <div className="whitespace-pre-line">
           {f.col1Text || 'Musterbau GmbH\nAmtsgericht Charlottenburg HRB 99882\nGeschäftsführer: Dipl.-Ing. H. Weber'}
         </div>
       </div>
 
       <div>
-        <div className="font-bold text-slate-800 mb-0.5">{f.col2Title || 'Bankverbindung'}</div>
+        <div className="font-bold text-slate-800 mb-0.5">{f.col2Title || t('reports.din5008Letterhead.footerCol2Title', 'Bankverbindung')}</div>
         <div className="whitespace-pre-line font-mono text-[9.5px]">
           {f.col2Text || 'Deutsche Bau-Kreditbank\nIBAN: DE89 1007 0000 0123 4567 89\nBIC: DEUTDEDDBAU'}
         </div>
       </div>
 
       <div>
-        <div className="font-bold text-slate-800 mb-0.5">{f.col3Title || 'Steuer & Finanzamt'}</div>
+        <div className="font-bold text-slate-800 mb-0.5">{f.col3Title || t('reports.din5008Letterhead.footerCol3Title', 'Steuer & Finanzamt')}</div>
         <div className="whitespace-pre-line">
           {f.col3Text || 'Steuernummer: 27/123/45678\nUSt-IdNr.: DE 302 918 273\nGläubiger-ID: DE98ZZZ00000123456'}
         </div>

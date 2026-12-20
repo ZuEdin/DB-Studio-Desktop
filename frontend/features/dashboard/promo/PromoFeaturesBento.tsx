@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database, Layout, Cpu, FileCheck, Layers, ChevronRight, HardDrive, RefreshCw, Sparkles, FileSpreadsheet } from 'lucide-react';
 
 interface PromoFeaturesBentoProps {
@@ -6,18 +7,19 @@ interface PromoFeaturesBentoProps {
 }
 
 export const PromoFeaturesBento: React.FC<PromoFeaturesBentoProps> = ({ onNavigate }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-8 max-w-6xl mx-auto">
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-slate-950 border border-indigo-500/30 rounded-full text-xs text-indigo-300 font-semibold">
           <Sparkles size={12} className="text-indigo-400" />
-          <span>Vollwertiges Low-Code &amp; Database Engineering Arsenal</span>
+          <span>{t('dashboard.promo.bento.badge')}</span>
         </div>
         <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-          6 Gründe, warum Entwickler DB Studio als Geheimwaffe nutzen
+          {t('dashboard.promo.bento.title')}
         </h3>
         <p className="text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Von der visuellen Modellierung über den clientseitigen Access-Binärimport bis hin zur automatisierten DACH-Fakturierung und .NET 10 Codegenerierung.
+          {t('dashboard.promo.bento.subtitle')}
         </p>
       </div>
 
@@ -29,17 +31,17 @@ export const PromoFeaturesBento: React.FC<PromoFeaturesBentoProps> = ({ onNaviga
               <Database size={22} />
             </div>
             <h4 className="font-extrabold text-white text-base group-hover:text-amber-400 transition-colors">
-              1. Visueller Schema- &amp; Tabellen-Builder
+              {t('dashboard.promo.bento.c1_title')}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Definieren Sie Primärschlüssel, Fremdschlüssel-Relationen (1:n, n:m), Constraints und berechnete Formeln mit automatischer Normalisierungsprüfung.
+              {t('dashboard.promo.bento.c1_desc')}
             </p>
           </div>
           <button 
             onClick={() => onNavigate('table_create')} 
             className="text-xs text-slate-300 hover:text-white font-bold flex items-center gap-1.5 mt-6 pt-4 border-t border-slate-900 cursor-pointer"
           >
-            Tabelle erstellen <ChevronRight size={14} />
+            {t('dashboard.promo.bento.c1_btn')} <ChevronRight size={14} />
           </button>
         </div>
 
@@ -50,17 +52,17 @@ export const PromoFeaturesBento: React.FC<PromoFeaturesBentoProps> = ({ onNaviga
               <FileSpreadsheet size={22} />
             </div>
             <h4 className="font-extrabold text-white text-base group-hover:text-emerald-400 transition-colors">
-              2. 100% In-Browser Access-Migration
+              {t('dashboard.promo.bento.c2_title')}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Direktes binäres Parsing von <code className="text-emerald-300 font-mono">.mdb</code> und <code className="text-emerald-300 font-mono">.accdb</code> Dateien ohne Server-Upload. Liest Tabellen, MSysQueries und generiert moderne Webmasken.
+              {t('dashboard.promo.bento.c2_desc_1')}<code className="text-emerald-300 font-mono">.mdb</code>{t('dashboard.promo.bento.c2_desc_2')}<code className="text-emerald-300 font-mono">.accdb</code>{t('dashboard.promo.bento.c2_desc_3')}
             </p>
           </div>
           <button 
             onClick={() => onNavigate('table_create')} 
             className="text-xs text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1.5 mt-6 pt-4 border-t border-slate-900 cursor-pointer"
           >
-            Access-Import testen <ChevronRight size={14} />
+            {t('dashboard.promo.bento.c2_btn')} <ChevronRight size={14} />
           </button>
         </div>
 
@@ -71,17 +73,17 @@ export const PromoFeaturesBento: React.FC<PromoFeaturesBentoProps> = ({ onNaviga
               <Layout size={22} />
             </div>
             <h4 className="font-extrabold text-white text-base group-hover:text-indigo-400 transition-colors">
-              3. Drag-&amp;-Drop Formular-Studio
+              {t('dashboard.promo.bento.c3_title')}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Erstellen Sie mehrspaltige Eingabemasken mit Rollenberechtigungen (RBAC), Subforms für Master-Detail-Daten und dynamischen Sichtbarkeitsregeln.
+              {t('dashboard.promo.bento.c3_desc')}
             </p>
           </div>
           <button 
             onClick={() => onNavigate('create_form')} 
             className="text-xs text-slate-300 hover:text-white font-bold flex items-center gap-1.5 mt-6 pt-4 border-t border-slate-900 cursor-pointer"
           >
-            Formular entwerfen <ChevronRight size={14} />
+            {t('dashboard.promo.bento.c3_btn')} <ChevronRight size={14} />
           </button>
         </div>
 
@@ -92,17 +94,17 @@ export const PromoFeaturesBento: React.FC<PromoFeaturesBentoProps> = ({ onNaviga
               <Cpu size={22} />
             </div>
             <h4 className="font-extrabold text-white text-base group-hover:text-sky-400 transition-colors">
-              4. Abfrage-Designer &amp; QBE-Grid
+              {t('dashboard.promo.bento.c4_title')}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Visueller QBE-Grid-Editor im Access-Stil, Joins, Aggregationen (SUM, AVG, COUNT), Parameterabfragen und direkter SQL-Editor mit Syntax-Highlighting.
+              {t('dashboard.promo.bento.c4_desc')}
             </p>
           </div>
           <button 
             onClick={() => onNavigate('query_designer')} 
             className="text-xs text-slate-300 hover:text-white font-bold flex items-center gap-1.5 mt-6 pt-4 border-t border-slate-900 cursor-pointer"
           >
-            SQL-Abfrage bauen <ChevronRight size={14} />
+            {t('dashboard.promo.bento.c4_btn')} <ChevronRight size={14} />
           </button>
         </div>
 
@@ -113,17 +115,17 @@ export const PromoFeaturesBento: React.FC<PromoFeaturesBentoProps> = ({ onNaviga
               <FileCheck size={22} />
             </div>
             <h4 className="font-extrabold text-white text-base group-hover:text-rose-400 transition-colors">
-              5. DACH E-Invoicing &amp; Compliance
+              {t('dashboard.promo.bento.c5_title')}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              ZUGFeRD 2.3, XRechnung 3.0 und Schweizer QR-Rechnung direkt in Berichten integriert – 100% rechtskonform nach EN 16931 für B2B &amp; B2G.
+              {t('dashboard.promo.bento.c5_desc')}
             </p>
           </div>
           <button 
             onClick={() => onNavigate('create_report')} 
             className="text-xs text-slate-300 hover:text-white font-bold flex items-center gap-1.5 mt-6 pt-4 border-t border-slate-900 cursor-pointer"
           >
-            Rechnung / Bericht anlegen <ChevronRight size={14} />
+            {t('dashboard.promo.bento.c5_btn')} <ChevronRight size={14} />
           </button>
         </div>
 
@@ -134,14 +136,14 @@ export const PromoFeaturesBento: React.FC<PromoFeaturesBentoProps> = ({ onNaviga
               <Layers size={22} />
             </div>
             <h4 className="font-extrabold text-white text-base group-hover:text-purple-400 transition-colors">
-              6. .NET 10, Node &amp; Multi-DB Export
+              {t('dashboard.promo.bento.c6_title')}
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Generieren Sie DDL für PostgreSQL, SQLite, MySQL, MSSQL und Oracle sowie vollständige Backends in C# EF Core, Express oder Python FastAPI.
+              {t('dashboard.promo.bento.c6_desc')}
             </p>
           </div>
           <div className="text-xs text-purple-300 font-bold flex items-center gap-1.5 mt-6 pt-4 border-t border-slate-900">
-            <RefreshCw size={12} className="animate-spin" /> Echter Quellcode ohne Lock-in
+            <RefreshCw size={12} className="animate-spin" /> {t('dashboard.promo.bento.c6_tag')}
           </div>
         </div>
       </div>

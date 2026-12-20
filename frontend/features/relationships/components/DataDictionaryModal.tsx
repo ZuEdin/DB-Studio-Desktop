@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Relationship, TableGroup } from '../../../types/index';
 import { SchemaDocumentationService } from '../services/schemaDocumentationService';
 import { 
@@ -28,6 +29,7 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [activeFormat, setActiveFormat] = useState<'markdown' | 'prisma' | 'typespec'>('markdown');
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -62,7 +64,7 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
     printWindow.document.write(`
       <html>
         <head>
-          <title>Datenbank Data Dictionary</title>
+          <title>${t('relationships.dictionary.print_title')}</title>
           <style>
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #111; }
             h1 { font-size: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
@@ -91,8 +93,8 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
               <BookOpen size={20} />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">Data-Dictionary & Dokumentation</h2>
-              <p className="text-xs text-neutral-500">Automatisches Schema-Handbuch, Prisma ORM Models & TypeSpec Definitionen</p>
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{t('relationships.dictionary.title')}</h2>
+              <p className="text-xs text-neutral-500">{t('relationships.dictionary.subtitle')}</p>
             </div>
           </div>
           <button 
@@ -114,7 +116,7 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
             }`}
           >
             <FileText size={14} />
-            Markdown Data-Dictionary
+            {t('relationships.dictionary.tab_markdown')}
           </button>
           <button
             onClick={() => setActiveFormat('prisma')}
@@ -125,7 +127,7 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
             }`}
           >
             <Layers size={14} />
-            Prisma Schema (.prisma)
+            {t('relationships.dictionary.tab_prisma')}
           </button>
           <button
             onClick={() => setActiveFormat('typespec')}
@@ -136,7 +138,7 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
             }`}
           >
             <Code size={14} />
-            TypeSpec REST / API Schema
+            {t('relationships.dictionary.tab_typespec')}
           </button>
         </div>
 
@@ -148,21 +150,21 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
               className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 flex items-center gap-1.5 transition-colors"
             >
               <Printer size={13} />
-              <span>Drucken</span>
+              <span>{t('relationships.dictionary.print')}</span>
             </button>
             <button
               onClick={handleCopy}
               className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 flex items-center gap-1.5 transition-colors"
             >
               {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-              <span>Kopieren</span>
+              <span>{t('relationships.dictionary.copy')}</span>
             </button>
             <button
               onClick={handleDownload}
               className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 flex items-center gap-1.5 transition-colors"
             >
               <Download size={13} />
-              <span>Herunterladen</span>
+              <span>{t('relationships.dictionary.download')}</span>
             </button>
           </div>
 
@@ -177,13 +179,13 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
         {/* Footer */}
         <div className="p-3 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex items-center justify-between">
           <span className="text-[11px] text-neutral-500">
-            Exportiert alle Tabellen, Typen, Constraints, Relationen und Feld-Kommentare
+            {t('relationships.dictionary.footer_info')}
           </span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 bg-neutral-800 hover:bg-neutral-900 dark:bg-neutral-200 dark:hover:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg transition-colors"
           >
-            Schließen
+            {t('relationships.dictionary.close')}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, Plus, Trash2 } from 'lucide-react';
 import { Field, ReportSummary } from '../../../types/index';
 
@@ -15,19 +16,20 @@ export const ReportSummariesTab: React.FC<ReportSummariesTabProps> = ({
   onAddSummary,
   onRemoveSummary,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <div>
         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1">
-          <Calculator size={14} /> Aggregationen &amp; Gesamtergebnisse
+          <Calculator size={14} /> {t('reports.summariesTab.title')}
         </h3>
         <p className="text-[11px] text-slate-500 mb-3">
-          Wählen Sie Spalten und Berechnungsfunktionen für automatische Summenzeilen.
+          {t('reports.summariesTab.description')}
         </p>
 
         <div className="grid grid-cols-12 gap-2 mb-4 bg-slate-50 p-2.5 rounded border border-slate-200">
           <div className="col-span-6">
-            <label className="block text-[10px] text-slate-500 mb-1 font-semibold">Spalte</label>
+            <label className="block text-[10px] text-slate-500 mb-1 font-semibold">{t('reports.summariesTab.columnLabel')}</label>
             <select
               id="summary-field-select"
               className="w-full border border-slate-300 rounded p-1.5 text-xs bg-white"
@@ -40,16 +42,16 @@ export const ReportSummariesTab: React.FC<ReportSummariesTabProps> = ({
             </select>
           </div>
           <div className="col-span-4">
-            <label className="block text-[10px] text-slate-500 mb-1 font-semibold">Funktion</label>
+            <label className="block text-[10px] text-slate-500 mb-1 font-semibold">{t('reports.summariesTab.functionLabel')}</label>
             <select
               id="summary-calc-select"
               className="w-full border border-slate-300 rounded p-1.5 text-xs bg-white font-mono"
             >
-              <option value="SUM">SUM (Summe)</option>
-              <option value="COUNT">COUNT (Anzahl)</option>
-              <option value="AVG">AVG (Mittelwert)</option>
-              <option value="MIN">MIN (Minimum)</option>
-              <option value="MAX">MAX (Maximum)</option>
+              <option value="SUM">{t('reports.summariesTab.sumOption')}</option>
+              <option value="COUNT">{t('reports.summariesTab.countOption')}</option>
+              <option value="AVG">{t('reports.summariesTab.avgOption')}</option>
+              <option value="MIN">{t('reports.summariesTab.minOption')}</option>
+              <option value="MAX">{t('reports.summariesTab.maxOption')}</option>
             </select>
           </div>
           <div className="col-span-2 flex items-end">
@@ -91,7 +93,7 @@ export const ReportSummariesTab: React.FC<ReportSummariesTabProps> = ({
 
           {summaries.length === 0 && (
             <div className="p-4 border-2 border-dashed border-slate-200 text-center text-slate-400 text-xs rounded-lg">
-              Keine Berechnungen konfiguriert.
+              {t('reports.summariesTab.empty')}
             </div>
           )}
         </div>

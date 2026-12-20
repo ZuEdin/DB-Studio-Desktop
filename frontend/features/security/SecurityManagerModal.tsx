@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { Table, Form, Report, BackendConfig, Field, Query } from '../../types/index';
 import { X, Shield, Lock, Unlock, Eye, Edit2, Trash2, Check, AlertTriangle, ChevronRight, ChevronDown, Table as TableIcon, Hash, Type, Users, Key, Plus, UserCog, Wand2, RefreshCw, Database, Folder } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
@@ -34,6 +35,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
   initialTab,
   onTabChange
 }) => {
+  const { t } = useTranslation();
   // Find system tables
   const rolesTable = tables.find(t => t.name === 'sys_roles');
   const permTable = tables.find(t => t.name === 'sys_permissions');
@@ -258,7 +260,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
   };
 
   const handleResetDefaults = () => {
-      if(!confirm("Möchten Sie wirklich alle Rollen und Rechte auf den Standard zurücksetzen? Ihre Anpassungen gehen verloren.")) return;
+      if(!confirm(t('security.manager.reset_confirm'))) return;
       
       // Delete existing system tables first (handled by create overwriting or we'd need delete logic)
       // Since onCreateTable usually appends or updates, for a full reset in this prototype context:
@@ -328,28 +330,27 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                         <Shield size={48}/>
                       </div>
                   </div>
-                  <h2 className="text-2xl font-bold mb-2 text-slate-800">Sicherheits-System einrichten</h2>
+                  <h2 className="text-2xl font-bold mb-2 text-slate-800">{t('security.manager.init_title')}</h2>
                   <p className="text-slate-600 mb-6 text-sm">
-                      Die notwendigen Systemtabellen für das Rollenmanagement (RBAC) fehlen noch. 
-                      Das System wird diese erstellen und für Ihre <strong>{tables.length} existierenden Tabellen</strong> Standardrechte vergeben.
+                      {t('security.manager.init_desc_pre')} <strong>{t('security.manager.init_desc_tables', { count: tables.length })}</strong> {t('security.manager.init_desc_post')}
                   </p>
                   
                   <div className="bg-slate-50 p-4 rounded border border-slate-200 text-left text-xs text-slate-500 mb-6 space-y-2">
-                      <p className="font-bold text-slate-700">Wird erstellt:</p>
+                      <p className="font-bold text-slate-700">{t('security.manager.init_will_create')}</p>
                       <ul className="list-disc pl-4 space-y-1">
-                          <li>Tabelle <code>sys_roles</code> (Admin, Manager, Editor, User, Guest)</li>
-                          <li>Tabelle <code>sys_permissions</code> (Matrix)</li>
-                          <li>Automatische <strong>Lese/Schreib-Regeln</strong> für alle aktuellen Tabellen.</li>
+                          <li><Trans i18nKey="security.manager.init_item_roles" components={{ code: <code /> }} /></li>
+                          <li><Trans i18nKey="security.manager.init_item_perms" components={{ code: <code /> }} /></li>
+                          <li><Trans i18nKey="security.manager.init_item_rules" components={{ strong: <strong /> }} /></li>
                       </ul>
                   </div>
 
                   <div className="flex gap-3 justify-center">
-                      <button onClick={onClose} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded">Abbrechen</button>
+                      <button onClick={onClose} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded">{t('security.manager.cancel')}</button>
                       <button 
                         onClick={handleInitialize} 
                         className="bg-blue-600 text-white px-6 py-2 rounded font-bold hover:bg-blue-700 flex items-center gap-2 shadow-lg shadow-blue-500/30"
                       >
-                          <Wand2 size={18}/> Initialisieren
+                          <Wand2 size={18}/> {t('security.manager.initialize')}
                       </button>
                   </div>
               </div>
@@ -441,10 +442,10 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
   const handleDeleteRole = (roleId: any) => {
       if (!rolesTable) return;
       if (String(roleId) === '1') {
-          alert("Die Admin-Rolle (ID 1) kann nicht gelöscht werden.");
+          alert(t('security.manager.alert_delete_admin'));
           return;
       }
-      if (confirm("Rolle wirklich löschen? Dies entfernt auch alle zugehörigen Berechtigungen.")) {
+      if (confirm(t('security.manager.confirm_delete_role'))) {
           const newRoles = (rolesTable.data || []).filter((r: any) => String(r.Id) !== String(roleId));
           onUpdateTable({ ...rolesTable, data: newRoles });
           
@@ -486,7 +487,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
       const groupInfo = groupId ? tableGroups.find(g => g.id === groupId) : undefined;
       return {
           id: groupId || 'ungrouped',
-          name: groupInfo?.name || 'Ohne Gruppe',
+          name: groupInfo?.name || t('security.manager.ungrouped'),
           tables: groupTables,
           isUngrouped: !groupId
       };
@@ -570,9 +571,9 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
         <div className="flex justify-between items-center p-5 bg-slate-800 text-white shrink-0">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-               <Shield className="text-emerald-400"/> Sicherheits-Manager (RBAC)
+               <Shield className="text-emerald-400"/> {t('security.manager.title')}
             </h2>
-            <p className="text-slate-300 text-sm mt-1">Granulare Rechteverwaltung für Tabellen und Felder.</p>
+            <p className="text-slate-300 text-sm mt-1">{t('security.manager.subtitle')}</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={24} />
@@ -585,25 +586,25 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                 onClick={() => handleTabSwitch('matrix')}
                 className={`pb-3 px-4 font-bold text-sm border-b-2 transition-colors ${activeTab === 'matrix' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             >
-                Berechtigungs-Matrix
+                {t('security.manager.tab_matrix')}
             </button>
             <button 
                 onClick={() => handleTabSwitch('roles')}
                 className={`pb-3 px-4 font-bold text-sm border-b-2 transition-colors ${activeTab === 'roles' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             >
-                Rollen definieren
+                {t('security.manager.tab_roles')}
             </button>
             <button 
                 onClick={() => handleTabSwitch('auth')}
                 className={`pb-3 px-4 font-bold text-sm border-b-2 transition-colors ${activeTab === 'auth' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             >
-                Authentifizierung (AD/Login)
+                {t('security.manager.tab_auth')}
             </button>
             <button 
                 onClick={() => handleTabSwitch('script_generator')}
                 className={`pb-3 px-4 font-bold text-sm border-b-2 transition-colors ${activeTab === 'script_generator' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
             >
-                Skripte & RLS Policies
+                {t('security.manager.tab_scripts')}
             </button>
         </div>
 
@@ -615,7 +616,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                         <table className="w-full text-sm border-collapse">
                             <thead className="bg-slate-100 sticky top-0 z-20 shadow-sm">
                                 <tr>
-                                    <th className="p-3 text-left font-bold text-slate-700 border-b w-80 bg-slate-100 z-30 sticky left-0 border-r">Objekt / Feld</th>
+                                    <th className="p-3 text-left font-bold text-slate-700 border-b w-80 bg-slate-100 z-30 sticky left-0 border-r">{t('security.manager.col_object')}</th>
                                     {roles.map((role: any) => (
                                         <th key={role.Id} className="p-3 text-center border-b border-r border-slate-200 min-w-[140px]">
                                             <div className="flex flex-col items-center">
@@ -663,21 +664,21 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                                                                 <button 
                                                                     onClick={() => toggleGroupPermission(role.Id, group.id, group.tables, 'CanRead')}
                                                                     className={`p-1.5 rounded-full transition-colors ${allRead ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : someRead ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
-                                                                    title="Gruppen-Leserecht umschalten"
+                                                                    title={t('security.manager.toggle_group_read')}
                                                                 >
                                                                     <Eye size={16} />
                                                                 </button>
                                                                 <button 
                                                                     onClick={() => toggleGroupPermission(role.Id, group.id, group.tables, 'CanWrite')}
                                                                     className={`p-1.5 rounded-full transition-colors ${allWrite ? 'bg-sky-100 text-sky-700 hover:bg-sky-200' : someWrite ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
-                                                                    title="Gruppen-Schreibrecht umschalten"
+                                                                    title={t('security.manager.toggle_group_write')}
                                                                 >
                                                                     <Edit2 size={16} />
                                                                 </button>
                                                                 <button 
                                                                     onClick={() => toggleGroupPermission(role.Id, group.id, group.tables, 'CanDelete')}
                                                                     className={`p-1.5 rounded-full transition-colors ${allDelete ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : someDelete ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
-                                                                    title="Gruppen-Löschrecht umschalten"
+                                                                    title={t('security.manager.toggle_group_delete')}
                                                                 >
                                                                     <Trash2 size={16} />
                                                                 </button>
@@ -747,7 +748,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                                 {queries?.length > 0 && (
                                     <tr className="bg-slate-200/50 border-b-2 border-slate-300">
                                         <td colSpan={roles.length + 1} className="p-3 pl-3 font-bold text-slate-700">
-                                            Abfragen (Queries)
+                                            {t('security.manager.queries_header')}
                                         </td>
                                     </tr>
                                 )}
@@ -768,7 +769,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                                                             <button 
                                                                 onClick={() => togglePermission(role.Id, 'Query', query.id, 'CanRead')}
                                                                 className={`p-1.5 rounded-full transition-colors ${!!p.CanRead ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
-                                                                title="Lesen"
+                                                                title={t('security.manager.perm_read')}
                                                             >
                                                                 <Eye size={16} />
                                                             </button>
@@ -783,11 +784,11 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                         </table>
                     </div>
                     <div className="p-3 bg-slate-100 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center shrink-0 h-12">
-                        <span>Rechte werden in <code>sys_permissions</code> gespeichert.</span>
+                        <span>{t('security.manager.footer_saved_in')} <code>sys_permissions</code> {t('security.manager.footer_saved_end')}</span>
                         <div className="flex gap-4">
-                            <span className="flex items-center gap-1"><Eye size={12}/> Lesen</span>
-                            <span className="flex items-center gap-1"><Edit2 size={12}/> Schreiben</span>
-                            <span className="flex items-center gap-1"><Trash2 size={12}/> Löschen</span>
+                            <span className="flex items-center gap-1"><Eye size={12}/> {t('security.manager.perm_read')}</span>
+                            <span className="flex items-center gap-1"><Edit2 size={12}/> {t('security.manager.perm_write')}</span>
+                            <span className="flex items-center gap-1"><Trash2 size={12}/> {t('security.manager.perm_delete')}</span>
                         </div>
                     </div>
                 </div>
@@ -817,7 +818,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
         {/* Footer */}
         <div className="p-4 bg-white border-t border-slate-200 flex justify-end shrink-0">
             <button onClick={() => { saveAuthChanges(); onClose(); }} className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded font-semibold shadow-sm flex items-center gap-2">
-                <Check size={18}/> Fertig
+                <Check size={18}/> {t('security.manager.done')}
             </button>
         </div>
       </div>
@@ -834,6 +835,7 @@ const PermissionCell: React.FC<{
     onToggle: any,
     isField?: boolean
 }> = ({ roleId, objectType, objectId, perm, onToggle, isField }) => {
+    const { t } = useTranslation();
     const isRead = !!perm.CanRead;
     const isWrite = !!perm.CanWrite;
     const isDelete = !!perm.CanDelete;
@@ -844,14 +846,14 @@ const PermissionCell: React.FC<{
                 <button 
                     onClick={() => onToggle(roleId, objectType, objectId, 'CanRead')}
                     className={`p-1 rounded transition-all border ${isRead ? 'bg-blue-100 border-blue-300 text-blue-700 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-300 opacity-60'}`}
-                    title="Lesen"
+                    title={t('security.manager.perm_read')}
                 >
                     <Eye size={14} />
                 </button>
                 <button 
                     onClick={() => onToggle(roleId, objectType, objectId, 'CanWrite')}
                     className={`p-1 rounded transition-all border ${isWrite ? 'bg-orange-100 border-orange-300 text-orange-700 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-300 opacity-60'}`}
-                    title="Schreiben"
+                    title={t('security.manager.perm_write')}
                 >
                     <Edit2 size={14} />
                 </button>
@@ -859,7 +861,7 @@ const PermissionCell: React.FC<{
                     <button 
                         onClick={() => onToggle(roleId, objectType, objectId, 'CanDelete')}
                         className={`p-1 rounded transition-all border ${isDelete ? 'bg-red-100 border-red-300 text-red-700 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-300 opacity-60'}`}
-                        title="Löschen"
+                        title={t('security.manager.perm_delete')}
                     >
                         <Trash2 size={14} />
                     </button>

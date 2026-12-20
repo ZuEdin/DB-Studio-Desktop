@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { MergePreflightAnalysis, CrossDomainBridgeOption } from '../types';
 import { AlertTriangle, CheckCircle2, Link2, GitBranch } from 'lucide-react';
 
@@ -11,12 +12,13 @@ export const ConflictPreflightStep: React.FC<ConflictPreflightStepProps> = ({
   analysis,
   onToggleBridge
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* Metric Cards Banner */}
       <div className="grid grid-cols-3 gap-3">
         <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
-          <div className="text-xs text-slate-400 font-medium">Tabellen nach Merge</div>
+          <div className="text-xs text-slate-400 font-medium">{t('projects.merger.preflight.tables_after')}</div>
           <div className="text-xl font-bold text-white mt-1">
             <span className="text-slate-400 font-normal text-sm">{analysis.totalTablesBefore} → </span>
             <span className="text-emerald-400">{analysis.totalTablesAfter}</span>
@@ -24,22 +26,22 @@ export const ConflictPreflightStep: React.FC<ConflictPreflightStepProps> = ({
         </div>
 
         <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
-          <div className="text-xs text-slate-400 font-medium">Relationen & Fremdschlüssel</div>
+          <div className="text-xs text-slate-400 font-medium">{t('projects.merger.preflight.relations_fk')}</div>
           <div className="text-xl font-bold text-indigo-400 mt-1">
             {analysis.totalRelationsAfter}
           </div>
         </div>
 
         <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
-          <div className="text-xs text-slate-400 font-medium">Namenskonflikte</div>
+          <div className="text-xs text-slate-400 font-medium">{t('projects.merger.preflight.name_conflicts')}</div>
           <div className="text-xl font-bold mt-1">
             {analysis.conflicts.length === 0 ? (
               <span className="text-emerald-400 text-sm font-semibold flex items-center justify-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Keine Konflikte
+                <CheckCircle2 className="w-4 h-4" /> {t('projects.merger.preflight.no_conflicts')}
               </span>
             ) : (
               <span className="text-amber-400 text-sm font-semibold flex items-center justify-center gap-1">
-                <AlertTriangle className="w-4 h-4" /> {analysis.conflicts.length} Aufgelöst (Präfix)
+                <AlertTriangle className="w-4 h-4" /> {t('projects.merger.preflight.conflicts_resolved', { count: analysis.conflicts.length })}
               </span>
             )}
           </div>
@@ -51,20 +53,20 @@ export const ConflictPreflightStep: React.FC<ConflictPreflightStepProps> = ({
         <div>
           <h4 className="text-sm font-semibold text-amber-300 mb-2 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400" />
-            Erkannte Namensüberschneidungen (Automatisch gelöst)
+            {t('projects.merger.preflight.collisions_title')}
           </h4>
           <div className="space-y-2 bg-amber-950/20 border border-amber-800/40 rounded-lg p-3">
             {analysis.conflicts.map((c, i) => (
               <div key={i} className="flex items-center justify-between text-xs p-2 bg-slate-900/80 rounded border border-amber-900/30">
                 <div>
                   <span className="font-mono font-bold text-amber-300">{c.tableName}</span>
-                  <span className="text-slate-400 ml-2">in {c.sourceNames.join(' & ')}</span>
+                  <span className="text-slate-400 ml-2">{t('projects.merger.preflight.in_sources', { sources: c.sourceNames.join(' & ') })}</span>
                   {c.fieldDiscrepancies.length > 0 && (
-                    <span className="text-slate-500 ml-2">({c.fieldDiscrepancies.length} abweichende Felder)</span>
+                    <span className="text-slate-500 ml-2">{t('projects.merger.preflight.diff_fields', { count: c.fieldDiscrepancies.length })}</span>
                   )}
                 </div>
                 <span className="px-2 py-0.5 rounded bg-amber-900/50 text-amber-300 border border-amber-700 font-medium">
-                  Präfix-Isolation aktiv
+                  {t('projects.merger.preflight.prefix_isolation')}
                 </span>
               </div>
             ))}
@@ -77,16 +79,16 @@ export const ConflictPreflightStep: React.FC<ConflictPreflightStepProps> = ({
         <h4 className="text-sm font-semibold text-slate-300 mb-2 flex items-center justify-between">
           <span className="flex items-center gap-2">
             <Link2 className="w-4 h-4 text-emerald-400" />
-            Intelligente Cross-Domänen-Brücken (Automatische Verknüpfungen)
+            {t('projects.merger.preflight.bridges_title')}
           </span>
           <span className="text-xs text-slate-400">
-            {analysis.crossDomainBridges.filter(b => b.enabled).length} von {analysis.crossDomainBridges.length} aktiv
+            {t('projects.merger.preflight.bridges_active', { active: analysis.crossDomainBridges.filter(b => b.enabled).length, total: analysis.crossDomainBridges.length })}
           </span>
         </h4>
 
         {analysis.crossDomainBridges.length === 0 ? (
           <div className="p-4 bg-slate-800/50 border border-slate-700 rounded-lg text-xs text-slate-400 text-center">
-            Keine automatischen Cross-Domänen-Beziehungen erkannt. Die ausgewählten Domänen werden vollständig modular und unabhängig zusammengeführt.
+            {t('projects.merger.preflight.no_bridges')}
           </div>
         ) : (
           <div className="space-y-2.5">

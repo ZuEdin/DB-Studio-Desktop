@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Node } from '@xyflow/react';
 import { Table, Report } from '../../../types/index';
 import { 
@@ -49,6 +50,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
   reports = [], 
   onUpdate 
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'config' | 'variables'>('config');
 
   if (!node) {
@@ -57,9 +59,9 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
         <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center mb-4 border border-slate-100 text-slate-300">
           <Settings size={24} />
         </div>
-        <h4 className="font-bold text-slate-700 text-sm">Kein Knoten ausgewählt</h4>
+        <h4 className="font-bold text-slate-700 text-sm">{t('workflows.properties.empty_title')}</h4>
         <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-          Klicken Sie auf einen Knoten auf der Arbeitsfläche, um dessen Trigger, Logik oder Aktionen zu konfigurieren.
+          {t('workflows.properties.empty_desc')}
         </p>
       </div>
     );
@@ -85,36 +87,36 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Trigger-Ereignis (Event)
+            {t('workflows.properties.trigger.event_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none"
             value={config.event || 'onCreate'}
             onChange={(e) => onUpdate({ triggerConfig: { ...config, event: e.target.value as any } })}
           >
-            <option value="onCreate">Beim Erstellen eines Datensatzes (onCreate)</option>
-            <option value="onUpdate">Beim Ändern eines Datensatzes (onUpdate)</option>
-            <option value="onDelete">Beim Löschen eines Datensatzes (onDelete)</option>
-            <option value="onFieldChange">Bei Änderung eines bestimmten Feldes</option>
-            <option value="onSchedule">Zeitgesteuert (Cron / Intervall)</option>
-            <option value="onManual">Manueller Start (Button / Klick / Testlauf)</option>
-            <option value="onFormSubmit">Beim Absenden eines Formulars</option>
+            <option value="onCreate">{t('workflows.properties.trigger.onCreate')}</option>
+            <option value="onUpdate">{t('workflows.properties.trigger.onUpdate')}</option>
+            <option value="onDelete">{t('workflows.properties.trigger.onDelete')}</option>
+            <option value="onFieldChange">{t('workflows.properties.trigger.onFieldChange')}</option>
+            <option value="onSchedule">{t('workflows.properties.trigger.onSchedule')}</option>
+            <option value="onManual">{t('workflows.properties.trigger.onManual')}</option>
+            <option value="onFormSubmit">{t('workflows.properties.trigger.onFormSubmit')}</option>
           </select>
         </div>
 
         {config.event !== 'onSchedule' && config.event !== 'onManual' && (
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-              Betroffene Tabelle
+              {t('workflows.properties.trigger.table_label')}
             </label>
             <select 
               className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none"
               value={config.tableId || ''}
               onChange={(e) => onUpdate({ triggerConfig: { ...config, tableId: e.target.value } })}
             >
-              <option value="">Alle / Beliebige Tabelle</option>
-              {tables.map(t => (
-                <option key={t.id} value={t.id}>{t.name} ({t.fields.length} Felder)</option>
+              <option value="">{t('workflows.properties.trigger.all_tables')}</option>
+              {tables.map(tTable => (
+                <option key={tTable.id} value={tTable.id}>{t('workflows.properties.trigger.table_option', { name: tTable.name, count: tTable.fields.length })}</option>
               ))}
             </select>
           </div>
@@ -123,14 +125,14 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
         {config.event === 'onFieldChange' && currentTable && (
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-              Zu überwachendes Feld
+              {t('workflows.properties.trigger.field_label')}
             </label>
             <select 
               className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none"
               value={config.fieldId || ''}
               onChange={(e) => onUpdate({ triggerConfig: { ...config, fieldId: e.target.value } })}
             >
-              <option value="">Feld auswählen...</option>
+              <option value="">{t('workflows.properties.trigger.field_placeholder')}</option>
               {currentTable.fields.map(f => (
                 <option key={f.id} value={f.id}>{f.name} ({f.type})</option>
               ))}
@@ -142,7 +144,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
           <div className="space-y-3">
             <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                Cron Vorlage / Intervall
+                {t('workflows.properties.trigger.cron_preset_label')}
               </label>
               <select
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-indigo-500 outline-none mb-2"
@@ -158,11 +160,11 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
             </div>
             <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                Benutzerdefinierter Cron-Ausdruck (5 Felder)
+                {t('workflows.properties.trigger.cron_custom_label')}
               </label>
               <input 
                 type="text"
-                placeholder="0 23 * * * (Nächtlicher Abgleich)"
+                placeholder={t('workflows.properties.trigger.cron_custom_placeholder')}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
                 value={config.cronExpression || ''}
                 onChange={(e) => onUpdate({ triggerConfig: { ...config, cronExpression: e.target.value } })}
@@ -170,7 +172,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
               <div className="mt-1.5 p-2 bg-indigo-50/70 border border-indigo-100 rounded text-[11px] text-indigo-900 flex items-start gap-1.5">
                 <Info size={13} className="text-indigo-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Bedeutung:</strong> {describeCronExpression(config.cronExpression || '0 8 * * *')}
+                  <strong>{t('workflows.properties.trigger.cron_meaning')}</strong> {describeCronExpression(config.cronExpression || '0 8 * * *')}
                 </span>
               </div>
             </div>
@@ -211,32 +213,32 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Aktions-Typ
+            {t('workflows.properties.db.action_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
             value={config.actionType || 'createRecord'}
             onChange={(e) => onUpdate({ databaseActionConfig: { ...config, actionType: e.target.value as any } })}
           >
-            <option value="createRecord">Neuen Datensatz anlegen (Insert)</option>
-            <option value="updateRecord">Datensatz aktualisieren (Update)</option>
-            <option value="deleteRecord">Datensatz löschen (Delete)</option>
-            <option value="calculateField">Formel auf Spalte anwenden (Calculate)</option>
+            <option value="createRecord">{t('workflows.properties.db.action_create')}</option>
+            <option value="updateRecord">{t('workflows.properties.db.action_update')}</option>
+            <option value="deleteRecord">{t('workflows.properties.db.action_delete')}</option>
+            <option value="calculateField">{t('workflows.properties.db.action_calc')}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Zieltabelle
+            {t('workflows.properties.db.target_table_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
             value={config.targetTableId || ''}
             onChange={(e) => onUpdate({ databaseActionConfig: { ...config, targetTableId: e.target.value } })}
           >
-            <option value="">Tabelle auswählen...</option>
-            {tables.map(t => (
-              <option key={t.id} value={t.id}>{t.name} ({t.fields.length} Felder)</option>
+            <option value="">{t('workflows.properties.db.target_table_placeholder')}</option>
+            {tables.map(tTable => (
+              <option key={tTable.id} value={tTable.id}>{t('workflows.properties.trigger.table_option', { name: tTable.name, count: tTable.fields.length })}</option>
             ))}
           </select>
         </div>
@@ -246,7 +248,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
           <div className="space-y-3 pt-2 border-t border-slate-100">
             <div className="flex items-center justify-between">
               <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Feldzuweisungen ({mappings.length})
+                {t('workflows.properties.db.mappings_title', { count: mappings.length })}
               </label>
               <select
                 className="text-[10px] bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 rounded px-1.5 py-1 outline-none cursor-pointer"
@@ -258,7 +260,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
                 }}
                 defaultValue=""
               >
-                <option value="" disabled>+ Feld zuweisen...</option>
+                <option value="" disabled>{t('workflows.properties.db.add_field_placeholder')}</option>
                 {targetTable.fields.map(f => (
                   <option key={f.id} value={f.id}>{f.name}</option>
                 ))}
@@ -267,7 +269,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
             {mappings.length === 0 ? (
               <div className="p-3 bg-slate-50 rounded-lg border border-dashed border-slate-200 text-center text-xs text-slate-400">
-                Keine Felder explizit zugewiesen (Werte mit gleichem Namen werden automatisch übernommen).
+                {t('workflows.properties.db.no_mappings')}
               </div>
             ) : (
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -292,9 +294,9 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
                           value={m.valueMode}
                           onChange={(e) => handleUpdateMapping(idx, { valueMode: e.target.value as any })}
                         >
-                          <option value="variable">Variable</option>
-                          <option value="formula">Formel</option>
-                          <option value="static">Statisch</option>
+                          <option value="variable">{t('workflows.properties.db.mode_variable')}</option>
+                          <option value="formula">{t('workflows.properties.db.mode_formula')}</option>
+                          <option value="static">{t('workflows.properties.db.mode_static')}</option>
                         </select>
 
                         <div className="col-span-2">
@@ -319,7 +321,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
                           {m.valueMode === 'static' && (
                             <input
                               type="text"
-                              placeholder="Fester Wert"
+                              placeholder={t('workflows.properties.db.static_placeholder')}
                               className="w-full bg-white border border-slate-200 rounded p-1 text-[11px] outline-none"
                               value={m.staticValue || ''}
                               onChange={(e) => handleUpdateMapping(idx, { staticValue: e.target.value })}
@@ -340,14 +342,14 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
           <div className="space-y-3 pt-2 border-t border-slate-100">
             <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                Ziel-Spalte (Ergebnis speichern)
+                {t('workflows.properties.db.calc_target_col')}
               </label>
               <select 
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-amber-500 outline-none"
                 value={config.targetFieldId || ''}
                 onChange={(e) => onUpdate({ databaseActionConfig: { ...config, targetFieldId: e.target.value } })}
               >
-                <option value="">Spalte wählen...</option>
+                <option value="">{t('workflows.properties.db.calc_col_placeholder')}</option>
                 {targetTable.fields.map(f => (
                   <option key={f.id} value={f.id}>{f.name} ({f.type})</option>
                 ))}
@@ -356,7 +358,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
             <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                Berechnungsformel
+                {t('workflows.properties.db.calc_formula_label')}
               </label>
               <textarea 
                 rows={2}
@@ -406,11 +408,11 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Empfänger (To)
+            {t('workflows.properties.email.to_label')}
           </label>
           <input 
             type="text"
-            placeholder="{{trigger.email}} oder admin@domain.com"
+            placeholder={t('workflows.properties.email.to_placeholder')}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none"
             value={config.to || config.emailTo || ''}
             onChange={(e) => onUpdate({ emailActionConfig: { ...config, to: e.target.value } })}
@@ -419,11 +421,11 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            E-Mail Betreff (Subject)
+            {t('workflows.properties.email.subject_label')}
           </label>
           <input 
             type="text"
-            placeholder="Neue Bestellung #{{trigger.id}} für {{trigger.kunde}}"
+            placeholder={t('workflows.properties.email.subject_placeholder')}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
             value={config.subject || config.emailSubject || ''}
             onChange={(e) => onUpdate({ emailActionConfig: { ...config, subject: e.target.value } })}
@@ -432,11 +434,11 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Nachrichtentext (Body)
+            {t('workflows.properties.email.body_label')}
           </label>
           <textarea 
             rows={4}
-            placeholder="Hallo {{trigger.kunde}},&#10;&#10;Ihre Bestellung #{{trigger.id}} vom {{date}} wurde erfolgreich erfasst.&#10;&#10;Viele Grüße,&#10;Ihr Team"
+            placeholder={t('workflows.properties.email.body_placeholder')}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none leading-relaxed"
             value={config.body || ''}
             onChange={(e) => onUpdate({ emailActionConfig: { ...config, body: e.target.value } })}
@@ -451,7 +453,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
               onChange={(e) => onUpdate({ emailActionConfig: { ...config, includeAttachment: e.target.checked } })}
               className="rounded text-blue-600 focus:ring-blue-500"
             />
-            <span className="font-medium">Automatischen PDF-Bericht als Anhang generieren</span>
+            <span className="font-medium">{t('workflows.properties.email.attachment_label')}</span>
           </label>
         </div>
       </div>
@@ -468,23 +470,23 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Export-Format
+            {t('workflows.properties.export.format_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-purple-500 outline-none"
             value={config.exportType || 'excel'}
             onChange={(e) => onUpdate({ exportActionConfig: { ...config, exportType: e.target.value as any } })}
           >
-            <option value="excel">Excel Arbeitsmappe (.XLSX)</option>
-            <option value="pdf">PDF Dokument (.PDF)</option>
-            <option value="csv">CSV Datei (.CSV)</option>
-            <option value="json">JSON Datenstruktur (.JSON)</option>
+            <option value="excel">{t('workflows.properties.export.format_excel')}</option>
+            <option value="pdf">{t('workflows.properties.export.format_pdf')}</option>
+            <option value="csv">{t('workflows.properties.export.format_csv')}</option>
+            <option value="json">{t('workflows.properties.export.format_json')}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Datenquelle
+            {t('workflows.properties.export.source_label')}
           </label>
           <div className="grid grid-cols-2 gap-2 mb-2">
             <button
@@ -492,14 +494,14 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
               onClick={() => onUpdate({ exportActionConfig: { ...config, sourceType: 'table' } })}
               className={`p-1.5 text-xs rounded border font-medium ${config.sourceType === 'table' ? 'bg-purple-50 border-purple-300 text-purple-700' : 'bg-slate-50 border-slate-200 text-slate-600'}`}
             >
-              Tabelle
+              {t('workflows.properties.export.source_table')}
             </button>
             <button
               type="button"
               onClick={() => onUpdate({ exportActionConfig: { ...config, sourceType: 'report' } })}
               className={`p-1.5 text-xs rounded border font-medium ${config.sourceType === 'report' ? 'bg-purple-50 border-purple-300 text-purple-700' : 'bg-slate-50 border-slate-200 text-slate-600'}`}
             >
-              Bericht
+              {t('workflows.properties.export.source_report')}
             </button>
           </div>
 
@@ -508,9 +510,9 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
             value={config.sourceId || ''}
             onChange={(e) => onUpdate({ exportActionConfig: { ...config, sourceId: e.target.value } })}
           >
-            <option value="">Quelle auswählen...</option>
+            <option value="">{t('workflows.properties.export.source_placeholder')}</option>
             {config.sourceType === 'table' ? (
-              tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)
+              tables.map(tTable => <option key={tTable.id} value={tTable.id}>{tTable.name}</option>)
             ) : (
               reports.map(r => <option key={r.id} value={r.id}>{r.name}</option>)
             )}
@@ -519,7 +521,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Dateiname (Vorlage)
+            {t('workflows.properties.export.filename_label')}
           </label>
           <input 
             type="text"
@@ -543,43 +545,43 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Benachrichtigungs-Art
+            {t('workflows.properties.notification.type_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none"
             value={config.type || 'toast'}
             onChange={(e) => onUpdate({ notificationActionConfig: { ...config, type: e.target.value as any } })}
           >
-            <option value="toast">Toast-Meldung (unten rechts)</option>
-            <option value="messageBox">Dialog-Fenster (Modal / Alert)</option>
+            <option value="toast">{t('workflows.properties.notification.type_toast')}</option>
+            <option value="messageBox">{t('workflows.properties.notification.type_dialog')}</option>
           </select>
         </div>
 
         {config.type === 'toast' && (
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-              Toast-Typ
+              {t('workflows.properties.notification.toast_type_label')}
             </label>
             <select 
               className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-none"
               value={config.toastType || 'success'}
               onChange={(e) => onUpdate({ notificationActionConfig: { ...config, toastType: e.target.value as any } })}
             >
-              <option value="success">Erfolg (Grün)</option>
-              <option value="info">Information (Blau)</option>
-              <option value="warning">Warnung (Gelb)</option>
-              <option value="error">Fehler (Rot)</option>
+              <option value="success">{t('workflows.properties.notification.toast_success')}</option>
+              <option value="info">{t('workflows.properties.notification.toast_info')}</option>
+              <option value="warning">{t('workflows.properties.notification.toast_warning')}</option>
+              <option value="error">{t('workflows.properties.notification.toast_error')}</option>
             </select>
           </div>
         )}
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Nachricht (mit Platzhaltern)
+            {t('workflows.properties.notification.message_label')}
           </label>
           <input 
             type="text"
-            placeholder="Datensatz #{{trigger.id}} erfolgreich verarbeitet!"
+            placeholder={t('workflows.properties.notification.message_placeholder')}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-teal-500 outline-none"
             value={config.message || ''}
             onChange={(e) => onUpdate({ notificationActionConfig: { ...config, message: e.target.value } })}
@@ -598,16 +600,16 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Zu prüfendes Feld
+            {t('workflows.properties.condition.field_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-amber-500 outline-none"
             value={config.fieldId || ''}
             onChange={(e) => onUpdate({ conditionConfig: { ...config, fieldId: e.target.value } })}
           >
-            <option value="">Feld auswählen...</option>
-            {tables.flatMap(t => t.fields.map(f => (
-              <option key={`${t.id}-${f.id}`} value={f.id}>{t.name}.{f.name} ({f.type})</option>
+            <option value="">{t('workflows.properties.condition.field_placeholder')}</option>
+            {tables.flatMap(tTable => tTable.fields.map(f => (
+              <option key={`${tTable.id}-${f.id}`} value={f.id}>{tTable.name}.{f.name} ({f.type})</option>
             )))}
           </select>
         </div>
@@ -615,35 +617,35 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-              Operator
+              {t('workflows.properties.condition.operator_label')}
             </label>
             <select 
               className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-amber-500 outline-none"
               value={config.operator || 'eq'}
               onChange={(e) => onUpdate({ conditionConfig: { ...config, operator: e.target.value as any } })}
             >
-              <option value="eq">Gleich (==)</option>
-              <option value="neq">Ungleich (!=)</option>
-              <option value="gt">Größer als (&gt;)</option>
-              <option value="gte">Größer gleich (&gt;=)</option>
-              <option value="lt">Kleiner als (&lt;)</option>
-              <option value="lte">Kleiner gleich (&lt;=)</option>
-              <option value="contains">Enthält Text</option>
-              <option value="notContains">Enthält nicht</option>
-              <option value="startsWith">Beginnt mit</option>
-              <option value="endsWith">Endet mit</option>
-              <option value="isEmpty">Ist leer / NULL</option>
-              <option value="isNotEmpty">Ist nicht leer</option>
+              <option value="eq">{t('workflows.properties.condition.op_eq')}</option>
+              <option value="neq">{t('workflows.properties.condition.op_neq')}</option>
+              <option value="gt">{t('workflows.properties.condition.op_gt')}</option>
+              <option value="gte">{t('workflows.properties.condition.op_gte')}</option>
+              <option value="lt">{t('workflows.properties.condition.op_lt')}</option>
+              <option value="lte">{t('workflows.properties.condition.op_lte')}</option>
+              <option value="contains">{t('workflows.properties.condition.op_contains')}</option>
+              <option value="notContains">{t('workflows.properties.condition.op_notContains')}</option>
+              <option value="startsWith">{t('workflows.properties.condition.op_startsWith')}</option>
+              <option value="endsWith">{t('workflows.properties.condition.op_endsWith')}</option>
+              <option value="isEmpty">{t('workflows.properties.condition.op_isEmpty')}</option>
+              <option value="isNotEmpty">{t('workflows.properties.condition.op_isNotEmpty')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-              Vergleichswert
+              {t('workflows.properties.condition.value_label')}
             </label>
             <input 
               type="text"
-              placeholder="z. B. Bezahlt oder 100"
+              placeholder={t('workflows.properties.condition.value_placeholder')}
               className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none font-mono"
               value={config.value || ''}
               onChange={(e) => onUpdate({ conditionConfig: { ...config, value: e.target.value } })}
@@ -663,21 +665,21 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Quelltabelle (Iterieren)
+            {t('workflows.properties.loop.source_table_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium focus:ring-2 focus:ring-orange-500 outline-none"
             value={config.tableId || ''}
             onChange={(e) => onUpdate({ loopConfig: { ...config, tableId: e.target.value } })}
           >
-            <option value="">Tabelle auswählen...</option>
-            {tables.map(t => <option key={t.id} value={t.id}>{t.name} ({t.data?.length || 0} Zeilen)</option>)}
+            <option value="">{t('workflows.properties.loop.table_placeholder')}</option>
+            {tables.map(tTable => <option key={tTable.id} value={tTable.id}>{t('workflows.properties.loop.table_rows', { name: tTable.name, count: tTable.data?.length || 0 })}</option>)}
           </select>
         </div>
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Variablenname in Schleife
+            {t('workflows.properties.loop.var_name_label')}
           </label>
           <input 
             type="text"
@@ -700,7 +702,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            HTTP Methode
+            {t('workflows.properties.api.method_label')}
           </label>
           <select 
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-mono font-bold focus:ring-2 focus:ring-sky-500 outline-none"
@@ -717,7 +719,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Endpoint URL
+            {t('workflows.properties.api.url_label')}
           </label>
           <input 
             type="text"
@@ -730,7 +732,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            JSON Payload Body
+            {t('workflows.properties.api.body_label')}
           </label>
           <textarea 
             rows={3}
@@ -753,7 +755,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Wartezeit in Sekunden
+            {t('workflows.properties.delay.seconds_label')}
           </label>
           <input 
             type="number"
@@ -777,7 +779,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-            JavaScript / TypeScript Code
+            {t('workflows.properties.script.code_label')}
           </label>
           <textarea 
             rows={6}
@@ -796,7 +798,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
       <div className="p-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
         <div className="flex items-center gap-2">
           <Settings size={16} className="text-indigo-600" />
-          <h3 className="font-bold text-slate-800 text-sm">Knoten-Eigenschaften</h3>
+          <h3 className="font-bold text-slate-800 text-sm">{t('workflows.properties.header_title')}</h3>
         </div>
         <span className="text-[10px] font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-500 font-bold">
           {node.type}
@@ -809,14 +811,14 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
           onClick={() => setActiveTab('config')}
           className={`pb-2 px-2 border-b-2 transition-colors ${activeTab === 'config' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
         >
-          Konfiguration
+          {t('workflows.properties.tab_config')}
         </button>
         <button
           onClick={() => setActiveTab('variables')}
           className={`pb-2 px-2 border-b-2 transition-colors flex items-center gap-1 ${activeTab === 'variables' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
         >
           <Variable size={13} />
-          <span>Variablen</span>
+          <span>{t('workflows.properties.tab_variables')}</span>
         </button>
       </div>
 
@@ -826,7 +828,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
           <>
             <div>
               <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-                Knoten-Bezeichnung
+                {t('workflows.properties.node_label')}
               </label>
               <input 
                 type="text"
@@ -844,12 +846,12 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
                 </div>
                 <div>
                   <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    <span>Debugger Breakpoint</span>
+                    <span>{t('workflows.properties.bp_title')}</span>
                     {nodeData.hasBreakpoint && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 bg-rose-100 text-rose-700 rounded">Aktiv</span>
+                      <span className="text-[9px] font-bold px-1.5 py-0.2 bg-rose-100 text-rose-700 rounded">{t('workflows.properties.bp_active')}</span>
                     )}
                   </div>
-                  <div className="text-[10px] text-slate-400">Pausiert den Debugger vor der Ausführung</div>
+                  <div className="text-[10px] text-slate-400">{t('workflows.properties.bp_desc')}</div>
                 </div>
               </div>
               <button
@@ -879,12 +881,12 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
         ) : (
           <div className="space-y-4">
             <div className="p-2.5 bg-indigo-50/60 border border-indigo-100 rounded-lg text-xs text-indigo-900 leading-relaxed">
-              <span className="font-bold block mb-1">💡 Variablen-Hilfe:</span>
-              Klicken Sie auf eine Variable, um sie in die Zwischenablage zu kopieren und in Texten oder Formeln einzufügen.
+              <span className="font-bold block mb-1">{t('workflows.properties.vars_help_title')}</span>
+              {t('workflows.properties.vars_help_desc')}
             </div>
 
             <div className="space-y-2">
-              <div className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">System &amp; Zeit</div>
+              <div className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">{t('workflows.properties.vars_system')}</div>
               <div className="flex flex-wrap gap-1">
                 {['date', 'time', 'now', 'uuid'].map((v) => (
                   <button
@@ -902,7 +904,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
             {currentTable && (
               <div className="space-y-2">
                 <div className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">
-                  Felder aus '{currentTable.name}'
+                  {t('workflows.properties.vars_table_fields', { name: currentTable.name })}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {currentTable.fields.map((f) => (
@@ -925,8 +927,8 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
 
       {/* Footer Info */}
       <div className="p-3 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-between">
-        <span>Knoten-ID: {node.id.slice(0, 8)}...</span>
-        <span>Pos: {Math.round(node.position.x)}, {Math.round(node.position.y)}</span>
+        <span>{t('workflows.properties.footer_node_id', { id: node.id.slice(0, 8) })}</span>
+        <span>{t('workflows.properties.footer_pos', { x: Math.round(node.position.x), y: Math.round(node.position.y) })}</span>
       </div>
     </div>
   );

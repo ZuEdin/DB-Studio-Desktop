@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { SecurityRlsConfig } from '../rlsTypes';
 import { generatePostgreSqlRlsDdl, generateDotNetAuthorizationHandler } from '../rlsService';
@@ -10,6 +11,7 @@ interface RlsPolicyCodeExportProps {
 }
 
 export const RlsPolicyCodeExport: React.FC<RlsPolicyCodeExportProps> = ({ config, tables }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'postgres' | 'dotnet' | 'express'>('postgres');
   const [copied, setCopied] = useState(false);
 
@@ -75,7 +77,7 @@ export const applyRowLevelSecurity = (tableName: string) => {
               activeTab === 'postgres' ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
-            PostgreSQL RLS (SQL DDL)
+            {t('security.rls_export.tab_pg')}
           </button>
           <button
             onClick={() => setActiveTab('dotnet')}
@@ -83,7 +85,7 @@ export const applyRowLevelSecurity = (tableName: string) => {
               activeTab === 'dotnet' ? 'bg-purple-600 text-white shadow-2xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
-            ASP.NET Core (C#)
+            {t('security.rls_export.tab_dotnet')}
           </button>
           <button
             onClick={() => setActiveTab('express')}
@@ -91,7 +93,7 @@ export const applyRowLevelSecurity = (tableName: string) => {
               activeTab === 'express' ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >
-            Express / Node.js (TypeScript)
+            {t('security.rls_export.tab_express')}
           </button>
         </div>
 
@@ -101,14 +103,14 @@ export const applyRowLevelSecurity = (tableName: string) => {
             className="flex items-center gap-1 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold shadow-2xs transition-all"
           >
             {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-            <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+            <span>{copied ? t('security.rls_export.copied') : t('security.rls_export.copy')}</span>
           </button>
           <button
             onClick={handleDownload}
             className="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold shadow-2xs transition-all"
           >
             <Download size={12} />
-            <span>Download ({active.filename})</span>
+            <span>{t('security.rls_export.download', { filename: active.filename })}</span>
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query, Report, Form } from '../../types/index';
 import { 
   Database, Table as TableIcon, Search, FileText, Layout, 
@@ -18,6 +19,7 @@ interface DashboardProps {
 }
 
 export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports, forms, onNavigate, onSetView }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'dashboard' | 'promo'>('dashboard');
   
   const store = useProjectStore();
@@ -65,20 +67,20 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
         <div className="bg-slate-950 px-8 py-3 border-b border-slate-800/80 flex flex-wrap justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-indigo-500 block animate-ping" />
-            <span className="text-xs text-indigo-300 font-extrabold tracking-wider uppercase">DB Studio Marketing Portal</span>
+            <span className="text-xs text-indigo-300 font-extrabold tracking-wider uppercase">{t('dashboard.welcome.marketing_portal')}</span>
           </div>
           <div className="flex bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-xs">
             <button 
               onClick={() => setActiveTab('promo')} 
               className="px-3.5 py-1.5 rounded-md font-bold text-white bg-indigo-600 shadow"
             >
-              🚀 Promo-Website (Aktiv)
+              {t('dashboard.welcome.promo_active_btn')}
             </button>
             <button 
               onClick={() => setActiveTab('dashboard')} 
               className="px-3.5 py-1.5 rounded-md font-bold text-slate-400 hover:text-slate-200 transition-colors"
             >
-              📊 Studio Dashboard
+              {t('dashboard.welcome.studio_dashboard_btn')}
             </button>
           </div>
         </div>
@@ -94,21 +96,21 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
         {/* Header containing the Switcher */}
         <div className="flex justify-between items-center flex-wrap gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
-            <h1 className="text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight">Dashboard</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">Willkommen zurück in DB Studio Pro. Hier ist der aktuelle Status Ihrer Anwendung.</p>
+            <h1 className="text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight">{t('dashboard.welcome.title')}</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t('dashboard.welcome.subtitle')}</p>
           </div>
           <div className="flex bg-slate-200 dark:bg-slate-800 p-1 rounded-lg text-xs font-semibold">
             <button 
               onClick={() => setActiveTab('promo')} 
               className="px-3 py-1.5 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
             >
-              🚀 Zur Promo-Site
+              {t('dashboard.welcome.to_promo_btn')}
             </button>
             <button 
               onClick={() => setActiveTab('dashboard')} 
               className="px-3 py-1.5 rounded-md bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm"
             >
-              📊 Dashboard
+              {t('dashboard.welcome.dashboard_btn')}
             </button>
           </div>
         </div>
@@ -116,10 +118,10 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="Tabellen" value={tables.length} icon={TableIcon} color="bg-orange-600" />
-          <StatCard title="Datensätze" value={totalRows} icon={Database} color="bg-emerald-600" />
-          <StatCard title="Abfragen" value={queries.length} icon={Search} color="bg-blue-600" />
-          <StatCard title="Berichte & Formulare" value={reports.length + forms.length} icon={Layout} color="bg-purple-600" />
+          <StatCard title={t('dashboard.welcome.stat_tables')} value={tables.length} icon={TableIcon} color="bg-orange-600" />
+          <StatCard title={t('dashboard.welcome.stat_records')} value={totalRows} icon={Database} color="bg-emerald-600" />
+          <StatCard title={t('dashboard.welcome.stat_queries')} value={queries.length} icon={Search} color="bg-blue-600" />
+          <StatCard title={t('dashboard.welcome.stat_reports_forms')} value={reports.length + forms.length} icon={Layout} color="bg-purple-600" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -127,34 +129,34 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
           {/* Main Content Area - Quick Actions */}
           <div className="lg:col-span-2 space-y-6">
             <h2 className="text-lg font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-              <Activity size={18} /> Schnellstart
+              <Activity size={18} /> {t('dashboard.welcome.quickstart_title')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <QuickAction 
                 icon={TableIcon} 
-                label="Neue Tabelle erstellen" 
-                desc="Definieren Sie Felder und Datentypen für eine neue Datenstruktur." 
+                label={t('dashboard.welcome.qa_new_table')} 
+                desc={t('dashboard.welcome.qa_new_table_desc')} 
                 onClick={() => onNavigate('table_create')}
                 colorClass="bg-orange-500"
               />
               <QuickAction 
                 icon={Search} 
-                label="Abfrage entwerfen" 
-                desc="Erstellen Sie komplexe Sichten und Analysen Ihrer Daten." 
+                label={t('dashboard.welcome.qa_design_query')} 
+                desc={t('dashboard.welcome.qa_design_query_desc')} 
                 onClick={() => onNavigate('query_designer')}
                 colorClass="bg-blue-500"
               />
               <QuickAction 
                 icon={Layout} 
-                label="Formular gestalten" 
-                desc="Bauen Sie Eingabemasken für eine benutzerfreundliche Datenerfassung." 
+                label={t('dashboard.welcome.qa_design_form')} 
+                desc={t('dashboard.welcome.qa_design_form_desc')} 
                 onClick={() => onNavigate('create_form')}
                 colorClass="bg-indigo-500"
               />
               <QuickAction 
                 icon={FileText} 
-                label="Bericht generieren" 
-                desc="Bereiten Sie Daten für den Druck oder Export auf." 
+                label={t('dashboard.welcome.qa_gen_report')} 
+                desc={t('dashboard.welcome.qa_gen_report_desc')} 
                 onClick={() => onNavigate('create_report')}
                 colorClass="bg-green-500"
               />
@@ -162,16 +164,16 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
 
             {/* Recent Tables */}
             <h2 className="text-lg font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2 mt-8">
-              <HardDrive size={18} /> Aktuelle Tabellen
+              <HardDrive size={18} /> {t('dashboard.welcome.recent_tables_title')}
             </h2>
             <div className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-300">
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
                   <tr>
-                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400">Name</th>
-                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400">Felder</th>
-                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400">Einträge</th>
-                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400 text-right">Aktion</th>
+                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400">{t('dashboard.welcome.col_name')}</th>
+                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400">{t('dashboard.welcome.col_fields')}</th>
+                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400">{t('dashboard.welcome.col_entries')}</th>
+                    <th className="p-3 font-semibold text-slate-600 dark:text-slate-400 text-right">{t('dashboard.welcome.col_action')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -188,14 +190,14 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                           onClick={() => onNavigate('table_data', t.id)}
                           className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium text-xs flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         >
-                          Öffnen <ArrowRight size={12} />
+                          {t('dashboard.welcome.open_btn')} <ArrowRight size={12} />
                         </button>
                       </td>
                     </tr>
                   ))}
                   {tables.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="p-6 text-center text-slate-400 dark:text-slate-500 italic">Noch keine Tabellen vorhanden.</td>
+                      <td colSpan={4} className="p-6 text-center text-slate-400 dark:text-slate-500 italic">{t('dashboard.welcome.no_tables')}</td>
                     </tr>
                   )}
                 </tbody>
@@ -207,33 +209,33 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
           <div className="space-y-6">
              <div className="bg-white dark:bg-slate-900 p-5 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-300">
                 <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
-                  <Clock size={16} /> Systemstatus
+                  <Clock size={16} /> {t('dashboard.welcome.system_status')}
                 </h3>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-slate-500 dark:text-slate-400">Version</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t('dashboard.welcome.version_label')}</span>
                     <span className="font-mono text-slate-700 dark:text-slate-300">1.0.0 Pro</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500 dark:text-slate-400">Engine</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t('dashboard.welcome.engine_label')}</span>
                     <span className="font-mono text-slate-700 dark:text-slate-300">React/TS</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500 dark:text-slate-400">Speicher</span>
-                    <span className="text-green-600 dark:text-green-400 font-medium">Optimal</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t('dashboard.welcome.memory_label')}</span>
+                    <span className="text-green-600 dark:text-green-400 font-medium">{t('dashboard.welcome.memory_optimal')}</span>
                   </div>
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 mt-2">
                     <p className="text-xs text-slate-400 dark:text-slate-500">
-                      Alle Änderungen werden lokal im Speicher gehalten. Nutzen Sie "Speichern" um Daten persistent zu machen (simuliert).
+                      {t('dashboard.welcome.local_storage_hint')}
                     </p>
                   </div>
                 </div>
              </div>
 
              <div className="bg-slate-800 border border-slate-700 p-5 rounded-lg shadow-md text-white">
-                <h3 className="font-bold mb-2">Profi-Tipp</h3>
+                <h3 className="font-bold mb-2">{t('dashboard.welcome.pro_tip_title')}</h3>
                 <p className="text-sm text-slate-300 mb-4">
-                  Nutzen Sie den <strong>AI-Assistenten</strong> im Tabellen-Designer, um komplexe Schemata durch bloße Beschreibung zu generieren.
+                  {t('dashboard.welcome.pro_tip_desc')}
                 </p>
              </div>
           </div>
@@ -245,10 +247,10 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
           <div>
             <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
               <Database size={20} className="text-indigo-600 dark:text-indigo-400" />
-              Objekt-Explorer &amp; Navigationen
+              {t('dashboard.welcome.explorer_title')}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Direkter Zugriff auf alle registrierten Objekte, Abläufe und System-Sichten aus der linken Seitenleiste ohne Auslassung.
+              {t('dashboard.welcome.explorer_subtitle')}
             </p>
           </div>
 
@@ -260,7 +262,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <TableIcon className="text-orange-600 dark:text-orange-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Tabellen</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_tables')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300">
                     {tables.length}
@@ -277,13 +279,13 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                       >
                         <span className="font-semibold truncate" title={t.name}>{t.name}</span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500 flex-shrink-0 ml-2">
-                          {t.fields.length} F / {t.data?.length || 0} R
+                          {t.fields.length} {t('dashboard.welcome.fields_short')} / {t.data?.length || 0} {t('dashboard.welcome.rows_short')}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">Keine Tabellen vorhanden.</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">{t('dashboard.welcome.no_tables')}</p>
                 )}
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
@@ -291,7 +293,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                   onClick={() => handleViewNavigate({ type: 'table_create' })}
                   className="w-full py-1.5 px-3 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Plus size={12} /> Neue Tabelle
+                  <Plus size={12} /> {t('dashboard.welcome.new_table_btn')}
                 </button>
               </div>
             </div>
@@ -302,7 +304,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <Search className="text-blue-600 dark:text-blue-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Abfragen</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_queries')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300">
                     {queries.length}
@@ -325,7 +327,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">Keine Abfragen vorhanden.</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">{t('dashboard.welcome.no_queries')}</p>
                 )}
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
@@ -333,7 +335,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                   onClick={() => handleViewNavigate({ type: 'query_designer' })}
                   className="w-full py-1.5 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Plus size={12} /> Abfrage entwerfen
+                  <Plus size={12} /> {t('dashboard.welcome.design_query_btn')}
                 </button>
               </div>
             </div>
@@ -344,7 +346,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <FileText className="text-green-600 dark:text-green-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Berichte</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_reports')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950/40 text-green-800 dark:text-green-300">
                     {reports.length}
@@ -367,7 +369,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">Keine Berichte vorhanden.</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">{t('dashboard.welcome.no_reports')}</p>
                 )}
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
@@ -375,7 +377,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                   onClick={() => onNavigate('create_report')}
                   className="w-full py-1.5 px-3 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Plus size={12} /> Neuer Bericht
+                  <Plus size={12} /> {t('dashboard.welcome.new_report_btn')}
                 </button>
               </div>
             </div>
@@ -386,7 +388,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <Layout className="text-indigo-600 dark:text-indigo-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Formulare</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_forms')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-300">
                     {forms.length}
@@ -403,13 +405,13 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                       >
                         <span className="font-semibold truncate" title={f.name}>{f.name}</span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500 flex-shrink-0 text-slate-400 italic">
-                          {f.sourceType === 'table' ? 'Tabelle' : 'SQL'}
+                          {f.sourceType === 'table' ? t('dashboard.welcome.source_table') : t('dashboard.welcome.source_sql')}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">Keine Formulare vorhanden.</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">{t('dashboard.welcome.no_forms')}</p>
                 )}
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
@@ -417,7 +419,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                   onClick={() => onNavigate('create_form')}
                   className="w-full py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Plus size={12} /> Neues Formular
+                  <Plus size={12} /> {t('dashboard.welcome.new_form_btn')}
                 </button>
               </div>
             </div>
@@ -428,7 +430,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <BarChart2 className="text-pink-600 dark:text-pink-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Diagramme</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_charts')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-pink-100 dark:bg-pink-950/40 text-pink-800 dark:text-pink-300">
                     {charts.length}
@@ -445,17 +447,17 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                       >
                         <span className="font-semibold truncate" title={c.name}>{c.name}</span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500 flex-shrink-0 bg-slate-100 dark:bg-slate-800 px-1 rounded uppercase">
-                          {c.type || 'Diagramm'}
+                          {c.type || t('dashboard.welcome.chart_fallback')}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">Keine Diagramme vorhanden.</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">{t('dashboard.welcome.no_charts')}</p>
                 )}
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">Erstellen Sie Diagramme über den Diagramm-Tab</p>
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">{t('dashboard.welcome.charts_hint')}</p>
               </div>
             </div>
 
@@ -465,7 +467,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <GitFork className="text-purple-600 dark:text-purple-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Logik &amp; Jobs</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_logic_jobs')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300">
                     {workflows.length + 1}
@@ -479,7 +481,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     className="flex items-center gap-2 p-2 rounded hover:bg-teal-50 dark:hover:bg-teal-950/20 text-xs text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                   >
                     <CalendarClock size={12} className="text-teal-600 dark:text-teal-400 flex-shrink-0" />
-                    <span className="font-semibold">Zeitplaner (Jobs)</span>
+                    <span className="font-semibold">{t('dashboard.welcome.scheduler_jobs')}</span>
                   </div>
 
                   {workflows.map(w => (
@@ -490,14 +492,14 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     >
                       <span className="font-semibold truncate" title={w.name}>{w.name}</span>
                       <span className="text-[10px] text-slate-400 dark:text-slate-500 flex-shrink-0">
-                        {w.nodes?.length || 0} Nodes
+                        {t('dashboard.welcome.nodes_count', { count: w.nodes?.length || 0 })}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">Definieren Sie Workflows zur Automatisierung</p>
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">{t('dashboard.welcome.logic_hint')}</p>
               </div>
             </div>
 
@@ -507,7 +509,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <LayoutTemplate className="text-amber-600 dark:text-amber-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Pages</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_pages')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300">
                     {pages.length}
@@ -524,17 +526,17 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                       >
                         <span className="font-semibold truncate" title={p.name}>{p.name}</span>
                         {p.isSubpage && (
-                          <span className="px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[9px] rounded font-semibold flex-shrink-0">Sub</span>
+                          <span className="px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[9px] rounded font-semibold flex-shrink-0">{t('dashboard.welcome.sub_badge')}</span>
                         )}
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">Keine Custom Pages vorhanden.</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 italic py-2">{t('dashboard.welcome.no_pages')}</p>
                 )}
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">Bauen Sie Benutzeroberflächen über Pages</p>
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">{t('dashboard.welcome.pages_hint')}</p>
               </div>
             </div>
 
@@ -544,7 +546,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                     <Server className="text-slate-600 dark:text-slate-400" size={18} />
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Infrastruktur</h3>
+                    <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">{t('dashboard.welcome.card_infra')}</h3>
                   </div>
                   <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300">
                     4
@@ -557,7 +559,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     className="flex items-center gap-2 p-2 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                   >
                     <Briefcase size={14} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                    <span className="font-semibold truncate">Projekte &amp; Requirements</span>
+                    <span className="font-semibold truncate">{t('dashboard.welcome.infra_projects')}</span>
                   </div>
 
                   <div 
@@ -565,7 +567,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     className="flex items-center gap-2 p-2 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                   >
                     <Server size={14} className="text-indigo-600 dark:text-indigo-400 flex-shrink-0" />
-                    <span className="font-semibold truncate">DB Studio Backend</span>
+                    <span className="font-semibold truncate">{t('dashboard.welcome.infra_backend')}</span>
                   </div>
 
                   <div 
@@ -573,7 +575,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     className="flex items-center gap-2 p-2 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                   >
                     <CheckSquare size={14} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                    <span className="font-semibold truncate">Roadmap &amp; Architektur</span>
+                    <span className="font-semibold truncate">{t('dashboard.welcome.infra_roadmap')}</span>
                   </div>
 
                   <div 
@@ -581,12 +583,12 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                     className="flex items-center gap-2 p-2 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                   >
                     <Database size={14} className="text-blue-600 dark:text-blue-400 flex-shrink-0" />
-                    <span className="font-semibold truncate">Team-Aufgaben &amp; Tickets</span>
+                    <span className="font-semibold truncate">{t('dashboard.welcome.infra_tickets')}</span>
                   </div>
                 </div>
               </div>
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800/60 mt-4">
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">Systemsteuerung &amp; Deployments</p>
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 text-center">{t('dashboard.welcome.infra_hint')}</p>
               </div>
             </div>
 

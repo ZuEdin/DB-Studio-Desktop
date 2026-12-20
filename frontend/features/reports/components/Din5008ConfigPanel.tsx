@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Din5008Config, CommercialVobConfig, EpcQrCodeConfig, SwissQrCodeConfig } from '../../../types';
 import { FileText, Building, CreditCard, QrCode, Crosshair } from 'lucide-react';
 
@@ -23,6 +24,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
   onChangeEpc,
   onChangeSwissQr,
 }) => {
+  const { t } = useTranslation();
   const din: Din5008Config = dinConfig || {
     enabled: false,
     formType: 'FormB',
@@ -100,7 +102,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
         <div className="flex justify-between items-center pb-2 border-b border-slate-200">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <FileText size={16} className="text-indigo-600" />
-            <span>DIN 5008 Geschäftsbrief-Engine</span>
+            <span>{t('reports.din5008Panel.engineTitle', 'DIN 5008 Geschäftsbrief-Engine')}</span>
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer font-semibold">
             <input
@@ -109,14 +111,14 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
               onChange={(e) => onChangeDin({ ...din, enabled: e.target.checked })}
               className="rounded text-indigo-600"
             />
-            <span>Aktivieren</span>
+            <span>{t('reports.advancedPanel.enableBtn', 'Aktivieren')}</span>
           </label>
         </div>
 
         {din.enabled && (
           <div className="space-y-3 pt-1">
             <div className="flex gap-4 items-center">
-              <label className="text-slate-600 font-medium">Briefformat:</label>
+              <label className="text-slate-600 font-medium">{t('reports.din5008Panel.letterFormat', 'Briefformat:')}</label>
               <div className="flex gap-3">
                 <label className="flex items-center gap-1 cursor-pointer">
                   <input
@@ -125,7 +127,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                     checked={din.formType === 'FormA'}
                     onChange={() => onChangeDin({ ...din, formType: 'FormA' })}
                   />
-                  <span>Form A (27mm Kopfabstand)</span>
+                  <span>{t('reports.din5008Panel.formA', 'Form A (27mm Kopfabstand)')}</span>
                 </label>
                 <label className="flex items-center gap-1 cursor-pointer">
                   <input
@@ -134,7 +136,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                     checked={din.formType === 'FormB'}
                     onChange={() => onChangeDin({ ...din, formType: 'FormB' })}
                   />
-                  <span>Form B (45mm Kopfabstand - Standard)</span>
+                  <span>{t('reports.din5008Panel.formB', 'Form B (45mm Kopfabstand - Standard)')}</span>
                 </label>
               </div>
             </div>
@@ -148,16 +150,16 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                   className="rounded text-indigo-600"
                 />
                 <Crosshair size={14} className="text-indigo-600" />
-                <span>DIN 5008 Falz- und Lochmarken anzeigen (87mm, 105mm, 148.5mm, 192mm)</span>
+                <span>{t('reports.din5008Panel.foldingMarksLabel', 'DIN 5008 Falz- und Lochmarken anzeigen (87mm, 105mm, 148.5mm, 192mm)')}</span>
               </label>
               <p className="text-[10px] text-slate-500 ml-6">
-                Druckt exakte millimetergenaue Schneid-, Falz- und Lochmarken am linken Seitenrand für DIN-Briefumschläge DL/C65.
+                {t('reports.din5008Panel.foldingMarksDesc', 'Druckt exakte millimetergenaue Schneid-, Falz- und Lochmarken am linken Seitenrand für DIN-Briefumschläge DL/C65.')}
               </p>
             </div>
 
             <div>
               <label className="block text-slate-600 font-medium mb-1">
-                Einzeilige Rücksendeangabe (Absenderzeile über Anschriftfeld):
+                {t('reports.din5008Panel.returnAddressLabel', 'Einzeilige Rücksendeangabe (Absenderzeile über Anschriftfeld):')}
               </label>
               <input
                 type="text"
@@ -169,7 +171,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
 
             <div>
               <label className="block text-slate-600 font-medium mb-1">
-                Empfänger-Anschrift (DIN 5008 Fensterbriefumschlag C4/C5):
+                {t('reports.din5008Panel.recipientWindowLabel', 'Empfänger-Anschrift (DIN 5008 Fensterbriefumschlag C4/C5):')}
               </label>
               <textarea
                 rows={3}
@@ -181,10 +183,10 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
 
             {/* Infoblock Inputs */}
             <div className="bg-slate-50 p-3 rounded border border-slate-200 space-y-2">
-              <div className="font-semibold text-slate-800">Infoblock / Bezugszeichen (Rechte Spalte):</div>
+              <div className="font-semibold text-slate-800">{t('reports.din5008Panel.infoblockTitle', 'Infoblock / Bezugszeichen (Rechte Spalte):')}</div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-slate-500">Unser Zeichen / Bearbeiter</label>
+                  <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.ourRefLabel', 'Unser Zeichen / Bearbeiter')}</label>
                   <input
                     type="text"
                     value={din.infoblock?.ourRef || ''}
@@ -195,7 +197,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500">Kundennummer</label>
+                  <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.customerNumber')}</label>
                   <input
                     type="text"
                     value={din.infoblock?.customerNo || ''}
@@ -206,7 +208,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500">Rechnungs- / Vorgangs-Nr.</label>
+                  <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.invoiceRefLabel', 'Rechnungs- / Vorgangs-Nr.')}</label>
                   <input
                     type="text"
                     value={din.infoblock?.invoiceNo || ''}
@@ -217,7 +219,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500">Projekt- / Baustellen-Nr.</label>
+                  <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.projectNoLabel', 'Projekt- / Baustellen-Nr.')}</label>
                   <input
                     type="text"
                     value={din.infoblock?.projectNo || ''}
@@ -232,10 +234,10 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
 
             {/* 3-Column Footer Details */}
             <div className="bg-slate-50 p-3 rounded border border-slate-200 space-y-2">
-              <div className="font-semibold text-slate-800">Dreispaltiger Firmen-Geschäftsfuß:</div>
+              <div className="font-semibold text-slate-800">{t('reports.din5008Panel.footerTitle', 'Dreispaltiger Firmen-Geschäftsfuß:')}</div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="text-[10px] text-slate-500">Spalte 1 (Sitz & Register)</label>
+                  <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.footerCol1Label', 'Spalte 1 (Sitz & Register)')}</label>
                   <textarea
                     rows={3}
                     value={din.threeColumnFooter?.col1Text || ''}
@@ -249,7 +251,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500">Spalte 2 (Bankverbindung)</label>
+                  <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.footerCol2Label', 'Spalte 2 (Bankverbindung)')}</label>
                   <textarea
                     rows={3}
                     value={din.threeColumnFooter?.col2Text || ''}
@@ -263,7 +265,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500">Spalte 3 (Steuern & USt-ID)</label>
+                  <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.footerCol3Label', 'Spalte 3 (Steuern & USt-ID)')}</label>
                   <textarea
                     rows={3}
                     value={din.threeColumnFooter?.col3Text || ''}
@@ -287,7 +289,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
         <div className="flex justify-between items-center pb-2 border-b border-slate-200">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <Building size={16} className="text-emerald-600" />
-            <span>VOB/B Abrechnung & Mehrwertsteuer-Splitting</span>
+            <span>{t('reports.din5008Panel.vobSectionTitle', 'VOB/B Abrechnung & Mehrwertsteuer-Splitting')}</span>
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer font-semibold">
             <input
@@ -296,7 +298,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
               onChange={(e) => onChangeVob({ ...vob, enabled: e.target.checked })}
               className="rounded text-indigo-600"
             />
-            <span>Aktivieren</span>
+            <span>{t('reports.advancedPanel.enableBtn', 'Aktivieren')}</span>
           </label>
         </div>
 
@@ -304,7 +306,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
           <div className="space-y-3 pt-1">
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="text-[10px] text-slate-500">Gewährleistungseinbehalt (%)</label>
+                <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.warrantyRetentionLabel', 'Gewährleistungseinbehalt (%)')}</label>
                 <input
                   type="number"
                   step="0.5"
@@ -319,7 +321,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-500">Bauwesenversicherung (%)</label>
+                <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.constructionInsuranceLabel', 'Bauwesenversicherung (%)')}</label>
                 <input
                   type="number"
                   step="0.1"
@@ -334,7 +336,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-500">Bisherige Abschläge (€)</label>
+                <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.advancesLabel', 'Bisherige Abschläge (€)')}</label>
                 <input
                   type="number"
                   value={vob.deductions?.advancePaymentsDeducted || 0}
@@ -350,7 +352,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-slate-600 font-medium mb-1">Zahlungsbedingungen & Skonto:</label>
+              <label className="block text-slate-600 font-medium mb-1">{t('reports.din5008Panel.paymentTermsLabel', 'Zahlungsbedingungen & Skonto:')}</label>
               <input
                 type="text"
                 value={vob.paymentTermsText || ''}
@@ -367,7 +369,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
         <div className="flex justify-between items-center pb-2 border-b border-slate-200">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <QrCode size={16} className="text-indigo-600" />
-            <span>EPC-QR-Code (GiroCode) für Rechnungsfuß</span>
+            <span>{t('reports.din5008Panel.epcSectionTitle', 'EPC-QR-Code (GiroCode) für Rechnungsfuß')}</span>
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer font-semibold">
             <input
@@ -376,14 +378,14 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
               onChange={(e) => onChangeEpc({ ...epc, enabled: e.target.checked })}
               className="rounded text-indigo-600"
             />
-            <span>Aktivieren</span>
+            <span>{t('reports.advancedPanel.enableBtn', 'Aktivieren')}</span>
           </label>
         </div>
 
         {epc.enabled && (
           <div className="grid grid-cols-2 gap-2 pt-1">
             <div>
-              <label className="text-[10px] text-slate-500">Zahlungsempfänger</label>
+              <label className="text-[10px] text-slate-500">{t('reports.din5008Panel.payeeLabel', 'Zahlungsempfänger')}</label>
               <input
                 type="text"
                 value={epc.recipientName}
@@ -409,7 +411,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
         <div className="flex justify-between items-center pb-2 border-b border-slate-200">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <Crosshair size={16} className="text-red-600" />
-            <span>Schweizer QR-Rechnung (Swiss QR-Bill)</span>
+            <span>{t('reports.advancedPanel.swissQrTitle')}</span>
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer font-semibold">
             <input
@@ -418,7 +420,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
               onChange={(e) => onChangeSwissQr?.({ ...swiss, enabled: e.target.checked })}
               className="rounded text-red-600"
             />
-            <span>Aktivieren</span>
+            <span>{t('reports.advancedPanel.enableBtn', 'Aktivieren')}</span>
           </label>
         </div>
 
@@ -426,7 +428,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
           <div className="space-y-3 pt-1">
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="text-[10px] text-slate-500 font-bold">QR-IBAN / IBAN</label>
+                <label className="text-[10px] text-slate-500 font-bold">{t('reports.advancedPanel.iban')}</label>
                 <input
                   type="text"
                   value={swiss.iban}
@@ -435,7 +437,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-500 font-bold">Währung</label>
+                <label className="text-[10px] text-slate-500 font-bold">{t('reports.advancedPanel.currency')}</label>
                 <select
                   value={swiss.currency}
                   onChange={(e) => onChangeSwissQr?.({ ...swiss, currency: e.target.value as any })}
@@ -446,7 +448,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                 </select>
               </div>
               <div>
-                <label className="text-[10px] text-slate-500 font-bold">Referenz-Typ</label>
+                <label className="text-[10px] text-slate-500 font-bold">{t('reports.din5008Panel.refTypeLabel', 'Referenz-Typ')}</label>
                 <select
                   value={swiss.referenceType}
                   onChange={(e) => onChangeSwissQr?.({ ...swiss, referenceType: e.target.value as any })}
@@ -460,7 +462,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
             </div>
 
             <div>
-              <label className="text-[10px] text-slate-500 font-bold">Zahlungsreferenz</label>
+              <label className="text-[10px] text-slate-500 font-bold">{t('reports.din5008Panel.paymentRefLabel', 'Zahlungsreferenz')}</label>
               <input
                 type="text"
                 value={swiss.reference || ''}
@@ -470,11 +472,11 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
             </div>
 
             <div className="bg-slate-50 p-2.5 rounded border border-slate-200 space-y-2">
-              <span className="font-semibold text-slate-800 text-[11px] block">Gläubiger (Empfänger):</span>
+              <span className="font-semibold text-slate-800 text-[11px] block">{t('reports.din5008Panel.creditorRecipient', 'Gläubiger (Empfänger):')}</span>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
-                  placeholder="Firma / Name"
+                  placeholder={t('reports.din5008Panel.companyOrNamePlaceholder', 'Firma / Name')}
                   value={swiss.creditor?.name || ''}
                   onChange={(e) =>
                     onChangeSwissQr?.({ ...swiss, creditor: { ...(swiss.creditor || {}), name: e.target.value } as any })
@@ -483,7 +485,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                 />
                 <input
                   type="text"
-                  placeholder="Straße & Hausnr."
+                  placeholder={t('reports.din5008Panel.streetNoPlaceholder', 'Straße & Hausnr.')}
                   value={swiss.creditor?.street || ''}
                   onChange={(e) =>
                     onChangeSwissQr?.({ ...swiss, creditor: { ...(swiss.creditor || {}), street: e.target.value } as any })
@@ -494,7 +496,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
-                  placeholder="PLZ & Ort"
+                  placeholder={t('reports.din5008Panel.zipCityPlaceholder', 'PLZ & Ort')}
                   value={`${swiss.creditor?.postalCode || ''} ${swiss.creditor?.city || ''}`.trim()}
                   onChange={(e) => {
                     const parts = (e.target.value || '').split(' ');
@@ -511,7 +513,7 @@ export const Din5008ConfigPanel: React.FC<Din5008ConfigPanelProps> = ({
                 />
                 <input
                   type="text"
-                  placeholder="Land (z.B. CH)"
+                  placeholder={t('reports.din5008Panel.countryPlaceholder', 'Land (z.B. CH)')}
                   value={swiss.creditor?.country || ''}
                   onChange={(e) =>
                     onChangeSwissQr?.({ ...swiss, creditor: { ...(swiss.creditor || {}), country: e.target.value } as any })

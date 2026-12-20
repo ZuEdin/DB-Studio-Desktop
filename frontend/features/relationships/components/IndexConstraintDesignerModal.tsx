@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field } from '../../../types/index';
 import { TableIndex, TableCheckConstraint, IndexType } from '../types/erDesignerTypes';
 import { 
@@ -25,6 +26,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
   onClose,
   onUpdateTable,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'indexes' | 'checks' | 'composite_pk'>('indexes');
   const [indexes, setIndexes] = useState<TableIndex[]>((table as any).indexes || []);
   const [checks, setChecks] = useState<TableCheckConstraint[]>((table as any).checkConstraints || []);
@@ -95,9 +97,9 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
             </div>
             <div>
               <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
-                Indizes & Constraints: <span className="font-mono text-blue-600">{table.name}</span>
+                {t('relationships.constraints.title_prefix')} <span className="font-mono text-blue-600">{table.name}</span>
               </h2>
-              <p className="text-xs text-neutral-500">BTREE/GIN/HASH Indizes, Composite Primary Keys und CHECK-Constraints</p>
+              <p className="text-xs text-neutral-500">{t('relationships.constraints.subtitle')}</p>
             </div>
           </div>
           <button 
@@ -119,7 +121,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
             }`}
           >
             <Zap size={14} />
-            Indizes ({indexes.length})
+            {t('relationships.constraints.tab_indexes', { count: indexes.length })}
           </button>
           <button
             onClick={() => setActiveTab('composite_pk')}
@@ -130,7 +132,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
             }`}
           >
             <KeyRound size={14} />
-            Composite Primary Key ({selectedPkFieldIds.length})
+            {t('relationships.constraints.tab_pk', { count: selectedPkFieldIds.length })}
           </button>
           <button
             onClick={() => setActiveTab('checks')}
@@ -141,7 +143,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
             }`}
           >
             <ShieldCheck size={14} />
-            CHECK-Bedingungen ({checks.length})
+            {t('relationships.constraints.tab_checks', { count: checks.length })}
           </button>
         </div>
 
@@ -150,26 +152,26 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
           {activeTab === 'indexes' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-neutral-500">Definieren Sie Performance-Indizes für schnelle Lookups und JOINs</span>
+                <span className="text-xs text-neutral-500">{t('relationships.constraints.indexes_hint')}</span>
                 <button
                   onClick={handleAddIndex}
                   className="px-2.5 py-1 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-lg flex items-center gap-1 transition-colors"
                 >
                   <Plus size={13} />
-                  Index hinzufügen
+                  {t('relationships.constraints.add_index')}
                 </button>
               </div>
 
               {indexes.length === 0 ? (
                 <div className="text-center py-8 text-neutral-400 text-xs">
-                  Noch keine benutzerdefinierten Indizes angelegt.
+                  {t('relationships.constraints.no_indexes')}
                 </div>
               ) : (
                 indexes.map((idx, i) => (
                   <div key={idx.id} className="p-3 bg-neutral-50 dark:bg-neutral-800/40 rounded-xl border border-neutral-200 dark:border-neutral-800 space-y-2">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                       <div>
-                        <label className="text-[10px] font-semibold text-neutral-500">Index-Name</label>
+                        <label className="text-[10px] font-semibold text-neutral-500">{t('relationships.constraints.label_idx_name')}</label>
                         <input
                           type="text"
                           value={idx.name}
@@ -182,7 +184,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-semibold text-neutral-500">Typ</label>
+                        <label className="text-[10px] font-semibold text-neutral-500">{t('relationships.constraints.label_type')}</label>
                         <select
                           value={idx.type}
                           onChange={(e: any) => {
@@ -191,17 +193,17 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
                           }}
                           className="w-full px-2 py-1 text-xs rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900"
                         >
-                          <option value="BTREE">BTREE (Standard)</option>
-                          <option value="HASH">HASH (Gleichheit)</option>
-                          <option value="GIN">GIN (JSON / Arrays)</option>
-                          <option value="GiST">GiST (Geometrie)</option>
-                          <option value="BRIN">BRIN (Große Zeitreihen)</option>
-                          <option value="UNIQUE">UNIQUE Index</option>
+                          <option value="BTREE">{t('relationships.constraints.type_btree')}</option>
+                          <option value="HASH">{t('relationships.constraints.type_hash')}</option>
+                          <option value="GIN">{t('relationships.constraints.type_gin')}</option>
+                          <option value="GiST">{t('relationships.constraints.type_gist')}</option>
+                          <option value="BRIN">{t('relationships.constraints.type_brin')}</option>
+                          <option value="UNIQUE">{t('relationships.constraints.type_unique')}</option>
                         </select>
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-semibold text-neutral-500">Spalte(n)</label>
+                        <label className="text-[10px] font-semibold text-neutral-500">{t('relationships.constraints.label_cols')}</label>
                         <select
                           value={idx.columnNames[0] || ''}
                           onChange={(e) => {
@@ -227,7 +229,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
                             }}
                             className="rounded text-amber-500"
                           />
-                          <span>Eindeutig</span>
+                          <span>{t('relationships.constraints.unique_label')}</span>
                         </label>
                         <button
                           onClick={() => handleRemoveIndex(idx.id)}
@@ -248,7 +250,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
               <div className="p-3 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-800 text-xs text-blue-800 dark:text-blue-200 flex items-start gap-2">
                 <Info size={16} className="shrink-0 mt-0.5" />
                 <span>
-                  Wählen Sie die Spalten aus, die gemeinsam den zusammengesetzten Primärschlüssel (Composite Primary Key) bilden.
+                  {t('relationships.constraints.pk_info')}
                 </span>
               </div>
 
@@ -277,7 +279,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
                       {isChecked && (
                         <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center gap-1">
                           <KeyRound size={11} />
-                          PK-Teil
+                          {t('relationships.constraints.pk_part')}
                         </span>
                       )}
                     </label>
@@ -290,26 +292,26 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
           {activeTab === 'checks' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-neutral-500">Integritätsbedingungen zur Validierung gültiger Wertebereiche</span>
+                <span className="text-xs text-neutral-500">{t('relationships.constraints.checks_hint')}</span>
                 <button
                   onClick={handleAddCheck}
                   className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex items-center gap-1 transition-colors"
                 >
                   <Plus size={13} />
-                  CHECK hinzufügen
+                  {t('relationships.constraints.add_check')}
                 </button>
               </div>
 
               {checks.length === 0 ? (
                 <div className="text-center py-8 text-neutral-400 text-xs">
-                  Noch keine CHECK-Constraints hinterlegt.
+                  {t('relationships.constraints.no_checks')}
                 </div>
               ) : (
                 checks.map((chk, i) => (
                   <div key={chk.id} className="p-3 bg-neutral-50 dark:bg-neutral-800/40 rounded-xl border border-neutral-200 dark:border-neutral-800 space-y-2">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[10px] font-semibold text-neutral-500">Constraint-Name</label>
+                        <label className="text-[10px] font-semibold text-neutral-500">{t('relationships.constraints.label_chk_name')}</label>
                         <input
                           type="text"
                           value={chk.name}
@@ -323,11 +325,11 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
 
                       <div className="flex items-center gap-2">
                         <div className="flex-1">
-                          <label className="text-[10px] font-semibold text-neutral-500">SQL-Bedingung</label>
+                          <label className="text-[10px] font-semibold text-neutral-500">{t('relationships.constraints.label_sql_cond')}</label>
                           <input
                             type="text"
                             value={chk.expression}
-                            placeholder="z.B. age >= 18 OR price > 0"
+                            placeholder={t('relationships.constraints.placeholder_sql')}
                             onChange={(e) => {
                               const val = e.target.value;
                               setChecks(prev => prev.map((item, index) => index === i ? { ...item, expression: val } : item));
@@ -356,14 +358,14 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
             onClick={onClose}
             className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-600 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-colors"
           >
-            Abbrechen
+            {t('relationships.constraints.cancel')}
           </button>
           <button
             onClick={handleSave}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-sm transition-all"
           >
             <Check size={14} />
-            <span>Übernehmen</span>
+            <span>{t('relationships.constraints.apply')}</span>
           </button>
         </div>
       </div>

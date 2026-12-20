@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Briefcase, ClipboardList, Route, Zap, Database, Layers, ArrowLeft } from 'lucide-react';
 import { useUIStore } from '../../stores/useUIStore';
 
@@ -31,6 +32,7 @@ interface ProjectManagementViewProps {
 }
 
 export const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ initialPanel = 'dashboard' }) => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const [activePanel, setActivePanel] = useState<'dashboard' | 'requirements' | 'vmodel' | 'dotnet' | 'sqlite' | 'rebuild'>(initialPanel);
   const [activeProject, setActiveProject] = useState<DBProject | null>(null);
@@ -47,12 +49,12 @@ export const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ in
   };
 
   const navItems = [
-    { id: 'dashboard' as const, label: 'Dashboard & Phasen', icon: <Briefcase size={15} /> },
-    { id: 'requirements' as const, label: 'Lasten- / Pflichtenheft', icon: <ClipboardList size={15} /> },
-    { id: 'vmodel' as const, label: 'V-Modell Designer', icon: <Route size={15} /> },
-    { id: 'dotnet' as const, label: '.NET 10 & SignalR Backend', icon: <Zap size={15} /> },
-    { id: 'sqlite' as const, label: 'Projekt SQLite DBs', icon: <Database size={15} /> },
-    { id: 'rebuild' as const, label: 'DB Studio nachbauen', icon: <Layers size={15} /> },
+    { id: 'dashboard' as const, label: t('projects.view.nav_dashboard'), icon: <Briefcase size={15} /> },
+    { id: 'requirements' as const, label: t('projects.view.nav_requirements'), icon: <ClipboardList size={15} /> },
+    { id: 'vmodel' as const, label: t('projects.view.nav_vmodel'), icon: <Route size={15} /> },
+    { id: 'dotnet' as const, label: t('projects.view.nav_dotnet'), icon: <Zap size={15} /> },
+    { id: 'sqlite' as const, label: t('projects.view.nav_sqlite'), icon: <Database size={15} /> },
+    { id: 'rebuild' as const, label: t('projects.view.nav_rebuild'), icon: <Layers size={15} /> },
   ];
 
   const renderActivePanel = () => {
@@ -82,23 +84,23 @@ export const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ in
           <button
             onClick={handleBackToWelcome}
             className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition"
-            title="Zurück zur Startseite"
+            title={t('projects.view.back_title')}
           >
             <ArrowLeft size={16} />
           </button>
           <div>
             <h1 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
-              Projekt & Anforderungs-Management (Requirements Engineering)
+              {t('projects.view.title')}
             </h1>
             <p className="text-[11px] text-slate-400">
-              Steuern Sie Phasen, Spezifikationen und SQLite-Isolierungen für Ihr .NET 10 System
+              {t('projects.view.subtitle')}
             </p>
           </div>
         </div>
 
         {activeProject && (
           <div className="hidden sm:flex items-center gap-2 bg-slate-55 shadow-sm px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
-            <span className="font-semibold text-slate-600 dark:text-slate-300">Aktives Projekt:</span>
+            <span className="font-semibold text-slate-600 dark:text-slate-300">{t('projects.view.active_project')}</span>
             <span className="font-bold text-emerald-600 dark:text-emerald-400">{activeProject.name}</span>
           </div>
         )}
@@ -109,7 +111,7 @@ export const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ in
         {/* Left Vertical Sub-Navigation */}
         <div className="w-56 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between shrink-0 bg-slate-50 dark:bg-slate-900/40 p-3">
           <div className="space-y-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase px-3 mb-2 tracking-widest">Navigation</div>
+            <div className="text-[10px] font-bold text-slate-400 uppercase px-3 mb-2 tracking-widest">{t('projects.view.nav_heading')}</div>
             {navItems.map((item) => {
               const isActive = activePanel === item.id;
               return (
@@ -133,8 +135,8 @@ export const ProjectManagementView: React.FC<ProjectManagementViewProps> = ({ in
 
           {/* Mini Help Card */}
           <div className="bg-slate-100 dark:bg-slate-850 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-[10px] text-slate-500">
-            <span className="font-bold block mb-1 text-slate-700 dark:text-slate-300">V-Modell & .NET 10</span>
-            Konzipieren Sie Anforderungen im Lastenheft und übersetzen Sie diese über das V-Modell direkt in fertige .NET 10 Minimal APIs und SQLite Datenbank-Schnittstellen.
+            <span className="font-bold block mb-1 text-slate-700 dark:text-slate-300">{t('projects.view.help_title')}</span>
+            {t('projects.view.help_desc')}
           </div>
         </div>
 

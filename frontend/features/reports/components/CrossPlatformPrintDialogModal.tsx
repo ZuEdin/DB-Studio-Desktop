@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   X,
   Printer,
@@ -46,6 +47,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
   onExecutePrint,
   onExportPdfA,
 }) => {
+  const { t } = useTranslation();
   const [targetOS, setTargetOS] = useState<'macos_airprint' | 'linux_cups' | 'windows_spooler' | 'browser_direct'>('browser_direct');
   const [paperSize, setPaperSize] = useState<'A4' | 'Letter'>('A4');
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(report.settings?.orientation || 'portrait');
@@ -116,7 +118,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
           <div className="flex items-center gap-2.5">
             <Printer size={20} className="text-amber-400" />
             <div>
-              <h3 className="font-bold text-base">Plattformunabhängiger Druck-Manager & OS-Profile</h3>
+              <h3 className="font-bold text-base">{t('reports.printDialog.headerTitle', 'Plattformunabhängiger Druck-Manager & OS-Profile')}</h3>
               <p className="text-[11px] text-slate-400">macOS (AirPrint), Linux (CUPS), Windows (Spooler) & PDF/A-3b</p>
             </div>
           </div>
@@ -129,7 +131,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
         <div className="p-6 overflow-y-auto flex-1 space-y-4 text-xs text-slate-700">
           {/* OS Selector Tabs */}
           <div>
-            <label className="block font-bold text-slate-800 mb-2">Ziel-Betriebssystem / Druckertreiber-Profil:</label>
+            <label className="block font-bold text-slate-800 mb-2">{t('reports.printDialog.targetOsLabel', 'Ziel-Betriebssystem / Druckertreiber-Profil:')}</label>
             <div className="grid grid-cols-4 gap-2">
               <button
                 onClick={() => setTargetOS('browser_direct')}
@@ -140,7 +142,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
                 }`}
               >
                 <Monitor size={18} className="text-blue-600" />
-                <span className="text-[11px]">System-Dialog</span>
+                <span className="text-[11px]">{t('reports.printDialog.systemDialog', 'System-Dialog')}</span>
               </button>
 
               <button
@@ -188,7 +190,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
                 <Apple size={14} /> Apple AirPrint Zero-Configuration Driver:
               </div>
               <p className="text-slate-600">
-                Nutzt native PostScript-Vektortreiber mit automatischer Randanpassung (DIN 5008 konform) und DPI-Skalierung für Retina-Displays.
+                {t('reports.printDialog.airprintDesc', 'Nutzt native PostScript-Vektortreiber mit automatischer Randanpassung (DIN 5008 konform) und DPI-Skalierung für Retina-Displays.')}
               </p>
             </div>
           )}
@@ -199,7 +201,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
                 <Terminal size={14} /> Linux CUPS (Common UNIX Printing System) Integration:
               </div>
               <div className="flex items-center gap-2">
-                <label className="text-slate-600 font-bold">CUPS Drucker-Queue:</label>
+                <label className="text-slate-600 font-bold">{t('reports.printDialog.cupsQueue', 'CUPS Drucker-Queue:')}</label>
                 <input
                   type="text"
                   value={cupsPrinterName}
@@ -214,7 +216,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
                   className="ml-2 px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-black font-bold rounded flex items-center gap-1 shrink-0 cursor-pointer"
                 >
                   {copiedCupsCmd ? <Check size={12} /> : <Copy size={12} />}
-                  {copiedCupsCmd ? 'Kopiert' : 'Kopieren'}
+                  {copiedCupsCmd ? t('reports.printDialog.copied', 'Kopiert') : t('reports.printDialog.copy', 'Kopieren')}
                 </button>
               </div>
             </div>
@@ -224,7 +226,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
           <div className="grid grid-cols-2 gap-4 pt-1">
             <div className="space-y-3">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Papierformat:</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('reports.printDialog.paperSize')}:</label>
                 <select
                   value={paperSize}
                   onChange={(e) => setPaperSize(e.target.value as any)}
@@ -236,34 +238,34 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Ausrichtung:</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('reports.layoutTab.orientationLabel')}:</label>
                 <select
                   value={orientation}
                   onChange={(e) => setOrientation(e.target.value as any)}
                   className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                 >
-                  <option value="portrait">Hochformat (Portrait)</option>
-                  <option value="landscape">Querformat (Landscape)</option>
+                  <option value="portrait">{t('reports.portrait')}</option>
+                  <option value="landscape">{t('reports.landscape')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Duplexdruck (Beidseitig):</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('reports.printDialog.duplexLabel', 'Duplexdruck (Beidseitig):')}</label>
                 <select
                   value={duplex}
                   onChange={(e) => setDuplex(e.target.value as any)}
                   className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                 >
-                  <option value="long_edge">Lange Kante spiegeln (Standard)</option>
-                  <option value="short_edge">Kurze Kante spiegeln (Kalenderbindung)</option>
-                  <option value="none">Einseitig drucken</option>
+                  <option value="long_edge">{t('reports.printDialog.duplexLong', 'Lange Kante spiegeln (Standard)')}</option>
+                  <option value="short_edge">{t('reports.printDialog.duplexShort', 'Kurze Kante spiegeln (Kalenderbindung)')}</option>
+                  <option value="none">{t('reports.printDialog.duplexNone', 'Einseitig drucken')}</option>
                 </select>
               </div>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Anzahl Exemplare:</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('reports.printDialog.copiesLabel', 'Anzahl Exemplare:')}</label>
                 <input
                   type="number"
                   min="1"
@@ -275,7 +277,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Druckränder:</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('reports.printDialog.marginsLabel', 'Druckränder:')}</label>
                 <select
                   value={marginsMm}
                   onChange={(e) => setMarginsMm(Number(e.target.value))}
@@ -289,7 +291,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">PDF Langzeit-Archiv (ISO 19005):</label>
+                <label className="block font-bold text-slate-700 mb-1">{t('reports.printDialog.pdfArchivalLabel', 'PDF Langzeit-Archiv (ISO 19005):')}</label>
                 <select
                   value={pdfCompliance}
                   onChange={(e) => setPdfCompliance(e.target.value as any)}
@@ -311,7 +313,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
             className="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
           >
             <Download size={14} className="text-emerald-600" />
-            <span>Als {pdfCompliance} exportieren</span>
+            <span>{t('reports.printDialog.exportAs', 'Als {{compliance}} exportieren', { compliance: pdfCompliance })}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -319,14 +321,18 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
               onClick={onClose}
               className="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg text-slate-700 font-medium text-xs cursor-pointer"
             >
-              Abbrechen
+              {t('reports.cancel')}
             </button>
             <button
               onClick={handlePrintSubmit}
               className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Printer size={14} />
-              <span>Drucken ({copies} {copies === 1 ? 'Exemplar' : 'Exemplare'})</span>
+              <span>
+                {copies === 1
+                  ? t('reports.printDialog.printCountSingular', 'Drucken ({{copies}} Exemplar)', { copies })
+                  : t('reports.printDialog.printCountPlural', 'Drucken ({{copies}} Exemplare)', { copies })}
+              </span>
             </button>
           </div>
         </div>

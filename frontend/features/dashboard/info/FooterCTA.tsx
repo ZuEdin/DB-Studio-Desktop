@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { GitBranch, Mail, MapPin, Database } from 'lucide-react';
 
 interface FooterCTAProps {
@@ -6,13 +7,14 @@ interface FooterCTAProps {
 }
 
 export const FooterCTA: React.FC<FooterCTAProps> = ({ onNavigate }) => {
+  const { t } = useTranslation();
   return (
     <div id="footer-cta-container">
       {/* Footer CTA */}
       <div className="bg-slate-900 text-white py-16 px-6 text-center border-b border-slate-950">
-        <h2 className="text-2xl md:text-3xl font-bold mb-4">Bereit, Zeit zu sparen?</h2>
+        <h2 className="text-2xl md:text-3xl font-bold mb-4">{t('dashboard.info.footer.cta_title')}</h2>
         <p className="text-slate-300 mb-8 max-w-xl mx-auto text-xs md:text-sm leading-relaxed">
-          Starten Sie jetzt mit DB Studio Pro Version 1.0. Vom ersten visuellen Entwurf über lauffähige UI-Eingaben bis hin zur fertigen App-Struktur in unter 5 Minuten.
+          {t('dashboard.info.footer.cta_desc')}
         </p>
         <button
           onClick={() => onNavigate('create_table')}
@@ -20,7 +22,7 @@ export const FooterCTA: React.FC<FooterCTAProps> = ({ onNavigate }) => {
           id="btn-cta-create"
         >
           <GitBranch size={16} />
-          <span>Jetzt ersten Entwurf anlegen</span>
+          <span>{t('dashboard.info.footer.cta_btn')}</span>
         </button>
       </div>
 
@@ -33,13 +35,12 @@ export const FooterCTA: React.FC<FooterCTAProps> = ({ onNavigate }) => {
               <span className="font-bold text-slate-200 text-sm">DB Studio Pro</span>
             </div>
             <p className="max-w-xs text-slate-500 leading-relaxed text-[11px]">
-              Die professionelle Komplettlösung für schnelles Datenmodellierungs-Prototyping und native Anwendungsgenerierungen.
-              Entworfen mit modernsten Blueprints.
+              {t('dashboard.info.footer.brand_desc')}
             </p>
           </div>
           
           <div className="text-left md:text-right">
-            <h4 className="font-bold text-slate-200 mb-1.5 uppercase tracking-wider text-[10px]">Kontakt &amp; Impressum</h4>
+            <h4 className="font-bold text-slate-200 mb-1.5 uppercase tracking-wider text-[10px]">{t('dashboard.info.footer.imprint_title')}</h4>
             <p className="font-medium text-slate-300">Edin Zubovic</p>
             <p className="flex items-center md:justify-end gap-1 text-slate-500 mt-0.5"><MapPin size={11} /> Birkenstraße 23, 4600 Wels</p>
             <a

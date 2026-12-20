@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Relationship } from '../../../types/index';
 import { SchemaDiffService } from '../services/schemaDiffService';
 import { SchemaDiffItem } from '../types/erDesignerTypes';
@@ -28,6 +29,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [snapshotTables, setSnapshotTables] = useState<Table[]>([]);
   const [snapshotRelationships, setSnapshotRelationships] = useState<Relationship[]>([]);
   const [dialect, setDialect] = useState<'postgres' | 'mysql' | 'sqlite'>('postgres');
@@ -100,8 +102,8 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               <GitCompare size={20} />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">Schema-Diff & Migration Engine</h2>
-              <p className="text-xs text-neutral-500">Vergleichen Sie Modelländerungen und exportieren Sie UP / DOWN Migrationsskripte</p>
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{t('relationships.diff.title')}</h2>
+              <p className="text-xs text-neutral-500">{t('relationships.diff.subtitle')}</p>
             </div>
           </div>
           <button 
@@ -120,15 +122,15 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
             >
               <Camera size={13} />
-              Neuen Baseline-Snapshot setzen
+              {t('relationships.diff.take_snapshot')}
             </button>
             <span className="text-xs text-neutral-400">
-              {snapshotTables.length > 0 ? `Baseline: ${snapshotTables.length} Tabellen` : 'Kein Snapshot gesetzt (Alle Tabellen gelten als neu)'}
+              {snapshotTables.length > 0 ? t('relationships.diff.baseline_count', { count: snapshotTables.length }) : t('relationships.diff.no_snapshot')}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">Ziel-SQL:</label>
+            <label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t('relationships.diff.target_sql')}</label>
             <select
               value={dialect}
               onChange={(e: any) => setDialect(e.target.value)}
@@ -152,7 +154,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             }`}
           >
             <Layers size={14} />
-            Änderungsliste ({diffItems.length})
+            {t('relationships.diff.tab_diff', { count: diffItems.length })}
           </button>
           <button
             onClick={() => setActiveTab('up_script')}
@@ -163,7 +165,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             }`}
           >
             <ArrowUpRight size={14} />
-            UP Migration (Schema anwenden)
+            {t('relationships.diff.tab_up')}
           </button>
           <button
             onClick={() => setActiveTab('down_script')}
@@ -174,7 +176,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             }`}
           >
             <ArrowDownLeft size={14} />
-            DOWN Rollback Script
+            {t('relationships.diff.tab_down')}
           </button>
         </div>
 
@@ -184,8 +186,8 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             diffItems.length === 0 ? (
               <div className="text-center py-12 text-neutral-400">
                 <Check size={48} className="mx-auto mb-2 text-emerald-500" />
-                <div className="font-semibold text-neutral-700 dark:text-neutral-200">Schema ist synchron!</div>
-                <p className="text-xs mt-1">Keine Abweichungen zwischen Snapshot und aktuellem Canvas.</p>
+                <div className="font-semibold text-neutral-700 dark:text-neutral-200">{t('relationships.diff.in_sync_title')}</div>
+                <p className="text-xs mt-1">{t('relationships.diff.in_sync_desc')}</p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -225,7 +227,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                   className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 transition-colors"
                 >
                   {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-                  <span>Kopieren</span>
+                  <span>{t('relationships.diff.copy')}</span>
                 </button>
                 <button
                   onClick={() => handleDownloadScript(
@@ -235,7 +237,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                   className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5 transition-colors"
                 >
                   <Download size={13} />
-                  <span>.sql herunterladen</span>
+                  <span>{t('relationships.diff.download_sql')}</span>
                 </button>
               </div>
 
@@ -254,13 +256,13 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
         {/* Footer */}
         <div className="p-3 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex items-center justify-between">
           <span className="text-[11px] text-neutral-500">
-            Kompatibel mit Flyway, Liquibase, Prisma Migrate und EF Core Migrations
+            {t('relationships.diff.footer_compat')}
           </span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 bg-neutral-800 hover:bg-neutral-900 dark:bg-neutral-200 dark:hover:bg-white text-white dark:text-neutral-900 text-xs font-semibold rounded-lg transition-colors"
           >
-            Schließen
+            {t('relationships.diff.close')}
           </button>
         </div>
       </div>

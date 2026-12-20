@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Briefcase, Calendar, CheckCircle2, Circle, Clock, Plus, Trash2, FolderPlus, Tag } from 'lucide-react';
 
 interface Stage {
@@ -23,6 +24,7 @@ interface ProjectOverviewProps {
 }
 
 export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActiveProject, activeProject }) => {
+  const { t } = useTranslation();
   const [projects, setProjects] = useState<DBProject[]>([]);
   const [showAddProj, setShowAddProj] = useState(false);
   const [newProjName, setNewProjName] = useState('');
@@ -43,26 +45,26 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
       const defaultProjects: DBProject[] = [
         {
           id: 'p1',
-          name: 'Kundenportal & CRM',
-          description: 'Zentrales Portal zur Verwaltung von Kundenstammdaten, Rechnungen und Support-Tickets.',
+          name: t('projects.overview.default_p1_name'),
+          description: t('projects.overview.default_p1_desc'),
           created: '2026-07-01',
-          currentStage: 'Implementierung',
+          currentStage: t('projects.overview.default_p1_stage'),
           stages: [
-            { id: 's1', title: 'Lastenheft freigeben', status: 'done', description: 'Benutzeranforderungen definiert' },
-            { id: 's2', title: 'Pflichtenheft erstellen', status: 'done', description: 'Systemarchitektur entworfen' },
-            { id: 's3', title: '.NET 10 API aufsetzen', status: 'in_progress', description: 'Web API & SignalR-Hub vorbereiten' },
-            { id: 's4', title: 'SQLite Datenbank-Anbindung', status: 'todo', description: 'Projekt-SQLite Datei konfigurieren' },
+            { id: 's1', title: t('projects.overview.default_p1_s1_t'), status: 'done', description: t('projects.overview.default_p1_s1_d') },
+            { id: 's2', title: t('projects.overview.default_p1_s2_t'), status: 'done', description: t('projects.overview.default_p1_s2_d') },
+            { id: 's3', title: t('projects.overview.default_p1_s3_t'), status: 'in_progress', description: t('projects.overview.default_p1_s3_d') },
+            { id: 's4', title: t('projects.overview.default_p1_s4_t'), status: 'todo', description: t('projects.overview.default_p1_s4_d') },
           ]
         },
         {
           id: 'p2',
-          name: 'Lagerverwaltung SaaS',
-          description: 'Echtzeit-Bestandstracking mit automatischen Nachbestellungen und Barcode-Schnittstelle.',
+          name: t('projects.overview.default_p2_name'),
+          description: t('projects.overview.default_p2_desc'),
           created: '2026-07-08',
-          currentStage: 'Anforderungsanalyse',
+          currentStage: t('projects.overview.default_p2_stage'),
           stages: [
-            { id: 's2_1', title: 'Anforderungsanalyse mit dem Kunden', status: 'in_progress', description: 'Erstgespräch und Stakeholder-Interviews' },
-            { id: 's2_2', title: 'ER-Diagramm erstellen', status: 'todo', description: 'Tabellenstrukturen entwerfen' },
+            { id: 's2_1', title: t('projects.overview.default_p2_s1_t'), status: 'in_progress', description: t('projects.overview.default_p2_s1_d') },
+            { id: 's2_2', title: t('projects.overview.default_p2_s2_t'), status: 'todo', description: t('projects.overview.default_p2_s2_d') },
           ]
         }
       ];
@@ -86,10 +88,10 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
       name: newProjName,
       description: newProjDesc,
       created: new Date().toISOString().split('T')[0],
-      currentStage: 'Initiation',
+      currentStage: t('projects.overview.init_stage'),
       stages: [
-        { id: 's_init_1', title: 'Projekt-Initiation', status: 'done', description: 'Projekt erstellt im DB Studio' },
-        { id: 's_init_2', title: 'Lastenheft entwerfen', status: 'todo', description: 'Fachliche Anforderungen erfassen' }
+        { id: 's_init_1', title: t('projects.overview.init_s1_t'), status: 'done', description: t('projects.overview.init_s1_d') },
+        { id: 's_init_2', title: t('projects.overview.init_s2_t'), status: 'todo', description: t('projects.overview.init_s2_d') }
       ]
     };
 
@@ -146,7 +148,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
         // Determine current overall stage
         const activeStage = updatedStages.find(s => s.status === 'in_progress')?.title || 
                             updatedStages.find(s => s.status === 'todo')?.title || 
-                            'Abgeschlossen';
+                            t('projects.overview.stage_completed');
 
         const updatedProj = {
           ...p,
@@ -193,37 +195,37 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
             <Briefcase size={16} className="text-emerald-600" />
-            Aktive Projekte
+            {t('projects.overview.active_projects_title')}
           </h3>
           <button 
             onClick={() => setShowAddProj(!showAddProj)}
             className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded flex items-center gap-1 transition"
           >
             <FolderPlus size={14} />
-            Neu
+            {t('projects.overview.btn_new')}
           </button>
         </div>
 
         {showAddProj && (
           <form onSubmit={handleAddProject} className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800 mb-4 space-y-3">
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 mb-1">Projektname</label>
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">{t('projects.overview.label_project_name')}</label>
               <input 
                 type="text" 
                 value={newProjName} 
                 onChange={(e) => setNewProjName(e.target.value)}
                 className="w-full text-xs px-2 py-1 border rounded dark:bg-slate-900 dark:border-slate-700"
-                placeholder="z.B. ERP Suite v2"
+                placeholder={t('projects.overview.placeholder_project_name')}
                 required
               />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-slate-500 mb-1">Beschreibung</label>
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">{t('projects.overview.label_desc')}</label>
               <textarea 
                 value={newProjDesc} 
                 onChange={(e) => setNewProjDesc(e.target.value)}
                 className="w-full text-xs px-2 py-1 border rounded h-16 dark:bg-slate-900 dark:border-slate-700"
-                placeholder="Kurze Projektbeschreibung..."
+                placeholder={t('projects.overview.placeholder_desc')}
               />
             </div>
             <div className="flex justify-end gap-2 text-xs">
@@ -232,13 +234,13 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
                 onClick={() => setShowAddProj(false)}
                 className="px-2 py-1 border rounded text-slate-600"
               >
-                Abbrechen
+                {t('projects.overview.cancel')}
               </button>
               <button 
                 type="submit" 
                 className="px-2 py-1 bg-emerald-600 text-white rounded hover:bg-emerald-700"
               >
-                Erstellen
+                {t('projects.overview.create')}
               </button>
             </div>
           </form>
@@ -260,12 +262,12 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
                 <button 
                   onClick={(e) => { e.stopPropagation(); handleDeleteProject(p.id); }}
                   className="text-slate-400 hover:text-red-500 p-0.5 rounded"
-                  title="Projekt löschen"
+                  title={t('projects.overview.delete_project_title')}
                 >
                   <Trash2 size={12} />
                 </button>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{p.description || 'Keine Beschreibung'}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{p.description || t('projects.overview.no_desc')}</p>
               <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400">
                 <span className="flex items-center gap-1">
                   <Calendar size={10} />
@@ -288,19 +290,19 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
               <div className="flex items-center gap-2 mb-2">
                 <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">{activeProject.name}</h2>
                 <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 rounded-full">
-                  Phase: {activeProject.currentStage}
+                  {t('projects.overview.phase_badge', { stage: activeProject.currentStage })}
                 </span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {activeProject.description || 'Fügen Sie eine Beschreibung in der linken Spalte hinzu.'}
+                {activeProject.description || t('projects.overview.fallback_desc')}
               </p>
             </div>
 
             {/* Stages / Milestones section */}
             <div>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Projektphasen & Stages</h3>
-                <span className="text-[10px] text-slate-500">Klicken Sie auf Symbole, um den Status zu wechseln</span>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('projects.overview.stages_title')}</h3>
+                <span className="text-[10px] text-slate-500">{t('projects.overview.stages_hint')}</span>
               </div>
 
               {/* Add Stage Form */}
@@ -309,7 +311,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
                   type="text" 
                   value={newStageTitle}
                   onChange={(e) => setNewStageTitle(e.target.value)}
-                  placeholder="Phase / Meilenstein-Name"
+                  placeholder={t('projects.overview.placeholder_stage_title')}
                   className="text-xs px-2 py-1.5 border rounded dark:bg-slate-900 dark:border-slate-700 md:col-span-1"
                   required
                 />
@@ -317,14 +319,14 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
                   type="text" 
                   value={newStageDesc}
                   onChange={(e) => setNewStageDesc(e.target.value)}
-                  placeholder="Kurze Beschreibung"
+                  placeholder={t('projects.overview.placeholder_stage_desc')}
                   className="text-xs px-2 py-1.5 border rounded dark:bg-slate-900 dark:border-slate-700 md:col-span-1"
                 />
                 <button 
                   type="submit"
                   className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded flex items-center justify-center gap-1 transition"
                 >
-                  <Plus size={14} /> Stage hinzufügen
+                  <Plus size={14} /> {t('projects.overview.add_stage')}
                 </button>
               </form>
 
@@ -359,7 +361,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
                             st.status === 'in_progress' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300' :
                             'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                           }`}>
-                            {st.status === 'done' ? 'Erledigt' : st.status === 'in_progress' ? 'In Arbeit' : 'Offen'}
+                            {st.status === 'done' ? t('projects.overview.status_done') : st.status === 'in_progress' ? t('projects.overview.status_in_progress') : t('projects.overview.status_todo')}
                           </span>
                           <button 
                             onClick={() => handleDeleteStage(st.id)}
@@ -383,7 +385,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
         ) : (
           <div className="flex flex-col items-center justify-center h-48 text-slate-400 bg-slate-50/50 dark:bg-slate-900/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
             <Tag size={24} className="mb-2 text-slate-300" />
-            <p className="text-xs font-medium">Wählen Sie ein Projekt aus oder legen Sie ein neues an.</p>
+            <p className="text-xs font-medium">{t('projects.overview.empty_state')}</p>
           </div>
         )}
       </div>

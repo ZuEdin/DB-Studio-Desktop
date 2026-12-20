@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import { getTemplates } from '../../../data/templates/index';
@@ -17,6 +18,7 @@ interface ProjectMergeModalProps {
 }
 
 export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 
@@ -112,7 +114,7 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
   // Current active project as target
   const currentTargetProject: Project = useMemo(() => ({
     id: store.projectId || 'current_project',
-    name: store.projectName || 'Aktuelles Projekt',
+    name: store.projectName || t('projects.merger.modal_current_project'),
     lastModified: Date.now(),
     data: {
       backendConfig: store.backendConfig || {
@@ -212,7 +214,7 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
           result.mergedProject.data.backendConfig,
           result.mergedProject.data
         );
-        ui.addToast(`Neues Multi-Domänen-Projekt "${newProjectName}" erfolgreich erstellt!`, 'success');
+        ui.addToast(t('projects.merger.toast_created', { name: newProjectName }), 'success');
       } else {
         // Merge in-place into active project
         store.executeAction(s => {
@@ -225,13 +227,13 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
           s.tableGroups = result.mergedProject.data.tableGroups;
         });
         await store.saveProject();
-        ui.addToast(`${result.tablesAdded} Tabellen & ${result.relationshipsCreated} Relationen erfolgreich integriert!`, 'success');
+        ui.addToast(t('projects.merger.toast_integrated', { tables: result.tablesAdded, relations: result.relationshipsCreated }), 'success');
       }
 
       onClose();
     } catch (err: any) {
       console.error('Merge error:', err);
-      ui.addToast('Fehler bei der Zusammenführung: ' + err.message, 'error');
+      ui.addToast(t('projects.merger.toast_error', { error: err.message }), 'error');
     } finally {
       setIsProcessing(false);
     }
@@ -250,13 +252,13 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
             </div>
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                Multi-Projekt & Domänen-Zusammenführung
+                {t('projects.merger.title')}
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-900/80 text-indigo-300 font-mono">
-                  FEDERATION V2
+                  {t('projects.merger.badge')}
                 </span>
               </h3>
               <p className="text-xs text-slate-400">
-                Mehrere relationale Domänen, Schemas und Vorlagen nahtlos konsolidieren
+                {t('projects.merger.subtitle')}
               </p>
             </div>
           </div>
@@ -273,20 +275,20 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
           <div className="flex items-center gap-6">
             <div className={`flex items-center gap-2 font-medium ${step === 1 ? 'text-indigo-400' : 'text-slate-400'}`}>
               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${step === 1 ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300'}`}>1</span>
-              <span>Quellen auswählen</span>
+              <span>{t('projects.merger.step_1')}</span>
             </div>
             <span className="text-slate-600">→</span>
             <div className={`flex items-center gap-2 font-medium ${step === 2 ? 'text-indigo-400' : 'text-slate-400'}`}>
               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${step === 2 ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300'}`}>2</span>
-              <span>Strategie & Präfixe</span>
+              <span>{t('projects.merger.step_2')}</span>
             </div>
             <span className="text-slate-600">→</span>
             <div className={`flex items-center gap-2 font-medium ${step === 3 ? 'text-indigo-400' : 'text-slate-400'}`}>
               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${step === 3 ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300'}`}>3</span>
-              <span>Konflikt-Preflight & Brücken</span>
+              <span>{t('projects.merger.step_3')}</span>
             </div>
           </div>
-          <div className="text-slate-400 text-xs">Schritt {step} von 3</div>
+          <div className="text-slate-400 text-xs">{t('projects.merger.step_counter', { step })}</div>
         </div>
 
         {/* Modal Body */}
@@ -336,7 +338,7 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
             onClick={() => setStep(prev => Math.max(1, prev - 1) as any)}
             className="px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 border border-slate-700 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Zurück
+            <ArrowLeft className="w-4 h-4" /> {t('projects.merger.back')}
           </button>
 
           <div className="flex items-center gap-3">
@@ -344,7 +346,7 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-400 hover:text-white transition-colors"
             >
-              Abbrechen
+              {t('projects.merger.cancel')}
             </button>
 
             {step < 3 ? (
@@ -353,7 +355,7 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
                 onClick={() => setStep(prev => Math.min(3, prev + 1) as any)}
                 className="px-5 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
               >
-                Weiter <ArrowRight className="w-4 h-4" />
+                {t('projects.merger.next')} <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button
@@ -362,7 +364,7 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
                 className="px-6 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow-lg flex items-center gap-2 transition-all"
               >
                 <Check className="w-4 h-4" />
-                {isProcessing ? 'Wird zusammengeführt...' : 'Zusammenführung jetzt ausführen'}
+                {isProcessing ? t('projects.merger.processing') : t('projects.merger.execute')}
               </button>
             )}
           </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Workflow } from '../../../types/index';
 import { generateN8nWorkflow, N8nWorkflowExport } from '../../../utils/generators/n8nGenerator';
 import { Copy, Download, Check, ExternalLink, Zap, Layers, Sparkles, X } from 'lucide-react';
@@ -14,6 +15,7 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
   onClose,
   onShowToast
 }) => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [baseUrl, setBaseUrl] = useState('http://localhost:5000');
   
@@ -24,7 +26,7 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
     navigator.clipboard.writeText(jsonString);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    onShowToast?.("n8n Workflow JSON in die Zwischenablage kopiert!", "success");
+    onShowToast?.(t('workflows.n8n.toast_copied'), "success");
   };
 
   const handleDownload = () => {
@@ -38,7 +40,7 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    onShowToast?.(`Datei '${filename}' erfolgreich heruntergeladen.`, "success");
+    onShowToast?.(t('workflows.n8n.toast_downloaded', { filename }), "success");
   };
 
   return (
@@ -52,13 +54,13 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white">n8n Workflow Export</h3>
+                <h3 className="text-base font-bold text-white">{t('workflows.n8n.title')}</h3>
                 <span className="bg-orange-500/20 text-orange-400 border border-orange-500/30 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
-                  JSON v1.1 Kompatibel
+                  {t('workflows.n8n.badge')}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Exportieren Sie Ihren visuellen DB Studio Flow direkt als n8n Automation
+                {t('workflows.n8n.subtitle')}
               </p>
             </div>
           </div>
@@ -77,12 +79,12 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
             <div className="space-y-1">
               <span className="text-xs font-bold text-orange-300 flex items-center gap-1.5">
                 <Sparkles size={14} />
-                <span>1-Klick n8n Import-Anleitung</span>
+                <span>{t('workflows.n8n.guide_title')}</span>
               </span>
               <p className="text-xs text-slate-300">
-                1. Klicken Sie auf <strong>"In die Zwischenablage kopieren"</strong> oder <strong>"JSON Datei herunterladen"</strong>.
+                {t('workflows.n8n.guide_step1_pre')} <strong>{t('workflows.n8n.guide_step1_copy')}</strong> {t('workflows.n8n.guide_step1_or')} <strong>{t('workflows.n8n.guide_step1_dl')}</strong>.
                 <br />
-                2. Öffnen Sie Ihre n8n Instanz, drücken Sie <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-[11px] font-mono border border-slate-700">Ctrl + V</kbd> auf dem Canvas oder wählen Sie <em>Workflow → Import from File</em>.
+                {t('workflows.n8n.guide_step2_pre')} <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-[11px] font-mono border border-slate-700">Ctrl + V</kbd> {t('workflows.n8n.guide_step2_mid')} <em>{t('workflows.n8n.guide_step2_menu')}</em>.
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -91,14 +93,14 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs shadow-lg shadow-orange-600/30 transition-all cursor-pointer"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+                <span>{copied ? t('workflows.n8n.copied') : t('workflows.n8n.copy')}</span>
               </button>
               <button
                 onClick={handleDownload}
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition-all cursor-pointer"
               >
                 <Download size={14} />
-                <span>Download .json</span>
+                <span>{t('workflows.n8n.download')}</span>
               </button>
             </div>
           </div>
@@ -106,7 +108,7 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
           {/* Configuration */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Backend API Basis-URL</label>
+              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t('workflows.n8n.base_url_label')}</label>
               <input
                 type="text"
                 value={baseUrl}
@@ -116,17 +118,17 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
               />
             </div>
             <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Konvertierte Nodes</label>
+              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t('workflows.n8n.converted_nodes_label')}</label>
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-emerald-400 mt-1">
                 <Layers size={14} />
-                <span>{n8nWorkflow.nodes.length} Knoten generiert</span>
+                <span>{t('workflows.n8n.converted_nodes_count', { count: n8nWorkflow.nodes.length })}</span>
               </div>
             </div>
             <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Verbindungen (Routing)</label>
+              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{t('workflows.n8n.connections_label')}</label>
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-indigo-400 mt-1">
                 <Zap size={14} />
-                <span>{Object.keys(n8nWorkflow.connections).length} Verzweigungen</span>
+                <span>{t('workflows.n8n.connections_count', { count: Object.keys(n8nWorkflow.connections).length })}</span>
               </div>
             </div>
           </div>
@@ -134,8 +136,8 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
           {/* JSON Viewer */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs text-slate-400">
-              <span className="font-bold text-slate-300 font-mono">n8n Workflow Schema (JSON):</span>
-              <span className="font-mono text-[11px]">Größe: {(jsonString.length / 1024).toFixed(1)} KB</span>
+              <span className="font-bold text-slate-300 font-mono">{t('workflows.n8n.schema_label')}</span>
+              <span className="font-mono text-[11px]">{t('workflows.n8n.size_label', { size: (jsonString.length / 1024).toFixed(1) })}</span>
             </div>
             <div className="bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-xs max-h-72 overflow-y-auto">
               <pre className="text-slate-300 leading-relaxed">
@@ -149,13 +151,13 @@ export const N8nExportModal: React.FC<N8nExportModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span>Vollständig kompatibel mit n8n Cloud & Self-Hosted</span>
+            <span>{t('workflows.n8n.compat_footer')}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl font-bold transition-colors cursor-pointer"
           >
-            Schließen
+            {t('workflows.n8n.close')}
           </button>
         </div>
       </div>

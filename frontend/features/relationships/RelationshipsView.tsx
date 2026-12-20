@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ERDiagramCanvas } from './ERDiagramCanvas';
 import { TableNode, Table, Relationship, TableGroup } from '../../types/index';
 import { EditRelationshipModal } from './components/EditRelationshipModal';
@@ -33,6 +34,7 @@ export const RelationshipsView: React.FC<RelationshipsViewProps> = ({
   onNodeDoubleClick,
   showConfirmation,
 }) => {
+  const { t } = useTranslation();
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; relId: string } | null>(null);
   const [editingRel, setEditingRel] = useState<Relationship | null>(null);
 
@@ -53,11 +55,11 @@ export const RelationshipsView: React.FC<RelationshipsViewProps> = ({
       
       if (showConfirmation) {
           showConfirmation(
-              'Beziehung löschen?', 
-              'Möchten Sie diese Verknüpfung zwischen den Tabellen wirklich löschen? Dadurch könnten Abfragen und Formulare beeinträchtigt werden.', 
+              t('relationships.view.delete_rel_title'), 
+              t('relationships.view.delete_rel_msg'), 
               performDelete
           );
-      } else if (window.confirm('Verknüpfung wirklich löschen?')) {
+      } else if (window.confirm(t('relationships.view.delete_rel_confirm_fallback'))) {
           performDelete();
       } else {
           closeContextMenu();

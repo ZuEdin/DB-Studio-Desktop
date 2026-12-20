@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, Columns, FileText, Layers, Layout, Settings } from 'lucide-react';
 import { Query, Relationship, Report, Table } from '../../types/index';
 import { eventBus } from '../../services/eventBus';
@@ -42,6 +43,7 @@ export const ReportDesignerView: React.FC<ReportDesignerViewProps> = ({
   allReports = [],
   onReportChange,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<DesignerTabKey>('columns');
   const [viewMode, setViewMode] = useState<'wysiwyg' | 'preview' | 'split'>('wysiwyg');
   const [activeFormattingColIndex, setActiveFormattingColIndex] = useState<number | null>(null);
@@ -68,14 +70,14 @@ export const ReportDesignerView: React.FC<ReportDesignerViewProps> = ({
   const previewReport: Report = { ...report, columns: state.columns };
 
   const tabs: Array<{ key: DesignerTabKey; label: string; icon: React.ReactNode; activeClass: string }> = [
-    { key: 'columns', label: 'Spalten', icon: <Columns size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
-    { key: 'grouping', label: 'Gruppen', icon: <Layers size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
-    { key: 'summaries', label: 'Summen', icon: <Calculator size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
-    { key: 'banded', label: 'Sektionen', icon: <Layers size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
-    { key: 'canvas', label: 'Freiform', icon: <Layout size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
-    { key: 'din5008', label: 'DIN 5008 / VOB', icon: <FileText size={13} />, activeClass: 'border-indigo-600 text-indigo-700 bg-white font-bold' },
-    { key: 'advanced', label: 'E-Rechnung / Overlay', icon: <FileText size={13} />, activeClass: 'border-emerald-600 text-emerald-700 bg-white font-bold' },
-    { key: 'settings', label: 'Layout', icon: <Settings size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
+    { key: 'columns', label: t('reports.designerView.tabColumns'), icon: <Columns size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
+    { key: 'grouping', label: t('reports.designerView.tabGrouping'), icon: <Layers size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
+    { key: 'summaries', label: t('reports.designerView.tabSummaries'), icon: <Calculator size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
+    { key: 'banded', label: t('reports.designerView.tabBands'), icon: <Layers size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
+    { key: 'canvas', label: t('reports.designerView.tabFreeform'), icon: <Layout size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
+    { key: 'din5008', label: t('reports.designerView.tabDin5008'), icon: <FileText size={13} />, activeClass: 'border-indigo-600 text-indigo-700 bg-white font-bold' },
+    { key: 'advanced', label: t('reports.designerView.tabAdvanced'), icon: <FileText size={13} />, activeClass: 'border-emerald-600 text-emerald-700 bg-white font-bold' },
+    { key: 'settings', label: t('reports.designerView.tabLayout'), icon: <Settings size={13} />, activeClass: 'border-blue-600 text-blue-700 bg-white font-bold' },
   ];
 
   return (
@@ -84,9 +86,9 @@ export const ReportDesignerView: React.FC<ReportDesignerViewProps> = ({
         <div className="p-4 bg-slate-900 text-white flex justify-between items-center shrink-0 border-b border-slate-800">
           <div>
             <h2 className="font-extrabold text-base flex items-center gap-2 text-amber-400">
-              <Layout size={18} /> Enterprise Report Designer
+              <Layout size={18} /> {t('reports.designerView.title')}
             </h2>
-            <p className="text-[10px] text-slate-400">Banded Sektionen, DIN 5008 &amp; VOB-Engine</p>
+            <p className="text-[10px] text-slate-400">{t('reports.designerView.subtitle', 'Banded Sektionen, DIN 5008 & VOB-Engine')}</p>
           </div>
         </div>
 

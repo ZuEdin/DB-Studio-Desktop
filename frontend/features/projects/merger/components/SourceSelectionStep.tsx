@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { MergeSourceItem } from '../types';
 import { Database, Plus, CheckCircle2, Layers } from 'lucide-react';
 
@@ -17,6 +18,7 @@ export const SourceSelectionStep: React.FC<SourceSelectionStepProps> = ({
   availableTemplates,
   onAddTemplateAsSource
 }) => {
+  const { t } = useTranslation();
   const selectedCount = sources.filter(s => s.selected).length;
 
   return (
@@ -28,13 +30,13 @@ export const SourceSelectionStep: React.FC<SourceSelectionStepProps> = ({
             <Database className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs uppercase font-semibold text-indigo-400 tracking-wider">Basis-Zielprojekt</div>
-            <div className="text-base font-semibold text-white">{currentProjectName || 'Aktuelles Projekt'}</div>
+            <div className="text-xs uppercase font-semibold text-indigo-400 tracking-wider">{t('projects.merger.sources.base_target')}</div>
+            <div className="text-base font-semibold text-white">{currentProjectName || t('projects.merger.modal_current_project')}</div>
           </div>
         </div>
         <div className="text-right">
           <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-900/60 text-emerald-300 border border-emerald-700">
-            {selectedCount} Quelle(n) zur Zusammenführung ausgewählt
+            {t('projects.merger.sources.selected_count', { count: selectedCount })}
           </span>
         </div>
       </div>
@@ -43,7 +45,7 @@ export const SourceSelectionStep: React.FC<SourceSelectionStepProps> = ({
       <div>
         <h4 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
           <Layers className="w-4 h-4 text-indigo-400" />
-          Ausgewählte Quell-Projekte & Domänen-Vorlagen
+          {t('projects.merger.sources.selected_heading')}
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {sources.map(src => (
@@ -67,14 +69,14 @@ export const SourceSelectionStep: React.FC<SourceSelectionStepProps> = ({
                 <div className="truncate">
                   <div className="text-sm font-medium text-white truncate">{src.name}</div>
                   <div className="text-xs text-slate-400">
-                    {src.tableCount} Tabellen • {src.relationCount} Relationen
+                    {t('projects.merger.sources.tables_relations', { tables: src.tableCount, relations: src.relationCount })}
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 flex-shrink-0">
                 <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                  {src.type === 'saved_project' ? 'Gespeichert' : 'Vorlage'}
+                  {src.type === 'saved_project' ? t('projects.merger.sources.type_saved') : t('projects.merger.sources.type_template')}
                 </span>
                 <div
                   className={`w-5 h-5 rounded-full flex items-center justify-center ${
@@ -94,9 +96,9 @@ export const SourceSelectionStep: React.FC<SourceSelectionStepProps> = ({
         <h4 className="text-sm font-semibold text-slate-300 mb-2 flex items-center justify-between">
           <span className="flex items-center gap-2">
             <Plus className="w-4 h-4 text-emerald-400" />
-            Weitere Vorlagen als Domäne hinzufügen
+            {t('projects.merger.sources.add_more_heading')}
           </span>
-          <span className="text-xs text-slate-400">Klick fügt die Domäne sofort der Auswahl hinzu</span>
+          <span className="text-xs text-slate-400">{t('projects.merger.sources.add_more_hint')}</span>
         </h4>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1">
@@ -120,7 +122,7 @@ export const SourceSelectionStep: React.FC<SourceSelectionStepProps> = ({
                 <div className="mt-2 flex items-center justify-between text-slate-400 border-t border-slate-700/50 pt-1.5">
                   <span>{tpl.category}</span>
                   <span className="text-emerald-400 font-medium">
-                    {alreadyAdded ? 'Bereits aktiv' : '+ Hinzufügen'}
+                    {alreadyAdded ? t('projects.merger.sources.already_active') : t('projects.merger.sources.add_btn')}
                   </span>
                 </div>
               </button>

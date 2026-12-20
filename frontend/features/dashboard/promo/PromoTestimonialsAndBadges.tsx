@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   ShieldCheck, 
   CheckCircle2, 
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 
 export const PromoTestimonialsAndBadges: React.FC = () => {
+  const { t } = useTranslation();
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackType, setFeedbackType] = useState<'feature' | 'access' | 'bug'>('feature');
@@ -37,37 +39,37 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-sm">
           <div className="text-indigo-400 font-bold text-base sm:text-lg flex items-center justify-center gap-1.5">
-            <Award size={18} /> 100% DSGVO
+            <Award size={18} /> {t('dashboard.promo.testimonials.g1_title')}
           </div>
           <div className="text-[11px] text-slate-400">
-            Local-First: Keine Übertragung in US-Clouds
+            {t('dashboard.promo.testimonials.g1_desc')}
           </div>
         </div>
 
         <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-sm">
           <div className="text-emerald-400 font-bold text-base sm:text-lg flex items-center justify-center gap-1.5">
-            <ShieldCheck size={18} /> EN 16931
+            <ShieldCheck size={18} /> {t('dashboard.promo.testimonials.g2_title')}
           </div>
           <div className="text-[11px] text-slate-400">
-            ZUGFeRD 2.3, XRechnung &amp; Swiss QR
+            {t('dashboard.promo.testimonials.g2_desc')}
           </div>
         </div>
 
         <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-sm">
           <div className="text-amber-400 font-bold text-base sm:text-lg flex items-center justify-center gap-1.5">
-            <Zap size={18} /> .NET 10 &amp; Node
+            <Zap size={18} /> {t('dashboard.promo.testimonials.g3_title')}
           </div>
           <div className="text-[11px] text-slate-400">
-            Vollständiger C#, TypeScript &amp; Python Export
+            {t('dashboard.promo.testimonials.g3_desc')}
           </div>
         </div>
 
         <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-1 shadow-sm">
           <div className="text-sky-400 font-bold text-base sm:text-lg flex items-center justify-center gap-1.5">
-            <HeartHandshake size={18} /> 0 € Lizenz
+            <HeartHandshake size={18} /> {t('dashboard.promo.testimonials.g4_title')}
           </div>
           <div className="text-[11px] text-slate-400">
-            Keine Pro-User Abos oder versteckte Kosten
+            {t('dashboard.promo.testimonials.g4_desc')}
           </div>
         </div>
       </div>
@@ -78,12 +80,12 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5">
-                <Sparkles size={13} className="text-amber-400" /> Noch ein echter Geheimtipp
+                <Sparkles size={13} className="text-amber-400" /> {t('dashboard.promo.testimonials.honest_badge')}
               </span>
-              <span className="text-xs text-slate-400 font-mono">Pre-1.0 Developer Preview</span>
+              <span className="text-xs text-slate-400 font-mono">{t('dashboard.promo.testimonials.honest_preview')}</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-black text-white">
-              Auf keinen Fall Fake-Firmen oder gekaufte Schein-Referenzen
+              {t('dashboard.promo.testimonials.honest_title')}
             </h3>
           </div>
 
@@ -92,14 +94,14 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
               <Compass size={20} />
             </div>
             <div>
-              <div className="text-[10px] uppercase font-bold text-slate-400">Aktueller Entwicklungsstand</div>
-              <div className="text-xs font-black text-amber-300">Öffentliche Preview &amp; Aktiver Feinschliff</div>
+              <div className="text-[10px] uppercase font-bold text-slate-400">{t('dashboard.promo.testimonials.honest_status_lbl')}</div>
+              <div className="text-xs font-black text-amber-300">{t('dashboard.promo.testimonials.honest_status_val')}</div>
             </div>
           </div>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-4xl">
-          Wir glauben an <strong>ehrliches Handwerk statt aufgeblasenes Marketing</strong>: DB Studio befindet sich in aktiver, intensiver Entwicklung. Noch wissen nur sehr wenige Entwickler und IT-Verantwortliche überhaupt von der Existenz dieses Werkzeugs. Deshalb verzichten wir konsequent darauf, erfundene Logos namhafter Konzerne als angebliche Kunden zu platzieren. Stattdessen lassen wir den Quellcode, die lokale Ausführbarkeit und die reale Funktionalität für sich sprechen.
+          {t('dashboard.promo.testimonials.honest_p1')}<strong>{t('dashboard.promo.testimonials.honest_p_bold')}</strong>{t('dashboard.promo.testimonials.honest_p2')}
         </p>
 
         {/* 4 Concrete Advantages of Being an Early Adopter */}
@@ -107,40 +109,40 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2">
             <div className="text-xs font-bold text-indigo-400 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-indigo-950 border border-indigo-700 flex items-center justify-center text-[10px] text-indigo-300 font-mono">1</span>
-              Direkte Einflussnahme auf die Roadmap
+              {t('dashboard.promo.testimonials.adv1_t')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Sie vermissen eine bestimmte Spaltenart, einen speziellen SQL-Dialekt oder eine spezifische Subform-Validierung? Als Early Adopter sprechen Sie direkt mit der Entwicklung.
+              {t('dashboard.promo.testimonials.adv1_d')}
             </p>
           </div>
 
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2">
             <div className="text-xs font-bold text-emerald-400 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-700 flex items-center justify-center text-[10px] text-emerald-300 font-mono">2</span>
-              Vorsprung vor dem offiziellen Launch
+              {t('dashboard.promo.testimonials.adv2_t')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Bauen Sie vor Ihren Kunden klickbare Prototypen in 15 Minuten. Während andere noch Spezifikationen wälzen, präsentieren Sie bereits fertige relationale Masken.
+              {t('dashboard.promo.testimonials.adv2_d')}
             </p>
           </div>
 
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2">
             <div className="text-xs font-bold text-amber-400 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-amber-950 border border-amber-700 flex items-center justify-center text-[10px] text-amber-300 font-mono">3</span>
-              MS Access-Rettung ohne fremde Server
+              {t('dashboard.promo.testimonials.adv3_t')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Alte <code className="text-amber-300 font-mono">.mdb</code> und <code className="text-amber-300 font-mono">.accdb</code> Dateien werden rein clientseitig in Ihrem Browser analysiert. Keine Betriebsdaten verlassen Ihre Kontrolle.
+              {t('dashboard.promo.testimonials.adv3_d_1')}<code className="text-amber-300 font-mono">.mdb</code>{t('dashboard.promo.testimonials.adv3_d_2')}<code className="text-amber-300 font-mono">.accdb</code>{t('dashboard.promo.testimonials.adv3_d_3')}
             </p>
           </div>
 
           <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2">
             <div className="text-xs font-bold text-sky-400 flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-sky-950 border border-sky-700 flex items-center justify-center text-[10px] text-sky-300 font-mono">4</span>
-              100% Quellcode-Eigentum &amp; 0 € Lizenz
+              {t('dashboard.promo.testimonials.adv4_t')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Kein Monopol und keine Vendor-Lock-ins. Jeder Export generiert sauberen, kompilierbaren Quellcode (.NET 10, Express, Python FastAPI, React, Angular).
+              {t('dashboard.promo.testimonials.adv4_d')}
             </p>
           </div>
         </div>
@@ -151,32 +153,32 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
         <div className="bg-slate-950 border border-emerald-500/40 rounded-2xl p-5 space-y-3 shadow-sm">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-              <CheckCircle2 size={16} /> Bereits produktiv nutzbar (v0.8.5)
+              <CheckCircle2 size={16} /> {t('dashboard.promo.testimonials.ready_title')}
             </div>
             <span className="text-[10px] font-bold bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800">
-              Aktiv
+              {t('dashboard.promo.testimonials.ready_badge')}
             </span>
           </div>
           <ul className="text-xs text-slate-300 space-y-2">
             <li className="flex items-start gap-2">
               <Check size={13} className="text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>Visueller Schema- &amp; Relationen-Editor:</strong> Primär- &amp; Fremdschlüssel, Constraints und Auto-Indexierung.</span>
+              <span><strong>{t('dashboard.promo.testimonials.r1_b')}</strong>{t('dashboard.promo.testimonials.r1_d')}</span>
             </li>
             <li className="flex items-start gap-2">
               <Check size={13} className="text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>In-Browser Access Binary Parser:</strong> MDB/ACCDB Tabellen, Spaltentypen und Datensätze ohne Server-Upload.</span>
+              <span><strong>{t('dashboard.promo.testimonials.r2_b')}</strong>{t('dashboard.promo.testimonials.r2_d')}</span>
             </li>
             <li className="flex items-start gap-2">
               <Check size={13} className="text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>FormDesigner mit Subforms:</strong> 1- bis 4-spaltige Eingabemasken, Validierungen &amp; Rollenrechte (RBAC).</span>
+              <span><strong>{t('dashboard.promo.testimonials.r3_b')}</strong>{t('dashboard.promo.testimonials.r3_d')}</span>
             </li>
             <li className="flex items-start gap-2">
               <Check size={13} className="text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>DACH E-Invoicing:</strong> ZUGFeRD 2.3 XML, XRechnung 3.0 und Schweizer QR-Rechnung mit Validierung.</span>
+              <span><strong>{t('dashboard.promo.testimonials.r4_b')}</strong>{t('dashboard.promo.testimonials.r4_d')}</span>
             </li>
             <li className="flex items-start gap-2">
               <Check size={13} className="text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>Multi-DB DDL-Export:</strong> SQL-Skripte für PostgreSQL, SQLite, MySQL, MSSQL und Oracle.</span>
+              <span><strong>{t('dashboard.promo.testimonials.r5_b')}</strong>{t('dashboard.promo.testimonials.r5_d')}</span>
             </li>
           </ul>
         </div>
@@ -184,28 +186,28 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
         <div className="bg-slate-950 border border-indigo-500/40 rounded-2xl p-5 space-y-3 shadow-sm">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-2">
-              <GitPullRequest size={16} /> In aktiver Entwicklung &amp; Erprobung
+              <GitPullRequest size={16} /> {t('dashboard.promo.testimonials.wip_title')}
             </div>
             <span className="text-[10px] font-bold bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded border border-indigo-800">
-              Work in Progress
+              {t('dashboard.promo.testimonials.wip_badge')}
             </span>
           </div>
           <ul className="text-xs text-slate-300 space-y-2">
             <li className="flex items-start gap-2">
               <span className="w-3.5 h-3.5 rounded-full bg-indigo-900 border border-indigo-700 flex items-center justify-center text-[9px] text-indigo-300 font-bold shrink-0 mt-0.5">●</span>
-              <span><strong>Local Bridge OLEDB Jet 4.0:</strong> Direkte OLEDB-64-Bit-Inspektion unter Windows für alte VBA-Macros.</span>
+              <span><strong>{t('dashboard.promo.testimonials.w1_b')}</strong>{t('dashboard.promo.testimonials.w1_d')}</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="w-3.5 h-3.5 rounded-full bg-indigo-900 border border-indigo-700 flex items-center justify-center text-[9px] text-indigo-300 font-bold shrink-0 mt-0.5">●</span>
-              <span><strong>Tauri &amp; Electron Desktop-Installer:</strong> Kompilierung als native Offline-Desktop-App (.msi / setup.exe).</span>
+              <span><strong>{t('dashboard.promo.testimonials.w2_b')}</strong>{t('dashboard.promo.testimonials.w2_d')}</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="w-3.5 h-3.5 rounded-full bg-indigo-900 border border-indigo-700 flex items-center justify-center text-[9px] text-indigo-300 font-bold shrink-0 mt-0.5">●</span>
-              <span><strong>Automatischer Schema-Diff:</strong> 2-Wege-Synchronisation zwischen lokalem Stand und Live-PostgreSQL-Instanzen.</span>
+              <span><strong>{t('dashboard.promo.testimonials.w3_b')}</strong>{t('dashboard.promo.testimonials.w3_d')}</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="w-3.5 h-3.5 rounded-full bg-indigo-900 border border-indigo-700 flex items-center justify-center text-[9px] text-indigo-300 font-bold shrink-0 mt-0.5">●</span>
-              <span><strong>Community Template Registry:</strong> Vorlagen von Entwicklern direkt über GitHub einbinden und teilen.</span>
+              <span><strong>{t('dashboard.promo.testimonials.w4_b')}</strong>{t('dashboard.promo.testimonials.w4_d')}</span>
             </li>
           </ul>
         </div>
@@ -220,25 +222,25 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
             </div>
             <div>
               <h4 className="text-sm sm:text-base font-bold text-white">
-                Werde Pilot-Tester oder reiche dein Feedback ein
+                {t('dashboard.promo.testimonials.fb_title')}
               </h4>
               <p className="text-xs text-slate-400">
-                Hast du eine knifflige Access-MDB, einen speziellen Datenbank-Dialekt oder einen Feature-Wunsch?
+                {t('dashboard.promo.testimonials.fb_subtitle')}
               </p>
             </div>
           </div>
           <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800/80 px-3 py-1 rounded-full w-fit">
-            100% Kostenfrei &amp; Direkt
+            {t('dashboard.promo.testimonials.fb_badge')}
           </span>
         </div>
 
         {feedbackSent ? (
           <div className="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-4 text-center space-y-1.5 animate-in fade-in">
             <div className="text-sm font-bold text-emerald-300 flex items-center justify-center gap-2">
-              <CheckCircle2 size={16} /> Vielen Dank für deine Anregung!
+              <CheckCircle2 size={16} /> {t('dashboard.promo.testimonials.fb_thanks_title')}
             </div>
             <p className="text-xs text-slate-300">
-              Dein Input hilft direkt dabei, DB Studio Pro für Entwickler und Anwender noch leistungsfähiger zu machen.
+              {t('dashboard.promo.testimonials.fb_thanks_desc')}
             </p>
           </div>
         ) : (
@@ -253,7 +255,7 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
                     : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
                 }`}
               >
-                💡 Feature-Wunsch
+                {t('dashboard.promo.testimonials.fb_type_feature')}
               </button>
               <button
                 type="button"
@@ -264,7 +266,7 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
                     : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
                 }`}
               >
-                📂 Access MDB/ACCDB Fall
+                {t('dashboard.promo.testimonials.fb_type_access')}
               </button>
               <button
                 type="button"
@@ -275,7 +277,7 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
                     : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
                 }`}
               >
-                🐞 Bug / Verbesserung
+                {t('dashboard.promo.testimonials.fb_type_bug')}
               </button>
             </div>
 
@@ -286,10 +288,10 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
                 onChange={e => setFeedbackText(e.target.value)}
                 placeholder={
                   feedbackType === 'feature'
-                    ? 'z. B. Unterstützung für PostgreSQL Composite Types oder GraphQL Export...'
+                    ? t('dashboard.promo.testimonials.fb_ph_feature')
                     : feedbackType === 'access'
-                    ? 'z. B. Frage zum Import einer Access 2003 .mdb mit verknüpften Tabellen...'
-                    : 'z. B. Spaltendefinition bei Boolean-Feldern im Formular korrigieren...'
+                    ? t('dashboard.promo.testimonials.fb_ph_access')
+                    : t('dashboard.promo.testimonials.fb_ph_bug')
                 }
                 className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-hidden focus:border-indigo-500"
               />
@@ -298,7 +300,7 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
                 disabled={!feedbackText.trim()}
                 className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-sm shadow-indigo-600/30"
               >
-                Feedback senden <ArrowRight size={13} />
+                {t('dashboard.promo.testimonials.fb_send')} <ArrowRight size={13} />
               </button>
             </div>
           </form>
@@ -310,7 +312,7 @@ export const PromoTestimonialsAndBadges: React.FC = () => {
         <p className="text-xs text-slate-400 flex items-center justify-center gap-2 max-w-2xl mx-auto">
           <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
           <span>
-            <strong>100% Transparenz-Garantie:</strong> Keine bezahlten Rezensionen, keine Fake-Logos. Echte Softwareentwicklung für Entwickler, die den Wert von Quellcode-Eigentum und lokaler Datenhoheit schätzen.
+            <strong>{t('dashboard.promo.testimonials.trust_bold')}</strong>{t('dashboard.promo.testimonials.trust_text')}
           </span>
         </p>
       </div>

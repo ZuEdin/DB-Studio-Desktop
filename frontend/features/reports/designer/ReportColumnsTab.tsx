@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Columns, Eye, EyeOff, GripVertical, Palette } from 'lucide-react';
 import { Field, ReportColumn } from '../../../types/index';
 
@@ -19,6 +20,7 @@ export const ReportColumnsTab: React.FC<ReportColumnsTabProps> = ({
   onChangeRenderType,
   onOpenFormatting,
 }) => {
+  const { t } = useTranslation();
   const [draggedColIndex, setDraggedColIndex] = useState<number | null>(null);
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
@@ -50,7 +52,7 @@ export const ReportColumnsTab: React.FC<ReportColumnsTabProps> = ({
   return (
     <div>
       <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1">
-        <Columns size={14} /> Tabellen-Spalten
+        <Columns size={14} /> {t('reports.columnsTab.title')}
       </h3>
       <div className="space-y-2">
         {columns.map((col, idx) => (
@@ -77,13 +79,13 @@ export const ReportColumnsTab: React.FC<ReportColumnsTabProps> = ({
                   onChange={(e) => onChangeRenderType(idx, e.target.value)}
                   className="bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 text-[10px] text-slate-700 font-sans"
                 >
-                  <option value="text">Text</option>
-                  <option value="currency">Währung (€)</option>
-                  <option value="date">Datum</option>
-                  <option value="badge">Status-Badge</option>
-                  <option value="qrcode">QR-Code</option>
-                  <option value="barcode">Barcode</option>
-                  <option value="image">Bild URL</option>
+                  <option value="text">{t('reports.columnsTab.renderText')}</option>
+                  <option value="currency">{t('reports.columnsTab.renderCurrency')}</option>
+                  <option value="date">{t('reports.columnsTab.renderDate')}</option>
+                  <option value="badge">{t('reports.columnsTab.renderBadge')}</option>
+                  <option value="qrcode">{t('reports.columnsTab.renderQr')}</option>
+                  <option value="barcode">{t('reports.columnsTab.renderBarcode')}</option>
+                  <option value="image">{t('reports.columnsTab.renderImage')}</option>
                 </select>
               </div>
               <input
@@ -91,7 +93,7 @@ export const ReportColumnsTab: React.FC<ReportColumnsTabProps> = ({
                 value={col.label}
                 onChange={(e) => onUpdateColumnLabel(idx, e.target.value)}
                 className="text-xs font-semibold px-2 py-1 border border-slate-200 rounded bg-white"
-                placeholder="Spaltenbeschriftung"
+                placeholder={t('reports.columnsTab.labelPlaceholder')}
               />
             </div>
             <div className="flex items-center gap-1">
@@ -100,7 +102,7 @@ export const ReportColumnsTab: React.FC<ReportColumnsTabProps> = ({
                 className={`p-1.5 rounded transition-colors ${
                   col.visible ? 'text-blue-600 hover:bg-blue-50' : 'text-slate-400 hover:bg-slate-200'
                 }`}
-                title={col.visible ? 'Spalte sichtbar' : 'Spalte ausgeblendet'}
+                title={col.visible ? t('reports.columnsTab.visibleTitle') : t('reports.columnsTab.hiddenTitle')}
               >
                 {col.visible ? <Eye size={14} /> : <EyeOff size={14} />}
               </button>
@@ -111,7 +113,7 @@ export const ReportColumnsTab: React.FC<ReportColumnsTabProps> = ({
                     ? 'text-amber-600 bg-amber-50'
                     : 'text-slate-400 hover:bg-slate-100'
                 }`}
-                title="Bedingte Formatierung anpassen"
+                title={t('reports.columnsTab.formattingTitle')}
               >
                 <Palette size={14} />
               </button>

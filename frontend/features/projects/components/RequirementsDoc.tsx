@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ClipboardList, BookOpen, FileText, Download, Save, RefreshCw, Eye, EyeOff } from 'lucide-react';
 
 interface ProjectSpec {
@@ -11,44 +12,15 @@ interface RequirementsDocProps {
 }
 
 export const RequirementsDoc: React.FC<RequirementsDocProps> = ({ activeProjectId }) => {
+  const { t } = useTranslation();
   const [activeDocType, setActiveDocType] = useState<'lastenheft' | 'pflichtenheft'>('lastenheft');
   const [specs, setSpecs] = useState<Record<string, ProjectSpec>>({});
   const [currentContent, setCurrentContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
 
-  const defaultLastenheft = `# 📑 LASTENHEFT (Anforderungen des Kunden)
-**Projekt-ID:** ${activeProjectId || 'Default'}
+  const defaultLastenheft = t('projects.requirements.default_lastenheft', { id: activeProjectId || 'Default' });
 
-## 1. Ausgangslage & Zielsetzung
-Ziel des Projekts ist es, ein schnelles, datenbankgestütztes Informationssystem aufzubauen. Es soll einfach zu verwalten sein und eine intuitive Bedienung für Endbenutzer bieten.
-
-## 2. Funktionale Anforderungen
-- **F-10:** Speichern von Kunden- und Ticketdaten.
-- **F-20:** Definition von flexiblen Beziehungen zwischen Tabellen.
-- **F-30:** Echtzeit-Updates bei Schemaänderungen.
-
-## 3. Nicht-funktionale Anforderungen
-- **NF-10:** Hohe Ausfallsicherheit durch lokalen Offline-First Modus.
-- **NF-20:** Antwortzeiten unter 100ms bei Datenbankabfragen.
-- **NF-30:** Datenspeicherung in lokaler, portabler Datei (SQLite).
-`;
-
-  const defaultPflichtenheft = `# ⚙️ PFLICHTENHEFT (Technische Spezifikation)
-**Projekt-ID:** ${activeProjectId || 'Default'}
-
-## 1. Systemarchitektur & Technologie-Stack
-- **Datenbank:** SQLite (.db Datei pro Projekt für vollkommene Kapselung).
-- **Backend:** .NET 10 Minimal APIs mit integriertem SignalR Hub für Echtzeit-Ereignisse.
-- **Frontend:** React 18, Vite & Tailwind CSS.
-
-## 2. Detaillierte Systemfunktionen
-- **S-10 (DB-Anbindung):** Verwendung von Entity Framework Core (EF Core) mit SQLite-Provider.
-- **S-20 (SignalR Hub):** \`SchemaHub\` sendet Broadcast-Nachrichten an alle Clients bei Tabellen-Modifikationen.
-
-## 3. Abnahmekriterien
-- Alle definierten Tabellen werden fehlerfrei in die lokale SQLite-Datei geschrieben.
-- Die .NET 10 REST-API liefert strukturierte JSON-Daten zurück.
-`;
+  const defaultPflichtenheft = t('projects.requirements.default_pflichtenheft', { id: activeProjectId || 'Default' });
 
   // Load specs from storage
   useEffect(() => {
@@ -124,7 +96,7 @@ Ziel des Projekts ist es, ein schnelles, datenbankgestütztes Informationssystem
             }`}
           >
             <BookOpen size={14} />
-            Lastenheft (Anforderungen)
+            {t('projects.requirements.tab_lastenheft')}
           </button>
           <button
             onClick={() => setActiveDocType('pflichtenheft')}
@@ -135,7 +107,7 @@ Ziel des Projekts ist es, ein schnelles, datenbankgestütztes Informationssystem
             }`}
           >
             <FileText size={14} />
-            Pflichtenheft (Spezifikation)
+            {t('projects.requirements.tab_pflichtenheft')}
           </button>
         </div>
 
@@ -145,30 +117,30 @@ Ziel des Projekts ist es, ein schnelles, datenbankgestütztes Informationssystem
               onClick={handleSave}
               className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1.5 rounded transition"
             >
-              <Save size={13} /> Speichern
+              <Save size={13} /> {t('projects.requirements.save')}
             </button>
           ) : (
             <button
               onClick={() => setIsEditing(true)}
               className="flex items-center gap-1 border border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-xs px-2.5 py-1.5 rounded transition"
             >
-              <Eye size={13} /> Bearbeiten
+              <Eye size={13} /> {t('projects.requirements.edit')}
             </button>
           )}
 
           <button
             onClick={handleResetToTemplate}
             className="flex items-center gap-1 border border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 text-slate-500 text-xs px-2.5 py-1.5 rounded transition"
-            title="Auf Standard-Template zurücksetzen"
+            title={t('projects.requirements.load_template_title')}
           >
-            <RefreshCw size={13} /> Vorlage laden
+            <RefreshCw size={13} /> {t('projects.requirements.load_template')}
           </button>
 
           <button
             onClick={handleExportMarkdown}
             className="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-2.5 py-1.5 rounded transition"
           >
-            <Download size={13} /> Markdown Export
+            <Download size={13} /> {t('projects.requirements.export_md')}
           </button>
         </div>
       </div>
@@ -181,7 +153,7 @@ Ziel des Projekts ist es, ein schnelles, datenbankgestütztes Informationssystem
               value={currentContent}
               onChange={(e) => setCurrentContent(e.target.value)}
               className="flex-1 w-full p-4 border border-slate-200 dark:border-slate-800 rounded-lg font-mono text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none dark:bg-slate-950 dark:text-slate-300 resize-none"
-              placeholder="Dokument-Inhalt in Markdown..."
+              placeholder={t('projects.requirements.placeholder_md')}
             />
           </div>
         ) : (

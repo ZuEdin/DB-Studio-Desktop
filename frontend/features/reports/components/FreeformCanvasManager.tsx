@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FreeformCanvasElement } from '../../../types';
 import { 
   Layers, 
@@ -29,6 +30,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
   onChangeElements,
   section,
 }) => {
+  const { t } = useTranslation();
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const sectionElements = elements.filter((el) => el.section === section);
 
@@ -118,59 +120,59 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
       <div className="flex flex-wrap justify-between items-center bg-slate-100 p-2.5 rounded-lg border border-slate-200 gap-2">
         <div>
           <span className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
-            <Move size={14} className="text-indigo-600" /> Freiform-Canvas ({sectionElements.length} Elemente)
+            <Move size={14} className="text-indigo-600" /> {t('reports.freeformManager.canvasHeader', 'Freiform-Canvas ({{count}} Elemente)', { count: sectionElements.length })}
           </span>
-          <span className="text-[10px] text-slate-500 block">Sektion: <strong>{section}</strong> (DIN A4 Raster in mm)</span>
+          <span className="text-[10px] text-slate-500 block">{t('reports.freeformManager.sectionInfo', 'Sektion:')}{' '}<strong>{section}</strong> {t('reports.freeformManager.gridHint', '(DIN A4 Raster in mm)')}</span>
         </div>
         <div className="flex flex-wrap gap-1">
           <button
             onClick={() => handleAddElement('label')}
             className="p-1.5 bg-white border border-slate-300 rounded hover:bg-slate-50 text-slate-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
-            title="Textfeld hinzufügen"
+            title={t('reports.freeformManager.addTextTitle', 'Textfeld hinzufügen')}
           >
-            <Type size={12} /> +Text
+            <Type size={12} /> {t('reports.freeformManager.btnText', '+Text')}
           </button>
           <button
             onClick={() => handleAddElement('barcode')}
             className="p-1.5 bg-white border border-indigo-300 rounded hover:bg-indigo-50 text-indigo-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
-            title="Barcode hinzufügen"
+            title={t('reports.freeformManager.addBarcodeTitle', 'Barcode hinzufügen')}
           >
             <Barcode size={12} /> +Barcode
           </button>
           <button
             onClick={() => handleAddElement('qrcode')}
             className="p-1.5 bg-white border border-indigo-300 rounded hover:bg-indigo-50 text-indigo-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
-            title="QR-Code hinzufügen"
+            title={t('reports.freeformManager.addQrTitle', 'QR-Code hinzufügen')}
           >
             <QrCode size={12} /> +QR-Code
           </button>
           <button
             onClick={() => handleAddElement('stamp')}
             className="p-1.5 bg-white border border-rose-300 rounded hover:bg-rose-50 text-rose-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
-            title="Prüfstempel hinzufügen"
+            title={t('reports.freeformManager.addStampTitle', 'Prüfstempel hinzufügen')}
           >
-            <Stamp size={12} /> +Stempel
+            <Stamp size={12} /> {t('reports.freeformManager.btnStamp', '+Stempel')}
           </button>
           <button
             onClick={() => handleAddElement('signature')}
             className="p-1.5 bg-white border border-slate-300 rounded hover:bg-slate-50 text-slate-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
-            title="Unterschriftsfeld hinzufügen"
+            title={t('reports.freeformManager.addSignatureTitle', 'Unterschriftsfeld hinzufügen')}
           >
-            <Layers size={12} /> +Signatur
+            <Layers size={12} /> {t('reports.freeformManager.btnSignature', '+Signatur')}
           </button>
           <button
             onClick={() => handleAddElement('box')}
             className="p-1.5 bg-white border border-slate-300 rounded hover:bg-slate-50 text-slate-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
-            title="Rahmen/Box hinzufügen"
+            title={t('reports.freeformManager.addBoxTitle', 'Rahmen/Box hinzufügen')}
           >
             <Box size={12} /> +Box
           </button>
           <button
             onClick={() => handleAddElement('line')}
             className="p-1.5 bg-white border border-slate-300 rounded hover:bg-slate-50 text-slate-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
-            title="Trennlinie hinzufügen"
+            title={t('reports.freeformManager.addLineTitle', 'Trennlinie hinzufügen')}
           >
-            <Minus size={12} /> +Linie
+            <Minus size={12} /> {t('reports.freeformManager.btnLine', '+Linie')}
           </button>
         </div>
       </div>
@@ -179,9 +181,9 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2">
         <div className="flex items-center justify-between text-[11px] text-slate-300 font-mono">
           <span className="flex items-center gap-1.5 text-indigo-400 font-bold">
-            <Eye size={13} /> Visuelle Vorschau ({section})
+            <Eye size={13} /> {t('reports.freeformManager.visualPreview', 'Visuelle Vorschau ({{section}})', { section })}
           </span>
-          <span className="text-[10px] text-slate-400">1 mm ≈ 1.8 px • Klick auf Element zum Bearbeiten</span>
+          <span className="text-[10px] text-slate-400">{t('reports.freeformManager.scaleHint', '1 mm ≈ 1.8 px • Klick auf Element zum Bearbeiten')}</span>
         </div>
 
         <div className="relative w-full h-44 bg-white rounded-lg border-2 border-slate-400 overflow-hidden shadow-inner select-none">
@@ -191,8 +193,8 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
           {sectionElements.length === 0 ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs gap-1">
               <Move size={20} className="text-slate-300" />
-              <span>Keine Freiform-Elemente in {section}.</span>
-              <span className="text-[10px] text-slate-400">Klicken Sie oben auf +Barcode, +QR-Code, +Stempel oder +Text.</span>
+              <span>{t('reports.freeformManager.emptyInSection', 'Keine Freiform-Elemente in {{section}}.', { section })}</span>
+              <span className="text-[10px] text-slate-400">{t('reports.freeformManager.emptyHint', 'Klicken Sie oben auf +Barcode, +QR-Code, +Stempel oder +Text.')}</span>
             </div>
           ) : (
             sectionElements.map((el) => {
@@ -231,7 +233,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                   )}
                   {el.type === 'stamp' && (
                     <div className="border-2 border-dashed border-red-600 text-red-600 font-black text-[9px] uppercase px-1 py-0.5 rounded tracking-wider text-center">
-                      {el.content || 'GEPRÜFT'}
+                      {el.content || t('reports.checkedStamp')}
                     </div>
                   )}
                   {el.type === 'signature' && (
@@ -286,14 +288,14 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                     <button
                       onClick={() => handleUpdateElement(el.id, { rotation: ((el.rotation || 0) + 90) % 360 })}
                       className="text-slate-500 hover:text-indigo-600 p-1 rounded hover:bg-slate-100"
-                      title="Um 90 Grad drehen"
+                      title={t('reports.freeformManager.rotate90', 'Um 90 Grad drehen')}
                     >
                       <RotateCw size={13} />
                     </button>
                     <button
                       onClick={() => handleRemoveElement(el.id)}
                       className="text-slate-400 hover:text-red-600 p-1 rounded hover:bg-red-50"
-                      title="Element löschen"
+                      title={t('reports.freeformManager.deleteElement', 'Element löschen')}
                     >
                       <Trash2 size={13} />
                     </button>
@@ -303,7 +305,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                 {/* Coordinates & Dimensions */}
                 <div className="grid grid-cols-4 gap-2 pt-2 text-[10px] text-slate-600">
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-500">X (mm)</label>
+                    <label className="block text-[9px] font-bold text-slate-500">{t('reports.freeformManager.posX')}</label>
                     <input
                       type="number"
                       value={el.x}
@@ -312,7 +314,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-500">Y (mm)</label>
+                    <label className="block text-[9px] font-bold text-slate-500">{t('reports.freeformManager.posY')}</label>
                     <input
                       type="number"
                       value={el.y}
@@ -321,7 +323,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-500">Breite (mm)</label>
+                    <label className="block text-[9px] font-bold text-slate-500">{t('reports.freeformManager.width')}</label>
                     <input
                       type="number"
                       value={el.width}
@@ -330,7 +332,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-500">Höhe (mm)</label>
+                    <label className="block text-[9px] font-bold text-slate-500">{t('reports.freeformManager.height')}</label>
                     <input
                       type="number"
                       value={el.height}
@@ -344,20 +346,22 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                 <div className="pt-2 flex flex-col md:flex-row gap-2">
                   <div className="flex-1">
                     <label className="block text-[9px] font-bold text-slate-500 mb-0.5">
-                      {el.type === 'barcode' || el.type === 'qrcode' ? 'Code-Inhalt / URL / ID' : 'Text / Inhalt'}
+                      {el.type === 'barcode' || el.type === 'qrcode'
+                        ? t('reports.freeformManager.codeContentLabel', 'Code-Inhalt / URL / ID')
+                        : t('reports.freeformManager.textContentLabel', 'Text / Inhalt')}
                     </label>
                     <input
                       type="text"
                       value={el.content}
                       onChange={(e) => handleUpdateElement(el.id, { content: e.target.value })}
-                      placeholder="Inhalt..."
+                      placeholder={t('reports.freeformManager.contentPlaceholder', 'Inhalt...')}
                       className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-medium bg-white"
                     />
                   </div>
 
                   {el.type === 'barcode' && (
                     <div className="w-28 shrink-0">
-                      <label className="block text-[9px] font-bold text-slate-500 mb-0.5">Barcode-Typ</label>
+                      <label className="block text-[9px] font-bold text-slate-500 mb-0.5">{t('reports.freeformManager.barcodeType', 'Barcode-Typ')}</label>
                       <select
                         value={el.barcodeFormat || 'CODE128'}
                         onChange={(e) => handleUpdateElement(el.id, { barcodeFormat: e.target.value as any })}
@@ -372,7 +376,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
 
                   {el.type === 'stamp' && (
                     <div className="w-36 shrink-0">
-                      <label className="block text-[9px] font-bold text-slate-500 mb-0.5">Stempel-Farbe</label>
+                      <label className="block text-[9px] font-bold text-slate-500 mb-0.5">{t('reports.freeformManager.stampColor', 'Stempel-Farbe')}</label>
                       <div className="flex gap-1">
                         {['#dc2626', '#16a34a', '#2563eb', '#d97706'].map((color) => (
                           <button

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Report, Table, Query } from '../../../types/index';
 import { ReportCellRenderer } from './ReportCellRenderer';
 
@@ -19,11 +20,12 @@ export const SubReportRenderer: React.FC<SubReportRendererProps> = ({
   allTables = [],
   allQueries = []
 }) => {
+  const { t } = useTranslation();
   const childReport = allReports.find(r => r.id === subReportId);
   if (!childReport) {
     return (
       <div className="p-2 text-xs text-slate-400 italic bg-slate-50 rounded border border-slate-200">
-        Unterbericht nicht gefunden (ID: {subReportId})
+        {t('reports.subReport.notFound', { id: subReportId })}
       </div>
     );
   }
@@ -60,7 +62,7 @@ export const SubReportRenderer: React.FC<SubReportRendererProps> = ({
     <div className="my-2 p-3 bg-slate-50 border border-slate-300 rounded-lg shadow-2xs">
       <div className="text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
         <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-        <span>Unterbericht: {childReport.name} ({filteredChildData.length} Einträge)</span>
+        <span>{t('reports.subReport.header', { name: childReport.name, count: filteredChildData.length })}</span>
       </div>
 
       {filteredChildData.length > 0 ? (
@@ -100,7 +102,7 @@ export const SubReportRenderer: React.FC<SubReportRendererProps> = ({
         </div>
       ) : (
         <div className="text-xs text-slate-400 italic p-2 bg-white rounded border border-slate-200">
-          Keine zugehörigen Daten für diesen Eintrag vorhanden.
+          {t('reports.subReport.noData')}
         </div>
       )}
     </div>

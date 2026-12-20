@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Layers, Settings } from 'lucide-react';
 import { Field, Report } from '../../../types/index';
 import { LogoUploadField } from '../../../components/common/LogoUploadField';
@@ -18,21 +19,22 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
   onUpdateSettings,
   onReportChange,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <div>
         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1">
-          <Settings size={14} /> Berichtslayout
+          <Settings size={14} /> {t('reports.layoutTab.title')}
         </h3>
 
         <div className="space-y-3 text-xs">
           <div>
-            <label className="block text-slate-700 font-bold mb-1">Untertitel / Kopfzeile</label>
+            <label className="block text-slate-700 font-bold mb-1">{t('reports.layoutTab.subtitleLabel')}</label>
             <input
               type="text"
               value={report.settings?.subtitle || ''}
               onChange={(e) => onUpdateSettings('subtitle', e.target.value)}
-              placeholder="z.B. Monatlicher Finanzbericht Q3"
+              placeholder={t('reports.layoutTab.subtitlePlaceholder')}
               className="w-full border border-slate-300 rounded p-2"
             />
           </div>
@@ -43,8 +45,8 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
               onLogoUrlChange={(url) => onUpdateSettings('companyLogoUrl', url)}
               logoPosition={report.settings?.logoPosition || 'left'}
               onLogoPositionChange={(pos) => onUpdateSettings('logoPosition', pos)}
-              label="Bericht-Firmenlogo (SVG, PNG, JPG)"
-              helperText="Wird im Berichtskopf & Drucklayout eingefügt."
+              label={t('reports.layoutTab.logoLabel')}
+              helperText={t('reports.layoutTab.logoHelper')}
               showPositionSelector={true}
             />
           </div>
@@ -56,7 +58,7 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
                 checked={report.settings?.showReportHeader !== false}
                 onChange={(e) => onUpdateSettings('showReportHeader', e.target.checked)}
               />
-              <span className="font-semibold text-slate-800">Berichtskopf anzeigen</span>
+              <span className="font-semibold text-slate-800">{t('reports.layoutTab.showReportHeader')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -65,7 +67,7 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
                 checked={report.settings?.showPageFooter !== false}
                 onChange={(e) => onUpdateSettings('showPageFooter', e.target.checked)}
               />
-              <span className="font-semibold text-slate-800">Seitenfuss (Seitenzahlen) anzeigen</span>
+              <span className="font-semibold text-slate-800">{t('reports.layoutTab.showPageFooter')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -74,7 +76,7 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
                 checked={!!report.settings?.zebraStriping}
                 onChange={(e) => onUpdateSettings('zebraStriping', e.target.checked)}
               />
-              <span className="font-semibold text-slate-800">Wechselnde Zeilenfarben (Zebra)</span>
+              <span className="font-semibold text-slate-800">{t('reports.layoutTab.zebraStriping')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -83,7 +85,7 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
                 checked={!!report.settings?.showGridlines}
                 onChange={(e) => onUpdateSettings('showGridlines', e.target.checked)}
               />
-              <span className="font-semibold text-slate-800">Gitterlinien anzeigen</span>
+              <span className="font-semibold text-slate-800">{t('reports.layoutTab.showGridlines')}</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -92,25 +94,25 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
                 checked={!!report.settings?.pageBreakAfterGroup}
                 onChange={(e) => onUpdateSettings('pageBreakAfterGroup', e.target.checked)}
               />
-              <span className="font-semibold text-slate-800">Seitenumbruch nach jeder Gruppe</span>
+              <span className="font-semibold text-slate-800">{t('reports.layoutTab.pageBreakAfterGroup')}</span>
             </label>
           </div>
 
           <div className="pt-2 border-t border-slate-200">
-            <label className="block text-slate-700 font-bold mb-1">Ausrichtung</label>
+            <label className="block text-slate-700 font-bold mb-1">{t('reports.layoutTab.orientationLabel')}</label>
             <select
               value={report.settings?.orientation || 'portrait'}
               onChange={(e) => onUpdateSettings('orientation', e.target.value)}
               className="w-full border border-slate-300 rounded p-2"
             >
-              <option value="portrait">Hochformat (Portrait)</option>
-              <option value="landscape">Querformat (Landscape)</option>
+              <option value="portrait">{t('reports.portrait')}</option>
+              <option value="landscape">{t('reports.landscape')}</option>
             </select>
           </div>
 
           <div className="pt-3 border-t border-slate-200 space-y-2">
             <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1">
-              <Layers size={14} className="text-blue-600" /> Unterbericht (1:N Details)
+              <Layers size={14} className="text-blue-600" /> {t('reports.layoutTab.subReportTitle')}
             </h4>
             <select
               value={report.subReport?.reportId || ''}
@@ -131,7 +133,7 @@ export const ReportLayoutSettingsTab: React.FC<ReportLayoutSettingsTabProps> = (
               }}
               className="w-full border border-slate-300 rounded p-1.5 text-xs"
             >
-              <option value="">Kein Unterbericht eingebunden</option>
+              <option value="">{t('reports.layoutTab.noSubReport')}</option>
               {allReports
                 .filter((r) => r.id !== report.id)
                 .map((r) => (

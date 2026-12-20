@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Key, 
   X, 
@@ -52,6 +53,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
   roles,
   onGenerateAuthForm
 }) => {
+  const { t } = useTranslation();
   const [newMapGroup, setNewMapGroup] = useState('');
   const [newMapRole, setNewMapRole] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -69,7 +71,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
         adMapping: [...currentMap, { groupName: newMapGroup, roleName: newMapRole }],
       });
       setNewMapGroup('');
-      showFeedback(`AD-Gruppe "${newMapGroup}" zugewiesen.`);
+      showFeedback(t('security.auth.toast_ad_assigned', { group: newMapGroup }));
     }
   };
 
@@ -82,7 +84,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
         useAdGroups: true,
         adMapping: [...currentMap, { groupName: group, roleName: role }],
       });
-      showFeedback(`AD-Vorlage "${group}" hinzugefügt.`);
+      showFeedback(t('security.auth.toast_ad_preset', { group }));
     }
   };
 
@@ -102,10 +104,10 @@ export const AuthTab: React.FC<AuthTabProps> = ({
         <div>
           <h3 className="font-bold text-lg text-slate-800 flex items-center gap-2">
             <Key className="text-emerald-600" size={22} /> 
-            <span>Authentifizierung, Active Directory & Login-Merker</span>
+            <span>{t('security.auth.title')}</span>
           </h3>
           <p className="text-xs text-slate-500 mt-1">
-            Konfigurieren Sie Anmeldeverfahren für Intranet (Windows AD), Webformulare, Session-Tracking und automatische Benutzerstempel.
+            {t('security.auth.subtitle')}
           </p>
         </div>
         {toastMessage && (
@@ -133,15 +135,15 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               <div>
                 <span className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
                   <Server size={16} className="text-blue-600" />
-                  Windows Authentifizierung (Active Directory / Kerberos / NTLM)
+                  {t('security.auth.win_title')}
                 </span>
                 <p className="text-xs text-slate-500 font-normal">
-                  Ermöglicht nahtloses Single Sign-On (SSO) in Windows-Netzwerken & Unternehmens-Intranets.
+                  {t('security.auth.win_desc')}
                 </p>
               </div>
             </label>
             <span className="text-[10px] bg-blue-100 text-blue-800 font-mono px-2 py-0.5 rounded-full font-bold">
-              Intranet & Domain
+              {t('security.auth.win_badge')}
             </span>
           </div>
 
@@ -158,7 +160,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                   className="rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                 />
                 <span className="text-xs font-bold text-slate-700">
-                  AD-Gruppen für Windows-Netzwerke zuweisen (Role Mapping)
+                  {t('security.auth.ad_groups_toggle')}
                 </span>
               </label>
 
@@ -167,43 +169,43 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                   
                   {/* Quick Preset Buttons */}
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-[11px] font-semibold text-slate-500 mr-1">Häufige Vorlagen:</span>
+                    <span className="text-[11px] font-semibold text-slate-500 mr-1">{t('security.auth.presets_label')}</span>
                     <button
                       type="button"
                       onClick={() => addPredefinedAD('DOMAIN\\Domänen-Admins', 'Administrator')}
                       className="text-[11px] bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 px-2 py-0.5 rounded transition-colors"
                     >
-                      + Domänen-Admins → Admin
+                      {t('security.auth.preset_admin')}
                     </button>
                     <button
                       type="button"
                       onClick={() => addPredefinedAD('DOMAIN\\Abteilungsleiter', 'Manager')}
                       className="text-[11px] bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 px-2 py-0.5 rounded transition-colors"
                     >
-                      + Abteilungsleiter → Manager
+                      {t('security.auth.preset_manager')}
                     </button>
                     <button
                       type="button"
                       onClick={() => addPredefinedAD('DOMAIN\\Mitarbeiter', 'User')}
                       className="text-[11px] bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 px-2 py-0.5 rounded transition-colors"
                     >
-                      + Mitarbeiter → User
+                      {t('security.auth.preset_user')}
                     </button>
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-2xs">
                     <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center justify-between">
-                      <span>Aktive AD-Gruppen zu Rollen Zuweisung</span>
+                      <span>{t('security.auth.mapping_title')}</span>
                       <span className="text-[11px] font-normal text-slate-400 font-mono">
-                        {(authConfig.adMapping || []).length} Zuweisung(en)
+                        {t('security.auth.mapping_count', { count: (authConfig.adMapping || []).length })}
                       </span>
                     </h4>
 
                     <table className="w-full text-xs mb-3">
                       <thead>
                         <tr className="text-left text-slate-500 border-b border-slate-200">
-                          <th className="pb-1.5 font-semibold">Windows Active Directory Gruppe</th>
-                          <th className="pb-1.5 font-semibold">DB Studio Rolle</th>
+                          <th className="pb-1.5 font-semibold">{t('security.auth.col_ad_group')}</th>
+                          <th className="pb-1.5 font-semibold">{t('security.auth.col_role')}</th>
                           <th className="pb-1.5 w-10"></th>
                         </tr>
                       </thead>
@@ -220,7 +222,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                               <button
                                 onClick={() => removeMapping(i)}
                                 className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
-                                title="Zuweisung entfernen"
+                                title={t('security.auth.remove_mapping')}
                               >
                                 <X size={13} />
                               </button>
@@ -230,7 +232,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                         {(!authConfig.adMapping || authConfig.adMapping.length === 0) && (
                           <tr>
                             <td colSpan={3} className="py-3 text-center text-slate-400 italic text-xs">
-                              Noch keine AD-Gruppen hinterlegt. Fügen Sie unten eine Gruppe hinzu.
+                              {t('security.auth.no_mappings')}
                             </td>
                           </tr>
                         )}
@@ -241,7 +243,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                       <input
                         type="text"
                         className="flex-1 border border-slate-300 rounded px-2.5 py-1.5 text-xs bg-white text-slate-800 focus:outline-none focus:border-blue-500"
-                        placeholder="z.B. MEINEDOMAENE\Buchhaltung"
+                        placeholder={t('security.auth.placeholder_ad_group')}
                         value={newMapGroup}
                         onChange={(e) => setNewMapGroup(e.target.value)}
                       />
@@ -251,7 +253,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                         value={newMapRole}
                         onChange={(e) => setNewMapRole(e.target.value)}
                       >
-                        <option value="">(Rolle wählen)</option>
+                        <option value="">{t('security.auth.select_role')}</option>
                         {roles.map((r: any) => (
                           <option key={r.Name || r.name} value={r.Name || r.name}>
                             {r.Name || r.name}
@@ -263,7 +265,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                         disabled={!newMapGroup || !newMapRole}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 disabled:opacity-50 transition-colors cursor-pointer"
                       >
-                        <Plus size={13} /> Zuweisen
+                        <Plus size={13} /> {t('security.auth.assign')}
                       </button>
                     </div>
                   </div>
@@ -283,12 +285,12 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                   className="rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
                 />
                 <span className="text-xs font-semibold text-slate-800">
-                  Domain Controller API & LDAP Active-Directory Anbindung (.NET / Node)
+                  {t('security.auth.ldap_toggle')}
                 </span>
               </label>
               {authConfig.useActiveDirectoryMgmt && (
                 <p className="text-[11px] text-slate-500 pl-6 leading-relaxed">
-                  Aktiviert die tiefe Domänen-Integration. Ermöglicht dem generierten Backend die direkte Benutzer- und Gruppenabfrage über LDAP / System.DirectoryServices.
+                  {t('security.auth.ldap_desc')}
                 </p>
               )}
             </div>
@@ -310,15 +312,15 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               <div>
                 <span className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
                   <Key size={16} className="text-emerald-600" />
-                  Benutzer-Login (Formular / JWT / Passwörter)
+                  {t('security.auth.login_title')}
                 </span>
                 <p className="text-xs text-slate-500 font-normal">
-                  Klassischer Login mit Benutzername & Passwort. Speichert Benutzer in der Systemtabelle <code className="bg-slate-200 text-slate-800 px-1 py-0.5 rounded text-[11px]">sys_users</code>.
+                  {t('security.auth.login_desc_pre')} <code className="bg-slate-200 text-slate-800 px-1 py-0.5 rounded text-[11px]">sys_users</code>.
                 </p>
               </div>
             </label>
             <span className="text-[10px] bg-emerald-100 text-emerald-800 font-mono px-2 py-0.5 rounded-full font-bold">
-              Web & App
+              {t('security.auth.login_badge')}
             </span>
           </div>
 
@@ -329,7 +331,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               <div className="bg-white border border-slate-200 rounded-lg p-3.5 space-y-3">
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                   <UserCheck size={14} className="text-emerald-600" />
-                  Login-Merker & Session-Tracking
+                  {t('security.auth.session_title')}
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -343,9 +345,9 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                       className="rounded text-emerald-600 mt-0.5"
                     />
                     <div>
-                      <span className="font-bold text-slate-800">Login-Merker aktivieren</span>
+                      <span className="font-bold text-slate-800">{t('security.auth.session_marker_title')}</span>
                       <p className="text-[11px] text-slate-500">
-                        Speichert den Login-Status und stellt die Session beim Neuladen der Anwendung automatisch wieder her.
+                        {t('security.auth.session_marker_desc')}
                       </p>
                     </div>
                   </label>
@@ -360,9 +362,9 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                       className="rounded text-emerald-600 mt-0.5"
                     />
                     <div>
-                      <span className="font-bold text-slate-800">Automatische Benutzer-Stempel</span>
+                      <span className="font-bold text-slate-800">{t('security.auth.audit_title')}</span>
                       <p className="text-[11px] text-slate-500">
-                        Befüllt in Tabellen automatisch Spalten wie <code>CreatedBy</code>, <code>UpdatedBy</code> mit dem eingeloggten Benutzer.
+                        {t('security.auth.audit_desc_pre')} <code>CreatedBy</code>, <code>UpdatedBy</code> {t('security.auth.audit_desc_post')}
                       </p>
                     </div>
                   </label>
@@ -370,20 +372,20 @@ export const AuthTab: React.FC<AuthTabProps> = ({
 
                 <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-600 font-semibold">Session-Speicher:</span>
+                    <span className="text-slate-600 font-semibold">{t('security.auth.session_storage_label')}</span>
                     <select
                       value={authConfig.sessionStorageType || 'indexeddb'}
                       onChange={(e) => setAuthConfig({ ...authConfig, sessionStorageType: e.target.value })}
                       className="border border-slate-300 rounded px-2 py-1 bg-white font-mono text-[11px] text-slate-800"
                     >
-                      <option value="indexeddb">IndexedDB (Sicher & Offline-First)</option>
-                      <option value="localstorage">LocalStorage (Web Browser)</option>
-                      <option value="cookie">HttpOnly Cookie (Server-gehärtet)</option>
+                      <option value="indexeddb">{t('security.auth.storage_indexeddb')}</option>
+                      <option value="localstorage">{t('security.auth.storage_localstorage')}</option>
+                      <option value="cookie">{t('security.auth.storage_cookie')}</option>
                     </select>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-600 font-semibold">Standard-Rolle für Neuregistrierungen:</span>
+                    <span className="text-slate-600 font-semibold">{t('security.auth.default_role_label')}</span>
                     <select
                       value={authConfig.defaultLoginRole || 'User'}
                       onChange={(e) => setAuthConfig({ ...authConfig, defaultLoginRole: e.target.value })}
@@ -410,7 +412,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                   className="rounded text-emerald-600 cursor-pointer"
                 />
                 <span className="font-semibold text-slate-700">
-                  Mobile App & Offline-Token (Lange Token-Laufzeit mit Refresh-Tokens)
+                  {t('security.auth.mobile_ready')}
                 </span>
               </label>
 
@@ -418,38 +420,38 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               <div className="p-3 bg-emerald-50/50 border border-emerald-200 rounded-lg space-y-2">
                 <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                   <Sparkles size={14} className="text-emerald-600" />
-                  Vorgefertigte Auth-Formulare erzeugen:
+                  {t('security.auth.forms_title')}
                 </span>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => {
                       if (onGenerateAuthForm) onGenerateAuthForm('login');
-                      showFeedback("Login-Formularvorlage registriert.");
+                      showFeedback(t('security.auth.toast_form_registered_login'));
                     }}
                     className="text-xs bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
-                    <Key size={13} /> Login-Formular (frm_Login)
+                    <Key size={13} /> {t('security.auth.btn_form_login')}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       if (onGenerateAuthForm) onGenerateAuthForm('register');
-                      showFeedback("Registrierungs-Formularvorlage registriert.");
+                      showFeedback(t('security.auth.toast_form_registered_register'));
                     }}
                     className="text-xs bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
-                    <UserPlus size={13} /> Registrierungs-Maske (frm_Register)
+                    <UserPlus size={13} /> {t('security.auth.btn_form_register')}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       if (onGenerateAuthForm) onGenerateAuthForm('user_mgmt');
-                      showFeedback("Benutzerverwaltungs-Maske registriert.");
+                      showFeedback(t('security.auth.toast_form_registered_users'));
                     }}
                     className="text-xs bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
-                    <Users size={13} /> Benutzerverwaltung (frm_Users)
+                    <Users size={13} /> {t('security.auth.btn_form_users')}
                   </button>
                 </div>
               </div>
@@ -470,11 +472,11 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               className="rounded text-amber-600 focus:ring-amber-500 w-4 h-4 cursor-pointer"
             />
             <span className="font-bold text-slate-800 text-sm">
-              Developer Bypass (Entwicklungs-Modus)
+              {t('security.auth.dev_bypass_title')}
             </span>
           </label>
           <p className="text-xs text-slate-600 ml-6 leading-relaxed">
-            Wenn aktiv, wird bei lokalen Tests und im Web-Preview automatisch die Administrator-Rolle simuliert, sodass Sie ohne ständigen Login-Dialog sofort an Datenstrukturen und Masken arbeiten können.
+            {t('security.auth.dev_bypass_desc')}
           </p>
         </div>
 

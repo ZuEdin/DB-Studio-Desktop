@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Edit, Trash2 } from 'lucide-react';
 
 interface RelationshipContextMenuProps {
@@ -10,6 +11,7 @@ interface RelationshipContextMenuProps {
 }
 
 export const RelationshipContextMenu: React.FC<RelationshipContextMenuProps> = ({ x, y, onEdit, onDelete, onClose }) => {
+  const { t } = useTranslation();
   return (
     <div
       style={{ top: y, left: x }}
@@ -21,14 +23,14 @@ export const RelationshipContextMenu: React.FC<RelationshipContextMenuProps> = (
         className="flex items-center gap-2 w-full px-3 py-1 hover:bg-slate-100 text-slate-800"
       >
         <Edit size={14} />
-        <span>Bearbeiten</span>
+        <span>{t('relationships.context_menu.edit')}</span>
       </button>
       <button
         onClick={onDelete}
         className="flex items-center gap-2 w-full px-3 py-1 hover:bg-red-50 text-red-600"
       >
         <Trash2 size={14} />
-        <span>Löschen</span>
+        <span>{t('relationships.context_menu.delete')}</span>
       </button>
     </div>
   );

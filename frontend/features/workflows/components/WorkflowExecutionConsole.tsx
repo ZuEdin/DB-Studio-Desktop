@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Terminal, 
   Play, 
@@ -40,6 +41,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
   onClose,
   onShowToast
 }) => {
+  const { t } = useTranslation();
   const [isRunning, setIsRunning] = useState(false);
   const [selectedLog, setSelectedLog] = useState<WorkflowExecutionLog | null>(null);
   const [selectedRecordId, setSelectedRecordId] = useState<string>('');
@@ -74,10 +76,10 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
         // Mock default record
         recordToUse = {
           id: 'TEST_001',
-          name: 'Mustermann Max',
+          name: t('workflows.console.default_test_name'),
           email: 'max.mustermann@example.com',
           betrag: 149.99,
-          status: 'Bezahlt',
+          status: t('workflows.console.default_test_status'),
           created_at: new Date().toISOString()
         };
       }
@@ -92,7 +94,13 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
       setSelectedLog(log);
       setSelectedStepIndex(0);
       if (onShowToast) {
-        onShowToast(`Workflow-Testlauf beendet: ${log.status === 'success' ? 'Erfolgreich' : 'Mit Fehlern'} (${log.durationMs}ms)`, log.status === 'success' ? 'success' : 'error');
+        onShowToast(
+          t('workflows.console.toast_finished', {
+            status: log.status === 'success' ? t('workflows.console.status_success') : t('workflows.console.status_with_errors'),
+            ms: log.durationMs
+          }),
+          log.status === 'success' ? 'success' : 'error'
+        );
       }
     } catch (err: any) {
       console.error('Test run failed:', err);
@@ -107,7 +115,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
     store.setWorkflows(updated);
     setSelectedLog(null);
     setSelectedStepIndex(null);
-    onShowToast?.('Ausführungs-Historie geleert.', 'info');
+    onShowToast?.(t('workflows.console.toast_cleared'), 'info');
   };
 
   const handleExportLogs = () => {
@@ -119,7 +127,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
     a.download = `workflow_${workflow.name.toLowerCase().replace(/\s+/g, '_')}_logs.json`;
     a.click();
     URL.revokeObjectURL(url);
-    onShowToast?.('Logs erfolgreich als JSON exportiert.', 'success');
+    onShowToast?.(t('workflows.console.toast_exported'), 'success');
   };
 
   if (!isOpen) return null;
@@ -131,7 +139,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-200">
             <Terminal size={15} className="text-emerald-400" />
-            <span>Workflow Ausführungs-Historie &amp; Run-Logs</span>
+            <span>{t('workflows.console.title')}</span>
           </div>
 
           {/* Status Badge */}
@@ -140,7 +148,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
               currentLog.status === 'success' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
             }`}>
               {currentLog.status === 'success' ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
-              <span>{currentLog.status === 'success' ? 'Erfolgreich' : currentLog.status === 'cancelled' ? 'Abgebrochen' : 'Fehlgeschlagen'}</span>
+              <span>{currentLog.status === 'success' ? t('workflows.console.badge_success') : currentLog.status === 'cancelled' ? t('workflows.console.badge_cancelled') : t('workflows.console.badge_failed')}</span>
               <span className="text-[10px] text-slate-400 font-mono">({currentLog.durationMs || 0}ms)</span>
             </div>
           )}
@@ -150,16 +158,16 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
         <div className="flex items-center gap-2">
           {triggerTable && tableData.length > 0 && (
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <span>Test-Daten:</span>
+              <span>{t('workflows.console.test_data_label')}</span>
               <select
                 className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 outline-none max-w-[150px] truncate"
                 value={selectedRecordId}
                 onChange={(e) => setSelectedRecordId(e.target.value)}
               >
-                <option value="">1. Zeile ({triggerTable.name})</option>
+                <option value="">{t('workflows.console.first_row', { name: triggerTable.name })}</option>
                 {tableData.slice(0, 10).map((row, i) => (
                   <option key={row.id || i} value={row.id}>
-                    ID: {row.id} - {row.name || row.bezeichnung || row.titel || `Datensatz ${i + 1}`}
+                    ID: {row.id} - {row.name || row.bezeichnung || row.titel || t('workflows.console.record_fallback', { index: i + 1 })}
                   </option>
                 ))}
               </select>
@@ -174,7 +182,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
             id="btn-run-workflow-test"
           >
             {isRunning ? <RefreshCw size={13} className="animate-spin" /> : <Play size={13} fill="currentColor" />}
-            <span>{isRunning ? 'Läuft...' : 'Testlauf'}</span>
+            <span>{isRunning ? t('workflows.console.running') : t('workflows.console.test_run')}</span>
           </button>
 
           <button
@@ -182,7 +190,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
             onClick={handleExportLogs}
             disabled={logs.length === 0}
             className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded transition-colors disabled:opacity-30"
-            title="Logs als JSON exportieren"
+            title={t('workflows.console.export_title')}
           >
             <Download size={13} />
           </button>
@@ -192,7 +200,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
             onClick={handleClearLogs}
             disabled={logs.length === 0}
             className="p-1.5 bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-300 rounded transition-colors disabled:opacity-30"
-            title="Historie leeren"
+            title={t('workflows.console.clear_title')}
           >
             <Trash2 size={13} />
           </button>
@@ -201,7 +209,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
             type="button"
             onClick={onClose}
             className="p-1 hover:bg-slate-800 text-slate-400 hover:text-white rounded transition-colors ml-1"
-            title="Konsole schließen"
+            title={t('workflows.console.close_title')}
           >
             <X size={16} />
           </button>
@@ -214,23 +222,23 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
         <div className="w-64 border-r border-slate-800 bg-slate-950/60 p-2 flex flex-col shrink-0">
           <div className="flex items-center justify-between mb-2 px-1">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-              Runs ({logs.length})
+              {t('workflows.console.runs_count', { count: logs.length })}
             </span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="bg-slate-800 text-[10px] text-slate-300 rounded px-1 py-0.5 border border-slate-700"
             >
-              <option value="all">Alle</option>
-              <option value="success">Erfolg</option>
-              <option value="failed">Fehler</option>
+              <option value="all">{t('workflows.console.filter_all')}</option>
+              <option value="success">{t('workflows.console.filter_success')}</option>
+              <option value="failed">{t('workflows.console.filter_failed')}</option>
             </select>
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-1">
             {logs.length === 0 ? (
               <div className="p-4 text-center text-xs text-slate-500">
-                Keine Protokolle vorhanden.
+                {t('workflows.console.no_logs')}
               </div>
             ) : (
               logs.map((log) => {
@@ -276,7 +284,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
               }`}
             >
               <Layers size={13} />
-              <span>Schritt-Protokoll ({currentLog?.steps.length || 0})</span>
+              <span>{t('workflows.console.tab_steps', { count: currentLog?.steps.length || 0 })}</span>
             </button>
 
             <button
@@ -286,7 +294,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
               }`}
             >
               <Code2 size={13} />
-              <span>Payload &amp; Variablen Detail</span>
+              <span>{t('workflows.console.tab_payload')}</span>
             </button>
 
             {currentLog?.emailSentPreview && (
@@ -297,7 +305,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
                 }`}
               >
                 <Mail size={13} />
-                <span>E-Mail Vorschau</span>
+                <span>{t('workflows.console.tab_email')}</span>
               </button>
             )}
 
@@ -308,7 +316,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
               }`}
             >
               <FileText size={13} />
-              <span>Rohdaten JSON</span>
+              <span>{t('workflows.console.tab_json')}</span>
             </button>
           </div>
 
@@ -364,7 +372,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
                             }}
                             className="text-[10px] text-amber-400 hover:text-amber-300 underline font-sans"
                           >
-                            Inspect
+                            {t('workflows.console.inspect')}
                           </button>
                         </div>
                       </div>
@@ -382,7 +390,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
                     <div className="flex flex-col bg-slate-950 p-3 rounded-xl border border-slate-800 overflow-hidden">
                       <div className="text-xs font-bold text-amber-400 mb-2 flex items-center gap-1.5">
                         <Variable size={13} />
-                        <span>Input Payload &amp; Snapshot: {currentStep.nodeLabel}</span>
+                        <span>{t('workflows.console.input_snapshot', { label: currentStep.nodeLabel })}</span>
                       </div>
                       <pre className="flex-1 overflow-y-auto font-mono text-[10px] text-slate-300 p-2 bg-slate-900 rounded border border-slate-800/80">
                         {JSON.stringify(currentStep.inputPayload || currentStep.variablesState || {}, null, 2)}
@@ -393,7 +401,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
                     <div className="flex flex-col bg-slate-950 p-3 rounded-xl border border-slate-800 overflow-hidden">
                       <div className="text-xs font-bold text-emerald-400 mb-2 flex items-center gap-1.5">
                         <Code2 size={13} />
-                        <span>Output Payload / Result</span>
+                        <span>{t('workflows.console.output_payload')}</span>
                       </div>
                       <pre className="flex-1 overflow-y-auto font-mono text-[10px] text-emerald-300 p-2 bg-slate-900 rounded border border-slate-800/80">
                         {JSON.stringify(currentStep.outputPayload || currentStep.output || { status: 'none' }, null, 2)}
@@ -402,7 +410,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
                   </div>
                 ) : (
                   <div className="h-full flex items-center justify-center text-slate-500">
-                    Wählen Sie einen Schritt im Schritt-Protokoll aus, um dessen Ein- und Ausgabedaten zu analysieren.
+                    {t('workflows.console.select_step_hint')}
                   </div>
                 )}
               </div>
@@ -412,16 +420,16 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
               <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-3 font-sans text-xs">
                 <div className="flex items-center gap-2 pb-2 border-b border-slate-800 text-blue-400 font-bold">
                   <Mail size={16} />
-                  <span>Generierte E-Mail Nachricht</span>
+                  <span>{t('workflows.console.email_title')}</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2 text-slate-400">
-                  <span className="font-bold text-slate-500">An:</span>
+                  <span className="font-bold text-slate-500">{t('workflows.console.email_to')}</span>
                   <span className="col-span-3 text-slate-200 font-mono">{currentLog.emailSentPreview.to}</span>
-                  <span className="font-bold text-slate-500">Betreff:</span>
+                  <span className="font-bold text-slate-500">{t('workflows.console.email_subject')}</span>
                   <span className="col-span-3 text-white font-bold">{currentLog.emailSentPreview.subject}</span>
                   {currentLog.emailSentPreview.attachmentName && (
                     <>
-                      <span className="font-bold text-slate-500">Anhang:</span>
+                      <span className="font-bold text-slate-500">{t('workflows.console.email_attachment')}</span>
                       <span className="col-span-3 text-purple-400 font-mono font-bold">
                         📎 {currentLog.emailSentPreview.attachmentName}
                       </span>
@@ -442,7 +450,7 @@ export const WorkflowExecutionConsole: React.FC<WorkflowExecutionConsoleProps> =
 
             {!currentLog && (
               <div className="h-full flex items-center justify-center text-slate-500 text-xs">
-                Klicken Sie oben auf „Testlauf“, um den Workflow auszuführen.
+                {t('workflows.console.empty_hint')}
               </div>
             )}
           </div>

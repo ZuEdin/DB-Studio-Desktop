@@ -1,35 +1,37 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Layers, FileText, QrCode, HardHat, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export const DachIndustryStandardsSection: React.FC = () => {
+  const { t } = useTranslation();
   const standards = [
     {
       icon: <HardHat className="text-amber-500" size={22} />,
-      badge: "Bau & Handwerk",
+      badge: t('dashboard.info.dach.s1_badge'),
       badgeColor: "bg-amber-500/10 text-amber-300 border-amber-500/30",
-      title: "GAEB DA XML (90, 2000, 3.2)",
-      desc: "Importieren und exportieren Sie Leistungsverzeichnisse (X81 bis X86, D83) standardkonform. Berechnen Sie Einheitspreise und erstellen Sie direkt bepreiste Angebotsabgaben."
+      title: t('dashboard.info.dach.s1_title'),
+      desc: t('dashboard.info.dach.s1_desc')
     },
     {
       icon: <Layers className="text-blue-500" size={22} />,
-      badge: "Großhandel & Kataloge",
+      badge: t('dashboard.info.dach.s2_badge'),
       badgeColor: "bg-blue-500/10 text-blue-300 border-blue-500/30",
-      title: "DATANORM 4.0 & 5.0",
-      desc: "Blitzschnelles Einlesen gigantischer Artikel- und Preiskataloge direkt in die IndexedDB. Verknüpfen Sie Großhandelspreise mit LV-Positionen und Rabattgruppen."
+      title: t('dashboard.info.dach.s2_title'),
+      desc: t('dashboard.info.dach.s2_desc')
     },
     {
       icon: <FileText className="text-emerald-500" size={22} />,
-      badge: "E-Rechnung (Gesetz 2025)",
+      badge: t('dashboard.info.dach.s3_badge'),
       badgeColor: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30",
-      title: "ZUGFeRD 2.2 & XRechnung",
-      desc: "Erstellen Sie rechtskonforme Factur-X Hybrid-Rechnungen (PDF/A-3 mit eingebettetem XML) inklusive amtlicher Leitweg-ID für Behörden und B2B."
+      title: t('dashboard.info.dach.s3_title'),
+      desc: t('dashboard.info.dach.s3_desc')
     },
     {
       icon: <QrCode className="text-rose-500" size={22} />,
-      badge: "Schweiz & Liechtenstein",
+      badge: t('dashboard.info.dach.s4_badge'),
       badgeColor: "bg-rose-500/10 text-rose-300 border-rose-500/30",
-      title: "Swiss QR Bill (QR-Rechnung)",
-      desc: "Integrierte Generierung des Schweizer QR-Zahlteils mit IBAN/QR-IBAN, strukturierter Referenz (SCOR) und mehrsprachigen Zahlungsangaben."
+      title: t('dashboard.info.dach.s4_title'),
+      desc: t('dashboard.info.dach.s4_desc')
     }
   ];
 
@@ -38,13 +40,13 @@ export const DachIndustryStandardsSection: React.FC = () => {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 mb-3">
-            <Layers size={13} /> DACH-Branchenstandards &amp; Schnittstellen
+            <Layers size={13} /> {t('dashboard.info.dach.badge')}
           </div>
           <h2 className="text-2xl md:text-4xl font-extrabold text-white tracking-tight">
-            Maßgeschneidert für Deutschland, Österreich &amp; Schweiz
+            {t('dashboard.info.dach.title')}
           </h2>
           <p className="text-slate-300 text-sm md:text-base max-w-3xl mx-auto mt-3 leading-relaxed">
-            DB Studio bringt sofort einsatzbereite Schnittstellen für die anspruchsvollsten Branchenformate im deutschsprachigen Raum mit – ohne teure Zusatzmodule.
+            {t('dashboard.info.dach.subtitle')}
           </p>
         </div>
 

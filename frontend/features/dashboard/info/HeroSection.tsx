@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Rocket, Code, Sparkles, Database, Layers, CheckCircle2, ArrowRight } from 'lucide-react';
 
 interface HeroSectionProps {
@@ -6,6 +7,7 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-slate-950 text-white pt-16 pb-20 px-6 relative overflow-hidden border-b border-slate-800" id="hero-section">
       {/* Background Graphic */}
@@ -19,25 +21,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-300 rounded-full text-xs font-bold">
             <Sparkles size={12} className="animate-pulse text-amber-400" />
-            <span>Der moderne MS Access Nachfolger</span>
+            <span>{t('dashboard.info.hero.badge_access')}</span>
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-300 rounded-full text-xs font-bold">
             <Layers size={12} className="text-blue-400" />
-            <span>Full-Stack Generator: React &amp; Angular + .NET &amp; PHP</span>
+            <span>{t('dashboard.info.hero.badge_stack')}</span>
           </div>
         </div>
 
         {/* Main Headline */}
         <h1 className="text-3xl md:text-5xl lg:text-6xl font-black mb-5 tracking-tight leading-tight max-w-4xl text-white">
-          Visuell modellieren. <br />
+          {t('dashboard.info.hero.headline_1')} <br />
           <span className="text-blue-400">
-            Per Klick als vollwertigen Code exportieren.
+            {t('dashboard.info.hero.headline_2')}
           </span>
         </h1>
         
         {/* Subtitle */}
         <p className="text-base md:text-lg text-slate-300 max-w-3xl mb-8 leading-relaxed font-normal">
-          <strong>DB Studio Pro</strong> vereint die blitzschnelle Produktivität visueller Desktop-Datenbanken mit modernster Software-Architektur. Entwerfen Sie Tabellen, Relationen, Formulare und Workflows – und generieren Sie saubere, produktionsreife Web- und Desktop-Anwendungen <strong>ohne Vendor-Lock-in</strong>.
+          <strong>{t('dashboard.info.hero.subtitle_prefix')}</strong>{t('dashboard.info.hero.subtitle_1')}<strong>{t('dashboard.info.hero.subtitle_bold')}</strong>.
         </p>
 
         {/* Action Buttons */}
@@ -48,7 +50,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
             id="btn-start-designer"
           >
             <Rocket size={17} />
-            <span>Tabellen-Designer starten</span>
+            <span>{t('dashboard.info.hero.btn_start')}</span>
           </button>
           
           <button
@@ -57,7 +59,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
             id="btn-open-blueprints"
           >
             <Code size={17} className="text-indigo-400" />
-            <span>Full-Stack Code-Center öffnen</span>
+            <span>{t('dashboard.info.hero.btn_blueprints')}</span>
           </button>
         </div>
 
@@ -65,19 +67,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         <div className="pt-6 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-            <span>100% Quellcode-Eigentum</span>
+            <span>{t('dashboard.info.hero.trust_1')}</span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-            <span>Zero Vendor-Lock-in</span>
+            <span>{t('dashboard.info.hero.trust_2')}</span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-            <span>Tauri &amp; SQLite Offline-Sync</span>
+            <span>{t('dashboard.info.hero.trust_3')}</span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-            <span>Lokale IndexedDB-Sicherheit</span>
+            <span>{t('dashboard.info.hero.trust_4')}</span>
           </div>
         </div>
 

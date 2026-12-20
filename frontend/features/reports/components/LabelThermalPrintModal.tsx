@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   X,
   Tag,
@@ -27,6 +28,7 @@ interface LabelThermalPrintModalProps {
 }
 
 export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<'LABEL_SHEET' | 'THERMAL_RECEIPT'>('THERMAL_RECEIPT');
   const [labelTemplate, setLabelTemplate] = useState('AVERY_L7160');
   const [thermalWidth, setThermalWidth] = useState<'80mm' | '58mm'>('80mm');
@@ -114,7 +116,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
         window.print();
       }
     } catch (err: any) {
-      setPrintStatus({ success: false, message: err.message || 'Druckfehler' });
+      setPrintStatus({ success: false, message: err.message || t('reports.labelThermal.printError', 'Druckfehler') });
     } finally {
       setIsPrinting(false);
     }
@@ -138,10 +140,10 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
             <Tag size={20} className="text-amber-400" />
             <div>
               <h3 className="font-bold text-sm text-slate-100">
-                ESC/POS Thermo-Bondrucker & Endlosetiketten Designer
+                {t('reports.labelThermal.headerTitle', 'ESC/POS Thermo-Bondrucker & Endlosetiketten Designer')}
               </h3>
               <p className="text-[11px] text-slate-400">
-                Natives Senden von Raw-ESC/POS Steuerzeichen (58mm / 80mm) über WebUSB, Serial, Bluetooth & LAN
+                {t('reports.labelThermal.headerSubtitle', 'Natives Senden von Raw-ESC/POS Steuerzeichen (58mm / 80mm) über WebUSB, Serial, Bluetooth & LAN')}
               </p>
             </div>
           </div>
@@ -162,7 +164,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              POS-Thermo-Bondrucker (58mm / 80mm ESC/POS)
+              {t('reports.labelThermal.modeThermal', 'POS-Thermo-Bondrucker (58mm / 80mm ESC/POS)')}
             </button>
             <button
               onClick={() => setMode('LABEL_SHEET')}
@@ -172,7 +174,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Etiketten-Bogen (Avery Zweckform / Zebra)
+              {t('reports.labelThermal.modeLabelSheet', 'Etiketten-Bogen (Avery Zweckform / Zebra)')}
             </button>
           </div>
 
@@ -181,7 +183,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
               {/* Controls Bar */}
               <div className="grid grid-cols-3 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div>
-                  <label className="block font-bold mb-1 text-slate-800">Papierformat:</label>
+                  <label className="block font-bold mb-1 text-slate-800">{t('reports.printDialog.paperSize')}:</label>
                   <select
                     value={thermalWidth}
                     onChange={(e) => setThermalWidth(e.target.value as any)}
@@ -193,7 +195,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                 </div>
 
                 <div>
-                  <label className="block font-bold mb-1 text-slate-800">Schnittstelle (Hardware):</label>
+                  <label className="block font-bold mb-1 text-slate-800">{t('reports.labelThermal.interfaceLabel', 'Schnittstelle (Hardware):')}</label>
                   <select
                     value={connectionType}
                     onChange={(e) => setConnectionType(e.target.value as any)}
@@ -208,7 +210,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                 </div>
 
                 <div>
-                  <label className="block font-bold mb-1 text-slate-800">Zeichensatz / Codepage:</label>
+                  <label className="block font-bold mb-1 text-slate-800">{t('reports.labelThermal.charsetLabel', 'Zeichensatz / Codepage:')}</label>
                   <select
                     value={charSet}
                     onChange={(e) => setCharSet(e.target.value as any)}
@@ -231,7 +233,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     className="rounded text-blue-600"
                   />
                   <Scissors size={13} className="text-slate-500" />
-                  <span>Automatischer Papierschnitt (AutoCut GS V)</span>
+                  <span>{t('reports.labelThermal.autoCutLabel', 'Automatischer Papierschnitt (AutoCut GS V)')}</span>
                 </label>
 
                 <label className="flex items-center gap-1.5 cursor-pointer">
@@ -242,7 +244,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     className="rounded text-blue-600"
                   />
                   <DollarSign size={13} className="text-slate-500" />
-                  <span>Kassenschublade öffnen (Impuls ESC p)</span>
+                  <span>{t('reports.labelThermal.openDrawerLabel', 'Kassenschublade öffnen (Impuls ESC p)')}</span>
                 </label>
               </div>
 
@@ -255,7 +257,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                       activeSubTab === 'preview' ? 'bg-blue-100 text-blue-800' : 'text-slate-600 hover:bg-slate-100'
                     }`}
                   >
-                    <Eye size={13} /> Bon-Vorschau
+                    <Eye size={13} /> {t('reports.labelThermal.receiptPreviewTab', 'Bon-Vorschau')}
                   </button>
                   <button
                     onClick={() => setActiveSubTab('hex')}
@@ -270,7 +272,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   onClick={handleDownloadBin}
                   className="text-slate-600 hover:text-blue-700 text-xs font-semibold flex items-center gap-1"
                 >
-                  <Download size={13} /> Spool-Datei (.prn)
+                  <Download size={13} /> {t('reports.labelThermal.spoolFileBtn', 'Spool-Datei (.prn)')}
                 </button>
               </div>
 
@@ -311,7 +313,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                         <span>{taxTotal.toFixed(2)} EUR</span>
                       </div>
                       <div className="flex justify-between font-extrabold text-xs text-slate-900 border-t pt-1">
-                        <span>GESAMT:</span>
+                        <span>{t('reports.labelThermal.receiptTotal', 'GESAMT:')}</span>
                         <span>{grossTotal.toFixed(2)} EUR</span>
                       </div>
                     </div>
@@ -354,7 +356,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
               {/* Preset Selector */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div>
-                  <label className="block font-bold mb-1 text-slate-800">Vorlagen-Raster (Avery / Herma):</label>
+                  <label className="block font-bold mb-1 text-slate-800">{t('reports.labelThermal.templateGridLabel', 'Vorlagen-Raster (Avery / Herma):')}</label>
                   <select
                     value={labelTemplate}
                     onChange={(e) => setLabelTemplate(e.target.value)}
@@ -372,7 +374,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                 </div>
 
                 <div>
-                  <label className="block font-bold mb-1 text-slate-800">Barcode-Symbologie:</label>
+                  <label className="block font-bold mb-1 text-slate-800">{t('reports.labelThermal.symbologyLabel', 'Barcode-Symbologie:')}</label>
                   <select
                     value={barcodeType}
                     onChange={(e) => setBarcodeType(e.target.value as any)}
@@ -385,7 +387,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                 </div>
 
                 <div>
-                  <label className="block font-bold mb-1 text-slate-800">Barcode-Wert / SKU:</label>
+                  <label className="block font-bold mb-1 text-slate-800">{t('reports.labelThermal.barcodeValLabel', 'Barcode-Wert / SKU:')}</label>
                   <input
                     type="text"
                     value={barcodeVal}
@@ -398,7 +400,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
               {/* Label Content Form */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white p-3 rounded-lg border border-slate-200 text-xs">
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-0.5">Kopfzeile / Firma:</label>
+                  <label className="block font-semibold text-slate-600 mb-0.5">{t('reports.labelThermal.companyHeaderLabel', 'Kopfzeile / Firma:')}</label>
                   <input
                     type="text"
                     value={companyTitle}
@@ -407,7 +409,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-0.5">Artikelbezeichnung:</label>
+                  <label className="block font-semibold text-slate-600 mb-0.5">{t('reports.labelThermal.itemTitleLabel', 'Artikelbezeichnung:')}</label>
                   <input
                     type="text"
                     defaultValue="Portlandzement CEM II 25kg"
@@ -416,7 +418,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-0.5">Preis / Einheit:</label>
+                  <label className="block font-semibold text-slate-600 mb-0.5">{t('reports.labelThermal.priceUnitLabel', 'Preis / Einheit:')}</label>
                   <input
                     type="text"
                     defaultValue="8,50 € / Sack"
@@ -425,7 +427,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-0.5">Startposition (Offset):</label>
+                  <label className="block font-semibold text-slate-600 mb-0.5">{t('reports.labelThermal.startOffsetLabel', 'Startposition (Offset):')}</label>
                   <input
                     type="number"
                     min={1}
@@ -433,7 +435,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     defaultValue={1}
                     id="label-sheet-start"
                     className="w-full border border-slate-300 rounded px-2 py-1 text-xs"
-                    title="Bereits genutzte Etiketten auf dem Bogen überspringen"
+                    title={t('reports.labelThermal.startOffsetTitle', 'Bereits genutzte Etiketten auf dem Bogen überspringen')}
                   />
                 </div>
               </div>
@@ -441,7 +443,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
               {/* Sheet Visual Grid Preview */}
               <div className="border border-slate-300 rounded-lg p-3 bg-slate-100 flex flex-col items-center">
                 <div className="w-full flex justify-between items-center mb-2 px-1 text-[11px] text-slate-600 font-semibold">
-                  <span>DIN A4 Bogen Vorschau (Echtmaße nach Avery-Spezifikation):</span>
+                  <span>{t('reports.labelThermal.a4PreviewTitle', 'DIN A4 Bogen Vorschau (Echtmaße nach Avery-Spezifikation):')}</span>
                   <span className="bg-amber-100 text-amber-900 px-2 py-0.5 rounded font-mono text-[10px]">
                     {labelTemplate.includes('L7160') ? '3 × 7 = 21 Etiketten (63.5 × 38.1 mm)' :
                      labelTemplate.includes('L7161') ? '3 × 6 = 18 Etiketten (63.5 × 46.6 mm)' :
@@ -502,7 +504,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
 
           <div className="flex gap-2">
             <button onClick={onClose} className="px-3.5 py-1.5 rounded border border-slate-300 bg-white font-medium">
-              Schließen
+              {t('reports.close')}
             </button>
             <button
               onClick={() => {
@@ -518,10 +520,10 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
               <Printer size={14} />
               <span>
                 {isPrinting
-                  ? 'Wird gesendet...'
+                  ? t('reports.emailModal.sending')
                   : mode === 'LABEL_SHEET'
-                  ? 'Etikettenbogen drucken (A4)'
-                  : 'ESC/POS Druck starten'}
+                  ? t('reports.labelThermal.printSheetBtn', 'Etikettenbogen drucken (A4)')
+                  : t('reports.labelThermal.startEscPosBtn', 'ESC/POS Druck starten')}
               </span>
             </button>
           </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Relationship } from '../../../types/index';
 import { SqlDdlReverseEngineerService } from '../services/sqlDdlReverseEngineer';
 import { 
@@ -23,6 +24,7 @@ export const SqlReverseEngineerModal: React.FC<SqlReverseEngineerModalProps> = (
   onClose,
   onImport,
 }) => {
+  const { t } = useTranslation();
   const [sqlText, setSqlText] = useState<string>('');
   const [dialect, setDialect] = useState<'generic' | 'postgres' | 'mysql' | 'sqlite'>('generic');
   const [errorMessages, setErrorMessages] = useState<string[]>([]);
@@ -102,8 +104,8 @@ CREATE TABLE order_items (
               <Database size={20} />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">SQL DDL Reverse Engineering</h2>
-              <p className="text-xs text-neutral-500">Erstellen Sie ein vollständiges ER-Diagramm direkt aus SQL CREATE TABLE Skripten</p>
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{t('relationships.reverse.title')}</h2>
+              <p className="text-xs text-neutral-500">{t('relationships.reverse.subtitle')}</p>
             </div>
           </div>
           <button 
@@ -119,13 +121,13 @@ CREATE TABLE order_items (
           {/* Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">SQL Dialekt:</label>
+              <label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">{t('relationships.reverse.dialect_label')}</label>
               <select
                 value={dialect}
                 onChange={(e: any) => setDialect(e.target.value)}
                 className="px-2.5 py-1 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800"
               >
-                <option value="generic">Universal / ANSI SQL</option>
+                <option value="generic">{t('relationships.reverse.dialect_generic')}</option>
                 <option value="postgres">PostgreSQL</option>
                 <option value="mysql">MySQL / MariaDB</option>
                 <option value="sqlite">SQLite</option>
@@ -140,12 +142,12 @@ CREATE TABLE order_items (
                 }}
                 className="px-2.5 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg border border-blue-200 dark:border-blue-800 transition-colors"
               >
-                Beispiel-DDL einfügen
+                {t('relationships.reverse.insert_sample')}
               </button>
 
               <label className="px-2.5 py-1 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg border border-neutral-300 dark:border-neutral-700 cursor-pointer flex items-center gap-1 transition-colors">
                 <UploadCloud size={13} />
-                <span>.sql Datei wählen</span>
+                <span>{t('relationships.reverse.choose_file')}</span>
                 <input type="file" accept=".sql,.txt" onChange={handleFileUpload} className="hidden" />
               </label>
             </div>
@@ -159,7 +161,7 @@ CREATE TABLE order_items (
                 setSqlText(e.target.value);
                 runParse(e.target.value);
               }}
-              placeholder="Fügen Sie hier Ihr SQL-Skript (CREATE TABLE, FOREIGN KEY, etc.) ein..."
+              placeholder={t('relationships.reverse.placeholder')}
               className="w-full h-48 bg-transparent text-emerald-400 font-mono text-xs p-3 resize-none focus:outline-none leading-relaxed"
               spellCheck={false}
             />
@@ -170,7 +172,7 @@ CREATE TABLE order_items (
             <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl text-red-700 dark:text-red-300 text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-bold">
                 <AlertCircle size={14} />
-                <span>Fehler beim Parsen:</span>
+                <span>{t('relationships.reverse.parse_errors')}</span>
               </div>
               {errorMessages.map((msg, i) => (
                 <div key={i} className="pl-5 text-[11px] font-mono">{msg}</div>
@@ -184,13 +186,13 @@ CREATE TABLE order_items (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-xs">
                   <Check size={16} />
-                  <span>Erfolgreich erkannt: {previewResult.tables.length} Tabellen, {previewResult.relationships.length} Fremdschlüssel-Relationen</span>
+                  <span>{t('relationships.reverse.summary', { tables: previewResult.tables.length, relations: previewResult.relationships.length })}</span>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {previewResult.tables.map(t => (
-                  <span key={t.id} className="px-2 py-0.5 rounded bg-white dark:bg-neutral-800 text-[11px] font-mono text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-                    {t.name} ({t.fields.length} Spalten)
+                {previewResult.tables.map(tTable => (
+                  <span key={tTable.id} className="px-2 py-0.5 rounded bg-white dark:bg-neutral-800 text-[11px] font-mono text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
+                    {t('relationships.reverse.cols_count', { name: tTable.name, count: tTable.fields.length })}
                   </span>
                 ))}
               </div>
@@ -204,7 +206,7 @@ CREATE TABLE order_items (
             onClick={onClose}
             className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-600 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-colors"
           >
-            Abbrechen
+            {t('relationships.reverse.cancel')}
           </button>
           <button
             onClick={handleApply}
@@ -212,7 +214,7 @@ CREATE TABLE order_items (
             className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-sm transition-all"
           >
             <Sparkles size={14} />
-            In Diagramm importieren
+            {t('relationships.reverse.import_btn')}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Play, 
   Database, 
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 
 export const WorkflowToolbox: React.FC = () => {
+  const { t } = useTranslation();
   const onDragStart = (event: React.DragEvent, nodeType: string, defaultAction?: string) => {
     event.dataTransfer.setData('application/reactflow', nodeType);
     if (defaultAction) {
@@ -32,10 +34,10 @@ export const WorkflowToolbox: React.FC = () => {
       <div className="p-4 border-b border-slate-100 bg-slate-50/50">
         <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
           <Zap size={16} className="text-indigo-600" />
-          <span>Workflow Toolbox</span>
+          <span>{t('workflows.toolbox.title')}</span>
         </div>
         <p className="text-[11px] text-slate-500 mt-0.5">
-          Elemente per Drag &amp; Drop auf die Arbeitsfläche ziehen
+          {t('workflows.toolbox.subtitle')}
         </p>
       </div>
 
@@ -44,7 +46,7 @@ export const WorkflowToolbox: React.FC = () => {
         {/* 1. TRIGGERS */}
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-1 rounded mb-2.5 flex items-center justify-between">
-            <span>1. Trigger (Auslöser)</span>
+            <span>{t('workflows.toolbox.cat_triggers')}</span>
           </div>
           <div className="space-y-1.5">
             <div 
@@ -56,8 +58,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Play size={13} fill="currentColor" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Event-Trigger</div>
-                <div className="text-[10px] text-slate-400">onCreate, onUpdate, onDelete...</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.trigger_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.trigger_desc')}</div>
               </div>
             </div>
           </div>
@@ -66,7 +68,7 @@ export const WorkflowToolbox: React.FC = () => {
         {/* 2. DATABASE ACTIONS */}
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-1 rounded mb-2.5">
-            <span>2. Datenbank-Aktionen</span>
+            <span>{t('workflows.toolbox.cat_db')}</span>
           </div>
           <div className="space-y-1.5">
             <div 
@@ -78,8 +80,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <PlusCircle size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Datensatz anlegen</div>
-                <div className="text-[10px] text-slate-400">Neuen Eintrag in Zieltabelle</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.db_create_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.db_create_desc')}</div>
               </div>
             </div>
 
@@ -92,8 +94,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Edit3 size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Datensatz bearbeiten</div>
-                <div className="text-[10px] text-slate-400">Felder per Regel ändern</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.db_update_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.db_update_desc')}</div>
               </div>
             </div>
 
@@ -106,8 +108,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Trash2 size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Datensatz löschen</div>
-                <div className="text-[10px] text-slate-400">Einträge nach Filter entfernen</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.db_delete_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.db_delete_desc')}</div>
               </div>
             </div>
 
@@ -120,8 +122,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Calculator size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Formel berechnen</div>
-                <div className="text-[10px] text-slate-400">Excel-Formeln anwenden</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.db_calc_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.db_calc_desc')}</div>
               </div>
             </div>
           </div>
@@ -130,7 +132,7 @@ export const WorkflowToolbox: React.FC = () => {
         {/* 3. COMMUNICATION */}
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-1 rounded mb-2.5">
-            <span>3. Kommunikation &amp; Benachrichtigung</span>
+            <span>{t('workflows.toolbox.cat_comm')}</span>
           </div>
           <div className="space-y-1.5">
             <div 
@@ -142,8 +144,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Mail size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">E-Mail senden</div>
-                <div className="text-[10px] text-slate-400">Mit Variablen &amp; PDF-Anhang</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.email_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.email_desc')}</div>
               </div>
             </div>
 
@@ -156,8 +158,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Bell size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Toast / Dialog</div>
-                <div className="text-[10px] text-slate-400">Benutzer-Meldung anzeigen</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.notif_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.notif_desc')}</div>
               </div>
             </div>
           </div>
@@ -166,7 +168,7 @@ export const WorkflowToolbox: React.FC = () => {
         {/* 4. EXPORTS & DOCUMENTS */}
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2 py-1 rounded mb-2.5">
-            <span>4. Dokumente &amp; Export</span>
+            <span>{t('workflows.toolbox.cat_export')}</span>
           </div>
           <div className="space-y-1.5">
             <div 
@@ -178,8 +180,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <FileSpreadsheet size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">PDF / Excel Export</div>
-                <div className="text-[10px] text-slate-400">XLSX, PDF, CSV generieren</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.export_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.export_desc')}</div>
               </div>
             </div>
           </div>
@@ -188,7 +190,7 @@ export const WorkflowToolbox: React.FC = () => {
         {/* 5. LOGIC & FLOW */}
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-1 rounded mb-2.5">
-            <span>5. Ablaufsteuerung &amp; Logik</span>
+            <span>{t('workflows.toolbox.cat_logic')}</span>
           </div>
           <div className="space-y-1.5">
             <div 
@@ -200,8 +202,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <HelpCircle size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Bedingung (IF / ELSE)</div>
-                <div className="text-[10px] text-slate-400">Verzweigung mit Wahr/Falsch</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.cond_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.cond_desc')}</div>
               </div>
             </div>
 
@@ -214,8 +216,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <RotateCcw size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Schleife (For-Each)</div>
-                <div className="text-[10px] text-slate-400">Über Datensätze iterieren</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.loop_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.loop_desc')}</div>
               </div>
             </div>
 
@@ -228,8 +230,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Clock size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">Wartezeit (Delay)</div>
-                <div className="text-[10px] text-slate-400">X Sekunden pausieren</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.delay_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.delay_desc')}</div>
               </div>
             </div>
           </div>
@@ -238,7 +240,7 @@ export const WorkflowToolbox: React.FC = () => {
         {/* 6. INTEGRATION & CODE */}
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2 py-1 rounded mb-2.5">
-            <span>6. API &amp; Scripting</span>
+            <span>{t('workflows.toolbox.cat_api')}</span>
           </div>
           <div className="space-y-1.5">
             <div 
@@ -250,8 +252,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Globe size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">REST API / Webhook</div>
-                <div className="text-[10px] text-slate-400">HTTP POST, GET, Webhooks</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.api_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.api_desc')}</div>
               </div>
             </div>
 
@@ -264,8 +266,8 @@ export const WorkflowToolbox: React.FC = () => {
                 <Code2 size={13} />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800">JavaScript Code</div>
-                <div className="text-[10px] text-slate-400">Freies TypeScript/JS Script</div>
+                <div className="text-xs font-bold text-slate-800">{t('workflows.toolbox.script_title')}</div>
+                <div className="text-[10px] text-slate-400">{t('workflows.toolbox.script_desc')}</div>
               </div>
             </div>
           </div>

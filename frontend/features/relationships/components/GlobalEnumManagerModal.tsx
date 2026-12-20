@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { EnumDefinition, CustomTypeDefinition } from '../types/erDesignerTypes';
 import { 
   ListOrdered, 
@@ -26,6 +27,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
   customTypes: initialCustomTypes,
   onSave,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'enums' | 'types'>('enums');
   const [enumsList, setEnumsList] = useState<EnumDefinition[]>([]);
   const [customTypesList, setCustomTypesList] = useState<CustomTypeDefinition[]>([]);
@@ -38,13 +40,13 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
           id: 'enum_order_status',
           name: 'OrderStatus',
           values: ['DRAFT', 'PENDING', 'PROCESSING', 'COMPLETED', 'CANCELLED'],
-          comment: 'Standard Bestellstatus'
+          comment: t('relationships.enums.default_c1')
         },
         {
           id: 'enum_user_role',
           name: 'UserRole',
           values: ['ADMIN', 'MANAGER', 'CLERK', 'GUEST'],
-          comment: 'RBAC Rollenverteilung'
+          comment: t('relationships.enums.default_c2')
         }
       ];
       setEnumsList(defaultEnums);
@@ -62,7 +64,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
       id: crypto.randomUUID(),
       name: `CustomEnum${enumsList.length + 1}`,
       values: ['VALUE_A', 'VALUE_B', 'VALUE_C'],
-      comment: 'Benutzerdefinierter ENUM-Typ'
+      comment: t('relationships.enums.new_comment')
     };
     setEnumsList(prev => [...prev, newEnum]);
     setSelectedEnumId(newEnum.id);
@@ -92,8 +94,8 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
               <ListOrdered size={20} />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">Globaler ENUM & Datentyp Manager</h2>
-              <p className="text-xs text-neutral-500">Zentrale Typdefinitionen für sauberes Datenbankschema und Dropdown-Validierung</p>
+              <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{t('relationships.enums.title')}</h2>
+              <p className="text-xs text-neutral-500">{t('relationships.enums.subtitle')}</p>
             </div>
           </div>
           <button 
@@ -109,11 +111,11 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
           {/* Left Column: List of Enums */}
           <div className="w-1/3 p-3 flex flex-col bg-neutral-50/50 dark:bg-neutral-950">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400">ENUM Typen ({enumsList.length})</span>
+              <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400">{t('relationships.enums.types_count', { count: enumsList.length })}</span>
               <button
                 onClick={handleAddEnum}
                 className="p-1 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded transition-colors"
-                title="Neuen ENUM erstellen"
+                title={t('relationships.enums.add_title')}
               >
                 <Plus size={16} />
               </button>
@@ -131,7 +133,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
                   }`}
                 >
                   <span className="font-mono">{e.name}</span>
-                  <span className="text-[10px] opacity-75">{e.values.length} Werte</span>
+                  <span className="text-[10px] opacity-75">{t('relationships.enums.values_count', { count: e.values.length })}</span>
                 </div>
               ))}
             </div>
@@ -143,7 +145,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1">Typ-Name:</label>
+                    <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1">{t('relationships.enums.label_name')}</label>
                     <input
                       type="text"
                       value={selectedEnum.name}
@@ -155,7 +157,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1">Beschreibung:</label>
+                    <label className="block text-xs font-semibold text-neutral-600 dark:text-neutral-400 mb-1">{t('relationships.enums.label_desc')}</label>
                     <input
                       type="text"
                       value={selectedEnum.comment || ''}
@@ -163,7 +165,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
                         const val = e.target.value;
                         setEnumsList(prev => prev.map(item => item.id === selectedEnum.id ? { ...item, comment: val } : item));
                       }}
-                      placeholder="z.B. Gültige Auftragsstatus"
+                      placeholder={t('relationships.enums.placeholder_desc')}
                       className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800"
                     />
                   </div>
@@ -171,7 +173,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">ENUM-Werte (Ausprägungen):</label>
+                    <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{t('relationships.enums.label_values')}</label>
                     <button
                       onClick={() => {
                         const val = `VALUE_${selectedEnum.values.length + 1}`;
@@ -180,7 +182,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
                       className="px-2 py-0.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded flex items-center gap-1"
                     >
                       <Plus size={12} />
-                      Wert hinzufügen
+                      {t('relationships.enums.add_value')}
                     </button>
                   </div>
 
@@ -218,13 +220,13 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
                     className="px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg flex items-center gap-1.5 transition-colors"
                   >
                     <Trash2 size={13} />
-                    Diesen ENUM löschen
+                    {t('relationships.enums.delete_enum')}
                   </button>
                 </div>
               </>
             ) : (
               <div className="text-center py-16 text-neutral-400 text-xs">
-                Wählen Sie einen ENUM aus der linken Liste oder erstellen Sie einen neuen.
+                {t('relationships.enums.empty_state')}
               </div>
             )}
           </div>
@@ -236,14 +238,14 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 rounded-lg text-xs font-semibold text-neutral-600 hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-colors"
           >
-            Abbrechen
+            {t('relationships.enums.cancel')}
           </button>
           <button
             onClick={handleSaveAll}
             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-sm transition-all"
           >
             <Check size={14} />
-            <span>Speichern & Schließen</span>
+            <span>{t('relationships.enums.save_close')}</span>
           </button>
         </div>
       </div>

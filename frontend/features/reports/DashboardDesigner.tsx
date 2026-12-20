@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Report, Table, Query, Chart, ProjectData, DashboardWidget } from '../../types/index';
 import { Plus, X, LayoutTemplate, Settings, ExternalLink, Printer, Maximize2 } from 'lucide-react';
 import { ReportView } from './ReportView';
@@ -15,6 +16,7 @@ interface DashboardDesignerProps {
 }
 
 export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, tables, queries, relationships, reports, onReportChange, onOpenReport }) => {
+  const { t } = useTranslation();
   const [widgets, setWidgets] = useState<DashboardWidget[]>(report.dashboardWidgets || []);
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
@@ -72,7 +74,7 @@ export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, ta
              <LayoutTemplate className="text-indigo-600 size-6 mr-1" />
              <div>
                 <h2 className="text-lg font-bold text-slate-800 leading-tight">{report.name}</h2>
-                <span className="text-[10px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">Dashboard (Multi-Bericht)</span>
+                <span className="text-[10px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">{t('reports.dashboardDesigner.badge', 'Dashboard (Multi-Bericht)')}</span>
              </div>
           </div>
           <div className="flex items-center gap-3 w-full md:w-auto">
@@ -82,7 +84,7 @@ export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, ta
                     type="text" 
                     value={globalFilter} 
                     onChange={e => setGlobalFilter(e.target.value)} 
-                    placeholder="Widgets filtern (z.B. Name...)" 
+                    placeholder={t('reports.dashboardDesigner.filterPlaceholder', 'Widgets filtern (z.B. Name...)')} 
                     className="w-full pl-3 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium" 
                 />
                 {globalFilter && (
@@ -97,17 +99,17 @@ export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, ta
                     className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors"
                     onClick={() => setShowAddMenu(!showAddMenu)}
                  >
-                    <Plus size={14} /> Widget
+                    <Plus size={14} /> {t('reports.dashboardDesigner.widgetBtn', 'Widget')}
                  </button>
                  {showAddMenu && (
                      <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-slate-200 shadow-xl rounded-lg z-50 p-2 overflow-y-auto max-h-96">
-                         <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">Berichte</div>
+                         <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">{t('reports.dashboardDesigner.reportsGroup', 'Berichte')}</div>
                          {availableReports.map(r => (
                              <button key={r.id} onClick={() => addWidget(r.id, 'report')} className="w-full text-left px-3 py-2 text-xs hover:bg-slate-50 text-slate-700 rounded truncate">
                                  {r.name}
                              </button>
                          ))}
-                         {availableReports.length === 0 && <div className="px-3 py-2 text-xs text-slate-400 italic">Keine weiteren Berichte verfügbar</div>}
+                         {availableReports.length === 0 && <div className="px-3 py-2 text-xs text-slate-400 italic">{t('reports.dashboardDesigner.noMoreReports', 'Keine weiteren Berichte verfügbar')}</div>}
                      </div>
                  )}
              </div>
@@ -118,10 +120,10 @@ export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, ta
         {widgets.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 border-2 border-dashed border-slate-300 rounded-xl">
                  <LayoutTemplate className="text-slate-300 size-12 mb-3" />
-                 <h3 className="text-lg font-bold text-slate-600 mb-1">Leeres Dashboard</h3>
-                 <p className="text-slate-500 mb-4 text-sm text-center">Fügen Sie Widgets hinzu, um verschiedene Berichte hier zu kombinieren.</p>
+                 <h3 className="text-lg font-bold text-slate-600 mb-1">{t('reports.dashboardDesigner.emptyTitle', 'Leeres Dashboard')}</h3>
+                 <p className="text-slate-500 mb-4 text-sm text-center">{t('reports.dashboardDesigner.emptyDesc', 'Fügen Sie Widgets hinzu, um verschiedene Berichte hier zu kombinieren.')}</p>
                  <button onClick={() => setShowAddMenu(true)} className="bg-white border shadow-sm border-slate-300 text-slate-700 px-4 py-2 rounded text-sm font-semibold hover:bg-slate-50">
-                    + Widget hinzufügen
+                    {t('reports.dashboardDesigner.addWidgetBtn', '+ Widget hinzufügen')}
                  </button>
             </div>
         ) : (
@@ -158,27 +160,27 @@ export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, ta
                             <div className="bg-slate-50 border-b border-slate-200 px-4 py-3 flex justify-between items-center group">
                                 <input 
                                     className="font-bold text-slate-700 bg-transparent border-none focus:ring-1 focus:ring-blue-400 rounded outline-none p-1 hover:bg-slate-100 text-sm"
-                                    value={widget.title !== undefined ? widget.title : (rBase ? rBase.name : 'Unknown Report')}
+                                    value={widget.title !== undefined ? widget.title : (rBase ? rBase.name : t('reports.unknown'))}
                                     onChange={(e) => {
                                         const newWidgets = widgets.map(w => w.id === widget.id ? { ...w, title: e.target.value } : w);
                                         setWidgets(newWidgets);
                                         onReportChange({ ...report, dashboardWidgets: newWidgets });
                                     }}
-                                    placeholder="Titel..."
+                                    placeholder={t('reports.dashboardDesigner.titlePlaceholder', 'Titel...')}
                                 />
                                 <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity bg-white px-2 shadow-sm rounded-md border border-slate-200">
                                     {rBase && onOpenReport && (
                                         <button 
-                                            title="Bericht öffnen / Drucken"
+                                            title={t('reports.dashboardDesigner.openPrintTitle', 'Bericht öffnen / Drucken')}
                                             onClick={() => onOpenReport(rBase.id)} 
                                             className="text-slate-500 hover:text-indigo-600 p-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
                                         >
-                                            <Maximize2 size={14} /> Ansicht & Druck
+                                            <Maximize2 size={14} /> {t('reports.dashboardDesigner.viewAndPrint', 'Ansicht & Druck')}
                                         </button>
                                     )}
                                     <div className="w-[1px] h-4 bg-slate-300 mx-1"></div>
                                     <button 
-                                        title="Widget entfernen"
+                                        title={t('reports.dashboardDesigner.removeWidget')}
                                         onClick={() => removeWidget(widget.id)} 
                                         className="text-slate-400 hover:text-red-500 p-1.5 rounded hover:bg-red-50"
                                     >
@@ -190,7 +192,7 @@ export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, ta
                                 {rBase ? (
                                     <ReportView report={rBase} data={widgetData} sourceFields={widgetSourceFields} allTables={tables} relationships={relationships} widgetMode={true} />
                                 ) : (
-                                    <div className="p-4 text-center text-slate-400">Bericht nicht gefunden</div>
+                                    <div className="p-4 text-center text-slate-400">{t('reports.dashboardDesigner.reportNotFound', 'Bericht nicht gefunden')}</div>
                                 )}
                             </div>
                         </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ReactFlow,
   MiniMap,
@@ -73,6 +74,7 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
   onNodeDoubleClick,
   showConfirmation,
 }) => {
+  const { t } = useTranslation();
   const [nodesState, setNodesState, onNodesChange] = useNodesState<Node>([]);
   const [edgesState, setEdgesState, onEdgesChange] = useEdgesState<Edge>([]);
 
@@ -334,13 +336,13 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
             onDelete: (relId: string) => {
               if (showConfirmation) {
                 showConfirmation(
-                  'Beziehung löschen?',
-                  'Möchten Sie diese Verknüpfung wirklich entfernen?',
+                  t('relationships.canvas.delete_rel_title'),
+                  t('relationships.canvas.delete_rel_msg'),
                   () => {
                     const nextRels = relationships.filter(r => r.id !== relId);
                     setRelationships(nextRels);
                   },
-                  'Löschen',
+                  t('relationships.canvas.delete_rel_confirm'),
                   'bg-red-600 hover:bg-red-700 text-white'
                 );
               } else {
@@ -353,7 +355,7 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
       .filter(e => e !== null) as Edge[];
 
     setEdgesState(rfEdges);
-  }, [relationships, setEdgesState, tableGroups, tables, nodes, notationStyle, onRelationshipContextMenu, showConfirmation, setRelationships]);
+  }, [relationships, setEdgesState, tableGroups, tables, nodes, notationStyle, onRelationshipContextMenu, showConfirmation, setRelationships, t]);
 
   const dragStartPositions = React.useRef<Record<string, { x: number; y: number }>>({});
   
@@ -470,10 +472,10 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
 
           if (showConfirmation && targetGroup && targetTable) {
             showConfirmation(
-              'Tabelle zur Gruppe hinzufügen?',
-              `Möchten Sie die Tabelle "${targetTable.name}" zur Gruppe "${targetGroup.name}" hinzufügen?`,
+              t('relationships.canvas.add_to_group_title'),
+              t('relationships.canvas.add_to_group_msg', { table: targetTable.name, group: targetGroup.name }),
               applyGroupChange,
-              'Hinzufügen',
+              t('relationships.canvas.add_to_group_confirm'),
               'bg-emerald-600 hover:bg-emerald-700 text-white'
             );
           } else {
@@ -484,7 +486,7 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
         }
       }
     },
-    [nodes, onUpdateNodes, tableGroups, tables, nodesState, showConfirmation]
+    [nodes, onUpdateNodes, tableGroups, tables, nodesState, showConfirmation, t]
   );
 
   const handleConnect = useCallback(
@@ -660,7 +662,7 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
   const handleGroupSelected = () => {
     if (!onUpdateNodes || selectedTableIds.length === 0) return;
     const groupId = crypto.randomUUID();
-    const newGroups = [...(tableGroups || []), { id: groupId, name: 'Neue Domäne', comment: '', color: '#3b82f6' }];
+    const newGroups = [...(tableGroups || []), { id: groupId, name: t('relationships.canvas.new_domain_name'), comment: '', color: '#3b82f6' }];
     setTableGroups(newGroups);
 
     const updatedNodes = nodes.map((n) => {
@@ -763,10 +765,10 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
             <button 
               onClick={handleGroupSelected}
               className="flex items-center gap-1.5 px-2.5 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-200 text-xs font-semibold transition-colors"
-              title="Ausgewählte Tabellen in einer neuen Domäne/Gruppe organisieren"
+              title={t('relationships.canvas.group_selected_title')}
             >
               <Group size={14} className="text-blue-600 dark:text-blue-400" />
-              <span>Domäne erstellen</span>
+              <span>{t('relationships.canvas.group_selected_btn')}</span>
             </button>
             
             <div className="w-px h-4 bg-neutral-200 dark:bg-neutral-700 mx-0.5" />
@@ -774,10 +776,10 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
             <button 
               onClick={handleUngroupSelected}
               className="flex items-center gap-1.5 px-2.5 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-200 text-xs font-semibold transition-colors"
-              title="Gruppe aufheben"
+              title={t('relationships.canvas.ungroup_selected_title')}
             >
               <Group size={14} className="text-neutral-400 opacity-60" />
-              <span>Gruppe aufheben</span>
+              <span>{t('relationships.canvas.ungroup_selected_btn')}</span>
             </button>
           </Panel>
         )}

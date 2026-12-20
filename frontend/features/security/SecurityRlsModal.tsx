@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../types/index';
 import { SecurityRlsConfig } from './rlsTypes';
 import { createInitialRlsConfig } from './rlsService';
@@ -20,6 +21,7 @@ export const SecurityRlsModal: React.FC<SecurityRlsModalProps> = ({
   onSaveConfig,
   onClose
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'matrix' | 'rules' | 'export'>('matrix');
   const [config, setConfig] = useState<SecurityRlsConfig>(() => {
     return existingConfig || createInitialRlsConfig(tables);
@@ -58,23 +60,23 @@ export const SecurityRlsModal: React.FC<SecurityRlsModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black tracking-tight">Row-Level-Security (RLS) & Rollen-Matrix</h2>
+                <h2 className="text-lg font-black tracking-tight">{t('security.rls_modal.title')}</h2>
                 <span className="bg-indigo-900/60 text-indigo-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-indigo-700">
-                  {config.roles.length} Rollen
+                  {t('security.rls_modal.roles_badge', { count: config.roles.length })}
                 </span>
                 <span className="bg-emerald-900/60 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-700">
-                  {config.rules.filter(r => r.enabled).length} RLS-Policies aktiv
+                  {t('security.rls_modal.rules_badge', { count: config.rules.filter(r => r.enabled).length })}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Konfiguriere tabellen- und spaltenbasierte CRUD-Berechtigungen sowie feingranulare Zeilenfilter (RLS).
+                {t('security.rls_modal.subtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
-            title="Schließen (Esc)"
+            title={t('security.rls_modal.close_title')}
           >
             <X size={20} />
           </button>
@@ -92,7 +94,7 @@ export const SecurityRlsModal: React.FC<SecurityRlsModalProps> = ({
               }`}
             >
               <KeyRound size={13} />
-              <span>Berechtigungs-Matrix (CRUD)</span>
+              <span>{t('security.rls_modal.tab_matrix')}</span>
             </button>
             <button
               onClick={() => setActiveTab('rules')}
@@ -103,7 +105,7 @@ export const SecurityRlsModal: React.FC<SecurityRlsModalProps> = ({
               }`}
             >
               <Filter size={13} />
-              <span>Row-Level Filter (RLS)</span>
+              <span>{t('security.rls_modal.tab_rules')}</span>
               {config.rules.length > 0 && (
                 <span className="bg-indigo-100 text-indigo-700 text-[10px] px-1.5 py-0.2 rounded-full font-extrabold">
                   {config.rules.length}
@@ -119,7 +121,7 @@ export const SecurityRlsModal: React.FC<SecurityRlsModalProps> = ({
               }`}
             >
               <Code size={13} />
-              <span>Policy SQL & Handler Code</span>
+              <span>{t('security.rls_modal.tab_export')}</span>
             </button>
           </div>
 
@@ -131,7 +133,7 @@ export const SecurityRlsModal: React.FC<SecurityRlsModalProps> = ({
               }`}
             >
               {saved ? <Check size={13} /> : <Save size={13} />}
-              <span>{saved ? 'Gespeichert!' : 'Regeln speichern'}</span>
+              <span>{saved ? t('security.rls_modal.saved') : t('security.rls_modal.save')}</span>
             </button>
           </div>
         </div>
@@ -166,13 +168,13 @@ export const SecurityRlsModal: React.FC<SecurityRlsModalProps> = ({
         <div className="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
           <div className="text-xs text-slate-500 flex items-center gap-2">
             <ShieldAlert size={13} className="text-rose-500" />
-            <span>PostgreSQL Native RLS & ASP.NET Core Multi-Tenant Handler kompatibel</span>
+            <span>{t('security.rls_modal.footer_compat')}</span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors"
           >
-            Schließen
+            {t('security.rls_modal.close')}
           </button>
         </div>
 

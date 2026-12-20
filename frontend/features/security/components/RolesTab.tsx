@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { UserCog, RefreshCw, Trash2, Plus } from 'lucide-react';
 
 interface RolesTabProps {
@@ -14,6 +15,7 @@ export const RolesTab: React.FC<RolesTabProps> = ({
   onDeleteRole,
   onAddRole,
 }) => {
+  const { t } = useTranslation();
   const [newRoleName, setNewRoleName] = useState('');
   const [newRoleDesc, setNewRoleDesc] = useState('');
 
@@ -28,13 +30,13 @@ export const RolesTab: React.FC<RolesTabProps> = ({
     <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-6 m-6 h-[90%] overflow-y-auto max-w-3xl mx-auto flex flex-col">
       <div className="flex justify-between items-center mb-4">
         <h3 className="font-bold text-lg flex items-center gap-2">
-          <UserCog size={20} className="text-slate-600" /> Rollenverwaltung
+          <UserCog size={20} className="text-slate-600" /> {t('security.roles.title')}
         </h3>
         <button
           onClick={onResetDefaults}
           className="text-xs text-red-500 hover:text-red-700 flex items-center gap-1"
         >
-          <RefreshCw size={12} /> Defaults wiederherstellen
+          <RefreshCw size={12} /> {t('security.roles.reset_defaults')}
         </button>
       </div>
 
@@ -42,9 +44,9 @@ export const RolesTab: React.FC<RolesTabProps> = ({
         <table className="w-full text-left border-collapse text-sm">
           <thead className="bg-slate-100 sticky top-0">
             <tr>
-              <th className="p-3 border-b font-semibold text-slate-600 w-16">ID</th>
-              <th className="p-3 border-b font-semibold text-slate-600">Rollenname</th>
-              <th className="p-3 border-b font-semibold text-slate-600">Beschreibung</th>
+              <th className="p-3 border-b font-semibold text-slate-600 w-16">{t('security.roles.col_id')}</th>
+              <th className="p-3 border-b font-semibold text-slate-600">{t('security.roles.col_name')}</th>
+              <th className="p-3 border-b font-semibold text-slate-600">{t('security.roles.col_desc')}</th>
               <th className="p-3 border-b w-20"></th>
             </tr>
           </thead>
@@ -56,7 +58,7 @@ export const RolesTab: React.FC<RolesTabProps> = ({
                   {r.Name}
                   {String(r.Id) === '1' && (
                     <span className="ml-2 text-[10px] bg-yellow-100 text-yellow-800 px-1.5 py-0.5 rounded border border-yellow-200">
-                      System
+                      {t('security.roles.badge_system')}
                     </span>
                   )}
                 </td>
@@ -78,24 +80,24 @@ export const RolesTab: React.FC<RolesTabProps> = ({
       </div>
 
       <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
-        <h4 className="text-xs font-bold text-slate-500 uppercase mb-3">Neue Rolle erstellen</h4>
+        <h4 className="text-xs font-bold text-slate-500 uppercase mb-3">{t('security.roles.create_title')}</h4>
         <div className="flex gap-3 items-end">
           <div className="flex-1">
-            <label className="block text-xs font-bold text-slate-500 mb-1">Bezeichnung</label>
+            <label className="block text-xs font-bold text-slate-500 mb-1">{t('security.roles.label_name')}</label>
             <input
               type="text"
               className="w-full border border-slate-300 rounded p-2 text-sm bg-white"
-              placeholder="z.B. Lektor"
+              placeholder={t('security.roles.placeholder_name')}
               value={newRoleName}
               onChange={(e) => setNewRoleName(e.target.value)}
             />
           </div>
           <div className="flex-1">
-            <label className="block text-xs font-bold text-slate-500 mb-1">Beschreibung</label>
+            <label className="block text-xs font-bold text-slate-500 mb-1">{t('security.roles.label_desc')}</label>
             <input
               type="text"
               className="w-full border border-slate-300 rounded p-2 text-sm bg-white"
-              placeholder="z.B. Darf Berichte lesen"
+              placeholder={t('security.roles.placeholder_desc')}
               value={newRoleDesc}
               onChange={(e) => setNewRoleDesc(e.target.value)}
             />
@@ -105,7 +107,7 @@ export const RolesTab: React.FC<RolesTabProps> = ({
             disabled={!newRoleName}
             className="bg-emerald-600 text-white px-4 py-2 rounded text-sm font-bold hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-2 h-[38px] transition-colors"
           >
-            <Plus size={16} /> Hinzufügen
+            <Plus size={16} /> {t('security.roles.add')}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Layers, CheckSquare, FileText, ArrowDown, ArrowUp, Edit3 } from 'lucide-react';
 import { BandSectionConfig } from '../../../types';
 
@@ -8,6 +9,7 @@ interface BandedSectionManagerProps {
 }
 
 export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ config, onChange }) => {
+  const { t } = useTranslation();
   const current: BandSectionConfig = config || {
     reportHeader: { visible: true, coverPage: false },
     pageHeader: { visible: true, repeatLogo: true },
@@ -35,9 +37,9 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
       <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-lg text-indigo-950 flex items-start gap-2">
         <Layers className="text-indigo-600 shrink-0 mt-0.5" size={16} />
         <div>
-          <div className="font-semibold">Banded Reporting Architektur</div>
+          <div className="font-semibold">{t('reports.bandManager.archTitle', 'Banded Reporting Architektur')}</div>
           <div className="text-[11px] text-indigo-800">
-            Hier konfigurieren Sie die einzelnen Drucksektionen (Berichtskopf, Seitenkopf, Detailzeilen, Fußzeilen) gemäß VOB- und Enterprise-Standards.
+            {t('reports.bandManager.archDesc', 'Hier konfigurieren Sie die einzelnen Drucksektionen (Berichtskopf, Seitenkopf, Detailzeilen, Fußzeilen) gemäß VOB- und Enterprise-Standards.')}
           </div>
         </div>
       </div>
@@ -47,7 +49,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
         <div className="flex justify-between items-center">
           <div className="font-semibold text-slate-800 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-            1. Berichtskopf (Report Header)
+            {t('reports.bandManager.section1Title', '1. Berichtskopf (Report Header)')}
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer text-slate-600">
             <input
@@ -56,11 +58,11 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('reportHeader', 'visible', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Aktiv</span>
+            <span>{t('reports.active')}</span>
           </label>
         </div>
         <div className="text-[11px] text-slate-500">
-          Wird genau <strong>einmal</strong> ganz am Dokumentanfang gedruckt (z. B. Briefkopf, DIN 5008 Adressfeld).
+          {t('reports.bandManager.section1Desc', 'Wird genau einmal ganz am Dokumentanfang gedruckt (z. B. Briefkopf, DIN 5008 Adressfeld).')}
         </div>
         <div className="flex gap-4 pt-1">
           <label className="flex items-center gap-1 cursor-pointer">
@@ -70,7 +72,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('reportHeader', 'coverPage', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Als separates Deckblatt ausgeben</span>
+            <span>{t('reports.bandManager.coverPageOpt', 'Als separates Deckblatt ausgeben')}</span>
           </label>
         </div>
       </div>
@@ -80,7 +82,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
         <div className="flex justify-between items-center">
           <div className="font-semibold text-slate-800 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
-            2. Seitenkopf (Page Header)
+            {t('reports.bandManager.section2Title', '2. Seitenkopf (Page Header)')}
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer text-slate-600">
             <input
@@ -89,11 +91,11 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('pageHeader', 'visible', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Aktiv</span>
+            <span>{t('reports.active')}</span>
           </label>
         </div>
         <div className="text-[11px] text-slate-500">
-          Erscheint oben auf <strong>jeder Folgeseite</strong> (Spaltenüberschriften, Projektkürzel, Minilogo).
+          {t('reports.bandManager.section2Desc', 'Erscheint oben auf jeder Folgeseite (Spaltenüberschriften, Projektkürzel, Minilogo).')}
         </div>
         <div className="flex gap-4 pt-1">
           <label className="flex items-center gap-1 cursor-pointer">
@@ -103,7 +105,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('pageHeader', 'repeatLogo', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Firmenlogo auf Folgeseiten wiederholen</span>
+            <span>{t('reports.bandManager.repeatLogoOpt', 'Firmenlogo auf Folgeseiten wiederholen')}</span>
           </label>
         </div>
       </div>
@@ -112,10 +114,10 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
       <div className="p-3 border border-slate-200 rounded bg-white space-y-2">
         <div className="font-semibold text-slate-800 flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          3. Detail-Bereich (Detail Band)
+          {t('reports.bandManager.section3Title', '3. Detail-Bereich (Detail Band)')}
         </div>
         <div className="text-[11px] text-slate-500">
-          Wird für <strong>jeden einzelnen Datensatz</strong> (LV-Position, Rechnungszeile) gerendert.
+          {t('reports.bandManager.section3Desc', 'Wird für jeden einzelnen Datensatz (LV-Position, Rechnungszeile) gerendert.')}
         </div>
         <div className="flex flex-col gap-1.5 pt-1">
           <label className="flex items-center gap-1.5 cursor-pointer">
@@ -125,7 +127,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('detailBand', 'keepTogether', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Zeile nicht trennen (KeepTogether / Schutz vor Seitenumbruch mitten im Text)</span>
+            <span>{t('reports.bandManager.keepTogetherOpt', 'Zeile nicht trennen (KeepTogether / Schutz vor Seitenumbruch mitten im Text)')}</span>
           </label>
           <label className="flex items-center gap-1.5 cursor-pointer">
             <input
@@ -134,7 +136,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('detailBand', 'alternateZebra', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Zebra-Streifen für verbesserte Lesbarkeit</span>
+            <span>{t('reports.bandManager.zebraOpt', 'Zebra-Streifen für verbesserte Lesbarkeit')}</span>
           </label>
         </div>
       </div>
@@ -144,7 +146,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
         <div className="flex justify-between items-center">
           <div className="font-semibold text-slate-800 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-            4. Seitenfuß (Page Footer)
+            {t('reports.bandManager.section4Title', '4. Seitenfuß (Page Footer)')}
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer text-slate-600">
             <input
@@ -153,11 +155,11 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('pageFooter', 'visible', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Aktiv</span>
+            <span>{t('reports.active')}</span>
           </label>
         </div>
         <div className="text-[11px] text-slate-500">
-          Wird am unteren Rand <strong>jeder Einzelseite</strong> gedruckt.
+          {t('reports.bandManager.section4Desc', 'Wird am unteren Rand jeder Einzelseite gedruckt.')}
         </div>
         <div className="flex gap-4 pt-1">
           <label className="flex items-center gap-1 cursor-pointer">
@@ -167,7 +169,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('pageFooter', 'showPageNumbers', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Paginierung ("Seite X von Y")</span>
+            <span>{t('reports.bandManager.paginationOpt', 'Paginierung ("Seite X von Y")')}</span>
           </label>
           <label className="flex items-center gap-1 cursor-pointer">
             <input
@@ -176,7 +178,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('pageFooter', 'printDate', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Druckdatum / Zeitstempel</span>
+            <span>{t('reports.bandManager.printDateOpt', 'Druckdatum / Zeitstempel')}</span>
           </label>
         </div>
       </div>
@@ -186,7 +188,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
         <div className="flex justify-between items-center">
           <div className="font-semibold text-slate-800 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-purple-500"></span>
-            5. Berichtsfuß (Report Footer)
+            {t('reports.bandManager.section5Title', '5. Berichtsfuß (Report Footer)')}
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer text-slate-600">
             <input
@@ -195,11 +197,11 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('reportFooter', 'visible', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Aktiv</span>
+            <span>{t('reports.active')}</span>
           </label>
         </div>
         <div className="text-[11px] text-slate-500">
-          Wird genau <strong>einmal am Dokumentende</strong> gedruckt (Gesamtsummen, VOB-Matrix, Unterschriften, DIN 5008 3-Spalten-Fuß).
+          {t('reports.bandManager.section5Desc', 'Wird genau einmal am Dokumentende gedruckt (Gesamtsummen, VOB-Matrix, Unterschriften, DIN 5008 3-Spalten-Fuß).')}
         </div>
         <div className="flex flex-col gap-1.5 pt-1">
           <label className="flex items-center gap-1.5 cursor-pointer">
@@ -209,7 +211,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('reportFooter', 'showGrandTotal', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Kaufmännische Gesamtsummenzeile anzeigen</span>
+            <span>{t('reports.bandManager.grandTotalOpt', 'Kaufmännische Gesamtsummenzeile anzeigen')}</span>
           </label>
           <label className="flex items-center gap-1.5 cursor-pointer">
             <input
@@ -218,7 +220,7 @@ export const BandedSectionManager: React.FC<BandedSectionManagerProps> = ({ conf
               onChange={(e) => updateSection('reportFooter', 'signatureBox', e.target.checked)}
               className="rounded text-indigo-600"
             />
-            <span>Unterschriftenfelder für Bauleitung & Auftraggeber</span>
+            <span>{t('reports.bandManager.signatureOpt', 'Unterschriftenfelder für Bauleitung & Auftraggeber')}</span>
           </label>
         </div>
       </div>

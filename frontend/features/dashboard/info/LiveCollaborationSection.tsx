@@ -1,19 +1,21 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Users, ClipboardList, Monitor, Search, Check } from 'lucide-react';
 
 export const LiveCollaborationSection: React.FC = () => {
+  const { t } = useTranslation();
   return (
     <div className="bg-slate-50 py-16 px-6 border-b border-slate-200" id="live-collaboration-section">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded">
-            Zusammenarbeit & Produktivität
+            {t('dashboard.info.collab.badge')}
           </span>
           <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3">
-            Entwickelt für agile, produktive Teams
+            {t('dashboard.info.collab.title')}
           </h2>
           <p className="text-slate-600 text-sm max-w-2xl mx-auto mt-3">
-            DB Studio Pro ist mehr als ein Solo-Werkzeug. Es bietet integrierte Funktionen für Team-Kollaboration und Höchstgeschwindigkeit im Entwicklungs-Alltag.
+            {t('dashboard.info.collab.subtitle')}
           </p>
         </div>
 
@@ -25,13 +27,13 @@ export const LiveCollaborationSection: React.FC = () => {
               <Users size={24} />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">Live-Kollaboration in Echtzeit</h3>
+              <h3 className="font-bold text-slate-900 text-base mb-2">{t('dashboard.info.collab.c1_title')}</h3>
               <p className="text-slate-600 text-xs leading-relaxed mb-4">
-                Arbeiten Sie mit Ihren Kollegen gleichzeitig am selben Datenmodell. Die integrierte Collaboration Bar zeigt an, welche Teammitglieder gerade online sind und an welchen Tabellen sie arbeiten.
+                {t('dashboard.info.collab.c1_desc')}
               </p>
               <div className="flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wider">
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Präsenzanzeige</span>
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Sofort-Synchronisation</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c1_t1')}</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c1_t2')}</span>
               </div>
             </div>
           </div>
@@ -42,13 +44,13 @@ export const LiveCollaborationSection: React.FC = () => {
               <ClipboardList size={24} />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">Integriertes Kanban Ticket-Board</h3>
+              <h3 className="font-bold text-slate-900 text-base mb-2">{t('dashboard.info.collab.c2_title')}</h3>
               <p className="text-slate-600 text-xs leading-relaxed mb-4">
-                Verwalten Sie Entwicklungsaufgaben, Feature-Wünsche und Schema-Anpassungen direkt in DB Studio. Ein vollwertiges Ticket-Board ermöglicht schnelles Verschieben von Aufgaben per Drag & Drop.
+                {t('dashboard.info.collab.c2_desc')}
               </p>
               <div className="flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wider">
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Drag & Drop</span>
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Integrierte Workflows</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c2_t1')}</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c2_t2')}</span>
               </div>
             </div>
           </div>
@@ -59,13 +61,13 @@ export const LiveCollaborationSection: React.FC = () => {
               <Monitor size={24} />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">Hochleistungs-Datengitter (Virtual Grid)</h3>
+              <h3 className="font-bold text-slate-900 text-base mb-2">{t('dashboard.info.collab.c3_title')}</h3>
               <p className="text-slate-600 text-xs leading-relaxed mb-4">
-                Das Datengitter nutzt eine hochoptimierte Virtualisierungs-Engine. Bearbeiten Sie Tausende von Zeilen direkt per Inline-Editing, sortieren und filtern Sie ohne spürbare Ladezeiten.
+                {t('dashboard.info.collab.c3_desc')}
               </p>
               <div className="flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wider">
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Inline-Edit</span>
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Sub-Millisekunden Render</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c3_t1')}</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c3_t2')}</span>
               </div>
             </div>
           </div>
@@ -76,13 +78,13 @@ export const LiveCollaborationSection: React.FC = () => {
               <Search size={24} />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base mb-2">Globale Tastatur-Suchkonsole</h3>
+              <h3 className="font-bold text-slate-900 text-base mb-2">{t('dashboard.info.collab.c4_title')}</h3>
               <p className="text-slate-600 text-xs leading-relaxed mb-4">
-                Steuern Sie die gesamte Anwendung blitzschnell mit Ihrer Tastatur. Drücken Sie einfach <kbd className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-300 font-mono text-xs">Strg + K</kbd>, um nach Tabellen zu suchen, Makros auszuführen oder Sichten zu wechseln.
+                {t('dashboard.info.collab.c4_desc_1')}<kbd className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-300 font-mono text-xs">{t('dashboard.info.collab.c4_kbd')}</kbd>{t('dashboard.info.collab.c4_desc_2')}
               </p>
               <div className="flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wider">
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Keyboard Shortcuts</span>
-                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">Mausfreie Bedienung</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c4_t1')}</span>
+                <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded">{t('dashboard.info.collab.c4_t2')}</span>
               </div>
             </div>
           </div>

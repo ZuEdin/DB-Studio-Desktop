@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { MergeSourceItem, MergeStrategy } from '../types';
 import { ShieldCheck, Boxes, Network, Palette } from 'lucide-react';
 
@@ -27,11 +28,12 @@ export const StrategyConfigStep: React.FC<StrategyConfigStepProps> = ({
   createAsNewProject,
   setCreateAsNewProject
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* Strategy Selector */}
       <div>
-        <h4 className="text-sm font-semibold text-slate-300 mb-3">Zusammenführungs-Strategie</h4>
+        <h4 className="text-sm font-semibold text-slate-300 mb-3">{t('projects.merger.strategy.heading')}</h4>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* Prefix Option */}
           <div
@@ -44,10 +46,10 @@ export const StrategyConfigStep: React.FC<StrategyConfigStepProps> = ({
           >
             <div className="flex items-center gap-2 mb-1.5 text-indigo-400 font-semibold text-sm">
               <ShieldCheck className="w-4 h-4" />
-              Domänen-Präfixe (Empfohlen)
+              {t('projects.merger.strategy.opt_prefix_title')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Jede Tabelle erhält ein Domänen-Kürzel (z.B. <code className="text-indigo-300">ECOM_Customer</code>). Verhindert Namenskollisionen vollständig und schafft saubere MFE-Grenzen.
+              {t('projects.merger.strategy.opt_prefix_desc_pre')} <code className="text-indigo-300">ECOM_Customer</code>{t('projects.merger.strategy.opt_prefix_desc_post')}
             </p>
           </div>
 
@@ -62,10 +64,10 @@ export const StrategyConfigStep: React.FC<StrategyConfigStepProps> = ({
           >
             <div className="flex items-center gap-2 mb-1.5 text-emerald-400 font-semibold text-sm">
               <Network className="w-4 h-4" />
-              Cross-Domain Federation
+              {t('projects.merger.strategy.opt_federate_title')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Behält originale Entitätsnamen bei und erzeugt intelligente Fremdschlüssel-Brücken zwischen den Modulen (z.B. Mitarbeiter als Auftragsverantwortliche).
+              {t('projects.merger.strategy.opt_federate_desc')}
             </p>
           </div>
 
@@ -80,10 +82,10 @@ export const StrategyConfigStep: React.FC<StrategyConfigStepProps> = ({
           >
             <div className="flex items-center gap-2 mb-1.5 text-amber-400 font-semibold text-sm">
               <Boxes className="w-4 h-4" />
-              Entitäten-Harmonisierung
+              {t('projects.merger.strategy.opt_unify_title')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Fasst identische Tabellen (wie <code className="text-amber-300">User</code>) automatisch in einen zentralen Stammdaten-Pool zusammen.
+              {t('projects.merger.strategy.opt_unify_desc_pre')} <code className="text-amber-300">User</code>{t('projects.merger.strategy.opt_unify_desc_post')}
             </p>
           </div>
         </div>
@@ -93,19 +95,19 @@ export const StrategyConfigStep: React.FC<StrategyConfigStepProps> = ({
       <div>
         <h4 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
           <Palette className="w-4 h-4 text-indigo-400" />
-          Domänen-Präfixe & Farbcodierung der Tabellengruppen
+          {t('projects.merger.strategy.prefixes_heading')}
         </h4>
         <div className="space-y-2.5 bg-slate-800/70 border border-slate-700 rounded-lg p-3">
           {sources.map(src => (
             <div key={src.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2 bg-slate-900/60 rounded border border-slate-800">
               <div className="min-w-0">
                 <div className="text-sm font-medium text-white truncate">{src.name}</div>
-                <div className="text-xs text-slate-400">{src.tableCount} Tabellen werden importiert</div>
+                <div className="text-xs text-slate-400">{t('projects.merger.strategy.tables_to_import', { count: src.tableCount })}</div>
               </div>
 
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-slate-400">Präfix:</span>
+                  <span className="text-xs text-slate-400">{t('projects.merger.strategy.prefix_label')}</span>
                   <input
                     type="text"
                     value={src.domainPrefix}
@@ -115,7 +117,7 @@ export const StrategyConfigStep: React.FC<StrategyConfigStepProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <span className="text-xs text-slate-400">Farbe:</span>
+                  <span className="text-xs text-slate-400">{t('projects.merger.strategy.color_label')}</span>
                   <select
                     value={src.color}
                     onChange={e => onUpdateSourceColor(src.id, e.target.value)}
@@ -142,20 +144,20 @@ export const StrategyConfigStep: React.FC<StrategyConfigStepProps> = ({
             className="w-4 h-4 rounded border-slate-700 text-indigo-600 focus:ring-indigo-500"
           />
           <span className="text-sm font-medium text-slate-200">
-            Als neues konsolidiertes Projekt speichern (Original-Projekt bleibt unverändert)
+            {t('projects.merger.strategy.create_new_label')}
           </span>
         </label>
 
         {createAsNewProject && (
           <div className="pl-6">
             <label className="block text-xs font-medium text-slate-400 mb-1">
-              Name des neuen Multi-Domänen-Projekts
+              {t('projects.merger.strategy.new_name_label')}
             </label>
             <input
               type="text"
               value={newProjectName}
               onChange={e => setNewProjectName(e.target.value)}
-              placeholder="z.B. Enterprise Bau & ERP Suite"
+              placeholder={t('projects.merger.strategy.new_name_placeholder')}
               className="w-full max-w-md px-3 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg text-white focus:border-indigo-500 focus:outline-none"
             />
           </div>

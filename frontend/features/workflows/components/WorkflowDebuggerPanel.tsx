@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Bug, 
   Play, 
@@ -41,6 +42,7 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
   onUpdateVariable,
   onClose
 }) => {
+  const { t } = useTranslation();
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState<string>('');
 
@@ -78,11 +80,11 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
           </div>
           <div>
             <div className="font-bold text-xs flex items-center gap-1.5">
-              <span>Step-by-Step Debugger</span>
+              <span>{t('workflows.debugger.title')}</span>
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
             </div>
             <div className="text-[10px] text-amber-300 truncate max-w-[200px]">
-              {currentNodeId ? `Pausiert: ${currentNodeLabel}` : 'Initialisiert'}
+              {currentNodeId ? t('workflows.debugger.paused_at', { label: currentNodeLabel }) : t('workflows.debugger.initialized')}
             </div>
           </div>
         </div>
@@ -91,7 +93,7 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
           type="button"
           onClick={onClose}
           className="text-slate-400 hover:text-white p-1 rounded transition-colors"
-          title="Schließen"
+          title={t('workflows.debugger.close')}
         >
           <X size={15} />
         </button>
@@ -104,20 +106,20 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
             type="button"
             onClick={onStepOver}
             className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-bold flex items-center gap-1 transition-all shadow active:scale-95 cursor-pointer"
-            title="Einen Schritt weiter ausführen (Step Over)"
+            title={t('workflows.debugger.step_title')}
           >
             <StepForward size={14} />
-            <span>Schritt (Step)</span>
+            <span>{t('workflows.debugger.step')}</span>
           </button>
 
           <button
             type="button"
             onClick={onResume}
             className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-all shadow active:scale-95 cursor-pointer"
-            title="Ausführen bis zum nächsten Breakpoint (Resume)"
+            title={t('workflows.debugger.resume_title')}
           >
             <Play size={13} fill="currentColor" />
-            <span>Weiter (Resume)</span>
+            <span>{t('workflows.debugger.resume')}</span>
           </button>
         </div>
 
@@ -125,10 +127,10 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
           type="button"
           onClick={onStop}
           className="p-1.5 bg-rose-900/60 hover:bg-rose-800 text-rose-200 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors"
-          title="Debugger beenden"
+          title={t('workflows.debugger.stop_title')}
         >
           <Square size={13} fill="currentColor" />
-          <span className="text-[10px]">Stopp</span>
+          <span className="text-[10px]">{t('workflows.debugger.stop')}</span>
         </button>
       </div>
 
@@ -137,16 +139,16 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
         <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-1">
           <div className="flex items-center gap-1.5">
             <Variable size={12} className="text-amber-400" />
-            <span>Variablen-Inspektor (Live State)</span>
+            <span>{t('workflows.debugger.inspector_title')}</span>
           </div>
-          <span className="text-[9px] text-slate-500">Klick zum Bearbeiten</span>
+          <span className="text-[9px] text-slate-500">{t('workflows.debugger.click_to_edit')}</span>
         </div>
 
         {/* Trigger Record variables */}
         <div className="space-y-1">
-          <div className="text-[10px] font-bold text-indigo-400 uppercase">Trigger Daten</div>
+          <div className="text-[10px] font-bold text-indigo-400 uppercase">{t('workflows.debugger.trigger_data')}</div>
           {Object.entries(variables.trigger || {}).length === 0 ? (
-            <div className="text-slate-500 text-[10px] italic">Keine Trigger-Felder</div>
+            <div className="text-slate-500 text-[10px] italic">{t('workflows.debugger.no_trigger_fields')}</div>
           ) : (
             Object.entries(variables.trigger || {}).map(([key, val]) => {
               const fullPath = `trigger.${key}`;
@@ -179,7 +181,7 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
                     <div 
                       onClick={() => handleStartEdit(fullPath, val)}
                       className="cursor-pointer text-slate-200 hover:text-amber-300 truncate max-w-[160px]"
-                      title="Klicken zum Bearbeiten"
+                      title={t('workflows.debugger.click_to_edit')}
                     >
                       {typeof val === 'object' ? JSON.stringify(val) : String(val)}
                     </div>
@@ -192,25 +194,25 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
 
         {/* System & Runtime Context */}
         <div className="space-y-1 pt-2 border-t border-slate-900">
-          <div className="text-[10px] font-bold text-emerald-400 uppercase">System &amp; Kontext</div>
+          <div className="text-[10px] font-bold text-emerald-400 uppercase">{t('workflows.debugger.system_context')}</div>
           <div className="flex items-center justify-between p-1 bg-slate-900/50 rounded text-slate-400">
-            <span>Uhrzeit (time):</span>
+            <span>{t('workflows.debugger.time_label')}</span>
             <span className="text-slate-200">{variables.system?.time || '-'}</span>
           </div>
           <div className="flex items-center justify-between p-1 bg-slate-900/50 rounded text-slate-400">
-            <span>Datum (date):</span>
+            <span>{t('workflows.debugger.date_label')}</span>
             <span className="text-slate-200">{variables.system?.date || '-'}</span>
           </div>
           {variables.createdRecord && (
             <div className="p-1.5 bg-emerald-950/40 border border-emerald-800/40 rounded text-[10px] text-emerald-300">
-              <span className="font-bold block mb-0.5">Zuletzt erstellter Datensatz:</span>
+              <span className="font-bold block mb-0.5">{t('workflows.debugger.last_created_record')}</span>
               <pre className="overflow-x-auto text-[9px]">{JSON.stringify(variables.createdRecord, null, 2)}</pre>
             </div>
           )}
           {variables.lastSentEmail && (
             <div className="p-1.5 bg-blue-950/40 border border-blue-800/40 rounded text-[10px] text-blue-300">
-              <span className="font-bold block mb-0.5">Versendete E-Mail:</span>
-              <span>An: {variables.lastSentEmail.to} • Betreff: {variables.lastSentEmail.subject}</span>
+              <span className="font-bold block mb-0.5">{t('workflows.debugger.sent_email')}</span>
+              <span>{t('workflows.debugger.email_summary', { to: variables.lastSentEmail.to, subject: variables.lastSentEmail.subject })}</span>
             </div>
           )}
         </div>

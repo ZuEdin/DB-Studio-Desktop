@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Route, CheckCircle, Clock, Circle, ArrowDown, ArrowUp, Table, HelpCircle, Save } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 
@@ -13,22 +14,23 @@ interface VModelDesignerProps {
 }
 
 export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const [selectedPhase, setSelectedPhase] = useState<string>('req');
   const [vmodelStates, setVmodelStates] = useState<Record<string, Record<string, PhaseState>>>({});
 
   const phases = [
-    { id: 'req', label: '1. Anforderungsanalyse', type: 'left', desc: 'Anforderungen des Kunden ermitteln und im Lastenheft dokumentieren.' },
-    { id: 'sys', label: '2. Systementwurf', type: 'left', desc: 'Spezifikation der Systemfunktionen und Datenstrukturen im Pflichtenheft.' },
-    { id: 'arch', label: '3. Systemarchitektur', type: 'left', desc: 'Definition des Software-Stacks (.NET 10, SignalR, SQLite) und Komponentenmodelle.' },
-    { id: 'detail', label: '4. Feinentwurf', type: 'left', desc: 'Detaillierter Entwurf von Datenbank-Tabellen, Beziehungen und Query-Logiken.' },
+    { id: 'req', label: t('projects.vmodel.phases.req_l'), type: 'left', desc: t('projects.vmodel.phases.req_d') },
+    { id: 'sys', label: t('projects.vmodel.phases.sys_l'), type: 'left', desc: t('projects.vmodel.phases.sys_d') },
+    { id: 'arch', label: t('projects.vmodel.phases.arch_l'), type: 'left', desc: t('projects.vmodel.phases.arch_d') },
+    { id: 'detail', label: t('projects.vmodel.phases.detail_l'), type: 'left', desc: t('projects.vmodel.phases.detail_d') },
     
-    { id: 'code', label: '5. Implementierung', type: 'bottom', desc: 'Tatsächliche Codegenerierung für die .NET 10 REST-API, SignalR Hubs und SQLite Anbindung.' },
+    { id: 'code', label: t('projects.vmodel.phases.code_l'), type: 'bottom', desc: t('projects.vmodel.phases.code_d') },
     
-    { id: 'unit', label: '6. Modultest', type: 'right', desc: 'Testen einzelner Codeabschnitte, Services und Tabellen-Trigger.' },
-    { id: 'integration', label: '7. Integrationstest', type: 'right', desc: 'Verifikation der Schnittstellen zwischen .NET 10 Backend, SQLite DBs und Clients.' },
-    { id: 'systemtest', label: '8. Systemtest', type: 'right', desc: 'Ganzheitliche Überprüfung des funktionstüchtigen DB Studio Projekts gegen das Pflichtenheft.' },
-    { id: 'abnahme', label: '9. Abnahme & Betrieb', type: 'right', desc: 'Übergabe des voll funktionsfähigen Systems an die Endbenutzer.' },
+    { id: 'unit', label: t('projects.vmodel.phases.unit_l'), type: 'right', desc: t('projects.vmodel.phases.unit_d') },
+    { id: 'integration', label: t('projects.vmodel.phases.integration_l'), type: 'right', desc: t('projects.vmodel.phases.integration_d') },
+    { id: 'systemtest', label: t('projects.vmodel.phases.systemtest_l'), type: 'right', desc: t('projects.vmodel.phases.systemtest_d') },
+    { id: 'abnahme', label: t('projects.vmodel.phases.abnahme_l'), type: 'right', desc: t('projects.vmodel.phases.abnahme_d') },
   ];
 
   // Load and initialize phase states
@@ -81,8 +83,8 @@ export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId 
       {/* V-Model visual layout (8 Columns) */}
       <div className="lg:col-span-8 flex flex-col h-full justify-between overflow-y-auto pr-2">
         <div className="text-center mb-4">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Interaktives V-Modell (System Engineering)</h3>
-          <p className="text-[10px] text-slate-500">Wählen Sie Phasen aus, um Status, Verknüpfungen und Notizen zu verwalten</p>
+          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{t('projects.vmodel.title')}</h3>
+          <p className="text-[10px] text-slate-500">{t('projects.vmodel.subtitle')}</p>
         </div>
 
         {/* The "V" Container */}
@@ -115,7 +117,7 @@ export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId 
                 {/* Verification/Validation connector arrow (Center Column) */}
                 <div className="col-span-1 flex flex-col items-center justify-center text-slate-300 dark:text-slate-700">
                   <div className="h-px w-full bg-dashed border-b border-slate-300 dark:border-slate-800" />
-                  <span className="text-[9px] font-bold text-slate-400 mt-0.5">Test</span>
+                  <span className="text-[9px] font-bold text-slate-400 mt-0.5">{t('projects.vmodel.test_connector')}</span>
                 </div>
 
                 {/* Right Phase Box */}
@@ -149,10 +151,10 @@ export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId 
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100">5. Implementierung</span>
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{t('projects.vmodel.phases.code_l')}</span>
                   {getStatusIcon(getPhaseState('code').status)}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1">.NET 10 & SQLite-Datenbank</div>
+                <div className="text-[10px] text-slate-400 mt-1">{t('projects.vmodel.impl_sub')}</div>
               </button>
               <ArrowUp size={14} className="text-slate-300" />
             </div>
@@ -171,7 +173,7 @@ export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId 
 
             {/* Status Selector */}
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-2">Entwicklungsstatus</label>
+              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-2">{t('projects.vmodel.dev_status')}</label>
               <div className="grid grid-cols-3 gap-1">
                 {(['planned', 'in_progress', 'completed'] as const).map((st) => (
                   <button
@@ -185,7 +187,7 @@ export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId 
                         : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-850'
                     }`}
                   >
-                    {st === 'planned' ? 'Geplant' : st === 'in_progress' ? 'In Arbeit' : 'Fertig'}
+                    {st === 'planned' ? t('projects.vmodel.status_planned') : st === 'in_progress' ? t('projects.vmodel.status_in_progress') : t('projects.vmodel.status_completed')}
                   </button>
                 ))}
               </div>
@@ -194,33 +196,33 @@ export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId 
             {/* Linked Tables mapping */}
             <div>
               <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-2">
-                Verknüpfte DB-Tabellen
+                {t('projects.vmodel.linked_tables')}
               </label>
               <div className="max-h-28 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded p-2 space-y-1 bg-slate-50 dark:bg-slate-950/20">
                 {store.tables && store.tables.length > 0 ? (
-                  store.tables.map((t) => {
-                    const isLinked = currentPhaseState.linkedTables.includes(t.name);
+                  store.tables.map((tTable) => {
+                    const isLinked = currentPhaseState.linkedTables.includes(tTable.name);
                     return (
-                      <label key={t.name} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer hover:text-slate-800 dark:hover:text-slate-200">
+                      <label key={tTable.name} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer hover:text-slate-800 dark:hover:text-slate-200">
                         <input
                           type="checkbox"
                           checked={isLinked}
                           onChange={(e) => {
                             const updatedList = e.target.checked
-                              ? [...currentPhaseState.linkedTables, t.name]
-                              : currentPhaseState.linkedTables.filter(x => x !== t.name);
+                              ? [...currentPhaseState.linkedTables, tTable.name]
+                              : currentPhaseState.linkedTables.filter(x => x !== tTable.name);
                             handleUpdatePhase(selectedPhase, { linkedTables: updatedList });
                           }}
                           className="rounded border-slate-300 dark:border-slate-700 dark:bg-slate-900"
                         />
                         <Table size={12} className="text-slate-400" />
-                        <span className="truncate">{t.name}</span>
+                        <span className="truncate">{tTable.name}</span>
                       </label>
                     );
                   })
                 ) : (
                   <div className="text-[10px] text-slate-400 text-center py-2 flex items-center justify-center gap-1">
-                    <HelpCircle size={12} /> Keine Tabellen im Projekt
+                    <HelpCircle size={12} /> {t('projects.vmodel.no_tables')}
                   </div>
                 )}
               </div>
@@ -228,18 +230,18 @@ export const VModelDesigner: React.FC<VModelDesignerProps> = ({ activeProjectId 
 
             {/* Phase notes comments */}
             <div className="flex flex-col">
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-2">Notizen & Verifikations-Details</label>
+              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-2">{t('projects.vmodel.notes_label')}</label>
               <textarea
                 value={currentPhaseState.notes}
                 onChange={(e) => handleUpdatePhase(selectedPhase, { notes: e.target.value })}
                 className="w-full h-32 p-2 text-xs border border-slate-200 dark:border-slate-800 rounded dark:bg-slate-900 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                placeholder="Tragen Sie Notizen, offene Punkte oder Testkriterien für diese Phase ein..."
+                placeholder={t('projects.vmodel.notes_placeholder')}
               />
             </div>
           </div>
         ) : (
           <div className="text-center py-12 text-slate-400">
-            Wählen Sie eine Phase im V-Modell aus.
+            {t('projects.vmodel.empty_phase')}
           </div>
         )}
       </div>

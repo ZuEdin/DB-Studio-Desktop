@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import { SwissQrCodeConfig } from '../../../types';
 import { Crosshair, QrCode } from 'lucide-react';
@@ -8,6 +9,7 @@ interface SwissQrBillProps {
 }
 
 export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
+  const { t } = useTranslation();
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   // Generate Swiss QR Payload text according to SIX Swiss Payment Standards (SPC)
@@ -66,9 +68,9 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
   return (
     <div className="w-full mt-6 pt-4 border-t-2 border-dashed border-slate-400 bg-white text-slate-900 font-sans text-xs select-none">
       <div className="text-[10px] text-slate-400 font-mono mb-2 flex items-center justify-between">
-        <span>--- SCHWEIZER QR-RECHNUNG (SWISS QR-BILL / SECTION DE PAIEMENT) ---</span>
+        <span>{t('reports.swissQr.banner')}</span>
         <span className="flex items-center gap-1 text-slate-600 font-semibold">
-          <QrCode size={12} className="text-red-600" /> Swiss Payment Standard v2.0
+          <QrCode size={12} className="text-red-600" /> {t('reports.swissQr.standard')}
         </span>
       </div>
 
@@ -76,9 +78,9 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
         {/* EMPFANGSSCHEIN / RECEIPT (Left Column: 62mm in DIN standard) */}
         <div className="col-span-12 md:col-span-4 p-3.5 border-r border-slate-300 bg-slate-50/50 flex flex-col justify-between">
           <div>
-            <h4 className="font-extrabold text-sm mb-2 text-slate-800 tracking-tight">Empfangsschein</h4>
+            <h4 className="font-extrabold text-sm mb-2 text-slate-800 tracking-tight">{t('reports.swissQr.receipt')}</h4>
             <div className="mb-3 space-y-0.5">
-              <span className="text-[10px] text-slate-500 font-bold block uppercase">Konto / Zahlbar an:</span>
+              <span className="text-[10px] text-slate-500 font-bold block uppercase">{t('reports.swissQr.accountPayableTo')}</span>
               <p className="font-mono text-[11px] font-semibold text-slate-800">{config.iban}</p>
               <p className="font-medium text-slate-700">{config.creditor.name}</p>
               <p className="text-slate-600">{config.creditor.street} {config.creditor.houseNo}</p>
@@ -87,14 +89,14 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
 
             {config.reference && (
               <div className="mb-3 space-y-0.5">
-                <span className="text-[10px] text-slate-500 font-bold block uppercase">Referenz:</span>
+                <span className="text-[10px] text-slate-500 font-bold block uppercase">{t('reports.swissQr.reference')}</span>
                 <p className="font-mono text-[11px] font-semibold tracking-wider text-slate-800">{config.reference}</p>
               </div>
             )}
 
             {config.debtor && (
               <div className="space-y-0.5">
-                <span className="text-[10px] text-slate-500 font-bold block uppercase">Zahlbar durch:</span>
+                <span className="text-[10px] text-slate-500 font-bold block uppercase">{t('reports.swissQr.payableBy')}</span>
                 <p className="font-medium text-slate-700">{config.debtor.name}</p>
                 <p className="text-slate-600">{config.debtor.street}</p>
                 <p className="text-slate-600">{config.debtor.postalCode} {config.debtor.city}</p>
@@ -104,11 +106,11 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
 
           <div className="mt-4 pt-3 border-t border-slate-200 flex justify-between items-end">
             <div>
-              <span className="text-[9px] text-slate-500 font-bold uppercase block">Währung</span>
+              <span className="text-[9px] text-slate-500 font-bold uppercase block">{t('reports.swissQr.currency')}</span>
               <span className="text-xs font-black font-mono">{config.currency}</span>
             </div>
             <div className="text-right">
-              <span className="text-[9px] text-slate-500 font-bold uppercase block">Betrag</span>
+              <span className="text-[9px] text-slate-500 font-bold uppercase block">{t('reports.swissQr.amount')}</span>
               <span className="text-sm font-black font-mono">{formatAmount(config.amount)}</span>
             </div>
           </div>
@@ -123,7 +125,7 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
                 <img src={qrDataUrl} alt="Swiss QR-Code" className="w-36 h-36 object-contain" />
               ) : (
                 <div className="w-36 h-36 flex items-center justify-center bg-slate-100 text-[10px] text-slate-400">
-                  QR Erzeugung...
+                  {t('reports.swissQr.qrGenerating')}
                 </div>
               )}
               {/* Swiss Cross Symbol overlay in center */}
@@ -137,11 +139,11 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
 
             <div className="mt-2 flex gap-4 w-full justify-between items-end px-1">
               <div>
-                <span className="text-[9px] text-slate-500 font-bold uppercase block">Währung</span>
+                <span className="text-[9px] text-slate-500 font-bold uppercase block">{t('reports.swissQr.currency')}</span>
                 <span className="text-xs font-black font-mono">{config.currency}</span>
               </div>
               <div className="text-right">
-                <span className="text-[9px] text-slate-500 font-bold uppercase block">Betrag</span>
+                <span className="text-[9px] text-slate-500 font-bold uppercase block">{t('reports.swissQr.amount')}</span>
                 <span className="text-base font-black font-mono">{formatAmount(config.amount)}</span>
               </div>
             </div>
@@ -149,10 +151,10 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
 
           {/* Details & Reference info */}
           <div className="flex-1 space-y-2.5 text-xs">
-            <h4 className="font-extrabold text-base text-slate-900 tracking-tight">Zahlteil</h4>
+            <h4 className="font-extrabold text-base text-slate-900 tracking-tight">{t('reports.swissQr.paymentPart')}</h4>
 
             <div className="space-y-0.5">
-              <span className="text-[10px] text-slate-500 font-bold block uppercase">Konto / Zahlbar an:</span>
+              <span className="text-[10px] text-slate-500 font-bold block uppercase">{t('reports.swissQr.accountPayableTo')}</span>
               <p className="font-mono text-xs font-bold text-slate-900">{config.iban}</p>
               <p className="font-semibold text-slate-800">{config.creditor.name}</p>
               <p className="text-slate-600">{config.creditor.street} {config.creditor.houseNo}</p>
@@ -172,14 +174,14 @@ export const SwissQrBill: React.FC<SwissQrBillProps> = ({ config }) => {
 
             {config.additionalInformation && (
               <div className="space-y-0.5">
-                <span className="text-[10px] text-slate-500 font-bold block uppercase">Zusätzliche Informationen:</span>
+                <span className="text-[10px] text-slate-500 font-bold block uppercase">{t('reports.swissQr.additionalInfo')}</span>
                 <p className="text-slate-700 italic text-[11px]">{config.additionalInformation}</p>
               </div>
             )}
 
             {config.debtor && (
               <div className="space-y-0.5 pt-1 border-t border-slate-100">
-                <span className="text-[10px] text-slate-500 font-bold block uppercase">Zahlbar durch:</span>
+                <span className="text-[10px] text-slate-500 font-bold block uppercase">{t('reports.swissQr.payableBy')}</span>
                 <p className="font-semibold text-slate-800">{config.debtor.name}</p>
                 <p className="text-slate-600">{config.debtor.street}</p>
                 <p className="text-slate-600">{config.debtor.postalCode} {config.debtor.city}</p>

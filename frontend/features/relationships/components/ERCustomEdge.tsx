@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   BaseEdge, 
   EdgeLabelRenderer, 
@@ -32,6 +33,7 @@ export const ERCustomEdge: React.FC<EdgeProps> = ({
   data,
   selected
 }) => {
+  const { t } = useTranslation();
   const [edgePath, labelX, labelY] = getSmoothStepPath({
     sourceX,
     sourceY,
@@ -96,7 +98,7 @@ export const ERCustomEdge: React.FC<EdgeProps> = ({
           }`}>
             <span>{relType}</span>
             {isCascade && (
-              <span className="text-amber-500 flex items-center gap-0.5 text-[9px]" title="ON DELETE CASCADE aktiv">
+              <span className="text-amber-500 flex items-center gap-0.5 text-[9px]" title={t('relationships.edge.cascade_title')}>
                 <ShieldAlert size={10} />
               </span>
             )}
@@ -110,7 +112,7 @@ export const ERCustomEdge: React.FC<EdgeProps> = ({
                     edgeData.onEdit?.(rel);
                   }}
                   className="p-0.5 hover:text-blue-500 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded transition-colors"
-                  title="Beziehung bearbeiten"
+                  title={t('relationships.edge.edit_title')}
                 >
                   <Edit2 size={10} />
                 </button>
@@ -122,7 +124,7 @@ export const ERCustomEdge: React.FC<EdgeProps> = ({
                     edgeData.onDelete?.(rel.id);
                   }}
                   className="p-0.5 hover:text-red-500 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded transition-colors"
-                  title="Beziehung trennen"
+                  title={t('relationships.edge.delete_title')}
                 >
                   <Trash2 size={10} />
                 </button>

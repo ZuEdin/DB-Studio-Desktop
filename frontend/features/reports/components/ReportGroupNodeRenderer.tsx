@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { GroupTreeNode } from '../utils/groupTreeProcessor';
 import { Report, Field, Table, Query, Relationship, ColumnRenderType } from '../../../types';
 import { ReportCellRenderer } from './ReportCellRenderer';
@@ -44,6 +45,7 @@ export const ReportGroupNodeRenderer: React.FC<ReportGroupNodeRendererProps> = (
   getCellStyle,
   getCssFromStyle,
 }) => {
+  const { t } = useTranslation();
   const isLeaf = !node.subGroups || node.subGroups.length === 0;
   const showHeader = groupLevelsCount > 0 && (node.config?.showHeader ?? true);
   const showFooter = groupLevelsCount > 0 && (node.config?.showFooter ?? true) && node.summaries.length > 0;
@@ -92,14 +94,16 @@ export const ReportGroupNodeRenderer: React.FC<ReportGroupNodeRendererProps> = (
         >
           <div className="flex items-center gap-2">
             <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider ${badgeBgClass}`}>
-              Ebene {level + 1}
+              {t('reports.levelN', { level: level + 1 })}
             </span>
             <span className="text-xs font-semibold opacity-75">{node.fieldLabel}:</span>
             <span className="text-sm font-bold">{node.groupValue}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono font-normal bg-white/80 px-2 py-0.5 rounded border border-slate-300 shadow-2xs">
-              {node.totalCount} {node.totalCount === 1 ? 'Datensatz' : 'Datensätze'}
+              {node.totalCount === 1
+                ? t('reports.recordsCount', { count: node.totalCount })
+                : t('reports.recordsCountPlural', { count: node.totalCount })}
             </span>
           </div>
         </div>
@@ -181,7 +185,7 @@ export const ReportGroupNodeRenderer: React.FC<ReportGroupNodeRendererProps> = (
                                 <button
                                   onClick={() => onShowDetail(col.targetTableId!, val)}
                                   className="text-blue-500 hover:text-blue-700 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  title="Details anzeigen"
+                                  title={t('reports.groupNode.detailsTitle')}
                                 >
                                   <ExternalLink size={12} />
                                 </button>
@@ -224,7 +228,11 @@ export const ReportGroupNodeRenderer: React.FC<ReportGroupNodeRendererProps> = (
           <div className="flex items-center gap-1.5 font-bold">
             <Calculator size={13} className="shrink-0" />
             <span>
-              Zwischensumme [{node.fieldLabel}: {node.groupValue}] ({node.totalCount} Zeilen):
+              {t('reports.groupNode.subtotalLabel', {
+                field: node.fieldLabel,
+                value: node.groupValue,
+                count: node.totalCount,
+              })}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">

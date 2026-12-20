@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, FileText, Send, Download, ShieldCheck, Mail, Check, AlertCircle } from 'lucide-react';
 import { generateZugferdXml, downloadZugferdXml } from '../utils/zugferdGenerator';
 import { savePrintJobToIndexedDB } from '../services/reportIndexedDBService';
@@ -14,13 +15,14 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
   onClose,
   reportTitle = 'Ausgangsrechnung_2026_001',
 }) => {
+  const { t } = useTranslation();
   const [isPdfA3, setIsPdfA3] = useState(true);
   const [embedZugferd, setEmbedZugferd] = useState(true);
   const [zugferdProfile, setZugferdProfile] = useState<'COMFORT' | 'EXTENDED' | 'XRECHNUNG'>('COMFORT');
   const [recipientEmail, setRecipientEmail] = useState('buchhaltung@kunde.de');
-  const [emailSubject, setEmailSubject] = useState(`Rechnung ${reportTitle} - Musterbau GmbH`);
+  const [emailSubject, setEmailSubject] = useState(t('reports.pdfWorkflow.defaultSubject', 'Rechnung {{title}} - Musterbau GmbH', { title: reportTitle }));
   const [emailBody, setEmailBody] = useState(
-    `Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie Ihre Rechnung als PDF/A-3 mit eingebetteter ZUGFeRD 2.2 E-Rechnung.\n\nMit freundlichen Grüßen,\nMusterbau GmbH`
+    t('reports.pdfWorkflow.defaultBody', 'Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie Ihre Rechnung als PDF/A-3 mit eingebetteter ZUGFeRD 2.2 E-Rechnung.\n\nMit freundlichen Grüßen,\nMusterbau GmbH')
   );
   const [isSendingMail, setIsSendingMail] = useState(false);
   const [sendSuccess, setSendSuccess] = useState(false);
@@ -94,7 +96,7 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
         <div className="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2.5">
             <FileText size={20} className="text-emerald-400" />
-            <h3 className="font-bold text-base">E-Rechnung (ZUGFeRD / XRechnung), PDF/A & E-Mail Workflow</h3>
+            <h3 className="font-bold text-base">{t('reports.pdfWorkflow.headerTitle', 'E-Rechnung (ZUGFeRD / XRechnung), PDF/A & E-Mail Workflow')}</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
@@ -106,7 +108,7 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
           {/* PDF/A Compliance & ZUGFeRD Settings */}
           <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg space-y-3">
             <h4 className="font-bold text-slate-800 text-xs flex items-center gap-1.5 uppercase">
-              <ShieldCheck size={16} className="text-emerald-600" /> Revisionssicherer PDF Standard & E-Rechnung
+              <ShieldCheck size={16} className="text-emerald-600" /> {t('reports.pdfWorkflow.archivalSectionTitle', 'Revisionssicherer PDF Standard & E-Rechnung')}
             </h4>
 
             <div className="grid grid-cols-2 gap-3">
@@ -117,7 +119,7 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
                   onChange={(e) => setIsPdfA3(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>PDF/A-3 Kompatibilität (Langzeit-Archiv)</span>
+                <span>{t('reports.pdfWorkflow.pdfA3Compat', 'PDF/A-3 Kompatibilität (Langzeit-Archiv)')}</span>
               </label>
 
               <label className="flex items-center gap-2 cursor-pointer font-bold text-slate-700 bg-white p-2.5 rounded border border-slate-300">
@@ -127,13 +129,13 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
                   onChange={(e) => setEmbedZugferd(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>ZUGFeRD 2.2 / Factur-X XML einbetten</span>
+                <span>{t('reports.pdfWorkflow.embedZugferdXml', 'ZUGFeRD 2.2 / Factur-X XML einbetten')}</span>
               </label>
             </div>
 
             {embedZugferd && (
               <div>
-                <label className="block font-bold mb-1 text-slate-700">ZUGFeRD / XRechnung Profil:</label>
+                <label className="block font-bold mb-1 text-slate-700">{t('reports.pdfWorkflow.zugferdProfileLabel', 'ZUGFeRD / XRechnung Profil:')}</label>
                 <select
                   value={zugferdProfile}
                   onChange={(e) => setZugferdProfile(e.target.value as any)}
@@ -150,12 +152,12 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
           {/* Email Dispatch Section */}
           <div className="border border-slate-200 p-4 rounded-lg space-y-3">
             <h4 className="font-bold text-slate-800 text-xs flex items-center gap-1.5 uppercase">
-              <Mail size={16} className="text-blue-600" /> Direkter SMTP E-Mail Versand
+              <Mail size={16} className="text-blue-600" /> {t('reports.pdfWorkflow.smtpSectionTitle', 'Direkter SMTP E-Mail Versand')}
             </h4>
 
             <div className="space-y-2">
               <div>
-                <label className="block font-bold mb-1 text-slate-700">Empfänger-Adresse:</label>
+                <label className="block font-bold mb-1 text-slate-700">{t('reports.pdfWorkflow.recipientLabel', 'Empfänger-Adresse:')}</label>
                 <input
                   type="email"
                   value={recipientEmail}
@@ -165,7 +167,7 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold mb-1 text-slate-700">Betreff:</label>
+                <label className="block font-bold mb-1 text-slate-700">{t('reports.pdfWorkflow.subjectLabel', 'Betreff:')}</label>
                 <input
                   type="text"
                   value={emailSubject}
@@ -175,7 +177,7 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold mb-1 text-slate-700">Nachrichten-Text:</label>
+                <label className="block font-bold mb-1 text-slate-700">{t('reports.pdfWorkflow.bodyLabel', 'Nachrichten-Text:')}</label>
                 <textarea
                   rows={3}
                   value={emailBody}
@@ -195,19 +197,19 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
             className="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5 disabled:opacity-50"
           >
             <Send size={14} />
-            <span>{isSendingMail ? 'Wird versendet...' : 'Per E-Mail versenden'}</span>
+            <span>{isSendingMail ? t('reports.emailModal.sending') : t('reports.pdfWorkflow.sendByEmailBtn', 'Per E-Mail versenden')}</span>
           </button>
 
           <div className="flex gap-2">
             <button onClick={onClose} className="px-3.5 py-1.5 rounded border border-slate-300 bg-white font-medium">
-              Abbrechen
+              {t('reports.cancel')}
             </button>
             <button
               onClick={handleExportPdf}
               className="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-1.5 shadow-2xs"
             >
               <Download size={14} />
-              <span>PDF / ZUGFeRD Exportieren</span>
+              <span>{t('reports.pdfWorkflow.exportPdfZugferdBtn', 'PDF / ZUGFeRD Exportieren')}</span>
             </button>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Relationship, Field } from '../../../types/index';
 import { SchemaLinterService } from '../services/schemaLinter';
 import { LinterReport, NormalizationSuggestion, LinterIssue } from '../types/erDesignerTypes';
@@ -34,6 +35,7 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
   onUpdateTable,
   onAddTable,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'linter' | 'normalization'>('linter');
   const [fixedIssueIds, setFixedIssueIds] = useState<Set<string>>(new Set());
 
@@ -60,7 +62,7 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
         isUnique: true,
         allowNull: false,
         isNullable: false,
-        comment: 'Eindeutiger Primärschlüssel'
+        comment: t('relationships.linter.pk_comment')
       });
       onUpdateTable(updatedTable);
       setFixedIssueIds(prev => new Set(prev).add(issue.id));
@@ -81,7 +83,7 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
           defaultValue: 'CURRENT_TIMESTAMP',
           allowNull: false,
           isNullable: false,
-          comment: 'Erstellungszeitpunkt'
+          comment: t('relationships.linter.created_comment')
         },
         {
           id: crypto.randomUUID(),
@@ -90,7 +92,7 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
           defaultValue: 'CURRENT_TIMESTAMP',
           allowNull: false,
           isNullable: false,
-          comment: 'Letzte Änderung'
+          comment: t('relationships.linter.updated_comment')
         }
       );
       onUpdateTable(updatedTable);
@@ -125,8 +127,8 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
             <ShieldCheck size={20} />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">Database Schema Linter</h2>
-            <p className="text-xs text-neutral-500">Automatischer Gesundheitscheck & Normalisierung</p>
+            <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{t('relationships.linter.title')}</h2>
+            <p className="text-xs text-neutral-500">{t('relationships.linter.subtitle')}</p>
           </div>
         </div>
         <button 
@@ -141,8 +143,8 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
       <div className="p-4 bg-neutral-50/50 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Schema Health Score</div>
-            <div className="text-xs text-neutral-400 mt-0.5">Letzter Scan: {report.checkedAt}</div>
+            <div className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">{t('relationships.linter.score_label')}</div>
+            <div className="text-xs text-neutral-400 mt-0.5">{t('relationships.linter.last_scan', { time: report.checkedAt })}</div>
           </div>
           <div className={`px-4 py-2 rounded-xl border text-xl font-black ${scoreColor}`}>
             {report.score} / 100
@@ -153,15 +155,15 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
         <div className="grid grid-cols-3 gap-2 mt-3 text-xs">
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300">
             <AlertCircle size={14} />
-            <span>{report.summary.errors} Fehler</span>
+            <span>{t('relationships.linter.errors_count', { count: report.summary.errors })}</span>
           </div>
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-amber-700 dark:text-amber-300">
             <AlertTriangle size={14} />
-            <span>{report.summary.warnings} Warnungen</span>
+            <span>{t('relationships.linter.warnings_count', { count: report.summary.warnings })}</span>
           </div>
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300">
             <Info size={14} />
-            <span>{report.summary.infos} Hinweise</span>
+            <span>{t('relationships.linter.infos_count', { count: report.summary.infos })}</span>
           </div>
         </div>
       </div>
@@ -177,7 +179,7 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
           }`}
         >
           <Sparkles size={14} />
-          Diagnose ({report.issues.length})
+          {t('relationships.linter.tab_diagnosis', { count: report.issues.length })}
         </button>
         <button
           onClick={() => setActiveTab('normalization')}
@@ -188,7 +190,7 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
           }`}
         >
           <Layers size={14} />
-          Normalisierung ({normalizationSuggestions.length})
+          {t('relationships.linter.tab_normalization', { count: normalizationSuggestions.length })}
         </button>
       </div>
 
@@ -198,8 +200,8 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
           report.issues.length === 0 ? (
             <div className="text-center py-12 text-neutral-400">
               <ShieldCheck size={48} className="mx-auto mb-2 text-emerald-500" />
-              <div className="font-semibold text-neutral-700 dark:text-neutral-200">Perfektes Schema!</div>
-              <p className="text-xs mt-1">Keine Regelverletzungen oder Leistungsengpässe gefunden.</p>
+              <div className="font-semibold text-neutral-700 dark:text-neutral-200">{t('relationships.linter.perfect_title')}</div>
+              <p className="text-xs mt-1">{t('relationships.linter.perfect_desc')}</p>
             </div>
           ) : (
             report.issues.map(issue => {
@@ -248,14 +250,14 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
                         className="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 rounded-lg border border-blue-200 dark:border-blue-800 flex items-center gap-1 transition-colors"
                       >
                         <Wrench size={11} />
-                        Auto-Fix
+                        {t('relationships.linter.auto_fix')}
                       </button>
                     )}
 
                     {isFixed && (
                       <div className="shrink-0 px-2 py-1 text-[11px] font-semibold text-emerald-600 bg-emerald-50 rounded-lg flex items-center gap-1">
                         <Check size={12} />
-                        Behoben
+                        {t('relationships.linter.fixed')}
                       </div>
                     )}
                   </div>
@@ -267,8 +269,8 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
           normalizationSuggestions.length === 0 ? (
             <div className="text-center py-12 text-neutral-400">
               <Layers size={48} className="mx-auto mb-2 text-blue-500" />
-              <div className="font-semibold text-neutral-700 dark:text-neutral-200">Optimal normalisiert (3NF)</div>
-              <p className="text-xs mt-1">Keine offensichtlichen Redundanzen oder transitive Abhängigkeiten erkannt.</p>
+              <div className="font-semibold text-neutral-700 dark:text-neutral-200">{t('relationships.linter.norm_ok_title')}</div>
+              <p className="text-xs mt-1">{t('relationships.linter.norm_ok_desc')}</p>
             </div>
           ) : (
             normalizationSuggestions.map(sugg => (
@@ -278,13 +280,13 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                    {sugg.level} Optimierung
+                    {t('relationships.linter.norm_badge', { level: sugg.level })}
                   </span>
                   <span className="text-[11px] font-mono text-neutral-500 font-semibold">{sugg.tableName}</span>
                 </div>
                 <p className="text-xs text-neutral-700 dark:text-neutral-300">{sugg.reason}</p>
                 <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-900 text-[11px] text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800">
-                  <div className="font-semibold text-neutral-800 dark:text-neutral-200 mb-1">Empfohlene Umstrukturierung:</div>
+                  <div className="font-semibold text-neutral-800 dark:text-neutral-200 mb-1">{t('relationships.linter.norm_proposal')}</div>
                   <div>{sugg.proposal}</div>
                 </div>
                 {sugg.suggestedNewTable && onAddTable && (
@@ -303,7 +305,7 @@ export const SchemaLinterPanel: React.FC<SchemaLinterPanelProps> = ({
                     }}
                     className="w-full mt-1 py-1.5 px-3 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-700 dark:hover:bg-neutral-600 rounded-lg text-xs font-semibold text-neutral-800 dark:text-neutral-200 flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <span>Vorgeschlagene Tabelle "{sugg.suggestedNewTable.name}" anlegen</span>
+                    <span>{t('relationships.linter.norm_create_table', { name: sugg.suggestedNewTable.name })}</span>
                     <ArrowRight size={12} />
                   </button>
                 )}

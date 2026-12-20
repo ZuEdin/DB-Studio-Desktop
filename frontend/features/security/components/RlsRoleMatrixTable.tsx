@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { SecurityRlsConfig, RoleDefinition, TablePermission } from '../rlsTypes';
 import { Shield, Plus, Check, Lock, Eye, EyeOff, Edit3 } from 'lucide-react';
@@ -14,6 +15,7 @@ export const RlsRoleMatrixTable: React.FC<RlsRoleMatrixTableProps> = ({
   config,
   onChangeConfig
 }) => {
+  const { t } = useTranslation();
   const [selectedRoleId, setSelectedRoleId] = useState<string>(config.roles[0]?.id || 'role_admin');
   const [selectedTableForCols, setSelectedTableForCols] = useState<string | null>(tables[0]?.id || null);
 
@@ -121,20 +123,20 @@ export const RlsRoleMatrixTable: React.FC<RlsRoleMatrixTableProps> = ({
         <div className="lg:col-span-2 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs">
           <div className="p-3 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
             <span className="font-extrabold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              Tabellen-Rechte (CRUD Matrix)
+              {t('security.rls_matrix.table_rights')}
             </span>
-            <span className="text-[11px] text-slate-400">Rolle: <strong>{selectedRole?.name}</strong></span>
+            <span className="text-[11px] text-slate-400">{t('security.rls_matrix.role_prefix')} <strong>{selectedRole?.name}</strong></span>
           </div>
 
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-slate-100/50 dark:bg-slate-800/40 text-slate-500 font-bold border-b border-slate-200 dark:border-slate-800">
-                <th className="p-3">Tabelle</th>
-                <th className="p-3 text-center">Create (C)</th>
-                <th className="p-3 text-center">Read (R)</th>
-                <th className="p-3 text-center">Update (U)</th>
-                <th className="p-3 text-center">Delete (D)</th>
-                <th className="p-3 text-right">Spalten</th>
+                <th className="p-3">{t('security.rls_matrix.col_table')}</th>
+                <th className="p-3 text-center">{t('security.rls_matrix.col_c')}</th>
+                <th className="p-3 text-center">{t('security.rls_matrix.col_r')}</th>
+                <th className="p-3 text-center">{t('security.rls_matrix.col_u')}</th>
+                <th className="p-3 text-center">{t('security.rls_matrix.col_d')}</th>
+                <th className="p-3 text-right">{t('security.rls_matrix.col_cols')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -197,7 +199,7 @@ export const RlsRoleMatrixTable: React.FC<RlsRoleMatrixTableProps> = ({
                             : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300'
                         }`}
                       >
-                        Felder ({table.fields.length})
+                        {t('security.rls_matrix.fields_btn', { count: table.fields.length })}
                       </button>
                     </td>
                   </tr>
@@ -212,7 +214,7 @@ export const RlsRoleMatrixTable: React.FC<RlsRoleMatrixTableProps> = ({
           <div className="bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xs flex flex-col">
             <div className="p-3 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
               <span className="font-extrabold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Spalten-Rechte: {activeTableObj.name}
+                {t('security.rls_matrix.col_rights', { name: activeTableObj.name })}
               </span>
             </div>
 
@@ -233,7 +235,7 @@ export const RlsRoleMatrixTable: React.FC<RlsRoleMatrixTableProps> = ({
                         className={`p-1 rounded text-[10px] font-bold ${
                           colMode === 'readwrite' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
                         }`}
-                        title="Vollzugriff (Lesen + Schreiben)"
+                        title={t('security.rls_matrix.mode_rw')}
                       >
                         <Edit3 size={11} />
                       </button>
@@ -242,7 +244,7 @@ export const RlsRoleMatrixTable: React.FC<RlsRoleMatrixTableProps> = ({
                         className={`p-1 rounded text-[10px] font-bold ${
                           colMode === 'readonly' ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
                         }`}
-                        title="Nur Lesen (Read-Only)"
+                        title={t('security.rls_matrix.mode_ro')}
                       >
                         <Eye size={11} />
                       </button>
@@ -251,7 +253,7 @@ export const RlsRoleMatrixTable: React.FC<RlsRoleMatrixTableProps> = ({
                         className={`p-1 rounded text-[10px] font-bold ${
                           colMode === 'hidden' ? 'bg-rose-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'
                         }`}
-                        title="Ausgeblendet (Hidden)"
+                        title={t('security.rls_matrix.mode_hidden')}
                       >
                         <EyeOff size={11} />
                       </button>

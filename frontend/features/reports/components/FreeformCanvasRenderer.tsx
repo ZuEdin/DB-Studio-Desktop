@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FreeformCanvasElement } from '../../../types';
 import { QrCode, Barcode, Stamp } from 'lucide-react';
 
@@ -11,6 +12,7 @@ export const FreeformCanvasRenderer: React.FC<FreeformCanvasRendererProps> = ({
   elements = [],
   section,
 }) => {
+  const { t } = useTranslation();
   const sectionElements = elements.filter((el) => el.section === section);
   if (!sectionElements || sectionElements.length === 0) return null;
 
@@ -51,7 +53,7 @@ export const FreeformCanvasRenderer: React.FC<FreeformCanvasRendererProps> = ({
               style={{ borderColor: el.borderColor || '#dc2626', color: el.style?.color || '#dc2626' }}
               className="border-2 border-dashed font-black text-[10pt] uppercase px-2 py-1 rounded tracking-wider text-center"
             >
-              {el.content || 'GEPRÜFT'}
+              {el.content || t('reports.checkedStamp')}
             </div>
           )}
           {el.type === 'signature' && (

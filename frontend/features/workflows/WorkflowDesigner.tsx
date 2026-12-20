@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   ReactFlow, 
   MiniMap, 
@@ -59,6 +60,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
   onWorkflowChange,
   onShowToast 
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
@@ -141,10 +143,10 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
 
   const onConnect = useCallback((params: Connection) => {
     let edgeLabel: string | undefined = undefined;
-    if (params.sourceHandle === 'true') edgeLabel = 'Wahr';
-    if (params.sourceHandle === 'false') edgeLabel = 'Falsch';
-    if (params.sourceHandle === 'body') edgeLabel = 'Schleife';
-    if (params.sourceHandle === 'after') edgeLabel = 'Nachher';
+    if (params.sourceHandle === 'true') edgeLabel = t('workflows.designer.edge_true');
+    if (params.sourceHandle === 'false') edgeLabel = t('workflows.designer.edge_false');
+    if (params.sourceHandle === 'body') edgeLabel = t('workflows.designer.edge_loop');
+    if (params.sourceHandle === 'after') edgeLabel = t('workflows.designer.edge_after');
 
     setEdges((eds) => {
       const newEds = addEdge({ 
@@ -156,7 +158,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
       syncWorkflow(nodes, newEds);
       return newEds;
     });
-  }, [nodes, syncWorkflow, setEdges]);
+  }, [nodes, syncWorkflow, setEdges, t]);
 
   // Handle Drag & Drop of new nodes onto the canvas
   const onDragOver = useCallback((event: React.DragEvent) => {
@@ -181,11 +183,11 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
       });
 
       // Provide sensible default labels & configs
-      let defaultLabel = 'Neuer Knoten';
+      let defaultLabel = t('workflows.designer.default_node_label');
       let nodeData: any = {};
 
       if (type === 'triggerNode') {
-        defaultLabel = 'Datensatz erstellt';
+        defaultLabel = t('workflows.designer.trigger_created_label');
         nodeData = {
           label: defaultLabel,
           triggerConfig: {
@@ -196,12 +198,12 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
       } else if (type === 'databaseActionNode') {
         const actionType = defaultAction || 'createRecord';
         const labels: Record<string, string> = {
-          createRecord: 'Datensatz anlegen',
-          updateRecord: 'Datensatz bearbeiten',
-          deleteRecord: 'Datensatz löschen',
-          calculateField: 'Formel berechnen'
+          createRecord: t('workflows.designer.db_create_label'),
+          updateRecord: t('workflows.designer.db_update_label'),
+          deleteRecord: t('workflows.designer.db_delete_label'),
+          calculateField: t('workflows.designer.db_calc_label')
         };
-        defaultLabel = labels[actionType] || 'Datenbank-Aktion';
+        defaultLabel = labels[actionType] || t('workflows.designer.db_default_label');
         nodeData = {
           label: defaultLabel,
           databaseActionConfig: {
@@ -210,17 +212,17 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
           }
         };
       } else if (type === 'emailActionNode') {
-        defaultLabel = 'E-Mail senden';
+        defaultLabel = t('workflows.designer.email_label');
         nodeData = {
           label: defaultLabel,
           emailActionConfig: {
             to: '{{trigger.email}}',
-            subject: 'Workflow Benachrichtigung',
-            body: 'Hallo {{trigger.name}},\n\nIhre Anfrage wurde erfolgreich bearbeitet.'
+            subject: t('workflows.designer.email_default_subject'),
+            body: t('workflows.designer.email_default_body')
           }
         };
       } else if (type === 'exportActionNode') {
-        defaultLabel = 'Excel / PDF Export';
+        defaultLabel = t('workflows.designer.export_label');
         nodeData = {
           label: defaultLabel,
           exportActionConfig: {
@@ -231,26 +233,26 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
           }
         };
       } else if (type === 'notificationActionNode') {
-        defaultLabel = 'Toast Benachrichtigung';
+        defaultLabel = t('workflows.designer.notif_label');
         nodeData = {
           label: defaultLabel,
           notificationActionConfig: {
             type: 'toast',
             toastType: 'success',
-            message: 'Aktion erfolgreich ausgeführt!'
+            message: t('workflows.designer.notif_default_msg')
           }
         };
       } else if (type === 'conditionNode') {
-        defaultLabel = 'Prüfung (IF)';
+        defaultLabel = t('workflows.designer.cond_label');
         nodeData = {
           label: defaultLabel,
           conditionConfig: {
             operator: 'eq',
-            value: 'Bezahlt'
+            value: t('workflows.designer.cond_default_val')
           }
         };
       } else if (type === 'loopNode') {
-        defaultLabel = 'Für jeden Eintrag';
+        defaultLabel = t('workflows.designer.loop_label');
         nodeData = {
           label: defaultLabel,
           loopConfig: {
@@ -259,7 +261,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
           }
         };
       } else if (type === 'apiNode') {
-        defaultLabel = 'REST API Aufruf';
+        defaultLabel = t('workflows.designer.api_label');
         nodeData = {
           label: defaultLabel,
           apiConfig: {
@@ -268,7 +270,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
           }
         };
       } else if (type === 'delayNode') {
-        defaultLabel = 'Wartezeit 5s';
+        defaultLabel = t('workflows.designer.delay_label');
         nodeData = {
           label: defaultLabel,
           delayConfig: {
@@ -276,11 +278,11 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
           }
         };
       } else if (type === 'scriptNode') {
-        defaultLabel = 'JavaScript Sandbox';
+        defaultLabel = t('workflows.designer.script_label');
         nodeData = {
           label: defaultLabel,
           jsScriptConfig: {
-            code: '// Script ausführen\nconsole.log("Trigger:", context.trigger);'
+            code: t('workflows.designer.script_default_code')
           }
         };
       }
@@ -300,7 +302,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
 
       setSelectedNodeId(newNode.id);
     },
-    [reactFlowInstance, tables, edges, syncWorkflow, setNodes]
+    [reactFlowInstance, tables, edges, syncWorkflow, setNodes, t]
   );
 
   const selectedNode = useMemo(() => 
@@ -334,7 +336,12 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
     const updated = { ...workflow, active: newActive };
     onWorkflowChange(updated);
     if (onShowToast) {
-      onShowToast(`Workflow "${workflow.name}" ist jetzt ${newActive ? 'aktiviert (lauscht auf Events)' : 'deaktiviert'}.`, newActive ? 'success' : 'info');
+      onShowToast(
+        newActive
+          ? t('workflows.designer.toast_toggle_active', { name: workflow.name })
+          : t('workflows.designer.toast_toggle_inactive', { name: workflow.name }),
+        newActive ? 'success' : 'info'
+      );
     }
   };
 
@@ -343,7 +350,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
   // ----------------------------------------------------
   const handleStartDebugger = () => {
     const triggerTable = tables.find(t => t.id === workflow.nodes.find(n => n.type === 'triggerNode')?.data.triggerConfig?.tableId) || tables[0];
-    const record = triggerTable?.data?.[0] || { id: 'TEST_001', name: 'Test Datensatz', betrag: 149.99, status: 'Bezahlt' };
+    const record = triggerTable?.data?.[0] || { id: 'TEST_001', name: t('workflows.designer.debug_test_name'), betrag: 149.99, status: t('workflows.designer.debug_test_status') };
     const breakpoints = nodes.filter(n => n.data?.hasBreakpoint).map(n => n.id);
 
     const session = new WorkflowDebugSession(workflow, record, breakpoints, {
@@ -369,14 +376,14 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
       data: { ...n.data, isCurrentDebug: n.id === session.currentNodeId }
     })));
 
-    onShowToast?.('Debugger gestartet: Workflow pausiert am Start-Knoten.', 'info');
+    onShowToast?.(t('workflows.designer.toast_debug_started'), 'info');
   };
 
   const handleStepOver = async () => {
     if (!debugSession) return;
     const res = await debugSession.stepOver();
     if (res.status === 'completed') {
-      onShowToast?.('Workflow Debugging abgeschlossen (100% Erfolgreich).', 'success');
+      onShowToast?.(t('workflows.designer.toast_debug_completed'), 'success');
       setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, isCurrentDebug: false } })));
     }
   };
@@ -385,7 +392,12 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
     if (!debugSession) return;
     const log = await debugSession.resume();
     if (debugSession.isCompleted) {
-      onShowToast?.(`Workflow Ausführung beendet: ${log.status === 'success' ? 'Erfolg' : 'Fehler'}`, log.status === 'success' ? 'success' : 'error');
+      onShowToast?.(
+        log.status === 'success'
+          ? t('workflows.designer.toast_debug_finished_success')
+          : t('workflows.designer.toast_debug_finished_error'),
+        log.status === 'success' ? 'success' : 'error'
+      );
       setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, isCurrentDebug: false } })));
     }
   };
@@ -399,14 +411,14 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
     setIsDebuggerPanelOpen(false);
     setDebugCurrentNodeId(null);
     setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, isCurrentDebug: false } })));
-    onShowToast?.('Debugger beendet.', 'info');
+    onShowToast?.(t('workflows.designer.toast_debug_stopped'), 'info');
   };
 
   const handleUpdateDebugVariable = (path: string, value: any) => {
     if (!debugSession) return;
     debugSession.setVariable(path, value);
     setDebugVariables({ ...debugSession.context.variables });
-    onShowToast?.(`Variable '${path}' aktualisiert.`, 'info');
+    onShowToast?.(t('workflows.designer.toast_var_updated', { path }), 'info');
   };
 
   const currentNodeObj = nodes.find(n => n.id === debugCurrentNodeId);
@@ -431,11 +443,11 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                 workflow.active ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'
               }`}>
-                {workflow.active ? '● Aktiv' : '○ Entwurf'}
+                {workflow.active ? t('workflows.designer.status_active') : t('workflows.designer.status_draft')}
               </span>
             </div>
             <div className="text-[11px] text-slate-400">
-              {nodes.length} Knoten • {edges.length} Verbindungen
+              {t('workflows.designer.stats', { nodes: nodes.length, edges: edges.length })}
             </div>
           </div>
         </div>
@@ -453,7 +465,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
             }`}
           >
             {workflow.active ? <ToggleRight size={16} className="text-emerald-600" /> : <ToggleLeft size={16} />}
-            <span>{workflow.active ? 'Workflow Aktiv' : 'Inaktiv'}</span>
+            <span>{workflow.active ? t('workflows.designer.btn_active') : t('workflows.designer.btn_inactive')}</span>
           </button>
 
           {/* n8n Export Button */}
@@ -461,10 +473,10 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
             type="button"
             onClick={() => setShowN8nExport(true)}
             className="bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95 cursor-pointer"
-            title="Diesen visuellen Workflow als n8n Workflow-JSON exportieren"
+            title={t('workflows.designer.btn_n8n_title')}
           >
             <Share2 size={13} className="text-orange-600" />
-            <span>n8n Export</span>
+            <span>{t('workflows.designer.btn_n8n')}</span>
           </button>
 
           {/* Step-by-Step Debugger Button */}
@@ -476,10 +488,10 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
                 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-600 animate-pulse'
                 : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
             }`}
-            title="Einzelschritt-Debugger mit Breakpoints und Variableninspektor starten"
+            title={t('workflows.designer.btn_debug_title')}
           >
             <Bug size={14} />
-            <span>{isDebugActive ? 'Debugger Aktiv' : 'Debugger starten'}</span>
+            <span>{isDebugActive ? t('workflows.designer.btn_debug_active') : t('workflows.designer.btn_debug_start')}</span>
           </button>
 
           {/* Direct Run / Console Toggle */}
@@ -493,7 +505,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
             }`}
           >
             <Terminal size={14} className={showConsole ? 'text-emerald-400' : 'text-slate-500'} />
-            <span>Run-Logs ({workflow.executionLogs?.length || 0})</span>
+            <span>{t('workflows.designer.btn_run_logs', { count: workflow.executionLogs?.length || 0 })}</span>
           </button>
         </div>
       </div>
@@ -542,7 +554,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
             isOpen={isDebuggerPanelOpen}
             isPaused={Boolean(debugSession?.isPaused)}
             currentNodeId={debugCurrentNodeId}
-            currentNodeLabel={String(currentNodeObj?.data?.label || debugCurrentNodeId || 'Knoten')}
+            currentNodeLabel={String(currentNodeObj?.data?.label || debugCurrentNodeId || t('workflows.designer.fallback_node'))}
             variables={debugVariables}
             onStepOver={handleStepOver}
             onResume={handleResume}

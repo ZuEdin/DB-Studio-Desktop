@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { HelpCircle, ChevronDown, ChevronUp, Lock, Code2, RefreshCw, FileSpreadsheet, ShieldCheck, Sparkles } from 'lucide-react';
 
 interface FaqItem {
@@ -8,39 +9,16 @@ interface FaqItem {
 }
 
 export const FaqSection: React.FC = () => {
+  const { t } = useTranslation();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const faqs: FaqItem[] = [
-    {
-      question: 'Gehört der generierte Quellcode wirklich zu 100% mir?',
-      answer: 'Ja, uneingeschränkt! DB Studio Pro bindet Sie an keinen proprietären Cloud-Dienst oder Laufzeit-Abo. Wenn Sie den Code exportieren (React, Angular, .NET C#, PHP, Node.js), erhalten Sie sauberen, standardisierten Quellcode, den Sie frei hosten, anpassen, verkaufen oder in Ihre eigene CI/CD-Pipeline einbinden können.',
-      tag: 'Lizenz & Eigentum'
-    },
-    {
-      question: 'Wie funktioniert die Offline-First Synchronisation (Tauri + Remote Backend)?',
-      answer: 'Die generierte Client-Anwendung (z. B. Desktop mit Tauri oder Web-App) speichert alle Daten lokal in SQLite oder IndexedDB. Bei aktiver Internetverbindung synchronisiert ein robuster Push/Pull-Mechanismus nur die geänderten Datensätze (Deltas anhand von _updated_at, _is_deleted und _client_id) gegen den generierten SyncController.cs (.NET) oder SyncController.php (PHP). So können Benutzer auch im Funkloch ohne Latenz weiterarbeiten.',
-      tag: 'Architektur'
-    },
-    {
-      question: 'Kann ich bestehende Excel-Tabellen und Datenbanken importieren?',
-      answer: 'Ja! Der erweiterte Excel-Import analysiert Arbeitsmappen mit mehreren Blättern, erkennt automatisch ENUM-Auswahllisten bei wiederkehrenden Werten und schlägt intelligente SVERWEIS-Verknüpfungen (1:n Beziehungen) zu bestehenden Tabellen vor. Zudem können Sie bestehende SQL-Dumps (MySQL, PostgreSQL, SQLite) direkt einlesen.',
-      tag: 'Import & Migration'
-    },
-    {
-      question: 'Welche Frontend- und Backend-Frameworks werden unterstützt?',
-      answer: 'Sie haben maximale Freiheit: Im Frontend wählen Sie zwischen React 18+ (mit Vite & Tailwind) oder modernem Angular 19+ (Standalone Components, Signals & Reactive Forms). Im Backend generiert das System wahlweise .NET 8/9 C# (Entity Framework Core Web API), PHP (natives PDO oder Laravel Eloquent), Node.js (Express & TypeScript) oder Python (FastAPI).',
-      tag: 'Tech-Stack'
-    },
-    {
-      question: 'Wo werden meine Entwürfe und Daten während der Arbeit gespeichert?',
-      answer: 'DB Studio Pro arbeitet strikt nach dem Local-First-Prinzip. Alle Tabellenstrukturen, Beziehungen, Formulardesigns und Testdaten verbleiben verschlüsselt in der IndexedDB Ihres Browsers. Es findet kein unbefugter Datenabfluss auf externe Cloud-Server statt – DSGVO-Konformität by Design.',
-      tag: 'Datenschutz'
-    },
-    {
-      question: 'Wie unterscheidet sich DB Studio Pro von klassischen No-Code Tools wie Airtable oder Retool?',
-      answer: 'Klassische No-Code-Plattformen verlangen hohe monatliche Lizenzgebühren pro Benutzer und behalten den Quellcode unter Verschluss. Sobald Sie die Plattform verlassen, ist Ihre App verloren. DB Studio Pro kombiniert die visuelle Entwicklungsgeschwindigkeit von No-Code mit der uneingeschränkten Freiheit von echter professioneller Softwareentwicklung.',
-      tag: 'Vergleich'
-    }
+    { question: t('dashboard.info.faq.q1'), answer: t('dashboard.info.faq.a1'), tag: t('dashboard.info.faq.t1') },
+    { question: t('dashboard.info.faq.q2'), answer: t('dashboard.info.faq.a2'), tag: t('dashboard.info.faq.t2') },
+    { question: t('dashboard.info.faq.q3'), answer: t('dashboard.info.faq.a3'), tag: t('dashboard.info.faq.t3') },
+    { question: t('dashboard.info.faq.q4'), answer: t('dashboard.info.faq.a4'), tag: t('dashboard.info.faq.t4') },
+    { question: t('dashboard.info.faq.q5'), answer: t('dashboard.info.faq.a5'), tag: t('dashboard.info.faq.t5') },
+    { question: t('dashboard.info.faq.q6'), answer: t('dashboard.info.faq.a6'), tag: t('dashboard.info.faq.t6') }
   ];
 
   return (
@@ -49,13 +27,13 @@ export const FaqSection: React.FC = () => {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-full text-xs font-bold mb-3">
             <HelpCircle size={13} />
-            <span>Häufige Fragen &amp; Antworten</span>
+            <span>{t('dashboard.info.faq.badge')}</span>
           </div>
           <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            Wissenswertes zu DB Studio Pro
+            {t('dashboard.info.faq.title')}
           </h2>
           <p className="text-slate-600 text-sm mt-2">
-            Transparente Antworten zu Architektur, Lizenzen, Code-Generierung und Datenschutz.
+            {t('dashboard.info.faq.subtitle')}
           </p>
         </div>
 
@@ -103,16 +81,16 @@ export const FaqSection: React.FC = () => {
             </div>
             <div>
               <h3 className="text-base font-bold text-white mb-1">
-                100% Local-First &amp; DSGVO-konform
+                {t('dashboard.info.faq.banner_title')}
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed max-w-xl">
-                Alle Ihre Schemata, Formulardefinitionen und Datensätze verbleiben in der lokalen <strong>IndexedDB-Datenbank</strong> Ihres Browsers. Kein Zwang zu Drittanbieter-Clouds.
+                {t('dashboard.info.faq.banner_desc_1')}<strong>{t('dashboard.info.faq.banner_desc_bold')}</strong>{t('dashboard.info.faq.banner_desc_2')}
               </p>
             </div>
           </div>
           <div className="shrink-0">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold border border-emerald-500/30">
-              ✓ Lokale Daten-Hoheit
+              {t('dashboard.info.faq.banner_badge')}
             </span>
           </div>
         </div>

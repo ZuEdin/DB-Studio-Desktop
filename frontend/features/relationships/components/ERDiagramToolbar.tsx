@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Grid, 
   Zap, 
@@ -70,11 +71,12 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
   onZoomOut,
   onFitView,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-lg p-1.5 flex flex-wrap items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-200 z-10 select-none">
       {/* 1. Notation Style Selector */}
       <div className="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800/70 p-1 rounded-xl">
-        <span className="text-[10px] font-bold text-neutral-400 px-1.5 uppercase">Notation:</span>
+        <span className="text-[10px] font-bold text-neutral-400 px-1.5 uppercase">{t('relationships.toolbar.notation_label')}</span>
         <button
           onClick={() => onNotationStyleChange('crows_foot')}
           className={`px-2 py-1 rounded-lg text-xs font-semibold transition-all ${
@@ -82,7 +84,7 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
               ? 'bg-blue-600 text-white shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
           }`}
-          title="Crow's Foot Krähenfuß-Notation"
+          title={t('relationships.toolbar.crows_foot_title')}
         >
           Crow's Foot
         </button>
@@ -93,7 +95,7 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
               ? 'bg-blue-600 text-white shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
           }`}
-          title="UML Multiplizitäts-Notation (1..*)"
+          title={t('relationships.toolbar.uml_title')}
         >
           UML
         </button>
@@ -104,7 +106,7 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
               ? 'bg-blue-600 text-white shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200 dark:hover:bg-neutral-700'
           }`}
-          title="Chen Min/Max Notation (1,N)"
+          title={t('relationships.toolbar.chen_title')}
         >
           Chen
         </button>
@@ -117,26 +119,26 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
         <button
           onClick={() => onAutoLayout('TB')}
           className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 font-medium text-xs"
-          title="Hierarchisches Layout Oben -> Unten"
+          title={t('relationships.toolbar.top_down_title')}
         >
           <ArrowDown size={14} className="text-blue-500" />
-          <span>Top-Down</span>
+          <span>{t('relationships.toolbar.top_down')}</span>
         </button>
         <button
           onClick={() => onAutoLayout('LR')}
           className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 font-medium text-xs"
-          title="Hierarchisches Layout Links -> Rechts"
+          title={t('relationships.toolbar.left_right_title')}
         >
           <ArrowRight size={14} className="text-blue-500" />
-          <span>Left-Right</span>
+          <span>{t('relationships.toolbar.left_right')}</span>
         </button>
         <button
           onClick={onPhysicsLayout}
           className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 font-medium text-xs"
-          title="Physikalisches Force-Directed Federmodell"
+          title={t('relationships.toolbar.physics_title')}
         >
           <Zap size={14} className="text-amber-500" />
-          <span>Physics</span>
+          <span>{t('relationships.toolbar.physics')}</span>
         </button>
       </div>
 
@@ -152,10 +154,10 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
             ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 hover:bg-amber-100'
             : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:border-red-800 hover:bg-red-100'
         }`}
-        title="Schema-Gesundheitscheck öffnen"
+        title={t('relationships.toolbar.linter_title')}
       >
         <ShieldCheck size={14} />
-        <span>Health {linterScore}%</span>
+        <span>{t('relationships.toolbar.health_score', { score: linterScore })}</span>
         {linterIssueCount > 0 && (
           <span className="px-1.5 py-0.2 rounded-full bg-white/80 dark:bg-black/40 text-[10px]">
             {linterIssueCount}
@@ -171,7 +173,7 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
             ? 'bg-indigo-600 text-white shadow-xs'
             : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
         }`}
-        title="DBML Live-Code Split-Editor umschalten"
+        title={t('relationships.toolbar.dbml_title')}
       >
         <Code size={14} className="text-indigo-500" />
         <span>DBML</span>
@@ -181,47 +183,47 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
       <button
         onClick={onOpenSqlReverseEngineer}
         className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 text-xs"
-        title="SQL DDL importieren (Reverse Engineering)"
+        title={t('relationships.toolbar.sql_import_title')}
       >
         <Database size={14} className="text-emerald-500" />
-        <span>SQL Import</span>
+        <span>{t('relationships.toolbar.sql_import')}</span>
       </button>
 
       {/* 6. Schema Diff & Migrations */}
       <button
         onClick={onOpenSchemaDiff}
         className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 text-xs"
-        title="Schema-Diff und Migrationsskripte (UP/DOWN)"
+        title={t('relationships.toolbar.diff_title')}
       >
         <GitCompare size={14} className="text-amber-500" />
-        <span>Diff & UP/DOWN</span>
+        <span>{t('relationships.toolbar.diff')}</span>
       </button>
 
       {/* 7. Mock Data Synthesis */}
       <button
         onClick={onOpenMockDataGenerator}
         className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 text-xs"
-        title="Graph-Aware relationale Mock-Daten synthetisieren"
+        title={t('relationships.toolbar.mock_title')}
       >
         <Sparkles size={14} className="text-purple-500" />
-        <span>Mock-Daten</span>
+        <span>{t('relationships.toolbar.mock')}</span>
       </button>
 
       {/* 8. Data Dictionary & Export */}
       <button
         onClick={onOpenDataDictionary}
         className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 text-xs"
-        title="Data-Dictionary Dokumentation, Prisma & TypeSpec exportieren"
+        title={t('relationships.toolbar.dict_title')}
       >
         <BookOpen size={14} className="text-blue-500" />
-        <span>Dictionary</span>
+        <span>{t('relationships.toolbar.dict')}</span>
       </button>
 
       {/* 9. Global Enums */}
       <button
         onClick={onOpenEnumManager}
         className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-1 text-xs"
-        title="Globale ENUMs & Custom Types verwalten"
+        title={t('relationships.toolbar.enums_title')}
       >
         <ListOrdered size={14} className="text-pink-500" />
         <span>ENUMs</span>
@@ -238,7 +240,7 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
               ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' 
               : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500'
           }`}
-          title="Magnetisches Raster (Snap-to-Grid)"
+          title={t('relationships.toolbar.snap_title')}
         >
           <Magnet size={14} />
         </button>
@@ -249,28 +251,28 @@ export const ERDiagramToolbar: React.FC<ERDiagramToolbarProps> = ({
               ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' 
               : 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500'
           }`}
-          title="Radar-Minimap umschalten"
+          title={t('relationships.toolbar.minimap_title')}
         >
           <MapPin size={14} />
         </button>
         <button
           onClick={onZoomIn}
           className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-600 dark:text-neutral-400"
-          title="Vergrößern"
+          title={t('relationships.toolbar.zoom_in_title')}
         >
           <ZoomIn size={14} />
         </button>
         <button
           onClick={onZoomOut}
           className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-600 dark:text-neutral-400"
-          title="Verkleinern"
+          title={t('relationships.toolbar.zoom_out_title')}
         >
           <ZoomOut size={14} />
         </button>
         <button
           onClick={onFitView}
           className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-neutral-600 dark:text-neutral-400"
-          title="Alles zentrieren (Fit View)"
+          title={t('relationships.toolbar.fit_view_title')}
         >
           <Maximize size={14} />
         </button>

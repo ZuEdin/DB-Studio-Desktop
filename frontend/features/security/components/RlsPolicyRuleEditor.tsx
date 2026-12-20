@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types/index';
 import { SecurityRlsConfig, RlsRule } from '../rlsTypes';
 import { Plus, Trash2, ShieldCheck, Sparkles, Filter, CheckCircle } from 'lucide-react';
@@ -14,17 +15,18 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
   config,
   onChangeConfig
 }) => {
+  const { t } = useTranslation();
   const [newRuleTableId, setNewRuleTableId] = useState<string>(tables[0]?.id || '');
   const [newRuleRoleId, setNewRuleRoleId] = useState<string>(config.roles[1]?.id || 'role_manager');
   const [newRuleAction, setNewRuleAction] = useState<'ALL' | 'SELECT' | 'INSERT' | 'UPDATE' | 'DELETE'>('SELECT');
-  const [newRuleName, setNewRuleName] = useState<string>('Nur eigene Datensätze anzeigen');
+  const [newRuleName, setNewRuleName] = useState<string>(() => t('security.rls_rules.default_name'));
   const [newRuleExpr, setNewRuleExpr] = useState<string>("owner_id = current_setting('app.current_user_id', true)::uuid");
 
   const PRESETS = [
-    { label: 'Eigene Datensätze (Owner ID)', expr: "owner_id = current_setting('app.current_user_id', true)::uuid" },
-    { label: 'Gleicher Mandant / Filiale', expr: "filiale_id = current_setting('app.current_filiale_id', true)::integer" },
-    { label: 'Nur aktive Datensätze', expr: "status = 'AKTIV' AND is_deleted = false" },
-    { label: 'Freigegebene Vorgänge', expr: "freigabe_status = 'GENEHMIGT'" }
+    { label: t('security.rls_rules.preset_owner'), expr: "owner_id = current_setting('app.current_user_id', true)::uuid" },
+    { label: t('security.rls_rules.preset_tenant'), expr: "filiale_id = current_setting('app.current_filiale_id', true)::integer" },
+    { label: t('security.rls_rules.preset_active'), expr: "status = 'AKTIV' AND is_deleted = false" },
+    { label: t('security.rls_rules.preset_approved'), expr: "freigabe_status = 'GENEHMIGT'" }
   ];
 
   const handleAddRule = () => {
@@ -71,10 +73,10 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Filter size={16} className="text-indigo-400" />
-            <span className="font-extrabold text-sm text-slate-100">Row-Level-Security (RLS) Filter-Regeln</span>
+            <span className="font-extrabold text-sm text-slate-100">{t('security.rls_rules.banner_title')}</span>
           </div>
           <p className="text-xs text-slate-400">
-            Definiere feingranulare Filterbedingungen, die serverseitig in PostgreSQL Policies oder ORM-Abfragen injiziert werden.
+            {t('security.rls_rules.banner_desc')}
           </p>
         </div>
       </div>
@@ -83,25 +85,25 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
       <div className="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
         <span className="text-xs font-extrabold uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
           <Plus size={13} className="text-indigo-600" />
-          <span>Neue RLS-Regel erstellen</span>
+          <span>{t('security.rls_rules.new_title')}</span>
         </span>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Tabelle:</label>
+            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">{t('security.rls_rules.label_table')}</label>
             <select
               value={newRuleTableId}
               onChange={e => setNewRuleTableId(e.target.value)}
               className="w-full text-xs p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             >
-              {tables.map(t => (
-                <option key={t.id} value={t.id}>{t.name}</option>
+              {tables.map(tTable => (
+                <option key={tTable.id} value={tTable.id}>{tTable.name}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Betroffene Rolle:</label>
+            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">{t('security.rls_rules.label_role')}</label>
             <select
               value={newRuleRoleId}
               onChange={e => setNewRuleRoleId(e.target.value)}
@@ -114,27 +116,27 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Operation:</label>
+            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">{t('security.rls_rules.label_action')}</label>
             <select
               value={newRuleAction}
               onChange={e => setNewRuleAction(e.target.value as any)}
               className="w-full text-xs p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold"
             >
-              <option value="ALL">ALL (Alle Operationen)</option>
-              <option value="SELECT">SELECT (Lesen)</option>
-              <option value="INSERT">INSERT (Erstellen)</option>
-              <option value="UPDATE">UPDATE (Aktualisieren)</option>
-              <option value="DELETE">DELETE (Löschen)</option>
+              <option value="ALL">{t('security.rls_rules.op_all')}</option>
+              <option value="SELECT">{t('security.rls_rules.op_select')}</option>
+              <option value="INSERT">{t('security.rls_rules.op_insert')}</option>
+              <option value="UPDATE">{t('security.rls_rules.op_update')}</option>
+              <option value="DELETE">{t('security.rls_rules.op_delete')}</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Regel-Bezeichnung:</label>
+            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">{t('security.rls_rules.label_name')}</label>
             <input
               type="text"
               value={newRuleName}
               onChange={e => setNewRuleName(e.target.value)}
-              placeholder="z.B. Nur eigene Kunden"
+              placeholder={t('security.rls_rules.placeholder_name')}
               className="w-full text-xs p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             />
           </div>
@@ -144,10 +146,10 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-              Filter-Ausdruck (SQL WHERE Bedingung / Policy Expression):
+              {t('security.rls_rules.label_expr')}
             </label>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-slate-400 font-bold">Vorlagen:</span>
+              <span className="text-[10px] text-slate-400 font-bold">{t('security.rls_rules.presets_label')}</span>
               {PRESETS.map((p, idx) => (
                 <button
                   key={idx}
@@ -173,7 +175,7 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
             className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-2xs transition-all"
           >
             <Plus size={13} />
-            <span>Regel hinzufügen</span>
+            <span>{t('security.rls_rules.add_rule')}</span>
           </button>
         </div>
       </div>
@@ -181,12 +183,12 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
       {/* Rules List */}
       <div className="space-y-2">
         <span className="text-xs font-extrabold uppercase text-slate-500 tracking-wider">
-          Aktive RLS-Policies ({config.rules.length})
+          {t('security.rls_rules.active_rules', { count: config.rules.length })}
         </span>
 
         {config.rules.length === 0 ? (
           <div className="p-8 text-center bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-400 text-xs">
-            Noch keine RLS-Regeln hinterlegt. Alle Berechtigungen folgen der Standard-Rollen-Matrix.
+            {t('security.rls_rules.empty_rules')}
           </div>
         ) : (
           config.rules.map(rule => {
@@ -209,7 +211,7 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
                       {rule.tableName}
                     </span>
                     <span className="text-[10px] bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800">
-                      {role?.name || 'Rolle'}
+                      {role?.name || t('security.rls_rules.role_fallback')}
                     </span>
                     <span className="text-[10px] bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold px-2 py-0.5 rounded">
                       FOR {rule.action}

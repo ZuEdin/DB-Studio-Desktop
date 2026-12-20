@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query, Report, Field, ReportSummary, GroupLevel } from '../../types/index';
 import { X, FileText, Plus, Trash2, ArrowUp, ArrowDown, Layers } from 'lucide-react';
 import { LogoUploadField } from '../../components/common/LogoUploadField';
@@ -17,7 +18,8 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
   onSave,
   onClose,
 }) => {
-  const [reportName, setReportName] = useState('Neuer Bericht');
+  const { t } = useTranslation();
+  const [reportName, setReportName] = useState(t('reports.wizard.defaultName', 'Neuer Bericht'));
   const [source, setSource] = useState<string>('');
   const [groupLevels, setGroupLevels] = useState<GroupLevel[]>([]);
   const [summaries, setSummaries] = useState<ReportSummary[]>([]);
@@ -25,10 +27,10 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
   const [logoPosition, setLogoPosition] = useState<'left' | 'center' | 'right'>('left');
 
   const dataSources = useMemo(() => [
-    { id: 'dashboard:none', name: 'Leeres Dashboard', type: 'Dashboard' },
-    ...tables.map(t => ({ id: `table:${t.id}`, name: t.name, type: 'Tabelle' })),
-    ...queries.map(q => ({ id: `query:${q.id}`, name: q.name, type: 'Abfrage' }))
-  ], [tables, queries]);
+    { id: 'dashboard:none', name: t('reports.dashboardDesigner.emptyTitle', 'Leeres Dashboard'), type: 'Dashboard' },
+    ...tables.map(t => ({ id: `table:${t.id}`, name: t.name, type: t('reports.wizard.sourceTable') })),
+    ...queries.map(q => ({ id: `query:${q.id}`, name: q.name, type: t('reports.wizard.sourceQuery') }))
+  ], [tables, queries, t]);
 
   const handleSourceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
       const val = e.target.value;
@@ -155,7 +157,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
         <div className="flex justify-between items-center p-4 bg-slate-100 border-b border-slate-200">
           <div className="flex items-center gap-2">
             <FileText className="text-green-600" />
-            <h2 className="text-lg font-bold text-slate-800">Bericht erstellen (Report-Assistent)</h2>
+            <h2 className="text-lg font-bold text-slate-800">{t('reports.wizard.title')}</h2>
           </div>
           <button onClick={onClose} className="text-slate-500 hover:text-slate-800"><X size={20} /></button>
         </div>
@@ -164,15 +166,15 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
           <div className="space-y-6">
             
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">1. Datenquelle auswählen</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1">{t('reports.wizard.step1Label', '1. Datenquelle auswählen')}</label>
               <select value={source} onChange={handleSourceChange} className="w-full border border-slate-300 rounded p-2 text-sm bg-white">
-                <option value="">Bitte wählen...</option>
+                <option value="">{t('reports.wizard.pleaseSelect', 'Bitte wählen...')}</option>
                 {dataSources.map(ds => <option key={ds.id} value={ds.id}>{ds.type}: {ds.name}</option>)}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Berichtsname</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1">{t('reports.designerView.reportNameLabel')}</label>
               <input type="text" value={reportName} onChange={e => setReportName(e.target.value)} className="w-full max-w-md border border-slate-300 rounded p-2 text-sm" />
             </div>
 
@@ -181,11 +183,11 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                      <Layers size={16} className="text-indigo-600" /> 2. Gruppierungsebenen (Hierarchie, optional)
+                      <Layers size={16} className="text-indigo-600" /> {t('reports.wizard.step2Label', '2. Gruppierungsebenen (Hierarchie, optional)')}
                     </label>
                   </div>
                   <p className="text-xs text-slate-500 mb-2">
-                    Fügen Sie mehrere hierarchische Ebenen hinzu (z. B. 1. Beruf ➔ 2. Geschlecht).
+                    {t('reports.wizard.step2Desc', 'Fügen Sie mehrere hierarchische Ebenen hinzu (z. B. 1. Beruf ➔ 2. Geschlecht).')}
                   </p>
 
                   {/* Add group dropdown */}
@@ -195,7 +197,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                       className="flex-1 border border-slate-300 rounded p-2 text-xs bg-white"
                       defaultValue=""
                     >
-                      <option value="" disabled>+ Feld für Gruppierung auswählen...</option>
+                      <option value="" disabled>{t('reports.wizard.selectGroupField', '+ Feld für Gruppierung auswählen...')}</option>
                       {availableGroupingFields.map(f => (
                         <option key={f.id} value={f.id}>{f.name}</option>
                       ))}
@@ -211,7 +213,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                       }}
                       className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
-                      <Plus size={14} /> Hinzufügen
+                      <Plus size={14} /> {t('reports.add')}
                     </button>
                   </div>
 
@@ -225,7 +227,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                         >
                           <div className="flex items-center gap-2">
                             <span className="px-2 py-0.5 bg-indigo-600 text-white font-mono font-bold rounded text-[10px]">
-                              Ebene {idx + 1}
+                              {t('reports.levelN', { level: idx + 1 })}
                             </span>
                             <span className="font-bold text-indigo-950">{grp.fieldName}</span>
                           </div>
@@ -235,7 +237,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                               disabled={idx === 0}
                               onClick={() => handleMoveGroupLevel(idx, 'up')}
                               className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                              title="Nach oben verschieben"
+                              title={t('reports.wizard.moveUp', 'Nach oben verschieben')}
                             >
                               <ArrowUp size={14} />
                             </button>
@@ -244,7 +246,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                               disabled={idx === groupLevels.length - 1}
                               onClick={() => handleMoveGroupLevel(idx, 'down')}
                               className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30"
-                              title="Nach unten verschieben"
+                              title={t('reports.wizard.moveDown', 'Nach unten verschieben')}
                             >
                               <ArrowDown size={14} />
                             </button>
@@ -252,7 +254,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                               type="button"
                               onClick={() => handleRemoveGroupLevel(idx)}
                               className="p-1 text-red-500 hover:bg-red-100 rounded"
-                              title="Entfernen"
+                              title={t('reports.delete')}
                             >
                               <Trash2 size={14} />
                             </button>
@@ -265,13 +267,13 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
 
                 {numericFields.length > 0 && (
                   <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-1">3. Zusammenfassungen (optional)</label>
+                    <label className="block text-sm font-bold text-slate-700 mb-1">{t('reports.wizard.step3Summaries', '3. Zusammenfassungen (optional)')}</label>
                     <div className="border border-slate-200 rounded p-3 space-y-2 bg-slate-50">
                       {numericFields.map(field => (
                         <div key={field.id} className="grid grid-cols-3 items-center text-sm">
                           <span className="font-semibold">{field.name}</span>
-                           <label className="flex items-center gap-2"><input type="checkbox" onChange={e => handleSummaryChange(field, 'SUM', e.target.checked)} /> Summe</label>
-                           <label className="flex items-center gap-2"><input type="checkbox" onChange={e => handleSummaryChange(field, 'COUNT', e.target.checked)} /> Anzahl</label>
+                           <label className="flex items-center gap-2"><input type="checkbox" onChange={e => handleSummaryChange(field, 'SUM', e.target.checked)} /> {t('reports.wizard.sumLabel', 'Summe')}</label>
+                           <label className="flex items-center gap-2"><input type="checkbox" onChange={e => handleSummaryChange(field, 'COUNT', e.target.checked)} /> {t('reports.wizard.countLabel', 'Anzahl')}</label>
                         </div>
                       ))}
                     </div>
@@ -284,8 +286,8 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
                     onLogoUrlChange={setCompanyLogoUrl}
                     logoPosition={logoPosition}
                     onLogoPositionChange={setLogoPosition}
-                    label="4. Firmen- / Berichtslogo (optional)"
-                    helperText="SVG & PNG werden per Drag & Drop direkt eingebettet."
+                    label={t('reports.wizard.step4Logo', '4. Firmen- / Berichtslogo (optional)')}
+                    helperText={t('reports.wizard.step4LogoHelper', 'SVG & PNG werden per Drag & Drop direkt eingebettet.')}
                     showPositionSelector={true}
                   />
                 </div>
@@ -295,8 +297,8 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
         </div>
 
         <div className="flex justify-end gap-3 p-4 bg-slate-50 border-t border-slate-200">
-          <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">Abbrechen</button>
-          <button onClick={handleSave} disabled={!source || !reportName} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold disabled:opacity-50">Bericht erstellen</button>
+          <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">{t('reports.cancel')}</button>
+          <button onClick={handleSave} disabled={!source || !reportName} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold disabled:opacity-50">{t('reports.wizard.finish')}</button>
         </div>
       </div>
     </div>

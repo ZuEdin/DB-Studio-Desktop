@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sparkles, ArrowRight, Play, Eye, Monitor, Tablet, Smartphone, Zap, CheckCircle2 } from 'lucide-react';
 import { Table, Query, Report, Form } from '../../../types';
 
@@ -21,6 +22,7 @@ export const PromoHeroSection: React.FC<PromoHeroSectionProps> = ({
   setDevice,
   onNavigate
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-12">
       {/* Navigation / Header */}
@@ -35,11 +37,11 @@ export const PromoHeroSection: React.FC<PromoHeroSectionProps> = ({
                 DB STUDIO PRO
               </h1>
               <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800">
-                2026 EDITION
+                {t('dashboard.promo.hero.edition')}
               </span>
             </div>
             <span className="text-xs text-slate-400">
-              Die #1 Local-First Access-Alternative &amp; Low-Code Engineering Suite
+              {t('dashboard.promo.hero.tagline')}
             </span>
           </div>
         </div>
@@ -50,26 +52,26 @@ export const PromoHeroSection: React.FC<PromoHeroSectionProps> = ({
               onClick={() => setDevice('desktop')} 
               className={`px-2.5 py-1 rounded flex items-center gap-1.5 transition-all cursor-pointer ${device === 'desktop' ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'hover:text-slate-200'}`}
             >
-              <Monitor size={12} /> Desktop
+              <Monitor size={12} /> {t('dashboard.promo.hero.device_desktop')}
             </button>
             <button 
               onClick={() => setDevice('tablet')} 
               className={`px-2.5 py-1 rounded flex items-center gap-1.5 transition-all cursor-pointer ${device === 'tablet' ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'hover:text-slate-200'}`}
             >
-              <Tablet size={12} /> Tablet
+              <Tablet size={12} /> {t('dashboard.promo.hero.device_tablet')}
             </button>
             <button 
               onClick={() => setDevice('mobile')} 
               className={`px-2.5 py-1 rounded flex items-center gap-1.5 transition-all cursor-pointer ${device === 'mobile' ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'hover:text-slate-200'}`}
             >
-              <Smartphone size={12} /> Mobile
+              <Smartphone size={12} /> {t('dashboard.promo.hero.device_mobile')}
             </button>
           </div>
           <button 
             onClick={() => onNavigate('table_create')}
             className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shadow-lg shadow-indigo-600/20 cursor-pointer"
           >
-            Studio starten <ArrowRight size={12} />
+            {t('dashboard.promo.hero.start_studio')} <ArrowRight size={12} />
           </button>
         </div>
       </div>
@@ -78,32 +80,32 @@ export const PromoHeroSection: React.FC<PromoHeroSectionProps> = ({
       <div className="text-center space-y-6 max-w-4xl mx-auto py-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-slate-950 border border-amber-500/50 rounded-full text-xs text-amber-300 font-semibold shadow-xs">
           <Zap size={13} className="text-amber-400" />
-          <span>🚀 Geheimtipp in aktiver Entwicklung • Pre-1.0 Developer Preview für Early Adopters</span>
+          <span>{t('dashboard.promo.hero.preview_badge')}</span>
         </div>
 
         <h2 className="text-4xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-tight">
-          Visuell modellieren. In Minuten demonstrieren.<br />
+          {t('dashboard.promo.hero.headline_1')}<br />
           <span className="text-indigo-400">
-            Produktionsbereiten Code
-          </span> ohne Lock-in generieren.
+            {t('dashboard.promo.hero.headline_2')}
+          </span>{t('dashboard.promo.hero.headline_3')}
         </h2>
 
         <p className="text-base sm:text-lg text-slate-300 font-normal max-w-3xl mx-auto leading-relaxed">
-          Bauen Sie relationale Datenbanken mit Formularen, Subforms, Abfragen und DACH-Standards direkt im Browser – <strong>100% offlinefähig via IndexedDB, ohne Cloud-Zwang, ohne Fake-Marketing und mit echtem Quellcode-Export.</strong>
+          {t('dashboard.promo.hero.subtitle_1')}<strong>{t('dashboard.promo.hero.subtitle_bold')}</strong>
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs text-slate-400">
           <span className="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-slate-300 flex items-center gap-1.5 font-medium">
-            <CheckCircle2 size={13} className="text-emerald-400" /> Keine Fake-Referenzen
+            <CheckCircle2 size={13} className="text-emerald-400" /> {t('dashboard.promo.hero.trust_1')}
           </span>
           <span className="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-slate-300 flex items-center gap-1.5 font-medium">
-            <CheckCircle2 size={13} className="text-emerald-400" /> 0 € Lizenz / Kein Abo-Knebel
+            <CheckCircle2 size={13} className="text-emerald-400" /> {t('dashboard.promo.hero.trust_2')}
           </span>
           <span className="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-slate-300 flex items-center gap-1.5 font-medium">
-            <CheckCircle2 size={13} className="text-indigo-400" /> .NET 10, Node &amp; Python Export
+            <CheckCircle2 size={13} className="text-indigo-400" /> {t('dashboard.promo.hero.trust_3')}
           </span>
           <span className="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-slate-300 flex items-center gap-1.5 font-medium">
-            <CheckCircle2 size={13} className="text-amber-400" /> Direkter Draht zum Entwickler
+            <CheckCircle2 size={13} className="text-amber-400" /> {t('dashboard.promo.hero.trust_4')}
           </span>
         </div>
 
@@ -112,7 +114,7 @@ export const PromoHeroSection: React.FC<PromoHeroSectionProps> = ({
             onClick={() => onNavigate('table_create')}
             className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3.5 rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/30 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Play size={14} className="fill-white" /> Erste Tabelle erstellen
+            <Play size={14} className="fill-white" /> {t('dashboard.promo.hero.cta_create')}
           </button>
           <button 
             onClick={() => {
@@ -121,7 +123,7 @@ export const PromoHeroSection: React.FC<PromoHeroSectionProps> = ({
             }}
             className="w-full sm:w-auto bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-700 px-8 py-3.5 rounded-xl text-sm font-bold transition-all hover:border-slate-500 flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Eye size={14} /> Interaktiven Showroom testen
+            <Eye size={14} /> {t('dashboard.promo.hero.cta_showroom')}
           </button>
         </div>
 
@@ -129,19 +131,19 @@ export const PromoHeroSection: React.FC<PromoHeroSectionProps> = ({
         <div className="pt-6 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-2xl mx-auto text-xs text-slate-400">
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
             <span className="block text-white font-black text-xl">{tables.length || 0}</span>
-            Tabellen im Projekt
+            {t('dashboard.promo.hero.metric_tables')}
           </div>
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
             <span className="block text-indigo-300 font-black text-xl">{forms.length || 0}</span>
-            Aktive Eingabemasken
+            {t('dashboard.promo.hero.metric_forms')}
           </div>
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
             <span className="block text-emerald-300 font-black text-xl">{reports.length || 0}</span>
-            Analytische Berichte
+            {t('dashboard.promo.hero.metric_reports')}
           </div>
           <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
             <span className="block text-sky-300 font-black text-xl">{queries.length || 0}</span>
-            Gespeicherte DB-Sichten
+            {t('dashboard.promo.hero.metric_queries')}
           </div>
         </div>
       </div>

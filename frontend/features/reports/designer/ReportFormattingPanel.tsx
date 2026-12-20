@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ReportColumn, FormattingRule } from '../../../types/index';
 import { Palette, Trash2, Plus } from 'lucide-react';
 
@@ -10,7 +11,7 @@ interface ReportFormattingPanelProps {
 }
 
 export const ReportFormattingPanel: React.FC<ReportFormattingPanelProps> = ({ column, onUpdateColumn, onClose }) => {
-  
+  const { t } = useTranslation();
   const addRule = () => {
       const newRules = [...(column.formattingRules || [])];
       newRules.push({
@@ -36,13 +37,13 @@ export const ReportFormattingPanel: React.FC<ReportFormattingPanelProps> = ({ co
       <div className="flex flex-col h-full bg-white border-l border-slate-300 w-80">
           <div className="p-4 border-b border-slate-200 bg-purple-50 flex justify-between items-center">
               <h3 className="font-bold text-purple-800 flex items-center gap-2">
-                  <Palette size={16} /> Bedingte Formatierung
+                  <Palette size={16} /> {t('reports.formattingPanel.title')}
               </h3>
-              <button onClick={onClose} className="text-purple-400 hover:text-purple-700 text-sm">Schließen</button>
+              <button onClick={onClose} className="text-purple-400 hover:text-purple-700 text-sm">{t('reports.close')}</button>
           </div>
           <div className="p-4 flex-1 overflow-y-auto">
               <p className="text-xs text-slate-500 mb-4">
-                  Spalte: <strong>{column.label}</strong>
+                  {t('reports.formattingPanel.columnLabel')} <strong>{column.label}</strong>
               </p>
               
               <div className="space-y-4">
@@ -54,37 +55,37 @@ export const ReportFormattingPanel: React.FC<ReportFormattingPanelProps> = ({ co
                                 value={rule.operator}
                                 onChange={e => updateRule(rIdx, { operator: e.target.value as any })}
                               >
-                                  <option value="eq">Gleich (=)</option>
-                                  <option value="neq">Ungleich (!=)</option>
-                                  <option value="lt">Kleiner (&lt;)</option>
-                                  <option value="gt">Größer (&gt;)</option>
-                                  <option value="lte">Kleiner gleich (&lt;=)</option>
-                                  <option value="gte">Größer gleich (&gt;=)</option>
-                                  <option value="contains">Enthält</option>
+                                  <option value="eq">{t('reports.formattingPanel.opEq')}</option>
+                                  <option value="neq">{t('reports.formattingPanel.opNeq')}</option>
+                                  <option value="lt">{t('reports.formattingPanel.opLt')}</option>
+                                  <option value="gt">{t('reports.formattingPanel.opGt')}</option>
+                                  <option value="lte">{t('reports.formattingPanel.opLte')}</option>
+                                  <option value="gte">{t('reports.formattingPanel.opGte')}</option>
+                                  <option value="contains">{t('reports.formattingPanel.opContains')}</option>
                               </select>
                               <input 
                                 type="text" 
                                 className="border rounded p-1 w-20 text-xs"
                                 value={rule.value}
                                 onChange={e => updateRule(rIdx, { value: e.target.value })}
-                                placeholder="Wert"
+                                placeholder={t('reports.formattingPanel.valuePlaceholder')}
                               />
                           </div>
                           <div className="flex gap-2 items-center">
-                              <span className="text-xs text-slate-400">Dann:</span>
+                              <span className="text-xs text-slate-400">{t('reports.formattingPanel.thenLabel')}</span>
                               <input 
                                 type="color" 
                                 value={rule.style.color || '#000000'}
                                 onChange={e => updateRule(rIdx, { style: { ...rule.style, color: e.target.value } })}
                                 className="h-6 w-8 p-0 border-0"
-                                title="Textfarbe"
+                                title={t('reports.formattingPanel.textColorTitle')}
                               />
                               <label className="flex items-center gap-1 text-xs">
                                   <input 
                                     type="checkbox" 
                                     checked={rule.style.bold === true}
                                     onChange={e => updateRule(rIdx, { style: { ...rule.style, bold: e.target.checked } })}
-                                  /> Fett
+                                  /> {t('reports.formattingPanel.bold')}
                               </label>
                               <button onClick={() => removeRule(rIdx)} className="ml-auto text-slate-400 hover:text-red-500"><Trash2 size={14}/></button>
                           </div>
@@ -92,7 +93,7 @@ export const ReportFormattingPanel: React.FC<ReportFormattingPanelProps> = ({ co
                   ))}
                   
                   <button onClick={addRule} className="w-full py-2 border border-dashed border-purple-300 text-purple-600 rounded hover:bg-purple-50 flex items-center justify-center gap-2 text-sm">
-                      <Plus size={14}/> Regel hinzufügen
+                      <Plus size={14}/> {t('reports.formattingPanel.addRule')}
                   </button>
               </div>
           </div>

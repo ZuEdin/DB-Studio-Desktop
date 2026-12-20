@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   ShieldCheck, 
   AlertTriangle, 
@@ -36,6 +37,7 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
   onClose,
   onExportPdf
 }) => {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<'ALL' | 'ERRORS' | 'WARNINGS' | 'PASSED'>('ALL');
 
   const filteredRules = validation.rules.filter(rule => {
@@ -61,13 +63,13 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                ZUGFeRD 2.2 / EN 16931 Live-Validierungsbericht
+                {t('reports.zugferdModal.title')}
                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700">
-                  Profil: {validation.profile}
+                  {t('reports.zugferdModal.profileBadge', { profile: validation.profile })}
                 </span>
               </h3>
               <p className="text-xs text-slate-400">
-                Automatisierte Schematron- &amp; CEN/TC 434 Konformitätsprüfung für B2B / B2G E-Rechnungen
+                {t('reports.zugferdModal.subtitle')}
               </p>
             </div>
           </div>
@@ -87,10 +89,10 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
                 <span className={`text-2xl font-black ${validation.isValid ? 'text-emerald-400' : 'text-rose-400'}`}>
                   {validation.score}%
                 </span>
-                <span className="text-xs uppercase font-bold text-slate-400">Konformitäts-Index</span>
+                <span className="text-xs uppercase font-bold text-slate-400">{t('reports.zugferdModal.conformityIndex')}</span>
                 {validation.isXRechnungCompliant && (
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
-                    <CheckCircle2 size={12} /> XRechnung &amp; ZRE Bereit
+                    <CheckCircle2 size={12} /> {t('reports.zugferdModal.xrechnungReady')}
                   </span>
                 )}
               </div>
@@ -105,20 +107,20 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
                 onClick={() => setFilter('ALL')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${filter === 'ALL' ? 'bg-slate-700 text-white border-slate-500' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'}`}
               >
-                Alle ({validation.totalChecks})
+                {t('reports.zugferdModal.filterAll', { count: validation.totalChecks })}
               </button>
               <button
                 onClick={() => setFilter('PASSED')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${filter === 'PASSED' ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-emerald-950/40 text-emerald-400 border-emerald-800 hover:bg-emerald-900/40'}`}
               >
-                Bestanden ({validation.passedCount})
+                {t('reports.zugferdModal.filterPassed', { count: validation.passedCount })}
               </button>
               {validation.errorCount > 0 && (
                 <button
                   onClick={() => setFilter('ERRORS')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${filter === 'ERRORS' ? 'bg-rose-600 text-white border-rose-400' : 'bg-rose-950/40 text-rose-400 border-rose-800 hover:bg-rose-900/40'}`}
                 >
-                  Fehler ({validation.errorCount})
+                  {t('reports.zugferdModal.filterErrors', { count: validation.errorCount })}
                 </button>
               )}
               {validation.warningCount > 0 && (
@@ -126,7 +128,7 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
                   onClick={() => setFilter('WARNINGS')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border ${filter === 'WARNINGS' ? 'bg-amber-600 text-white border-amber-400' : 'bg-amber-950/40 text-amber-400 border-amber-800 hover:bg-amber-900/40'}`}
                 >
-                  Hinweise ({validation.warningCount})
+                  {t('reports.zugferdModal.filterWarnings', { count: validation.warningCount })}
                 </button>
               )}
             </div>
@@ -178,14 +180,18 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
                       {!rule.passed && rule.fixSuggestion && (
                         <div className="mt-1.5 p-2 rounded-lg bg-amber-950/30 border border-amber-900/40 text-amber-300 text-[11px] flex items-start gap-1.5">
                           <Info size={13} className="shrink-0 mt-0.5" />
-                          <span><strong>Lösungsvorschlag:</strong> {rule.fixSuggestion}</span>
+                          <span><strong>{t('reports.zugferdModal.fixSuggestion')}</strong> {rule.fixSuggestion}</span>
                         </div>
                       )}
                     </div>
                   </div>
 
                   <span className={`text-[11px] font-bold px-2 py-0.5 rounded border shrink-0 ${rule.passed ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700' : rule.severity === 'ERROR' ? 'bg-rose-950/60 text-rose-300 border-rose-700' : 'bg-amber-950/60 text-amber-300 border-amber-700'}`}>
-                    {rule.passed ? 'Bestanden' : rule.severity === 'ERROR' ? 'Pflichtfeld fehlt' : 'Empfehlung'}
+                    {rule.passed
+                      ? t('reports.zugferdModal.statusPassed')
+                      : rule.severity === 'ERROR'
+                      ? t('reports.zugferdModal.statusRequired')
+                      : t('reports.zugferdModal.statusRecommended')}
                   </span>
                 </div>
               </div>
@@ -197,16 +203,16 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
         <div className="p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-slate-400 flex items-center gap-1.5">
             <FileCheck size={14} className="text-emerald-400" />
-            <span>ZUGFeRD 2.2 / Factur-X / EN 16931 Validierungs-Engine aktiv</span>
+            <span>{t('reports.zugferdModal.engineActive')}</span>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => downloadZugferdXml(config, netTotal, taxTotal, grossTotal, items)}
               className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 text-white px-3.5 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer shadow-sm"
-              title="Factur-X XML herunterladen"
+              title={t('reports.zugferdModal.downloadXml')}
             >
-              <FileCode size={14} /> Factur-X XML herunterladen
+              <FileCode size={14} /> {t('reports.zugferdModal.downloadXml')}
             </button>
             <button
               onClick={() => {
@@ -215,7 +221,7 @@ export const ZugferdValidationModal: React.FC<ZugferdValidationModalProps> = ({
               }}
               className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer shadow-sm"
             >
-              <Download size={14} /> PDF/A-3 mit XML erzeugen
+              <Download size={14} /> {t('reports.zugferdModal.createPdfA3')}
             </button>
           </div>
         </div>

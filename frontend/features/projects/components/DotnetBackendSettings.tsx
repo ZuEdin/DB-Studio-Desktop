@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Zap, Copy, Check, FileCode, Server, Radio, Database } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 
@@ -7,6 +8,7 @@ interface DotnetBackendSettingsProps {
 }
 
 export const DotnetBackendSettings: React.FC<DotnetBackendSettingsProps> = ({ activeProjectId }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const [namespace, setNamespace] = useState('DbStudio.Backend');
   const [enableSignalR, setEnableSignalR] = useState(true);
@@ -190,13 +192,13 @@ ${props}
           <div>
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <Server size={14} className="text-amber-600" />
-              .NET 10 Service Engine
+              {t('projects.dotnet.title')}
             </h3>
-            <p className="text-[11px] text-slate-500">Konfigurieren Sie die Architektur und generieren Sie performante C#-Klassen.</p>
+            <p className="text-[11px] text-slate-500">{t('projects.dotnet.subtitle')}</p>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-500 mb-1">C# Namespace</label>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1">{t('projects.dotnet.ns_label')}</label>
             <input 
               type="text" 
               value={namespace}
@@ -207,7 +209,7 @@ ${props}
           </div>
 
           <div className="space-y-2 pt-2">
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Features & Middleware</label>
+            <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{t('projects.dotnet.features_label')}</label>
             
             <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
               <input 
@@ -217,7 +219,7 @@ ${props}
                 className="rounded border-slate-300 dark:border-slate-700 dark:bg-slate-900 text-amber-600"
               />
               <Radio size={14} className="text-amber-500" />
-              <span>SignalR Hub (Echtzeit-Synchronisation)</span>
+              <span>{t('projects.dotnet.signalr_label')}</span>
             </label>
 
             <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
@@ -228,17 +230,17 @@ ${props}
                 className="rounded border-slate-300 dark:border-slate-700 dark:bg-slate-900 text-amber-600"
               />
               <Zap size={14} className="text-amber-500" />
-              <span>JWT Bearer Auth & Policy Check</span>
+              <span>{t('projects.dotnet.jwt_label')}</span>
             </label>
           </div>
         </div>
 
         {/* Info card */}
         <div className="bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-800 p-3 rounded-lg text-[11px] text-slate-500 space-y-1.5 mt-4">
-          <div className="font-semibold text-slate-700 dark:text-slate-300">💡 .NET 10 Vorteile:</div>
-          <p>• Volle Unterstützung von C# 14 Features.</p>
-          <p>• Native AOT Compilation für sofortigen Start.</p>
-          <p>• Minimal APIs mit optimiertem Routing.</p>
+          <div className="font-semibold text-slate-700 dark:text-slate-300">{t('projects.dotnet.adv_title')}</div>
+          <p>{t('projects.dotnet.adv_1')}</p>
+          <p>{t('projects.dotnet.adv_2')}</p>
+          <p>{t('projects.dotnet.adv_3')}</p>
         </div>
       </div>
 
@@ -296,7 +298,7 @@ ${props}
             className="flex items-center gap-1 bg-slate-850 hover:bg-slate-800 text-white text-[11px] px-2.5 py-1 rounded transition shrink-0 ml-2"
           >
             {copiedFile === activeTab ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
-            {copiedFile === activeTab ? 'Kopiert!' : 'Code kopieren'}
+            {copiedFile === activeTab ? t('projects.dotnet.copied') : t('projects.dotnet.copy_code')}
           </button>
         </div>
 

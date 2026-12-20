@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database, FileCode, Play, AlertCircle, Copy, Check, Download, RefreshCw } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 
@@ -8,10 +9,11 @@ interface SQLiteManagerProps {
 }
 
 export const SQLiteManager: React.FC<SQLiteManagerProps> = ({ activeProjectId, activeProjectName }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const [logs, setLogs] = useState<string[]>([
-    'SQLite Engine initialisiert.',
-    `Verbindung zu ${activeProjectId || 'project'}.db hergestellt.`
+    t('projects.sqlite.init_log_1'),
+    t('projects.sqlite.init_log_2', { name: activeProjectId || 'project' })
   ]);
   const [isSyncing, setIsSyncing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -20,7 +22,7 @@ export const SQLiteManager: React.FC<SQLiteManagerProps> = ({ activeProjectId, a
   const generateSQLiteScript = () => {
     let script = `-- =======================================================
 -- SQLite Database Migrations & Initial Schema
--- Projekt: ${activeProjectName || 'Unbenannt'} (${activeProjectId || 'project'})
+-- Projekt: ${activeProjectName || t('projects.sqlite.unnamed')} (${activeProjectId || 'project'})
 -- Erstellt am: ${new Date().toISOString().split('T')[0]}
 -- =======================================================
 
@@ -66,15 +68,15 @@ PRAGMA foreign_keys = ON;
 
   const handleRunSimulation = () => {
     setIsSyncing(true);
-    setLogs(prev => [...prev, `Verbindung neu aufgebaut...`, `Projekt SQLite-Datei gesperrt für Schreibvorgänge...`]);
+    setLogs(prev => [...prev, t('projects.sqlite.sync_log_1'), t('projects.sqlite.sync_log_2')]);
     
     setTimeout(() => {
       setLogs(prev => [
         ...prev,
-        `Führe Schema-Initialisierung für ${store.tables.length} Tabellen aus...`,
-        ...store.tables.map(t => `-> Tabelle "${t.name}" erfolgreich erstellt/migriert.`),
-        `SQLite Index-Optimierungen abgeschlossen.`,
-        `Projekt-Datenbank ${activeProjectId || 'project'}.db erfolgreich synchronisiert & einsatzbereit! ✅`
+        t('projects.sqlite.sync_log_3', { count: store.tables.length }),
+        ...store.tables.map(tTable => t('projects.sqlite.sync_log_table', { name: tTable.name })),
+        t('projects.sqlite.sync_log_4'),
+        t('projects.sqlite.sync_log_5', { name: activeProjectId || 'project' })
       ]);
       setIsSyncing(false);
     }, 1200);
@@ -94,31 +96,31 @@ PRAGMA foreign_keys = ON;
           <div>
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <Database size={14} className="text-teal-600" />
-              SQLite Projekt-Isolation
+              {t('projects.sqlite.title')}
             </h3>
             <p className="text-[11px] text-slate-500">
-              Jedes Projekt erhält im DB Studio eine vollständig isolierte SQLite-Datenbank. Dadurch bleibt das Projekt in sich gekapselt, transportabel und offline-first-fähig.
+              {t('projects.sqlite.subtitle')}
             </p>
           </div>
 
           <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60 p-3 rounded-lg flex items-start gap-2.5">
             <AlertCircle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div className="text-[11px] text-amber-800 dark:text-amber-300">
-              <span className="font-semibold">Isolations-Modus:</span> Um Ihr Projekt als eigenständige Einheit zu betreiben, verwenden Sie die unten generierten DDL-Anweisungen in Ihrem lokalen .NET 10 App-Verzeichnis.
+              <span className="font-semibold">{t('projects.sqlite.isolation_label')}</span> {t('projects.sqlite.isolation_desc')}
             </div>
           </div>
 
           {/* SQLite simulation console */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="block text-[11px] font-bold text-slate-400 uppercase">Live SQLite Engine Logs</label>
+              <label className="block text-[11px] font-bold text-slate-400 uppercase">{t('projects.sqlite.logs_label')}</label>
               <button
                 onClick={handleRunSimulation}
                 disabled={isSyncing}
                 className="text-[10px] bg-teal-600 hover:bg-teal-700 disabled:bg-slate-400 text-white px-2 py-1 rounded flex items-center gap-1 transition"
               >
                 {isSyncing ? <RefreshCw size={10} className="animate-spin" /> : <Play size={10} />}
-                DB Sync simulieren
+                {t('projects.sqlite.btn_sync')}
               </button>
             </div>
             <div className="bg-slate-900 p-3 rounded-lg border border-slate-800 font-mono text-[10px] text-slate-300 h-44 overflow-y-auto space-y-1">
@@ -133,7 +135,7 @@ PRAGMA foreign_keys = ON;
 
         {/* Info label */}
         <div className="text-[10px] text-slate-400 mt-4 leading-relaxed">
-          SQLite Dateien werden standardmäßig im Anwendungs-Verzeichnis unter <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">App_Data/{activeProjectId || 'project'}.db</code> abgelegt.
+          {t('projects.sqlite.footer_pre')} <code className="bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">App_Data/{activeProjectId || 'project'}.db</code> {t('projects.sqlite.footer_post')}
         </div>
       </div>
 
@@ -142,7 +144,7 @@ PRAGMA foreign_keys = ON;
         <div className="flex justify-between items-center mb-2 shrink-0">
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
             <FileCode size={13} className="text-teal-600" />
-            SQLite DDL Migrations-Skript
+            {t('projects.sqlite.ddl_title')}
           </span>
 
           <div className="flex gap-1.5">
@@ -151,7 +153,7 @@ PRAGMA foreign_keys = ON;
               className="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-white text-[11px] px-2.5 py-1 rounded transition"
             >
               {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
-              {copied ? 'Kopiert!' : 'Skript kopieren'}
+              {copied ? t('projects.sqlite.copied') : t('projects.sqlite.copy_script')}
             </button>
           </div>
         </div>

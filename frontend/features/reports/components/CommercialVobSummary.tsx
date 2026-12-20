@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { CommercialVobConfig, EpcQrCodeConfig } from '../../../types';
 import { Receipt, Percent, ShieldCheck, QrCode, FileCheck } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
   epcConfig,
   baseNetTotal,
 }) => {
+  const { t } = useTranslation();
   if (!vobConfig || !vobConfig.enabled) return null;
 
   const net19 = vobConfig.vatSplitting?.standard19 || baseNetTotal;
@@ -44,7 +46,7 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
       <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-200">
         <Receipt className="text-indigo-600" size={18} />
         <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-          Kaufmännische Abrechnung & Umsatzsteuer-Aufschlüsselung (VOB/B)
+          {t('reports.vobSummary.headerTitle', 'Kaufmännische Abrechnung & Umsatzsteuer-Aufschlüsselung (VOB/B)')}
         </h3>
       </div>
 
@@ -55,16 +57,16 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-100/80 text-slate-700 font-semibold border-b border-slate-200">
                 <tr>
-                  <th className="py-1.5 px-3">Steuersatz / Kostenart</th>
-                  <th className="py-1.5 px-3 text-right">Nettobetrag</th>
-                  <th className="py-1.5 px-3 text-right">MwSt. Betrag</th>
-                  <th className="py-1.5 px-3 text-right">Bruttobetrag</th>
+                  <th className="py-1.5 px-3">{t('reports.vobSummary.taxRateCol', 'Steuersatz / Kostenart')}</th>
+                  <th className="py-1.5 px-3 text-right">{t('reports.vobSummary.netAmountCol', 'Nettobetrag')}</th>
+                  <th className="py-1.5 px-3 text-right">{t('reports.vobSummary.vatAmountCol', 'MwSt. Betrag')}</th>
+                  <th className="py-1.5 px-3 text-right">{t('reports.vobSummary.grossAmountCol', 'Bruttobetrag')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {net19 > 0 && (
                   <tr>
-                    <td className="py-1 px-3">Bauleistungen / Material (19% MwSt.)</td>
+                    <td className="py-1 px-3">{t('reports.vobSummary.vat19Label', 'Bauleistungen / Material (19% MwSt.)')}</td>
                     <td className="py-1 px-3 text-right font-mono">{formatEUR(net19)}</td>
                     <td className="py-1 px-3 text-right font-mono">{formatEUR(tax19)}</td>
                     <td className="py-1 px-3 text-right font-mono font-medium">{formatEUR(net19 + tax19)}</td>
@@ -72,7 +74,7 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
                 )}
                 {net7 > 0 && (
                   <tr>
-                    <td className="py-1 px-3">Ermäßigter Steuersatz (7% MwSt.)</td>
+                    <td className="py-1 px-3">{t('reports.vobSummary.vat7Label', 'Ermäßigter Steuersatz (7% MwSt.)')}</td>
                     <td className="py-1 px-3 text-right font-mono">{formatEUR(net7)}</td>
                     <td className="py-1 px-3 text-right font-mono">{formatEUR(tax7)}</td>
                     <td className="py-1 px-3 text-right font-mono font-medium">{formatEUR(net7 + tax7)}</td>
@@ -80,14 +82,14 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
                 )}
                 {net0 > 0 && (
                   <tr>
-                    <td className="py-1 px-3 text-amber-700">§13b UStG Steuerschuldnerschaft (0% MwSt.)</td>
+                    <td className="py-1 px-3 text-amber-700">{t('reports.vobSummary.vat0Label', '§13b UStG Steuerschuldnerschaft (0% MwSt.)')}</td>
                     <td className="py-1 px-3 text-right font-mono">{formatEUR(net0)}</td>
                     <td className="py-1 px-3 text-right font-mono">0,00 €</td>
                     <td className="py-1 px-3 text-right font-mono font-medium">{formatEUR(net0)}</td>
                   </tr>
                 )}
                 <tr className="bg-slate-50 font-bold text-slate-900 border-t border-slate-200">
-                  <td className="py-1.5 px-3">Gesamtsumme (Rechnungsbetrag)</td>
+                  <td className="py-1.5 px-3">{t('reports.vobSummary.totalRowLabel', 'Gesamtsumme (Rechnungsbetrag)')}</td>
                   <td className="py-1.5 px-3 text-right font-mono">{formatEUR(totalNet)}</td>
                   <td className="py-1.5 px-3 text-right font-mono">{formatEUR(totalTax)}</td>
                   <td className="py-1.5 px-3 text-right font-mono text-indigo-900">{formatEUR(totalGross)}</td>
@@ -101,23 +103,23 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
             <div className="bg-white border border-slate-200 rounded p-3 text-xs space-y-1.5">
               <div className="font-semibold text-slate-800 flex items-center gap-1.5 mb-1">
                 <ShieldCheck size={14} className="text-emerald-600" />
-                <span>Vertragliche Abzüge & Sicherheitseinbehalte:</span>
+                <span>{t('reports.vobSummary.deductionsTitle', 'Vertragliche Abzüge & Sicherheitseinbehalte:')}</span>
               </div>
               {retentionPercent > 0 && (
                 <div className="flex justify-between text-slate-600">
-                  <span>- {retentionPercent}% Gewährleistungseinbehalt nach VOB/B:</span>
+                  <span>{t('reports.vobSummary.warrantyRetention', '- {{percent}}% Gewährleistungseinbehalt nach VOB/B:', { percent: retentionPercent })}</span>
                   <span className="font-mono text-rose-700 font-medium">-{formatEUR(retentionAmount)}</span>
                 </div>
               )}
               {insurancePercent > 0 && (
                 <div className="flex justify-between text-slate-600">
-                  <span>- {insurancePercent}% Bauwesenversicherung / Baustrom:</span>
+                  <span>{t('reports.vobSummary.constructionInsurance', '- {{percent}}% Bauwesenversicherung / Baustrom:', { percent: insurancePercent })}</span>
                   <span className="font-mono text-rose-700 font-medium">-{formatEUR(insuranceAmount)}</span>
                 </div>
               )}
               {advances > 0 && (
                 <div className="flex justify-between text-slate-600">
-                  <span>- Bisher erhaltene Abschlagszahlungen:</span>
+                  <span>{t('reports.vobSummary.advancesDeducted', '- Bisher erhaltene Abschlagszahlungen:')}</span>
                   <span className="font-mono text-rose-700 font-medium">-{formatEUR(advances)}</span>
                 </div>
               )}
@@ -126,7 +128,7 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
 
           {vobConfig.paymentTermsText && (
             <div className="text-[11px] text-slate-500 bg-white p-2.5 rounded border border-slate-200">
-              <span className="font-semibold text-slate-700">Zahlungsbedingungen: </span>
+              <span className="font-semibold text-slate-700">{t('reports.vobSummary.paymentTerms', 'Zahlungsbedingungen: ')}</span>
               {vobConfig.paymentTermsText}
             </div>
           )}
@@ -136,17 +138,19 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
         <div className="lg:col-span-4 flex flex-col justify-between space-y-4">
           <div className="bg-indigo-950 text-white rounded-lg p-4 shadow-sm border border-indigo-800">
             <div className="text-[11px] text-indigo-300 font-semibold uppercase tracking-wider mb-1">
-              Fälliger Zahlungsbetrag
+              {t('reports.vobSummary.payableDue', 'Fälliger Zahlungsbetrag')}
             </div>
             <div className="text-2xl font-bold font-mono text-white tracking-tight">
               {formatEUR(finalPayable)}
             </div>
             {vobConfig.deductions?.skontoPercent && (
               <div className="text-[10px] text-indigo-200 mt-2 pt-2 border-t border-indigo-800/80">
-                Bei Zahlung innerhalb von {vobConfig.deductions.skontoDays || 14} Tagen:{' '}
+                {t('reports.vobSummary.skontoWithin', 'Bei Zahlung innerhalb von {{days}} Tagen:', { days: vobConfig.deductions.skontoDays || 14 })}{' '}
                 <span className="font-bold text-emerald-300">
-                  {vobConfig.deductions.skontoPercent}% Skonto (
-                  {formatEUR(finalPayable * (1 - vobConfig.deductions.skontoPercent / 100))})
+                  {t('reports.vobSummary.skontoAmount', '{{percent}}% Skonto ({{amount}})', {
+                    percent: vobConfig.deductions.skontoPercent,
+                    amount: formatEUR(finalPayable * (1 - vobConfig.deductions.skontoPercent / 100)),
+                  })}
                 </span>
               </div>
             )}
@@ -173,7 +177,7 @@ export const CommercialVobSummary: React.FC<CommercialVobSummaryProps> = ({
                 </div>
               </div>
               <div className="text-[9px] text-slate-500 font-mono">
-                Scannen mit Banking-App für fehlerfreie Überweisung
+                {t('reports.vobSummary.scanGiroCode', 'Scannen mit Banking-App für fehlerfreie Überweisung')}
               </div>
             </div>
           )}

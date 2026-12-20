@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ZugferdConfig, StationeryBackgroundConfig } from '../../../types';
 import { FileCode, Image as ImageIcon, Shield, Download } from 'lucide-react';
 import { downloadZugferdXml } from '../utils/zugferdGenerator';
@@ -16,6 +17,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
   onChangeZugferd,
   onChangeStationery,
 }) => {
+  const { t } = useTranslation();
   const zugferd: ZugferdConfig = zugferdConfig || {
     enabled: false,
     profile: 'EN16931',
@@ -60,7 +62,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
         <div className="flex justify-between items-center pb-2 border-b border-slate-200">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <FileCode size={16} className="text-emerald-600" />
-            <span>E-Rechnung (ZUGFeRD 2.2 / Factur-X)</span>
+            <span>{t('reports.advancedPanel.zugferdTitle')}</span>
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer font-semibold">
             <input
@@ -69,7 +71,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
               onChange={(e) => onChangeZugferd({ ...zugferd, enabled: e.target.checked })}
               className="rounded text-emerald-600"
             />
-            <span>Aktivieren</span>
+            <span>{t('reports.advancedPanel.enableBtn', 'Aktivieren')}</span>
           </label>
         </div>
 
@@ -77,7 +79,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
           <div className="space-y-3 pt-1">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] text-slate-500 font-bold">Profil / Standard</label>
+                <label className="text-[10px] text-slate-500 font-bold">{t('reports.advancedPanel.profile')}</label>
                 <select
                   value={zugferd.profile}
                   onChange={(e) => onChangeZugferd({ ...zugferd, profile: e.target.value as any })}
@@ -90,7 +92,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
                 </select>
               </div>
               <div>
-                <label className="text-[10px] text-slate-500 font-bold">PDF/A Konformität</label>
+                <label className="text-[10px] text-slate-500 font-bold">{t('reports.advancedPanel.pdfCompliance', 'PDF/A Konformität')}</label>
                 <select
                   value={zugferd.pdfCompliance}
                   onChange={(e) => onChangeZugferd({ ...zugferd, pdfCompliance: e.target.value as any })}
@@ -105,7 +107,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] text-slate-500">Rechnungsnummer</label>
+                <label className="text-[10px] text-slate-500">{t('reports.advancedPanel.invoiceNumber')}</label>
                 <input
                   type="text"
                   value={zugferd.invoiceNumber}
@@ -114,7 +116,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-500">Leitweg-ID / Buyer Reference</label>
+                <label className="text-[10px] text-slate-500">{t('reports.advancedPanel.buyerReference')}</label>
                 <input
                   type="text"
                   value={zugferd.buyerReference || ''}
@@ -127,7 +129,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] text-slate-500">Verkäufer Name & USt-IdNr.</label>
+                <label className="text-[10px] text-slate-500">{t('reports.advancedPanel.sellerNameVat', 'Verkäufer Name & USt-IdNr.')}</label>
                 <input
                   type="text"
                   value={zugferd.sellerName}
@@ -138,12 +140,12 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
                   type="text"
                   value={zugferd.sellerVatId}
                   onChange={(e) => onChangeZugferd({ ...zugferd, sellerVatId: e.target.value })}
-                  placeholder="USt-IdNr."
+                  placeholder={t('reports.advancedPanel.sellerTaxId')}
                   className="w-full px-2 py-1 border border-slate-300 rounded font-mono text-[11px]"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-500">Käufer Name & USt-IdNr.</label>
+                <label className="text-[10px] text-slate-500">{t('reports.advancedPanel.buyerNameVat', 'Käufer Name & USt-IdNr.')}</label>
                 <input
                   type="text"
                   value={zugferd.buyerName}
@@ -154,7 +156,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
                   type="text"
                   value={zugferd.buyerVatId || ''}
                   onChange={(e) => onChangeZugferd({ ...zugferd, buyerVatId: e.target.value })}
-                  placeholder="Käufer USt-IdNr."
+                  placeholder={t('reports.advancedPanel.buyerVatPlaceholder', 'Käufer USt-IdNr.')}
                   className="w-full px-2 py-1 border border-slate-300 rounded font-mono text-[11px]"
                 />
               </div>
@@ -165,7 +167,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
                 onClick={() => downloadZugferdXml(zugferd, 10000, 1900, 11900)}
                 className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded font-bold flex items-center gap-1 text-[11px]"
               >
-                <Download size={13} /> factur-x.xml herunterladen
+                <Download size={13} /> {t('reports.advancedPanel.downloadFacturXml', 'factur-x.xml herunterladen')}
               </button>
             </div>
           </div>
@@ -177,7 +179,7 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
         <div className="flex justify-between items-center pb-2 border-b border-slate-200">
           <div className="font-bold text-slate-800 flex items-center gap-2">
             <ImageIcon size={16} className="text-blue-600" />
-            <span>Hintergrund-Briefpapier (Stationery Overlay)</span>
+            <span>{t('reports.advancedPanel.stationeryTitle', 'Hintergrund-Briefpapier (Stationery Overlay)')}</span>
           </div>
           <label className="flex items-center gap-1.5 cursor-pointer font-semibold">
             <input
@@ -186,19 +188,19 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
               onChange={(e) => onChangeStationery({ ...stationery, enabled: e.target.checked })}
               className="rounded text-blue-600"
             />
-            <span>Aktivieren</span>
+            <span>{t('reports.advancedPanel.enableBtn', 'Aktivieren')}</span>
           </label>
         </div>
 
         {stationery.enabled && (
           <div className="space-y-3 pt-1">
             <p className="text-[11px] text-slate-500">
-              Legen Sie ein druckfähiges Firmen-Briefpapier (SVG / PNG / JPG) als Hintergrund unter das Dokument.
+              {t('reports.advancedPanel.stationeryDesc', 'Legen Sie ein druckfähiges Firmen-Briefpapier (SVG / PNG / JPG) als Hintergrund unter das Dokument.')}
             </p>
 
             <div>
               <label className="block text-slate-600 font-medium mb-1">
-                Briefpapier Seite 1 (Vorderseite / Erstseite):
+                {t('reports.advancedPanel.stationeryPage1', 'Briefpapier Seite 1 (Vorderseite / Erstseite):')}
               </label>
               <div className="flex gap-2 items-center">
                 <input
@@ -208,14 +210,14 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
                   className="text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700"
                 />
                 {stationery.page1OverlayUrl && (
-                  <span className="text-emerald-600 text-[10px] font-bold">✓ Geladen</span>
+                  <span className="text-emerald-600 text-[10px] font-bold">✓ {t('reports.advancedPanel.loaded', 'Geladen')}</span>
                 )}
               </div>
             </div>
 
             <div>
               <label className="block text-slate-600 font-medium mb-1">
-                Briefpapier Folgeseiten (Seite 2+):
+                {t('reports.advancedPanel.stationeryPage2', 'Briefpapier Folgeseiten (Seite 2+):')}
               </label>
               <div className="flex gap-2 items-center">
                 <input
@@ -225,13 +227,13 @@ export const AdvancedReportFeaturesPanel: React.FC<AdvancedReportFeaturesPanelPr
                   className="text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700"
                 />
                 {stationery.page2OverlayUrl && (
-                  <span className="text-emerald-600 text-[10px] font-bold">✓ Geladen</span>
+                  <span className="text-emerald-600 text-[10px] font-bold">✓ {t('reports.advancedPanel.loaded', 'Geladen')}</span>
                 )}
               </div>
             </div>
 
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-              <label className="text-slate-600 font-medium">Deckkraft (Transparenz):</label>
+              <label className="text-slate-600 font-medium">{t('reports.advancedPanel.opacity', 'Deckkraft (Transparenz):')}</label>
               <div className="flex items-center gap-2">
                 <input
                   type="range"

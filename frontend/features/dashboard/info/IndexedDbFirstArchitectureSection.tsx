@@ -1,36 +1,38 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database, HardDrive, Zap, RefreshCw, Layers, ShieldCheck, ArrowRight, Server, FileCode, CheckCircle2 } from 'lucide-react';
 
 export const IndexedDbFirstArchitectureSection: React.FC = () => {
+  const { t } = useTranslation();
   const features = [
     {
       icon: <HardDrive className="text-emerald-500" size={22} />,
-      title: "IndexedDB als Standard-Speicher",
-      desc: "Alle Tabellen, Schemata, Formulare, Abfragen und Datensätze werden primär und ohne Latenz in der hochperformanten IndexedDB des Browsers persistiert."
+      title: t('dashboard.info.idb.feat_1_title'),
+      desc: t('dashboard.info.idb.feat_1_desc')
     },
     {
       icon: <Zap className="text-amber-500" size={22} />,
-      title: "Zero-Downtime & Offline-Betrieb",
-      desc: "Arbeiten Sie komplett autark ohne aktiven Webserver oder Internetverbindung. Die gesamte Logik inklusive relationaler Integrität läuft lokal."
+      title: t('dashboard.info.idb.feat_2_title'),
+      desc: t('dashboard.info.idb.feat_2_desc')
     },
     {
       icon: <RefreshCw className="text-indigo-500" size={22} />,
-      title: "Nahtlose Multi-DB Replikation",
-      desc: "Synchronisieren Sie lokale IndexedDB-Stände auf Knopfdruck oder im Hintergrund mit SQLite, PostgreSQL, MySQL oder Microsoft SQL Server."
+      title: t('dashboard.info.idb.feat_3_title'),
+      desc: t('dashboard.info.idb.feat_3_desc')
     },
     {
       icon: <FileCode className="text-blue-500" size={22} />,
-      title: "Modulare & saubere REST/SQL APIs",
-      desc: "Alle Schnittstellen sind so abstrahiert, dass ein Wechsel von IndexedDB zu nativer SQL-Persistenz ohne Refactoring des Frontends möglich ist."
+      title: t('dashboard.info.idb.feat_4_title'),
+      desc: t('dashboard.info.idb.feat_4_desc')
     }
   ];
 
   const dbTargets = [
-    { name: "IndexedDB (Lokal)", badge: "Standard / Primär", desc: "100% Client-Side, bis zu mehreren GB pro Origin, sofort einsatzbereit.", color: "border-emerald-500/50 bg-emerald-500/10 text-emerald-300" },
-    { name: "SQLite (Embedded / WASM)", badge: "Single-File / Local", desc: "Ideal für Desktop (Tauri / Electron) oder lokale Edge-Devices.", color: "border-blue-500/50 bg-blue-500/10 text-blue-300" },
-    { name: "PostgreSQL & Supabase", badge: "Cloud & Enterprise", desc: "Volle Unterstützung für Row Level Security (RLS), JSONB und UUIDs.", color: "border-indigo-500/50 bg-indigo-500/10 text-indigo-300" },
-    { name: "MySQL & MariaDB", badge: "Web-Standard", desc: "Perfekt für klassisches LAMP/LEMP Hosting, Laravel und PHP Backends.", color: "border-cyan-500/50 bg-cyan-500/10 text-cyan-300" },
-    { name: "Microsoft SQL Server", badge: "Enterprise & Access", desc: "Optimaler Zielhafen für migrierte Access MDB/ACCDB Datenbanken.", color: "border-purple-500/50 bg-purple-500/10 text-purple-300" }
+    { name: t('dashboard.info.idb.t1_name'), badge: t('dashboard.info.idb.t1_badge'), desc: t('dashboard.info.idb.t1_desc'), color: "border-emerald-500/50 bg-emerald-500/10 text-emerald-300" },
+    { name: t('dashboard.info.idb.t2_name'), badge: t('dashboard.info.idb.t2_badge'), desc: t('dashboard.info.idb.t2_desc'), color: "border-blue-500/50 bg-blue-500/10 text-blue-300" },
+    { name: t('dashboard.info.idb.t3_name'), badge: t('dashboard.info.idb.t3_badge'), desc: t('dashboard.info.idb.t3_desc'), color: "border-indigo-500/50 bg-indigo-500/10 text-indigo-300" },
+    { name: t('dashboard.info.idb.t4_name'), badge: t('dashboard.info.idb.t4_badge'), desc: t('dashboard.info.idb.t4_desc'), color: "border-cyan-500/50 bg-cyan-500/10 text-cyan-300" },
+    { name: t('dashboard.info.idb.t5_name'), badge: t('dashboard.info.idb.t5_badge'), desc: t('dashboard.info.idb.t5_desc'), color: "border-purple-500/50 bg-purple-500/10 text-purple-300" }
   ];
 
   return (
@@ -38,13 +40,13 @@ export const IndexedDbFirstArchitectureSection: React.FC = () => {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-3">
-            <Database size={13} /> IndexedDB-First Architektur
+            <Database size={13} /> {t('dashboard.info.idb.badge')}
           </div>
           <h2 className="text-2xl md:text-4xl font-extrabold text-white tracking-tight">
-            Lokale Datenhoheit mit universeller SQL-Skalierbarkeit
+            {t('dashboard.info.idb.title')}
           </h2>
           <p className="text-slate-300 text-sm md:text-base max-w-3xl mx-auto mt-3 leading-relaxed">
-            DB Studio setzt auf das <strong>Local-First-Paradigma</strong>: Entwickeln Sie direkt im Browser mit IndexedDB und exportieren oder synchronisieren Sie Ihre Daten nahtlos in relationale Unternehmensdatenbanken.
+            {t('dashboard.info.idb.subtitle_1')}<strong>{t('dashboard.info.idb.subtitle_bold')}</strong>{t('dashboard.info.idb.subtitle_2')}
           </p>
         </div>
 
@@ -69,14 +71,14 @@ export const IndexedDbFirstArchitectureSection: React.FC = () => {
             <div>
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <Layers className="text-indigo-400" size={18} />
-                Unterstützte Ziel-Datenbanken &amp; Replikationspfade
+                {t('dashboard.info.idb.targets_title')}
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Ein einheitliches Datenmodell – überall einsetzbar ohne Architektur-Bruch
+                {t('dashboard.info.idb.targets_subtitle')}
               </p>
             </div>
             <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/50">
-              API-Dokumentation: docs/3_API_AND_DATA_ENGINE.md
+              {t('dashboard.info.idb.docs_badge')}
             </span>
           </div>
 

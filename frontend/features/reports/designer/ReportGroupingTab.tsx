@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Layers, Plus, Trash2 } from 'lucide-react';
 import { Field, GroupLevel } from '../../../types/index';
 
@@ -21,14 +22,15 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
   onToggleGroupFooter,
   onMoveGroupLevel,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <div>
         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1">
-          <Layers size={14} /> Gruppierungsebenen (Hierarchie)
+          <Layers size={14} /> {t('reports.groupingTab.title')}
         </h3>
         <p className="text-[11px] text-slate-500 mb-3 leading-relaxed">
-          Definieren Sie hierarchische Gruppen (z.B. Gewerk ➔ Titel ➔ Position).
+          {t('reports.groupingTab.description')}
         </p>
 
         <div className="flex gap-2 mb-4">
@@ -38,7 +40,7 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
             defaultValue=""
           >
             <option value="" disabled>
-              + Feld für neue Gruppierungsebene wählen...
+              {t('reports.groupingTab.selectPlaceholder')}
             </option>
             {sourceFields
               .filter((f) => !groupLevels.some((g) => g.fieldId === f.id))
@@ -58,7 +60,7 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
             }}
             className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1"
           >
-            <Plus size={14} /> Hinzufügen
+            <Plus size={14} /> {t('reports.add')}
           </button>
         </div>
 
@@ -71,7 +73,7 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded font-mono">
-                    Ebene {idx + 1}
+                    {t('reports.levelN', { level: idx + 1 })}
                   </span>
                   <span className="font-bold text-slate-800 text-xs">{group.fieldName}</span>
                 </div>
@@ -107,7 +109,7 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
                     onChange={() => onToggleGroupHeader(idx)}
                     className="rounded text-blue-600"
                   />
-                  <span>Gruppen-Header</span>
+                  <span>{t('reports.groupingTab.groupHeader')}</span>
                 </label>
                 <label className="flex items-center gap-1 cursor-pointer">
                   <input
@@ -116,7 +118,7 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
                     onChange={() => onToggleGroupFooter(idx)}
                     className="rounded text-blue-600"
                   />
-                  <span>Gruppen-Footer (Summen)</span>
+                  <span>{t('reports.groupingTab.groupFooter')}</span>
                 </label>
               </div>
             </div>
@@ -124,7 +126,7 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
 
           {groupLevels.length === 0 && (
             <div className="p-4 border-2 border-dashed border-slate-200 text-center text-slate-400 text-xs rounded-lg">
-              Keine Gruppierung aktiv. Alle Datensätze werden flach gerendert.
+              {t('reports.groupingTab.empty')}
             </div>
           )}
         </div>

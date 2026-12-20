@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Relationship, Table, Field, ReferentialAction } from '../../../types/index';
 import { X, ShieldAlert, AlertTriangle } from 'lucide-react';
 
@@ -16,6 +17,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
   onSave,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [fromTableId, setFromTableId] = useState(relationship.fromTableId);
   const [fromFieldId, setFromFieldId] = useState(relationship.fromFieldId);
   const [toTableId, setToTableId] = useState(relationship.toTableId);
@@ -56,7 +58,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center animate-in fade-in-25">
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-2xl border border-slate-300">
         <div className="flex justify-between items-center p-4 bg-slate-100 border-b border-slate-200">
-          <h2 className="text-lg font-bold text-slate-800">Beziehung bearbeiten</h2>
+          <h2 className="text-lg font-bold text-slate-800">{t('relationships.edit_modal.title')}</h2>
           <button onClick={onClose} className="text-slate-500 hover:text-slate-800">
             <X size={20} />
           </button>
@@ -65,18 +67,18 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
         <div className="p-6">
           <div className="grid grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">Linke Tabelle (Parent / 1)</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1">{t('relationships.edit_modal.left_table')}</label>
               <select
                 value={fromTableId}
                 onChange={e => {
                   setFromTableId(e.target.value);
-                  setFromFieldId(tables.find(t => t.id === e.target.value)?.fields[0]?.id || '');
+                  setFromFieldId(tables.find(tTable => tTable.id === e.target.value)?.fields[0]?.id || '');
                 }}
                 className="w-full border border-slate-300 rounded p-2 text-sm"
               >
-                {tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                {tables.map(tTable => <option key={tTable.id} value={tTable.id}>{tTable.name}</option>)}
               </select>
-              <label className="block text-sm font-semibold text-slate-700 mt-4 mb-1">Verknüpftes Feld (PK)</label>
+              <label className="block text-sm font-semibold text-slate-700 mt-4 mb-1">{t('relationships.edit_modal.left_field')}</label>
               <select
                 value={fromFieldId}
                 onChange={e => setFromFieldId(e.target.value)}
@@ -87,18 +89,18 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
             </div>
             
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">Rechte Tabelle (Child / n)</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1">{t('relationships.edit_modal.right_table')}</label>
               <select
                 value={toTableId}
                 onChange={e => {
                   setToTableId(e.target.value);
-                  setToFieldId(tables.find(t => t.id === e.target.value)?.fields[0]?.id || '');
+                  setToFieldId(tables.find(tTable => tTable.id === e.target.value)?.fields[0]?.id || '');
                 }}
                 className="w-full border border-slate-300 rounded p-2 text-sm"
               >
-                {tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                {tables.map(tTable => <option key={tTable.id} value={tTable.id}>{tTable.name}</option>)}
               </select>
-              <label className="block text-sm font-semibold text-slate-700 mt-4 mb-1">Verknüpftes Feld (FK)</label>
+              <label className="block text-sm font-semibold text-slate-700 mt-4 mb-1">{t('relationships.edit_modal.right_field')}</label>
               <select
                 value={toFieldId}
                 onChange={e => setToFieldId(e.target.value)}
@@ -113,10 +115,10 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
              <div className="mt-4 bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded text-xs flex items-start gap-2">
                  <AlertTriangle size={16} className="shrink-0 mt-0.5" />
                  <div>
-                     <strong>Warnung: Typ-Konflikt</strong><br/>
-                     Feld '{fromField?.name}' ist <strong>{fromField?.type}</strong>.<br/>
-                     Feld '{toField?.name}' ist <strong>{toField?.type}</strong>.<br/>
-                     Für SQL-Abfragen ist das okay, aber das .NET Backend wird diese Beziehung im Entity Framework ignorieren, um Abstürze zu vermeiden.
+                     <strong>{t('relationships.edit_modal.type_conflict_title')}</strong><br/>
+                     {t('relationships.edit_modal.type_conflict_1', { name: fromField?.name })} <strong>{fromField?.type}</strong>.<br/>
+                     {t('relationships.edit_modal.type_conflict_1', { name: toField?.name })} <strong>{toField?.type}</strong>.<br/>
+                     {t('relationships.edit_modal.type_conflict_3')}
                  </div>
              </div>
           )}
@@ -124,7 +126,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
           <div className="mt-6 pt-4 border-t border-slate-200 space-y-4">
              <div className="flex justify-between items-center">
                  <div className="text-sm text-slate-500">
-                    Beziehungstyp: <span className="font-semibold text-slate-700">{relationshipType}</span>
+                    {t('relationships.edit_modal.rel_type_label')} <span className="font-semibold text-slate-700">{relationshipType}</span>
                  </div>
                  <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
                       <input
@@ -133,7 +135,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
                           onChange={e => setIntegrity(e.target.checked)}
                           className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                       />
-                      Referentielle Integrität erzwingen
+                      {t('relationships.edit_modal.enforce_integrity')}
                   </label>
              </div>
 
@@ -141,7 +143,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
                  <div className="bg-slate-50 p-4 rounded border border-slate-200 grid grid-cols-2 gap-4">
                      <div>
                          <label className="block text-xs font-bold text-slate-500 uppercase mb-1 flex items-center gap-1">
-                             <ShieldAlert size={12}/> Löschweitergabe
+                             <ShieldAlert size={12}/> {t('relationships.edit_modal.on_delete')}
                          </label>
                          <select 
                             value={onDelete} 
@@ -153,7 +155,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
                      </div>
                      <div>
                          <label className="block text-xs font-bold text-slate-500 uppercase mb-1 flex items-center gap-1">
-                             <ShieldAlert size={12}/> Aktualisierungsweitergabe
+                             <ShieldAlert size={12}/> {t('relationships.edit_modal.on_update')}
                          </label>
                          <select 
                             value={onUpdate} 
@@ -170,13 +172,13 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
 
         <div className="flex justify-end gap-3 p-4 bg-slate-50 border-t border-slate-200">
           <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">
-            Abbrechen
+            {t('relationships.edit_modal.cancel')}
           </button>
           <button 
             onClick={handleSave} 
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold"
           >
-            Speichern
+            {t('relationships.edit_modal.save')}
           </button>
         </div>
       </div>
