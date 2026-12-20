@@ -217,3 +217,166 @@ pub fn stop_local_runner(state: State<'_, ProcessRegistry>, id: String) -> Resul
 pub fn check_port_in_use(port: u16) -> bool {
   TcpListener::bind(("127.0.0.1", port)).is_err()
 }
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolCheckResult {
+  pub installed: bool,
+  pub version: Option<String>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DotnetSdkHealth {
+  pub installed: bool,
+  pub version: Option<String>,
+  pub sdks: Vec<String>,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnvironmentHealth {
+  pub os_platform: String,
+  pub dotnet_sdk: DotnetSdkHealth,
+  pub nodejs: ToolCheckResult,
+  pub npm: ToolCheckResult,
+  pub docker: ToolCheckResult,
+  pub git: ToolCheckResult,
+  pub rust: ToolCheckResult,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KillPortResult {
+  pub success: bool,
+  pub killed_count: usize,
+  pub pids: Vec<u32>,
+  pub message: String,
+}
+
+fn run_silent_version(program: &str, args: &[&str]) -> Option<String> {
+  let mut cmd = Command::new(program);
+  cmd.args(args).stdout(Stdio::piped()).stderr(Stdio::piped());
+  #[cfg(target_os = "windows")]
+  {
+    use std::os::windows::process::CommandExt;
+    cmd.creation_flags(0x08000000);
+  }
+  let out = cmd.output().ok()?;
+  if !out.status.success() {
+    return None;
+  }
+  let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
+  if text.is_empty() {
+    let err_text = String::from_utf8_lossy(&out.stderr).trim().to_string();
+    if err_text.is_empty() { None } else { Some(err_text) }
+  } else {
+    Some(text)
+  }
+}
+
+fn check_tool(program: &str, args: &[&str]) -> ToolCheckResult {
+  match run_silent_version(program, args) {
+    Some(v) => ToolCheckResult {
+      installed: true,
+      version: Some(v.lines().next().unwrap_or(&v).trim().to_string()),
+    },
+    None => ToolCheckResult {
+      installed: false,
+      version: None,
+    },
+  }
+}
+
+#[tauri::command]
+pub fn get_environment_health() -> EnvironmentHealth {
+  let dotnet_sdks: Vec<String> = run_silent_version("dotnet", &["--list-sdks"])
+    .map(|raw| {
+      raw
+        .lines()
+        .map(|l| l.trim().to_string())
+        .filter(|l| !l.is_empty())
+        .collect()
+    })
+    .unwrap_or_default();
+
+  let dotnet_ver = dotnet_sdks
+    .last()
+    .and_then(|s| s.split_whitespace().next().map(|v| v.to_string()))
+    .or_else(|| run_silent_version("dotnet", &["--version"]));
+
+  #[cfg(target_os = "windows")]
+  let npm_res = check_tool("cmd", &["/C", "npm", "-v"]);
+  #[cfg(not(target_os = "windows"))]
+  let npm_res = check_tool("npm", &["-v"]);
+
+  EnvironmentHealth {
+    os_platform: format!("{} ({})", std::env::consts::OS, std::env::consts::ARCH),
+    dotnet_sdk: DotnetSdkHealth {
+      installed: !dotnet_sdks.is_empty() || dotnet_ver.is_some(),
+      version: dotnet_ver,
+      sdks: dotnet_sdks,
+    },
+    nodejs: check_tool("node", &["-v"]),
+    npm: npm_res,
+    docker: check_tool("docker", &["--version"]),
+    git: check_tool("git", &["--version"]),
+    rust: check_tool("rustc", &["--version"]),
+  }
+}
+
+#[tauri::command]
+pub fn kill_port_process(port: u16) -> Result<KillPortResult, String> {
+  if port == 0 {
+    return Err("Ungültiger Port.".to_string());
+  }
+
+  #[cfg(target_os = "windows")]
+  {
+    use std::os::windows::process::CommandExt;
+    let out = Command::new("netstat")
+      .args(["-ano", "-p", "tcp"])
+      .creation_flags(0x08000000)
+      .output()
+      .map_err(|e| format!("netstat fehlgeschlagen: {e}"))?;
+
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let target_suffix = format!(":{port}");
+    let self_pid = std::process::id();
+    let mut pids: Vec<u32> = Vec::new();
+
+    for line in stdout.lines() {
+      let parts: Vec<&str> = line.split_whitespace().collect();
+      if parts.len() >= 5 && parts[1].ends_with(&target_suffix) && parts[3].eq_ignore_ascii_case("LISTENING") {
+        if let Ok(pid) = parts[4].parse::<u32>() {
+          if pid > 0 && pid != self_pid && !pids.contains(&pid) {
+            pids.push(pid);
+          }
+        }
+      }
+    }
+
+    for &pid in &pids {
+      kill_pid_tree(pid);
+    }
+
+    let msg = if pids.is_empty() {
+      format!("Kein aktiver Prozess auf Port {port} gefunden.")
+    } else {
+      format!("{} Prozess(e) auf Port {port} beendet (PID: {:?}).", pids.len(), pids)
+    };
+
+    Ok(KillPortResult {
+      success: true,
+      killed_count: pids.len(),
+      pids,
+      message: msg,
+    })
+  }
+
+  #[cfg(not(target_os = "windows"))]
+  {
+    let _ = port;
+    Err("Port-Killer ist aktuell nur unter Windows implementiert.".to_string())
+  }
+}

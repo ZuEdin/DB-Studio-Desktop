@@ -4,6 +4,10 @@ import { isTauriRuntime } from '../../services/tauriIpc';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
 import {
+  CicdProvider,
+  CicdStack,
+  createRemoteGitRepo,
+  generateCicdPipeline,
   localGitClone,
   localGitCommit,
   localGitInit,
@@ -73,6 +77,11 @@ export const VersionControlView: React.FC = () => {
   const [localCommitText, setLocalCommitText] = useState('DB Studio Pro Update');
   const [localCloneUrl, setLocalCloneUrl] = useState('');
   const [localRemoteUrl, setLocalRemoteUrl] = useState('');
+  const [repoProvider, setRepoProvider] = useState<CicdProvider>('github');
+  const [repoToken, setRepoToken] = useState('');
+  const [repoName, setRepoName] = useState('');
+  const [repoPrivate, setRepoPrivate] = useState(true);
+  const [cicdStack, setCicdStack] = useState<CicdStack>('node-react');
   const [localGitBusy, setLocalGitBusy] = useState(false);
 
   const refreshLocalGit = async () => {
@@ -267,6 +276,90 @@ export const VersionControlView: React.FC = () => {
                         {localGitOutput}
                       </pre>
                     )}
+
+                    {/* Remote Repo erstellen & CI/CD Pipeline generieren */}
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                      <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                        Remote-Repository erstellen &amp; CI/CD-Pipeline generieren
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <select
+                          value={repoProvider}
+                          onChange={(e) => setRepoProvider(e.target.value as CicdProvider)}
+                          className="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs"
+                        >
+                          <option value="github">GitHub</option>
+                          <option value="gitlab">GitLab</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={repoName}
+                          onChange={(e) => setRepoName(e.target.value)}
+                          placeholder="Repo-Name (z. B. mein-db-projekt)"
+                          className="flex-1 min-w-[140px] px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs"
+                        />
+                        <input
+                          type="password"
+                          value={repoToken}
+                          onChange={(e) => setRepoToken(e.target.value)}
+                          placeholder="Personal Access Token (PAT)"
+                          className="flex-1 min-w-[150px] px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs"
+                        />
+                        <label className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={repoPrivate}
+                            onChange={(e) => setRepoPrivate(e.target.checked)}
+                          />
+                          Privat
+                        </label>
+                        <button
+                          type="button"
+                          disabled={localGitBusy || !repoName.trim() || !repoToken.trim()}
+                          onClick={() =>
+                            void runLocalGit('create-repo', async () => {
+                              const res = await createRemoteGitRepo({
+                                provider: repoProvider,
+                                token: repoToken,
+                                repoName,
+                                isPrivate: repoPrivate,
+                                targetDir: deployDir,
+                              });
+                              if (res.cloneUrl) setLocalRemoteUrl(res.cloneUrl);
+                              return { success: res.success, stdout: res.message, stderr: '' };
+                            })
+                          }
+                          className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold"
+                        >
+                          Repo erstellen
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <select
+                          value={cicdStack}
+                          onChange={(e) => setCicdStack(e.target.value as CicdStack)}
+                          className="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs"
+                        >
+                          <option value="node-react">Stack: Node.js / React</option>
+                          <option value="dotnet">Stack: .NET / C#</option>
+                          <option value="tauri">Stack: Tauri Desktop</option>
+                        </select>
+                        <button
+                          type="button"
+                          disabled={localGitBusy}
+                          onClick={() =>
+                            void runLocalGit('cicd', async () => {
+                              const p = await generateCicdPipeline(deployDir, repoProvider, cicdStack);
+                              return { success: true, stdout: `Pipeline erstellt: ${p}`, stderr: '' };
+                            })
+                          }
+                          className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-semibold"
+                        >
+                          CI/CD-Pipeline generieren
+                        </button>
+                      </div>
+                    </div>
                   </>
                 )}
               </div>

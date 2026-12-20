@@ -145,3 +145,27 @@ Dieses Dokument fasst den aktuellen Stand der Tauri-v2-Desktop-Integration sowie
   - Eingabefeld in `VersionControlView.tsx` & `LocalGitBackupPanel.tsx` für Projekte, die lokal mit `git init` gestartet wurden
 - [x] **Automatisches Vorher-Backup vor `Strg + F5` & Schema-Importen**
   - Erstellt vor destruktiven/größeren Aktionen automatisch einen `.dbsp`-Snapshot im Backup-Ordner
+
+---
+
+## 🌉 Phase 5: Verbleibende Bridge-App-Funktionen (nach Aufwand)
+
+### 🟢 Geringer Aufwand
+- [x] **System-Diagnose / SDK-Scanner (`get_environment_health`)**
+  - Prüft lokal installierte Tools & Versionen (`.NET SDKs`, `Node.js`, `npm`, `Docker`, `Git`, `Rust`) und zeigt sie übersichtlich in `OptionenTab.tsx` an
+- [x] **Port-Blocker gezielt beenden (`kill_port_process`)**
+  - Ermittelt den Prozess auf einem belegten Port (`netstat`/`taskkill`) und erlaubt das Freigeben direkt per Button (z. B. aus dem Runner-Fehlerbanner oder den Optionen)
+- [x] **Windows-Autostart-Toggle**
+  - Option „Mit Windows starten“ in `OptionenTab.tsx` (Registry / `tauri-plugin-autostart`) passend zum vorhandenen Tray-Icon (`tray.rs`)
+
+### 🟡 Mittlerer Aufwand
+- [x] **Docker-Compose-Presets & -Generator**
+  - Vorlagen-Auswahl (SQLite/Postgres/MySQL + API + Frontend) und automatisches Erzeugen der `docker-compose.yml` im `localDeployDir` vor `docker compose up`
+- [x] **Tauri-Icon-Sync für exportierte Projekte**
+  - Synchronisiert gewählte App-Icons automatisch in `src-tauri/icons` des Zielprojekts
+- [x] **CI/CD-Pipeline-Generator & Remote-Repo-Erstellung**
+  - Neues Repository per API auf GitHub/GitLab anlegen und `.github/workflows/*.yml` bzw. `.gitlab-ci.yml` im Zielordner generieren
+
+### 🔴 Hoher Aufwand
+- [x] **FTP / SFTP-Upload & Deployment-Profile**
+  - Gespeicherte Deployment-Profile (Host, Port, Pfad, Health-Check-URL), Verbindungstest, Dateierkennung im Build-Ordner und direkter Upload per FTP/SFTP auf Webhosting-Server

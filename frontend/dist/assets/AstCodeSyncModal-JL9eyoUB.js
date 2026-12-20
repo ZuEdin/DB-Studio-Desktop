@@ -1,0 +1,90 @@
+import{j as e,aV as T,X as _,C as S,aj as w,$ as v,aF as R,Q as D,k as O}from"./index-er0_ulU2.js";import{a as C}from"./vendor-monaco-0VxFDmV6.js";import"./vendor-db-wasm-B7I2ac-9.js";import"./vendor-pdf-BNv54AcC.js";import"./vendor-zip-D7CeF3Hp.js";import"./vendor-xlsx-BgXFAeNA.js";import"./toPropertyKey-CRiWmNXX.js";class E{static parseCode(f,p){switch(p){case"typescript":return this.parseTypeScript(f);case"prisma":return this.parsePrisma(f);case"sql":return this.parseSql(f);case"go":return this.parseGo(f);case"python":return this.parsePython(f);default:return[]}}static parseTypeScript(f){const p=[],u=/(?:export\s+)?(?:interface|type)\s+([A-Za-z0-9_]+)(?:\s*=\s*\{|\s*\{)([\s\S]*?)\}/g;let r;for(;(r=u.exec(f))!==null;){const c=r[1],s=r[2],n=[],i=s.split(`
+`);for(const g of i){const t=/^\s*([A-Za-z0-9_]+)(\?)?:\s*([^;]+);?/.exec(g.trim());if(t){const d=t[1],x=!!t[2];let l=t[3].trim(),m=x||l.includes("null")||l.includes("undefined"),o="VARCHAR";l.startsWith("number")?o="INTEGER":l.startsWith("boolean")?o="BOOLEAN":l.startsWith("Date")?o="DATETIME":(l.includes("[]")||l.startsWith("Array"))&&(o="JSON"),n.push({name:d,type:o,isNullable:m,isPrimaryKey:d.toLowerCase()==="id"||d.toLowerCase()===`${c.toLowerCase()}id`})}}n.length>0&&p.push({name:c,fields:n})}return p}static parsePrisma(f){const p=[],u=/model\s+([A-Za-z0-9_]+)\s+\{([\s\S]*?)\}/g;let r;for(;(r=u.exec(f))!==null;){const c=r[1],s=r[2],n=[],i=s.split(`
+`);for(const g of i){const t=g.trim();if(!t||t.startsWith("//")||t.startsWith("@@"))continue;const d=t.split(/\s+/);if(d.length>=2){const x=d[0],l=d[1],m=l.endsWith("?"),o=t.includes("@id"),A=t.includes("@default(autoincrement())");let h="VARCHAR";const b=l.replace("?","").replace("[]","");b==="Int"||b==="BigInt"?h="INTEGER":b==="Float"||b==="Decimal"?h="DECIMAL":b==="Boolean"?h="BOOLEAN":b==="DateTime"?h="DATETIME":b==="Json"&&(h="JSON"),n.push({name:x,type:h,isNullable:m,isPrimaryKey:o,isAutoIncrement:A})}}n.length>0&&p.push({name:c,fields:n})}return p}static parseSql(f){const p=[],u=/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?([A-Za-z0-9_]+)["`]?\s*\(([\s\S]*?)\);/gi;let r;for(;(r=u.exec(f))!==null;){const c=r[1],s=r[2],n=[],i=s.split(",");for(const g of i){const t=g.trim();if(!t||t.toUpperCase().startsWith("PRIMARY KEY")||t.toUpperCase().startsWith("FOREIGN KEY")||t.toUpperCase().startsWith("CONSTRAINT"))continue;const d=t.split(/\s+/);if(d.length>=2){const x=d[0].replace(/["`]/g,""),l=d[1].toUpperCase(),m=t.toUpperCase();let o="VARCHAR";l.includes("INT")||l.includes("SERIAL")?o="INTEGER":l.includes("DECIMAL")||l.includes("NUMERIC")||l.includes("FLOAT")||l.includes("DOUBLE")?o="DECIMAL":l.includes("BOOL")?o="BOOLEAN":l.includes("DATE")||l.includes("TIME")?o="DATETIME":l.includes("JSON")?o="JSON":l.includes("TEXT")&&(o="TEXT"),n.push({name:x,type:o,isPrimaryKey:m.includes("PRIMARY KEY"),isNullable:!m.includes("NOT NULL"),isAutoIncrement:m.includes("SERIAL")||m.includes("AUTO_INCREMENT")||m.includes("IDENTITY")})}}n.length>0&&p.push({name:c,fields:n})}return p}static parseGo(f){const p=[],u=/type\s+([A-Za-z0-9_]+)\s+struct\s+\{([\s\S]*?)\}/g;let r;for(;(r=u.exec(f))!==null;){const c=r[1],s=r[2],n=[],i=s.split(`
+`);for(const g of i){const t=g.trim();if(!t||t.startsWith("//"))continue;const d=t.split(/\s+/);if(d.length>=2){const x=d[0],l=d[1],m=t.slice(t.indexOf("`"));let o="VARCHAR";l.includes("int")||l.includes("uint")?o="INTEGER":l.includes("float")?o="DECIMAL":l.includes("bool")?o="BOOLEAN":l.includes("Time")&&(o="DATETIME");const A=m.includes("primaryKey")||x.toLowerCase()==="id",h=l.startsWith("*");n.push({name:x,type:o,isPrimaryKey:A,isNullable:h})}}n.length>0&&p.push({name:c,fields:n})}return p}static parsePython(f){const p=[],u=/class\s+([A-Za-z0-9_]+)\s*(?:\([^)]*\))?:\s*([\s\S]*?)(?=(?:\nclass\s+|\n\S|\$))/g;let r;for(;(r=u.exec(f))!==null;){const c=r[1],s=r[2],n=[],i=s.split(`
+`);for(const g of i){const t=g.trim();if(!(!t||t.startsWith("#"))&&(t.includes("Column(")||t.includes(":"))){const d=t.indexOf(":"),x=t.indexOf("=");let l="",m="";if(d>0&&(x===-1||d<x)?(l=t.substring(0,d).trim(),m=t.substring(d+1).split("=")[0].trim()):x>0&&(l=t.substring(0,x).trim(),m=t.substring(x+1).trim()),l&&l!=="__tablename__"){let o="VARCHAR";m.includes("int")||m.includes("Integer")?o="INTEGER":m.includes("float")||m.includes("Float")||m.includes("Numeric")?o="DECIMAL":m.includes("bool")||m.includes("Boolean")?o="BOOLEAN":(m.includes("datetime")||m.includes("DateTime"))&&(o="DATETIME"),n.push({name:l,type:o,isPrimaryKey:t.includes("primary_key=True")||l.toLowerCase()==="id",isNullable:t.includes("Optional[")||t.includes("nullable=True")})}}}n.length>0&&p.push({name:c,fields:n})}return p}static calculateAstDiff(f,p){const u=[];for(const r of p){const c=f.find(s=>s.name.toLowerCase()===r.name.toLowerCase());if(!c)u.push({id:`diff_new_tbl_${r.name}`,type:"NEW_TABLE",tableName:r.name,newValue:`${r.fields.length} Spalten`,severity:"info",description:`Neue Tabelle "${r.name}" im Quellcode gefunden.`,selected:!0});else for(const s of r.fields){const n=c.fields.find(i=>i.name.toLowerCase()===s.name.toLowerCase());n?(n.type!==s.type&&u.push({id:`diff_type_${c.name}_${s.name}`,type:"MODIFIED_TYPE",tableName:c.name,fieldName:s.name,oldValue:n.type,newValue:s.type,severity:"warning",description:`Datentyp von "${c.name}.${s.name}" geändert: ${n.type} ➔ ${s.type}.`,selected:!0}),s.isNullable!==void 0&&n.allowNull!==s.isNullable&&u.push({id:`diff_null_${c.name}_${s.name}`,type:"MODIFIED_NULLABILITY",tableName:c.name,fieldName:s.name,oldValue:n.allowNull?"NULL":"NOT NULL",newValue:s.isNullable?"NULL":"NOT NULL",severity:"info",description:`Nullability von "${c.name}.${s.name}" geändert.`,selected:!0})):u.push({id:`diff_new_fld_${c.name}_${s.name}`,type:"NEW_FIELD",tableName:c.name,fieldName:s.name,newValue:s.type,severity:"info",description:`Neue Spalte "${s.name}" (${s.type}) in Tabelle "${c.name}" hinzugefügt.`,selected:!0})}}return u}static applyDiffToTables(f,p,u){const r=new Set(u.filter(s=>s.selected).map(s=>s.id)),c=JSON.parse(JSON.stringify(f));for(const s of p){let n=c.find(i=>i.name.toLowerCase()===s.name.toLowerCase());if(!n&&r.has(`diff_new_tbl_${s.name}`))n={id:`tbl_${s.name.toLowerCase()}_${Date.now().toString(36)}`,name:s.name,fields:s.fields.map(i=>({id:`fld_${i.name.toLowerCase()}`,name:i.name,type:i.type,isPrimaryKey:!!i.isPrimaryKey,allowNull:i.isNullable!==!1,isAutoIncrement:!!i.isAutoIncrement})),data:[]},c.push(n);else if(n)for(const i of s.fields){const g=`diff_new_fld_${n.name}_${i.name}`,t=`diff_type_${n.name}_${i.name}`,d=`diff_null_${n.name}_${i.name}`,x=n.fields.find(l=>l.name.toLowerCase()===i.name.toLowerCase());!x&&r.has(g)?n.fields.push({id:`fld_${i.name.toLowerCase()}`,name:i.name,type:i.type,isPrimaryKey:!!i.isPrimaryKey,allowNull:i.isNullable!==!1,isAutoIncrement:!!i.isAutoIncrement}):x&&(r.has(t)&&(x.type=i.type),r.has(d)&&(x.allowNull=!!i.isNullable))}}return c}}const I={typescript:`// Manuell erweitertes TypeScript DTO Modell
+export interface Customer {
+  id: number;
+  companyName: string;
+  contactPerson?: string;
+  email: string;
+  creditLimit: number;
+  vatNumber?: string; // Neu hinzugefügt
+  isVipCustomer: boolean; // Neu hinzugefügt
+  updatedAt: Date; // Neu hinzugefügt
+}
+
+export interface ConstructionSite {
+  id: number;
+  customerId: number;
+  projectName: string;
+  budgetAmount: number;
+  estimatedCompletionDate?: Date;
+  status: string;
+  gpsLatitude?: number; // Neu im Frontend hinzugefügt
+  gpsLongitude?: number; // Neu im Frontend hinzugefügt
+}`,prisma:`// Prisma Schema mit manuellen Schema-Optimierungen
+model Customer {
+  id            Int       @id @default(autoincrement())
+  companyName   String
+  contactPerson String?
+  email         String    @unique
+  creditLimit   Decimal
+  vatNumber     String?
+  isVipCustomer Boolean   @default(false)
+  updatedAt     DateTime  @updatedAt
+  sites         ConstructionSite[]
+}
+
+model ConstructionSite {
+  id            Int       @id @default(autoincrement())
+  customerId    Int
+  projectName   String
+  budgetAmount  Decimal
+  status        String
+  gpsLatitude   Float?
+  gpsLongitude  Float?
+  customer      Customer  @relation(fields: [customerId], references: [id])
+}`,sql:`-- Manuelles SQL DDL Script mit neuen Feldern
+CREATE TABLE customers (
+  id SERIAL PRIMARY KEY,
+  company_name VARCHAR(255) NOT NULL,
+  contact_person VARCHAR(100),
+  email VARCHAR(150) NOT NULL,
+  credit_limit DECIMAL(12, 2),
+  vat_number VARCHAR(50),
+  is_vip_customer BOOLEAN DEFAULT false,
+  updated_at TIMESTAMP
+);
+
+CREATE TABLE construction_sites (
+  id SERIAL PRIMARY KEY,
+  customer_id INTEGER NOT NULL,
+  project_name VARCHAR(200) NOT NULL,
+  budget_amount DECIMAL(15, 2),
+  status VARCHAR(50) NOT NULL,
+  gps_latitude DECIMAL(9, 6),
+  gps_longitude DECIMAL(9, 6)
+);`,go:'// Go GORM Models mit manuellen GORM-Tags\npackage models\n\nimport "time"\n\ntype Customer struct {\n  ID            uint       `gorm:"primaryKey"`\n  CompanyName   string     `gorm:"size:255;not null"`\n  ContactPerson *string    `gorm:"size:100"`\n  Email         string     `gorm:"size:150;uniqueIndex"`\n  CreditLimit   float64    `gorm:"type:decimal(12,2)"`\n  VatNumber     *string    `gorm:"size:50"`\n  IsVipCustomer bool       `gorm:"default:false"`\n  UpdatedAt     time.Time\n}\n\ntype ConstructionSite struct {\n  ID            uint       `gorm:"primaryKey"`\n  CustomerID    uint       `gorm:"not null;index"`\n  ProjectName   string     `gorm:"size:200;not null"`\n  BudgetAmount  float64    `gorm:"type:decimal(15,2)"`\n  Status        string     `gorm:"size:50"`\n  GpsLatitude   *float64   `gorm:"type:decimal(9,6)"`\n  GpsLongitude  *float64   `gorm:"type:decimal(9,6)"`\n}',python:`# Python Pydantic & SQLAlchemy Models
+from pydantic import BaseModel
+from typing import Optional
+from datetime import datetime
+
+class Customer(BaseModel):
+  id: int
+  company_name: str
+  contact_person: Optional[str] = None
+  email: str
+  credit_limit: float
+  vat_number: Optional[str] = None
+  is_vip_customer: bool = False
+  updated_at: Optional[datetime] = None
+
+class ConstructionSite(BaseModel):
+  id: int
+  customer_id: int
+  project_name: str
+  budget_amount: float
+  status: str
+  gps_latitude: Optional[float] = None
+  gps_longitude: Optional[float] = None`},B=({currentTables:j,onApplyChanges:f,onClose:p,onShowToast:u})=>{const[r,c]=C.useState("typescript"),[s,n]=C.useState(I.typescript),[i,g]=C.useState([]),[t,d]=C.useState([]),[x,l]=C.useState(!1);C.useEffect(()=>{try{const a=E.parseCode(s,r);g(a);const y=E.calculateAstDiff(j,a);d(y)}catch{}},[s,r,j]);const m=a=>{c(a),n(I[a])},o=a=>{d(y=>y.map(N=>N.id===a?{...N,selected:!N.selected}:N))},A=a=>{d(y=>y.map(N=>({...N,selected:a})))},h=()=>{const a=E.applyDiffToTables(j,i,t),y=t.filter(N=>N.selected).length;f(a),u==null||u(`Zwei-Wege-Sync erfolgreich: ${y} Schema-Änderung(en) ins .dbsp Metamodell synchronisiert!`,"success"),p()},b=()=>{navigator.clipboard.writeText(s),l(!0),setTimeout(()=>l(!1),2e3),u==null||u("Code in Zwischenablage kopiert!","success")},L=t.filter(a=>a.selected).length;return e.jsx("div",{className:"fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200",children:e.jsxs("div",{className:"bg-slate-900 border border-slate-700 rounded-2xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden",children:[e.jsxs("div",{className:"px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between",children:[e.jsxs("div",{className:"flex items-center gap-3",children:[e.jsx("div",{className:"w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400",children:e.jsx(T,{size:22,className:"animate-pulse"})}),e.jsxs("div",{children:[e.jsxs("div",{className:"flex items-center gap-2",children:[e.jsx("h3",{className:"text-base font-bold text-white",children:"Round-Trip AST Code Synchronisation"}),e.jsx("span",{className:"bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold",children:"2-Wege Reverse Sync"})]}),e.jsx("p",{className:"text-xs text-slate-400 mt-0.5",children:"Überträgt manuell getunten Quellcode (TypeScript, Prisma, SQL DDL, Go, Python) zurück in das .dbsp Metamodell"})]})]}),e.jsx("button",{onClick:p,className:"p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors",children:e.jsx(_,{size:18})})]}),e.jsxs("div",{className:"px-6 py-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between text-xs",children:[e.jsxs("div",{className:"flex items-center gap-2",children:[e.jsx("span",{className:"text-slate-400 font-semibold",children:"Sprache / Quellformat:"}),e.jsx("div",{className:"flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800",children:["typescript","prisma","sql","go","python"].map(a=>e.jsx("button",{onClick:()=>m(a),className:`px-3 py-1 rounded text-xs font-semibold uppercase transition-all ${r===a?"bg-purple-600 text-white shadow-sm font-bold":"text-slate-400 hover:text-slate-200"}`,children:a},a))})]}),e.jsx("div",{className:"flex items-center gap-3",children:e.jsxs("button",{onClick:b,className:"text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 border border-slate-700",children:[x?e.jsx(S,{size:13}):e.jsx(w,{size:13}),e.jsx("span",{children:"Kopieren"})]})})]}),e.jsxs("div",{className:"p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1",children:[e.jsxs("div",{className:"lg:col-span-6 flex flex-col space-y-2",children:[e.jsxs("div",{className:"flex items-center justify-between",children:[e.jsxs("span",{className:"text-xs font-bold text-slate-300 flex items-center gap-1.5",children:[e.jsx(v,{size:14,className:"text-purple-400"}),e.jsx("span",{children:"Manueller Quellcode (Exportiertes Projekt):"})]}),e.jsxs("span",{className:"text-[11px] text-purple-400 font-mono",children:[i.length," Tabellen erkannt"]})]}),e.jsx("textarea",{value:s,onChange:a=>n(a.target.value),rows:18,className:"w-full flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-[11px] font-mono text-purple-300 focus:outline-none focus:border-purple-500 shadow-inner",spellCheck:!1})]}),e.jsxs("div",{className:"lg:col-span-6 flex flex-col space-y-2",children:[e.jsxs("div",{className:"flex items-center justify-between",children:[e.jsxs("span",{className:"text-xs font-bold text-slate-300 flex items-center gap-1.5",children:[e.jsx(R,{size:14,className:"text-emerald-400"}),e.jsxs("span",{children:["Erkannte Schema-Änderungen (",t.length,"):"]})]}),e.jsxs("div",{className:"flex items-center gap-2 text-[11px]",children:[e.jsx("button",{onClick:()=>A(!0),className:"text-purple-400 hover:underline cursor-pointer",children:"Alle"}),e.jsx("span",{className:"text-slate-600",children:"|"}),e.jsx("button",{onClick:()=>A(!1),className:"text-slate-400 hover:underline cursor-pointer",children:"Keine"})]})]}),e.jsx("div",{className:"flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5 overflow-y-auto max-h-[440px]",children:t.length===0?e.jsxs("div",{className:"text-center py-12 text-slate-500 text-xs space-y-2",children:[e.jsx(D,{size:32,className:"mx-auto text-emerald-500/60"}),e.jsx("p",{children:"Metamodell und Quellcode sind 100% synchron."}),e.jsx("p",{className:"text-[11px] text-slate-600",children:"Fügen Sie im Quellcode neue Felder oder Tabellen hinzu, um den Live-Sync zu testen."})]}):t.map(a=>e.jsxs("div",{onClick:()=>o(a.id),className:`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${a.selected?"bg-slate-900 border-purple-500/60 ring-1 ring-purple-500/30":"bg-slate-950/60 border-slate-800 opacity-60"}`,children:[e.jsx("input",{type:"checkbox",checked:a.selected,onChange:()=>{},className:"rounded bg-slate-800 border-slate-700 text-purple-500 mt-1"}),e.jsxs("div",{className:"space-y-1 flex-1",children:[e.jsxs("div",{className:"flex items-center justify-between",children:[e.jsx("span",{className:"font-bold text-xs text-white",children:a.description}),e.jsx("span",{className:`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${a.severity==="breaking"?"bg-rose-500/20 text-rose-400 border border-rose-500/30":a.severity==="warning"?"bg-amber-500/20 text-amber-400 border border-amber-500/30":"bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"}`,children:a.type})]}),e.jsxs("div",{className:"text-[11px] font-mono text-slate-400 flex items-center gap-2",children:[e.jsxs("span",{children:["Tabelle: ",e.jsx("code",{className:"text-purple-300",children:a.tableName})]}),a.fieldName&&e.jsxs(e.Fragment,{children:[e.jsx("span",{children:"•"}),e.jsxs("span",{children:["Spalte: ",e.jsx("code",{className:"text-emerald-300",children:a.fieldName})]})]}),a.oldValue&&a.newValue&&e.jsxs(e.Fragment,{children:[e.jsx("span",{children:"•"}),e.jsxs("span",{className:"text-amber-300",children:[a.oldValue," ➔ ",a.newValue]})]})]})]})]},a.id))})]})]}),e.jsxs("div",{className:"px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs",children:[e.jsxs("div",{className:"flex items-center gap-2 text-slate-400",children:[e.jsx(O,{size:14,className:"text-purple-400"}),e.jsxs("span",{children:["Ausgewählt: ",e.jsx("strong",{className:"text-purple-400",children:L})," von ",t.length," Schema-Änderungen"]})]}),e.jsxs("div",{className:"flex items-center gap-3",children:[e.jsx("button",{onClick:p,className:"px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition-all cursor-pointer",children:"Abbrechen"}),e.jsxs("button",{onClick:h,disabled:L===0,className:"px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold shadow-lg shadow-purple-600/30 transition-all flex items-center gap-2 cursor-pointer",children:[e.jsx(T,{size:14}),e.jsxs("span",{children:["Reverse-Sync in Metamodell übernehmen (",L,")"]})]})]})]})]})})};export{B as AstCodeSyncModal};

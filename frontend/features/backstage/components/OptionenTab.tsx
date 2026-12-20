@@ -32,6 +32,8 @@ import { useDisclaimerStore } from '../../../stores/useDisclaimerStore';
 import { ExternalProvidersSettings } from '../../../components/settings/ExternalProvidersSettings';
 import { SharedRuntimesPanel } from './SharedRuntimesPanel';
 import { LocalGitBackupPanel } from './LocalGitBackupPanel';
+import { SystemHealthPanel } from './SystemHealthPanel';
+import { FtpDeployPanel } from './FtpDeployPanel';
 
 export const OptionenTab: React.FC = () => {
   const { config, updateConfig } = useConfigStore();
@@ -578,6 +580,12 @@ export const OptionenTab: React.FC = () => {
 
         {/* Lokale Backups, Git & Packaging */}
         <LocalGitBackupPanel />
+
+        {/* System-Diagnose, Port-Killer & Windows-Autostart */}
+        <SystemHealthPanel />
+
+        {/* FTP / SFTP-Upload & Deployment-Profile */}
+        <FtpDeployPanel />
 
         {/* Keyboard Shortcuts Overview */}
         <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">

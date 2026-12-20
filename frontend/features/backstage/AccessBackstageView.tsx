@@ -12,6 +12,7 @@ import { InfoTab } from './components/InfoTab';
 import { UeberDbStudioTab } from './components/UeberDbStudioTab';
 import { KontoTab } from './components/KontoTab';
 import { OptionenTab } from './components/OptionenTab';
+import { ExportTab } from './components/ExportTab';
 import { FeedbackBugReportTab } from './components/FeedbackBugReportTab';
 import { NewDatabaseModal } from './components/NewDatabaseModal';
 import { createTableFromTemplate, getAllTemplates } from '../../services/tableTemplateService';
@@ -611,6 +612,10 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
               </button>
             </div>
           </div>
+        )}
+
+        {activeSubTab === 'export' && (
+          <ExportTab onExportDbsp={handleExportProject} />
         )}
 
         {activeSubTab === 'drucken' && (

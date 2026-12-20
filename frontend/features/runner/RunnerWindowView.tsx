@@ -14,7 +14,7 @@ import {
   Trash2,
   AlertTriangle,
 } from 'lucide-react';
-import { checkPortInUse, restartLocalRunner, revealInExplorer, stopLocalRunner } from '../../services/localOpsService';
+import { checkPortInUse, killPortProcess, restartLocalRunner, revealInExplorer, stopLocalRunner } from '../../services/localOpsService';
 
 interface RunnerProgressPayload {
   projectName: string;
@@ -108,6 +108,10 @@ export const RunnerWindowView: React.FC = () => {
     };
   }, [initialPort]);
 
+  const portConflictDetected = useMemo(() => {
+    const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
+    return /EADDRINUSE|address already in use/i.test(joined);
+  }, [logs, progress.error]);
   const friendlyHint = useMemo(() => {
     const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
     if (/EADDRINUSE|address already in use/i.test(joined)) {
@@ -282,9 +286,22 @@ export const RunnerWindowView: React.FC = () => {
 
       {/* Klartext-Fehlerbanner */}
       {friendlyHint && (
-        <div className="px-4 py-2 bg-amber-950/70 border-b border-amber-700/60 text-xs text-amber-200 flex items-center gap-2 shrink-0">
-          <AlertTriangle size={14} className="text-amber-400 shrink-0" />
-          <span>{friendlyHint}</span>
+        <div className="px-4 py-2 bg-amber-950/70 border-b border-amber-700/60 text-xs text-amber-200 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle size={14} className="text-amber-400 shrink-0" />
+            <span>{friendlyHint}</span>
+          </div>
+          {portConflictDetected && progress.targetDir && (
+            <button
+              type="button"
+              onClick={() => {
+                void killPortProcess(progress.port).then(() => handleRestart());
+              }}
+              className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+            >
+              Port {progress.port} freigeben &amp; neu starten
+            </button>
+          )}
         </div>
       )}
 

@@ -176,3 +176,184 @@ export async function createAutoPreActionBackup(
     return null;
   }
 }
+
+export interface ToolCheckResult {
+  installed: boolean;
+  version?: string | null;
+}
+
+export interface DotnetSdkHealth {
+  installed: boolean;
+  version?: string | null;
+  sdks: string[];
+}
+
+export interface EnvironmentHealth {
+  osPlatform: string;
+  dotnetSdk: DotnetSdkHealth;
+  nodejs: ToolCheckResult;
+  npm: ToolCheckResult;
+  docker: ToolCheckResult;
+  git: ToolCheckResult;
+  rust: ToolCheckResult;
+}
+
+export interface KillPortResult {
+  success: boolean;
+  killedCount: number;
+  pids: number[];
+  message: string;
+}
+
+export async function getEnvironmentHealth(): Promise<EnvironmentHealth> {
+  return invokeIpc<EnvironmentHealth>('get_environment_health');
+}
+
+export async function killPortProcess(port: number): Promise<KillPortResult> {
+  return invokeIpc<KillPortResult>('kill_port_process', { port });
+}
+
+export async function getWindowsAutostart(): Promise<boolean> {
+  if (!isTauriRuntime()) return false;
+  return invokeIpc<boolean>('get_windows_autostart');
+}
+
+export async function setWindowsAutostart(enabled: boolean): Promise<boolean> {
+  return invokeIpc<boolean>('set_windows_autostart', { enabled });
+}
+
+export type DockerComposePreset =
+  | 'sqlite-fullstack'
+  | 'postgres-fullstack'
+  | 'mysql-fullstack'
+  | 'api-only';
+
+export type CicdProvider = 'github' | 'gitlab';
+export type CicdStack = 'node-react' | 'dotnet' | 'tauri';
+
+export interface CreateRemoteRepoResult {
+  success: boolean;
+  cloneUrl: string;
+  htmlUrl: string;
+  message: string;
+}
+
+export async function generateDockerCompose(
+  targetDir: string,
+  preset: DockerComposePreset,
+  projectName: string,
+  apiPort = 3001,
+  frontendPort = 5173
+): Promise<string> {
+  return invokeIpc<string>('generate_docker_compose', {
+    targetDir,
+    preset,
+    projectName,
+    apiPort,
+    frontendPort,
+  });
+}
+
+export async function syncTauriIconsToProject(
+  targetDir: string,
+  customIconPath?: string | null
+): Promise<number> {
+  return invokeIpc<number>('sync_tauri_icons_to_project', {
+    targetDir,
+    customIconPath: customIconPath || null,
+  });
+}
+
+export async function generateCicdPipeline(
+  targetDir: string,
+  provider: CicdProvider,
+  stack: CicdStack
+): Promise<string> {
+  return invokeIpc<string>('generate_cicd_pipeline', { targetDir, provider, stack });
+}
+
+export async function createRemoteGitRepo(params: {
+  provider: CicdProvider;
+  token: string;
+  repoName: string;
+  isPrivate: boolean;
+  targetDir?: string;
+  gitlabBaseUrl?: string;
+}): Promise<CreateRemoteRepoResult> {
+  return invokeIpc<CreateRemoteRepoResult>('create_remote_git_repo', {
+    provider: params.provider,
+    token: params.token,
+    repoName: params.repoName,
+    isPrivate: params.isPrivate,
+    targetDir: params.targetDir || null,
+    gitlabBaseUrl: params.gitlabBaseUrl || null,
+  });
+}
+
+export type DeployProtocol = 'ftp' | 'ftps' | 'sftp';
+
+export interface DeployProfile {
+  id: string;
+  name: string;
+  protocol: DeployProtocol;
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  remotePath: string;
+  healthCheckUrl?: string | null;
+  lastDeployedAtMs?: number | null;
+}
+
+export interface DetectDeployFilesResult {
+  buildRoot: string;
+  fileCount: number;
+  totalSizeKb: number;
+  sampleFiles: string[];
+}
+
+export interface FtpActionResult {
+  success: boolean;
+  uploadedCount: number;
+  failedCount: number;
+  message: string;
+}
+
+export interface HealthCheckResult {
+  ok: boolean;
+  status: number;
+  latencyMs: number;
+  message: string;
+}
+
+export async function listDeployProfiles(): Promise<DeployProfile[]> {
+  if (!isTauriRuntime()) return [];
+  return invokeIpc<DeployProfile[]>('list_deploy_profiles');
+}
+
+export async function saveDeployProfile(profile: DeployProfile): Promise<DeployProfile[]> {
+  return invokeIpc<DeployProfile[]>('save_deploy_profile', { profile });
+}
+
+export async function deleteDeployProfile(id: string): Promise<DeployProfile[]> {
+  return invokeIpc<DeployProfile[]>('delete_deploy_profile', { id });
+}
+
+export async function detectDeployFiles(targetDir: string): Promise<DetectDeployFilesResult> {
+  return invokeIpc<DetectDeployFilesResult>('detect_deploy_files', { targetDir });
+}
+
+export async function testFtpConnection(profile: DeployProfile): Promise<FtpActionResult> {
+  return invokeIpc<FtpActionResult>('test_ftp_connection', { profile });
+}
+
+export async function uploadDeployFiles(
+  targetDir: string,
+  profile: DeployProfile
+): Promise<FtpActionResult> {
+  return invokeIpc<FtpActionResult>('upload_deploy_files', { targetDir, profile });
+}
+
+export async function checkDeploymentHealth(url: string): Promise<HealthCheckResult> {
+  return invokeIpc<HealthCheckResult>('check_deployment_health', { url });
+}

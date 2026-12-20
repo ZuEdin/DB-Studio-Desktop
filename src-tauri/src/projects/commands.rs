@@ -229,3 +229,17 @@ pub fn take_pending_access_file(state: State<'_, PendingAccessFile>) -> Result<O
 pub fn read_dropped_file_bytes(file_path: String) -> Result<AccessOpenPayload, String> {
   build_access_payload(&file_path)
 }
+
+#[tauri::command]
+pub fn write_text_file(target_path: String, content: String) -> Result<String, String> {
+  let path = PathBuf::from(&target_path);
+  if let Some(parent) = path.parent() {
+    if !parent.exists() {
+      fs::create_dir_all(parent)
+        .map_err(|e| format!("Konnte Zielordner nicht anlegen: {e}"))?;
+    }
+  }
+  fs::write(&path, content)
+    .map_err(|e| format!("Datei konnte nicht geschrieben werden ({target_path}): {e}"))?;
+  Ok(target_path)
+}

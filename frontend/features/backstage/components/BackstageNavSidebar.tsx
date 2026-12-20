@@ -7,6 +7,7 @@ import {
   Info, 
   Save, 
   Share2, 
+  Download,
   Printer, 
   XSquare, 
   UserCircle2, 
@@ -25,6 +26,7 @@ export type BackstageTabType =
   | 'feedback_bug'
   | 'speichern' 
   | 'speichern_unter' 
+  | 'export'
   | 'drucken' 
   | 'konto' 
   | 'optionen';
@@ -163,6 +165,18 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
               </button>
 
               <button
+                onClick={() => onSelectTab('export')}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === 'export'
+                    ? 'bg-[#333333] text-white border-l-3 border-indigo-500 font-semibold'
+                    : 'hover:bg-[#2c2c2c] hover:text-white text-neutral-300'
+                }`}
+              >
+                <Download size={16} className={activeTab === 'export' ? 'text-indigo-400' : 'text-neutral-400'} />
+                <span>Export</span>
+              </button>
+
+              <button
                 onClick={() => onSelectTab('drucken')}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
                   activeTab === 'drucken'
@@ -171,7 +185,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
                 }`}
               >
                 <Printer size={16} className={activeTab === 'drucken' ? 'text-indigo-400' : 'text-neutral-400'} />
-                <span>Drucken & Export</span>
+                <span>Drucken</span>
               </button>
 
               <button

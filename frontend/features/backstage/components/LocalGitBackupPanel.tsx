@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Archive, GitBranch, GitCommit, DownloadCloud, UploadCloud, RefreshCw, Container, Hammer, Activity, Square, Database, Share2 } from 'lucide-react';
+import { Archive, GitBranch, GitCommit, DownloadCloud, UploadCloud, RefreshCw, Container, Hammer, Activity, Square, Database, Share2, Image } from 'lucide-react';
 import {
   BackupEntry,
   buildLocalTauriApp,
   createLocalBackup,
+  DockerComposePreset,
+  generateDockerCompose,
   listLocalBackups,
   listRunningProcesses,
   localGitCommit,
@@ -16,6 +18,7 @@ import {
   runDockerCompose,
   RunningProcessInfo,
   stopLocalRunner,
+  syncTauriIconsToProject,
 } from '../../../services/localOpsService';
 import { sqliteSyncProjectTables } from '../../../services/nativeDbService';
 import { getLanServerStatus, LanServerStatus, startLanTeamServer, stopLanTeamServer } from '../../../services/lanServerService';
@@ -36,6 +39,7 @@ export const LocalGitBackupPanel: React.FC = () => {
   const [commitMsg, setCommitMsg] = useState('DB Studio Pro Update');
   const [cloneUrl, setCloneUrl] = useState('');
   const [remoteUrl, setRemoteUrl] = useState('');
+  const [dockerPreset, setDockerPreset] = useState<DockerComposePreset>('sqlite-fullstack');
   const [busy, setBusy] = useState<string | null>(null);
 
   const refreshBackups = useCallback(async () => {
@@ -273,12 +277,56 @@ export const LocalGitBackupPanel: React.FC = () => {
                   </div>
                 </>
               )}
+              <select
+                value={dockerPreset}
+                onChange={(e) => setDockerPreset(e.target.value as DockerComposePreset)}
+                className="px-2 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
+              >
+                <option value="sqlite-fullstack">Docker: SQLite Fullstack</option>
+                <option value="postgres-fullstack">Docker: PostgreSQL + API + UI</option>
+                <option value="mysql-fullstack">Docker: MySQL + API + UI</option>
+                <option value="api-only">Docker: Nur API</option>
+              </select>
+              <button
+                onClick={() =>
+                  void runGitAction('docker compose yml', async () => {
+                    const p = await generateDockerCompose(
+                      deployDir,
+                      dockerPreset,
+                      store.projectName || 'dbstudio-app',
+                      store.backendConfig?.port || 3001,
+                      store.backendConfig?.frontendPort || 5173
+                    );
+                    return { success: true, stdout: `docker-compose.yml erstellt: ${p}`, stderr: '' };
+                  })
+                }
+                disabled={busy !== null}
+                className="px-2.5 py-1.5 rounded bg-cyan-800 hover:bg-cyan-700 text-white text-xs flex items-center gap-1"
+              >
+                <Container size={12} /> Compose erzeugen
+              </button>
               <button
                 onClick={() => void runGitAction('docker up', () => runDockerCompose(deployDir, 'up'))}
                 disabled={busy !== null}
                 className="px-2.5 py-1.5 rounded bg-cyan-700 hover:bg-cyan-600 text-white text-xs flex items-center gap-1"
               >
                 <Container size={12} /> Docker Up
+              </button>
+              <button
+                onClick={() =>
+                  void runGitAction('icon sync', async () => {
+                    const count = await syncTauriIconsToProject(deployDir);
+                    return {
+                      success: true,
+                      stdout: `${count} Tauri-Icon(s) nach src-tauri/icons synchronisiert.`,
+                      stderr: '',
+                    };
+                  })
+                }
+                disabled={busy !== null}
+                className="px-2.5 py-1.5 rounded bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs flex items-center gap-1"
+              >
+                <Image size={12} /> Icons sync
               </button>
               <button
                 onClick={() => void runGitAction('tauri build', () => buildLocalTauriApp(deployDir))}

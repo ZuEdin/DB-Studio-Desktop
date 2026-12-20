@@ -1,4 +1,5 @@
 pub mod backups;
+pub mod ftp_deploy;
 pub mod git;
 pub mod packaging;
 pub mod process_manager;

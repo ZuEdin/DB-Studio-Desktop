@@ -31,7 +31,7 @@ pub struct SqliteQueryResult {
   pub rows_affected: usize,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncFieldDef {
   pub name: String,
@@ -40,7 +40,7 @@ pub struct SyncFieldDef {
   pub is_primary_key: Option<bool>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncTablePayload {
   pub name: String,
@@ -210,15 +210,12 @@ pub fn sqlite_execute_query(
   }
 }
 
-#[tauri::command]
-pub fn sqlite_sync_project_tables(
-  app: AppHandle,
-  project_name: String,
+fn sync_tables_to_sqlite_path(
+  sqlite_path: &Path,
   tables: Vec<SyncTablePayload>,
 ) -> Result<String, String> {
-  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
-  let mut conn = Connection::open(&sqlite_path)
-    .map_err(|e| format!("Konnte Projekt-SQLite nicht öffnen: {e}"))?;
+  let mut conn = Connection::open(sqlite_path)
+    .map_err(|e| format!("Konnte SQLite-Datei nicht öffnen: {e}"))?;
 
   let tx = conn.transaction().map_err(|e| format!("Transaktionsfehler: {e}"))?;
 
@@ -280,6 +277,33 @@ pub fn sqlite_sync_project_tables(
 
   tx.commit().map_err(|e| format!("Commit Fehler: {e}"))?;
   Ok(sqlite_path.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub fn sqlite_sync_project_tables(
+  app: AppHandle,
+  project_name: String,
+  tables: Vec<SyncTablePayload>,
+) -> Result<String, String> {
+  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
+  sync_tables_to_sqlite_path(&sqlite_path, tables)
+}
+
+#[tauri::command]
+pub fn sqlite_export_to_file(
+  target_path: String,
+  tables: Vec<SyncTablePayload>,
+) -> Result<String, String> {
+  let path = PathBuf::from(&target_path);
+  if let Some(parent) = path.parent() {
+    if !parent.exists() {
+      let _ = fs::create_dir_all(parent);
+    }
+  }
+  if path.exists() {
+    let _ = fs::remove_file(&path);
+  }
+  sync_tables_to_sqlite_path(&path, tables)
 }
 
 #[tauri::command]

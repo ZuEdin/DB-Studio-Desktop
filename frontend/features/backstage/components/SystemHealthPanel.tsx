@@ -1,0 +1,219 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Activity,
+  CheckCircle2,
+  Cpu,
+  Power,
+  RefreshCw,
+  Skull,
+  XCircle,
+} from 'lucide-react';
+import {
+  EnvironmentHealth,
+  getEnvironmentHealth,
+  getWindowsAutostart,
+  killPortProcess,
+  setWindowsAutostart,
+} from '../../../services/localOpsService';
+import { isTauriRuntime } from '../../../services/tauriIpc';
+import { useUIStore } from '../../../stores/useUIStore';
+
+export const SystemHealthPanel: React.FC = () => {
+  const ui = useUIStore();
+  const [health, setHealth] = useState<EnvironmentHealth | null>(null);
+  const [loadingHealth, setLoadingHealth] = useState(false);
+  const [autostart, setAutostart] = useState(false);
+  const [autostartBusy, setAutostartBusy] = useState(false);
+  const [portInput, setPortInput] = useState('5173');
+  const [portBusy, setPortBusy] = useState(false);
+  const [portMessage, setPortMessage] = useState<string | null>(null);
+
+  const refreshAll = useCallback(async () => {
+    if (!isTauriRuntime()) return;
+    setLoadingHealth(true);
+    try {
+      const [h, auto] = await Promise.all([
+        getEnvironmentHealth(),
+        getWindowsAutostart().catch(() => false),
+      ]);
+      setHealth(h);
+      setAutostart(auto);
+    } catch (err: any) {
+      ui.addToast(`System-Check fehlgeschlagen: ${err?.message || err}`, 'error');
+    } finally {
+      setLoadingHealth(false);
+    }
+  }, [ui]);
+
+  useEffect(() => {
+    void refreshAll();
+  }, [refreshAll]);
+
+  const handleToggleAutostart = async () => {
+    if (!isTauriRuntime() || autostartBusy) return;
+    setAutostartBusy(true);
+    try {
+      const next = await setWindowsAutostart(!autostart);
+      setAutostart(next);
+      ui.addToast(
+        next ? 'Windows-Autostart aktiviert.' : 'Windows-Autostart deaktiviert.',
+        'success'
+      );
+    } catch (err: any) {
+      ui.addToast(`Autostart-Fehler: ${err?.message || err}`, 'error');
+    } finally {
+      setAutostartBusy(false);
+    }
+  };
+
+  const handleKillPort = async () => {
+    const portNum = Number(portInput);
+    if (!Number.isInteger(portNum) || portNum <= 0 || portNum > 65535) {
+      ui.addToast('Bitte einen gültigen Port (1–65535) eingeben.', 'warning');
+      return;
+    }
+    setPortBusy(true);
+    setPortMessage(null);
+    try {
+      const res = await killPortProcess(portNum);
+      setPortMessage(res.message);
+      ui.addToast(res.message, res.killedCount > 0 ? 'success' : 'info');
+    } catch (err: any) {
+      const msg = err?.message || String(err);
+      setPortMessage(msg);
+      ui.addToast(`Port-Freigabe fehlgeschlagen: ${msg}`, 'error');
+    } finally {
+      setPortBusy(false);
+    }
+  };
+
+  if (!isTauriRuntime()) {
+    return null;
+  }
+
+  const tools = health
+    ? [
+        {
+          label: '.NET SDK',
+          installed: health.dotnetSdk.installed,
+          version: health.dotnetSdk.version
+            ? `${health.dotnetSdk.version}${health.dotnetSdk.sdks.length > 1 ? ` (+${health.dotnetSdk.sdks.length - 1})` : ''}`
+            : null,
+        },
+        { label: 'Node.js', installed: health.nodejs.installed, version: health.nodejs.version },
+        { label: 'npm', installed: health.npm.installed, version: health.npm.version },
+        { label: 'Docker', installed: health.docker.installed, version: health.docker.version },
+        { label: 'Git', installed: health.git.installed, version: health.git.version },
+        { label: 'Rust (rustc)', installed: health.rust.installed, version: health.rust.version },
+      ]
+    : [];
+
+  return (
+    <div className="p-5 rounded-xl bg-[#333333] border border-[#444444] space-y-5">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Cpu size={16} className="text-emerald-400" />
+          <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+            System-Diagnose, Port-Killer &amp; Windows-Autostart
+          </h3>
+          {health?.osPlatform && (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#252525] border border-[#444444] text-neutral-300">
+              {health.osPlatform}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => void refreshAll()}
+          disabled={loadingHealth}
+          className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
+        >
+          <RefreshCw size={12} className={loadingHealth ? 'animate-spin' : ''} />
+          <span>{loadingHealth ? 'Prüfe...' : 'Erneut prüfen'}</span>
+        </button>
+      </div>
+
+      {/* SDK & Tool Status Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {tools.map((tool) => (
+          <div
+            key={tool.label}
+            className="p-3 rounded-lg bg-[#2a2a2a] border border-[#404040] flex items-center justify-between gap-2"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {tool.installed ? (
+                <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+              ) : (
+                <XCircle size={14} className="text-neutral-500 shrink-0" />
+              )}
+              <span className="text-xs font-semibold text-neutral-100 truncate">{tool.label}</span>
+            </div>
+            <span
+              className={`text-[11px] font-mono truncate ${
+                tool.installed ? 'text-emerald-300' : 'text-neutral-500'
+              }`}
+              title={tool.version || 'Nicht installiert'}
+            >
+              {tool.installed ? tool.version || 'Installiert' : 'Fehlt'}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Port-Blocker freigeben + Windows-Autostart */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+        <div className="p-3.5 rounded-lg bg-[#2a2a2a] border border-[#404040] space-y-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-white">
+            <Activity size={14} className="text-amber-400" />
+            <span>Belegten Port freigeben (Port-Killer)</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min={1}
+              max={65535}
+              value={portInput}
+              onChange={(e) => setPortInput(e.target.value)}
+              placeholder="5173"
+              className="w-28 px-2.5 py-1.5 rounded bg-[#222222] border border-[#4a4a4a] text-xs font-mono text-neutral-100"
+            />
+            <button
+              type="button"
+              onClick={() => void handleKillPort()}
+              disabled={portBusy}
+              className="px-3 py-1.5 rounded bg-amber-700 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Skull size={13} />
+              <span>{portBusy ? 'Beende...' : 'Port freigeben'}</span>
+            </button>
+          </div>
+          {portMessage && <p className="text-[11px] text-neutral-300">{portMessage}</p>}
+        </div>
+
+        <div className="p-3.5 rounded-lg bg-[#2a2a2a] border border-[#404040] flex items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-white">
+              <Power size={14} className="text-indigo-400" />
+              <span>Windows-Autostart</span>
+            </div>
+            <p className="text-[11px] text-neutral-400">
+              DB Studio Pro automatisch beim Anmelden an Windows starten.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleToggleAutostart()}
+            disabled={autostartBusy}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+              autostart
+                ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30'
+                : 'bg-[#383838] border-[#4e4e4e] text-neutral-300 hover:bg-[#444444]'
+            }`}
+          >
+            {autostart ? 'Aktiviert' : 'Deaktiviert'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
