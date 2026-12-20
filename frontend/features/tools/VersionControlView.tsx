@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { History, RefreshCw, GitPullRequest, GitBranch, GitCommit, DownloadCloud, UploadCloud } from 'lucide-react';
-import { isTauriRuntime } from '../../services/tauriIpc';
+import { invokeIpc, isTauriRuntime } from '../../services/tauriIpc';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
 import {
@@ -98,6 +98,15 @@ export const VersionControlView: React.FC = () => {
   useEffect(() => {
     void refreshLocalGit();
   }, [deployDir]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    void invokeIpc<string | null>('load_secure_secret', { key: `git_pat_${repoProvider}` })
+      .then((val) => {
+        if (val) setRepoToken(val);
+      })
+      .catch(() => {});
+  }, [repoProvider]);
 
   const runLocalGit = async (label: string, fn: () => Promise<{ success: boolean; stdout: string; stderr: string }>) => {
     if (!deployDir) {
@@ -318,6 +327,10 @@ export const VersionControlView: React.FC = () => {
                           disabled={localGitBusy || !repoName.trim() || !repoToken.trim()}
                           onClick={() =>
                             void runLocalGit('create-repo', async () => {
+                              await invokeIpc('save_secure_secret', {
+                                key: `git_pat_${repoProvider}`,
+                                value: repoToken,
+                              }).catch(() => {});
                               const res = await createRemoteGitRepo({
                                 provider: repoProvider,
                                 token: repoToken,

@@ -213,6 +213,8 @@ export interface BackendConfig {
   environments?: EnvironmentConfig[];
   apiBaseUrl?: string;
   localDeployDir?: string;
+  onlineConnectionId?: string;
+  onlineLiveMode?: boolean;
   runtimeMode?: boolean;
   startFormId?: string;
   whitelabel?: WhitelabelConfig;

@@ -85,3 +85,116 @@ export async function sqliteQueryProjectPage(
     offset,
   });
 }
+
+export type OnlineDbEngine = 'postgres' | 'mysql' | 'mssql';
+export type OnlineSslMode = 'disable' | 'prefer' | 'require';
+
+export interface DbConnectionProfile {
+  id: string;
+  name: string;
+  engine: OnlineDbEngine;
+  host: string;
+  port: number;
+  database: string;
+  username: string;
+  password: string;
+  sslMode: OnlineSslMode;
+  readOnly: boolean;
+  sshEnabled: boolean;
+  sshHost?: string | null;
+  sshPort?: number | null;
+  sshUser?: string | null;
+  sshKeyPath?: string | null;
+  lastConnectedAtMs?: number | null;
+}
+
+export interface SqlSafetyCheckResult {
+  allowed: boolean;
+  requiresConfirmation: boolean;
+  isReadOnlyQuery: boolean;
+  reason?: string | null;
+}
+
+export interface OnlineTestResult {
+  success: boolean;
+  latencyMs: number;
+  serverVersion: string;
+  message: string;
+}
+
+export interface OnlineColumnMeta {
+  name: string;
+  colType: string;
+  isPrimaryKey: boolean;
+  allowNull: boolean;
+}
+
+export interface OnlineTableMeta {
+  name: string;
+  fields: OnlineColumnMeta[];
+}
+
+export interface OnlineQueryResult {
+  columns: string[];
+  rows: Record<string, any>[];
+  rowsAffected: number;
+  latencyMs: number;
+}
+
+export async function listDbConnections(): Promise<DbConnectionProfile[]> {
+  if (!isTauriRuntime()) return [];
+  return invokeIpc<DbConnectionProfile[]>('list_db_connections');
+}
+
+export async function saveDbConnection(
+  profile: DbConnectionProfile
+): Promise<DbConnectionProfile[]> {
+  return invokeIpc<DbConnectionProfile[]>('save_db_connection', { profile });
+}
+
+export async function deleteDbConnection(id: string): Promise<DbConnectionProfile[]> {
+  return invokeIpc<DbConnectionProfile[]>('delete_db_connection', { id });
+}
+
+export async function checkSqlSafety(
+  sql: string,
+  readOnly: boolean
+): Promise<SqlSafetyCheckResult> {
+  return invokeIpc<SqlSafetyCheckResult>('check_sql_safety', { sql, readOnly });
+}
+
+export async function onlineDbTestConnection(
+  profile: DbConnectionProfile
+): Promise<OnlineTestResult> {
+  return invokeIpc<OnlineTestResult>('online_db_test_connection', { profile });
+}
+
+export async function onlineDbInspectSchema(
+  profile: DbConnectionProfile
+): Promise<OnlineTableMeta[]> {
+  return invokeIpc<OnlineTableMeta[]>('online_db_inspect_schema', { profile });
+}
+
+export async function onlineDbQuery(
+  profile: DbConnectionProfile,
+  sql: string,
+  allowDestructive = false
+): Promise<OnlineQueryResult> {
+  return invokeIpc<OnlineQueryResult>('online_db_query', {
+    profile,
+    sql,
+    allowDestructive,
+  });
+}
+
+export async function onlineDbImportTables(
+  profile: DbConnectionProfile,
+  tableNames: string[],
+  limitPerTable = 500
+): Promise<any[]> {
+  return invokeIpc<any[]>('online_db_import_tables', {
+    profile,
+    tableNames,
+    limitPerTable,
+  });
+}

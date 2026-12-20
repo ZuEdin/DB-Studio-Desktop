@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { listen } from '@tauri-apps/api/event';
 import {
   Activity,
   FolderSearch,
@@ -6,11 +7,13 @@ import {
   Loader2,
   Plus,
   Save,
+  Square,
   Trash2,
   UploadCloud,
   Wifi,
 } from 'lucide-react';
 import {
+  cancelFtpUpload,
   checkDeploymentHealth,
   deleteDeployProfile,
   DeployProfile,
@@ -48,6 +51,7 @@ export const FtpDeployPanel: React.FC = () => {
   const [form, setForm] = useState<DeployProfile>(emptyProfile);
   const [detected, setDetected] = useState<DetectDeployFilesResult | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{ percent: number; message: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const loadProfiles = useCallback(async () => {
@@ -66,6 +70,24 @@ export const FtpDeployPanel: React.FC = () => {
   useEffect(() => {
     void loadProfiles();
   }, [loadProfiles]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let unlisten: (() => void) | undefined;
+    void listen<{ percent: number; message: string; done: boolean }>('upload-progress', (ev) => {
+      if (!ev.payload) return;
+      if (ev.payload.done) {
+        setUploadProgress(null);
+      } else {
+        setUploadProgress({ percent: ev.payload.percent, message: ev.payload.message });
+      }
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, []);
 
   if (!isTauriRuntime()) {
     return null;
@@ -338,6 +360,15 @@ export const FtpDeployPanel: React.FC = () => {
           )}
           <span>{busy === 'upload' ? 'Lade hoch...' : 'Jetzt hochladen'}</span>
         </button>
+        {busy === 'upload' && (
+          <button
+            type="button"
+            onClick={() => void cancelFtpUpload()}
+            className="px-2.5 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white text-xs flex items-center gap-1 cursor-pointer"
+          >
+            <Square size={12} /> Upload abbrechen
+          </button>
+        )}
         <button
           type="button"
           onClick={() => void handleHealthCheck()}
@@ -347,6 +378,21 @@ export const FtpDeployPanel: React.FC = () => {
           <Activity size={12} /> Health-Check
         </button>
       </div>
+
+      {uploadProgress && (
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[11px] text-neutral-300">
+            <span className="truncate">{uploadProgress.message}</span>
+            <span className="font-mono font-bold text-emerald-400">{uploadProgress.percent}%</span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-[#222222] overflow-hidden">
+            <div
+              className="h-full bg-emerald-500 transition-all duration-200"
+              style={{ width: `${Math.max(4, uploadProgress.percent)}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {statusMsg && (
         <div

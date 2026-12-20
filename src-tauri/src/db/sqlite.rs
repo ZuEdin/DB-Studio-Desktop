@@ -1,5 +1,5 @@
 use crate::projects::paths::sanitize_filename;
-use rusqlite::{params_from_iter, types::ValueRef, Connection};
+use rusqlite::{params_from_iter, types::{Value as SqlValue, ValueRef}, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::fs;
@@ -259,13 +259,23 @@ fn sync_tables_to_sqlite_path(
         .map_err(|e| format!("INSERT Prepare Fehler ({tbl}): {e}"))?;
 
       for row in rows {
-        let vals: Vec<String> = table
+        let vals: Vec<SqlValue> = table
           .fields
           .iter()
           .map(|f| match row.get(&f.name) {
-            Some(Value::String(s)) => s.clone(),
-            Some(Value::Null) | None => String::new(),
-            Some(other) => other.to_string(),
+            Some(Value::Null) | None => SqlValue::Null,
+            Some(Value::Bool(b)) => SqlValue::Integer(if *b { 1 } else { 0 }),
+            Some(Value::Number(n)) => {
+              if let Some(i) = n.as_i64() {
+                SqlValue::Integer(i)
+              } else if let Some(f) = n.as_f64() {
+                SqlValue::Real(f)
+              } else {
+                SqlValue::Text(n.to_string())
+              }
+            }
+            Some(Value::String(s)) => SqlValue::Text(s.clone()),
+            Some(other) => SqlValue::Text(other.to_string()),
           })
           .collect();
         stmt

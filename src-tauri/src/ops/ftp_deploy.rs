@@ -1,9 +1,31 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
+
+static UPLOAD_CANCELLED: AtomicBool = AtomicBool::new(false);
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UploadProgressEvent {
+  pub current: usize,
+  pub total: usize,
+  pub file: String,
+  pub percent: u8,
+  pub done: bool,
+  pub cancelled: bool,
+  pub message: String,
+}
+
+#[tauri::command]
+pub fn cancel_ftp_upload() -> bool {
+  UPLOAD_CANCELLED.store(true, Ordering::Relaxed);
+  true
+}
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -66,13 +88,27 @@ fn load_profiles_inner(app: &AppHandle) -> Result<Vec<DeployProfile>, String> {
     return Ok(Vec::new());
   }
   let raw = fs::read_to_string(&path).map_err(|e| format!("Profile konnten nicht gelesen werden: {e}"))?;
-  serde_json::from_str::<Vec<DeployProfile>>(&raw)
-    .map_err(|e| format!("Profile-JSON ungültig: {e}"))
+  let mut list = serde_json::from_str::<Vec<DeployProfile>>(&raw)
+    .map_err(|e| format!("Profile-JSON ungültig: {e}"))?;
+  for p in &mut list {
+    if !p.password.is_empty() {
+      if let Ok(plain) = crate::system::files_secrets::unprotect_secret_dpapi(&p.password) {
+        p.password = plain;
+      }
+    }
+  }
+  Ok(list)
 }
 
 fn save_profiles_inner(app: &AppHandle, profiles: &[DeployProfile]) -> Result<(), String> {
   let path = resolve_profiles_path(app)?;
-  let json = serde_json::to_string_pretty(profiles)
+  let mut encrypted_list = profiles.to_vec();
+  for p in &mut encrypted_list {
+    if !p.password.is_empty() {
+      p.password = crate::system::files_secrets::protect_secret_dpapi(&p.password)?;
+    }
+  }
+  let json = serde_json::to_string_pretty(&encrypted_list)
     .map_err(|e| format!("Profile konnten nicht serialisiert werden: {e}"))?;
   fs::write(&path, json).map_err(|e| format!("Profile konnten nicht gespeichert werden: {e}"))
 }
@@ -231,11 +267,12 @@ Write-Output 'Verbindung erfolgreich'
 }
 
 #[tauri::command]
-pub fn upload_deploy_files(
+pub async fn upload_deploy_files(
   app: AppHandle,
   target_dir: String,
   profile: DeployProfile,
 ) -> Result<FtpActionResult, String> {
+  UPLOAD_CANCELLED.store(false, Ordering::Relaxed);
   let dir = PathBuf::from(&target_dir);
   if !dir.exists() {
     return Err(format!("Zielordner existiert nicht: {target_dir}"));
@@ -246,6 +283,20 @@ pub fn upload_deploy_files(
   if files.is_empty() {
     return Err("Keine Dateien im Build-Ordner zum Hochladen gefunden.".to_string());
   }
+
+  let total_files = files.len();
+  let _ = app.emit(
+    "upload-progress",
+    UploadProgressEvent {
+      current: 0,
+      total: total_files,
+      file: String::new(),
+      percent: 0,
+      done: false,
+      cancelled: false,
+      message: format!("Starte Upload von {total_files} Datei(en)..."),
+    },
+  );
 
   let proto = profile.protocol.to_lowercase();
   if proto == "sftp" {
@@ -269,11 +320,23 @@ pub fn upload_deploy_files(
       let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
       return Err(format!("SFTP-Upload fehlgeschlagen (SSH-Key erforderlich): {err}"));
     }
+    let _ = app.emit(
+      "upload-progress",
+      UploadProgressEvent {
+        current: total_files,
+        total: total_files,
+        file: String::new(),
+        percent: 100,
+        done: true,
+        cancelled: false,
+        message: format!("{total_files} Datei(en) per SFTP hochgeladen."),
+      },
+    );
     return Ok(FtpActionResult {
       success: true,
-      uploaded_count: files.len(),
+      uploaded_count: total_files,
       failed_count: 0,
-      message: format!("{} Datei(en) per SFTP hochgeladen.", files.len()),
+      message: format!("{total_files} Datei(en) per SFTP hochgeladen."),
     });
   }
 
@@ -313,6 +376,8 @@ if ($items -isnot [System.Array]) {{ $items = @($items) }}
 $createdDirs = @{{}}
 $uploaded = 0
 $failed = 0
+$idx = 0
+$total = $items.Count
 
 function Ensure-FtpDir([string]$dirRel) {{
   if (-not $dirRel) {{ return }}
@@ -339,8 +404,9 @@ $basePrefix = '{esc_remote}'
 if ($basePrefix) {{ Ensure-FtpDir $basePrefix }}
 
 foreach ($it in $items) {{
+  $idx++
+  $rel = ($it.relPath + '').TrimStart('/')
   try {{
-    $rel = ($it.relPath + '').TrimStart('/')
     $fullRel = if ($basePrefix) {{ "$basePrefix/$rel" }} else {{ $rel }}
     $slashIdx = $fullRel.LastIndexOf('/')
     if ($slashIdx -gt 0) {{
@@ -354,34 +420,113 @@ foreach ($it in $items) {{
   }} catch {{
     $failed++
   }}
+  Write-Output "PROGRESS|$idx|$total|$rel"
 }}
-Write-Output "$uploaded|$failed"
+Write-Output "DONE|$uploaded|$failed"
 "#
   );
 
-  let out = run_ps_silent(&script);
-  let _ = fs::remove_file(&tmp_json);
+  let app_clone = app.clone();
+  let tmp_clone = tmp_json.clone();
+  let profile_id = profile.id.clone();
 
-  let raw = out?;
-  let parts: Vec<&str> = raw.trim().split('|').collect();
-  let uploaded_count = parts.first().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
-  let failed_count = parts.get(1).and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+  let res = tauri::async_runtime::spawn_blocking(move || -> Result<(usize, usize, bool), String> {
+    let mut cmd = Command::new("powershell");
+    cmd
+      .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+      .stdout(Stdio::piped())
+      .stderr(Stdio::piped());
+    #[cfg(target_os = "windows")]
+    {
+      use std::os::windows::process::CommandExt;
+      cmd.creation_flags(0x08000000);
+    }
 
-  if uploaded_count > 0 {
+    let mut child = cmd
+      .spawn()
+      .map_err(|e| format!("PowerShell-Upload konnte nicht gestartet werden: {e}"))?;
+
+    let mut uploaded = 0usize;
+    let mut failed = 0usize;
+    let mut cancelled = false;
+
+    if let Some(stdout) = child.stdout.take() {
+      let reader = BufReader::new(stdout);
+      for line in reader.lines().map_while(Result::ok) {
+        if UPLOAD_CANCELLED.load(Ordering::Relaxed) {
+          cancelled = true;
+          let _ = child.kill();
+          break;
+        }
+        if let Some(rest) = line.strip_prefix("PROGRESS|") {
+          let parts: Vec<&str> = rest.splitn(3, '|').collect();
+          let cur = parts.first().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+          let tot = parts.get(1).and_then(|s| s.parse::<usize>().ok()).unwrap_or(total_files).max(1);
+          let file_rel = parts.get(2).copied().unwrap_or_default().to_string();
+          let pct = ((cur * 100) / tot).min(100) as u8;
+          let _ = app_clone.emit(
+            "upload-progress",
+            UploadProgressEvent {
+              current: cur,
+              total: tot,
+              file: file_rel.clone(),
+              percent: pct,
+              done: false,
+              cancelled: false,
+              message: format!("Lade hoch ({cur}/{tot}): {file_rel}"),
+            },
+          );
+        } else if let Some(rest) = line.strip_prefix("DONE|") {
+          let parts: Vec<&str> = rest.split('|').collect();
+          uploaded = parts.first().and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+          failed = parts.get(1).and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+        }
+      }
+    }
+
+    let _ = child.wait();
+    let _ = fs::remove_file(&tmp_clone);
+    Ok((uploaded, failed, cancelled))
+  })
+  .await
+  .map_err(|e| format!("Upload-Task-Fehler: {e}"))??;
+
+  let (uploaded_count, failed_count, was_cancelled) = res;
+
+  if uploaded_count > 0 && !was_cancelled {
     let now_ms = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
     if let Ok(mut list) = load_profiles_inner(&app) {
-      if let Some(p) = list.iter_mut().find(|x| x.id == profile.id) {
+      if let Some(p) = list.iter_mut().find(|x| x.id == profile_id) {
         p.last_deployed_at_ms = Some(now_ms);
         let _ = save_profiles_inner(&app, &list);
       }
     }
   }
 
+  let msg = if was_cancelled {
+    "FTP-Upload vom Benutzer abgebrochen.".to_string()
+  } else {
+    format!("{uploaded_count} Datei(en) hochgeladen, {failed_count} fehlgeschlagen.")
+  };
+
+  let _ = app.emit(
+    "upload-progress",
+    UploadProgressEvent {
+      current: if was_cancelled { 0 } else { total_files },
+      total: total_files,
+      file: String::new(),
+      percent: if was_cancelled { 0 } else { 100 },
+      done: true,
+      cancelled: was_cancelled,
+      message: msg.clone(),
+    },
+  );
+
   Ok(FtpActionResult {
-    success: failed_count == 0 && uploaded_count > 0,
+    success: !was_cancelled && failed_count == 0 && uploaded_count > 0,
     uploaded_count,
     failed_count,
-    message: format!("{uploaded_count} Datei(en) hochgeladen, {failed_count} fehlgeschlagen."),
+    message: msg,
   })
 }
 

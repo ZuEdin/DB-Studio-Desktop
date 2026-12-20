@@ -169,3 +169,45 @@ Dieses Dokument fasst den aktuellen Stand der Tauri-v2-Desktop-Integration sowie
 ### 🔴 Hoher Aufwand
 - [x] **FTP / SFTP-Upload & Deployment-Profile**
   - Gespeicherte Deployment-Profile (Host, Port, Pfad, Health-Check-URL), Verbindungstest, Dateierkennung im Build-Ordner und direkter Upload per FTP/SFTP auf Webhosting-Server
+
+---
+
+## 🛡️ Phase 6: Rust-Stabilität & Datensicherheit (nach Aufwand)
+
+### 🟢 Geringer Aufwand
+- [x] **Atomares Speichern für `.dbsp`-Dateien (`projects/commands.rs`)**
+  - Erst in `*.dbsp.tmp` schreiben + `sync_all()`, danach per `fs::rename` atomar ersetzen (verhindert korrupte Projektdateien bei Abstürzen)
+- [x] **Typsicheres SQLite-Binding (`db/sqlite.rs`)**
+  - Native `rusqlite::types::Value`-Bindung (`Null`, `Integer`, `Real`, `Text`) statt pauschaler String-Konvertierung bei `sqlite_sync_project_tables` & `sqlite_export_to_file`
+- [x] **Tauri-HTTP-Fallback für externe Template-Hubs (`externalTemplateService.ts`)**
+  - In `fetchRemoteJson` bei Tauri-Runtime direkt `execute_native_http_request` statt `/api/backend-apis/proxy-fetch` verwenden (CORS-frei ohne Express)
+
+### 🟡 Mittlerer Aufwand
+- [x] **Natives Logfile & Panic-Hook für Release-Diagnose (`lib.rs`)**
+  - `std::panic::set_hook` + rotierendes Logfile unter `DB Studio Pro/logs/app.log` mit Button „Log-Ordner öffnen“ in `OptionenTab.tsx`
+- [x] **Live-Fortschritt & Abbruch für lange Tasks (`Tauri Build`, `FTP Upload`)**
+  - Asynchrone Ausführung mit Live-Events (`upload-progress`, `build-log`) und Abbruch-Button in der UI
+
+### 🔴 Hoher Aufwand
+- [x] **Verschlüsselung gespeicherter Passwörter & Tokens (Windows DPAPI)**
+  - FTP-Passwörter in `deploy_profiles.json` und Git-PATs über Windows DPAPI (`CryptProtectData` / `CryptUnprotectData`) benutzergebunden verschlüsseln
+
+---
+
+## 🌐 Phase 7: Native Online-Datenbank-Treiber (MySQL, PostgreSQL, MS SQL) (nach Aufwand)
+
+### 🟢 Geringer Aufwand
+- [x] **Gespeicherte DB-Verbindungsprofile mit DPAPI-Schutz (`db/connections.rs`)**
+  - CRUD für Server-Profile (`postgres`, `mysql`, `mssql`) inkl. Host, Port, Datenbank, Benutzer, DPAPI-verschlüsseltem Passwort, SSL-Modus und `readOnly`-Flag
+- [x] **SQL-Sicherheits-Guard (Read-Only & Destruktiv-Schutz)**
+  - Blockiert schreibende/destruktive Queries im Read-Only-Modus und verlangt Bestätigung bei `DROP`, `TRUNCATE`, `ALTER` oder `DELETE` ohne `WHERE`
+
+### 🟡 Mittlerer Aufwand
+- [x] **Native Rust-Treiber für PostgreSQL & MySQL/MariaDB (`tokio-postgres` / `mysql_async` oder `sqlx`)**
+  - Verbindungstest, Schema-Inspektion (Tabellen, Spalten, Primär-/Fremdschlüssel), Live-Vorschau (`SELECT ... LIMIT`) und SQL-Ausführung direkt aus DB Studio Pro
+- [x] **Direkt-Import & Live-Sync in `.dbsp` (`LiveDatabaseSyncView.tsx` / `ConnectionSettingsModal.tsx`)**
+  - Tabellen und Datensätze von Online-PostgreSQL/MySQL-Servern direkt ins aktive `.dbsp`-Projekt importieren oder abgleichen
+
+### 🔴 Hoher Aufwand
+- [x] **MS SQL Server Treiber (`tiberius`) & integrierter SSH-Tunnel**
+  - Native Unterstützung für Microsoft SQL Server (T-SQL / Azure SQL) sowie optionaler SSH-Port-Forwarding-Tunnel für geschützte Online-Datenbanken ohne offene DB-Ports

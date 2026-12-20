@@ -2,6 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { DbType } from '../../types/index';
 import { X, Save, Server, Database, User, Key, FileCode, CheckCircle, Globe } from 'lucide-react';
+import { useProjectStore } from '../../stores/useProjectStore';
+import { DbConnectionProfile, listDbConnections } from '../../services/nativeDbService';
+import { isTauriRuntime } from '../../services/tauriIpc';
 
 interface ConnectionSettingsModalProps {
   dbType: DbType;
@@ -19,6 +22,19 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
   const [sqliteFile, setSqliteFile] = useState('app.db');
   const [noSqlUri, setNoSqlUri] = useState('mongodb://localhost:27017');
   const [trusted, setTrusted] = useState(true); // For SQL Server
+  const projectStore = useProjectStore();
+  const [onlineProfiles, setOnlineProfiles] = useState<DbConnectionProfile[]>([]);
+  const [onlineConnectionId, setOnlineConnectionId] = useState(
+    projectStore.backendConfig?.onlineConnectionId || ''
+  );
+  const [onlineLiveMode, setOnlineLiveMode] = useState(
+    Boolean(projectStore.backendConfig?.onlineLiveMode)
+  );
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    void listDbConnections().then(setOnlineProfiles).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!currentConnectionString) return;
@@ -72,6 +88,12 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
               cs = `Server=${server};Database=${database};User Id=${user};Password=${password};TrustServerCertificate=True;`;
           }
       }
+      projectStore.setBackendConfig({
+          ...projectStore.backendConfig,
+          dbConnection: cs,
+          onlineConnectionId: onlineConnectionId || undefined,
+          onlineLiveMode: onlineConnectionId ? onlineLiveMode : false,
+      });
       onSave(cs);
       onClose();
   };
@@ -225,6 +247,41 @@ export const ConnectionSettingsModal: React.FC<ConnectionSettingsModalProps> = (
                     </div>
                 )}
              </>
+          )}
+
+          {isTauriRuntime() && (
+            <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200 space-y-2">
+              <div className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                <Server size={14} className="text-indigo-600" />
+                <span>Direkt Online verbinden (DPAPI-Profil verknüpfen)</span>
+              </div>
+              <p className="text-[11px] text-indigo-700">
+                Verknüpfe ein gespeichertes Online-Profil (Passwort bleibt lokal per DPAPI verschlüsselt, nicht in der .dbsp-Datei).
+              </p>
+              <select
+                value={onlineConnectionId}
+                onChange={(e) => setOnlineConnectionId(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded bg-white border border-indigo-300 text-xs text-slate-800"
+              >
+                <option value="">-- Kein Online-Profil verknüpft --</option>
+                {onlineProfiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.engine.toUpperCase()} · {p.host}/{p.database})
+                  </option>
+                ))}
+              </select>
+              {onlineConnectionId && (
+                <label className="flex items-center gap-2 text-xs text-indigo-900 font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={onlineLiveMode}
+                    onChange={(e) => setOnlineLiveMode(e.target.checked)}
+                    className="accent-indigo-600"
+                  />
+                  <span>Live-Modus direkt aktivieren (Tabellen live vom Server laden)</span>
+                </label>
+              )}
+            </div>
           )}
         </div>
 

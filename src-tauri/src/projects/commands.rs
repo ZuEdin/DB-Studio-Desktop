@@ -5,7 +5,8 @@ use super::paths::{
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::fs;
-use std::path::PathBuf;
+use std::io::Write;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
 
@@ -36,6 +37,39 @@ pub fn build_access_payload(file_path: &str) -> Result<AccessOpenPayload, String
   })
 }
 
+fn write_atomic(target_path: &Path, content: &str) -> Result<(), String> {
+  if let Some(parent) = target_path.parent() {
+    if !parent.exists() {
+      fs::create_dir_all(parent)
+        .map_err(|e| format!("Konnte Zielordner nicht anlegen ({}): {e}", parent.display()))?;
+    }
+  }
+  let tmp_name = format!(
+    "{}.tmp.{}",
+    target_path
+      .file_name()
+      .and_then(|n| n.to_str())
+      .unwrap_or("project"),
+    std::process::id()
+  );
+  let tmp_path = target_path.with_file_name(tmp_name);
+  {
+    let mut file = fs::File::create(&tmp_path)
+      .map_err(|e| format!("Temporäre Datei konnte nicht erstellt werden ({}): {e}", tmp_path.display()))?;
+    file
+      .write_all(content.as_bytes())
+      .map_err(|e| format!("Fehler beim Schreiben der temporären Datei: {e}"))?;
+    file
+      .sync_all()
+      .map_err(|e| format!("Fehler beim Synchronisieren auf Datenträger: {e}"))?;
+  }
+  if let Err(e) = fs::rename(&tmp_path, target_path) {
+    let _ = fs::remove_file(&tmp_path);
+    return Err(format!("Atomares Umbenennen fehlgeschlagen ({}): {e}", target_path.display()));
+  }
+  Ok(())
+}
+
 pub fn save_local_project_inner(app: &AppHandle, project: &Value) -> Result<(), String> {
   let id = project
     .get("id")
@@ -52,8 +86,7 @@ pub fn save_local_project_inner(app: &AppHandle, project: &Value) -> Result<(), 
   let serialized = serde_json::to_string_pretty(project)
     .map_err(|e| format!("Fehler beim Serialisieren des Projekts: {e}"))?;
 
-  fs::write(&target_path, serialized)
-    .map_err(|e| format!("Fehler beim Speichern auf dem PC ({}): {e}", target_path.display()))?;
+  write_atomic(&target_path, &serialized)?;
 
   for old_path in find_all_files_for_id(&dir, id) {
     if old_path != target_path {
@@ -170,8 +203,7 @@ pub fn update_local_project_scope(app: AppHandle, id: String, is_cloud: bool) ->
 
   let serialized = serde_json::to_string_pretty(&parsed)
     .map_err(|e| format!("Fehler beim Serialisieren: {e}"))?;
-  fs::write(&file_path, serialized)
-    .map_err(|e| format!("Fehler beim Schreiben: {e}"))?;
+  write_atomic(&file_path, &serialized)?;
   Ok(())
 }
 
@@ -233,13 +265,6 @@ pub fn read_dropped_file_bytes(file_path: String) -> Result<AccessOpenPayload, S
 #[tauri::command]
 pub fn write_text_file(target_path: String, content: String) -> Result<String, String> {
   let path = PathBuf::from(&target_path);
-  if let Some(parent) = path.parent() {
-    if !parent.exists() {
-      fs::create_dir_all(parent)
-        .map_err(|e| format!("Konnte Zielordner nicht anlegen: {e}"))?;
-    }
-  }
-  fs::write(&path, content)
-    .map_err(|e| format!("Datei konnte nicht geschrieben werden ({target_path}): {e}"))?;
+  write_atomic(&path, &content)?;
   Ok(target_path)
 }

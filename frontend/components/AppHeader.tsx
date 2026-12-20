@@ -146,14 +146,52 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
                     <span className="text-slate-300">main</span>
                 </div>
                 
-                {config.mode === 'DEMO' ? (
-                  <div className="bg-amber-900/30 text-amber-400 rounded px-2 py-0.5 flex items-center gap-1 text-[9px] font-bold border border-amber-500/30">
-                      <span>DEMO</span>
-                  </div>
-                ) : (
-                  <div className="bg-blue-900/30 text-blue-400 rounded px-2 py-0.5 flex items-center gap-1 text-[9px] font-bold border border-blue-500/30">
-                      <span>REGISTERED</span>
-                  </div>
+                {store.backendConfig?.onlineConnectionId && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const nextLive = !store.backendConfig?.onlineLiveMode;
+                      if (nextLive) {
+                        try {
+                          const { listDbConnections, onlineDbTestConnection } = await import('../services/nativeDbService');
+                          const profiles = await listDbConnections();
+                          const found = profiles.find((p) => p.id === store.backendConfig?.onlineConnectionId);
+                          if (!found) {
+                            ui.addToast('Verknüpftes Online-DB-Profil nicht gefunden.', 'warning');
+                            return;
+                          }
+                          const res = await onlineDbTestConnection(found);
+                          store.setBackendConfig({
+                            ...store.backendConfig,
+                            onlineLiveMode: true,
+                          });
+                          ui.addToast(`Direkt Online aktiv: ${res.message}`, 'success');
+                        } catch (err: any) {
+                          ui.addToast(`Online-Verbindung fehlgeschlagen: ${err?.message || err}`, 'error');
+                        }
+                      } else {
+                        store.setBackendConfig({
+                          ...store.backendConfig,
+                          onlineLiveMode: false,
+                        });
+                        ui.addToast('Zurück im lokalen .dbsp-Modus.', 'info');
+                      }
+                    }}
+                    title={
+                      store.backendConfig?.onlineLiveMode
+                        ? 'Klicken, um auf lokalen .dbsp-Modus umzuschalten'
+                        : 'Klicken, um direkt mit dem verknüpften Online-Server zu verbinden'
+                    }
+                    className={`rounded px-2 py-0.5 flex items-center gap-1 text-[9px] font-bold border cursor-pointer transition-colors ${
+                      store.backendConfig?.onlineLiveMode
+                        ? 'bg-emerald-900/50 text-emerald-300 border-emerald-500/40 hover:bg-emerald-900/70'
+                        : 'bg-slate-700/80 text-slate-300 border-slate-600 hover:bg-slate-700'
+                    }`}
+                  >
+                    <span>
+                      {store.backendConfig?.onlineLiveMode ? 'LIVE ONLINE' : 'LOKAL (.DBSP) · Verbinden'}
+                    </span>
+                  </button>
                 )}
 
                 {config.storage === 'server' && (

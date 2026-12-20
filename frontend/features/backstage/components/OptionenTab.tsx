@@ -34,6 +34,7 @@ import { SharedRuntimesPanel } from './SharedRuntimesPanel';
 import { LocalGitBackupPanel } from './LocalGitBackupPanel';
 import { SystemHealthPanel } from './SystemHealthPanel';
 import { FtpDeployPanel } from './FtpDeployPanel';
+import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPanel';
 
 export const OptionenTab: React.FC = () => {
   const { config, updateConfig } = useConfigStore();
@@ -586,6 +587,9 @@ export const OptionenTab: React.FC = () => {
 
         {/* FTP / SFTP-Upload & Deployment-Profile */}
         <FtpDeployPanel />
+
+        {/* Native Online-Datenbanken (PostgreSQL, MySQL, MS SQL) */}
+        <OnlineDbManagerPanel />
 
         {/* Keyboard Shortcuts Overview */}
         <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">

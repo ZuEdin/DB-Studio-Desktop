@@ -357,3 +357,16 @@ export async function uploadDeployFiles(
 export async function checkDeploymentHealth(url: string): Promise<HealthCheckResult> {
   return invokeIpc<HealthCheckResult>('check_deployment_health', { url });
 }
+
+export async function cancelFtpUpload(): Promise<boolean> {
+  return invokeIpc<boolean>('cancel_ftp_upload');
+}
+
+export async function getAppLogsDir(): Promise<string> {
+  return invokeIpc<string>('get_app_logs_dir');
+}
+
+export async function readRecentAppLogs(maxLines = 100): Promise<string> {
+  if (!isTauriRuntime()) return '';
+  return invokeIpc<string>('read_recent_app_logs', { maxLines });
+}

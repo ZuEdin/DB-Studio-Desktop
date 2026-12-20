@@ -3,6 +3,7 @@ import { ExternalTemplateProvider } from '../types/config';
 import { useConfigStore, DEFAULT_TEMPLATE_PROVIDERS } from '../stores/useConfigStore';
 import { getTemplates } from '../data/templates/index';
 import { getBuiltInFallbackTemplates } from './externalFallbackSchemas';
+import { invokeIpc, isTauriRuntime } from './tauriIpc';
 
 const STORAGE_CACHE_KEY = 'dbstudio_external_templates_cache';
 
@@ -90,7 +91,7 @@ function parseRemoteTemplatesPayload(raw: any, provider: ExternalTemplateProvide
   });
 }
 
-// Low-level fetcher with CORS proxy fallback
+// Low-level fetcher with Tauri native HTTP & CORS proxy fallback
 async function fetchRemoteJson(url: string): Promise<any> {
   // 1. Direct browser fetch
   try {
@@ -102,10 +103,32 @@ async function fetchRemoteJson(url: string): Promise<any> {
       return await directRes.json();
     }
   } catch (_e) {
-    // Fallback to server-side proxy
+    // Fallback to Tauri native HTTP or server-side proxy
   }
 
-  // 2. Server proxy fetch to bypass CORS
+  // 2. Native Tauri Rust HTTP request (CORS-free without Express)
+  if (isTauriRuntime()) {
+    try {
+      const nativeRes = await invokeIpc<{ ok: boolean; status: number; body: string }>(
+        'execute_native_http_request',
+        {
+          request: {
+            url,
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+          },
+        }
+      );
+      if (nativeRes.ok) {
+        return JSON.parse(nativeRes.body);
+      }
+      throw new Error(`HTTP ${nativeRes.status}`);
+    } catch (err: any) {
+      throw new Error(err?.message || 'Nativer Tauri-HTTP-Abruf fehlgeschlagen');
+    }
+  }
+
+  // 3. Server proxy fetch to bypass CORS (browser-only mode)
   try {
     const proxyUrl = `/api/backend-apis/proxy-fetch?url=${encodeURIComponent(url)}`;
     const proxyRes = await fetch(proxyUrl, {

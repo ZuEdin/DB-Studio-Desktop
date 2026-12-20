@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { listen } from '@tauri-apps/api/event';
 import { Archive, GitBranch, GitCommit, DownloadCloud, UploadCloud, RefreshCw, Container, Hammer, Activity, Square, Database, Share2, Image } from 'lucide-react';
 import {
   BackupEntry,
@@ -88,6 +89,23 @@ export const LocalGitBackupPanel: React.FC = () => {
     void refreshProcesses();
     void refreshLan();
   }, [refreshBackups, refreshGit, refreshProcesses, refreshLan]);
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let unlisten: (() => void) | undefined;
+    void listen<{ stream: string; line: string; done: boolean }>('build-log', (ev) => {
+      if (!ev.payload?.line) return;
+      setGitOutput((prev) => {
+        const lines = prev ? prev.split('\n') : [];
+        return [...lines.slice(-60), ev.payload.line].join('\n');
+      });
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, []);
 
   if (!isTauriRuntime()) return null;
 
@@ -333,8 +351,16 @@ export const LocalGitBackupPanel: React.FC = () => {
                 disabled={busy !== null}
                 className="px-2.5 py-1.5 rounded bg-purple-700 hover:bg-purple-600 text-white text-xs flex items-center gap-1"
               >
-                <Hammer size={12} /> Tauri Build
+                <Hammer size={12} /> {busy === 'tauri build' ? 'Baue...' : 'Tauri Build'}
               </button>
+              {busy === 'tauri build' && (
+                <button
+                  onClick={() => void stopLocalRunner('tauri_build')}
+                  className="px-2.5 py-1.5 rounded bg-red-700 hover:bg-red-600 text-white text-xs flex items-center gap-1 cursor-pointer"
+                >
+                  <Square size={12} /> Build abbrechen
+                </button>
+              )}
             </div>
             {gitOutput && (
               <pre className="p-2.5 rounded bg-[#1f1f1f] border border-[#3d3d3d] text-[10px] font-mono text-neutral-300 overflow-x-auto max-h-28">

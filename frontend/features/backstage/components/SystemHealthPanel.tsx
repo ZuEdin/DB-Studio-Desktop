@@ -3,6 +3,8 @@ import {
   Activity,
   CheckCircle2,
   Cpu,
+  FileText,
+  FolderOpen,
   Power,
   RefreshCw,
   Skull,
@@ -10,9 +12,12 @@ import {
 } from 'lucide-react';
 import {
   EnvironmentHealth,
+  getAppLogsDir,
   getEnvironmentHealth,
   getWindowsAutostart,
   killPortProcess,
+  readRecentAppLogs,
+  revealInExplorer,
   setWindowsAutostart,
 } from '../../../services/localOpsService';
 import { isTauriRuntime } from '../../../services/tauriIpc';
@@ -27,6 +32,7 @@ export const SystemHealthPanel: React.FC = () => {
   const [portInput, setPortInput] = useState('5173');
   const [portBusy, setPortBusy] = useState(false);
   const [portMessage, setPortMessage] = useState<string | null>(null);
+  const [appLogsPreview, setAppLogsPreview] = useState<string | null>(null);
 
   const refreshAll = useCallback(async () => {
     if (!isTauriRuntime()) return;
@@ -122,16 +128,52 @@ export const SystemHealthPanel: React.FC = () => {
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => void refreshAll()}
-          disabled={loadingHealth}
-          className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
-        >
-          <RefreshCw size={12} className={loadingHealth ? 'animate-spin' : ''} />
-          <span>{loadingHealth ? 'Prüfe...' : 'Erneut prüfen'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              void getAppLogsDir()
+                .then((dir) => revealInExplorer(dir))
+                .catch((err) => ui.addToast(`Log-Ordner-Fehler: ${err?.message || err}`, 'error'));
+            }}
+            className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <FolderOpen size={12} />
+            <span>Log-Ordner öffnen</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (appLogsPreview !== null) {
+                setAppLogsPreview(null);
+              } else {
+                void readRecentAppLogs(80)
+                  .then((txt) => setAppLogsPreview(txt || 'Noch keine Log-Einträge vorhanden.'))
+                  .catch((err) => ui.addToast(`Log-Fehler: ${err?.message || err}`, 'error'));
+              }
+            }}
+            className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <FileText size={12} />
+            <span>{appLogsPreview !== null ? 'Log ausblenden' : 'App-Log anzeigen'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void refreshAll()}
+            disabled={loadingHealth}
+            className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw size={12} className={loadingHealth ? 'animate-spin' : ''} />
+            <span>{loadingHealth ? 'Prüfe...' : 'Erneut prüfen'}</span>
+          </button>
+        </div>
       </div>
+
+      {appLogsPreview !== null && (
+        <pre className="p-3 rounded-lg bg-[#1d1d1d] border border-[#3d3d3d] text-[10px] font-mono text-neutral-300 overflow-x-auto max-h-40 whitespace-pre-wrap">
+          {appLogsPreview}
+        </pre>
+      )}
 
       {/* SDK & Tool Status Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">

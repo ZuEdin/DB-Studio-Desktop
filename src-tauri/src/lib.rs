@@ -139,6 +139,7 @@ pub fn run() {
       ops::ftp_deploy::detect_deploy_files,
       ops::ftp_deploy::test_ftp_connection,
       ops::ftp_deploy::upload_deploy_files,
+      ops::ftp_deploy::cancel_ftp_upload,
       ops::ftp_deploy::check_deployment_health,
       ops::packaging::clean_local_deploy_dir,
       ops::packaging::reveal_in_explorer,
@@ -155,6 +156,14 @@ pub fn run() {
       db::sqlite::sqlite_sync_project_tables,
       db::sqlite::sqlite_export_to_file,
       db::sqlite::sqlite_query_project_page,
+      db::connections::list_db_connections,
+      db::connections::save_db_connection,
+      db::connections::delete_db_connection,
+      db::connections::check_sql_safety,
+      db::online_drivers::online_db_test_connection,
+      db::online_drivers::online_db_inspect_schema,
+      db::online_drivers::online_db_query,
+      db::online_drivers::online_db_import_tables,
       db::access_oledb::access_inspect_native_oledb,
       db::access_oledb::access_export_native_oledb,
       // network
@@ -169,11 +178,14 @@ pub fn run() {
       system::files_secrets::save_native_file_bytes,
       system::files_secrets::save_secure_secret,
       system::files_secrets::load_secure_secret,
+      system::logger::get_app_logs_dir,
+      system::logger::read_recent_app_logs,
       system::sidecar::get_sidecar_status,
       system::sidecar::start_express_sidecar,
       system::sidecar::stop_express_sidecar
     ])
     .setup(|app| {
+      system::logger::install_panic_hook(app.handle());
       if cfg!(debug_assertions) {
         app.handle().plugin(
           tauri_plugin_log::Builder::default()

@@ -13,6 +13,9 @@ import { useTableFormActions } from './hooks/useTableFormActions';
 import { computeRowValues } from './utils/tableCellFormatters';
 import { validateTableRecord } from './utils/validationEngine';
 import { useProjectStore } from '../../stores/useProjectStore';
+import { DbConnectionProfile, listDbConnections, onlineDbQuery } from '../../services/nativeDbService';
+import { isTauriRuntime } from '../../services/tauriIpc';
+import { useUIStore } from '../../stores/useUIStore';
 
 interface TableViewProps {
   table: Table;
@@ -44,7 +47,40 @@ export const TableView: React.FC<TableViewProps> = ({
   }, {} as Record<string, string>);
   const rawData = table.data || [];
 
-  const { updateTable } = useProjectStore();
+  const { updateTable, backendConfig } = useProjectStore();
+  const addToast = useUIStore((s) => s.addToast);
+  const [liveProfile, setLiveProfile] = useState<DbConnectionProfile | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+
+  const refreshLiveOnlineData = React.useCallback(async () => {
+    if (!isTauriRuntime() || !backendConfig?.onlineLiveMode || !backendConfig?.onlineConnectionId) {
+      setLiveProfile(null);
+      return;
+    }
+    setLiveLoading(true);
+    try {
+      const profiles = await listDbConnections();
+      const found = profiles.find((p) => p.id === backendConfig.onlineConnectionId) || null;
+      setLiveProfile(found);
+      if (!found) return;
+      const selectSql =
+        found.engine === 'mssql'
+          ? `SELECT TOP 500 * FROM [${table.name.replace(/\]/g, ']]')}]`
+          : found.engine === 'mysql'
+          ? `SELECT * FROM \`${table.name.replace(/`/g, '``')}\` LIMIT 500`
+          : `SELECT * FROM "${table.name.replace(/"/g, '""')}" LIMIT 500`;
+      const qres = await onlineDbQuery(found, selectSql, false);
+      onTableChange({ ...table, data: qres.rows });
+    } catch (err: any) {
+      addToast(`Live-Laden (${table.name}) fehlgeschlagen: ${err?.message || err}`, 'error');
+    } finally {
+      setLiveLoading(false);
+    }
+  }, [addToast, backendConfig?.onlineConnectionId, backendConfig?.onlineLiveMode, table.id, table.name]);
+
+  useEffect(() => {
+    void refreshLiveOnlineData();
+  }, [refreshLiveOnlineData]);
 
   const {
     filteredData,
@@ -196,6 +232,29 @@ export const TableView: React.FC<TableViewProps> = ({
   return (
     <div className="p-4 sm:p-8 bg-slate-50 h-full overflow-hidden flex flex-col">
       <div className="max-w-full mx-auto bg-white shadow-lg border border-slate-200 rounded-lg overflow-hidden flex flex-col h-full w-full">
+        {liveProfile && (
+          <div className="px-4 py-1.5 bg-emerald-950 text-emerald-100 text-xs flex items-center justify-between gap-2 border-b border-emerald-800 shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="font-semibold">
+                LIVE ONLINE: {liveProfile.name} ({liveProfile.engine.toUpperCase()} · {liveProfile.host}/{liveProfile.database})
+              </span>
+              {liveProfile.readOnly && (
+                <span className="px-1.5 py-0.5 rounded bg-emerald-800/80 text-emerald-200 text-[10px] font-bold">
+                  READ-ONLY
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => void refreshLiveOnlineData()}
+              disabled={liveLoading}
+              className="px-2.5 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer"
+            >
+              {liveLoading ? 'Lade...' : 'Live aktualisieren'}
+            </button>
+          </div>
+        )}
         <TableViewHeader
           table={table}
           viewMode={viewMode}

@@ -1,8 +1,19 @@
 use super::{run_command_in, LocalCmdResult};
+use serde::Serialize;
 use std::fs;
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use tauri::{AppHandle, Manager};
+use std::process::{Command, Stdio};
+use tauri::{AppHandle, Emitter, Manager};
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BuildLogEvent {
+  pub stream: String,
+  pub line: String,
+  pub done: bool,
+  pub success: Option<bool>,
+}
 
 #[tauri::command]
 pub fn generate_docker_compose(
@@ -153,9 +164,138 @@ pub fn run_docker_compose(target_dir: String, action: String) -> Result<LocalCmd
 }
 
 #[tauri::command]
-pub fn build_local_tauri_app(target_dir: String) -> Result<LocalCmdResult, String> {
+pub async fn build_local_tauri_app(app: AppHandle, target_dir: String) -> Result<LocalCmdResult, String> {
   let dir = PathBuf::from(&target_dir);
-  run_command_in(&dir, "npm", &["run", "tauri", "build"])
+  if !dir.exists() {
+    return Err(format!("Zielordner existiert nicht: {target_dir}"));
+  }
+
+  // Vorherigen Build ggf. stoppen
+  let reg = app.state::<crate::ops::process_manager::ProcessRegistry>();
+  let _ = crate::ops::process_manager::stop_local_runner(reg, "tauri_build".to_string());
+
+  let app_clone = app.clone();
+  let dir_clone = dir.clone();
+
+  tauri::async_runtime::spawn_blocking(move || {
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+      use std::os::windows::process::CommandExt;
+      let mut c = Command::new("cmd");
+      c.args(["/C", "npm", "run", "tauri", "build"])
+        .creation_flags(0x08000000);
+      c
+    };
+    #[cfg(not(target_os = "windows"))]
+    let mut cmd = {
+      let mut c = Command::new("npm");
+      c.args(["run", "tauri", "build"]);
+      c
+    };
+
+    cmd
+      .current_dir(&dir_clone)
+      .stdout(Stdio::piped())
+      .stderr(Stdio::piped());
+
+    let mut child = cmd
+      .spawn()
+      .map_err(|e| format!("Tauri-Build konnte nicht gestartet werden: {e}"))?;
+    let pid = child.id();
+
+    {
+      let reg = app_clone.state::<crate::ops::process_manager::ProcessRegistry>();
+      if let Ok(mut map) = reg.0.lock() {
+        map.insert(
+          "tauri_build".to_string(),
+          crate::ops::process_manager::RunningProcessInfo {
+            id: "tauri_build".to_string(),
+            pid,
+            project_name: "Tauri Build".to_string(),
+            target_dir: dir_clone.to_string_lossy().to_string(),
+            port: 0,
+            command: "npm run tauri build".to_string(),
+            started_at_ms: 0,
+          },
+        );
+      }
+    }
+
+    if let Some(stdout) = child.stdout.take() {
+      let app_out = app_clone.clone();
+      std::thread::spawn(move || {
+        let reader = BufReader::new(stdout);
+        for line in reader.lines().map_while(Result::ok) {
+          let _ = app_out.emit(
+            "build-log",
+            BuildLogEvent {
+              stream: "stdout".to_string(),
+              line,
+              done: false,
+              success: None,
+            },
+          );
+        }
+      });
+    }
+
+    if let Some(stderr) = child.stderr.take() {
+      let app_err = app_clone.clone();
+      std::thread::spawn(move || {
+        let reader = BufReader::new(stderr);
+        for line in reader.lines().map_while(Result::ok) {
+          let _ = app_err.emit(
+            "build-log",
+            BuildLogEvent {
+              stream: "stderr".to_string(),
+              line,
+              done: false,
+              success: None,
+            },
+          );
+        }
+      });
+    }
+
+    let status = child
+      .wait()
+      .map_err(|e| format!("Fehler beim Warten auf Tauri-Build: {e}"))?;
+
+    {
+      let reg = app_clone.state::<crate::ops::process_manager::ProcessRegistry>();
+      if let Ok(mut map) = reg.0.lock() {
+        if map.get("tauri_build").map(|p| p.pid) == Some(pid) {
+          map.remove("tauri_build");
+        }
+      }
+    }
+
+    let ok = status.success();
+    let msg = if ok {
+      "Tauri-Build erfolgreich abgeschlossen.".to_string()
+    } else {
+      format!("Tauri-Build beendet (Code: {:?}).", status.code())
+    };
+
+    let _ = app_clone.emit(
+      "build-log",
+      BuildLogEvent {
+        stream: "stdout".to_string(),
+        line: msg.clone(),
+        done: true,
+        success: Some(ok),
+      },
+    );
+
+    Ok(LocalCmdResult {
+      success: ok,
+      is_repo: None,
+      stdout: if ok { msg } else { String::new() },
+      stderr: if ok { String::new() } else { format!("Exit-Code: {:?}", status.code()) },
+    })
+  })
+  .await
+  .map_err(|e| format!("Build-Task-Fehler: {e}"))?
 }
 
 #[tauri::command]
