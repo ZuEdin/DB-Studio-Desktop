@@ -5,7 +5,8 @@ import { LanguageSelector } from './LanguageSelector';
 import { useTranslation } from 'react-i18next';
 import { CollaborationBar } from './CollaborationBar';
 import { collabSocketService } from '../services/collabSocketService';
-import { Cloud, GitBranch, MessageSquare, Sun, Moon, Download, Edit2, User, Settings, Shield, ChevronDown, LogOut, Sparkles } from 'lucide-react';
+import { Cloud, GitBranch, MessageSquare, Sun, Moon, Download, Edit2, User, Settings, Shield, ChevronDown, LogOut, Sparkles, Monitor, Maximize2, Minimize2 } from 'lucide-react';
+import { getMonitorInfo, toggleSpanAllMonitors } from '../services/windowControlService';
 import { useProjectStore } from '../stores/useProjectStore';
 import { useUIStore } from '../stores/useUIStore';
 import { useAuthStore } from '../stores/useAuthStore';
@@ -37,7 +38,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
       setFormActionTrigger: s.setFormActionTrigger,
       setAiCopilotTab: s.setAiCopilotTab,
       setShowAiCopilotModal: s.setShowAiCopilotModal,
-      isDirty: s.isDirty
+      isDirty: s.isDirty,
+      addToast: s.addToast
     }))
   );
   const ticketState = useTicketState();
@@ -63,6 +65,46 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const [collaborators, setCollaborators] = useState(() => collabSocketService.getPeersSnapshot());
+  const [monitorCount, setMonitorCount] = useState<number>(1);
+  const [isSpanningAll, setIsSpanningAll] = useState<boolean>(false);
+  const [isWindowMaximized, setIsWindowMaximized] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    const refreshMonitors = async () => {
+      try {
+        const info = await getMonitorInfo();
+        if (info && active) {
+          setMonitorCount(info.monitorCount);
+          setIsSpanningAll(info.isSpanningAll);
+          setIsWindowMaximized(info.isMaximized);
+        }
+      } catch {
+        // Ignore in non-tauri environments
+      }
+    };
+    refreshMonitors();
+    window.addEventListener('focus', refreshMonitors);
+    window.addEventListener('resize', refreshMonitors);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refreshMonitors);
+      window.removeEventListener('resize', refreshMonitors);
+    };
+  }, []);
+
+  const handleToggleMultiMonitor = async () => {
+    try {
+      const res = await toggleSpanAllMonitors();
+      if (res) {
+        setMonitorCount(res.monitorCount);
+        setIsSpanningAll(res.isSpanningAll);
+        setIsWindowMaximized(res.isMaximized);
+      }
+    } catch (err: any) {
+      ui.addToast(`Fenster konnte nicht angepasst werden: ${err?.message || err}`, 'error');
+    }
+  };
 
   useEffect(() => {
     collabSocketService.connect(store.projectId || 'main', user);
@@ -353,6 +395,40 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
                 </button>
               </div>
             )}
+
+            {/* Multi-Monitor / Maximize Toggle */}
+            <div className="mr-1">
+              <button
+                onClick={handleToggleMultiMonitor}
+                className={`p-1.5 rounded transition-colors flex items-center gap-1 cursor-pointer border ${
+                  isSpanningAll
+                    ? 'bg-indigo-600/30 text-indigo-300 border-indigo-500/50 hover:bg-indigo-600/50'
+                    : monitorCount >= 2
+                    ? 'bg-slate-700/60 text-emerald-300 border-emerald-500/30 hover:bg-slate-700 hover:text-white'
+                    : 'text-slate-400 border-transparent hover:text-white hover:bg-slate-700'
+                }`}
+                title={
+                  monitorCount >= 2
+                    ? isSpanningAll
+                      ? t('header.restore_window_multi', '{{count}} Bildschirme erkannt – Fenstergröße wiederherstellen', { count: monitorCount })
+                      : t('header.span_all_monitors', '{{count}} Bildschirme erkannt – Über alle Bildschirme maximieren', { count: monitorCount })
+                    : isWindowMaximized
+                    ? t('header.restore_window_single', '1 Bildschirm erkannt – Fenster wiederherstellen')
+                    : t('header.maximize_window_single', '1 Bildschirm erkannt – Fenster maximieren')
+                }
+              >
+                <Monitor size={15} />
+                {monitorCount >= 2 ? (
+                  <span className="text-[9px] font-extrabold leading-none px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                    {monitorCount}
+                  </span>
+                ) : isWindowMaximized ? (
+                  <Minimize2 size={11} />
+                ) : (
+                  <Maximize2 size={11} />
+                )}
+              </button>
+            </div>
 
             {/* Dark / Light Mode Toggle */}
             <div className="mr-2">

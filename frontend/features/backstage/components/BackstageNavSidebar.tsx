@@ -15,7 +15,8 @@ import {
   Sliders, 
   Layers,
   Sparkles,
-  Bug
+  Bug,
+  Power
 } from 'lucide-react';
 
 export type BackstageTabType = 
@@ -39,6 +40,7 @@ interface BackstageNavSidebarProps {
   onBackToProject?: () => void;
   onSaveProject?: () => void;
   onCloseProject?: () => void;
+  onExitApp?: () => void;
 }
 
 export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
@@ -48,6 +50,7 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
   onBackToProject,
   onSaveProject,
   onCloseProject,
+  onExitApp,
 }) => {
   const { t } = useTranslation();
   return (
@@ -242,6 +245,20 @@ export const BackstageNavSidebar: React.FC<BackstageNavSidebarProps> = ({
           <Sliders size={16} className={activeTab === 'optionen' ? 'text-indigo-400' : 'text-neutral-400'} />
           <span>{t('backstage.nav.options')}</span>
         </button>
+
+        {onExitApp && (
+          <>
+            <div className="h-px bg-[#383838] my-1.5 mx-1" />
+            <button
+              onClick={onExitApp}
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold text-rose-400 hover:bg-rose-950/50 hover:text-rose-300 transition-colors cursor-pointer"
+              title={t('backstage.nav.exit_tooltip', 'DB Studio Pro komplett beenden')}
+            >
+              <Power size={16} className="text-rose-400" />
+              <span>{t('backstage.nav.exit', 'Beenden')}</span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

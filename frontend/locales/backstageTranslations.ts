@@ -16,6 +16,8 @@ export const backstageDe = {
       new_badge: 'NEU',
       account: 'Konto',
       options: 'Optionen',
+      exit: 'Beenden',
+      exit_tooltip: 'DB Studio Pro komplett beenden',
     },
     account: {
       title: 'Konto',
@@ -475,6 +477,8 @@ export const backstageEn = {
       new_badge: 'NEW',
       account: 'Account',
       options: 'Options',
+      exit: 'Exit',
+      exit_tooltip: 'Exit DB Studio Pro completely',
     },
     account: {
       title: 'Account',
@@ -934,6 +938,8 @@ export const backstageFr = {
       new_badge: 'NOUVEAU',
       account: 'Compte',
       options: 'Options',
+      exit: 'Quitter',
+      exit_tooltip: 'Quitter complètement DB Studio Pro',
     },
     account: {
       title: 'Compte',
@@ -1393,6 +1399,8 @@ export const backstageIt = {
       new_badge: 'NUOVO',
       account: 'Account',
       options: 'Opzioni',
+      exit: 'Esci',
+      exit_tooltip: 'Esci completamente da DB Studio Pro',
     },
     account: {
       title: 'Account',
@@ -1852,6 +1860,8 @@ export const backstageBs = {
       new_badge: 'NOVO',
       account: 'Nalog',
       options: 'Opcije',
+      exit: 'Izađi',
+      exit_tooltip: 'Potpuno zatvori DB Studio Pro',
     },
     account: {
       title: 'Nalog',
@@ -2311,6 +2321,8 @@ export const backstageNo = {
       new_badge: 'NY',
       account: 'Konto',
       options: 'Innstillinger',
+      exit: 'Avslutt',
+      exit_tooltip: 'Avslutt DB Studio Pro helt',
     },
     account: {
       title: 'Konto',

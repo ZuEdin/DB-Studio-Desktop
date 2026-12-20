@@ -420,7 +420,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                                                 {step.exportConfig?.sourceType === 'report' ? (
                                                                                     reports.map(r => <option key={r.id} value={r.id}>{t('small_mod.logic.report_prefix')} {r.name}</option>)
                                                                                 ) : step.exportConfig?.sourceType === 'table' ? (
-                                                                                    tables.map(t => <option key={t.id} value={t.id}>{t('small_mod.logic.table_prefix')} {t.name}</option>)
+                                                                                    tables.map(tbl => <option key={tbl.id} value={tbl.id}>{t('small_mod.logic.table_prefix')} {tbl.name}</option>)
                                                                                 ) : (
                                                                                     queries.map(q => <option key={q.id} value={q.id}>{t('small_mod.logic.query_prefix')} {q.name}</option>)
                                                                                 )}

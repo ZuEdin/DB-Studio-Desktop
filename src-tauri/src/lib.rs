@@ -87,6 +87,7 @@ pub fn run() {
     .manage(ops::process_manager::ProcessRegistry::default())
     .manage(network::lan_server::LanServerState::default())
     .manage(system::sidecar::SidecarState::default())
+    .manage(system::window_control::PreviousWindowBounds::default())
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
@@ -201,7 +202,10 @@ pub fn run() {
       system::logger::read_recent_app_logs,
       system::sidecar::get_sidecar_status,
       system::sidecar::start_express_sidecar,
-      system::sidecar::stop_express_sidecar
+      system::sidecar::stop_express_sidecar,
+      system::window_control::exit_app,
+      system::window_control::get_monitor_info,
+      system::window_control::toggle_span_all_monitors
     ])
     .setup(|app| {
       system::logger::install_panic_hook(app.handle());

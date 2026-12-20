@@ -177,17 +177,17 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {tables.slice(0, 5).map(t => (
-                    <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 group transition-colors duration-150">
+                  {tables.slice(0, 5).map(tbl => (
+                    <tr key={tbl.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 group transition-colors duration-150">
                       <td className="p-3 font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2">
                         <TableIcon size={14} className="text-slate-400 dark:text-slate-500" />
-                        {t.name}
+                        {tbl.name}
                       </td>
-                      <td className="p-3 text-slate-500 dark:text-slate-400">{t.fields.length}</td>
-                      <td className="p-3 text-slate-500 dark:text-slate-400">{t.data?.length || 0}</td>
+                      <td className="p-3 text-slate-500 dark:text-slate-400">{tbl.fields.length}</td>
+                      <td className="p-3 text-slate-500 dark:text-slate-400">{tbl.data?.length || 0}</td>
                       <td className="p-3 text-right">
                         <button 
-                          onClick={() => onNavigate('table_data', t.id)}
+                          onClick={() => onNavigate('table_data', tbl.id)}
                           className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium text-xs flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           {t('dashboard.welcome.open_btn')} <ArrowRight size={12} />
@@ -271,15 +271,15 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 
                 {tables.length > 0 ? (
                   <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
-                    {tables.map(t => (
+                    {tables.map(tbl => (
                       <div 
-                        key={t.id} 
-                        onClick={() => handleViewNavigate({ type: 'table_data', tableId: t.id })}
+                        key={tbl.id} 
+                        onClick={() => handleViewNavigate({ type: 'table_data', tableId: tbl.id })}
                         className="flex items-center justify-between p-2 rounded hover:bg-orange-50 dark:hover:bg-orange-950/20 text-xs text-slate-700 dark:text-slate-300 cursor-pointer transition-colors"
                       >
-                        <span className="font-semibold truncate" title={t.name}>{t.name}</span>
+                        <span className="font-semibold truncate" title={tbl.name}>{tbl.name}</span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500 flex-shrink-0 ml-2">
-                          {t.fields.length} {t('dashboard.welcome.fields_short')} / {t.data?.length || 0} {t('dashboard.welcome.rows_short')}
+                          {tbl.fields.length} {t('dashboard.welcome.fields_short')} / {tbl.data?.length || 0} {t('dashboard.welcome.rows_short')}
                         </span>
                       </div>
                     ))}

@@ -4,6 +4,7 @@ import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { getAllProjects, getProjectById, deleteProjectFromStorage, saveProjectToStorage, updateProjectScope } from '../../services/storageService';
 import { isTauriRuntime } from '../../services/tauriIpc';
+import { exitDesktopApp } from '../../services/windowControlService';
 import { BackstageNavSidebar, BackstageTabType } from './components/BackstageNavSidebar';
 import { StartseiteTab } from './components/StartseiteTab';
 import { NeuTab } from './components/NeuTab';
@@ -514,6 +515,17 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
     }
   };
 
+  // Exit Desktop Application
+  const handleExitApp = async () => {
+    if (ui.isDirty) {
+      const confirmed = window.confirm(
+        'Es gibt ungespeicherte Änderungen. Möchten Sie DB Studio Pro trotzdem beenden?'
+      );
+      if (!confirmed) return;
+    }
+    await exitDesktopApp();
+  };
+
   return (
     <div className="fixed inset-0 z-[100] flex bg-[#2b2b2b] text-neutral-100 select-none overflow-hidden animate-in fade-in duration-100">
       {/* Left Backstage Navigation Sidebar */}
@@ -527,6 +539,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
         onBackToProject={handleBackToProject}
         onSaveProject={handleSaveActiveProject}
         onCloseProject={handleCloseProject}
+        onExitApp={handleExitApp}
       />
 
       {/* Main Backstage Content Area based on active tab */}

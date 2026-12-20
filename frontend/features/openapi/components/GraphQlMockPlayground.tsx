@@ -143,9 +143,9 @@ export const GraphQlMockPlayground: React.FC<GraphQlMockPlaygroundProps> = ({ ta
               onChange={(e) => setSelectedTableId(e.target.value)}
               className="bg-transparent text-slate-200 border-none outline-hidden text-xs font-semibold"
             >
-              {tables.map((t) => (
-                <option key={t.id} value={t.id} className="bg-slate-900 text-slate-200">
-                  {t('openapi.graphql.records_count', { name: t.name, count: t.data?.length || 0 })}
+              {tables.map((tbl) => (
+                <option key={tbl.id} value={tbl.id} className="bg-slate-900 text-slate-200">
+                  {t('openapi.graphql.records_count', { name: tbl.name, count: tbl.data?.length || 0 })}
                 </option>
               ))}
             </select>

@@ -28,7 +28,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
 
   const dataSources = useMemo(() => [
     { id: 'dashboard:none', name: t('reports.dashboardDesigner.emptyTitle', 'Leeres Dashboard'), type: 'Dashboard' },
-    ...tables.map(t => ({ id: `table:${t.id}`, name: t.name, type: t('reports.wizard.sourceTable') })),
+    ...tables.map(tbl => ({ id: `table:${tbl.id}`, name: tbl.name, type: t('reports.wizard.sourceTable') })),
     ...queries.map(q => ({ id: `query:${q.id}`, name: q.name, type: t('reports.wizard.sourceQuery') }))
   ], [tables, queries, t]);
 
