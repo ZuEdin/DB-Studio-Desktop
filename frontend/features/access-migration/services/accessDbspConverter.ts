@@ -127,16 +127,84 @@ export function convertAccessMetadataToDBSP(metadata: AccessDatabaseMetadata): {
       : tables.map((t) => ({ id: `frm_${t.name.toLowerCase()}`, name: `Formular ${t.name}`, sourceTable: t.name }));
 
   formMetaList.forEach((fm, idx) => {
-    const tbl = tables.find((t) => t.name === fm.sourceTable) || tables[idx] || tables[0];
+    const tbl =
+      tables.find((t) => t.name.toLowerCase() === (fm.sourceTable || '').toLowerCase()) ||
+      tables[idx] ||
+      tables[0];
     if (!tbl) return;
-    const formElements: FormElement[] = tbl.fields.map((f) => ({
-      id: `elem_${f.id}`,
-      type: 'field',
-      fieldId: f.id,
-      label: f.name,
-      width: '1/2',
-      widgetType: f.type === 'BOOLEAN' ? 'checkbox' : f.type === 'DATETIME' ? 'date' : f.type === 'DECIMAL' ? 'currency' : 'text',
-    }));
+
+    const formElements: FormElement[] =
+      fm.controls && fm.controls.length > 0
+        ? fm.controls
+            .filter((c) => [100, 104, 106, 109, 110, 111].includes(c.controlType))
+            .map((c, cIdx) => {
+              const matchedField = c.controlSource
+                ? tbl.fields.find(
+                    (f) => f.name.toLowerCase() === c.controlSource!.toLowerCase()
+                  )
+                : undefined;
+
+              if (c.controlType === 100) {
+                return {
+                  id: `elem_lbl_${cIdx}_${c.name}`,
+                  type: 'label',
+                  label: c.caption || c.name,
+                  width: c.width > 320 ? 'full' : '1/2',
+                } as FormElement;
+              }
+              if (c.controlType === 104) {
+                return {
+                  id: `elem_btn_${cIdx}_${c.name}`,
+                  type: 'button',
+                  label: c.caption || c.name,
+                  width: '1/3',
+                } as FormElement;
+              }
+              return {
+                id: `elem_${matchedField?.id || c.name}_${cIdx}`,
+                type: 'field',
+                fieldId: matchedField?.id,
+                label: c.caption || c.controlSource || c.name,
+                width: c.width > 320 ? 'full' : '1/2',
+                widgetType:
+                  c.controlType === 106
+                    ? 'checkbox'
+                    : c.controlType === 111 || c.controlType === 110
+                      ? 'select'
+                      : c.height > 38
+                        ? 'textarea'
+                        : matchedField?.type === 'DATETIME'
+                          ? 'date'
+                          : matchedField?.type === 'DECIMAL'
+                            ? 'currency'
+                            : 'text',
+              } as FormElement;
+            })
+        : tbl.fields.map((f) => ({
+            id: `elem_${f.id}`,
+            type: 'field',
+            fieldId: f.id,
+            label: f.name,
+            width: '1/2',
+            widgetType:
+              f.type === 'BOOLEAN'
+                ? 'checkbox'
+                : f.type === 'DATETIME'
+                  ? 'date'
+                  : f.type === 'DECIMAL'
+                    ? 'currency'
+                    : 'text',
+          }));
+
+    if (fm.html) {
+      formElements.unshift({
+        id: `elem_html_${fm.id}`,
+        type: 'html',
+        label: fm.caption || fm.name,
+        content: fm.html,
+        width: 'full',
+      } as unknown as FormElement);
+    }
 
     forms.push({
       id: fm.id || `frm_${tbl.id}`,
@@ -147,11 +215,12 @@ export function convertAccessMetadataToDBSP(metadata: AccessDatabaseMetadata): {
       layout: {
         id: `container_${tbl.id}`,
         type: 'container',
-        label: tbl.name,
+        label: fm.caption || tbl.name,
         className: 'grid grid-cols-12 gap-4 p-4 bg-white dark:bg-slate-900 rounded-lg shadow-sm',
         children: formElements,
       },
-    });
+      ...(fm.html ? { customHtml: fm.html } : {}),
+    } as Form);
   });
 
   const reports: Report[] = [];

@@ -36,10 +36,30 @@ export interface AccessQueryMetadata {
   sql: string;
 }
 
+export interface AccessFormControl {
+  name: string;
+  controlType: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  caption?: string;
+  controlSource?: string;
+  foreColor?: string;
+  backColor?: string;
+  fontSize?: number;
+}
+
 export interface AccessFormMetadata {
   id: string;
   name: string;
   sourceTable?: string;
+  caption?: string;
+  widthPx?: number;
+  heightPx?: number;
+  backColor?: string;
+  html?: string;
+  controls?: AccessFormControl[];
 }
 
 export interface AccessReportMetadata {

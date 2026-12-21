@@ -208,38 +208,154 @@ try {{
 
 $conn.Close()
 
-# Optional Fallback fuer Formulare & Berichte via Access.Application COM (nur wenn MSysObjects gesperrt & Access installiert)
-if ($forms.Count -eq 0 -and $reports.Count -eq 0) {{
+# Optional Fallback & Layout-Extraktion fuer Formulare & Berichte via Access.Application COM (wenn Access installiert)
+function Convert-OleColorToHex([object]$oleColor) {{
   try {{
-    $accApp = New-Object -ComObject Access.Application
-    $accApp.Visible = $false
-    $accApp.OpenCurrentDatabase($path, $false)
-    foreach ($frm in $accApp.CurrentProject.AllForms) {{
-      $fn = "$($frm.Name)"
-      if ($fn -and -not $seenForms.ContainsKey($fn)) {{
-        $seenForms[$fn] = $true
-        $forms += @{{
-          id = "frm_$($fn -replace '[^a-zA-Z0-9]', '_')"
-          name = $fn
-          sourceTable = $firstUserTable
-        }}
-      }}
-    }}
-    foreach ($rpt in $accApp.CurrentProject.AllReports) {{
-      $rn = "$($rpt.Name)"
-      if ($rn -and -not $seenReports.ContainsKey($rn)) {{
-        $seenReports[$rn] = $true
-        $reports += @{{
-          id = "rpt_$($rn -replace '[^a-zA-Z0-9]', '_')"
-          name = $rn
-          sourceTable = $firstUserTable
-        }}
-      }}
-    }}
-    $accApp.CloseCurrentDatabase()
-    $accApp.Quit()
-  }} catch {{}}
+    if ($null -eq $oleColor) {{ return $null }}
+    $val = [int64]$oleColor
+    if ($val -lt 0 -or $val -gt 16777215) {{ return $null }}
+    $r = $val -band 0xFF
+    $g = ($val -shr 8) -band 0xFF
+    $b = ($val -shr 16) -band 0xFF
+    return ('#{{0:X2}}{{1:X2}}{{2:X2}}' -f $r, $g, $b)
+  }} catch {{ return $null }}
 }}
+
+function Escape-Html([string]$s) {{
+  if (-not $s) {{ return '' }}
+  return $s.Replace('&','&amp;').Replace('<','&lt;').Replace('>','&gt;').Replace('"','&quot;')
+}}
+
+try {{
+  $accApp = New-Object -ComObject Access.Application
+  $accApp.Visible = $false
+  $accApp.OpenCurrentDatabase($path, $false)
+
+  foreach ($frm in $accApp.CurrentProject.AllForms) {{
+    $fn = "$($frm.Name)"
+    if (-not $fn) {{ continue }}
+    $formMeta = @{{
+      id = "frm_$($fn -replace '[^a-zA-Z0-9]', '_')"
+      name = $fn
+      sourceTable = $firstUserTable
+      controls = @()
+      html = $null
+    }}
+
+    try {{
+      # acDesign = 1, acHidden = 1
+      $accApp.DoCmd.OpenForm($fn, 1, $null, $null, 0, 1)
+      $fObj = $accApp.Forms.Item($fn)
+      $recSrc = "$($fObj.RecordSource)"
+      if ($recSrc.Trim()) {{ $formMeta.sourceTable = $recSrc.Trim() }}
+      $formCaption = "$($fObj.Caption)"
+      $formWidthPx = [Math]::Max(480, [Math]::Round([double]$fObj.Width / 15.0))
+      $detailHeightPx = 420
+      $detailBg = '#F8FAFC'
+      try {{
+        $det = $fObj.Section(0)
+        $detailHeightPx = [Math]::Max(240, [Math]::Round([double]$det.Height / 15.0))
+        $hexBg = Convert-OleColorToHex $det.BackColor
+        if ($hexBg) {{ $detailBg = $hexBg }}
+      }} catch {{}}
+
+      $ctrlList = @()
+      $htmlParts = New-Object System.Collections.Generic.List[string]
+      $titleText = if ($formCaption.Trim()) {{ $formCaption.Trim() }} else {{ $fn }}
+      $htmlParts.Add("<div class=""access-form-canvas"" style=""position:relative;width:${{formWidthPx}}px;min-height:${{detailHeightPx}}px;background:${{detailBg}};font-family:'Segoe UI',Tahoma,sans-serif;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;"">")
+      $htmlParts.Add("<div style=""padding:8px 12px;background:#1e293b;color:#fff;font-weight:600;font-size:13px;"">$(Escape-Html $titleText)</div>")
+      $htmlParts.Add("<div style=""position:relative;width:100%;height:${{detailHeightPx}}px;"">")
+
+      foreach ($ctrl in $fObj.Controls) {{
+        $cType = [int]$ctrl.ControlType
+        $cName = "$($ctrl.Name)"
+        $x = [Math]::Round([double]$ctrl.Left / 15.0)
+        $y = [Math]::Round([double]$ctrl.Top / 15.0)
+        $w = [Math]::Max(24, [Math]::Round([double]$ctrl.Width / 15.0))
+        $h = [Math]::Max(18, [Math]::Round([double]$ctrl.Height / 15.0))
+        $cap = ''
+        $src = ''
+        $fg = '#0f172a'
+        $bg = '#ffffff'
+        $fSize = 12
+        try {{ $cap = "$($ctrl.Caption)" }} catch {{}}
+        try {{ $src = "$($ctrl.ControlSource)" }} catch {{}}
+        try {{ $hfg = Convert-OleColorToHex $ctrl.ForeColor; if ($hfg) {{ $fg = $hfg }} }} catch {{}}
+        try {{ $hbg = Convert-OleColorToHex $ctrl.BackColor; if ($hbg) {{ $bg = $hbg }} }} catch {{}}
+        try {{ if ([int]$ctrl.FontSize -gt 0) {{ $fSize = [Math]::Round([double]$ctrl.FontSize * 1.25) }} }} catch {{}}
+
+        $ctrlList += @{{
+          name = $cName
+          controlType = $cType
+          x = $x
+          y = $y
+          width = $w
+          height = $h
+          caption = $cap
+          controlSource = $src
+          foreColor = $fg
+          backColor = $bg
+          fontSize = $fSize
+        }}
+
+        $posStyle = "position:absolute;left:${{x}}px;top:${{y}}px;width:${{w}}px;height:${{h}}px;font-size:${{fSize}}px;box-sizing:border-box;"
+        # 100=Label, 109=TextBox, 104=CommandButton, 106=CheckBox, 110=ListBox, 111=ComboBox, 101=Rectangle, 102=Line
+        if ($cType -eq 100) {{
+          $htmlParts.Add("<label style=""$posStyle;color:$fg;display:flex;align-items:center;"">$(Escape-Html $cap)</label>")
+        }} elseif ($cType -eq 104) {{
+          $btnLabel = if ($cap) {{ $cap }} else {{ $cName }}
+          $htmlParts.Add("<button type=""button"" style=""$posStyle;background:#e2e8f0;color:$fg;border:1px solid #94a3b8;border-radius:4px;cursor:pointer;"">$(Escape-Html $btnLabel)</button>")
+        }} elseif ($cType -eq 106) {{
+          $htmlParts.Add("<label style=""$posStyle;color:$fg;display:flex;align-items:center;gap:6px;""><input type=""checkbox"" data-field=""$(Escape-Html $src)"" /> <span>$(Escape-Html $cap)</span></label>")
+        }} elseif ($cType -eq 111 -or $cType -eq 110) {{
+          $htmlParts.Add("<select data-field=""$(Escape-Html $src)"" style=""$posStyle;background:$bg;color:$fg;border:1px solid #94a3b8;border-radius:3px;padding:0 4px;""><option>$(Escape-Html $src)</option></select>")
+        }} elseif ($cType -eq 101) {{
+          $htmlParts.Add("<div style=""$posStyle;border:1px solid #cbd5e1;background:transparent;""></div>")
+        }} elseif ($cType -eq 109) {{
+          if ($h -gt 38) {{
+            $htmlParts.Add("<textarea data-field=""$(Escape-Html $src)"" placeholder=""$(Escape-Html $src)"" style=""$posStyle;background:$bg;color:$fg;border:1px solid #94a3b8;border-radius:3px;padding:4px;resize:none;""></textarea>")
+          }} else {{
+            $htmlParts.Add("<input type=""text"" data-field=""$(Escape-Html $src)"" placeholder=""$(Escape-Html $src)"" style=""$posStyle;background:$bg;color:$fg;border:1px solid #94a3b8;border-radius:3px;padding:0 6px;"" />")
+          }}
+        }}
+      }}
+      $htmlParts.Add("</div></div>")
+
+      $formMeta.controls = $ctrlList
+      $formMeta.html = ($htmlParts -join "`n")
+      $formMeta.widthPx = $formWidthPx
+      $formMeta.heightPx = $detailHeightPx
+      $formMeta.backColor = $detailBg
+      $formMeta.caption = $titleText
+      $accApp.DoCmd.Close(2, $fn, 2)
+    }} catch {{}}
+
+    $existingIdx = -1
+    for ($i = 0; $i -lt $forms.Count; $i++) {{
+      if ($forms[$i].name -eq $fn) {{ $existingIdx = $i; break }}
+    }}
+    if ($existingIdx -ge 0) {{
+      $forms[$existingIdx] = $formMeta
+    }} else {{
+      $seenForms[$fn] = $true
+      $forms += $formMeta
+    }}
+  }}
+
+  foreach ($rpt in $accApp.CurrentProject.AllReports) {{
+    $rn = "$($rpt.Name)"
+    if ($rn -and -not $seenReports.ContainsKey($rn)) {{
+      $seenReports[$rn] = $true
+      $reports += @{{
+        id = "rpt_$($rn -replace '[^a-zA-Z0-9]', '_')"
+        name = $rn
+        sourceTable = $firstUserTable
+      }}
+    }}
+  }}
+  $accApp.CloseCurrentDatabase()
+  $accApp.Quit()
+}} catch {{}}
 
 @{{
   provider = $usedProvider
