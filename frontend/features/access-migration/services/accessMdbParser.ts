@@ -14,6 +14,7 @@ import {
 } from './accessMetadataTypes';
 import { convertAccessMetadataToDBSP, exportAccessToSqliteWasm } from './accessDbspConverter';
 import { isTauriRuntime } from '../../../services/tauriIpc';
+import { accessInspectNativeOledb } from '../../../services/nativeDbService';
 
 export type {
   AccessExecutionPath,
@@ -32,10 +33,11 @@ export class AccessMdbParser {
       return {
         platform: 'windows',
         arch: 'x64',
-        oleDbAvailable: true,
-        mdbReaderAvailable: true,
-        supportedEngines: ['browser', 'server'],
-      } as unknown as AccessCapabilitiesInfo;
+        nodeEngine: 'tauri-rust',
+        wasmSqliteAvailable: true,
+        windowsOledbSupported: true,
+        supportedExtensions: ['.accdb', '.mdb'],
+      } as AccessCapabilitiesInfo;
     }
     try {
       const res = await fetch(getApiUrl('/api/access/capabilities'), {
@@ -332,6 +334,73 @@ export class AccessMdbParser {
       bigint: 'BigInt (64-bit)',
     };
     return map[type] || type.toUpperCase();
+  }
+
+  public static async inspectViaNativeOledb(
+    filePath: string,
+    password?: string
+  ): Promise<AccessDatabaseMetadata> {
+    const raw = await accessInspectNativeOledb(filePath, password);
+    const fileName = filePath.split(/[\\/]/).pop() || 'database.accdb';
+    const isAccdb = fileName.toLowerCase().endsWith('.accdb');
+
+    const mapOleDbType = (dtName: string): string => {
+      const upper = String(dtName || '').toUpperCase();
+      if (upper.includes('INT64')) return 'BIGINT';
+      if (upper.includes('INT')) return 'INTEGER';
+      if (upper.includes('BOOL')) return 'BOOLEAN';
+      if (upper.includes('DECIMAL')) return 'DECIMAL';
+      if (upper.includes('DOUBLE') || upper.includes('SINGLE') || upper.includes('FLOAT')) return 'FLOAT';
+      if (upper.includes('DATETIME')) return 'DATETIME';
+      return 'VARCHAR';
+    };
+
+    const rawTables: any[] = Array.isArray(raw?.tables) ? raw.tables : [];
+    const tables: AccessTableDefinition[] = rawTables.map((tbl) => {
+      const cols: AccessColumnDefinition[] = (tbl.columns || []).map((c: any) => {
+        const mapped = mapOleDbType(c.dataType);
+        return {
+          name: String(c.name),
+          accessType: String(c.dataType || 'String'),
+          mappedType: mapped,
+          isPrimaryKey: Boolean(c.isPrimaryKey),
+          isNullable: !c.isPrimaryKey,
+          isAutoNumber: Boolean(c.isPrimaryKey && mapped === 'INTEGER'),
+        };
+      });
+      return {
+        name: String(tbl.name),
+        isSystem: Boolean(tbl.isSystem),
+        rowCount: Number(tbl.rowCount || 0),
+        columns: cols,
+        rows: Array.isArray(tbl.rows) ? tbl.rows : [],
+        primaryKey: tbl.primaryKey || cols.find((c) => c.isPrimaryKey)?.name,
+      };
+    });
+
+    const relationships = Array.isArray(raw?.relationships) ? raw.relationships : [];
+    const queries: AccessQueryMetadata[] = Array.isArray(raw?.queries) ? raw.queries : [];
+    const forms: AccessFormMetadata[] = Array.isArray(raw?.forms) ? raw.forms : [];
+    const reports: AccessReportMetadata[] = Array.isArray(raw?.reports) ? raw.reports : [];
+
+    return {
+      fileName,
+      fileSize: 0,
+      formatVersion: isAccdb ? 'ACE_16' : 'JET_4',
+      formatName: `Native OLEDB (${raw?.provider || 'ACE'})`,
+      pageSize: 4096,
+      engineUsed: `windows_oledb (${raw?.provider || 'ACE'})`,
+      tableCount: tables.filter((t) => !t.isSystem).length,
+      relationshipCount: relationships.length,
+      queryCount: queries.length,
+      formCount: forms.length,
+      reportCount: reports.length,
+      tables,
+      relationships,
+      queries,
+      forms,
+      reports,
+    };
   }
 
   public static convertToDBSP(metadata: AccessDatabaseMetadata) {

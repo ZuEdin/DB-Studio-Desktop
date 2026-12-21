@@ -46,41 +46,213 @@ if (-not $conn) {{
   throw "Kein passender Microsoft ACE/Jet OLEDB-Treiber gefunden oder Passwort ungültig."
 }}
 $schemaTables = $conn.GetOleDbSchemaTable([System.Data.OleDb.OleDbSchemaGuid]::Tables, $null)
-$tables = @()
-foreach ($row in $schemaTables.Rows) {{
-  if ($row['TABLE_TYPE'] -eq 'TABLE') {{
-    $tName = $row['TABLE_NAME']
-    $cmd = $conn.CreateCommand()
-    $cmd.CommandText = "SELECT TOP 500 * FROM [$tName]"
-    $da = New-Object System.Data.OleDb.OleDbDataAdapter($cmd)
-    $dt = New-Object System.Data.DataTable
-    [void]$da.Fill($dt)
-    $cols = @()
-    foreach ($col in $dt.Columns) {{
-      $cols += @{{ name = $col.ColumnName; dataType = $col.DataType.Name }}
-    }}
-    $rowsList = @()
-    foreach ($r in $dt.Rows) {{
-      $obj = @{{}}
-      foreach ($col in $dt.Columns) {{
-        $val = $r[$col.ColumnName]
-        if ($val -is [DBNull]) {{ $obj[$col.ColumnName] = $null }} else {{ $obj[$col.ColumnName] = "$val" }}
-      }}
-      $rowsList += $obj
-    }}
-    $tables += @{{
-      name = $tName
-      columns = $cols
-      rowCount = $rowsList.Count
-      rows = $rowsList
+$pkSchema = $null
+try {{ $pkSchema = $conn.GetOleDbSchemaTable([System.Data.OleDb.OleDbSchemaGuid]::Primary_Keys, $null) }} catch {{}}
+$fkSchema = $null
+try {{ $fkSchema = $conn.GetOleDbSchemaTable([System.Data.OleDb.OleDbSchemaGuid]::Foreign_Keys, $null) }} catch {{}}
+$viewSchema = $null
+try {{ $viewSchema = $conn.GetOleDbSchemaTable([System.Data.OleDb.OleDbSchemaGuid]::Views, $null) }} catch {{}}
+$procSchema = $null
+try {{ $procSchema = $conn.GetOleDbSchemaTable([System.Data.OleDb.OleDbSchemaGuid]::Procedures, $null) }} catch {{}}
+
+$pkMap = @{{}}
+if ($pkSchema) {{
+  foreach ($pkRow in $pkSchema.Rows) {{
+    $tblN = "$($pkRow['TABLE_NAME'])"
+    $colN = "$($pkRow['COLUMN_NAME'])"
+    if ($tblN -and $colN -and -not $pkMap.ContainsKey($tblN)) {{
+      $pkMap[$tblN] = $colN
     }}
   }}
 }}
+
+$tables = @()
+foreach ($row in $schemaTables.Rows) {{
+  $tType = "$($row['TABLE_TYPE'])"
+  if ($tType -eq 'TABLE' -or $tType -eq 'SYSTEM TABLE') {{
+    $tName = "$($row['TABLE_NAME'])"
+    $isSys = ($tType -eq 'SYSTEM TABLE') -or $tName.StartsWith('MSys') -or $tName.StartsWith('~')
+    if ($isSys) {{ continue }}
+    try {{
+      $cmd = $conn.CreateCommand()
+      $cmd.CommandText = "SELECT TOP 500 * FROM [$tName]"
+      $da = New-Object System.Data.OleDb.OleDbDataAdapter($cmd)
+      $dt = New-Object System.Data.DataTable
+      [void]$da.Fill($dt)
+      $cols = @()
+      $pkCol = if ($pkMap.ContainsKey($tName)) {{ $pkMap[$tName] }} else {{ $null }}
+      foreach ($col in $dt.Columns) {{
+        $isPk = ($pkCol -and $col.ColumnName -eq $pkCol)
+        $cols += @{{
+          name = $col.ColumnName
+          dataType = $col.DataType.Name
+          isPrimaryKey = [bool]$isPk
+        }}
+      }}
+      $rowsList = @()
+      foreach ($r in $dt.Rows) {{
+        $obj = @{{}}
+        foreach ($col in $dt.Columns) {{
+          $val = $r[$col.ColumnName]
+          if ($val -is [DBNull]) {{ $obj[$col.ColumnName] = $null }} else {{ $obj[$col.ColumnName] = "$val" }}
+        }}
+        $rowsList += $obj
+      }}
+      $tables += @{{
+        name = $tName
+        isSystem = $false
+        primaryKey = $pkCol
+        columns = $cols
+        rowCount = $rowsList.Count
+        rows = $rowsList
+      }}
+    }} catch {{}}
+  }}
+}}
+
+$relationships = @()
+if ($fkSchema) {{
+  foreach ($fk in $fkSchema.Rows) {{
+    $fromT = "$($fk['PK_TABLE_NAME'])"
+    $fromC = "$($fk['PK_COLUMN_NAME'])"
+    $toT = "$($fk['FK_TABLE_NAME'])"
+    $toC = "$($fk['FK_COLUMN_NAME'])"
+    $fkName = "$($fk['FK_NAME'])"
+    $delRule = "$($fk['DELETE_RULE'])"
+    $updRule = "$($fk['UPDATE_RULE'])"
+    if ($fromT -and $toT -and $fromC -and $toC -and $fromT -ne $toT) {{
+      $relationships += @{{
+        name = if ($fkName) {{ $fkName }} else {{ "rel_$($fromT)_$($toT)" }}
+        fromTable = $fromT
+        fromColumn = $fromC
+        toTable = $toT
+        toColumn = $toC
+        cascadeDelete = ($delRule -eq 'CASCADE')
+        cascadeUpdate = ($updRule -eq 'CASCADE')
+      }}
+    }}
+  }}
+}}
+
+$queries = @()
+$seenQueryNames = @{{}}
+$firstUserTable = if ($tables.Count -gt 0) {{ $tables[0].name }} else {{ 'Table' }}
+if ($viewSchema) {{
+  foreach ($v in $viewSchema.Rows) {{
+    $qName = "$($v['TABLE_NAME'])"
+    $qSql = "$($v['VIEW_DEFINITION'])"
+    if ($qName -and -not $qName.StartsWith('~') -and -not $qName.StartsWith('MSys') -and -not $seenQueryNames.ContainsKey($qName)) {{
+      $seenQueryNames[$qName] = $true
+      $queries += @{{
+        id = "qry_$($qName -replace '[^a-zA-Z0-9]', '_')"
+        name = $qName
+        sql = if ($qSql.Trim()) {{ $qSql.Trim() }} else {{ "SELECT * FROM [$firstUserTable]" }}
+      }}
+    }}
+  }}
+}}
+if ($procSchema) {{
+  foreach ($p in $procSchema.Rows) {{
+    $qName = "$($p['PROCEDURE_NAME'])"
+    $qSql = "$($p['PROCEDURE_DEFINITION'])"
+    if ($qName -and -not $qName.StartsWith('~') -and -not $qName.StartsWith('MSys') -and -not $seenQueryNames.ContainsKey($qName)) {{
+      $seenQueryNames[$qName] = $true
+      $queries += @{{
+        id = "qry_$($qName -replace '[^a-zA-Z0-9]', '_')"
+        name = $qName
+        sql = if ($qSql.Trim()) {{ $qSql.Trim() }} else {{ "SELECT * FROM [$firstUserTable]" }}
+      }}
+    }}
+  }}
+}}
+
+$forms = @()
+$reports = @()
+$seenForms = @{{}}
+$seenReports = @{{}}
+
+# Optional: MSysObjects abfragen (falls Lesezugriff erlaubt)
+try {{
+  $sysCmd = $conn.CreateCommand()
+  $sysCmd.CommandText = "SELECT Name, Type FROM MSysObjects WHERE Type IN (5, -32768, -32764)"
+  $sysReader = $sysCmd.ExecuteReader()
+  while ($sysReader.Read()) {{
+    $objName = "$($sysReader['Name'])"
+    $objType = [int]$sysReader['Type']
+    if (-not $objName -or $objName.StartsWith('~') -or $objName.StartsWith('MSys') -or $objName.StartsWith('f_')) {{ continue }}
+    if ($objType -eq 5 -and -not $seenQueryNames.ContainsKey($objName)) {{
+      $seenQueryNames[$objName] = $true
+      $queries += @{{
+        id = "qry_$($objName -replace '[^a-zA-Z0-9]', '_')"
+        name = $objName
+        sql = "SELECT * FROM [$firstUserTable]"
+      }}
+    }} elseif ($objType -eq -32768 -and -not $seenForms.ContainsKey($objName)) {{
+      $seenForms[$objName] = $true
+      $forms += @{{
+        id = "frm_$($objName -replace '[^a-zA-Z0-9]', '_')"
+        name = $objName
+        sourceTable = $firstUserTable
+      }}
+    }} elseif ($objType -eq -32764 -and -not $seenReports.ContainsKey($objName)) {{
+      $seenReports[$objName] = $true
+      $reports += @{{
+        id = "rpt_$($objName -replace '[^a-zA-Z0-9]', '_')"
+        name = $objName
+        sourceTable = $firstUserTable
+      }}
+    }}
+  }}
+  $sysReader.Close()
+}} catch {{}}
+
 $conn.Close()
+
+# Optional Fallback fuer Formulare & Berichte via Access.Application COM (nur wenn MSysObjects gesperrt & Access installiert)
+if ($forms.Count -eq 0 -and $reports.Count -eq 0) {{
+  try {{
+    $accApp = New-Object -ComObject Access.Application
+    $accApp.Visible = $false
+    $accApp.OpenCurrentDatabase($path, $false)
+    foreach ($frm in $accApp.CurrentProject.AllForms) {{
+      $fn = "$($frm.Name)"
+      if ($fn -and -not $seenForms.ContainsKey($fn)) {{
+        $seenForms[$fn] = $true
+        $forms += @{{
+          id = "frm_$($fn -replace '[^a-zA-Z0-9]', '_')"
+          name = $fn
+          sourceTable = $firstUserTable
+        }}
+      }}
+    }}
+    foreach ($rpt in $accApp.CurrentProject.AllReports) {{
+      $rn = "$($rpt.Name)"
+      if ($rn -and -not $seenReports.ContainsKey($rn)) {{
+        $seenReports[$rn] = $true
+        $reports += @{{
+          id = "rpt_$($rn -replace '[^a-zA-Z0-9]', '_')"
+          name = $rn
+          sourceTable = $firstUserTable
+        }}
+      }}
+    }}
+    $accApp.CloseCurrentDatabase()
+    $accApp.Quit()
+  }} catch {{}}
+}}
+
 @{{
   provider = $usedProvider
   tableCount = $tables.Count
+  relationshipCount = $relationships.Count
+  queryCount = $queries.Count
+  formCount = $forms.Count
+  reportCount = $reports.Count
   tables = $tables
+  relationships = $relationships
+  queries = $queries
+  forms = $forms
+  reports = $reports
 }} | ConvertTo-Json -Depth 6 -Compress
 "#
     );

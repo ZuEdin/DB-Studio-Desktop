@@ -5,6 +5,7 @@ import { openModalInDetachedWindow } from '../../../services/multiWindowSyncServ
 import { Table, Relationship } from '../../../types';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
+import { isTauriRuntime } from '../../../services/tauriIpc';
 import { saveProjectToStorage } from '../../../services/storageService';
 import { AccessMdbParser } from '../services/accessMdbParser';
 import {
@@ -92,6 +93,40 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
         setLockConflict({ fileName: file.name, isLockFile: false });
       }
       onShowToast?.(t('small_mod.access_migration.read_error_toast', { message: msg }), 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleNativeOledbPick = async () => {
+    if (!isTauriRuntime()) return;
+    try {
+      const { open } = await import('@tauri-apps/plugin-dialog');
+      const selected = await open({
+        multiple: false,
+        filters: [{ name: 'Microsoft Access', extensions: ['accdb', 'mdb'] }],
+      });
+      if (!selected || typeof selected !== 'string') return;
+      setLoading(true);
+      setLockConflict(null);
+      const result = await AccessMdbParser.inspectViaNativeOledb(selected, password || undefined);
+      setMeta(result);
+      setSelectedTableNames(result.tables.filter((t) => !t.isSystem).map((t) => t.name));
+      setSelectedTableIndex(0);
+      setStep(2);
+      onShowToast?.(
+        t('small_mod.access_migration.loaded_toast', {
+          name: result.fileName,
+          engine: result.engineUsed || 'windows_oledb',
+          count: result.tableCount,
+        }),
+        'success'
+      );
+    } catch (err: any) {
+      onShowToast?.(
+        t('small_mod.access_migration.read_error_toast', { message: err?.message || String(err) }),
+        'error'
+      );
     } finally {
       setLoading(false);
     }
@@ -250,7 +285,23 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
 
         <div className="p-6 overflow-y-auto flex-1">
           {step === 1 && (
-            <AccessStepOneUpload
+            <>
+              {isTauriRuntime() && (
+                <div className="mb-4 p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between gap-3">
+                  <div className="text-xs text-emerald-100">
+                    <strong>Rust OLEDB (.accdb / .mdb):</strong> Importiert Tabellen, Primärschlüssel, Beziehungen, Abfragen (inkl. SQL) sowie Formulare/Berichte direkt über Windows ACE/OLEDB.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleNativeOledbPick()}
+                    disabled={loading}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 cursor-pointer"
+                  >
+                    Nativ öffnen (.accdb/.mdb)
+                  </button>
+                </div>
+              )}
+              <AccessStepOneUpload
               executionPath={executionPath}
               setExecutionPath={setExecutionPath}
               capabilities={capabilities}
@@ -262,6 +313,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
               onFileUpload={(f) => void handleFileUpload(f)}
               loading={loading}
             />
+            </>
           )}
           {step === 2 && meta && (
             <AccessStepTwoCatalog
