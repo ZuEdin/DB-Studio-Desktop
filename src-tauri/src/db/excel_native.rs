@@ -1,0 +1,362 @@
+use calamine::{open_workbook_auto, Data, Reader};
+use rusqlite::types::ValueRef;
+use rusqlite::{Connection, OpenFlags};
+use rust_xlsxwriter::{Format, Workbook};
+use serde::Serialize;
+use serde_json::{json, Map, Value};
+use std::fs;
+use std::path::PathBuf;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExcelSheetMeta {
+  pub name: String,
+  pub row_count: usize,
+  pub col_count: usize,
+  pub headers: Vec<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExcelPreviewResult {
+  pub sheet_name: String,
+  pub headers: Vec<String>,
+  pub rows: Vec<Value>,
+  pub total_rows: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExcelTransferResult {
+  pub success: bool,
+  pub rows_processed: usize,
+  pub target_path: String,
+  pub message: String,
+}
+
+fn calamine_cell_to_string(cell: &Data) -> String {
+  match cell {
+    Data::Empty => String::new(),
+    Data::String(s) => s.clone(),
+    Data::Int(i) => i.to_string(),
+    Data::Float(f) => {
+      if f.fract() == 0.0 && *f >= i64::MIN as f64 && *f <= i64::MAX as f64 {
+        (*f as i64).to_string()
+      } else {
+        f.to_string()
+      }
+    }
+    Data::Bool(b) => if *b { "true" } else { "false" }.to_string(),
+    Data::DateTime(dt) => dt.to_string(),
+    Data::DateTimeIso(s) => s.clone(),
+    Data::DurationIso(s) => s.clone(),
+    Data::Error(e) => format!("#ERR:{e:?}"),
+  }
+}
+
+fn calamine_cell_to_json(cell: &Data) -> Value {
+  match cell {
+    Data::Empty => Value::Null,
+    Data::String(s) => json!(s),
+    Data::Int(i) => json!(i),
+    Data::Float(f) => json!(f),
+    Data::Bool(b) => json!(b),
+    Data::DateTime(dt) => json!(dt.to_string()),
+    Data::DateTimeIso(s) => json!(s),
+    Data::DurationIso(s) => json!(s),
+    Data::Error(e) => json!(format!("#ERR:{e:?}")),
+  }
+}
+
+fn sanitize_ident(name: &str) -> String {
+  let cleaned: String = name
+    .chars()
+    .map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' })
+    .collect();
+  if cleaned.is_empty() {
+    "sheet_data".to_string()
+  } else {
+    cleaned
+  }
+}
+
+#[tauri::command]
+pub fn excel_inspect_workbook(file_path: String) -> Result<Vec<ExcelSheetMeta>, String> {
+  let mut wb = open_workbook_auto(&file_path)
+    .map_err(|e| format!("Excel-Datei konnte nicht geöffnet werden: {e}"))?;
+  let names = wb.sheet_names().to_owned();
+  let mut metas = Vec::new();
+
+  for name in names {
+    if let Ok(range) = wb.worksheet_range(&name) {
+      let (row_count, col_count) = range.get_size();
+      let headers = range
+        .rows()
+        .next()
+        .map(|r| r.iter().map(calamine_cell_to_string).collect())
+        .unwrap_or_default();
+      metas.push(ExcelSheetMeta {
+        name,
+        row_count,
+        col_count,
+        headers,
+      });
+    }
+  }
+  Ok(metas)
+}
+
+#[tauri::command]
+pub fn excel_import_sheet_preview(
+  file_path: String,
+  sheet_name: String,
+  max_rows: Option<usize>,
+) -> Result<ExcelPreviewResult, String> {
+  let mut wb = open_workbook_auto(&file_path)
+    .map_err(|e| format!("Excel-Datei konnte nicht geöffnet werden: {e}"))?;
+  let range = wb
+    .worksheet_range(&sheet_name)
+    .map_err(|e| format!("Arbeitsblatt „{sheet_name}“ nicht gefunden: {e}"))?;
+
+  let mut iter = range.rows();
+  let raw_headers = iter.next().ok_or_else(|| "Arbeitsblatt ist leer.".to_string())?;
+  let headers: Vec<String> = raw_headers
+    .iter()
+    .enumerate()
+    .map(|(i, c)| {
+      let s = calamine_cell_to_string(c).trim().to_string();
+      if s.is_empty() {
+        format!("Spalte_{}", i + 1)
+      } else {
+        s
+      }
+    })
+    .collect();
+
+  let limit = max_rows.unwrap_or(200);
+  let mut preview_rows = Vec::new();
+  let mut total_rows = 0usize;
+
+  for row in iter {
+    total_rows += 1;
+    if preview_rows.len() < limit {
+      let mut obj = Map::new();
+      for (idx, h) in headers.iter().enumerate() {
+        let val = row.get(idx).map(calamine_cell_to_json).unwrap_or(Value::Null);
+        obj.insert(h.clone(), val);
+      }
+      preview_rows.push(Value::Object(obj));
+    }
+  }
+
+  Ok(ExcelPreviewResult {
+    sheet_name,
+    headers,
+    rows: preview_rows,
+    total_rows,
+  })
+}
+
+#[tauri::command]
+pub fn excel_import_sheet_to_sqlite(
+  file_path: String,
+  sheet_name: String,
+  db_path: String,
+  table_name: String,
+) -> Result<ExcelTransferResult, String> {
+  let mut wb = open_workbook_auto(&file_path)
+    .map_err(|e| format!("Excel-Datei konnte nicht geöffnet werden: {e}"))?;
+  let range = wb
+    .worksheet_range(&sheet_name)
+    .map_err(|e| format!("Arbeitsblatt „{sheet_name}“ nicht gefunden: {e}"))?;
+
+  let mut iter = range.rows();
+  let raw_headers = iter.next().ok_or_else(|| "Arbeitsblatt ist leer.".to_string())?;
+  let headers: Vec<String> = raw_headers
+    .iter()
+    .enumerate()
+    .map(|(i, c)| {
+      let s = sanitize_ident(calamine_cell_to_string(c).trim());
+      if s == "sheet_data" && calamine_cell_to_string(c).trim().is_empty() {
+        format!("col_{}", i + 1)
+      } else {
+        s
+      }
+    })
+    .collect();
+
+  let mut conn = Connection::open(&db_path)
+    .map_err(|e| format!("SQLite-Datei konnte nicht geöffnet werden: {e}"))?;
+  let safe_table = sanitize_ident(&table_name);
+  let col_defs: Vec<String> = headers.iter().map(|h| format!("\"{h}\" TEXT")).collect();
+  conn
+    .execute(
+      &format!("CREATE TABLE IF NOT EXISTS \"{safe_table}\" ({})", col_defs.join(", ")),
+      [],
+    )
+    .map_err(|e| format!("CREATE TABLE fehlgeschlagen: {e}"))?;
+
+  let placeholders: Vec<String> = (1..=headers.len()).map(|i| format!("?{i}")).collect();
+  let col_list: Vec<String> = headers.iter().map(|h| format!("\"{h}\"")).collect();
+  let insert_sql = format!(
+    "INSERT INTO \"{safe_table}\" ({}) VALUES ({})",
+    col_list.join(", "),
+    placeholders.join(", ")
+  );
+
+  let tx = conn.transaction().map_err(|e| format!("Transaktion fehlgeschlagen: {e}"))?;
+  let mut count = 0usize;
+  {
+    let mut stmt = tx.prepare(&insert_sql).map_err(|e| format!("{e}"))?;
+    for row in iter {
+      let mut values: Vec<String> = Vec::with_capacity(headers.len());
+      for idx in 0..headers.len() {
+        values.push(row.get(idx).map(calamine_cell_to_string).unwrap_or_default());
+      }
+      let params: Vec<&dyn rusqlite::ToSql> =
+        values.iter().map(|s| s as &dyn rusqlite::ToSql).collect();
+      stmt.execute(params.as_slice()).map_err(|e| format!("{e}"))?;
+      count += 1;
+    }
+  }
+  tx.commit().map_err(|e| format!("{e}"))?;
+
+  Ok(ExcelTransferResult {
+    success: true,
+    rows_processed: count,
+    target_path: db_path,
+    message: format!("{count} Zeilen nativ aus Excel in „{safe_table}“ importiert."),
+  })
+}
+
+#[tauri::command]
+pub fn excel_export_table_to_xlsx(
+  target_path: String,
+  sheet_name: String,
+  headers: Vec<String>,
+  rows: Vec<Vec<Value>>,
+) -> Result<ExcelTransferResult, String> {
+  let out = PathBuf::from(&target_path);
+  if let Some(parent) = out.parent() {
+    if !parent.exists() {
+      fs::create_dir_all(parent).map_err(|e| format!("{e}"))?;
+    }
+  }
+  let tmp = out.with_extension("xlsx.tmp");
+
+  let mut workbook = Workbook::new();
+  let worksheet = workbook.add_worksheet();
+  let safe_sheet = if sheet_name.trim().is_empty() { "Daten" } else { sheet_name.trim() };
+  let _ = worksheet.set_name(safe_sheet);
+
+  let header_fmt = Format::new().set_bold();
+  for (col_idx, header) in headers.iter().enumerate() {
+    worksheet
+      .write_string_with_format(0, col_idx as u16, header, &header_fmt)
+      .map_err(|e| format!("{e}"))?;
+  }
+
+  for (row_idx, row) in rows.iter().enumerate() {
+    let r = (row_idx + 1) as u32;
+    for (col_idx, val) in row.iter().enumerate() {
+      let c = col_idx as u16;
+      match val {
+        Value::Null => {}
+        Value::Bool(b) => {
+          worksheet.write_boolean(r, c, *b).map_err(|e| format!("{e}"))?;
+        }
+        Value::Number(n) => {
+          if let Some(f) = n.as_f64() {
+            worksheet.write_number(r, c, f).map_err(|e| format!("{e}"))?;
+          } else {
+            worksheet.write_string(r, c, n.to_string()).map_err(|e| format!("{e}"))?;
+          }
+        }
+        Value::String(s) => {
+          worksheet.write_string(r, c, s).map_err(|e| format!("{e}"))?;
+        }
+        other => {
+          worksheet.write_string(r, c, other.to_string()).map_err(|e| format!("{e}"))?;
+        }
+      }
+    }
+  }
+
+  workbook.save(&tmp).map_err(|e| format!("Excel-Speichern fehlgeschlagen: {e}"))?;
+  fs::rename(&tmp, &out).map_err(|e| format!("Finalisieren fehlgeschlagen: {e}"))?;
+
+  Ok(ExcelTransferResult {
+    success: true,
+    rows_processed: rows.len(),
+    target_path,
+    message: format!("{} Zeilen nativ als .xlsx exportiert.", rows.len()),
+  })
+}
+
+#[tauri::command]
+pub fn excel_export_sqlite_to_xlsx(
+  db_path: String,
+  table_name: String,
+  target_path: String,
+) -> Result<ExcelTransferResult, String> {
+  let conn = Connection::open_with_flags(&db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+    .map_err(|e| format!("SQLite konnte nicht geöffnet werden: {e}"))?;
+  let safe_table = sanitize_ident(&table_name);
+  let mut stmt = conn
+    .prepare(&format!("SELECT * FROM \"{safe_table}\""))
+    .map_err(|e| format!("{e}"))?;
+
+  let col_count = stmt.column_count();
+  let headers: Vec<String> = (0..col_count)
+    .map(|i| stmt.column_name(i).unwrap_or("").to_string())
+    .collect();
+
+  let out = PathBuf::from(&target_path);
+  let tmp = out.with_extension("xlsx.tmp");
+  let mut workbook = Workbook::new();
+  let worksheet = workbook.add_worksheet();
+  let _ = worksheet.set_name(&safe_table);
+
+  let header_fmt = Format::new().set_bold();
+  for (c, h) in headers.iter().enumerate() {
+    worksheet
+      .write_string_with_format(0, c as u16, h, &header_fmt)
+      .map_err(|e| format!("{e}"))?;
+  }
+
+  let mut rows = stmt.query([]).map_err(|e| format!("{e}"))?;
+  let mut row_idx = 0u32;
+  while let Some(row) = rows.next().map_err(|e| format!("{e}"))? {
+    row_idx += 1;
+    for c in 0..col_count {
+      match row.get_ref(c).map_err(|e| format!("{e}"))? {
+        ValueRef::Null => {}
+        ValueRef::Integer(i) => {
+          worksheet.write_number(row_idx, c as u16, i as f64).map_err(|e| format!("{e}"))?;
+        }
+        ValueRef::Real(f) => {
+          worksheet.write_number(row_idx, c as u16, f).map_err(|e| format!("{e}"))?;
+        }
+        ValueRef::Text(bytes) => {
+          let s = String::from_utf8_lossy(bytes);
+          worksheet.write_string(row_idx, c as u16, s.as_ref()).map_err(|e| format!("{e}"))?;
+        }
+        ValueRef::Blob(bytes) => {
+          worksheet
+            .write_string(row_idx, c as u16, format!("<BLOB {} bytes>", bytes.len()))
+            .map_err(|e| format!("{e}"))?;
+        }
+      }
+    }
+  }
+
+  workbook.save(&tmp).map_err(|e| format!("{e}"))?;
+  fs::rename(&tmp, &out).map_err(|e| format!("{e}"))?;
+
+  Ok(ExcelTransferResult {
+    success: true,
+    rows_processed: row_idx as usize,
+    target_path,
+    message: format!("{row_idx} Zeilen aus SQLite nativ als .xlsx exportiert."),
+  })
+}

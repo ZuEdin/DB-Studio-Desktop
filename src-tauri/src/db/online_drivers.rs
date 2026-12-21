@@ -3,13 +3,79 @@ use super::connections::{
 };
 use serde::Serialize;
 use serde_json::{json, Map, Value};
-use sqlx::mysql::{MySqlConnectOptions, MySqlPoolOptions, MySqlRow, MySqlSslMode};
-use sqlx::postgres::{PgConnectOptions, PgPoolOptions, PgRow, PgSslMode};
+use sqlx::mysql::{MySqlConnectOptions, MySqlPool, MySqlPoolOptions, MySqlRow, MySqlSslMode};
+use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions, PgRow, PgSslMode};
 use sqlx::{Column, Row, TypeInfo};
+use std::collections::HashMap;
 use std::net::TcpListener;
 use std::process::{Child, Command, Stdio};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
-use tauri::AppHandle;
+use tauri::{AppHandle, State};
+use tokio::sync::Mutex as AsyncMutex;
+
+#[derive(Default)]
+pub struct OnlinePoolRegistry {
+  pub pg_pools: AsyncMutex<HashMap<String, PgPool>>,
+  pub mysql_pools: AsyncMutex<HashMap<String, MySqlPool>>,
+}
+
+impl OnlinePoolRegistry {
+  pub async fn get_or_create_pg(
+    &self,
+    key: &str,
+    opts: PgConnectOptions,
+  ) -> Result<PgPool, String> {
+    let mut guard = self.pg_pools.lock().await;
+    if let Some(existing) = guard.get(key) {
+      if !existing.is_closed() {
+        return Ok(existing.clone());
+      }
+    }
+    let pool = PgPoolOptions::new()
+      .max_connections(5)
+      .acquire_timeout(std::time::Duration::from_secs(8))
+      .connect_with(opts)
+      .await
+      .map_err(|e| format!("PostgreSQL-Verbindung fehlgeschlagen: {e}"))?;
+    guard.insert(key.to_string(), pool.clone());
+    Ok(pool)
+  }
+
+  pub async fn get_or_create_mysql(
+    &self,
+    key: &str,
+    opts: MySqlConnectOptions,
+  ) -> Result<MySqlPool, String> {
+    let mut guard = self.mysql_pools.lock().await;
+    if let Some(existing) = guard.get(key) {
+      if !existing.is_closed() {
+        return Ok(existing.clone());
+      }
+    }
+    let pool = MySqlPoolOptions::new()
+      .max_connections(5)
+      .acquire_timeout(std::time::Duration::from_secs(8))
+      .connect_with(opts)
+      .await
+      .map_err(|e| format!("MySQL-Verbindung fehlgeschlagen: {e}"))?;
+    guard.insert(key.to_string(), pool.clone());
+    Ok(pool)
+  }
+}
+
+#[tauri::command]
+pub async fn clear_online_db_pool(
+  registry: State<'_, OnlinePoolRegistry>,
+  connection_id: String,
+) -> Result<(), String> {
+  if let Some(pool) = registry.pg_pools.lock().await.remove(&connection_id) {
+    pool.close().await;
+  }
+  if let Some(pool) = registry.mysql_pools.lock().await.remove(&connection_id) {
+    pool.close().await;
+  }
+  Ok(())
+}
 use tiberius::{AuthMethod, Client, Config, EncryptionLevel};
 use tokio::net::TcpStream;
 use tokio_util::compat::TokioAsyncWriteCompatExt;
@@ -481,8 +547,8 @@ pub async fn online_db_inspect_schema(
   )
 }
 
-#[tauri::command]
-pub async fn online_db_query(
+pub async fn online_db_query_inner(
+  pool_registry: &OnlinePoolRegistry,
   profile: DbConnectionProfile,
   sql: String,
   allow_destructive: bool,
@@ -507,11 +573,16 @@ pub async fn online_db_query(
   match profile.engine.as_str() {
     "postgres" => {
       let opts = pg_connect_options(&profile, &host, port);
-      let pool = PgPoolOptions::new()
-        .max_connections(1)
-        .connect_with(opts)
-        .await
-        .map_err(|e| format!("PostgreSQL-Verbindung fehlgeschlagen: {e}"))?;
+      let use_persistent_pool = !profile.ssh_enabled && !profile.id.trim().is_empty();
+      let pool = if use_persistent_pool {
+        pool_registry.get_or_create_pg(&profile.id, opts).await?
+      } else {
+        PgPoolOptions::new()
+          .max_connections(1)
+          .connect_with(opts)
+          .await
+          .map_err(|e| format!("PostgreSQL-Verbindung fehlgeschlagen: {e}"))?
+      };
       if safety.is_read_only_query {
         let fetched = sqlx::query(&sql)
           .fetch_all(&pool)
@@ -531,15 +602,22 @@ pub async fn online_db_query(
           .map_err(|e| format!("PostgreSQL Execute-Fehler: {e}"))?;
         rows_affected = res.rows_affected();
       }
-      pool.close().await;
+      if !use_persistent_pool {
+        pool.close().await;
+      }
     }
     "mysql" => {
       let opts = mysql_connect_options(&profile, &host, port);
-      let pool = MySqlPoolOptions::new()
-        .max_connections(1)
-        .connect_with(opts)
-        .await
-        .map_err(|e| format!("MySQL-Verbindung fehlgeschlagen: {e}"))?;
+      let use_persistent_pool = !profile.ssh_enabled && !profile.id.trim().is_empty();
+      let pool = if use_persistent_pool {
+        pool_registry.get_or_create_mysql(&profile.id, opts).await?
+      } else {
+        MySqlPoolOptions::new()
+          .max_connections(1)
+          .connect_with(opts)
+          .await
+          .map_err(|e| format!("MySQL-Verbindung fehlgeschlagen: {e}"))?
+      };
       if safety.is_read_only_query {
         let fetched = sqlx::query(&sql)
           .fetch_all(&pool)
@@ -559,7 +637,9 @@ pub async fn online_db_query(
           .map_err(|e| format!("MySQL Execute-Fehler: {e}"))?;
         rows_affected = res.rows_affected();
       }
-      pool.close().await;
+      if !use_persistent_pool {
+        pool.close().await;
+      }
     }
     "mssql" => {
       let mut client = connect_mssql(&profile, &host, port).await?;
@@ -603,7 +683,18 @@ pub async fn online_db_query(
 }
 
 #[tauri::command]
+pub async fn online_db_query(
+  pool_registry: State<'_, OnlinePoolRegistry>,
+  profile: DbConnectionProfile,
+  sql: String,
+  allow_destructive: bool,
+) -> Result<OnlineQueryResult, String> {
+  online_db_query_inner(&pool_registry, profile, sql, allow_destructive).await
+}
+
+#[tauri::command]
 pub async fn online_db_import_tables(
+  pool_registry: State<'_, OnlinePoolRegistry>,
   profile: DbConnectionProfile,
   table_names: Vec<String>,
   limit_per_table: Option<u32>,
@@ -621,7 +712,7 @@ pub async fn online_db_import_tables(
       "mysql" => format!("SELECT * FROM `{}` LIMIT {limit}", t.name.replace('`', "``")),
       _ => format!("SELECT * FROM \"{}\" LIMIT {limit}", t.name.replace('"', "\"\"")),
     };
-    let qres = online_db_query(profile.clone(), select_sql, false).await?;
+    let qres = online_db_query_inner(&pool_registry, profile.clone(), select_sql, false).await?;
     let fields_json: Vec<Value> = t
       .fields
       .iter()

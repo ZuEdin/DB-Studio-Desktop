@@ -61,3 +61,11 @@ pub fn setup_system_tray(app: &mut App) -> tauri::Result<()> {
 
   Ok(())
 }
+
+#[tauri::command]
+pub fn minimize_to_tray(app: tauri::AppHandle) -> Result<(), String> {
+  if let Some(win) = app.get_webview_window("main") {
+    win.hide().map_err(|e| format!("Tray-Minimieren fehlgeschlagen: {e}"))?;
+  }
+  Ok(())
+}

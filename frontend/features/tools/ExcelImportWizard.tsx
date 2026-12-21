@@ -1,8 +1,13 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import * as XLSX from 'xlsx';
+import type * as XLSX from 'xlsx';
 import md5 from 'md5';
-import { X, ArrowRight, Database, FileSpreadsheet } from 'lucide-react';
+import { X, ArrowRight, Database, FileSpreadsheet, Zap } from 'lucide-react';
+import { isTauriRuntime } from '../../services/tauriIpc';
+import {
+  excelImportSheetPreview,
+  excelInspectWorkbook,
+} from '../../services/localOpsService';
 
 import { Table, Field, FieldType, Relationship } from '../../types/index';
 import { inferFieldType } from '../../utils/apiImportHelper';
@@ -32,6 +37,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
   const [sheetNames, setSheetNames] = useState<string[]>([]);
   const [selectedSheet, setSelectedSheet] = useState<string>('');
   const [workbook, setWorkbook] = useState<XLSX.WorkBook | null>(null);
+  const [nativeFilePath, setNativeFilePath] = useState<string | null>(null);
 
   // Suggested SVERWEIS relations: index -> { toTableId, toFieldId }
   const [suggestedRelations, setSuggestedRelations] = useState<Record<number, { toTableId: string, toFieldId: string }>>({});
@@ -43,11 +49,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     processFile(uploadedFile);
   };
 
-  const processSheet = (wb: XLSX.WorkBook, sheetName: string, fileName: string) => {
-    const ws = wb.Sheets[sheetName];
-    // Read as array of arrays to handle headers manually
-    const data = XLSX.utils.sheet_to_json(ws, { header: 1 }) as any[][];
-    
+  const processSheetData = (data: any[][], sheetName: string, fileName: string) => {
     if (data.length === 0) {
       alert("Das ausgewählte Arbeitsblatt scheint leer zu sein.");
       return;
@@ -133,21 +135,87 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     setTableName(sanitizedSheetName || fileName.split('.')[0].replace(/[^a-zA-Z0-9]/g, ''));
   };
 
+  const processSheet = async (wb: XLSX.WorkBook | null, sheetName: string, fileName: string) => {
+    if (nativeFilePath) {
+      setLoading(true);
+      try {
+        const preview = await excelImportSheetPreview(nativeFilePath, sheetName, 10000);
+        const matrix: any[][] = [
+          preview.headers,
+          ...preview.rows.map((obj) => preview.headers.map((h) => obj[h])),
+        ];
+        processSheetData(matrix, sheetName, fileName);
+      } catch (err) {
+        console.error(err);
+        alert("Fehler beim nativen Excel-Lesen in Rust.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+    if (!wb) return;
+    const XLSXMod = await import('xlsx');
+    const ws = wb.Sheets[sheetName];
+    const data = XLSXMod.utils.sheet_to_json(ws, { header: 1 }) as any[][];
+    processSheetData(data, sheetName, fileName);
+  };
+
+  const handleNativeExcelOpen = async () => {
+    if (!isTauriRuntime()) return;
+    try {
+      const { open } = await import('@tauri-apps/plugin-dialog');
+      const selected = await open({
+        multiple: false,
+        filters: [{ name: 'Excel', extensions: ['xlsx', 'xls', 'ods', 'xlsm'] }],
+      });
+      if (!selected || typeof selected !== 'string') return;
+      setLoading(true);
+      setNativeFilePath(selected);
+      const fileName = selected.split(/[\\/]/).pop() || 'Excel.xlsx';
+      setFile({ name: fileName } as File);
+      const sheets = await excelInspectWorkbook(selected);
+      if (!sheets.length) {
+        alert('Keine Arbeitsblätter in der Excel-Datei gefunden.');
+        return;
+      }
+      const names = sheets.map((s) => s.name);
+      setSheetNames(names);
+      setSelectedSheet(names[0]);
+      setWorkbook(null);
+      const preview = await excelImportSheetPreview(selected, names[0], 10000);
+      const matrix: any[][] = [
+        preview.headers,
+        ...preview.rows.map((obj) => preview.headers.map((h) => obj[h])),
+      ];
+      processSheetData(matrix, names[0], fileName);
+      if (names.length === 1) {
+        setStep(2);
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Fehler beim nativen Öffnen der Excel-Datei.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const processFile = (f: File) => {
+    setNativeFilePath(null);
     setLoading(true);
     const reader = new FileReader();
-    reader.onload = (evt) => {
+    reader.onload = async (evt) => {
       try {
         const bstr = evt.target?.result;
+        const XLSXMod = await import('xlsx');
         // Use cellDates: true to let xlsx automatically read Excel date formatting as JS Date objects
-        const wb = XLSX.read(bstr, { type: 'binary', cellDates: true });
+        const wb = XLSXMod.read(bstr, { type: 'binary', cellDates: true });
         setWorkbook(wb);
         setSheetNames(wb.SheetNames);
         
         const firstSheet = wb.SheetNames[0];
         setSelectedSheet(firstSheet);
         
-        processSheet(wb, firstSheet, f.name);
+        await processSheet(wb, firstSheet, f.name);
 
         if (wb.SheetNames.length === 1) {
           setStep(2);
@@ -306,7 +374,24 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
         {/* Content */}
         <div className="flex-1 bg-slate-50 p-6 overflow-hidden flex flex-col">
           {step === 1 && (
-            <ExcelImportStep1
+            <>
+              {isTauriRuntime() && (
+                <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                  <div className="text-xs text-emerald-900">
+                    <strong>Desktop Rust-Excel (calamine):</strong> Große `.xlsx`/`.xls`-Mappen direkt nativ ohne Browser-RAM-Limit einlesen.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleNativeExcelOpen()}
+                    disabled={loading}
+                    className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    <Zap size={13} />
+                    Nativ mit Rust öffnen
+                  </button>
+                </div>
+              )}
+              <ExcelImportStep1
               workbook={workbook}
               sheetNames={sheetNames}
               file={file}
@@ -319,6 +404,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
               setSheetNames={setSheetNames}
               setFile={setFile}
             />
+            </>
           )}
 
           {step === 2 && (

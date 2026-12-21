@@ -1,6 +1,7 @@
 
 import React, { Suspense, useEffect } from 'react';
 import { ViewType, Table, Query, Report, Form, Relationship, SelectQuery, BackendConfig, TableNode, Chart, Workflow, EnvironmentConfig, CustomPage } from '../types/index';
+import { PluginPanelView } from './plugins/PluginPanelView';
 import {
   WelcomeView,
   AppInfoView,
@@ -456,6 +457,15 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
         return <CustomComponentDesigner componentId={(currentView as any).componentId} />;
       case 'custom_components_manager':
         return <CustomComponentsManager />;
+      case 'plugin_view':
+        return (
+          <PluginPanelView
+            pluginId={(currentView as any).pluginId}
+            title={(currentView as any).title}
+            html={(currentView as any).html}
+            url={(currentView as any).url}
+          />
+        );
       default:
         return null;
     }

@@ -22,7 +22,20 @@ export type PluginEventType =
   | 'PRINT_REPORT'
   | 'FORM_PRINT';
 
-export type PluginActionType = 'script' | 'toast' | 'open_url' | 'open_view';
+export type PluginActionType =
+  | 'script'
+  | 'toast'
+  | 'open_url'
+  | 'open_view'
+  | 'open_plugin_view';
+
+export type PluginPermissions = {
+  allowProjectRead: boolean;
+  allowProjectWrite: boolean;
+  allowUiNavigation: boolean;
+  allowNetwork: boolean;
+  allowCliExecution: boolean;
+};
 
 export type PluginRibbonButton = {
   id: string;
@@ -54,6 +67,8 @@ export type DbStudioPlugin = {
   enabled: boolean;
   installedAt: string;
   source?: 'catalog' | 'file' | 'custom';
+  permissions?: PluginPermissions;
+  signature?: string;
   buttons: PluginRibbonButton[];
   hooks: PluginEventHook[];
 };

@@ -192,6 +192,7 @@ export type ViewType =
   | { type: 'ai_swarm' }
   | { type: 'dbstudio_backend' }
   | { type: 'roadmap_view' }
+  | { type: 'plugin_view'; pluginId: string; title?: string; html?: string; url?: string }
   | { type: 'project_management'; panel?: 'dashboard' | 'requirements' | 'vmodel' | 'dotnet' | 'sqlite' | 'rebuild' }
   | { type: 'version_control' }
   | { type: 'audit_trail' }

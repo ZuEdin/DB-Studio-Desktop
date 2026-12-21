@@ -14,7 +14,8 @@ import { useTableFormActions } from './hooks/useTableFormActions';
 import { computeRowValues } from './utils/tableCellFormatters';
 import { validateTableRecord } from './utils/validationEngine';
 import { useProjectStore } from '../../stores/useProjectStore';
-import { DbConnectionProfile, listDbConnections, onlineDbQuery } from '../../services/nativeDbService';
+import { DbConnectionProfile, listDbConnections, onlineDbQuery, sqliteSearchProjectPage } from '../../services/nativeDbService';
+import { excelExportTableToXlsx, exportNativeVectorPdf } from '../../services/localOpsService';
 import { isTauriRuntime } from '../../services/tauriIpc';
 import { useUIStore } from '../../stores/useUIStore';
 
@@ -49,10 +50,68 @@ export const TableView: React.FC<TableViewProps> = ({
   }, {} as Record<string, string>);
   const rawData = table.data || [];
 
-  const { updateTable, backendConfig } = useProjectStore();
+  const { updateTable, backendConfig, projectName } = useProjectStore();
   const addToast = useUIStore((s) => s.addToast);
   const [liveProfile, setLiveProfile] = useState<DbConnectionProfile | null>(null);
   const [liveLoading, setLiveLoading] = useState(false);
+  const [rustSearchQuery, setRustSearchQuery] = useState('');
+  const [rustPagedRows, setRustPagedRows] = useState<Record<string, any>[] | null>(null);
+  const [rustTotalCount, setRustTotalCount] = useState<number | null>(null);
+  const [rustPageOffset, setRustPageOffset] = useState(0);
+  const [rustBusy, setRustBusy] = useState(false);
+
+  const runRustSqliteSearch = async (queryText: string, nextOffset = 0) => {
+    if (!isTauriRuntime() || !projectName) return;
+    setRustBusy(true);
+    try {
+      const res = await sqliteSearchProjectPage(projectName, table.name, {
+        searchQuery: queryText,
+        limit: 200,
+        offset: nextOffset,
+      });
+      setRustPagedRows(res.rows);
+      setRustTotalCount(res.totalCount);
+      setRustPageOffset(nextOffset);
+    } catch (err: any) {
+      addToast(`Rust-SQLite Suche: ${err?.message || err}`, 'warning');
+    } finally {
+      setRustBusy(false);
+    }
+  };
+
+  const handleRustExcelExport = async () => {
+    if (!isTauriRuntime()) return;
+    try {
+      const { save } = await import('@tauri-apps/plugin-dialog');
+      const target = await save({
+        defaultPath: `${table.name}.xlsx`,
+        filters: [{ name: 'Excel', extensions: ['xlsx'] }],
+      });
+      if (!target) return;
+      const matrix = (rustPagedRows || rawData).map((r) => headers.map((h) => r[h] ?? null));
+      const res = await excelExportTableToXlsx(target, table.name, headers, matrix);
+      addToast(res.message, 'success');
+    } catch (err: any) {
+      addToast(`Excel-Export Fehler: ${err?.message || err}`, 'error');
+    }
+  };
+
+  const handleRustVectorPdfExport = async () => {
+    if (!isTauriRuntime()) return;
+    try {
+      const { save } = await import('@tauri-apps/plugin-dialog');
+      const target = await save({
+        defaultPath: `${table.name}.pdf`,
+        filters: [{ name: 'PDF', extensions: ['pdf'] }],
+      });
+      if (!target) return;
+      const matrix = (rustPagedRows || rawData).map((r) => headers.map((h) => r[h] ?? null));
+      await exportNativeVectorPdf(table.name, headers, matrix, target);
+      addToast(`Vektor-PDF gespeichert: ${target}`, 'success');
+    } catch (err: any) {
+      addToast(`PDF-Export Fehler: ${err?.message || err}`, 'error');
+    }
+  };
 
   const refreshLiveOnlineData = React.useCallback(async () => {
     if (!isTauriRuntime() || !backendConfig?.onlineLiveMode || !backendConfig?.onlineConnectionId) {
@@ -101,7 +160,7 @@ export const TableView: React.FC<TableViewProps> = ({
     setAdvancedRules,
     matchMode,
     setMatchMode,
-  } = useDataFilter(rawData, table.fields);
+  } = useDataFilter(rustPagedRows ?? rawData, table.fields);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showParams, setShowParams] = useState(false);
@@ -294,6 +353,86 @@ export const TableView: React.FC<TableViewProps> = ({
           onSetFilter={setFilter}
           onClearFilters={clearFilters}
         />
+
+        {isTauriRuntime() && (
+          <div className="px-4 py-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap text-xs">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={rustSearchQuery}
+                onChange={(e) => setRustSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    void runRustSqliteSearch(rustSearchQuery, 0);
+                  }
+                }}
+                placeholder="Rust/SQLite Volltextsuche (Enter)..."
+                className="px-2 py-1 rounded border border-slate-300 bg-white text-xs w-56"
+              />
+              <button
+                type="button"
+                onClick={() => void runRustSqliteSearch(rustSearchQuery, 0)}
+                disabled={rustBusy}
+                className="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-800 text-white font-semibold cursor-pointer"
+              >
+                {rustBusy ? 'Suche...' : 'SQLite-Suche'}
+              </button>
+              {rustPagedRows !== null && (
+                <>
+                  <span className="text-slate-600 font-mono">
+                    Treffer: {rustTotalCount ?? rustPagedRows.length} (Seite {Math.floor(rustPageOffset / 200) + 1})
+                  </span>
+                  {rustPageOffset > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void runRustSqliteSearch(rustSearchQuery, Math.max(0, rustPageOffset - 200))}
+                      className="px-2 py-0.5 rounded bg-white border border-slate-300 cursor-pointer"
+                    >
+                      Zurück
+                    </button>
+                  )}
+                  {rustTotalCount !== null && rustPageOffset + 200 < rustTotalCount && (
+                    <button
+                      type="button"
+                      onClick={() => void runRustSqliteSearch(rustSearchQuery, rustPageOffset + 200)}
+                      className="px-2 py-0.5 rounded bg-white border border-slate-300 cursor-pointer"
+                    >
+                      Weiter
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRustPagedRows(null);
+                      setRustTotalCount(null);
+                      setRustSearchQuery('');
+                    }}
+                    className="px-2 py-0.5 rounded text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                  >
+                    Zurücksetzen
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => void handleRustExcelExport()}
+                className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer"
+              >
+                Excel (.xlsx)
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRustVectorPdfExport()}
+                className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
+              >
+                Vektor-PDF
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="overflow-hidden flex-1 relative bg-slate-50">
           {ops.isRefreshing && (

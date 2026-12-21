@@ -141,7 +141,28 @@ pub fn save_secure_secret(app: AppHandle, key: String, value: String) -> Result<
   let encrypted = protect_secret_dpapi(&value)?;
   map.insert(key, encrypted);
   let content = serde_json::to_string_pretty(&map).map_err(|e| format!("Fehler: {e}"))?;
-  fs::write(&path, content).map_err(|e| format!("Fehler beim Speichern: {e}"))?;
+  let tmp = path.with_extension("json.tmp");
+  fs::write(&tmp, content).map_err(|e| format!("Fehler beim Speichern: {e}"))?;
+  fs::rename(&tmp, &path).map_err(|e| format!("Fehler beim Finalisieren: {e}"))?;
+  Ok(())
+}
+
+#[tauri::command]
+pub fn delete_secure_secret(app: AppHandle, key: String) -> Result<(), String> {
+  let path = resolve_secrets_file(&app)?;
+  if !path.exists() {
+    return Ok(());
+  }
+  let mut map: HashMap<String, String> = fs::read_to_string(&path)
+    .ok()
+    .and_then(|s| serde_json::from_str(&s).ok())
+    .unwrap_or_default();
+  if map.remove(&key).is_some() {
+    let content = serde_json::to_string_pretty(&map).map_err(|e| format!("Fehler: {e}"))?;
+    let tmp = path.with_extension("json.tmp");
+    fs::write(&tmp, content).map_err(|e| format!("Fehler beim Speichern: {e}"))?;
+    fs::rename(&tmp, &path).map_err(|e| format!("Fehler beim Finalisieren: {e}"))?;
+  }
   Ok(())
 }
 

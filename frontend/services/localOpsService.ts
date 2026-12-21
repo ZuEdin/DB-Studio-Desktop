@@ -193,9 +193,23 @@ export interface EnvironmentHealth {
   dotnetSdk: DotnetSdkHealth;
   nodejs: ToolCheckResult;
   npm: ToolCheckResult;
+  php: ToolCheckResult;
   docker: ToolCheckResult;
   git: ToolCheckResult;
   rust: ToolCheckResult;
+  cargo: ToolCheckResult;
+  tauriCli: ToolCheckResult;
+}
+
+export interface LatestToolVersions {
+  nodejs?: string | null;
+  npm?: string | null;
+  dotnetSdk?: string | null;
+  php?: string | null;
+  rust?: string | null;
+  git?: string | null;
+  tauriCli?: string | null;
+  checkedAtMs: number;
 }
 
 export interface KillPortResult {
@@ -207,6 +221,10 @@ export interface KillPortResult {
 
 export async function getEnvironmentHealth(): Promise<EnvironmentHealth> {
   return invokeIpc<EnvironmentHealth>('get_environment_health');
+}
+
+export async function checkLatestToolVersions(): Promise<LatestToolVersions> {
+  return invokeIpc<LatestToolVersions>('check_latest_tool_versions');
 }
 
 export async function killPortProcess(port: number): Promise<KillPortResult> {
@@ -369,4 +387,293 @@ export async function getAppLogsDir(): Promise<string> {
 export async function readRecentAppLogs(maxLines = 100): Promise<string> {
   if (!isTauriRuntime()) return '';
   return invokeIpc<string>('read_recent_app_logs', { maxLines });
+}
+
+export interface StreamingTransferResult {
+  success: boolean;
+  rowsProcessed: number;
+  targetPath: string;
+  message: string;
+}
+
+export interface SqlDumpTableInput {
+  name: string;
+  columns: string[];
+  rows: unknown[][];
+}
+
+export async function saveSecureSecret(key: string, value: string): Promise<void> {
+  if (!isTauriRuntime()) return;
+  return invokeIpc<void>('save_secure_secret', { key, value });
+}
+
+export async function loadSecureSecret(key: string): Promise<string | null> {
+  if (!isTauriRuntime()) return null;
+  return invokeIpc<string | null>('load_secure_secret', { key });
+}
+
+export async function deleteSecureSecret(key: string): Promise<void> {
+  if (!isTauriRuntime()) return;
+  return invokeIpc<void>('delete_secure_secret', { key });
+}
+
+export async function watchPathChanges(path: string): Promise<void> {
+  if (!isTauriRuntime()) return;
+  return invokeIpc<void>('watch_path_changes', { path });
+}
+
+export async function unwatchPathChanges(path: string): Promise<void> {
+  if (!isTauriRuntime()) return;
+  return invokeIpc<void>('unwatch_path_changes', { path });
+}
+
+export async function streamExportSqliteCsv(
+  dbPath: string,
+  tableName: string,
+  targetPath: string,
+  delimiter = ';'
+): Promise<StreamingTransferResult> {
+  return invokeIpc<StreamingTransferResult>('stream_export_sqlite_csv', {
+    dbPath,
+    tableName,
+    targetPath,
+    delimiter,
+  });
+}
+
+export async function streamImportCsvToSqlite(
+  csvPath: string,
+  dbPath: string,
+  tableName: string,
+  delimiter = ';'
+): Promise<StreamingTransferResult> {
+  return invokeIpc<StreamingTransferResult>('stream_import_csv_to_sqlite', {
+    csvPath,
+    dbPath,
+    tableName,
+    delimiter,
+  });
+}
+
+export async function streamExportSqlDump(
+  targetPath: string,
+  tables: SqlDumpTableInput[]
+): Promise<StreamingTransferResult> {
+  return invokeIpc<StreamingTransferResult>('stream_export_sql_dump', {
+    targetPath,
+    tables,
+  });
+}
+
+export async function clearOnlineDbPool(connectionId: string): Promise<void> {
+  if (!isTauriRuntime()) return;
+  return invokeIpc<void>('clear_online_db_pool', { connectionId });
+}
+
+export interface ExcelSheetMeta {
+  name: string;
+  rowCount: number;
+  colCount: number;
+  headers: string[];
+}
+
+export interface ExcelPreviewResult {
+  sheetName: string;
+  headers: string[];
+  rows: Record<string, unknown>[];
+  totalRows: number;
+}
+
+export interface ExcelTransferResult {
+  success: boolean;
+  rowsProcessed: number;
+  targetPath: string;
+  message: string;
+}
+
+export interface ZipEntryInput {
+  path: string;
+  content: string;
+}
+
+export interface ZipBundleResult {
+  success: boolean;
+  fileCount: number;
+  outputPath: string;
+  message: string;
+}
+
+export interface ScheduledJobDef {
+  id: string;
+  name: string;
+  intervalSecs: number;
+  jobType: 'backup_project' | 'webhook' | 'command' | string;
+  target: string;
+  payload?: string | null;
+  enabled: boolean;
+  lastRunMs?: number | null;
+  lastStatus?: string | null;
+}
+
+export interface SchedulerRunEvent {
+  jobId: string;
+  name: string;
+  success: boolean;
+  message: string;
+  timestampMs: number;
+}
+
+export interface ProjectSchemaDiffResult {
+  addedTables: string[];
+  removedTables: string[];
+  unchangedTables: string[];
+  modifiedTables: string[];
+  fieldDiffs: Array<{
+    tableName: string;
+    fieldName: string;
+    status: string;
+    leftType?: string | null;
+    rightType?: string | null;
+  }>;
+  summary: string;
+}
+
+export interface ProjectMergeResult {
+  mergedProject: unknown;
+  addedTables: number;
+  updatedTables: number;
+  conflicts: string[];
+}
+
+export async function excelInspectWorkbook(filePath: string): Promise<ExcelSheetMeta[]> {
+  return invokeIpc<ExcelSheetMeta[]>('excel_inspect_workbook', { filePath });
+}
+
+export async function excelImportSheetPreview(
+  filePath: string,
+  sheetName: string,
+  maxRows = 200
+): Promise<ExcelPreviewResult> {
+  return invokeIpc<ExcelPreviewResult>('excel_import_sheet_preview', {
+    filePath,
+    sheetName,
+    maxRows,
+  });
+}
+
+export async function excelImportSheetToSqlite(
+  filePath: string,
+  sheetName: string,
+  dbPath: string,
+  tableName: string
+): Promise<ExcelTransferResult> {
+  return invokeIpc<ExcelTransferResult>('excel_import_sheet_to_sqlite', {
+    filePath,
+    sheetName,
+    dbPath,
+    tableName,
+  });
+}
+
+export async function excelExportTableToXlsx(
+  targetPath: string,
+  sheetName: string,
+  headers: string[],
+  rows: unknown[][]
+): Promise<ExcelTransferResult> {
+  return invokeIpc<ExcelTransferResult>('excel_export_table_to_xlsx', {
+    targetPath,
+    sheetName,
+    headers,
+    rows,
+  });
+}
+
+export async function excelExportSqliteToXlsx(
+  dbPath: string,
+  tableName: string,
+  targetPath: string
+): Promise<ExcelTransferResult> {
+  return invokeIpc<ExcelTransferResult>('excel_export_sqlite_to_xlsx', {
+    dbPath,
+    tableName,
+    targetPath,
+  });
+}
+
+export async function exportNativeVectorPdf(
+  title: string,
+  headers: string[],
+  rows: unknown[][],
+  outputPath: string
+): Promise<string> {
+  return invokeIpc<string>('export_native_vector_pdf', {
+    title,
+    headers,
+    rows,
+    outputPath,
+  });
+}
+
+export async function writeZipBundle(
+  outputPath: string,
+  entries: ZipEntryInput[]
+): Promise<ZipBundleResult> {
+  return invokeIpc<ZipBundleResult>('write_zip_bundle', { outputPath, entries });
+}
+
+export async function writeGeneratedProjectTree(
+  targetDir: string,
+  entries: ZipEntryInput[]
+): Promise<ZipBundleResult> {
+  return invokeIpc<ZipBundleResult>('write_generated_project_tree', {
+    targetDir,
+    entries,
+  });
+}
+
+export async function registerScheduledJob(
+  job: ScheduledJobDef
+): Promise<ScheduledJobDef[]> {
+  return invokeIpc<ScheduledJobDef[]>('register_scheduled_job', { job });
+}
+
+export async function listScheduledJobs(): Promise<ScheduledJobDef[]> {
+  if (!isTauriRuntime()) return [];
+  return invokeIpc<ScheduledJobDef[]>('list_scheduled_jobs');
+}
+
+export async function removeScheduledJob(jobId: string): Promise<ScheduledJobDef[]> {
+  return invokeIpc<ScheduledJobDef[]>('remove_scheduled_job', { jobId });
+}
+
+export async function runScheduledJobNow(jobId: string): Promise<SchedulerRunEvent> {
+  return invokeIpc<SchedulerRunEvent>('run_scheduled_job_now', { jobId });
+}
+
+export async function computeProjectSchemaDiff(
+  leftProject: unknown,
+  rightProject: unknown
+): Promise<ProjectSchemaDiffResult> {
+  return invokeIpc<ProjectSchemaDiffResult>('compute_project_schema_diff', {
+    leftProject,
+    rightProject,
+  });
+}
+
+export async function mergeProjectsThreeWay(
+  baseProject: unknown,
+  leftProject: unknown,
+  rightProject: unknown
+): Promise<ProjectMergeResult> {
+  return invokeIpc<ProjectMergeResult>('merge_projects_three_way', {
+    baseProject,
+    leftProject,
+    rightProject,
+  });
+}
+
+export async function minimizeToTray(): Promise<void> {
+  if (!isTauriRuntime()) return;
+  return invokeIpc<void>('minimize_to_tray');
 }

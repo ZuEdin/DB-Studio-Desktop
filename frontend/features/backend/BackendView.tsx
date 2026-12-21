@@ -8,6 +8,8 @@ import { generateBackendCode } from '../../utils/backendGenerators';
 import { generateDeploymentScripts } from '../../utils/generators/deploymentGenerator';
 import { sanitizeProjectName } from '../../utils/nameUtils';
 import JSZip from 'jszip';
+import { writeZipBundle } from '../../services/localOpsService';
+import { isTauriRuntime } from '../../services/tauriIpc';
 import { GitPushModal } from '../versioning/GitPushModal';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { getSavedMacros } from '../logic/MacroEngine';
@@ -252,6 +254,37 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
           zip.file("run.sh", `#!/bin/bash\n# DB Studio Pro Tauri App Launcher for macOS/Linux\ncd ${tauriDir}\nchmod +x run.sh 2>/dev/null || true\nbash run.sh\n`);
       }
 
+      const now = new Date();
+      const timeStr = `${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}`;
+      const defaultZipName = `${cleanProjectName}_FullStack_${timeStr}.zip`;
+
+      if (isTauriRuntime()) {
+        const { save } = await import('@tauri-apps/plugin-dialog');
+        const target = await save({
+          defaultPath: defaultZipName,
+          filters: [{ name: 'ZIP-Archiv', extensions: ['zip'] }],
+        });
+        if (!target) return;
+        const rustEntries: Array<{ path: string; content: string }> = [];
+        if (isElectronProj) {
+          const electronDir = hasBackendElectron ? `Backend/${cleanProjectName}` : `ElectronApp`;
+          rustEntries.push(
+            { path: 'run.bat', content: `@echo off\r\ncls\r\necho Starte DB Studio Pro Electron Application...\r\ncd ${electronDir}\r\ncall run.bat\r\n` },
+            { path: 'run.sh', content: `#!/bin/bash\ncd ${electronDir}\nchmod +x run.sh 2>/dev/null || true\nbash run.sh\n` }
+          );
+        }
+        if (isTauriProj) {
+          const tauriDir = hasBackendTauri ? `Backend/${cleanProjectName}` : `TauriApp`;
+          rustEntries.push(
+            { path: 'run.bat', content: `@echo off\r\ncls\r\necho Starte DB Studio Pro Tauri Application...\r\ncd ${tauriDir}\r\ncall run.bat\r\n` },
+            { path: 'run.sh', content: `#!/bin/bash\ncd ${tauriDir}\nchmod +x run.sh 2>/dev/null || true\nbash run.sh\n` }
+          );
+        }
+        filesToZip.forEach((f) => rustEntries.push({ path: f.path, content: f.content }));
+        await writeZipBundle(target, rustEntries);
+        return;
+      }
+
       filesToZip.forEach(file => zip.file(file.path, file.content));
 
       const content = await zip.generateAsync({ type: 'blob' });
@@ -260,10 +293,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
       document.body.appendChild(a);
       a.style.display = 'none';
       a.href = url;
-      
-      const now = new Date();
-      const timeStr = `${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}${now.getSeconds().toString().padStart(2, '0')}`;
-      a.download = `${cleanProjectName}_FullStack_${timeStr}.zip`;
+      a.download = defaultZipName;
       
       a.click();
       document.body.removeChild(a);

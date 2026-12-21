@@ -86,6 +86,46 @@ export async function sqliteQueryProjectPage(
   });
 }
 
+export interface SqliteGlobalHit {
+  tableName: string;
+  matchedColumn: string;
+  preview: string;
+}
+
+export async function sqliteGlobalSearch(
+  projectName: string,
+  query: string,
+  limitPerTable = 5
+): Promise<SqliteGlobalHit[]> {
+  return invokeIpc<SqliteGlobalHit[]>('sqlite_global_search', {
+    projectName,
+    query,
+    limitPerTable,
+  });
+}
+
+export async function sqliteSearchProjectPage(
+  projectName: string,
+  tableName: string,
+  options?: {
+    searchQuery?: string;
+    sortColumn?: string;
+    sortDesc?: boolean;
+    limit?: number;
+    offset?: number;
+  }
+): Promise<SqlitePageResult> {
+  return invokeIpc<SqlitePageResult>('sqlite_search_project_page', {
+    projectName,
+    tableName,
+    searchQuery: options?.searchQuery || null,
+    sortColumn: options?.sortColumn || null,
+    sortDesc: options?.sortDesc ?? false,
+    limit: options?.limit ?? 100,
+    offset: options?.offset ?? 0,
+  });
+}
+
 export type OnlineDbEngine = 'postgres' | 'mysql' | 'mssql';
 export type OnlineSslMode = 'disable' | 'prefer' | 'require';
 

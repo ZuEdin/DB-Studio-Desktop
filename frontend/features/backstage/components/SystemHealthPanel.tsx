@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
+  ArrowUpCircle,
   CheckCircle2,
   Cpu,
   FileText,
@@ -12,11 +13,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  checkLatestToolVersions,
   EnvironmentHealth,
   getAppLogsDir,
   getEnvironmentHealth,
   getWindowsAutostart,
   killPortProcess,
+  LatestToolVersions,
   readRecentAppLogs,
   revealInExplorer,
   setWindowsAutostart,
@@ -24,10 +27,33 @@ import {
 import { isTauriRuntime } from '../../../services/tauriIpc';
 import { useUIStore } from '../../../stores/useUIStore';
 
+function extractSemverParts(raw?: string | null): [number, number, number] | null {
+  if (!raw) return null;
+  const match = raw.match(/(\d+)\.(\d+)(?:\.(\d+))?/);
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2]), Number(match[3] || 0)];
+}
+
+function compareSemver(
+  installedRaw?: string | null,
+  latestRaw?: string | null
+): 'up_to_date' | 'update_available' | 'unknown' {
+  const inst = extractSemverParts(installedRaw);
+  const lat = extractSemverParts(latestRaw);
+  if (!inst || !lat) return 'unknown';
+  for (let i = 0; i < 3; i++) {
+    if (inst[i] < lat[i]) return 'update_available';
+    if (inst[i] > lat[i]) return 'up_to_date';
+  }
+  return 'up_to_date';
+}
+
 export const SystemHealthPanel: React.FC = () => {
   const { t } = useTranslation();
   const ui = useUIStore();
   const [health, setHealth] = useState<EnvironmentHealth | null>(null);
+  const [latestVersions, setLatestVersions] = useState<LatestToolVersions | null>(null);
+  const [loadingLatest, setLoadingLatest] = useState(false);
   const [loadingHealth, setLoadingHealth] = useState(false);
   const [autostart, setAutostart] = useState(false);
   const [autostartBusy, setAutostartBusy] = useState(false);
@@ -39,6 +65,7 @@ export const SystemHealthPanel: React.FC = () => {
   const refreshAll = useCallback(async () => {
     if (!isTauriRuntime()) return;
     setLoadingHealth(true);
+    setLoadingLatest(true);
     try {
       const [h, auto] = await Promise.all([
         getEnvironmentHealth(),
@@ -50,6 +77,15 @@ export const SystemHealthPanel: React.FC = () => {
       ui.addToast(t('system_health.check_error', { msg: err?.message || err }), 'error');
     } finally {
       setLoadingHealth(false);
+    }
+
+    try {
+      const latest = await checkLatestToolVersions();
+      setLatestVersions(latest);
+    } catch {
+      // Offline / Timeout still keeps local status intact
+    } finally {
+      setLoadingLatest(false);
     }
   }, [ui]);
 
@@ -102,17 +138,61 @@ export const SystemHealthPanel: React.FC = () => {
   const tools = health
     ? [
         {
+          label: 'Rust (rustc)',
+          installed: health.rust.installed,
+          version: health.rust.version,
+          latest: latestVersions?.rust,
+        },
+        {
+          label: 'Cargo',
+          installed: health.cargo.installed,
+          version: health.cargo.version,
+          latest: latestVersions?.rust,
+        },
+        {
+          label: 'Tauri CLI',
+          installed: health.tauriCli.installed,
+          version: health.tauriCli.version,
+          latest: latestVersions?.tauriCli,
+        },
+        {
           label: '.NET SDK',
           installed: health.dotnetSdk.installed,
           version: health.dotnetSdk.version
             ? `${health.dotnetSdk.version}${health.dotnetSdk.sdks.length > 1 ? ` (+${health.dotnetSdk.sdks.length - 1})` : ''}`
             : null,
+          latest: latestVersions?.dotnetSdk,
         },
-        { label: 'Node.js', installed: health.nodejs.installed, version: health.nodejs.version },
-        { label: 'npm', installed: health.npm.installed, version: health.npm.version },
-        { label: 'Docker', installed: health.docker.installed, version: health.docker.version },
-        { label: 'Git', installed: health.git.installed, version: health.git.version },
-        { label: 'Rust (rustc)', installed: health.rust.installed, version: health.rust.version },
+        {
+          label: 'Node.js',
+          installed: health.nodejs.installed,
+          version: health.nodejs.version,
+          latest: latestVersions?.nodejs,
+        },
+        {
+          label: 'npm',
+          installed: health.npm.installed,
+          version: health.npm.version,
+          latest: latestVersions?.npm,
+        },
+        {
+          label: 'PHP',
+          installed: health.php.installed,
+          version: health.php.version,
+          latest: latestVersions?.php,
+        },
+        {
+          label: 'Docker',
+          installed: health.docker.installed,
+          version: health.docker.version,
+          latest: null,
+        },
+        {
+          label: 'Git',
+          installed: health.git.installed,
+          version: health.git.version,
+          latest: latestVersions?.git,
+        },
       ]
     : [];
 
@@ -179,29 +259,59 @@ export const SystemHealthPanel: React.FC = () => {
 
       {/* SDK & Tool Status Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-        {tools.map((tool) => (
-          <div
-            key={tool.label}
-            className="p-3 rounded-lg bg-[#2a2a2a] border border-[#404040] flex items-center justify-between gap-2"
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              {tool.installed ? (
-                <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
-              ) : (
-                <XCircle size={14} className="text-neutral-500 shrink-0" />
-              )}
-              <span className="text-xs font-semibold text-neutral-100 truncate">{tool.label}</span>
-            </div>
-            <span
-              className={`text-[11px] font-mono truncate ${
-                tool.installed ? 'text-emerald-300' : 'text-neutral-500'
-              }`}
-              title={tool.version || t('system_health.not_installed')}
+        {tools.map((tool) => {
+          const updateState = tool.installed
+            ? compareSemver(tool.version, tool.latest)
+            : 'unknown';
+          return (
+            <div
+              key={tool.label}
+              className="p-3 rounded-lg bg-[#2a2a2a] border border-[#404040] flex flex-col gap-1.5"
             >
-              {tool.installed ? tool.version || t('system_health.installed') : t('system_health.missing')}
-            </span>
-          </div>
-        ))}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  {tool.installed ? (
+                    <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                  ) : (
+                    <XCircle size={14} className="text-neutral-500 shrink-0" />
+                  )}
+                  <span className="text-xs font-semibold text-neutral-100 truncate">
+                    {tool.label}
+                  </span>
+                </div>
+                <span
+                  className={`text-[11px] font-mono truncate ${
+                    tool.installed ? 'text-emerald-300' : 'text-neutral-500'
+                  }`}
+                  title={tool.version || t('system_health.not_installed')}
+                >
+                  {tool.installed
+                    ? tool.version || t('system_health.installed')
+                    : t('system_health.missing')}
+                </span>
+              </div>
+
+              {(tool.latest || loadingLatest) && (
+                <div className="flex items-center justify-between gap-2 text-[10px] pt-1 border-t border-[#363636]">
+                  <span className="text-neutral-400 truncate">
+                    {tool.latest ? `Aktuell: ${tool.latest}` : 'Prüfe Online-Version...'}
+                  </span>
+                  {tool.latest && tool.installed && updateState === 'update_available' && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 font-semibold shrink-0">
+                      <ArrowUpCircle size={10} />
+                      Update
+                    </span>
+                  )}
+                  {tool.latest && tool.installed && updateState === 'up_to_date' && (
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-950/50 text-emerald-300 border border-emerald-500/30 font-semibold shrink-0">
+                      Aktuell
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Port-Blocker freigeben + Windows-Autostart */}

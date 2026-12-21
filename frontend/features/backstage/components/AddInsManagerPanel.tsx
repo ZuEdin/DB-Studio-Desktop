@@ -3,11 +3,13 @@ import {
   ChevronDown,
   ChevronRight,
   Download,
+  FolderOpen,
   FolderPlus,
   Play,
   Plus,
   Power,
   Puzzle,
+  ShieldCheck,
   Trash2,
   Upload,
   Zap,
@@ -21,7 +23,12 @@ import { useUIStore } from '../../../stores/useUIStore';
 import {
   executePluginButton,
   executePluginScript,
+  getEffectivePermissions,
+  PluginManifestVerification,
+  verifyPluginManifest,
 } from '../../../services/pluginRuntimeService';
+import { revealInExplorer } from '../../../services/localOpsService';
+import { invokeIpc, isTauriRuntime } from '../../../services/tauriIpc';
 import {
   DbStudioPlugin,
   PluginActionType,
@@ -87,6 +94,7 @@ export const AddInsManagerPanel: React.FC = () => {
     installPlugin,
     uninstallPlugin,
     togglePlugin,
+    updatePluginMeta,
     addButtonToPlugin,
     updateButtonInPlugin,
     removeButtonFromPlugin,
@@ -96,6 +104,9 @@ export const AddInsManagerPanel: React.FC = () => {
   } = usePluginStore();
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [verifyResults, setVerifyResults] = useState<
+    Record<string, PluginManifestVerification>
+  >({});
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newAuthor, setNewAuthor] = useState('Benutzer');
@@ -248,6 +259,23 @@ export const AddInsManagerPanel: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          {isTauriRuntime() && (
+            <button
+              type="button"
+              onClick={() => {
+                void invokeIpc<string>('get_plugins_dir')
+                  .then((dir) => revealInExplorer(dir))
+                  .catch((err) =>
+                    ui.addToast(`Plugin-Ordner Fehler: ${err?.message || err}`, 'error')
+                  );
+              }}
+              title="Plugin-Verzeichnis in %APPDATA% öffnen"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#2a2a2a] hover:bg-[#3a3a3a] text-neutral-200 border border-[#4a4a4a] text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <FolderOpen size={13} className="text-amber-400" />
+              <span>{t('backstage.addins.open_folder', '%APPDATA% Ordner')}</span>
+            </button>
+          )}
           <input
             ref={fileInputRef}
             type="file"
@@ -450,6 +478,110 @@ export const AddInsManagerPanel: React.FC = () => {
 
                 {isExpanded && (
                   <div className="border-t border-[#3b3b3b] p-3.5 bg-[#232323] space-y-4">
+                    {/* Berechtigungen & Signaturprüfung (Sandbox) */}
+                    {(() => {
+                      const perms = getEffectivePermissions(plugin);
+                      const verification = verifyResults[plugin.id];
+                      const permItems: Array<{
+                        key: keyof typeof perms;
+                        label: string;
+                      }> = [
+                        { key: 'allowProjectRead', label: 'Projekt lesen' },
+                        { key: 'allowProjectWrite', label: 'Projekt schreiben' },
+                        { key: 'allowUiNavigation', label: 'UI-Navigation / Views' },
+                        { key: 'allowNetwork', label: 'Netzwerk / URLs' },
+                        { key: 'allowCliExecution', label: 'CLI-Befehle (Rust)' },
+                      ];
+                      return (
+                        <div className="p-3 rounded bg-[#2c2c2c] border border-[#3f3f3f] space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">
+                              <ShieldCheck size={13} />
+                              Berechtigungen & Integrität (Sandbox)
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void verifyPluginManifest(plugin)
+                                  .then((res) => {
+                                    setVerifyResults((prev) => ({
+                                      ...prev,
+                                      [plugin.id]: res,
+                                    }));
+                                    ui.addToast(
+                                      res.valid
+                                        ? `Manifest gültig (${res.digest})`
+                                        : 'Manifest-Prüfung mit Warnungen.',
+                                      res.valid ? 'success' : 'warning'
+                                    );
+                                  })
+                                  .catch((err) =>
+                                    ui.addToast(
+                                      `Prüfung fehlgeschlagen: ${err?.message || err}`,
+                                      'error'
+                                    )
+                                  );
+                              }}
+                              className="px-2.5 py-1 rounded bg-emerald-700/30 hover:bg-emerald-700/50 border border-emerald-500/40 text-[11px] text-emerald-200 font-semibold cursor-pointer"
+                            >
+                              Manifest prüfen
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-4 flex-wrap">
+                            {permItems.map((item) => (
+                              <label
+                                key={item.key}
+                                className="flex items-center gap-1.5 text-xs text-neutral-300 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={perms[item.key]}
+                                  onChange={(e) =>
+                                    updatePluginMeta(plugin.id, {
+                                      permissions: {
+                                        ...perms,
+                                        [item.key]: e.target.checked,
+                                      },
+                                    })
+                                  }
+                                />
+                                <span>{item.label}</span>
+                              </label>
+                            ))}
+                          </div>
+
+                          {verification && (
+                            <div className="text-[11px] bg-[#1e1e1e] p-2 rounded border border-[#3a3a3a] space-y-1">
+                              <div className="font-mono text-neutral-300">
+                                SHA-256: {verification.sha256 || verification.digest}
+                              </div>
+                              {verification.ed25519Verified !== null &&
+                                verification.ed25519Verified !== undefined && (
+                                  <div
+                                    className={
+                                      verification.ed25519Verified
+                                        ? 'text-emerald-300 font-semibold'
+                                        : 'text-red-300 font-semibold'
+                                    }
+                                  >
+                                    Ed25519-Signatur:{' '}
+                                    {verification.ed25519Verified
+                                      ? 'Verifiziert'
+                                      : 'Ungültig'}
+                                  </div>
+                                )}
+                              {verification.warnings.map((w, i) => (
+                                <div key={i} className="text-amber-300">
+                                  • {w}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+
                     {/* Menüband-Buttons positionieren */}
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
@@ -585,6 +717,7 @@ export const AddInsManagerPanel: React.FC = () => {
                                     <option value="script">JavaScript</option>
                                     <option value="toast">Toast-Hinweis</option>
                                     <option value="open_view">Ansicht öffnen</option>
+                                    <option value="open_plugin_view">Eigenes Plugin-Panel (Iframe)</option>
                                     <option value="open_url">URL öffnen</option>
                                   </select>
                                   <input
@@ -613,10 +746,12 @@ export const AddInsManagerPanel: React.FC = () => {
                                 }
                                 placeholder={
                                   btn.actionType === 'script'
-                                    ? 'JS-Code mit ctx.project, ctx.toast(...), ctx.showMessage(...)'
+                                    ? 'JS-Code mit ctx.project, ctx.toast(...), ctx.cancel(...), ctx.openPluginView(...)'
                                     : btn.actionType === 'open_view'
-                                      ? 'z. B. welcome, relationships, sql_console'
-                                      : 'Text oder https://...'
+                                      ? 'z. B. welcome, relationships'
+                                      : btn.actionType === 'open_plugin_view'
+                                        ? 'HTML-Snippet, https://-URL oder {"title":"...","html":"..."}'
+                                        : 'Text oder https://...'
                                 }
                                 className="flex-1 px-2.5 py-1.5 rounded bg-[#1b1b1b] border border-[#444] text-[11px] font-mono text-neutral-200"
                               />

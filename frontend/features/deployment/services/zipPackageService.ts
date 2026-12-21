@@ -1,5 +1,7 @@
 import JSZip from 'jszip';
 import { GeneratedDeploymentFile } from '../types';
+import { writeZipBundle } from '../../../services/localOpsService';
+import { isTauriRuntime } from '../../../services/tauriIpc';
 
 export class ZipPackageService {
   public static async downloadDeploymentZip(
@@ -45,6 +47,20 @@ Generiert mit **DB Studio Pro** 1-Click Cloud & Container Engine.
 `;
 
     zip.file('README.md', readme);
+
+    if (isTauriRuntime()) {
+      const { save } = await import('@tauri-apps/plugin-dialog');
+      const target = await save({
+        defaultPath: `${projectName.toLowerCase()}-docker-deployment.zip`,
+        filters: [{ name: 'ZIP-Archiv', extensions: ['zip'] }],
+      });
+      if (!target) return;
+      await writeZipBundle(target, [
+        ...files.map((f) => ({ path: f.path, content: f.content })),
+        { path: 'README.md', content: readme },
+      ]);
+      return;
+    }
 
     const blob = await zip.generateAsync({ type: 'blob' });
     const url = URL.createObjectURL(blob);

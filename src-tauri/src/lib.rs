@@ -1,6 +1,7 @@
 mod db;
 mod network;
 mod ops;
+mod plugins;
 mod projects;
 mod runtimes;
 mod system;
@@ -89,6 +90,9 @@ pub fn run() {
     .manage(system::sidecar::SidecarState::default())
     .manage(system::window_control::PreviousWindowBounds::default())
     .manage(system::window_control::DetachedBootstrapStore::default())
+    .manage(db::online_drivers::OnlinePoolRegistry::default())
+    .manage(system::fs_watcher::FsWatcherRegistry::default())
+    .manage(ops::scheduler::SchedulerState::default())
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
@@ -108,6 +112,8 @@ pub fn run() {
       projects::commands::read_dropped_file_bytes,
       projects::commands::write_text_file,
       projects::commands::is_runtime_mode_requested,
+      projects::diff_merge::compute_project_schema_diff,
+      projects::diff_merge::merge_projects_three_way,
       // runtimes
       runtimes::cache::get_shared_runtimes_status,
       runtimes::stacks::set_shared_runtimes_dir,
@@ -136,6 +142,13 @@ pub fn run() {
       ops::packaging::sync_tauri_icons_to_project,
       ops::packaging::build_local_tauri_app,
       ops::packaging::render_html_to_pdf,
+      ops::pdf_native::export_native_vector_pdf,
+      ops::zip_native::write_zip_bundle,
+      ops::zip_native::write_generated_project_tree,
+      ops::scheduler::register_scheduled_job,
+      ops::scheduler::list_scheduled_jobs,
+      ops::scheduler::remove_scheduled_job,
+      ops::scheduler::run_scheduled_job_now,
       ops::ftp_deploy::list_deploy_profiles,
       ops::ftp_deploy::save_deploy_profile,
       ops::ftp_deploy::delete_deploy_profile,
@@ -150,15 +163,39 @@ pub fn run() {
       ops::process_manager::stop_local_runner,
       ops::process_manager::check_port_in_use,
       ops::process_manager::get_environment_health,
+      ops::process_manager::check_latest_tool_versions,
       ops::process_manager::kill_port_process,
+      // plugins
+      plugins::get_plugins_dir,
+      plugins::list_installed_plugins,
+      plugins::save_installed_plugin,
+      plugins::delete_installed_plugin,
+      plugins::verify_plugin_manifest,
+      plugins::generate_plugin_signing_keypair,
+      plugins::sign_plugin_manifest,
+      plugins::execute_plugin_cli_command,
       system::autostart::get_windows_autostart,
       system::autostart::set_windows_autostart,
+      system::tray::minimize_to_tray,
+      system::files_secrets::delete_secure_secret,
+      system::fs_watcher::watch_path_changes,
+      system::fs_watcher::unwatch_path_changes,
       // db
       db::sqlite::sqlite_inspect_file,
       db::sqlite::sqlite_execute_query,
       db::sqlite::sqlite_sync_project_tables,
       db::sqlite::sqlite_export_to_file,
       db::sqlite::sqlite_query_project_page,
+      db::sqlite::sqlite_search_project_page,
+      db::sqlite::sqlite_global_search,
+      db::excel_native::excel_inspect_workbook,
+      db::excel_native::excel_import_sheet_preview,
+      db::excel_native::excel_import_sheet_to_sqlite,
+      db::excel_native::excel_export_table_to_xlsx,
+      db::excel_native::excel_export_sqlite_to_xlsx,
+      db::streaming::stream_export_sqlite_csv,
+      db::streaming::stream_import_csv_to_sqlite,
+      db::streaming::stream_export_sql_dump,
       db::connections::list_db_connections,
       db::connections::save_db_connection,
       db::connections::delete_db_connection,
@@ -167,6 +204,7 @@ pub fn run() {
       db::online_drivers::online_db_inspect_schema,
       db::online_drivers::online_db_query,
       db::online_drivers::online_db_import_tables,
+      db::online_drivers::clear_online_db_pool,
       db::access_oledb::access_inspect_native_oledb,
       db::access_oledb::access_export_native_oledb,
       // network

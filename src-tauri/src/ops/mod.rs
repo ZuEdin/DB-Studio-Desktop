@@ -2,7 +2,10 @@ pub mod backups;
 pub mod ftp_deploy;
 pub mod git;
 pub mod packaging;
+pub mod pdf_native;
 pub mod process_manager;
+pub mod scheduler;
+pub mod zip_native;
 
 use serde::Serialize;
 use std::path::Path;

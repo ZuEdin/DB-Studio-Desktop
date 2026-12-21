@@ -22,6 +22,8 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { openModalInDetachedWindow } from '../../services/multiWindowSyncService';
+import { computeProjectSchemaDiff, ProjectSchemaDiffResult } from '../../services/localOpsService';
+import { isTauriRuntime } from '../../services/tauriIpc';
 
 interface SchemaDiffModalProps {
   currentTables: Table[];
@@ -47,6 +49,16 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
   const [snapshotSuccess, setSnapshotSuccess] = useState(false);
   const [simulationRunning, setSimulationRunning] = useState(false);
   const [simulationLogs, setSimulationLogs] = useState<string[]>([]);
+  const [rustDiff, setRustDiff] = useState<ProjectSchemaDiffResult | null>(null);
+
+  React.useEffect(() => {
+    if (!isTauriRuntime()) return;
+    const sourceTables = diffDirection === 'UP' ? currentTables : (lastSnapshot || []);
+    const targetTables = diffDirection === 'UP' ? (lastSnapshot || []) : currentTables;
+    void computeProjectSchemaDiff({ tables: sourceTables }, { tables: targetTables })
+      .then(setRustDiff)
+      .catch(() => setRustDiff(null));
+  }, [currentTables, lastSnapshot, diffDirection]);
 
   const diffResult = useMemo(() => {
     const sourceTables = diffDirection === 'UP' ? currentTables : (lastSnapshot || []);
@@ -336,6 +348,12 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
             </div>
           )}
         </div>
+
+        {rustDiff && (
+          <div className="px-4 py-2 bg-emerald-950/20 border-t border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 font-mono">
+            Rust-Diff-Engine: {rustDiff.summary}
+          </div>
+        )}
 
         {/* Modal Footer */}
         <div className="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">

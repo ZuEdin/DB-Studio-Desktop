@@ -40,6 +40,9 @@ import {
   useWorkspaceTabsStore
 } from '../stores/useWorkspaceTabsStore';
 import { useUIStore } from '../stores/useUIStore';
+import { useProjectStore } from '../stores/useProjectStore';
+import { sqliteGlobalSearch, SqliteGlobalHit } from '../services/nativeDbService';
+import { isTauriRuntime } from '../services/tauriIpc';
 
 type CategoryFilter = 'all' | 'objects' | 'tabs' | 'commands' | 'profiles';
 
@@ -94,6 +97,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const workspaceProfile = useWorkspaceTabsStore((s) => s.workspaceProfile);
   const setWorkspaceProfile = useWorkspaceTabsStore((s) => s.setWorkspaceProfile);
   const toggleSplitView = useWorkspaceTabsStore((s) => s.toggleSplitView);
+  const projectName = useProjectStore((s) => s.projectName);
+  const [globalDbHits, setGlobalDbHits] = useState<SqliteGlobalHit[]>([]);
+
+  useEffect(() => {
+    if (!isOpen || !isTauriRuntime() || !projectName) {
+      setGlobalDbHits([]);
+      return;
+    }
+    const q = search.trim();
+    if (q.length < 2) {
+      setGlobalDbHits([]);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void sqliteGlobalSearch(projectName, q, 5)
+        .then(setGlobalDbHits)
+        .catch(() => setGlobalDbHits([]));
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, projectName, search]);
 
   useEffect(() => {
     if (isOpen) {
@@ -410,8 +433,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       });
     });
 
+    globalDbHits.forEach((hit, idx) => {
+      const targetTable = tables.find((tbl) => tbl.name === hit.tableName);
+      items.push({
+        id: `dbhit:${hit.tableName}:${idx}`,
+        name: `${hit.tableName}: ${hit.preview}`,
+        subtitle: `SQLite Treffer · Spalte ${hit.matchedColumn}`,
+        category: 'objects',
+        keywords: `${hit.tableName} ${hit.matchedColumn} ${hit.preview} ${search}`,
+        icon: TableIcon,
+        iconColor: 'text-emerald-600 dark:text-emerald-400',
+        run: () => {
+          if (targetTable) {
+            onNavigateView({ type: 'table_data', tableId: targetTable.id });
+          }
+        },
+      });
+    });
+
     return items;
-  }, [tables, queries, forms, reports, charts, pages, workflows, openTabs, onNavigateView, onAction, toggleSplitView, setWorkspaceProfile, workspaceProfile, t]);
+  }, [tables, queries, forms, reports, charts, pages, workflows, openTabs, onNavigateView, onAction, toggleSplitView, setWorkspaceProfile, workspaceProfile, t, globalDbHits, search]);
 
   const filteredItems = useMemo(() => {
     const trimmed = search.trim();

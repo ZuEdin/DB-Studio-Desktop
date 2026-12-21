@@ -342,3 +342,39 @@ Für komfortables Arbeiten (insbesondere im 2-Bildschirm-Betrieb parallel zur Ha
 - [x] **Zweitfenster-Bug behoben (`detached_*` / `open_detached_window`)**:
   - [x] Zweites Fenster lässt sich über die Fensterkontrolle (Schließen-Button) schließen (`capabilities/default.json` auf `"*"`, `open_detached_window` als `async fn`)
   - [x] Zweites Fenster zeigt Inhalt an und unterstützt auch neu erstellte Tabellen (`table_create`) vor dem ersten Speichern inkl. **Speichern**-Button & Live-Sync ins Hauptfenster
+
+---
+
+## 6. Rust-Backend-Auslagerung & Plugin-Architektur-Ausbau
+
+### Sinnvolle Aufgaben für Rust statt React/JS
+- [x] **Streaming-Import & -Export für große Datenmengen:** CSV, Excel (`.xlsx`), SQL-Dumps und große Access-Importe (`.mdb` / `.accdb`) in Rust streamen, damit der WebView-UI-Thread nicht blockiert und der RAM-Verbrauch niedrig bleibt (`db/streaming.rs` + `access_oledb.rs`).
+- [x] **Atomares Speichern & Backups (`.dbsp`):** Projektdateien, ZIP/JSON-Pakete und lokale Backups atomar über temporäre Dateien in Rust schreiben, um Datenverlust bei Abstürzen auszuschließen (`write_atomic` in `projects/commands.rs`, `plugins.rs`, `files_secrets.rs`).
+- [x] **Sichere Speicherung von Zugangsdaten:** Datenbank-Passwörter, FTP/SFTP-Credentials und API-Keys aus dem Frontend-`localStorage` in den Windows Credential Manager / eine verschlüsselte Rust-Ablage verlagern (`files_secrets.rs` DPAPI `save_secure_secret` / `load_secure_secret` / `delete_secure_secret`).
+- [x] **Native Datenbank-Treiber & Connection-Pooling:** Direkte TCP-Verbindungen, TLS und Query-Ausführung für PostgreSQL, MySQL, MS SQL und SQLite dauerhaft im Rust-Backend bündeln (`OnlinePoolRegistry` in `db/online_drivers.rs`).
+- [x] **Dateisystem- & Prozess-Integration:** Datei-Watcher (`system/fs_watcher.rs`), lokale Git-Backups, Port-Prüfungen und Runner-Prozesse zentral über Rust-Commands statt Frontend-Workarounds steuern.
+
+### Erweiterung der Plugin- / Add-In-Architektur (Frontend & Rust)
+- [x] **Persistente Plugin-Ablage in Rust (`%APPDATA%`):** Installierte `.dbplugin.json`-Dateien zusätzlich über Rust im Benutzerverzeichnis speichern/laden, statt nur im WebView-`localStorage`.
+- [x] **Abbrechbare Event-Hooks (`cancelable`):** `GlobalEventBus` um Rückgabewerte/Abbruch-Flags erweitern (`eventBus.publish` + `ctx.cancel(...)` / `return false`), sodass z. B. `FORM_BEFORE_SAVE` einen Speichervorgang bei fehlgeschlagener Plugin-Validierung gezielt blockieren kann.
+- [x] **Eigener `plugin_view` im `ViewRouter`:** Plugin-eigene HTML-/Iframe-Panels (`PluginPanelView`) direkt als Arbeitsbereichs-Tab im Hauptfenster oder Zweitfenster darstellen können.
+- [x] **Berechtigungs- & Signaturprüfung (Rust-Sandbox):** Rechte-System für Plugins (`allowProjectRead`, `allowProjectWrite`, `allowUiNavigation`, `allowNetwork`, `allowCliExecution`) sowie Manifest-Prüfung (`verify_plugin_manifest`) und geschützte CLI-Ausführung (`execute_plugin_cli_command`) in Rust.
+
+### Weitere sinnvolle Auslagerungen nach Rust (Performance, Stabilität & Bundle-Größe)
+- [x] **Natives Excel-Streaming (`.xlsx` / `.xls`):** Lesen/Schreiben großer Excel-Mappen über Rust (`calamine` / `rust_xlsxwriter` in `db/excel_native.rs`) statt `vendor-xlsx` (~425 KB) im Browser-RAM.
+- [x] **Vektor-PDF-Export in Rust:** Durchsuchbare, scharfe Vektor-PDFs für Berichte und Formulare direkt in Rust erzeugen (`ops/pdf_native.rs` `export_native_vector_pdf` + `render_html_to_pdf`).
+- [x] **Konsequente SQLite-Paginierung & Volltextsuche (`TableView`):** Große Tabellen (>10.000 Zeilen) vollständig in Rust/SQLite filtern, sortieren und seitenweise laden (`sqlite_search_project_page` in `db/sqlite.rs`), statt komplette Datensätze im JS-State zu halten.
+- [x] **ZIP- & Code-Generierung direkt auf Platte:** Projekt-ZIPs und Generator-Ausgaben per `zip`-Crate/`BufWriter` direkt in Rust schreiben (`ops/zip_native.rs` `write_zip_bundle` & `write_generated_project_tree`).
+- [x] **Tokio-Hintergrund-Scheduler & Webhook-Queue:** Geplante Backups, Sync-Jobs und Webhooks zuverlässig in einem Rust-Hintergrunddienst (`ops/scheduler.rs` `SchedulerState`) statt über gedrosselte Browser-Timer (`setInterval`) ausführen.
+- [x] **Großprojekt Schema-Diff & 3-Wege-Merge in Rust:** Vergleich und Zusammenführung großer `.dbsp`-Projekte in Rust berechnen (`projects/diff_merge.rs`), ohne den UI-Thread zu blockieren.
+- [x] **Kryptografische Plugin- & Update-Signaturen (`sha2` / `ed25519`):** Fälschungssichere kryptografische Signaturprüfung (`generate_plugin_signing_keypair`, `sign_plugin_manifest`, `verify_plugin_manifest` in `plugins.rs`) ergänzend zum FNV-128-Digest.
+
+### UI-Umstellung auf native Rust-Engines & Desktop-Feinschliff
+- [x] **1. `ExcelImportWizard` auf Rust-Excel (`calamine`) umstellen:** In Tauri `.xlsx`/`.xls` direkt über `excelInspectWorkbook` & `excelImportSheetPreview` einlesen (`xlsx` nur noch dynamischer Browser-Fallback).
+- [x] **2. `TableView` auf `sqliteSearchProjectPage` & Rust-Export anbinden:** Große Tabellen in Tauri über Rust/SQLite suchen, sortieren, paginieren und nativ nach `.xlsx` / `.csv` / Vektor-`.pdf` exportieren.
+- [x] **3. `SchemaDiffModal` & `ProjectMergeModal` auf Rust-Diff/Merge umstellen:** Projekt-Vergleiche und 3-Wege-Merges in Tauri über `computeProjectSchemaDiff` & `mergeProjectsThreeWay` beschleunigen.
+- [x] **4. `SchedulerView` an Tokio-Hintergrund-Scheduler anbinden:** Geplante Jobs & Webhooks mit `registerScheduledJob` / `removeScheduledJob` / `runScheduledJobNow` in Rust synchronisieren.
+- [x] **5. Code-Generatoren auf Rust-ZIP (`writeZipBundle`) umstellen:** Generierte Projekt-Bundles in Tauri direkt über Rust auf Platte schreiben (`ZipPackageService`, `BackendView`).
+- [x] **6. Globale Suche (`Strg+K` `CommandPalette`) über Rust/SQLite:** Volltextsuche über Tabellen & Datensätze per Rust-Command `sqlite_global_search`.
+- [x] **7. System-Tray-Hintergrundmodus (`system/tray.rs`):** Fenster in den Tray minimieren/wiederherstellen (`minimize_to_tray`), damit der Tokio-Scheduler im Hintergrund weiterläuft.
+- [x] **8. Abschließender Build & Windows-Installer:** `cargo check`, `npm --prefix frontend run build` und `npm run tauri build` (MSI 12.91 MiB & NSIS 10.08 MiB).

@@ -135,7 +135,12 @@ interface PluginStoreState {
   togglePlugin: (pluginId: string) => void;
   updatePluginMeta: (
     pluginId: string,
-    patch: Partial<Pick<DbStudioPlugin, 'name' | 'version' | 'author' | 'description' | 'enabled'>>
+    patch: Partial<
+      Pick<
+        DbStudioPlugin,
+        'name' | 'version' | 'author' | 'description' | 'enabled' | 'permissions' | 'signature'
+      >
+    >
   ) => void;
   addButtonToPlugin: (pluginId: string, button: PluginRibbonButton) => void;
   updateButtonInPlugin: (

@@ -9,7 +9,7 @@ import {
   FormPrintPayload,
 } from '../types/form';
 
-export type EventHandler<T = any> = (payload: T) => void;
+export type EventHandler<T = any> = (payload: T) => boolean | void;
 
 class GlobalEventBus {
   private listeners: Map<string, Set<EventHandler>> = new Map();
@@ -32,16 +32,24 @@ class GlobalEventBus {
     };
   }
 
-  public publish<T = any>(eventType: string, payload: T): void {
+  public publish<T = any>(eventType: string, payload: T): boolean {
+    let cancelled = false;
     const handlers = this.listeners.get(eventType);
     if (handlers) {
       handlers.forEach((handler) => {
         try {
-          handler(payload);
+          const result = handler(payload);
+          if (result === false || (payload && typeof payload === 'object' && (payload as any).cancel === true)) {
+            cancelled = true;
+          }
         } catch (err) {
           console.error(`[EventBus] Error executing listener for event '${eventType}':`, err);
         }
       });
+    }
+
+    if (cancelled && payload && typeof payload === 'object') {
+      (payload as any).cancel = true;
     }
 
     // Also dispatch to standard window CustomEvent for cross-iframe / DOM listeners
@@ -53,6 +61,8 @@ class GlobalEventBus {
         })
       );
     }
+
+    return !cancelled;
   }
 
   // Helper for Report Print Events

@@ -1,11 +1,12 @@
 use serde::Serialize;
+use serde_json::Value;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader};
 use std::net::TcpListener;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 #[derive(Clone, Serialize)]
@@ -240,9 +241,25 @@ pub struct EnvironmentHealth {
   pub dotnet_sdk: DotnetSdkHealth,
   pub nodejs: ToolCheckResult,
   pub npm: ToolCheckResult,
+  pub php: ToolCheckResult,
   pub docker: ToolCheckResult,
   pub git: ToolCheckResult,
   pub rust: ToolCheckResult,
+  pub cargo: ToolCheckResult,
+  pub tauri_cli: ToolCheckResult,
+}
+
+#[derive(Clone, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct LatestToolVersions {
+  pub nodejs: Option<String>,
+  pub npm: Option<String>,
+  pub dotnet_sdk: Option<String>,
+  pub php: Option<String>,
+  pub rust: Option<String>,
+  pub git: Option<String>,
+  pub tauri_cli: Option<String>,
+  pub checked_at_ms: u64,
 }
 
 #[derive(Clone, Serialize)]
@@ -288,6 +305,25 @@ fn check_tool(program: &str, args: &[&str]) -> ToolCheckResult {
   }
 }
 
+fn check_cargo_bin_tool(binary_name: &str, args: &[&str]) -> ToolCheckResult {
+  let direct = check_tool(binary_name, args);
+  if direct.installed {
+    return direct;
+  }
+  if let Ok(home) = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
+    #[cfg(target_os = "windows")]
+    let candidate: PathBuf = PathBuf::from(home).join(".cargo").join("bin").join(format!("{binary_name}.exe"));
+    #[cfg(not(target_os = "windows"))]
+    let candidate: PathBuf = PathBuf::from(home).join(".cargo").join("bin").join(binary_name);
+    if candidate.is_file() {
+      if let Some(path_str) = candidate.to_str() {
+        return check_tool(path_str, args);
+      }
+    }
+  }
+  direct
+}
+
 #[tauri::command]
 pub fn get_environment_health() -> EnvironmentHealth {
   let dotnet_sdks: Vec<String> = run_silent_version("dotnet", &["--list-sdks"])
@@ -310,6 +346,9 @@ pub fn get_environment_health() -> EnvironmentHealth {
   #[cfg(not(target_os = "windows"))]
   let npm_res = check_tool("npm", &["-v"]);
 
+  let cargo_res = check_cargo_bin_tool("cargo", &["--version"]);
+  let tauri_cli_res = check_cargo_bin_tool("cargo-tauri", &["tauri", "--version"]);
+
   EnvironmentHealth {
     os_platform: format!("{} ({})", std::env::consts::OS, std::env::consts::ARCH),
     dotnet_sdk: DotnetSdkHealth {
@@ -319,9 +358,107 @@ pub fn get_environment_health() -> EnvironmentHealth {
     },
     nodejs: check_tool("node", &["-v"]),
     npm: npm_res,
+    php: check_tool("php", &["-v"]),
     docker: check_tool("docker", &["--version"]),
     git: check_tool("git", &["--version"]),
-    rust: check_tool("rustc", &["--version"]),
+    rust: check_cargo_bin_tool("rustc", &["--version"]),
+    cargo: cargo_res,
+    tauri_cli: if tauri_cli_res.installed {
+      tauri_cli_res
+    } else {
+      check_cargo_bin_tool("cargo", &["tauri", "--version"])
+    },
+  }
+}
+
+async fn fetch_json(client: &reqwest::Client, url: &str) -> Option<Value> {
+  let res = client.get(url).send().await.ok()?;
+  if !res.status().is_success() {
+    return None;
+  }
+  res.json::<Value>().await.ok()
+}
+
+async fn fetch_text(client: &reqwest::Client, url: &str) -> Option<String> {
+  let res = client.get(url).send().await.ok()?;
+  if !res.status().is_success() {
+    return None;
+  }
+  res.text().await.ok()
+}
+
+#[tauri::command]
+pub async fn check_latest_tool_versions() -> LatestToolVersions {
+  let client = match reqwest::Client::builder()
+    .timeout(Duration::from_secs(5))
+    .user_agent("DB-Studio-Pro/2.5")
+    .build()
+  {
+    Ok(c) => c,
+    Err(_) => return LatestToolVersions::default(),
+  };
+
+  let (node_json, npm_json, dotnet_txt, php_json, rust_json, git_json, tauri_json) = tokio::join!(
+    fetch_json(&client, "https://nodejs.org/dist/index.json"),
+    fetch_json(&client, "https://registry.npmjs.org/npm/latest"),
+    fetch_text(&client, "https://dotnetcli.azureedge.net/dotnet/Sdk/LTS/latest.version"),
+    fetch_json(&client, "https://www.php.net/releases/index.php?json&version=8"),
+    fetch_json(&client, "https://api.github.com/repos/rust-lang/rust/releases/latest"),
+    fetch_json(&client, "https://api.github.com/repos/git-for-windows/git/releases/latest"),
+    fetch_json(&client, "https://crates.io/api/v1/crates/tauri-cli"),
+  );
+
+  let nodejs = node_json.and_then(|v| {
+    v.as_array().and_then(|arr| {
+      arr
+        .iter()
+        .find(|item| item.get("lts").map(|l| !l.is_boolean() || l.as_bool() == Some(true)).unwrap_or(false))
+        .or_else(|| arr.first())
+        .and_then(|item| item.get("version").and_then(|s| s.as_str()).map(|s| s.to_string()))
+    })
+  });
+
+  let npm = npm_json.and_then(|v| {
+    v.get("version").and_then(|s| s.as_str()).map(|s| s.to_string())
+  });
+
+  let dotnet_sdk = dotnet_txt.and_then(|txt| {
+    txt.lines().last().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+  });
+
+  let php = php_json.and_then(|v| {
+    v.get("version").and_then(|s| s.as_str()).map(|s| s.to_string())
+  });
+
+  let rust = rust_json.and_then(|v| {
+    v.get("tag_name").and_then(|s| s.as_str()).map(|s| s.to_string())
+  });
+
+  let git = git_json.and_then(|v| {
+    v.get("tag_name").and_then(|s| s.as_str()).map(|s| s.to_string())
+  });
+
+  let tauri_cli = tauri_json.and_then(|v| {
+    v.get("crate")
+      .and_then(|c| c.get("max_stable_version"))
+      .and_then(|s| s.as_str())
+      .map(|s| s.to_string())
+  });
+
+  let checked_at_ms = SystemTime::now()
+    .duration_since(UNIX_EPOCH)
+    .map(|d| d.as_millis() as u64)
+    .unwrap_or(0);
+
+  LatestToolVersions {
+    nodejs,
+    npm,
+    dotnet_sdk,
+    php,
+    rust,
+    git,
+    tauri_cli,
+    checked_at_ms,
   }
 }
 

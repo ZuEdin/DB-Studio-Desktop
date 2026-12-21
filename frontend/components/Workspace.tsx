@@ -179,6 +179,8 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         }
         case 'table_create':
           return t('workspace.views.table_create', 'Neue Tabelle');
+        case 'plugin_view':
+          return (view as any).title || t('ribbon_tabs.plugins', 'Add-In');
         case 'query_designer':
         case 'query_results': {
           const q = queries.find((x) => x.id === (view as any).queryId);

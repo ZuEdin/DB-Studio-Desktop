@@ -16,6 +16,15 @@ import { CronBuilderModal } from './CronBuilderModal';
 import { describeCronExpression, calculateNextCronRun } from './utils/cronHelper';
 import { WorkflowExecutionEngine } from '../logic/WorkflowEngine';
 import { useProjectStore } from '../../stores/useProjectStore';
+import {
+  listScheduledJobs,
+  minimizeToTray,
+  registerScheduledJob,
+  removeScheduledJob,
+  runScheduledJobNow,
+  ScheduledJobDef,
+} from '../../services/localOpsService';
+import { isTauriRuntime } from '../../services/tauriIpc';
 
 interface SchedulerViewProps {
   workflows: Workflow[];
@@ -31,7 +40,16 @@ export const SchedulerView: React.FC<SchedulerViewProps> = ({
   const { t, i18n } = useTranslation();
   const [editingWorkflowId, setEditingWorkflowId] = useState<string | null>(null);
   const [executingWorkflowId, setExecutingWorkflowId] = useState<string | null>(null);
+  const [tokioJobs, setTokioJobs] = useState<ScheduledJobDef[]>([]);
+  const [newJobName, setNewJobName] = useState('Webhook-Sync');
+  const [newJobTarget, setNewJobTarget] = useState('https://httpbin.org/post');
+  const [newJobInterval, setNewJobInterval] = useState(60);
   const store = useProjectStore();
+
+  React.useEffect(() => {
+    if (!isTauriRuntime()) return;
+    void listScheduledJobs().then(setTokioJobs).catch(() => {});
+  }, []);
 
   // Filter workflows that have at least one schedule trigger node, and deduplicate by ID
   const scheduledWorkflows = workflows.filter((w, index, self) => 
@@ -222,6 +240,123 @@ export const SchedulerView: React.FC<SchedulerViewProps> = ({
                     </table>
                 )}
             </div>
+
+            {/* Rust Tokio Hintergrund-Jobs */}
+            {isTauriRuntime() && (
+              <div className="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                      <Zap size={16} className="text-amber-500" />
+                      Rust Tokio-Hintergrund-Scheduler
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Läuft nativ im Hintergrund weiter – unabhängig von Browser-Timer-Drosselung.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <input
+                      type="text"
+                      value={newJobName}
+                      onChange={(e) => setNewJobName(e.target.value)}
+                      placeholder="Job-Name"
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-36"
+                    />
+                    <input
+                      type="text"
+                      value={newJobTarget}
+                      onChange={(e) => setNewJobTarget(e.target.value)}
+                      placeholder="Webhook-URL"
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-52"
+                    />
+                    <input
+                      type="number"
+                      min={5}
+                      value={newJobInterval}
+                      onChange={(e) => setNewJobInterval(Number(e.target.value) || 60)}
+                      className="px-2 py-1.5 rounded-lg border border-slate-300 text-xs w-20"
+                      title="Intervall in Sekunden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void minimizeToTray().catch(() => {});
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+                      title="Hauptfenster in Windows-Tray minimieren, Tokio-Jobs laufen weiter"
+                    >
+                      In Tray minimieren
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void registerScheduledJob({
+                          id: `job-${Date.now().toString(36)}`,
+                          name: newJobName.trim() || 'Hintergrund-Job',
+                          intervalSecs: Math.max(5, newJobInterval),
+                          jobType: 'webhook',
+                          target: newJobTarget.trim(),
+                          enabled: true,
+                        })
+                          .then((jobs) => {
+                            setTokioJobs(jobs);
+                            onShowToast?.('Tokio-Hintergrund-Job registriert.', 'success');
+                          })
+                          .catch((err) =>
+                            onShowToast?.(`Fehler: ${err?.message || err}`, 'error')
+                          );
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Job starten
+                    </button>
+                  </div>
+                </div>
+
+                {tokioJobs.length > 0 && (
+                  <div className="space-y-2">
+                    {tokioJobs.map((job) => (
+                      <div
+                        key={job.id}
+                        className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-bold text-slate-800">
+                            {job.name} <span className="font-mono text-slate-500">({job.intervalSecs}s)</span>
+                          </div>
+                          <div className="text-slate-500 truncate">
+                            {job.target} {job.lastStatus ? `· ${job.lastStatus}` : ''}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void runScheduledJobNow(job.id).then((ev) => {
+                                onShowToast?.(ev.message, ev.success ? 'success' : 'error');
+                                void listScheduledJobs().then(setTokioJobs);
+                              });
+                            }}
+                            className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer"
+                          >
+                            Jetzt ausführen
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void removeScheduledJob(job.id).then(setTokioJobs);
+                            }}
+                            className="px-2.5 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700 font-semibold cursor-pointer"
+                          >
+                            Stoppen
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Information Card */}
             <div className="p-4 bg-teal-50/70 border border-teal-200 rounded-2xl flex items-start gap-3">

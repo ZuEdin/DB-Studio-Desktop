@@ -10,6 +10,8 @@ import { SourceSelectionStep } from './components/SourceSelectionStep';
 import { StrategyConfigStep } from './components/StrategyConfigStep';
 import { ConflictPreflightStep } from './components/ConflictPreflightStep';
 import { Project, DbType } from '../../../types/index';
+import { mergeProjectsThreeWay, ProjectMergeResult } from '../../../services/localOpsService';
+import { isTauriRuntime } from '../../../services/tauriIpc';
 import { GitMerge, X, ArrowRight, ArrowLeft, Check, Layers, ShieldCheck, Sparkles } from 'lucide-react';
 
 interface ProjectMergeModalProps {
@@ -29,6 +31,23 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
   const [createAsNewProject, setCreateAsNewProject] = useState<boolean>(true);
   const [bridges, setBridges] = useState<CrossDomainBridgeOption[]>([]);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [rustMergePreview, setRustMergePreview] = useState<ProjectMergeResult | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !isTauriRuntime()) return;
+    const selected = sources.filter((s) => s.selected);
+    if (selected.length < 2) {
+      setRustMergePreview(null);
+      return;
+    }
+    void mergeProjectsThreeWay(
+      { tables: store.tables },
+      selected[0].project,
+      selected[1].project
+    )
+      .then(setRustMergePreview)
+      .catch(() => setRustMergePreview(null));
+  }, [isOpen, sources, store.tables]);
 
   // Load candidate templates and saved projects on mount
   useEffect(() => {
