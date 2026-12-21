@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapPin, AlertTriangle, Plus, CheckCircle, Image as ImageIcon } from 'lucide-react';
 
 interface DefectPin {
@@ -17,6 +18,7 @@ const INITIAL_DEFECTS: DefectPin[] = [
 ];
 
 export const PlanDefectMarkerRunner: React.FC<{ props?: Record<string, any> }> = ({ props = {} }) => {
+  const { t } = useTranslation();
   const [pins, setPins] = useState<DefectPin[]>(INITIAL_DEFECTS);
   const [activePinId, setActivePinId] = useState<string | null>('def_1');
 

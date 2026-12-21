@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Filter, HelpCircle } from 'lucide-react';
 
 interface TableViewPreviewProps {
@@ -12,6 +13,7 @@ export const TableViewPreview: React.FC<TableViewPreviewProps> = ({
   mockRows,
   calculateAggregate
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       {/* Table Header toolbar preview */}

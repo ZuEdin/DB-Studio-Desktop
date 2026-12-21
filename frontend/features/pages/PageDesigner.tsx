@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CustomPage, PageComponent, PageComponentType } from '../../types/index';
 import { 
   LayoutTemplate, Trash2, Layers, FolderPlus, Sparkles, X, Check, 
@@ -27,6 +28,7 @@ interface PageDesignerProps {
 }
 
 export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, onSetView }) => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const { 
     isPageToolboxOpen, setIsPageToolboxOpen, 

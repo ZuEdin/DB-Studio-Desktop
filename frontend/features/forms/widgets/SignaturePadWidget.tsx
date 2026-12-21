@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PenTool, RotateCcw, Check, Lock, ShieldCheck, Download } from 'lucide-react';
 
 interface SignaturePadWidgetProps {
@@ -18,6 +19,7 @@ export const SignaturePadWidget: React.FC<SignaturePadWidgetProps> = ({
   signerName: initialSignerName = '',
   onChange,
 }) => {
+  const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasDrawn, setHasDrawn] = useState(false);

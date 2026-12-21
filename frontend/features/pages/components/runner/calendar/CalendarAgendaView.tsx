@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Clock, Info } from 'lucide-react';
 import { CalendarEvent } from './types';
 
@@ -11,6 +12,7 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   events,
   onEventClick
 }) => {
+  const { t } = useTranslation();
   const sortedEvents = [...events].sort((a, b) => (a.start?.getTime() || 0) - (b.start?.getTime() || 0));
 
   return (

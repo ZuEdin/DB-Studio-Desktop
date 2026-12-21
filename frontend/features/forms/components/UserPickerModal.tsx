@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, User, Search, Check, Loader2, ShieldAlert, Terminal } from 'lucide-react';
 import { getApiUrl } from '../../../stores/useConfigStore';
 import { getAuthHeaders } from '../../../stores/useAuthStore';
@@ -19,6 +20,7 @@ interface UserPickerModalProps {
 }
 
 export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = 'me', onSelect, onClose }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<'me' | 'search'>(initialTab);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);

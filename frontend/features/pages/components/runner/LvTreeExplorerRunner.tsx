@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   FolderTree, ChevronDown, ChevronRight, FileText, Search, Plus, 
   Tag, Download, Layers, ShieldCheck, Calculator 
@@ -29,6 +30,7 @@ const DEFAULT_LV_DATA: LvPosition[] = [
 ];
 
 export const LvTreeExplorerRunner: React.FC<{ props?: Record<string, any> }> = ({ props = {} }) => {
+  const { t } = useTranslation();
   const [items, setItems] = useState<LvPosition[]>(DEFAULT_LV_DATA);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedId, setSelectedId] = useState<string>('lv_3');

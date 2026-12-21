@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckSquare, Sparkles } from 'lucide-react';
 import { RoadmapItem } from './roadmap/types';
 
@@ -18,6 +19,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
   showMessage,
   onSetView
 }) => {
+  const { t } = useTranslation();
   // Pre-loaded items from TODO.md Checklist
   const defaultItems: RoadmapItem[] = [
     // Phase 1

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sun, CloudRain, Users, Truck, Plus, Trash2, Calendar, Thermometer, Wind } from 'lucide-react';
 
 export const WeatherAndDailyLogRunner: React.FC<{ props?: Record<string, any> }> = ({ props = {} }) => {
+  const { t } = useTranslation();
   const [temperature, setTemperature] = useState<number>(18);
   const [weather, setWeather] = useState<'SUNNY' | 'RAIN' | 'CLOUDY' | 'FROST'>('SUNNY');
   const [wind, setWind] = useState<string>('Leichte Brise (2 Bft)');

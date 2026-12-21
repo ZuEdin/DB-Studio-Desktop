@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CustomPage } from '../../../types/index';
 
 interface PageExpectedParamsEditorProps {
@@ -7,6 +8,7 @@ interface PageExpectedParamsEditorProps {
 }
 
 export const PageExpectedParamsEditor: React.FC<PageExpectedParamsEditorProps> = ({ page, onPageChange }) => {
+    const { t } = useTranslation();
     const [newParam, setNewParam] = useState('');
     const expected = page.expectedParams || [];
 

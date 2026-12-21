@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Save, Table as TableIcon } from 'lucide-react';
 import { inferFieldType } from '../../../utils/apiImportHelper';
 
@@ -27,6 +28,7 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
   data,
   performSave,
 }) => {
+  const { t } = useTranslation();
   if (!showSaveModal) return null;
 
   return (

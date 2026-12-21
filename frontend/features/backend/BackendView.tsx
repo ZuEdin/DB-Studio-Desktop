@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, BackendConfig, VirtualFile, Relationship, Query, Form, Report, IntegrationsConfig, EnvironmentConfig, DbType, WhitelabelConfig, MultiTenancyConfig, LicensingConfig, CustomPage } from '../../types/index';
 import Editor from '@monaco-editor/react';
 import { FileCode, Download, Wand2, Folder, FolderOpen, ChevronRight, ChevronDown, RefreshCw, UploadCloud, GitBranch, CloudLightning, Globe, GitCommit, Briefcase, AlertCircle } from 'lucide-react';
@@ -148,6 +149,7 @@ const FileTreeItem: React.FC<{
 };
 
 export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships, queries, forms = [], reports = [], pages = [], exportTrigger, generateTrigger, config, showMessage, onOpenDeployment }) => {
+  const { t } = useTranslation();
   const [generatedFiles, setGeneratedFiles] = useState<VirtualFile[]>([]);
   const [selectedFile, setSelectedFile] = useState<VirtualFile | null>(null);
   const [aiPrompt, setAiPrompt] = useState('');
@@ -204,7 +206,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
         }
     } catch (error: any) {
         console.error("Code Generation Error:", error);
-        showMessage("Generierungsfehler", error.message, 'error');
+        showMessage(t('backend.backendView.genErrorTitle'), error.message, 'error');
     }
   };
 
@@ -221,13 +223,13 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
           }
           setGeneratedFiles(filesToZip);
         } catch (err: any) {
-          showMessage("Generierungsfehler", err.message || "Fehler beim Erstellen der Backend-Dateien", 'error');
+          showMessage(t('backend.backendView.genErrorTitle'), err.message || t('backend.backendView.genErrorMsg'), 'error');
           return;
         }
       }
 
       if (filesToZip.length === 0) {
-          showMessage("Export fehlgeschlagen", "Keine Dateien zum Exportieren vorhanden.", 'warning');
+          showMessage(t('backend.backendView.exportFailedTitle'), t('backend.backendView.exportFailedMsg'), 'warning');
           return;
       }
       const zip = new JSZip();
@@ -298,10 +300,10 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
           setGeneratedFiles(newFiles);
           setSelectedFile({ ...selectedFile, content: cleanCode });
           setAiPrompt('');
-          showMessage("AI Refactoring", "Code wurde erfolgreich aktualisiert.", 'success');
+          showMessage(t('backend.backendView.aiSuccessTitle'), t('backend.backendView.aiSuccessMsg'), 'success');
       } catch (error: any) {
           console.error("AI Error", error);
-          showMessage("AI Fehler", error.message || "Fehler bei der AI-Anfrage.", 'error');
+          showMessage(t('backend.backendView.aiErrorTitle'), error.message || t('backend.backendView.aiErrorMsg'), 'error');
       }
       setIsAiProcessing(false);
   };
@@ -311,12 +313,12 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
       {/* File Explorer Sidebar */}
       <div className="w-72 flex flex-col border-r border-slate-300 bg-slate-50">
         <div className="p-3 border-b border-slate-200 bg-slate-100 font-bold text-xs text-slate-600 uppercase tracking-wider flex justify-between items-center">
-            <span>Projekt Explorer</span>
+            <span>{t('backend.backendView.projectExplorer')}</span>
             <div className="flex items-center gap-2">
-                <button onClick={handleGenerate} className="p-1 hover:bg-slate-200 rounded text-slate-500" title="Neu generieren">
+                <button onClick={handleGenerate} className="p-1 hover:bg-slate-200 rounded text-slate-500" title={t('backend.backendView.regenerate')}>
                     <RefreshCw size={12} />
                 </button>
-                <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded text-slate-500">{generatedFiles.length} Dateien</span>
+                <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded text-slate-500">{t('backend.backendView.filesCount', { count: generatedFiles.length })}</span>
             </div>
         </div>
         <div className="flex-1 overflow-y-auto py-2">
@@ -332,7 +334,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
                 ))
             ) : (
                 <div className="p-4 text-center text-slate-400 text-sm">
-                    Keine Dateien generiert.
+                    {t('backend.backendView.noFiles')}
                 </div>
             )}
         </div>
@@ -343,7 +345,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
                 onClick={handleExportZip}
                 className="w-full flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded shadow text-xs font-bold transition-colors cursor-pointer"
             >
-                <Download size={14} /> Projekt als ZIP Herunterladen
+                <Download size={14} /> {t('backend.backendView.downloadZip')}
             </button>
 
             <div className="grid grid-cols-2 gap-2">
@@ -351,14 +353,14 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
                     onClick={() => setShowGitModal(true)}
                     className="flex items-center justify-center gap-1 bg-slate-800 text-white p-2 rounded shadow text-xs font-bold hover:bg-slate-900 cursor-pointer"
                 >
-                    <GitBranch size={14} className="text-orange-400"/> Push Git
+                    <GitBranch size={14} className="text-orange-400"/> {t('backend.backendView.pushGit')}
                 </button>
                 {/* Fallback Deploy Button inside view, keeps context */}
                 <button 
                     onClick={onOpenDeployment}
                     className="flex items-center justify-center gap-1 bg-blue-600 text-white p-2 rounded shadow text-xs font-bold hover:bg-blue-700 cursor-pointer"
                 >
-                    <UploadCloud size={14} /> Deploy
+                    <UploadCloud size={14} /> {t('backend.backendView.deploy')}
                 </button>
             </div>
         </div>
@@ -372,7 +374,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
                 <span className="font-mono text-sm text-slate-700 font-medium">{selectedFile?.path}</span>
             </div>
             <button onClick={handleExportZip} className="text-slate-400 hover:text-blue-600 text-xs flex items-center gap-1">
-                <Download size={14}/> Download
+                <Download size={14}/> {t('backend.common.download')}
             </button>
         </div>
         
@@ -402,7 +404,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
             ) : (
                 <div className="flex h-full items-center justify-center flex-col text-slate-300 gap-2">
                     <FileCode size={48} className="opacity-20" />
-                    <p>Wählen Sie eine Datei aus dem Explorer.</p>
+                    <p>{t('backend.backendView.selectFilePrompt')}</p>
                 </div>
             )}
         </div>
@@ -410,7 +412,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
         {/* AI Assistant Bar */}
         <div className="h-auto border-t border-slate-200 bg-slate-50 p-3">
             <div className="flex gap-2 items-center max-w-4xl mx-auto">
-                <div className="p-1.5 bg-red-100 rounded text-red-600 shrink-0" title="AI Refactoring Deaktiviert">
+                <div className="p-1.5 bg-red-100 rounded text-red-600 shrink-0" title={t('backend.backendView.aiDisabledTooltip')}>
                     <AlertCircle size={16} />
                 </div>
                 <input 
@@ -418,14 +420,14 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
                     value={aiPrompt}
                     disabled={true}
                     onChange={e => setAiPrompt(e.target.value)}
-                    placeholder="AI-Refactoring ist auf diesem System deaktiviert..."
+                    placeholder={t('backend.backendView.aiDisabledPlaceholder')}
                     className="flex-1 border border-slate-300 rounded p-1.5 text-sm bg-slate-100 text-slate-400 cursor-not-allowed outline-none"
                 />
                 <button 
                     disabled={true}
                     className="bg-slate-300 text-slate-400 px-4 py-1.5 rounded text-sm cursor-not-allowed font-medium"
                 >
-                    Ausführen
+                    {t('backend.common.execute')}
                 </button>
             </div>
         </div>
@@ -435,7 +437,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
           <GitPushModal 
             files={generatedFiles} 
             onClose={() => setShowGitModal(false)}
-            onSuccess={() => showMessage("Git Push Erfolgreich", "Code übertragen.", 'success')}
+            onSuccess={() => showMessage(t('backend.backendView.gitPushSuccessTitle'), t('backend.backendView.gitPushSuccessMsg'), 'success')}
           />
       )}
     </div>

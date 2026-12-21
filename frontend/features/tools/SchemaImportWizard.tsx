@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, ArrowRight, Database, CheckSquare } from 'lucide-react';
 
 import { Table } from '../../types/index';
@@ -13,6 +14,7 @@ interface SchemaImportWizardProps {
 }
 
 export const SchemaImportWizard: React.FC<SchemaImportWizardProps> = ({ onSave, onClose, onAddToast }) => {
+  const { t } = useTranslation();
   const [inputText, setInputText] = useState('');
   const [format, setFormat] = useState<'auto' | 'sql' | 'json' | 'csv'>('auto');
   const [detectedFormat, setDetectedFormat] = useState<string>('');

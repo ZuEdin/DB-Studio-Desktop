@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Terminal, FileCode } from 'lucide-react';
 
 interface LiveDatabaseSyncLogPanelProps {
@@ -6,6 +7,7 @@ interface LiveDatabaseSyncLogPanelProps {
 }
 
 export const LiveDatabaseSyncLogPanel: React.FC<LiveDatabaseSyncLogPanelProps> = ({ logs }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-4 h-full">
       

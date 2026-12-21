@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, FileSpreadsheet, Database, FileCode, FileJson, AlertCircle } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { useProjectStore } from '../../../stores/useProjectStore';
@@ -6,6 +7,7 @@ import { useUIStore } from '../../../stores/useUIStore';
 import { Table, Field } from '../../../types/index';
 
 export const ExportCenterSection: React.FC = () => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 

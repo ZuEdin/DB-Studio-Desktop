@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, SlidersHorizontal, Plus, Trash2 } from 'lucide-react';
 import { Field } from '../../../../types/index';
 
@@ -23,6 +24,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
   filterEnabled,
   setFilterEnabled,
 }) => {
+  const { t } = useTranslation();
   const [newFilterField, setNewFilterField] = useState<string>('');
   const [newFilterOperator, setNewFilterOperator] = useState<
     'equals' | 'not_equals' | 'contains' | 'starts_with' | 'greater_than' | 'less_than' | 'between'
@@ -51,7 +53,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
         <div className="p-4 bg-slate-800 text-white flex justify-between items-center font-bold">
           <div className="flex items-center gap-2 text-sm">
             <SlidersHorizontal size={16} className="text-indigo-400" />
-            <span>Filter verwalten ({formName})</span>
+            <span>{t('forms.view.manageFiltersTitle', { name: formName })}</span>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white">
             <X size={18} />
@@ -62,7 +64,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
           {/* Form to add a new filter */}
           <div className="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-              Neuen Filter hinzufügen
+              {t('forms.view.addNewFilter')}
             </label>
             <div className="grid grid-cols-12 gap-2 items-center">
               <select
@@ -70,7 +72,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                 onChange={(e) => setNewFilterField(e.target.value)}
                 className="col-span-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200"
               >
-                <option value="">Feld wählen...</option>
+                <option value="">{t('forms.view.selectField')}</option>
                 {fields.map((f) => (
                   <option key={f.id} value={f.name}>
                     {f.name}
@@ -82,13 +84,13 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                 onChange={(e) => setNewFilterOperator(e.target.value as any)}
                 className="col-span-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200"
               >
-                <option value="equals">Gleich (=)</option>
-                <option value="not_equals">Ungleich (≠)</option>
-                <option value="contains">Enthält</option>
-                <option value="starts_with">Beginnt mit</option>
-                <option value="greater_than">Größer (&gt;)</option>
-                <option value="less_than">Kleiner (&lt;)</option>
-                <option value="between">Zwischen</option>
+                <option value="equals">{t('forms.view.opEquals')}</option>
+                <option value="not_equals">{t('forms.view.opNotEquals')}</option>
+                <option value="contains">{t('forms.view.opContains')}</option>
+                <option value="starts_with">{t('forms.view.opStartsWith')}</option>
+                <option value="greater_than">{t('forms.view.opGreaterThan')}</option>
+                <option value="less_than">{t('forms.view.opLessThan')}</option>
+                <option value="between">{t('forms.view.opBetween')}</option>
               </select>
 
               {newFilterOperator === 'between' ? (
@@ -132,20 +134,20 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Aktive Filter ({activeFilters.length})
+                {t('forms.view.activeFiltersCount', { count: activeFilters.length })}
               </span>
               {activeFilters.length > 0 && (
                 <button
                   onClick={() => setActiveFilters([])}
                   className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline"
                 >
-                  Alle löschen
+                  {t('forms.view.clearAll')}
                 </button>
               )}
             </div>
             {activeFilters.length === 0 ? (
               <p className="text-xs text-slate-400 italic py-2 text-center border border-dashed border-slate-200 rounded">
-                Keine aktiven Filter gesetzt.
+                {t('forms.view.noActiveFilters')}
               </p>
             ) : (
               <div className="space-y-1.5 max-h-48 overflow-y-auto">

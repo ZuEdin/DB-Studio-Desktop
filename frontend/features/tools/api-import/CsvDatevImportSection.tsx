@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Upload, FileSpreadsheet, RefreshCw, AlertCircle, FileText, CheckCircle2, ShieldCheck, HelpCircle } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -24,6 +25,7 @@ interface DatevHeaderInfo {
 }
 
 export const CsvDatevImportSection: React.FC<CsvDatevImportSectionProps> = ({ showMessage }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 

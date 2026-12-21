@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AuditLogEntry, getAuditLogs, clearAuditLogs } from '../../utils/auditTrail';
 import { Shield, Clock, Trash2, Download, Search, Filter, RefreshCw, User, Database, Layers } from 'lucide-react';
 import { exportDataToFile } from '../../utils/exportHelper';
 
 export const AuditTrailView: React.FC = () => {
+  const { t } = useTranslation();
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('ALL');
@@ -17,7 +19,7 @@ export const AuditTrailView: React.FC = () => {
   }, []);
 
   const handleClear = () => {
-    if (window.confirm('Möchten Sie die gesamte Änderungshistorie wirklich löschen?')) {
+    if (window.confirm(t('tools.auditTrail.confirmClear'))) {
       clearAuditLogs();
       reloadLogs();
     }
@@ -54,9 +56,9 @@ export const AuditTrailView: React.FC = () => {
           </div>
           <div>
             <h2 className="font-bold text-base text-white flex items-center gap-2">
-              Audit Trail &amp; Änderungshistorie
+              {t('tools.auditTrail.title')}
             </h2>
-            <p className="text-xs text-slate-400">Lückenlose Protokollierung aller Datenänderungen, Logins und Abfragenausführungen.</p>
+            <p className="text-xs text-slate-400">{t('tools.auditTrail.subtitle')}</p>
           </div>
         </div>
 
@@ -64,7 +66,7 @@ export const AuditTrailView: React.FC = () => {
           <button
             onClick={reloadLogs}
             className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 transition-colors"
-            title="Aktualisieren"
+            title={t('tools.common.refresh')}
           >
             <RefreshCw size={16} />
           </button>
@@ -84,7 +86,7 @@ export const AuditTrailView: React.FC = () => {
             onClick={handleClear}
             className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded shadow-xs flex items-center gap-1.5 transition-colors"
           >
-            <Trash2 size={14} /> Historie leeren
+            <Trash2 size={14} /> {t('tools.auditTrail.clearHistory')}
           </button>
         </div>
       </div>

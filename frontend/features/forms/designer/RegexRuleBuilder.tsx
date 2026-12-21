@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, X, AlertCircle, Sparkles, HelpCircle, Play } from 'lucide-react';
 import { FormValidationRule } from '../../../types/index';
 import { VALIDATION_PRESETS, testRegexPattern } from '../utils/formValidationEngine';
@@ -9,6 +10,7 @@ interface RegexRuleBuilderProps {
 }
 
 export const RegexRuleBuilder: React.FC<RegexRuleBuilderProps> = ({ rule, onUpdate }) => {
+  const { t } = useTranslation();
   const [testString, setTestString] = useState<string>('');
   const [selectedPresetKey, setSelectedPresetKey] = useState<string>('');
 

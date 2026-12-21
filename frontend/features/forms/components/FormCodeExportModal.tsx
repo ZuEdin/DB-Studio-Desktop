@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Copy, Check, Code, FileText, Download } from 'lucide-react';
 import { Form, Table } from '../../../types/index';
 import { generateReactHookFormCode, generateAngularReactiveFormCode } from '../utils/formCodeGenerators';
@@ -14,6 +15,7 @@ export const FormCodeExportModal: React.FC<FormCodeExportModalProps> = ({
   table,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'react' | 'angular' | 'json'>('react');
   const [copied, setCopied] = useState(false);
 
@@ -49,10 +51,10 @@ export const FormCodeExportModal: React.FC<FormCodeExportModalProps> = ({
             <Code className="text-blue-600 dark:text-blue-400" size={20} />
             <div>
               <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                Formular-Code Generator: {form.name}
+                {t('forms.modals.codeGenTitle', { name: form.name })}
               </h2>
               <p className="text-[11px] text-slate-500">
-                Exportiere typsichere React- und Angular-Formularkomponenten mit Validierung.
+                {t('forms.modals.codeGenSubtitle')}
               </p>
             </div>
           </div>
@@ -105,14 +107,14 @@ export const FormCodeExportModal: React.FC<FormCodeExportModalProps> = ({
               className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md text-slate-700 dark:text-slate-200 hover:bg-slate-50 shadow-xs"
             >
               {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-              <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+              <span>{copied ? t('forms.common.copied') : t('forms.common.copy')}</span>
             </button>
             <button
               onClick={handleDownload}
               className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-xs transition-colors"
             >
               <Download size={13} />
-              <span>Herunterladen</span>
+              <span>{t('forms.common.download')}</span>
             </button>
           </div>
         </div>
@@ -126,12 +128,12 @@ export const FormCodeExportModal: React.FC<FormCodeExportModalProps> = ({
 
         {/* Footer */}
         <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex justify-between items-center text-xs text-slate-500">
-          <span>Enterprise MFE Form Generator • Revisionssicher & DSGVO-konform</span>
+          <span>{t('forms.modals.codeGenFooter')}</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg font-semibold"
           >
-            Schließen
+            {t('forms.common.close')}
           </button>
         </div>
       </div>

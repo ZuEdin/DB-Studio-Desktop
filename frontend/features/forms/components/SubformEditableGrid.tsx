@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Table as TableIcon, Copy, ArrowUp, ArrowDown } from 'lucide-react';
 import { Table, FormElement, Form } from '../../../types/index';
 
@@ -31,6 +32,7 @@ export const SubformEditableGrid: React.FC<SubformEditableGridProps> = ({
   onRowDelete,
   onRowDuplicate,
 }) => {
+  const { t } = useTranslation();
   const [activeCell, setActiveCell] = useState<{ row: number; col: number } | null>(null);
 
   const handleKeyDown = (
@@ -111,7 +113,7 @@ export const SubformEditableGrid: React.FC<SubformEditableGridProps> = ({
                 );
               })}
               {!isReadOnly && (canEdit || canDelete) && (
-                <th className="w-20 px-2 py-2 text-center">Aktionen</th>
+                <th className="w-20 px-2 py-2 text-center">{t('forms.common.actions')}</th>
               )}
             </tr>
           </thead>

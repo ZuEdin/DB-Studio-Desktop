@@ -73,7 +73,7 @@ export const NewProjectTemplatesList: React.FC<NewProjectTemplatesListProps> = (
           </p>
         </div>
         <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-          {filteredTemplates.length} / {templates.length} Vorlagen
+          {t('backend.selector.templatesCount', { filtered: filteredTemplates.length, total: templates.length })}
         </span>
       </div>
 
@@ -95,7 +95,7 @@ export const NewProjectTemplatesList: React.FC<NewProjectTemplatesListProps> = (
           <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 mx-auto">
             <Layers size={20} />
           </div>
-          <h4 className="text-sm font-bold text-slate-700">Keine Vorlagen gefunden</h4>
+          <h4 className="text-sm font-bold text-slate-700">{t('backend.selector.noTemplatesTitle')}</h4>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {searchQuery
               ? `Keine Vorlagen für den Suchbegriff "${searchQuery}" gefunden.`
@@ -107,14 +107,14 @@ export const NewProjectTemplatesList: React.FC<NewProjectTemplatesListProps> = (
                 onClick={() => setSearchQuery('')}
                 className="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium cursor-pointer"
               >
-                Suche zurücksetzen
+                {t('backend.selector.resetSearch')}
               </button>
             )}
             <button
               onClick={() => setActiveProviderTab('all')}
               className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium cursor-pointer"
             >
-              Alle Vorlagen anzeigen
+              {t('backend.selector.showAllTemplates')}
             </button>
           </div>
         </div>
@@ -194,14 +194,14 @@ export const NewProjectTemplatesList: React.FC<NewProjectTemplatesListProps> = (
                 <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded font-mono text-slate-600 border border-slate-200">
-                      {tableCount} {tableCount === 1 ? 'Tabelle' : 'Tabellen'}
+                      {tableCount} {tableCount === 1 ? t('backend.selector.tableSingular') : t('backend.selector.tablePlural')}
                     </span>
                     <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded font-mono text-slate-500 border border-slate-200">
                       {tmpl.data?.backendConfig?.language || 'dotnet'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-blue-600 font-bold text-xs group-hover:translate-x-0.5 transition-transform">
-                    <span>Wählen</span>
+                    <span>{t('backend.selector.selectTemplate')}</span>
                     <PlayCircle size={14} />
                   </div>
                 </div>

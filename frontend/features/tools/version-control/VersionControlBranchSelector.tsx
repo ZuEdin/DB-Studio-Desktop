@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GitBranch, Plus, Trash2, ShieldCheck } from 'lucide-react';
 import { GitBranch as GitBranchType } from './types';
 
@@ -17,6 +18,7 @@ export const VersionControlBranchSelector: React.FC<VersionControlBranchSelector
   onCreateBranch,
   onDeleteBranch,
 }) => {
+  const { t } = useTranslation();
   const [newBranchName, setNewBranchName] = useState('');
   const [isAdding, setIsAdding] = useState(false);
 

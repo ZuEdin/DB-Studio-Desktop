@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, Percent, DollarSign, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react';
 
 export interface EktRow {
@@ -19,6 +20,7 @@ const DEFAULT_EKT_ROWS: EktRow[] = [
 ];
 
 export const EktMatrixRunner: React.FC<{ props?: Record<string, any> }> = ({ props = {} }) => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<EktRow[]>(DEFAULT_EKT_ROWS);
   
   // Surcharges in %

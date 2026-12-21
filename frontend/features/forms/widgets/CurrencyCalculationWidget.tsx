@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Euro, Calculator, Percent, PlusCircle, Database, Globe, Check } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -32,6 +33,7 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
   showVobTaxBreakdown = true,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const numericVal = typeof value === 'number' ? value : parseFloat(String(value).replace(',', '.')) || 0;
   
   // Default to Austria 20% if selected or standard 20/19

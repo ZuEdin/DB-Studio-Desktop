@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { SchemaCommit } from './types';
 
@@ -15,6 +16,7 @@ export const VersionControlList: React.FC<VersionControlListProps> = ({
   setSelectedCommitId,
   generateDefaultCommits,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="p-4 space-y-4">
       <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Commit-Verlauf (Lokale Zeitlinie)</h3>

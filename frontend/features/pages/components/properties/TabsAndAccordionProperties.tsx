@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent } from '../../../../types';
 import { Layers, Plus, Trash2, LayoutGrid } from 'lucide-react';
 
@@ -11,6 +12,7 @@ export const TabsAndAccordionProperties: React.FC<TabsAndAccordionPropertiesProp
   selectedNode,
   updateSelectedNodeProps,
 }) => {
+  const { t } = useTranslation();
   const props = selectedNode.props || {};
   const isTabs = selectedNode.type === 'tabs_container';
   const tabs = props.tabs || [

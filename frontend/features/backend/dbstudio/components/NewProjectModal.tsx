@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -19,19 +20,20 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   setNewProjDesc,
   onSubmit,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col animate-in zoom-in-95 duration-150">
         <div className="p-6 bg-slate-800/85 border-b border-slate-700/80">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider font-sans">Neues Team-Projekt starten</h3>
-          <p className="text-xs text-slate-400 mt-0.5 font-sans">Erstellt ein neues, zentralisiertes DB-Schema für Ihr Entwickler-Team.</p>
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider font-sans">{t('backend.dbstudio.newTeamProjTitle')}</h3>
+          <p className="text-xs text-slate-400 mt-0.5 font-sans">{t('backend.dbstudio.newTeamProjSubtitle')}</p>
         </div>
 
         <form onSubmit={onSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1 font-semibold font-sans">Projektname</label>
+            <label className="block text-[11px] text-slate-400 mb-1 font-semibold font-sans">{t('backend.dbstudio.projNameLabel')}</label>
             <input
               type="text"
               value={newProjName}
@@ -43,7 +45,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] text-slate-400 mb-1 font-semibold font-sans">Projektbeschreibung</label>
+            <label className="block text-[11px] text-slate-400 mb-1 font-semibold font-sans">{t('backend.dbstudio.projDescLabel')}</label>
             <textarea
               value={newProjDesc}
               onChange={(e) => setNewProjDesc(e.target.value)}
@@ -59,13 +61,13 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               onClick={onClose}
               className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
             >
-              Abbrechen
+              {t('backend.common.cancel')}
             </button>
             <button
               type="submit"
               className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
             >
-              Projekt anlegen
+              {t('backend.dbstudio.createProjBtn')}
             </button>
           </div>
         </form>

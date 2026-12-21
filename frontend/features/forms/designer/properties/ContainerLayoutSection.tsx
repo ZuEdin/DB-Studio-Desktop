@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { LayoutGrid, Settings2 } from 'lucide-react';
 import { FormElement } from '../../../../types/index';
 import { parseBg, parseBorder, parseGap, parsePadding, updateContainerClass } from './propertyUtils';
@@ -36,6 +37,7 @@ export const ContainerLayoutSection: React.FC<ContainerLayoutSectionProps> = ({
   selectedElement,
   onPropertyChange,
 }) => {
+  const { t } = useTranslation();
   const cls = selectedElement.className || '';
   const widthOrder = GRID_COLUMNS.map((c) => c.val);
   const currentIdx = selectedElement.width ? widthOrder.indexOf(selectedElement.width) : -1;

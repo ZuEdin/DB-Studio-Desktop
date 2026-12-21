@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database } from 'lucide-react';
 import { PageComponent, Query, Table, SelectQuery } from '../../../../types';
 
@@ -15,6 +16,7 @@ export const DropdownProperties: React.FC<DropdownPropertiesProps> = ({
   queries,
   tables,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <div>

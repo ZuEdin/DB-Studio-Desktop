@@ -1,5 +1,6 @@
 
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field, FieldType } from '../../types/index';
 import { X, Upload, ArrowRight, Check, Database, AlertTriangle } from 'lucide-react';
 import { inferFieldType } from '../../utils/apiImportHelper';
@@ -10,6 +11,7 @@ interface AccessImportWizardProps {
 }
 
 export const AccessImportWizard: React.FC<AccessImportWizardProps> = ({ onSave, onClose }) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
   const [foundTables, setFoundTables] = useState<Table[]>([]);

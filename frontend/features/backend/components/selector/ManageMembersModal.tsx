@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Users, Plus, Trash2 } from 'lucide-react';
 import { Project } from '../../../../types/index';
 
@@ -30,6 +31,7 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
   onAddMember,
   onRemoveMember
 }) => {
+  const { t } = useTranslation();
   return (
     <div id="members-modal-backdrop" className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] animate-in fade-in-25 backdrop-blur-sm">
       <div className="bg-white p-6 rounded-2xl shadow-2xl border border-slate-300 max-w-lg w-full mx-4 flex flex-col max-h-[85vh]">
@@ -39,17 +41,17 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
           <div>
             <h3 className="font-extrabold text-lg text-slate-800 flex items-center gap-2">
               <Users className="text-blue-600" size={20} />
-              Mitglieder verwalten
+              {t('backend.selector.manageMembers')}
             </h3>
             <p className="text-xs text-slate-500 mt-1">
-              Projekt: <span className="font-semibold text-slate-700">{project.name}</span>
+              {t('backend.selector.projectLabel')} <span className="font-semibold text-slate-700">{project.name}</span>
             </p>
           </div>
           <button 
             onClick={onClose}
             className="text-slate-400 hover:text-slate-600 text-sm font-bold bg-slate-50 hover:bg-slate-100 px-2.5 py-1 rounded-lg transition-colors"
           >
-            Schließen
+            {t('backend.common.close')}
           </button>
         </div>
 
@@ -57,10 +59,10 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
           
           {/* Section 1: Current Members */}
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Aktuelle Projekt-Mitglieder</h4>
+            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('backend.selector.currentMembers')}</h4>
             <div className="space-y-2">
               {projectMembers.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">Keine expliziten Mitglieder eingetragen. (Nur der Owner hat Zugriff)</p>
+                <p className="text-xs text-slate-400 italic">{t('backend.selector.noMembers')}</p>
               ) : (
                 projectMembers.map(m => (
                   <div key={m.id} className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200/60 rounded-xl text-xs">
@@ -97,12 +99,12 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
           <div className="border-t border-slate-100 pt-4 space-y-3">
             <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
               <Plus size={14} className="text-emerald-500" />
-              Neues Mitglied hinzufügen (AD Suche)
+              {t('backend.selector.addNewMember')}
             </h4>
 
             {/* Role Selection */}
             <div className="flex items-center gap-3">
-              <label className="text-xs text-slate-500 font-medium whitespace-nowrap">Rolle für neues Mitglied:</label>
+              <label className="text-xs text-slate-500 font-medium whitespace-nowrap">{t('backend.selector.roleForMember')}</label>
               <select 
                 value={addingMemberRole} 
                 onChange={e => setAddingMemberRole(e.target.value)}
@@ -120,7 +122,7 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
               <input 
                 type="text"
                 className="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none text-slate-800 placeholder-slate-400"
-                placeholder="Nach Name, Username oder E-Mail suchen..."
+                placeholder={t('backend.selector.searchPlaceholder')}
                 value={memberSearchQuery}
                 onChange={e => setMemberSearchQuery(e.target.value)}
               />
@@ -128,7 +130,7 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
               {/* Search Results */}
               <div className="max-h-44 overflow-y-auto border border-slate-100 rounded-xl bg-slate-50/50 divide-y divide-slate-100">
                 {filteredAdUsers.length === 0 ? (
-                  <p className="text-xs text-slate-400 p-3 text-center">Keine passenden AD-Benutzer gefunden.</p>
+                  <p className="text-xs text-slate-400 p-3 text-center">{t('backend.selector.noAdUsers')}</p>
                 ) : (
                   filteredAdUsers.map(userItem => {
                     const isAlreadyMember = projectMembers.some(m => m.email.toLowerCase() === userItem.email.toLowerCase());
@@ -146,7 +148,7 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
                           onClick={() => onAddMember(userItem)}
                           className={`px-3 py-1 rounded font-bold text-[10px] transition-colors shadow-sm ${isAlreadyMember ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}`}
                         >
-                          {isAlreadyMember ? 'Bereits Mitglied' : 'Hinzufügen'}
+                          {isAlreadyMember ? t('backend.selector.alreadyMember') : t('backend.common.add')}
                         </button>
                       </div>
                     );

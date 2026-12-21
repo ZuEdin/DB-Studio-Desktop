@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, Check, X, Code, Info, AlertCircle } from 'lucide-react';
 import { FormElement, Table } from '../../../types/index';
 
@@ -29,6 +30,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
   sourceTable,
   onSaveFormula,
 }) => {
+  const { t } = useTranslation();
   const [formula, setFormula] = useState(initialFormula);
 
   if (!isOpen) return null;
@@ -44,8 +46,8 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
           <div className="flex items-center gap-2.5">
             <Calculator size={20} className="text-amber-400" />
             <div>
-              <h3 className="font-bold text-base">Berechnungs- & Formel-Editor</h3>
-              <p className="text-xs text-slate-400">Mathematische, Datums-, Text- & Subform-Rollups</p>
+              <h3 className="font-bold text-base">{t('forms.modals.formulaTitle')}</h3>
+              <p className="text-xs text-slate-400">{t('forms.modals.formulaSubtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
@@ -57,7 +59,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
           {/* Formula Textarea */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Code size={14} className="text-blue-500" /> Formel-Ausdruck:
+              <Code size={14} className="text-blue-500" /> {t('forms.modals.formulaExprLabel')}
             </label>
             <textarea
               value={formula}
@@ -71,7 +73,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
           {/* Quick Helper Chips for Functions */}
           <div className="space-y-2">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-              Verfügbare Formel-Funktionen:
+              {t('forms.modals.availableFunctions')}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {FORMULA_FUNCTIONS.map((fn) => (
@@ -92,7 +94,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
           {sourceTable?.fields && (
             <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                Verfügbare Tabellenfelder (Einfügen per Klick):
+                {t('forms.modals.availableFields')}
               </span>
               <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
                 {sourceTable.fields.map((f) => (
@@ -112,7 +114,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
 
         <div className="p-4 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
           <button onClick={onClose} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800">
-            Abbrechen
+            {t('forms.common.cancel')}
           </button>
           <button
             onClick={() => {
@@ -121,7 +123,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
             }}
             className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-sm"
           >
-            <Check size={14} /> Formel Übernehmen
+            <Check size={14} /> {t('forms.modals.applyFormula')}
           </button>
         </div>
       </div>

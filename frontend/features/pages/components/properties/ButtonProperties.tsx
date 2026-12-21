@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { MousePointerClick } from 'lucide-react';
 import { PageComponent, Form, Table, CustomPage } from '../../../../types';
 
@@ -17,6 +18,7 @@ export const ButtonProperties: React.FC<ButtonPropertiesProps> = ({
   tables,
   pages,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <div>

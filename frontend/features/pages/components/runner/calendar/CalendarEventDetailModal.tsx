@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calendar as CalendarIcon, X, CalendarDays, Clock, Edit3, Trash2, Info } from 'lucide-react';
 import { CalendarEvent } from './types';
 
@@ -17,6 +18,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
   onEdit,
   onDelete
 }) => {
+  const { t } = useTranslation();
   if (!selectedEvent) return null;
 
   return (

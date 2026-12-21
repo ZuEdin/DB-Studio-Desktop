@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field, FieldType, BackendConfig } from '../../types/index';
 import { X, ArrowRight, Check, Share2, FileText, List, AlertTriangle, Save, Key, Globe, Shield } from 'lucide-react';
 import { sharePointService, mapSpTypeToInternal } from '../../services/sharePointService';
@@ -21,6 +22,7 @@ interface Mapping {
 }
 
 export const SharePointImportWizard: React.FC<SharePointImportWizardProps> = ({ onSave, onClose, backendConfig, onUpdateConfig }) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [siteUrl, setSiteUrl] = useState('https://ihr-tenant.sharepoint.com/sites/dev');
   

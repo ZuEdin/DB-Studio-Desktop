@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Zap } from 'lucide-react';
 import { Form, FormElement } from '../../../../types/index';
 import { getSavedMacros } from '../../../logic/MacroEngine';
@@ -14,6 +15,7 @@ export const DropdownButtonSection: React.FC<DropdownButtonSectionProps> = ({
   allForms,
   onPropertyChange,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="border border-indigo-200 bg-indigo-50/70 rounded-lg p-3 text-xs space-y-3">
       <div className="flex items-center justify-between border-b border-indigo-200 pb-2">

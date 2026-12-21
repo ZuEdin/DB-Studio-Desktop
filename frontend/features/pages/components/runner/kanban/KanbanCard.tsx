@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { getNestedValueCaseInsensitive } from '../../../utils/pageViewUtils';
 
 interface KanbanCardProps {
@@ -57,6 +58,7 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
     parentTitle,
     onPromoteToMainTask,
 }) => {
+    const { t } = useTranslation();
     // Robust, case-insensitive deep property selector supporting dot-nested path keys
     const getNestedValue = (obj: any, path: string): any => {
         if (!path) return undefined;

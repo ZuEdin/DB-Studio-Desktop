@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   XCircle,
   CheckCircle,
@@ -55,6 +56,7 @@ export const Footer: React.FC<FooterProps> = ({
   activeFilters,
   deleteCurrentRecord,
 }) => {
+  const { t } = useTranslation();
   if (isUnbound || (!isCreating && finalHideNavigation && hideActions && !onClose)) return null;
 
   return (
@@ -70,13 +72,13 @@ export const Footer: React.FC<FooterProps> = ({
             onClick={cancelCreate}
             className="px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded hover:bg-slate-100 dark:hover:bg-slate-600 flex items-center gap-1.5 text-xs font-semibold shadow-xs"
           >
-            <XCircle size={14} /> Abbrechen
+            <XCircle size={14} /> {t('forms.common.cancel')}
           </button>
           <button
             onClick={saveNewRecord}
             className="px-3 py-1.5 bg-emerald-600 text-white rounded hover:bg-emerald-700 flex items-center gap-1.5 text-xs font-semibold shadow-sm"
           >
-            <CheckCircle size={14} /> Speichern
+            <CheckCircle size={14} /> {t('forms.common.save')}
           </button>
         </div>
       ) : (
@@ -88,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({
                 className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 rounded transition-colors"
                 onClick={() => setCurrentIndex(0)}
                 disabled={currentIndex === 0 || processedData.length === 0}
-                title="Erster Datensatz"
+                title={t('forms.view.firstRecord')}
               >
                 <ChevronsLeft size={14} strokeWidth={2.5} />
               </button>
@@ -96,13 +98,13 @@ export const Footer: React.FC<FooterProps> = ({
                 className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 rounded transition-colors"
                 onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
                 disabled={currentIndex === 0 || processedData.length === 0}
-                title="Vorheriger Datensatz"
+                title={t('forms.view.prevRecord')}
               >
                 <ChevronLeft size={14} strokeWidth={2.5} />
               </button>
 
               <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium px-1.5 flex items-center gap-1">
-                Datensatz:
+                {t('forms.view.recordLabel')}
                 <input
                   type="text"
                   value={processedData.length > 0 ? currentIndex + 1 : 0}
@@ -114,10 +116,10 @@ export const Footer: React.FC<FooterProps> = ({
                   }}
                   className="w-10 text-center border border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-800 font-bold text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 py-0.5 text-[11px]"
                 />
-                von <span className="font-bold">{processedData.length}</span>
+                {t('forms.view.ofLabel')} <span className="font-bold">{processedData.length}</span>
                 {processedData.length < data.length && (
                   <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-50 dark:bg-indigo-950/40 px-1 rounded">
-                    (Gefiltert aus {data.length})
+                    {t('forms.view.filteredFrom', { count: data.length })}
                   </span>
                 )}
               </span>
@@ -126,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({
                 className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 rounded transition-colors"
                 onClick={() => setCurrentIndex(Math.min(processedData.length - 1, currentIndex + 1))}
                 disabled={currentIndex >= processedData.length - 1 || processedData.length === 0}
-                title="Nächster Datensatz"
+                title={t('forms.view.nextRecord')}
               >
                 <ChevronRight size={14} strokeWidth={2.5} />
               </button>
@@ -134,7 +136,7 @@ export const Footer: React.FC<FooterProps> = ({
                 className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 rounded transition-colors"
                 onClick={() => setCurrentIndex(processedData.length - 1)}
                 disabled={currentIndex >= processedData.length - 1 || processedData.length === 0}
-                title="Letzter Datensatz"
+                title={t('forms.view.lastRecord')}
               >
                 <ChevronsRight size={14} strokeWidth={2.5} />
               </button>
@@ -143,7 +145,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   className="p-1 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 rounded transition-colors border-l border-slate-200 dark:border-slate-700 pl-1.5 ml-0.5"
                   onClick={startCreate}
-                  title="Neuer leerer Datensatz"
+                  title={t('forms.view.newEmptyRecord')}
                 >
                   <Plus size={14} strokeWidth={3} />
                 </button>

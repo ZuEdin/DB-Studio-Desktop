@@ -61,7 +61,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
                       onManageMembers(p);
                     }}
                     className="text-slate-400 hover:text-emerald-500 p-1.5 rounded-full hover:bg-emerald-50 transition-colors"
-                    title="Mitglieder verwalten"
+                    title={t('backend.selector.manageMembers')}
                   >
                     <Users size={13} />
                   </button>
@@ -69,21 +69,21 @@ export const ProjectList: React.FC<ProjectListProps> = ({
                 <button 
                   onClick={(e) => onRenameClick(e, p)}
                   className="text-slate-400 hover:text-blue-500 p-1.5 rounded-full hover:bg-blue-50 transition-colors"
-                  title="Projekt umbenennen"
+                  title={t('backend.selector.renameProjectTitle')}
                 >
                   <Edit2 size={13} />
                 </button>
                 <button 
                   onClick={(e) => onCopyClick(e, p)}
                   className="text-slate-400 hover:text-indigo-500 p-1.5 rounded-full hover:bg-indigo-50 transition-colors"
-                  title="Projekt kopieren"
+                  title={t('backend.selector.copyProjectTitle')}
                 >
                   <Copy size={13} />
                 </button>
                 <button 
                   onClick={(e) => onDeleteClick(e, p.id)}
                   className="text-slate-400 hover:text-red-500 p-1.5 rounded-full hover:bg-red-50 transition-colors"
-                  title="Projekt löschen"
+                  title={t('backend.selector.deleteProjectTooltip')}
                 >
                   <Trash2 size={13} />
                 </button>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query } from '../../../../types/index';
 import { 
   Database, Layers, Key, UploadCloud, RefreshCw, Code, Users, Terminal 
@@ -68,6 +69,7 @@ export const MetadataSchemaTab: React.FC<MetadataSchemaTabProps> = ({
   syncStatus,
   syncLogs,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'sql' | 'backend' | 'auth'>('sql');
   const [generatedCode, setGeneratedCode] = useState('');
 
@@ -109,10 +111,10 @@ export const MetadataSchemaTab: React.FC<MetadataSchemaTabProps> = ({
         <div className="bg-slate-800/50 rounded-xl p-5 border border-slate-700/60 relative overflow-hidden shrink-0">
           <div className={`absolute top-0 left-0 right-0 h-1 ${activeMode === 'local' ? 'bg-amber-500' : 'bg-emerald-500'}`} />
           <h2 className="text-sm font-bold text-white flex items-center justify-between mb-3">
-            <span>Aktueller Status</span>
+            <span>{t('backend.dbstudio.currentStatus')}</span>
             <span className={`inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold border ${activeMode === 'local' ? 'bg-amber-500/10 text-amber-300 border-amber-500/20' : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${activeMode === 'local' ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400 animate-pulse'}`} />
-              {activeMode === 'local' ? 'Lokal-First' : 'Team-Cloud Online'}
+              {activeMode === 'local' ? t('backend.dbstudio.localFirst') : t('backend.dbstudio.teamCloudOnline')}
             </span>
           </h2>
           
@@ -135,7 +137,7 @@ export const MetadataSchemaTab: React.FC<MetadataSchemaTabProps> = ({
         <div className="bg-slate-800/40 rounded-xl border border-slate-700/60 flex flex-col flex-1 min-h-[350px]">
           <div className="p-4 border-b border-slate-700/60 flex items-center gap-2">
             <Layers className="text-indigo-400" size={16} />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">System Metadaten-Tabellen</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">{t('backend.dbstudio.sysMetaTables')}</h3>
           </div>
           
           <div className="grid grid-cols-2 p-2 gap-1 border-b border-slate-700/50 shrink-0">
@@ -186,7 +188,7 @@ export const MetadataSchemaTab: React.FC<MetadataSchemaTabProps> = ({
         <div className="bg-slate-800/50 rounded-xl p-6 border border-slate-700/60 relative">
           <h2 className="text-base font-bold text-white flex items-center gap-2 mb-4">
             <UploadCloud className="text-indigo-400" size={18} />
-            <span>Lokale Daten & Schema in die Team-Cloud laden</span>
+            <span>{t('backend.dbstudio.uploadAssistantTitle')}</span>
           </h2>
 
           {/* Selector Grid */}
@@ -194,12 +196,12 @@ export const MetadataSchemaTab: React.FC<MetadataSchemaTabProps> = ({
             {/* Tables list */}
             <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-700/50">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex justify-between items-center">
-                <span>Tabellen für Upload ({tables.length})</span>
+                <span>{t('backend.dbstudio.tablesForUpload', { count: tables.length })}</span>
                 <button 
                   onClick={handleSelectAllTables}
                   className="text-[10px] text-indigo-400 hover:underline cursor-pointer"
                 >
-                  Alle an/abwählen
+                  {t('backend.dbstudio.toggleAll')}
                 </button>
               </h3>
               <div className="space-y-1.5 max-h-36 overflow-y-auto pr-2">
@@ -221,12 +223,12 @@ export const MetadataSchemaTab: React.FC<MetadataSchemaTabProps> = ({
             {/* Queries list */}
             <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-700/50">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex justify-between items-center">
-                <span>Abfragen für Upload ({queries.length})</span>
+                <span>{t('backend.dbstudio.queriesForUpload', { count: queries.length })}</span>
                 <button 
                   onClick={handleSelectAllQueries}
                   className="text-[10px] text-indigo-400 hover:underline cursor-pointer"
                 >
-                  Alle an/abwählen
+                  {t('backend.dbstudio.toggleAll')}
                 </button>
               </h3>
               <div className="space-y-1.5 max-h-36 overflow-y-auto pr-2">
@@ -340,12 +342,12 @@ export const MetadataSchemaTab: React.FC<MetadataSchemaTabProps> = ({
               {syncStatus === 'idle' || syncStatus === 'completed' ? (
                 <>
                   <UploadCloud size={16} />
-                  <span>In Team-Cloud hochladen</span>
+                  <span>{t('backend.dbstudio.uploadToCloudBtn')}</span>
                 </>
               ) : (
                 <>
                   <RefreshCw size={14} className="animate-spin" />
-                  <span>Synchronisiere...</span>
+                  <span>{t('backend.dbstudio.syncingBtn')}</span>
                 </>
               )}
             </button>

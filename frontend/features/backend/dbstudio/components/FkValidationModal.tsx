@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 import { FkError } from '../types';
 
@@ -19,6 +20,7 @@ export const FkValidationModal: React.FC<FkValidationModalProps> = ({
   onFixAllFkErrors,
   onConfirmUploadAnyway,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -30,8 +32,8 @@ export const FkValidationModal: React.FC<FkValidationModalProps> = ({
             <ShieldAlert size={20} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider font-sans">Referenzielle Integritätsprüfung</h3>
-            <p className="text-xs text-slate-400 mt-0.5 font-sans">DB Studio Pro hat potenzielle Konflikte in Ihren Fremdschlüsselbeziehungen erkannt.</p>
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider font-sans">{t('backend.dbstudio.fkTitle')}</h3>
+            <p className="text-xs text-slate-400 mt-0.5 font-sans">{t('backend.dbstudio.fkSubtitle')}</p>
           </div>
         </div>
 
@@ -42,7 +44,7 @@ export const FkValidationModal: React.FC<FkValidationModalProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex text-[10px] bg-red-500/10 text-red-400 px-1.5 py-0.5 rounded border border-red-500/20 font-semibold uppercase tracking-wider font-mono">
-                    {err.type === 'missing_table' ? 'Fehlende Tabelle' : err.type === 'type_mismatch' ? 'Typ-Konflikt' : 'Fehlendes Feld'}
+                    {err.type === 'missing_table' ? t('backend.dbstudio.fkMissingTable') : err.type === 'type_mismatch' ? t('backend.dbstudio.fkTypeMismatch') : t('backend.dbstudio.fkMissingField')}
                   </span>
                 </div>
                 <p className="text-xs text-slate-200 font-medium font-sans">{err.message}</p>
@@ -58,7 +60,7 @@ export const FkValidationModal: React.FC<FkValidationModalProps> = ({
                   onClick={() => onFixFkError(err.toTableId!)}
                   className="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-semibold transition-colors shrink-0 cursor-pointer"
                 >
-                  Tabelle auswählen
+                  {t('backend.dbstudio.selectTableBtn')}
                 </button>
               )}
             </div>
@@ -73,7 +75,7 @@ export const FkValidationModal: React.FC<FkValidationModalProps> = ({
                 onClick={onFixAllFkErrors}
                 className="w-full sm:w-auto bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 font-semibold px-4 py-2 rounded-lg text-xs transition-all cursor-pointer"
               >
-                Alle referenzierten Tabellen auswählen
+                {t('backend.dbstudio.selectAllRefTables')}
               </button>
             )}
           </div>
@@ -82,13 +84,13 @@ export const FkValidationModal: React.FC<FkValidationModalProps> = ({
               onClick={onClose}
               className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer"
             >
-              Abbrechen
+              {t('backend.common.cancel')}
             </button>
             <button
               onClick={onConfirmUploadAnyway}
               className="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer"
             >
-              Trotzdem hochladen
+              {t('backend.dbstudio.uploadAnyway')}
             </button>
           </div>
         </div>

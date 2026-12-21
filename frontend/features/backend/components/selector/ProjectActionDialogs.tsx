@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Project } from '../../../../types/index';
 
 interface ProjectActionDialogsProps {
@@ -32,6 +33,7 @@ export const ProjectActionDialogs: React.FC<ProjectActionDialogsProps> = ({
   onConfirmCopy,
   onConfirmRename
 }) => {
+  const { t } = useTranslation();
   return (
     <>
       {/* Local Dialog for Confirm/Alert */}
@@ -46,14 +48,14 @@ export const ProjectActionDialogs: React.FC<ProjectActionDialogsProps> = ({
                   onClick={onCloseDialog} 
                   className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 text-sm transition-colors"
                 >
-                  Abbrechen
+                  {t('backend.common.cancel')}
                 </button>
               )}
               <button 
                 onClick={() => { if (dialog.onConfirm) dialog.onConfirm(); else onCloseDialog(); }} 
                 className={`px-4 py-2 text-white rounded font-bold text-sm shadow-sm transition-colors ${dialog.type === 'confirm' ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'}`}
               >
-                {dialog.type === 'confirm' ? 'Ja, fortfahren' : 'OK'}
+                {dialog.type === 'confirm' ? t('backend.selector.confirmContinue') : 'OK'}
               </button>
             </div>
           </div>
@@ -64,8 +66,8 @@ export const ProjectActionDialogs: React.FC<ProjectActionDialogsProps> = ({
       {copyingProject && (
         <div id="copy-project-dialog" className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] animate-in fade-in-25 backdrop-blur-sm">
           <div className="bg-white p-6 rounded-lg shadow-2xl border border-slate-300 max-w-sm w-full mx-4">
-            <h3 className="font-bold text-lg mb-2 text-slate-800">Projekt kopieren</h3>
-            <p className="mb-4 text-xs text-slate-500">Geben Sie einen Namen für das kopierte Projekt ein:</p>
+            <h3 className="font-bold text-lg mb-2 text-slate-800">{t('backend.selector.copyProjectTitle')}</h3>
+            <p className="mb-4 text-xs text-slate-500">{t('backend.selector.copyProjectDesc')}</p>
             <input
               type="text"
               className="w-full border border-slate-300 rounded-md p-2.5 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-semibold mb-6 text-slate-800"
@@ -83,14 +85,14 @@ export const ProjectActionDialogs: React.FC<ProjectActionDialogsProps> = ({
                 onClick={onCloseCopyDialog} 
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 text-sm transition-colors"
               >
-                Abbrechen
+                {t('backend.common.cancel')}
               </button>
               <button 
                 onClick={onConfirmCopy} 
                 disabled={!renameValue.trim()}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold text-sm shadow-sm disabled:opacity-50 transition-all"
               >
-                Kopieren
+                {t('backend.selector.copyBtn')}
               </button>
             </div>
           </div>
@@ -101,8 +103,8 @@ export const ProjectActionDialogs: React.FC<ProjectActionDialogsProps> = ({
       {renamingProject && (
         <div id="rename-project-dialog" className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] animate-in fade-in-25 backdrop-blur-sm">
           <div className="bg-white p-6 rounded-lg shadow-2xl border border-slate-300 max-w-sm w-full mx-4">
-            <h3 className="font-bold text-lg mb-2 text-slate-800">Projekt umbenennen</h3>
-            <p className="mb-4 text-xs text-slate-500">Geben Sie den neuen Namen für das Projekt ein:</p>
+            <h3 className="font-bold text-lg mb-2 text-slate-800">{t('backend.selector.renameProjectTitle')}</h3>
+            <p className="mb-4 text-xs text-slate-500">{t('backend.selector.renameProjectDesc')}</p>
             <input
               type="text"
               className="w-full border border-slate-300 rounded-md p-2.5 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-semibold mb-6 text-slate-800"
@@ -120,14 +122,14 @@ export const ProjectActionDialogs: React.FC<ProjectActionDialogsProps> = ({
                 onClick={onCloseRenameDialog} 
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded text-slate-700 text-sm transition-colors"
               >
-                Abbrechen
+                {t('backend.common.cancel')}
               </button>
               <button 
                 onClick={onConfirmRename} 
                 disabled={!renameValue.trim()}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold text-sm shadow-sm disabled:opacity-50 transition-all"
               >
-                Umbenennen
+                {t('backend.selector.renameBtn')}
               </button>
             </div>
           </div>

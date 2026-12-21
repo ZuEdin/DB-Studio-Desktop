@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapPin, Navigation, ExternalLink, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 export interface GeoLocationData {
@@ -24,6 +25,7 @@ export const GeoLocationWidget: React.FC<GeoLocationWidgetProps> = ({
   isReadOnly = false,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const parsedData: GeoLocationData | null = typeof value === 'string' && value.startsWith('{')
     ? (() => {
         try {

@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DeploymentConfig, DeploymentTarget } from '../../../types/index';
 import { X, Upload, Server, Cloud, Globe, Ship, Github, ArrowRight, Database, Terminal, Cpu, Layers, Settings, GitBranch, Play, CheckCircle2, DollarSign, Building, FileText, RefreshCw, Key, ShieldCheck } from 'lucide-react';
 
@@ -11,6 +12,7 @@ interface DeploymentModalProps {
 }
 
 export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave, onClose, onDeploy }) => {
+  const { t } = useTranslation();
   // Ensure default target is valid cloud target
   const initialTarget = (config?.target === 'electron' || config?.target === 'tauri') ? 'docker' : (config?.target || 'docker');
   const [target, setTarget] = useState<DeploymentTarget>(initialTarget);
@@ -161,9 +163,9 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
             <div className="mt-auto pt-4 border-t border-slate-700 text-xs text-slate-400">
                 <div className="flex items-center gap-1.5 text-blue-400 font-semibold mb-1">
                   <ShieldCheck size={12} className="text-emerald-400" />
-                  <span>Sicherheits-Standard</span>
+                  <span>{t('backend.deployment.securityStandard')}</span>
                 </div>
-                <span className="text-[11px] leading-tight">Passwörter & API-Keys werden sicher lokal auf Ihrer Bridge verwaltet.</span>
+                <span className="text-[11px] leading-tight">{t('backend.deployment.securityDesc')}</span>
             </div>
         </div>
 
@@ -179,8 +181,8 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                     {target === 'ftp' && <Upload size={18} />}
                   </span>
                   <div>
-                    <h3 className="font-bold text-slate-700 text-sm">Deployment & Infrastruktur: {target.toUpperCase()}</h3>
-                    <p className="text-[11px] text-slate-500">Continuous Integration, Containerisierung und Cloud-Ressourcen Planung</p>
+                    <h3 className="font-bold text-slate-700 text-sm">{t('backend.deployment.headerTitle', { target: target.toUpperCase() })}</h3>
+                    <p className="text-[11px] text-slate-500">{t('backend.deployment.headerSubtitle')}</p>
                   </div>
                 </div>
                 <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1.5 hover:bg-slate-100 rounded-full transition-colors"><X size={20}/></button>
@@ -192,7 +194,7 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                 {/* Parameter Column */}
                 <div className="w-1/2 p-6 overflow-y-auto border-r border-slate-200 bg-white">
                     <h4 className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-4 flex items-center gap-1.5">
-                      <Settings size={12} /> Konfigurationen & Parameter
+                      <Settings size={12} /> {t('backend.deployment.paramsTitle')}
                     </h4>
 
                     {target === 'docker' && (
@@ -320,8 +322,8 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                 {/* VISUALIZER Column */}
                 <div className="w-1/2 p-6 flex flex-col bg-slate-900 text-slate-100">
                     <h4 className="text-xs uppercase tracking-wider font-bold text-slate-400 mb-4 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5"><Terminal size={12} className="text-blue-400" /> Live-Architektur Visualisierung</span>
-                      <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded text-[9px] animate-pulse">Echtzeit-Entwurf</span>
+                      <span className="flex items-center gap-1.5"><Terminal size={12} className="text-blue-400" /> {t('backend.deployment.visualizerTitle')}</span>
+                      <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded text-[9px] animate-pulse">{t('backend.deployment.realtimeDraft')}</span>
                     </h4>
 
                     {/* Interactive Node Flow Chart */}
@@ -360,7 +362,7 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
 
                       {/* Code Generation file metrics */}
                       <div className="mt-4 pt-4 border-t border-slate-900 bg-slate-950/50 p-3 rounded-lg flex flex-col gap-2">
-                        <span className="text-[10px] text-blue-400 font-mono font-bold uppercase tracking-wider block">Generierte IaC & CI/CD Dateien:</span>
+                        <span className="text-[10px] text-blue-400 font-mono font-bold uppercase tracking-wider block">{t('backend.deployment.genFilesTitle')}</span>
                         <div className="flex flex-wrap gap-1.5">
                           {currentStats.infraFiles.map(file => (
                             <span key={file} className="bg-slate-900 border border-slate-800 text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded-md flex items-center gap-1">
@@ -379,13 +381,13 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                             <DollarSign size={18} />
                           </span>
                           <div>
-                            <p className="font-bold text-slate-200">Geschätzte Infrastrukturkosten</p>
+                            <p className="font-bold text-slate-200">{t('backend.deployment.estCostTitle')}</p>
                             <p className="text-[10px] text-slate-400 font-medium">Provider: {currentStats.provider}</p>
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="font-mono text-sm text-emerald-400 font-bold">{currentStats.cost}</p>
-                          <p className="text-[9px] text-slate-500 font-medium uppercase tracking-widest leading-none">Freier Tier möglich</p>
+                          <p className="text-[9px] text-slate-500 font-medium uppercase tracking-widest leading-none">{t('backend.deployment.freeTier')}</p>
                         </div>
                     </div>
                 </div>
@@ -394,12 +396,12 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
 
             {/* Bottom button line */}
             <div className="p-4 border-t border-slate-200 bg-white flex justify-end gap-3 shrink-0">
-                <button onClick={onClose} className="px-4 py-2 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 text-xs transition-all font-semibold">Abbrechen</button>
+                <button onClick={onClose} className="px-4 py-2 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 text-xs transition-all font-semibold">{t('backend.common.cancel')}</button>
                 <button 
                     onClick={() => { handleSave(); onDeploy(); }} 
                     className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-xs"
                 >
-                    <Upload size={14} /> Blueprint-Dateien generieren
+                    <Upload size={14} /> {t('backend.deployment.generateBlueprint')}
                 </button>
             </div>
         </div>

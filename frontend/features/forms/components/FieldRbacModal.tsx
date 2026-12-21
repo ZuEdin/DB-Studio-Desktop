@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Check, X, Lock, EyeOff } from 'lucide-react';
 import { Form, Table } from '../../../types/index';
 
@@ -19,6 +20,7 @@ export const FieldRbacModal: React.FC<FieldRbacModalProps> = ({
   sourceTable,
   onSaveForm,
 }) => {
+  const { t } = useTranslation();
   const [fieldPermissions, setFieldPermissions] = useState<Record<string, { readRoles: string[]; writeRoles: string[]; maskData?: boolean }>>(
     () => (form as any).fieldRbacMap || {}
   );
@@ -72,8 +74,8 @@ export const FieldRbacModal: React.FC<FieldRbacModalProps> = ({
           <div className="flex items-center gap-2.5">
             <ShieldCheck size={20} className="text-emerald-400" />
             <div>
-              <h3 className="font-bold text-base">Feld-Level RBAC & Datenmaskierung</h3>
-              <p className="text-xs text-slate-400">Sichtbarkeit & Schreibrechte nach Benutzerrolle einschränken</p>
+              <h3 className="font-bold text-base">{t('forms.modals.rbacTitle')}</h3>
+              <p className="text-xs text-slate-400">{t('forms.modals.rbacSubtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
@@ -108,13 +110,13 @@ export const FieldRbacModal: React.FC<FieldRbacModalProps> = ({
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'
                       }`}
                     >
-                      <EyeOff size={12} /> {perm.maskData ? 'Daten maskiert (••••)' : 'Keine Maskierung'}
+                      <EyeOff size={12} /> {perm.maskData ? t('forms.modals.maskedData') : t('forms.modals.noMasking')}
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
                     <div>
-                      <span className="font-semibold text-slate-500 block mb-1">Leserechte (Lesen):</span>
+                      <span className="font-semibold text-slate-500 block mb-1">{t('forms.modals.readRoles')}</span>
                       <div className="flex flex-wrap gap-1">
                         {AVAILABLE_ROLES.map((role) => {
                           const active = perm.readRoles.includes(role);
@@ -137,7 +139,7 @@ export const FieldRbacModal: React.FC<FieldRbacModalProps> = ({
                     </div>
 
                     <div>
-                      <span className="font-semibold text-slate-500 block mb-1">Schreibrechte (Bearbeiten):</span>
+                      <span className="font-semibold text-slate-500 block mb-1">{t('forms.modals.writeRoles')}</span>
                       <div className="flex flex-wrap gap-1">
                         {AVAILABLE_ROLES.map((role) => {
                           const active = perm.writeRoles.includes(role);

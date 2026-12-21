@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { User, Lock, Mail, LogIn, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../../../../stores/useAuthStore';
 
@@ -33,6 +34,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
   loginSubmitting,
   onLoginSubmit
 }) => {
+  const { t } = useTranslation();
   const needsAdminSetup = useAuthStore((s) => s.needsAdminSetup);
   const setupAdmin = useAuthStore((s) => s.setupAdmin);
   const checkAuthStatus = useAuthStore((s) => s.checkAuthStatus);
@@ -76,7 +78,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
         <div className="flex items-center justify-between border-b border-emerald-200 pb-3">
           <div className="flex items-center gap-2 text-emerald-900">
             <ShieldCheck className="text-emerald-600" size={18} />
-            <h3 className="font-bold text-sm">Erst-Einrichtung: Admin-Konto festlegen</h3>
+            <h3 className="font-bold text-sm">{t('backend.selector.adminSetupTitle')}</h3>
           </div>
         </div>
         <p className="text-[11px] text-emerald-800 leading-relaxed">
@@ -164,7 +166,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
         <div className="flex items-center gap-2 text-slate-800">
           <LogIn className="text-blue-600" size={18} />
           <h3 className="font-bold text-sm">
-            {isRegistering ? 'Neues Konto erstellen' : 'Anmelden'}
+            {isRegistering ? t('backend.selector.createAccountTitle') : t('backend.selector.loginTitle')}
           </h3>
         </div>
       </div>
@@ -187,7 +189,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
         )}
 
         <div>
-          <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">E-Mail / Benutzername</label>
+          <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">{t('backend.selector.emailOrUser')}</label>
           <div className="relative">
             <Mail size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
             <input
@@ -226,7 +228,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
           disabled={loginSubmitting}
           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
-          {loginSubmitting ? 'Verarbeitung...' : (isRegistering ? 'Konto erstellen' : 'Anmelden')}
+          {loginSubmitting ? t('backend.selector.processing') : (isRegistering ? t('backend.selector.createAccountTitle') : t('backend.selector.loginTitle'))}
           {!loginSubmitting && <ArrowRight size={14} />}
         </button>
 
@@ -235,7 +237,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
             onClick={() => setIsRegistering(!isRegistering)}
             className="text-blue-600 hover:underline font-medium cursor-pointer"
           >
-            {isRegistering ? 'Bereits ein Konto? Anmelden' : 'Kein Konto? Registrieren'}
+            {isRegistering ? t('backend.selector.alreadyAccount') : t('backend.selector.noAccount')}
           </button>
 
           {isAdConfigured && (
@@ -243,7 +245,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
               onClick={onCheckAdSession}
               className="text-slate-500 hover:text-slate-700 underline text-[10px]"
             >
-              AD-Session prüfen
+              {t('backend.selector.checkAdSession')}
             </button>
           )}
         </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Laptop, Server, RefreshCw, Users, Sparkles, CheckCircle2, Square, Ticket, Trash2 } from 'lucide-react';
 import { RoadmapItem } from './types';
 
@@ -21,6 +22,7 @@ export const RoadmapPhaseSection: React.FC<RoadmapPhaseSectionProps> = ({
   convertToTicket,
   deleteCustomTask,
 }) => {
+  const { t } = useTranslation();
   const phaseTitle = phaseNum === 1 ? 'Phase 1: Lokaler State & IndexedDB Sync (Local Mode)' :
                      phaseNum === 2 ? 'Phase 2: Team-Cloud Backend & API-Infrastruktur' :
                      phaseNum === 3 ? 'Phase 3: Der Interaktive Sync-Assistent (Local -> Cloud)' :

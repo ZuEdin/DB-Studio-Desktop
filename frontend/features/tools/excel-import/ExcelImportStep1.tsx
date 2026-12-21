@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Upload, FileSpreadsheet } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
@@ -29,6 +30,7 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
   setSheetNames,
   setFile,
 }) => {
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!workbook) {

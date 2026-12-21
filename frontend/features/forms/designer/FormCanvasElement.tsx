@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FormElement, getWidthClasses } from '../../../types/index';
 import {
   GripVertical, ChevronDown, ChevronsUpDown, Plus, ArrowUp, ArrowDown,
@@ -32,6 +33,7 @@ interface FormCanvasElementProps {
 }
 
 export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
+  const { t } = useTranslation();
   const {
     el, selectedElementId, setSelectedElementId, draggedElementId,
     dragOverTargetId, dropPosition, formLayoutRootId,
@@ -82,7 +84,7 @@ export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
         <button onClick={(e) => { e.preventDefault(); handleMoveElementDirect(el.id, 'up'); }} className="p-1 hover:bg-slate-700 transition-colors text-slate-300 hover:text-white" title="Nach oben"><ArrowUp size={11} /></button>
         <button onClick={(e) => { e.preventDefault(); handleMoveElementDirect(el.id, 'down'); }} className="p-1 hover:bg-slate-700 transition-colors text-slate-300 hover:text-white" title="Nach unten"><ArrowDown size={11} /></button>
         <button onClick={(e) => { e.preventDefault(); handleDuplicateElement(el.id); }} className="p-1 hover:bg-slate-700 transition-colors text-indigo-300 hover:text-indigo-100" title="Duplizieren"><Copy size={11} /></button>
-        <button onClick={(e) => { e.preventDefault(); deleteSelected(); }} className="p-1 hover:bg-red-600 transition-colors text-red-300 hover:text-white" title="Löschen"><Trash2 size={11} /></button>
+        <button onClick={(e) => { e.preventDefault(); deleteSelected(); }} className="p-1 hover:bg-red-600 transition-colors text-red-300 hover:text-white" title={t('forms.common.delete')}><Trash2 size={11} /></button>
       </div>
     );
   };

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, Edit3, Shield, Trash2 } from 'lucide-react';
 import { Form, FormElement, Table } from '../../../types/index';
 import { ButtonActionsSection } from './properties/ButtonActionsSection';
@@ -41,6 +42,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
   onToggleEditButton,
   onToggleTableSplitView,
 }) => {
+  const { t } = useTranslation();
   const sourceTable = allTables.find((t) => t.id === form.sourceId);
 
   const availableSubforms = useMemo(() => {
@@ -78,7 +80,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
     <div className="w-72 bg-white border-l border-slate-300 flex flex-col h-full overflow-y-auto">
       <div className="p-4 border-b border-slate-200 bg-slate-50">
         <h3 className="font-bold text-slate-800 flex items-center gap-2">
-          <Edit3 size={16} /> Eigenschaften
+          <Edit3 size={16} /> {t('forms.properties.propertiesTitle')}
         </h3>
       </div>
 

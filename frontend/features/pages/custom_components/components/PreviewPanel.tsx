@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useProjectStore } from '../../../../stores/useProjectStore';
 import { CalendarRunner } from '../../components/runner/CalendarRunner';
@@ -33,6 +34,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   calculateAggregate,
   forms,
 }) => {
+  const { t } = useTranslation();
   const { customComponents = [], tables = [] } = useProjectStore();
 
   return (

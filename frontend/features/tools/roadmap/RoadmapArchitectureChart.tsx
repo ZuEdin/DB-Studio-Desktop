@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Activity, Laptop, ChevronRight, RefreshCw, Cloud, ArrowUpRight } from 'lucide-react';
 
 interface RoadmapArchitectureChartProps {
@@ -16,6 +17,7 @@ export const RoadmapArchitectureChart: React.FC<RoadmapArchitectureChartProps> =
   totalTasks,
   onSetView,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* Architecture Chart */}

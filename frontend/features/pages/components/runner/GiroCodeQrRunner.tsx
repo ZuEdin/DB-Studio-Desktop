@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { QrCode, CreditCard, Building, ShieldCheck, Copy, Check } from 'lucide-react';
 
 export const GiroCodeQrRunner: React.FC<{ props?: Record<string, any> }> = ({ props = {} }) => {
+  const { t } = useTranslation();
   const [recipient, setRecipient] = useState<string>(props.recipient || 'Bauunternehmung Müller GmbH');
   const [iban, setIban] = useState<string>(props.iban || 'DE89 3704 0044 0532 0130 00');
   const [bic, setBic] = useState<string>(props.bic || 'DBKDEFFXXX');

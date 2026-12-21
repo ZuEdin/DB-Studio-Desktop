@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, DbType } from '../../types/index';
 import { calculateMigration, MigrationScript } from '../../services/migrationService';
 import { X, GitCommit, ArrowRight, Database, Download, CheckCircle, FileCode, Edit3, Save, RotateCcw } from 'lucide-react';
@@ -13,6 +14,7 @@ interface MigrationManagerModalProps {
 }
 
 export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ currentTables, lastSnapshot, dbType, onSnapshot, onClose }) => {
+  const { t } = useTranslation();
   const [migration, setMigration] = useState<MigrationScript | null>(null);
   const [activeTab, setActiveTab] = useState<'up' | 'down'>('up');
   const [showConfirm, setShowConfirm] = useState(false);
@@ -82,14 +84,14 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
                 <GitCommit className="text-orange-400 w-5 h-5"/>
               </div>
               <div>
-                <h2 className="text-xl font-extrabold tracking-tight">Visual Migration Generator</h2>
-                <p className="text-xs text-slate-400">Verwalte, editiere und vergleiche Schema-Migrationsskripte</p>
+                <h2 className="text-xl font-extrabold tracking-tight">{t('backend.migrations.title')}</h2>
+                <p className="text-xs text-slate-400">{t('backend.migrations.subtitle')}</p>
               </div>
             </div>
             <button 
               onClick={onClose} 
               className="text-slate-400 hover:text-white p-1 rounded-md hover:bg-slate-700/50 transition-colors"
-              title="Schließen (Esc)"
+              title={t('backend.common.closeEsc')}
             >
               <X size={20}/>
             </button>
@@ -100,7 +102,7 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
             
             {/* Left Sidebar: Detected Changes Difference List */}
             <div className="w-full md:w-80 bg-slate-50 dark:bg-slate-950/40 border-r border-slate-200 dark:border-slate-800 p-4 overflow-y-auto flex flex-col shrink-0">
-                <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Änderungen erkannt</h3>
+                <h3 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">{t('backend.migrations.changesDetected')}</h3>
                 {hasChanges ? (
                     <div className="space-y-2 flex-1">
                         {migration?.description.split('\n').map((line, i) => {
@@ -126,15 +128,15 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
                 ) : (
                     <div className="text-center text-slate-400 dark:text-slate-500 my-auto py-10">
                         <CheckCircle size={48} className="mx-auto mb-3 text-green-500 dark:text-green-400 opacity-60"/>
-                        <p className="font-semibold text-sm">Schema ist vollständig synchron</p>
-                        <p className="text-xs mt-1 leading-normal">Der aktuelle Entwurf entspricht exakt dem letzten gespeicherten Snapshot.</p>
+                        <p className="font-semibold text-sm">{t('backend.migrations.schemaSyncTitle')}</p>
+                        <p className="text-xs mt-1 leading-normal">{t('backend.migrations.schemaSyncDesc')}</p>
                     </div>
                 )}
                 
                 {/* Dialect Info Badge */}
                 <div className="mt-4 p-3 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium">Ziel-Datenbank:</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">{t('backend.migrations.targetDb')}</span>
                     <span className="font-mono bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded font-bold uppercase">{dbType}</span>
                   </div>
                 </div>
@@ -150,13 +152,13 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
                             onClick={() => setActiveTab('up')}
                             className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'up' ? 'bg-blue-500 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                         >
-                            🚀 UP Script (Ausführen)
+                            {t('backend.migrations.upScript')}
                         </button>
                         <button 
                             onClick={() => setActiveTab('down')}
                             className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'down' ? 'bg-rose-500 text-white shadow-md' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                         >
-                            ⏪ DOWN Script (Rückgängig)
+                            {t('backend.migrations.downScript')}
                         </button>
                     </div>
                     
@@ -164,17 +166,17 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
                         <button
                           onClick={() => setIsEditing(!isEditing)}
                           className={`p-1.5 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all ${isEditing ? 'bg-amber-500 border-amber-600 text-white shadow' : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 bg-white dark:bg-slate-900'}`}
-                          title="Änderungen am SQL-Skript manuell vornehmen"
+                          title={t('backend.migrations.editSqlTooltip')}
                         >
                           {isEditing ? <Save size={14}/> : <Edit3 size={14}/>}
-                          <span>{isEditing ? 'Live-Editiermodus beenden' : 'SQL editieren'}</span>
+                          <span>{isEditing ? t('backend.migrations.finishEdit') : t('backend.migrations.editSql')}</span>
                         </button>
                         
                         {(editableUp !== (migration?.up || '') || editableDown !== (migration?.down || '')) && (
                           <button
                             onClick={handleResetToGenerated}
                             className="p-1.5 px-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-400 border border-transparent transition-colors"
-                            title="Auf generierte Standardscripte zurücksetzen"
+                            title={t('backend.migrations.resetTooltip')}
                           >
                             <RotateCcw size={14} />
                           </button>
@@ -206,7 +208,7 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
                         />
                       ) : (
                         <pre className="p-4 text-xs font-mono text-emerald-400 leading-5">
-                          {activeCode || '-- Keine Änderungen notwendig'}
+                          {activeCode || t('backend.migrations.noChangesNeeded')}
                         </pre>
                       )}
                     </div>
@@ -214,7 +216,7 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
                     {/* Indicator Overlay when in live editing mode */}
                     {isEditing && (
                       <div className="absolute top-2 right-4 bg-amber-500/10 border border-amber-500/40 text-amber-400 text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded shadow-sm">
-                        Live Editierung aktiv
+                        {t('backend.migrations.liveEditActive')}
                       </div>
                     )}
                 </div>
@@ -225,25 +227,25 @@ export const MigrationManagerModal: React.FC<MigrationManagerModalProps> = ({ cu
         <div className="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0 transition-colors duration-300">
             {showConfirm ? (
                 <div className="flex items-center gap-3 w-full justify-end bg-orange-50 dark:bg-orange-950/20 p-2 rounded border border-orange-200 dark:border-orange-900/30">
-                    <span className="text-sm text-orange-800 dark:text-orange-300 font-bold">Snapshot wirklich aktualisieren?</span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">Dies speichert den aktuellen Schema-Entwurf als neuen Ausgangspunkt.</span>
-                    <button onClick={() => setShowConfirm(false)} className="text-slate-500 dark:text-slate-400 text-xs hover:underline ml-2">Abbrechen</button>
-                    <button onClick={handleApply} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-1.5 rounded-lg text-xs font-extrabold shadow-md transition-colors">Ja, Snapshot aktualisieren</button>
+                    <span className="text-sm text-orange-800 dark:text-orange-300 font-bold">{t('backend.migrations.confirmSnapshotTitle')}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">{t('backend.migrations.confirmSnapshotDesc')}</span>
+                    <button onClick={() => setShowConfirm(false)} className="text-slate-500 dark:text-slate-400 text-xs hover:underline ml-2">{t('backend.common.cancel')}</button>
+                    <button onClick={handleApply} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-1.5 rounded-lg text-xs font-extrabold shadow-md transition-colors">{t('backend.migrations.confirmSnapshotBtn')}</button>
                 </div>
             ) : (
                 <>
                     <div className="text-xs text-slate-500 dark:text-slate-400 max-w-md hidden sm:block">
-                        Vergleicht den aktuellen Schemaentwurf mit dem gespeicherten Snapshot, um die minimalen `ALTER TABLE` DDL-Skripte zu berechnen.
+                        {t('backend.migrations.footerDesc')}
                     </div>
                     <div className="flex gap-2 w-full sm:w-auto justify-end">
-                        <button onClick={onClose} className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-sm transition-colors">Schließen</button>
+                        <button onClick={onClose} className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-sm transition-colors">{t('backend.common.close')}</button>
                         {hasChanges && (
                             <>
                                 <button onClick={handleDownload} className="px-4 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors">
-                                    <Download size={16} className="text-slate-500 dark:text-slate-400"/> SQL Speichern
+                                    <Download size={16} className="text-slate-500 dark:text-slate-400"/> {t('backend.migrations.saveSql')}
                                 </button>
                                 <button onClick={() => setShowConfirm(true)} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold shadow-md flex items-center gap-2 transition-colors">
-                                    <Database size={16}/> Snapshot speichern
+                                    <Database size={16}/> {t('backend.migrations.saveSnapshot')}
                                 </button>
                             </>
                         )}

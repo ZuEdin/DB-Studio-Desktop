@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FormElement, Table, getWidthClasses, FormValidationErrorItem } from '../../../types/index';
 import { Plus, Search, User, Loader2, FileText, AlertCircle, AlertTriangle } from 'lucide-react';
 import { UserPickerModal } from '../components/UserPickerModal';
@@ -40,6 +41,7 @@ export const FormWidget: React.FC<FormWidgetProps> = ({
   onFocusField,
   fieldErrors = [],
 }) => {
+  const { t } = useTranslation();
   const field = sourceTable?.fields.find(f => f.id === element.fieldId);
   const fieldName = field?.name || '';
   const label = element.label || fieldName;

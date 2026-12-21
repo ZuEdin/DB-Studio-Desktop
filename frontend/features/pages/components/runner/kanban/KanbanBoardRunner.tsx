@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Layers } from 'lucide-react';
 import { useProjectStore } from '../../../../../stores/useProjectStore';
 import { getNestedValueCaseInsensitive } from '../../../utils/pageViewUtils';
@@ -27,6 +28,7 @@ export const KanbanBoardRunner: React.FC<KanbanBoardRunnerProps> = ({
     loading,
     setParam
 }) => {
+    const { t } = useTranslation();
     const { tables, updateTable, customComponents = [] } = useProjectStore();
     const [activeDragItem, setActiveDragItem] = useState<any>(null);
     const [targetDragOverItem, setTargetDragOverItem] = useState<any>(null);

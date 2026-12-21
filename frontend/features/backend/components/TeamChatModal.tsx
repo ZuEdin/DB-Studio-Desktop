@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   X, Send, User, RefreshCw, MessageSquare, Wifi, CheckCircle2, 
   Users, Lock, Plus, Hash, ShieldCheck, Search
@@ -38,6 +39,7 @@ const DEFAULT_CHANNELS: ChatChannel[] = [
 ];
 
 export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
   const { config } = useConfigStore();
   
@@ -186,13 +188,13 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base text-white">Team Chat & Kommunikation</h3>
+                <h3 className="font-bold text-base text-white">{t('backend.teamChat.title')}</h3>
                 <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">
                   <Wifi size={10} className="animate-pulse" />
                   {config?.apiUrl ? `.NET 10 (${config.apiUrl})` : 'Self-Host API'}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">SignalR & REST-API Live-Schnittstelle mit Kanälen & Einzelchats</p>
+              <p className="text-xs text-slate-400">{t('backend.teamChat.subtitle')}</p>
             </div>
           </div>
           
@@ -218,7 +220,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
         <div className="bg-slate-100 px-4 py-2 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600 shrink-0">
           <div className="flex items-center gap-2">
             <User size={14} className="text-slate-400" />
-            <span className="font-medium">Ihr Absender-Name:</span>
+            <span className="font-medium">{t('backend.teamChat.senderName')}</span>
             <input 
               type="text" 
               value={senderName}
@@ -240,14 +242,14 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
           <div className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0">
             
             <div className="p-3 border-b border-slate-800 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Chat Übersicht</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('backend.teamChat.chatOverview')}</span>
               <button
                 onClick={() => setShowNewDmModal(true)}
                 className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition-colors text-xs flex items-center gap-1"
-                title="Neuen Einzelchat starten"
+                title={t('backend.teamChat.startDmTooltip')}
               >
                 <Plus size={14} />
-                <span>1:1 Chat</span>
+                <span>{t('backend.teamChat.startDmBtn')}</span>
               </button>
             </div>
 
@@ -257,7 +259,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
               <div>
                 <div className="px-2 py-1 text-[11px] font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Users size={12} />
-                  <span>Team-Kanäle (Gruppe)</span>
+                  <span>{t('backend.teamChat.teamChannels')}</span>
                 </div>
                 <div className="mt-1 space-y-0.5">
                   {channels.filter(c => c.type === 'team').map(chan => {
@@ -293,7 +295,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
               <div>
                 <div className="px-2 py-1 text-[11px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
                   <User size={12} />
-                  <span>Einzelchats (1:1 Direkt)</span>
+                  <span>{t('backend.teamChat.directMessages')}</span>
                 </div>
                 <div className="mt-1 space-y-0.5">
                   {channels.filter(c => c.type === 'direct').map(chan => {
@@ -455,7 +457,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
                 }`}
               >
                 <Send size={16} />
-                <span>Senden</span>
+                <span>{t('backend.teamChat.send')}</span>
               </button>
             </form>
 
@@ -471,13 +473,13 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
           <div className="bg-white rounded-xl p-5 w-full max-w-sm shadow-2xl border border-slate-200">
             <h4 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
               <User className="text-amber-600" size={18} />
-              Neuen Einzelchat starten
+              {t('backend.teamChat.newDmTitle')}
             </h4>
             <p className="text-xs text-slate-500 mb-4">Geben Sie den Namen oder die E-Mail des gewünschten Teammitglieds ein.</p>
             
             <form onSubmit={handleCreateNewDm} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Name des Empfängers</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">{t('backend.teamChat.recipientName')}</label>
                 <input 
                   type="text"
                   value={newDmName}
@@ -494,14 +496,14 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
                   onClick={() => setShowNewDmModal(false)}
                   className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
                 >
-                  Abbrechen
+                  {t('backend.common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={!newDmName.trim()}
                   className="px-4 py-1.5 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg disabled:opacity-50 shadow-sm"
                 >
-                  Einzelchat Öffnen
+                  {t('backend.teamChat.openDm')}
                 </button>
               </div>
             </form>

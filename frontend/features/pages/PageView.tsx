@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CustomPage, Table } from '../../types/index';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { FormView } from '../forms/FormView';
@@ -21,6 +22,7 @@ interface PageViewProps {
 export { PageParamsContext, PageViewContext } from './utils/pageViewUtils';
 
 export const PageView: React.FC<PageViewProps> = ({ page, onSetView }) => {
+  const { t } = useTranslation();
   const { pages, tables, forms, queries, reports, updateTable } = useProjectStore();
   const [currentPage, setCurrentPage] = useState<CustomPage>(page);
   const [pageParams, setPageParams] = useState<Record<string, any>>({});

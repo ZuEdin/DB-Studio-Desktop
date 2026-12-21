@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Cloud, 
   Database, 
@@ -26,6 +27,7 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const [selectedProvider, setSelectedProvider] = useState<'supabase' | 'pocketbase'>('supabase');
   const [selectedFileIdx, setSelectedFileIdx] = useState<number>(0);
@@ -75,14 +77,14 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">
-                  Entkoppelte BaaS Plug-in Architektur (Supabase &amp; PocketBase)
+                  {t('backend.baas.title')}
                 </h2>
                 <span className="text-[10px] font-mono bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded border border-cyan-800 font-bold">
                   Zero-Coupling
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                100% entkoppelte Schema-Exporte: Keine feste Cloud-Bindung im Kernsystem.
+                {t('backend.baas.subtitle')}
               </p>
             </div>
           </div>
@@ -131,7 +133,7 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
 
           <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
             <ShieldCheck size={14} className="text-emerald-400" />
-            <span>Automatische RLS- &amp; Auth-Absicherung aktiv</span>
+            <span>{t('backend.baas.rlsActive')}</span>
           </div>
         </div>
 
@@ -141,7 +143,7 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
           <div className="w-64 bg-slate-950/80 border-r border-slate-800 p-4 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="text-[11px] font-bold uppercase text-slate-400">
-                Generierte Dateien ({exportResult.files.length})
+                {t('backend.baas.genFiles', { count: exportResult.files.length })}
               </div>
               <div className="space-y-1.5">
                 {exportResult.files.map((f, idx) => (
@@ -168,7 +170,7 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
 
             {exportResult.notes && (
               <div className="text-[11px] text-slate-400 bg-slate-900 p-2.5 rounded-lg border border-slate-800 space-y-1">
-                <div className="font-bold text-slate-300">Hinweise:</div>
+                <div className="font-bold text-slate-300">{t('backend.baas.notes')}</div>
                 <ul className="list-disc list-inside space-y-0.5">
                   {exportResult.notes.map((n, i) => (
                     <li key={i}>{n}</li>
@@ -196,14 +198,14 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
                   className="flex items-center gap-1 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold cursor-pointer"
                 >
                   {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                  <span>{copied ? 'Kopiert' : 'Kopieren'}</span>
+                  <span>{copied ? t('backend.common.copied') : t('backend.common.copy')}</span>
                 </button>
                 <button
                   onClick={handleDownload}
                   className="flex items-center gap-1 px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold cursor-pointer"
                 >
                   <Download size={13} />
-                  <span>Datei herunterladen</span>
+                  <span>{t('backend.baas.downloadFile')}</span>
                 </button>
               </div>
             </div>

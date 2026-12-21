@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent, Table } from '../../../../types';
 import { AlertCircle, Plus, Trash2, Search, Sliders, LayoutGrid } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export const WidgetProperties: React.FC<WidgetPropertiesProps> = ({
   updateSelectedNodeProps,
   tables,
 }) => {
+  const { t } = useTranslation();
   const props = selectedNode.props || {};
 
   if (selectedNode.type === 'alert_box') {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Radio, FileText, PlayCircle, Shield, Activity, Layers, Users, Zap } from 'lucide-react';
 
 interface BackendTabNavigationProps {
@@ -16,6 +17,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
   runnerStatus,
   teamMembersCount,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="px-6 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between overflow-x-auto gap-4 shrink-0">
       <div className="flex items-center gap-1">
@@ -25,7 +27,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'sync' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <Radio size={14} className={mainSectionTab === 'sync' ? 'animate-pulse text-indigo-200' : ''} />
-          <span>Punkt 1: Live Sync & Server-Bridge</span>
+          <span>{t('backend.dbstudio.tabSync')}</span>
           {serverHealth?.connected && <span className="w-2 h-2 rounded-full bg-emerald-400"></span>}
         </button>
 
@@ -35,7 +37,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'migrations' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <FileText size={14} />
-          <span>Punkt 2: Schema Migrations & DDL</span>
+          <span>{t('backend.dbstudio.tabMigrations')}</span>
         </button>
 
         <button
@@ -44,7 +46,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'api_playground' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <PlayCircle size={14} />
-          <span>Punkt 3: REST API Test Suite & E2E</span>
+          <span>{t('backend.dbstudio.tabApi')}</span>
         </button>
 
         <button
@@ -53,7 +55,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'webhooks' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <Zap size={14} className={mainSectionTab === 'webhooks' ? 'text-amber-300' : 'text-amber-400'} />
-          <span>⚡ Inbound Webhook Hub</span>
+          <span>{t('backend.dbstudio.tabWebhooks')}</span>
         </button>
 
         <button
@@ -62,7 +64,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'security' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <Shield size={14} />
-          <span>Punkt 4: RBAC & Dynamic RLS</span>
+          <span>{t('backend.dbstudio.tabSecurity')}</span>
         </button>
 
         <button
@@ -71,7 +73,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'monitor' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <Activity size={14} />
-          <span>Punkt 5: Live Monitor & Audit Logs</span>
+          <span>{t('backend.dbstudio.tabMonitor')}</span>
         </button>
 
         <button
@@ -80,7 +82,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'self_host' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <Layers size={14} />
-          <span>Metadaten-Schema & Cloud Assistent</span>
+          <span>{t('backend.dbstudio.tabArch')}</span>
         </button>
 
         <button
@@ -89,7 +91,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'team' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
         >
           <Users size={14} />
-          <span>👥 Team & Cloud Projekte</span>
+          <span>{t('backend.dbstudio.tabTeam')}</span>
           {teamMembersCount > 0 && (
             <span className="bg-indigo-900 text-indigo-300 text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ml-1">
               {teamMembersCount}
@@ -103,7 +105,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${mainSectionTab === 'deploy' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30' : 'text-emerald-400 hover:text-emerald-200 hover:bg-emerald-950/40'}`}
         >
           <PlayCircle size={14} className={runnerStatus === 'RUNNING' ? 'animate-pulse text-emerald-300' : ''} />
-          <span>🚀 Live Server Runner (Ports 10k-60k)</span>
+          <span>{t('backend.dbstudio.tabDeploy')}</span>
           {runnerStatus === 'RUNNING' && (
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping ml-1"></span>
           )}
@@ -113,7 +115,7 @@ export const BackendTabNavigation: React.FC<BackendTabNavigationProps> = ({
       {serverHealth && (
         <div className="flex items-center gap-2 text-[11px] font-mono px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 shrink-0">
           <span className={`w-2 h-2 rounded-full ${serverHealth.connected ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`}></span>
-          <span className="text-slate-300 font-semibold">{serverHealth.connected ? 'Self-Host Verbunden' : 'Server Offline'}</span>
+          <span className="text-slate-300 font-semibold">{serverHealth.connected ? t('backend.dbstudio.selfHostConnected') : t('backend.dbstudio.serverOffline')}</span>
           {serverHealth.latency !== undefined && <span className="text-slate-500">({serverHealth.latency}ms)</span>}
         </div>
       )}

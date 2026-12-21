@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { TrendingUp, Users, DollarSign, Activity, Calendar, Percent, Award, ShoppingCart } from 'lucide-react';
 import { getNestedValueCaseInsensitive } from '../../utils/pageViewUtils';
 
@@ -9,6 +10,7 @@ interface MetricCardRunnerProps {
 }
 
 export const MetricCardRunner: React.FC<MetricCardRunnerProps> = ({ conf, fetchedData, loading }) => {
+    const { t } = useTranslation();
     const theme = conf.themeColor || 'indigo';
     const themeClasses: Record<string, string> = {
         indigo: 'bg-indigo-50/40 border-indigo-100 text-indigo-700 dark:bg-indigo-950/20 dark:border-indigo-900/40 dark:text-indigo-400',

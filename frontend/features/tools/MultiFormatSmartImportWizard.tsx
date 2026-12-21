@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field, FieldType, DbType } from '../../types/index';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -42,6 +43,7 @@ export const MultiFormatSmartImportWizard: React.FC<MultiFormatSmartImportWizard
   onClose,
   targetTableId
 }) => {
+  const { t } = useTranslation();
   const { tables, setTables, addTable, updateTable } = useProjectStore();
   const ui = useUIStore();
 

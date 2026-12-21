@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { EnvironmentConfig, DbType } from '../../types/index';
 import { X, Server, Database, Save, Globe, FolderOpen } from 'lucide-react';
 
@@ -11,6 +12,7 @@ interface EnvironmentManagerModalProps {
 }
 
 export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = ({ initialEnvs, dbType, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [envs, setEnvs] = useState<EnvironmentConfig[]>(initialEnvs || [
       { name: 'Development', dbConnection: '', apiUrl: 'http://localhost:5000/api', buildPath: './dist/dev' },
       { name: 'Staging', dbConnection: '', apiUrl: 'https://api-staging.example.com', buildPath: './dist/staging' },
@@ -41,11 +43,11 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
     >
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl border border-slate-300 overflow-hidden flex flex-col max-h-[min(92vh,720px)] h-full animate-in zoom-in-95 duration-150">
         <div className="bg-slate-800 text-white p-5 flex justify-between items-center shrink-0">
-            <h2 className="text-xl font-bold flex items-center gap-2"><Globe className="text-teal-400"/> Umgebungskonfiguration</h2>
+            <h2 className="text-xl font-bold flex items-center gap-2"><Globe className="text-teal-400"/> {t('backend.envManager.title')}</h2>
             <button 
               onClick={onClose} 
               className="text-slate-400 hover:text-white p-1 rounded-md hover:bg-slate-700 transition-colors"
-              title="Schließen (Esc)"
+              title={t('backend.common.closeEsc')}
             >
               <X size={20}/>
             </button>
@@ -53,8 +55,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
 
         <div className="flex-1 overflow-y-auto p-6 bg-slate-50 space-y-6">
             <div className="bg-blue-50 border border-blue-200 p-4 rounded text-sm text-blue-800">
-                Definieren Sie hier Ihre Zielumgebungen. Der Generator passt <code>npm run build</code> Skripte und API-URLs automatisch an, 
-                damit Sie ohne manuelle Änderungen deployen können.
+                {t('backend.envManager.infoBanner')}
             </div>
 
             {envs.map((env, idx) => {
@@ -116,7 +117,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="md:col-span-2">
                                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
-                                    Connection String ({dbType})
+                                    {t('backend.envManager.connectionString', { dbType })}
                                 </label>
                                 <div className="flex items-center gap-2 border border-slate-300 rounded bg-slate-50 px-2 py-1.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500 transition-all">
                                     <Database size={16} className="text-slate-400" />
@@ -132,7 +133,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                             
                             <div>
                                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
-                                    Server URL (Backend API)
+                                    {t('backend.envManager.serverUrl')}
                                 </label>
                                 <div className="flex items-center gap-2 border border-slate-300 rounded bg-slate-50 px-2 py-1.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500 transition-all">
                                     <Server size={16} className="text-slate-400" />
@@ -148,7 +149,7 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1">
-                                    Build Ordner (Output Path)
+                                    {t('backend.envManager.buildFolder')}
                                 </label>
                                 <div className="flex items-center gap-2 border border-slate-300 rounded bg-slate-50 px-2 py-1.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500 transition-all">
                                     <FolderOpen size={16} className="text-slate-400" />
@@ -166,17 +167,17 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                         {/* Custom Environment Variables Section */}
                         <div className="border-t border-slate-100 pt-3">
                             <div className="flex items-center justify-between mb-2">
-                                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">Benutzerdefinierte Umgebungsvariablen</h4>
+                                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('backend.envManager.customVarsTitle')}</h4>
                                 <button 
                                     onClick={handleAddVar}
                                     className="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded transition-colors"
                                 >
-                                    + Variable hinzufügen
+                                    {t('backend.envManager.addVar')}
                                 </button>
                             </div>
 
                             {varKeys.length === 0 ? (
-                                <p className="text-[11px] text-slate-400 italic">Keine zusätzlichen Variablen definiert. VITE_ prefixete Variablen werden auch im Frontend bereitgestellt.</p>
+                                <p className="text-[11px] text-slate-400 italic">{t('backend.envManager.noCustomVars')}</p>
                             ) : (
                                 <div className="space-y-2">
                                     {varKeys.map(key => (
@@ -193,13 +194,13 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
                                                 type="text" 
                                                 className="flex-[1.5] border border-slate-300 rounded px-2 py-1 font-mono text-xs focus:outline-none focus:border-blue-500"
                                                 value={customVars[key]}
-                                                placeholder="Wert"
+                                                placeholder={t('backend.envManager.varValuePlaceholder')}
                                                 onChange={e => handleUpdateVarValue(key, e.target.value)}
                                             />
                                             <button 
                                                 onClick={() => handleRemoveVar(key)}
                                                 className="text-red-500 hover:text-red-700 p-1 hover:bg-red-50 rounded"
-                                                title="Variable entfernen"
+                                                title={t('backend.envManager.removeVar')}
                                             >
                                                 <X size={14} />
                                             </button>
@@ -214,9 +215,9 @@ export const EnvironmentManagerModal: React.FC<EnvironmentManagerModalProps> = (
         </div>
 
         <div className="p-4 bg-white border-t flex justify-end gap-2">
-            <button onClick={onClose} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded text-sm">Abbrechen</button>
+            <button onClick={onClose} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded text-sm">{t('backend.common.cancel')}</button>
             <button onClick={() => onSave(envs)} className="px-4 py-2 bg-slate-900 text-white hover:bg-black rounded text-sm font-bold flex items-center gap-2">
-                <Save size={16}/> Konfiguration speichern
+                <Save size={16}/> {t('backend.common.saveConfig')}
             </button>
         </div>
       </div>

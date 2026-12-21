@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent, Table, Query } from '../../../../types';
 import { Calendar, DollarSign, Hash, Type, CheckSquare, Sparkles, Copy, Check, ChevronDown, ChevronUp, Clock, Info } from 'lucide-react';
 import { formatFieldValue, formatDate } from '../../utils/formatUtils';
@@ -16,6 +17,7 @@ export const TextProperties: React.FC<TextPropertiesProps> = ({
   tables = [],
   queries = [],
 }) => {
+  const { t } = useTranslation();
   const props = selectedNode.props || {};
   const [selectedSourceId, setSelectedSourceId] = useState<string>('');
   const [selectedField, setSelectedField] = useState<string>('');

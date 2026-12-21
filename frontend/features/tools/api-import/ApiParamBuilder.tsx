@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders, Trash2, Plus, Type, List } from 'lucide-react';
 import { ApiQueryParam } from '../../../types/index';
 import { CommaSeparatedInput } from '../CommaSeparatedInput';
@@ -18,6 +19,7 @@ export const ApiParamBuilder: React.FC<ApiParamBuilderProps> = ({
   setShowParamBuilder,
   constructPreviewUrl,
 }) => {
+  const { t } = useTranslation();
   const addParam = () => {
     setQueryParams([...queryParams, {
       id: crypto.randomUUID(),

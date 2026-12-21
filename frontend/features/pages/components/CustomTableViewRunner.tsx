@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent } from '../../../types/index';
 import { Filter, ArrowUpDown } from 'lucide-react';
 import { 
@@ -28,6 +29,7 @@ export const CustomTableViewRunner: React.FC<CustomTableViewRunnerProps> = ({
     fetchedData,
     loading
 }) => {
+    const { t } = useTranslation();
     const conf = comp.configuration || {};
 
     const triggerMode = node.props.rowClickTrigger || 'click';

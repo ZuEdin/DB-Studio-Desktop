@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../../../../stores/useProjectStore';
 import { executeSelectQuery } from '../../../queries/utils/queryExecution';
 import { CalendarRunnerProps, CalendarViewType, CalendarEvent } from './calendar/types';
@@ -18,6 +19,7 @@ export const CalendarRunner: React.FC<CalendarRunnerProps> = ({
   fetchedData = [],
   loading,
 }) => {
+  const { t } = useTranslation();
   const { tables, queries, relationships, updateTable } = useProjectStore();
   const conf = comp.configuration || {};
 

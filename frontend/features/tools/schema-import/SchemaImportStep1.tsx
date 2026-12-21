@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Settings, AlertTriangle } from 'lucide-react';
 
 interface SchemaImportStep1Props {
@@ -16,6 +17,7 @@ export const SchemaImportStep1: React.FC<SchemaImportStep1Props> = ({
   setInputText,
   error,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex-1 p-6 flex flex-col gap-4 overflow-hidden">
       <div className="flex justify-between items-center gap-4 shrink-0">

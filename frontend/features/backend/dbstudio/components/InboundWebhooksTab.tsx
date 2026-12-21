@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Activity, Check, Copy, Radio, RefreshCw, Send, Terminal } from 'lucide-react';
 import {
   computeClientHmacSha256,
@@ -27,6 +28,7 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
   remoteServerUrl,
   showMessage,
 }) => {
+  const { t } = useTranslation();
   const [selectedChannel, setSelectedChannel] = useState<InboundChannelKey>('stripe');
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [isSendingTest, setIsSendingTest] = useState(false);
@@ -66,7 +68,7 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
     navigator.clipboard.writeText(text);
     setCopiedUrl(key);
     setTimeout(() => setCopiedUrl(null), 2000);
-    showMessage('Kopiert', 'In die Zwischenablage kopiert.', 'success');
+    showMessage(t('backend.common.copied'), 'In die Zwischenablage kopiert.', 'success');
   };
 
   const handleSendTestWebhook = async () => {
@@ -129,10 +131,10 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <Radio className="text-emerald-400" size={20} />
-              <h2 className="text-base font-bold text-white">Inbound Webhook &amp; Event-Trigger Ingestion Hub</h2>
+              <h2 className="text-base font-bold text-white">{t('backend.dbstudio.webhooksTitle')}</h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Signierte Express-Endpunkte (HMAC-SHA256 + JSON-Schema + persistente Event-Queue).
+              {t('backend.dbstudio.webhooksSubtitle')}
             </p>
           </div>
           <button
@@ -140,7 +142,7 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
             className="flex items-center gap-2 bg-slate-950 hover:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 text-xs text-slate-300 font-bold"
           >
             <RefreshCw size={12} />
-            <span>Queue aktualisieren</span>
+            <span>{t('backend.dbstudio.refreshQueue')}</span>
           </button>
         </div>
 
@@ -178,13 +180,13 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
           <div className="lg:col-span-7 space-y-4">
             <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
               <div className="flex justify-between items-center text-xs">
-                <span className="font-bold text-slate-300">Dedizierter Inbound Endpunkt (POST):</span>
+                <span className="font-bold text-slate-300">{t('backend.dbstudio.dedicatedEndpoint')}</span>
                 <button
                   onClick={() => handleCopy(fullEndpointUrl, 'url')}
                   className="flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 cursor-pointer font-mono font-bold"
                 >
                   {copiedUrl === 'url' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                  <span>{copiedUrl === 'url' ? 'Kopiert!' : 'URL Kopieren'}</span>
+                  <span>{copiedUrl === 'url' ? t('backend.common.copied') : t('backend.dbstudio.copyUrl')}</span>
                 </button>
               </div>
               <div className="bg-slate-900 p-2.5 rounded-lg border border-slate-800 font-mono text-xs text-emerald-400 break-all select-all">
@@ -233,14 +235,14 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
             <div className="flex justify-between items-center pb-3 border-b border-slate-800 text-slate-400">
               <div className="flex items-center gap-2">
                 <Activity size={14} className="text-emerald-400" />
-                <span className="font-bold text-slate-200">Persistente Server Event-Queue</span>
+                <span className="font-bold text-slate-200">{t('backend.dbstudio.serverEventQueue')}</span>
               </div>
               <span className="text-[11px] bg-slate-900 px-2 py-0.5 rounded text-slate-400">{events.length} Events</span>
             </div>
 
             <div className="p-2 overflow-y-auto flex-1 space-y-3 max-h-[340px] mt-2">
               {events.length === 0 ? (
-                <div className="text-center text-slate-500 py-8">Noch keine Events in der Server-Queue.</div>
+                <div className="text-center text-slate-500 py-8">{t('backend.dbstudio.noQueueEvents')}</div>
               ) : (
                 events.map((ev, i) => (
                   <div key={`${ev.id}_${i}`} className="bg-slate-900/80 p-3 rounded-xl border border-slate-800 space-y-1.5">

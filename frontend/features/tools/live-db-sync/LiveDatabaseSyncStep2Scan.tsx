@@ -1,7 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshCw, Database } from 'lucide-react';
 
 export const LiveDatabaseSyncStep2Scan: React.FC = () => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 shadow-sm flex flex-col items-center justify-center text-center space-y-4">
       <div className="relative">

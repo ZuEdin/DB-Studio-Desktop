@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { TeamProject, TeamMember } from '../types';
 import { 
   Radio, RefreshCw, UserCheck, FolderPlus, PlusCircle, Cpu, Sliders, Users, Edit2, Trash2 
@@ -85,6 +86,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
   handleAddTeamMember,
   showMessage,
 }) => {
+  const { t } = useTranslation();
   const [newGroupName, setNewGroupName] = React.useState('');
   const [newAppRole, setNewAppRole] = React.useState('Administrator');
 
@@ -172,9 +174,9 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Automatischer Backend-Detektor</h3>
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">{t('backend.dbstudio.autoDetectorTitle')}</h3>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${backendDetected ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/15 text-amber-400 border border-amber-500/20'}`}>
-                  {backendDetected ? 'API VERBUNDEN' : 'OFFLINE (LOKALE SIMULATION)'}
+                  {backendDetected ? t('backend.dbstudio.apiConnected') : t('backend.dbstudio.offlineSim')}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1 max-w-md">
@@ -197,7 +199,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
               className="w-full md:w-auto flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all cursor-pointer"
             >
               <RefreshCw size={12} className="animate-spin-slow text-indigo-400" />
-              <span>Schnittstelle scannen</span>
+              <span>{t('backend.dbstudio.scanInterface')}</span>
             </button>
           </div>
         </div>
@@ -229,7 +231,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
               onClick={handleToggleAd}
               className={`px-3 py-1 rounded font-mono text-[10px] font-bold border transition-colors cursor-pointer ${adConnected ? 'bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/10 hover:bg-amber-500/25 text-amber-400 border-amber-500/30'}`}
             >
-              {adConnected ? 'AD GEKOPPELT' : 'AD OFFLINE'}
+              {adConnected ? t('backend.dbstudio.adConnected') : t('backend.dbstudio.adOffline')}
             </button>
           </div>
         </div>
@@ -247,7 +249,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FolderPlus size={16} className="text-indigo-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Zentralisierte Team-Projekte</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">{t('backend.dbstudio.teamProjectsTitle')}</h3>
               </div>
               <button
                 type="button"
@@ -255,7 +257,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
               >
                 <PlusCircle size={12} />
-                <span>Team-Projekt starten</span>
+                <span>{t('backend.dbstudio.startTeamProject')}</span>
               </button>
             </div>
 
@@ -458,7 +460,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Users size={16} className="text-indigo-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Teammitglieder & Herkunft ({teamMembers.length})</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">{t('backend.dbstudio.teamMembersTitle', { count: teamMembers.length })}</h3>
               </div>
             </div>
 
@@ -555,7 +557,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                     type="submit"
                     className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-all shrink-0 shadow-md shadow-indigo-600/20 cursor-pointer"
                   >
-                    Speichern
+                    {t('backend.common.save')}
                   </button>
                 </div>
               </form>
@@ -597,7 +599,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                     type="submit"
                     className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-all shrink-0 cursor-pointer"
                   >
-                    Eintragen
+                    {t('backend.dbstudio.registerMember')}
                   </button>
                 </div>
               </form>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Shield } from 'lucide-react';
 import { Form, Table } from '../../../../types/index';
 import { CommaSeparatedInput } from './propertyUtils';
@@ -20,11 +21,12 @@ export const FormOptionsSection: React.FC<FormOptionsSectionProps> = ({
   onToggleEditButton,
   onToggleTableSplitView,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="text-slate-500 text-sm space-y-4">
       <p className="italic">Kein Element ausgewählt.</p>
       <div className="pt-4 border-t border-slate-200">
-        <p className="font-bold text-slate-700 mb-2">Formular-Optionen</p>
+        <p className="font-bold text-slate-700 mb-2">{t('forms.properties.formOptions')}</p>
         <label className="flex items-center gap-2 cursor-pointer mb-2">
           <input
             type="checkbox"

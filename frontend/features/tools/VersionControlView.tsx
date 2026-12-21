@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { History, RefreshCw, GitPullRequest, GitBranch, GitCommit, DownloadCloud, UploadCloud } from 'lucide-react';
 import { invokeIpc, isTauriRuntime } from '../../services/tauriIpc';
 import { useProjectStore } from '../../stores/useProjectStore';
@@ -63,6 +64,7 @@ function computeSchemaDiff(selectedCommit: SchemaCommit | null, previousCommit: 
 }
 
 export const VersionControlView: React.FC = () => {
+  const { t } = useTranslation();
   const vc = useVersionControl();
   const projectStore = useProjectStore();
   const ui = useUIStore();

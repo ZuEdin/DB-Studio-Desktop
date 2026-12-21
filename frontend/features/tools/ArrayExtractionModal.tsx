@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field } from '../../types/index';
 import { X, ArrowRight, Save, Table as TableIcon, GitFork } from 'lucide-react';
 import { inferFieldType } from '../../utils/apiImportHelper';
@@ -13,6 +14,7 @@ interface ArrayExtractionModalProps {
 }
 
 export const ArrayExtractionModal: React.FC<ArrayExtractionModalProps> = ({ parentData, arrayColumn, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [tableName, setTableName] = useState(arrayColumn + '_List');
   const [extractedData, setExtractedData] = useState<any[]>([]);
   const [previewFields, setPreviewFields] = useState<string[]>([]);

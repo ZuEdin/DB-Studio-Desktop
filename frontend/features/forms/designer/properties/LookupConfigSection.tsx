@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Filter, Settings2 } from 'lucide-react';
 import { Form, FormElement, Table } from '../../../../types/index';
 
@@ -25,6 +26,7 @@ export const LookupConfigSection: React.FC<LookupConfigSectionProps> = ({
   onLookupPropertyChange,
   onShowLookupModal,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="pt-2 border-t border-slate-200 space-y-3">
       <div className="flex items-center justify-between">

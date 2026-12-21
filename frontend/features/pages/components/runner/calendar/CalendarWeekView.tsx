@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Clock } from 'lucide-react';
 import { CalendarEvent } from './types';
 import { isSameDay } from './utils';
@@ -18,6 +19,7 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
   onOpenAddModal,
   onEventClick
 }) => {
+  const { t } = useTranslation();
   const hours = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
 
   return (

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Layers } from 'lucide-react';
 import { getNestedValueCaseInsensitive } from '../../../utils/pageViewUtils';
 import { getNestedValue, renderCardWithTemplate } from './CardRenderer';
@@ -16,6 +17,7 @@ export const KanbanBoardPreview: React.FC<KanbanBoardPreviewProps> = ({
   customComponents,
   tables
 }) => {
+  const { t } = useTranslation();
   const groupBy = configObj.groupByField || 'Status';
   const titleF = configObj.titleField || 'Name';
   const descF = configObj.descField || 'Email';

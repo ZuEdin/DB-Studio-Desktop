@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as XLSX from 'xlsx';
 import md5 from 'md5';
 import { X, ArrowRight, Database, FileSpreadsheet } from 'lucide-react';
@@ -19,6 +20,7 @@ interface ExcelImportWizardProps {
 }
 
 export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [file, setFile] = useState<File | null>(null);
   const [rawRows, setRawRows] = useState<any[][]>([]); // Array of Arrays

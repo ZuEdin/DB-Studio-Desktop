@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface ApiAuthSectionProps {
   authType: 'none' | 'apiKey' | 'bearer' | 'basic';
@@ -41,6 +42,7 @@ export const ApiAuthSection: React.FC<ApiAuthSectionProps> = ({
   headers,
   setHeaders,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-slate-50 border border-slate-200 rounded p-4 mb-2 mt-2">
       <span className="block text-xs font-bold text-slate-500 uppercase mb-2">📡 API-Authentifizierung (API Auth)</span>

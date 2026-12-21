@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BookOpen, Search, Check, Layers, Tag, FileText, ChevronRight, X } from 'lucide-react';
 
 interface GaebItem {
@@ -101,6 +102,7 @@ export const GaebPositionPickerWidget: React.FC<GaebPositionPickerWidgetProps> =
   isReadOnly = false,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTrade, setSelectedTrade] = useState<string>('all');

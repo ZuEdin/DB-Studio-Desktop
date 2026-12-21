@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, BackendConfig, VirtualFile, DbType } from '../../../types/index';
 import { 
   X, RefreshCw, Database, Server, HardDrive, Shield, Check, 
@@ -34,6 +35,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
   showMessage,
   addToast
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'config' | 'code' | 'architecture'>('config');
   
   // Local Config State
@@ -159,13 +161,13 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold tracking-tight">Offline-First & Hybrid Sync Generator</h2>
+                <h2 className="text-lg font-extrabold tracking-tight">{t('backend.offlineSync.title')}</h2>
                 <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold uppercase">
                   SQLite ➔ MySQL / Cloud
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Lokale SQLite-Clientdatenbank mit Online-MySQL synchronisieren inkl. Soft-Deletes, Zeitstempeln & Konfliktlösung
+                {t('backend.offlineSync.subtitle')}
               </p>
             </div>
           </div>
@@ -204,7 +206,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Layers size={14} /> 1. Konfiguration & Metadaten
+              <Layers size={14} /> {t('backend.offlineSync.tabConfig')}
             </button>
             <button
               onClick={() => setActiveTab('code')}
@@ -214,7 +216,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <Terminal size={14} /> 2. Generierter Code & DDL ({generatedFiles.length} Dateien)
+              <Terminal size={14} /> {t('backend.offlineSync.tabCode', { count: generatedFiles.length })}
             </button>
             <button
               onClick={() => setActiveTab('architecture')}
@@ -224,7 +226,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <GitMerge size={14} /> 3. Live-Architektur Visualisierung
+              <GitMerge size={14} /> {t('backend.offlineSync.tabArch')}
             </button>
           </div>
 
@@ -263,7 +265,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                   onClick={handleAutoInjectFieldsToAllTables}
                   className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex items-center gap-2 shadow-md hover:shadow-lg transition-all shrink-0"
                 >
-                  <Zap size={15} /> Metadaten jetzt in alle Tabellen einfügen
+                  <Zap size={15} /> {t('backend.offlineSync.autoInjectBtn')}
                 </button>
               </div>
 
@@ -476,11 +478,11 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                         <div>
                           {isSynced ? (
                             <span className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-[10px] px-2 py-0.5 rounded font-bold flex items-center gap-1">
-                              <CheckCircle2 size={11} /> Bereit
+                              <CheckCircle2 size={11} /> {t('backend.offlineSync.ready')}
                             </span>
                           ) : (
                             <span className="bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 text-[10px] px-2 py-0.5 rounded font-bold flex items-center gap-1">
-                              <Clock size={11} /> Spalten fehlen
+                              <Clock size={11} /> {t('backend.offlineSync.colsMissing')}
                             </span>
                           )}
                         </div>
@@ -537,7 +539,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                     className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded flex items-center gap-1.5 font-semibold transition-colors"
                   >
                     {isCopied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                    {isCopied ? 'Kopiert!' : 'Code kopieren'}
+                    {isCopied ? t('backend.common.copied') : t('backend.offlineSync.copyCode')}
                   </button>
                 </div>
                 <div className="flex-1">

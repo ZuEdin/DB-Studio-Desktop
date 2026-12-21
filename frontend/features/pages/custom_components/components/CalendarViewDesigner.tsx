@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calendar, LayoutTemplate, Plus, Sliders } from 'lucide-react';
 
 interface CalendarViewDesignerProps {
@@ -16,6 +17,7 @@ export const CalendarViewDesigner: React.FC<CalendarViewDesignerProps> = ({
   queries,
   fields,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* Datenquelle */}

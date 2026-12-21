@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders, SlidersHorizontal, LayoutTemplate, Plus, ArrowUpDown, Trash2 } from 'lucide-react';
 import { CardElementBuilder } from './CardElementBuilder';
 
@@ -17,6 +18,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
   fields,
   queries,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* General Config */}

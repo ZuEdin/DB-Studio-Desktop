@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ShieldCheck, CheckCircle2, XCircle, Clock, Award, Lock, UserCheck, AlertTriangle } from 'lucide-react';
 
 export interface ApprovalStamp {
@@ -46,6 +47,7 @@ export const FourEyesApprovalWidget: React.FC<FourEyesApprovalWidgetProps> = ({
   currentUserRole = 'Bauleiter',
   onChange,
 }) => {
+  const { t } = useTranslation();
   const [stages, setStages] = useState<ApprovalStamp[]>(() => {
     if (value) {
       if (Array.isArray(value)) return value;

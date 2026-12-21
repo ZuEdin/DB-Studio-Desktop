@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Globe } from 'lucide-react';
 import { ApiQueryParam } from '../../../types/index';
 
@@ -13,6 +14,7 @@ export const ApiPresetButtons: React.FC<ApiPresetButtonsProps> = ({
   setMethod,
   setQueryParams,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="mb-4 bg-slate-50 border border-slate-200 rounded p-3">
       <span className="block text-xs font-bold text-slate-500 uppercase mb-2">Beispiel-APIs zum schnellen Testen:</span>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, ArrowRight, Code, Copy, Check, Sparkles, RefreshCw } from 'lucide-react';
 
 export function convertAccessSqlToStandard(accessSql: string): string {
@@ -41,6 +42,7 @@ interface AccessSqlConverterModalProps {
 }
 
 export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = ({ onClose, onApplySql }) => {
+  const { t } = useTranslation();
   const [accessSql, setAccessSql] = useState<string>(
     'SELECT KundeID, IIF(Umsatz > 1000, "Premium", "Standard") AS KundenStatus, Nz(Telefon, "Keine Nummer") AS Tel, Vorname & " " & Nachname AS Vollname FROM Kunden WHERE Aktiv = Yes;'
   );

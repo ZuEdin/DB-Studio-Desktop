@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent } from '../../../../types/index';
 import { resolvePlaceholders, getNestedValueCaseInsensitive } from '../../utils/pageViewUtils';
 import { LiveForm } from '../LiveForm';
@@ -22,6 +23,7 @@ interface CustomComponentRunnerProps {
 export const CustomComponentRunner: React.FC<CustomComponentRunnerProps> = ({ 
     comp, node, context, params, setParam, navigate, fetchedData, loading 
 }) => {
+    const { t } = useTranslation();
     const conf = comp.configuration || {};
 
     switch (comp.type) {

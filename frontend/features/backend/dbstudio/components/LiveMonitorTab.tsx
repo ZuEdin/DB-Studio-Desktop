@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AuditLog } from '../types';
 import { Activity, Sparkles, Clock } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export const LiveMonitorTab: React.FC<LiveMonitorTabProps> = ({
   auditLogs,
   handleSimulateTraffic,
 }) => {
+  const { t } = useTranslation();
   return (
     <div id="live_monitor_tab_container" className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200">
       <div className="bg-slate-800/60 rounded-2xl p-6 border border-slate-700/80 shadow-xl space-y-6">
@@ -22,10 +24,10 @@ export const LiveMonitorTab: React.FC<LiveMonitorTabProps> = ({
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Activity className="text-indigo-400 animate-pulse" size={20} />
-              <span>Punkt 5: Audit Log & Realtime Database Monitor</span>
+              <span>{t('backend.dbstudio.monitorTitle')}</span>
               <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-mono border border-emerald-500/30">Telemetry Stream Active</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">Echtzeit-Überwachung von Datenbank-Abfragen, Performance-Latenzen, QPS und Audit-Sicherheitsprotokollen.</p>
+            <p className="text-xs text-slate-400 mt-1">{t('backend.dbstudio.monitorSubtitle')}</p>
           </div>
 
           <button
@@ -33,7 +35,7 @@ export const LiveMonitorTab: React.FC<LiveMonitorTabProps> = ({
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 border border-indigo-400/30 transition-all cursor-pointer"
           >
             <Sparkles size={14} />
-            <span>⚡ Traffic Event Simulieren</span>
+            <span>{t('backend.dbstudio.simulateTraffic')}</span>
           </button>
         </div>
 
@@ -75,21 +77,21 @@ export const LiveMonitorTab: React.FC<LiveMonitorTabProps> = ({
           <div className="flex justify-between items-center text-slate-300">
             <h3 className="font-bold text-slate-200 flex items-center gap-2">
               <Clock size={16} className="text-indigo-400" />
-              <span>Realtime DB Audit Log & Execution History</span>
+              <span>{t('backend.dbstudio.auditLogTitle')}</span>
             </h3>
-            <span className="text-[11px] text-slate-500">{auditLogs.length} protokollierte Ereignisse</span>
+            <span className="text-[11px] text-slate-500">{t('backend.dbstudio.loggedEvents', { count: auditLogs.length })}</span>
           </div>
 
           <div className="bg-slate-950 rounded-xl border border-slate-800 overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-900 border-b border-slate-800 text-slate-400 uppercase text-[10px]">
                 <tr>
-                  <th className="p-3">Zeitstempel</th>
-                  <th className="p-3">Aktion</th>
-                  <th className="p-3">User & Rolle</th>
-                  <th className="p-3">Details & Abfrage</th>
-                  <th className="p-3 text-right">Latenz</th>
-                  <th className="p-3 text-center">Status</th>
+                  <th className="p-3">{t('backend.dbstudio.colTimestamp')}</th>
+                  <th className="p-3">{t('backend.dbstudio.colAction')}</th>
+                  <th className="p-3">{t('backend.dbstudio.colUserRole')}</th>
+                  <th className="p-3">{t('backend.dbstudio.colDetails')}</th>
+                  <th className="p-3 text-right">{t('backend.dbstudio.colLatency')}</th>
+                  <th className="p-3 text-center">{t('backend.dbstudio.colStatus')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-300">

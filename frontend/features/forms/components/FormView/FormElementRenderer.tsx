@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Layout, Plus, Zap, AlertCircle, ChevronDown, ChevronRight, ChevronsUpDown } from 'lucide-react';
 import { Form, Table, FormElement, Query, getWidthClasses, FormValidationErrorItem } from '../../../../types/index';
 import { FormWidget } from '../../renderer/FormWidget';
@@ -40,6 +41,7 @@ const TabsContainerWidget: React.FC<{
   el: FormElement;
   renderChild: (childEl: FormElement) => React.ReactNode;
 }> = ({ el, renderChild }) => {
+  const { t } = useTranslation();
   const tabPages = el.children || [];
   const [activeTabId, setActiveTabId] = React.useState<string>(() => tabPages[0]?.id || '');
 
@@ -72,7 +74,7 @@ const TabsContainerWidget: React.FC<{
       
       {/* Tab Content */}
       <div className="p-4 bg-white dark:bg-slate-900 min-h-[60px]">
-        {activePage ? renderChild(activePage) : <p className="text-slate-400 text-sm">Leere Registerkarte.</p>}
+        {activePage ? renderChild(activePage) : <p className="text-slate-400 text-sm">{t('forms.common.noData')}</p>}
       </div>
     </div>
   );

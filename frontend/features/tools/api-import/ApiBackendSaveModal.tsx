@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Server, Save, RefreshCw } from 'lucide-react';
 import { inferFieldType } from '../../../utils/apiImportHelper';
 
@@ -37,6 +38,7 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
   performBackendSave,
   isRegistering,
 }) => {
+  const { t } = useTranslation();
   if (!showBackendApiModal) return null;
 
   return (

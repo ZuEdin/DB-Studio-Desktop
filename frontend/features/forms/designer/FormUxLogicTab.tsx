@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Form } from '../../../types/index';
 import { Type, Plus } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export const FormUxLogicTab: React.FC<FormUxLogicTabProps> = ({
   displayedFields,
   onFormChange
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="p-6 animate-in fade-in space-y-6">
       <div className="bg-slate-100 p-4 border border-slate-200 rounded-lg">

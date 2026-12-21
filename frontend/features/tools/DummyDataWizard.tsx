@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field } from '../../types/index';
 import { X, Wand2, Database, Sparkles, Sliders, Settings, Loader2, CheckCircle2, Languages, HelpCircle } from 'lucide-react';
 
@@ -9,6 +10,7 @@ interface DummyDataWizardProps {
 }
 
 export const DummyDataWizard: React.FC<DummyDataWizardProps> = ({ tables, onGenerate, onClose }) => {
+  const { t } = useTranslation();
   const [selectedTableId, setSelectedTableId] = useState(tables[0]?.id || '');
   const [amount, setAmount] = useState(15);
   const [mode, setMode] = useState<'standard' | 'ai'>('ai');

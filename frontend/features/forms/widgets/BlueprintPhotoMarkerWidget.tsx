@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image as ImageIcon, MapPin, Plus, Trash2, AlertTriangle, CheckCircle2, Upload, Eye } from 'lucide-react';
 
 export interface PlanMarker {
@@ -31,6 +32,7 @@ export const BlueprintPhotoMarkerWidget: React.FC<BlueprintPhotoMarkerWidgetProp
   isReadOnly = false,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const parsedData: BlueprintPhotoData = typeof value === 'string' && value.startsWith('{')
     ? (() => {
         try {

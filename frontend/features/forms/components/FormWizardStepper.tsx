@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, ChevronLeft, AlertTriangle } from 'lucide-react';
 import { FormElement, FormValidationErrorItem } from '../../../types/index';
 
@@ -17,6 +18,7 @@ export const FormWizardStepper: React.FC<FormWizardStepperProps> = ({
   isLinearMode = true,
   errorsByField = {},
 }) => {
+  const { t } = useTranslation();
   if (!steps || steps.length === 0) return null;
 
   const totalSteps = steps.length;

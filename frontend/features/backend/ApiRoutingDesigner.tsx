@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query, BackendConfig } from '../../types/index';
 import { Route, Plus, Trash2, Code, Copy, Shield, Database, Settings, HelpCircle, Check, ArrowRight } from 'lucide-react';
 
@@ -22,6 +23,7 @@ interface ApiRoutingDesignerProps {
 }
 
 export const ApiRoutingDesigner: React.FC<ApiRoutingDesignerProps> = ({ config, tables, queries, onUpdateConfig, showMessage }) => {
+    const { t } = useTranslation();
     const [routes, setRoutes] = useState<ApiRouteItem[]>([
         {
             id: '1',
@@ -71,12 +73,12 @@ export const ApiRoutingDesigner: React.FC<ApiRoutingDesignerProps> = ({ config, 
         };
         setRoutes([...routes, newRoute]);
         setSelectedRouteId(newRoute.id);
-        showMessage('Erfolg', 'Neuer API-Endpunkt wurde hinzugefügt.', 'success');
+        showMessage(t('backend.common.success'), t('backend.apiRouting.routeAdded'), 'success');
     };
 
     const handleDeleteRoute = (id: string) => {
         if (routes.length <= 1) {
-            showMessage('Fehler', 'Es muss mindestens ein Endpunkt existieren.', 'error');
+            showMessage(t('backend.common.error'), t('backend.apiRouting.minOneRoute'), 'error');
             return;
         }
         const filtered = routes.filter(r => r.id !== id);
@@ -94,7 +96,7 @@ export const ApiRoutingDesigner: React.FC<ApiRoutingDesignerProps> = ({ config, 
         navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-        showMessage('Erfolg', 'Code wurde in die Zwischenablage kopiert!', 'success');
+        showMessage(t('backend.common.success'), t('backend.apiRouting.codeCopied'), 'success');
     };
 
     const generateExpressCode = (route: ApiRouteItem) => {
@@ -190,18 +192,18 @@ export class ${targetName}Controller {
         <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800">
             <div className="p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <Route size={20} className="text-cyan-500" /> API Endpoint & Routing Designer
+                    <Route size={20} className="text-cyan-500" /> {t('backend.apiRouting.title')}
                 </h2>
-                <p className="text-xs text-slate-500">Mappen Sie relationale Tabellen und SQL-Queries direkt auf REST Endpoints mit automatischer Zod Validierung.</p>
+                <p className="text-xs text-slate-500">{t('backend.apiRouting.subtitle')}</p>
             </div>
 
             <div className="flex flex-1 overflow-hidden">
                 {/* Route Sidebar */}
                 <div className="w-80 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col justify-between">
                     <div className="p-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
-                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">REST Endpunkte ({routes.length})</span>
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{t('backend.apiRouting.endpointsCount', { count: routes.length })}</span>
                         <button onClick={handleAddRoute} className="text-xs flex items-center gap-1 bg-cyan-50 text-cyan-700 hover:bg-cyan-100 dark:bg-cyan-900/40 dark:text-cyan-300 px-2 py-1 rounded font-semibold">
-                            <Plus size={12}/> Route
+                            <Plus size={12}/> {t('backend.apiRouting.addRoute')}
                         </button>
                     </div>
 
@@ -244,26 +246,26 @@ export class ${targetName}Controller {
                         <div className="flex-1 space-y-6">
                             <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                                 <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                                    <Settings size={16} className="text-cyan-500" /> Route-Konfiguration
+                                    <Settings size={16} className="text-cyan-500" /> {t('backend.apiRouting.routeConfig')}
                                 </h3>
 
                                 <div className="grid grid-cols-3 gap-4">
                                     <div>
-                                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">HTTP Methode</label>
+                                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('backend.apiRouting.httpMethod')}</label>
                                         <select 
                                             value={activeRoute.method} 
                                             onChange={e => handleUpdateRoute(activeRoute.id, { method: e.target.value as any })}
                                             className="w-full text-xs border p-2 rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white"
                                         >
-                                            <option value="GET">GET (Daten lesen)</option>
-                                            <option value="POST">POST (Daten erstellen)</option>
-                                            <option value="PUT">PUT (Daten updaten)</option>
-                                            <option value="DELETE">DELETE (Daten löschen)</option>
-                                            <option value="PATCH">PATCH (Teil-Update)</option>
+                                            <option value="GET">{t('backend.apiRouting.methodGet')}</option>
+                                            <option value="POST">{t('backend.apiRouting.methodPost')}</option>
+                                            <option value="PUT">{t('backend.apiRouting.methodPut')}</option>
+                                            <option value="DELETE">{t('backend.apiRouting.methodDelete')}</option>
+                                            <option value="PATCH">{t('backend.apiRouting.methodPatch')}</option>
                                         </select>
                                     </div>
                                     <div className="col-span-2">
-                                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Route Pfad</label>
+                                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('backend.apiRouting.routePath')}</label>
                                         <input 
                                             type="text" 
                                             value={activeRoute.path} 
@@ -275,20 +277,20 @@ export class ${targetName}Controller {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Datenquelle Typ</label>
+                                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('backend.apiRouting.sourceType')}</label>
                                         <select 
                                             value={activeRoute.sourceType} 
                                             onChange={e => handleUpdateRoute(activeRoute.id, { sourceType: e.target.value as any })}
                                             className="w-full text-xs border p-2 rounded bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white"
                                         >
-                                            <option value="table">Tabelle (Direktes CRUD)</option>
-                                            <option value="query">Query (Optimierte SQL Query)</option>
-                                            <option value="custom">Custom (Reiner Code-Controller)</option>
+                                            <option value="table">{t('backend.apiRouting.sourceTable')}</option>
+                                            <option value="query">{t('backend.apiRouting.sourceQuery')}</option>
+                                            <option value="custom">{t('backend.apiRouting.sourceCustom')}</option>
                                         </select>
                                     </div>
                                     {activeRoute.sourceType !== 'custom' && (
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Gewählte Quelle</label>
+                                            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('backend.apiRouting.selectedSource')}</label>
                                             <select 
                                                 value={activeRoute.sourceId} 
                                                 onChange={e => handleUpdateRoute(activeRoute.id, { sourceId: e.target.value })}
@@ -305,13 +307,13 @@ export class ${targetName}Controller {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Beschreibung / Dokumentation (Swagger/OpenAPI)</label>
+                                    <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('backend.apiRouting.descriptionLabel')}</label>
                                     <textarea 
                                         rows={2}
                                         value={activeRoute.description} 
                                         onChange={e => handleUpdateRoute(activeRoute.id, { description: e.target.value })}
                                         className="w-full text-xs border p-2 rounded bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-600 dark:text-white"
-                                        placeholder="Beschreiben Sie kurz, was dieser Endpunkt tut..."
+                                        placeholder={t('backend.apiRouting.descriptionPlaceholder')}
                                     />
                                 </div>
                             </div>
@@ -319,7 +321,7 @@ export class ${targetName}Controller {
                             {/* Middlewares & Shield */}
                             <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                                 <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                                    <Shield size={16} className="text-emerald-500" /> Middleware-Kette & Security Guards
+                                    <Shield size={16} className="text-emerald-500" /> {t('backend.apiRouting.middlewareTitle')}
                                 </h3>
 
                                 <div className="grid grid-cols-2 gap-4">
@@ -338,10 +340,10 @@ export class ${targetName}Controller {
                                             <div>
                                                 <span className="font-bold text-slate-700 dark:text-slate-300 font-mono">{mid}</span>
                                                 <span className="block text-[10px] text-slate-400">
-                                                    {mid === 'authMiddleware' ? 'Erfordert gültiges JWT / OAuth Token' :
-                                                     mid === 'rateLimiter' ? 'Limitiert IP-Anfragen auf 100/min' :
-                                                     mid === 'auditLogger' ? 'Loggt alle Datenbank-Modifikationen' :
-                                                     'Sichert Datenmandanten-Trennung (SaaS)'}
+                                                    {mid === 'authMiddleware' ? t('backend.apiRouting.mwAuthDesc') :
+                                                     mid === 'rateLimiter' ? t('backend.apiRouting.mwRateDesc') :
+                                                     mid === 'auditLogger' ? t('backend.apiRouting.mwAuditDesc') :
+                                                     t('backend.apiRouting.mwTenantDesc')}
                                                 </span>
                                             </div>
                                         </label>
@@ -353,7 +355,7 @@ export class ${targetName}Controller {
                             <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                                 <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-2">
                                     <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                                        <Database size={16} className="text-blue-500" /> Validation-Schema (Zod Params)
+                                        <Database size={16} className="text-blue-500" /> {t('backend.apiRouting.validationTitle')}
                                     </h3>
                                     <button 
                                         onClick={() => {
@@ -362,13 +364,13 @@ export class ${targetName}Controller {
                                         }}
                                         className="text-[10px] flex items-center gap-1 bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1 rounded font-semibold dark:bg-blue-900/30 dark:text-blue-300"
                                     >
-                                        <Plus size={10}/> Parameter hinzufügen
+                                        <Plus size={10}/> {t('backend.apiRouting.addParam')}
                                     </button>
                                 </div>
 
                                 <div className="space-y-2">
                                     {activeRoute.validationFields.length === 0 && (
-                                        <p className="text-xs text-slate-400 italic">Keine Validierungsparameter konfiguriert. Alle Inputs werden unvalidiert durchgelassen.</p>
+                                        <p className="text-xs text-slate-400 italic">{t('backend.apiRouting.noParams')}</p>
                                     )}
                                     {activeRoute.validationFields.map((field, idx) => (
                                         <div key={idx} className="flex items-center gap-2 bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
@@ -380,7 +382,7 @@ export class ${targetName}Controller {
                                                     f[idx] = { ...f[idx], name: e.target.value.replace(/[^a-zA-Z0-9_]/g, '') };
                                                     handleUpdateRoute(activeRoute.id, { validationFields: f });
                                                 }}
-                                                placeholder="Param-Name (z.B. limit)"
+                                                placeholder={t('backend.apiRouting.paramPlaceholder')}
                                                 className="flex-1 text-xs font-mono border p-1 rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 dark:text-white"
                                             />
                                             <select 
@@ -408,7 +410,7 @@ export class ${targetName}Controller {
                                                         handleUpdateRoute(activeRoute.id, { validationFields: f });
                                                     }}
                                                     className="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
-                                                /> Pflicheld
+                                                /> {t('backend.apiRouting.requiredField')}
                                             </label>
                                             <button 
                                                 onClick={() => {
@@ -445,9 +447,9 @@ export class ${targetName}Controller {
                                 <button 
                                     onClick={() => handleCopy(codeTab === 'express' ? generateExpressCode(activeRoute) : generateNestCode(activeRoute))}
                                     className="text-xs flex items-center gap-1 hover:text-white text-slate-400"
-                                    title="In Zwischenablage kopieren"
+                                    title={t('backend.apiRouting.copyTooltip')}
                                 >
-                                    {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+                                    {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? t('backend.common.copied') : t('backend.common.copy')}</span>
                                 </button>
                             </div>
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface LayoutContainerPreviewProps {
   configObj: any;
@@ -9,6 +10,7 @@ export const LayoutContainerPreview: React.FC<LayoutContainerPreviewProps> = ({
   configObj,
   customComponents
 }) => {
+  const { t } = useTranslation();
   const layoutType = configObj.layoutType || 'row';
   const gap = configObj.gap || 'gap-4';
   const padding = configObj.padding || 'p-4';

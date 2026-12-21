@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders, Plus, Trash2, Layout, Layers, Type, CreditCard, ChevronUp, ChevronDown } from 'lucide-react';
 import { useProjectStore } from '../../../../stores/useProjectStore';
 
@@ -11,6 +12,7 @@ export const LayoutContainerDesigner: React.FC<LayoutContainerDesignerProps> = (
   configObj,
   updateVisualConfig,
 }) => {
+  const { t } = useTranslation();
   const { customComponents = [], tables = [] } = useProjectStore();
   const [activeChildIdx, setActiveChildIdx] = useState<number | null>(null);
 

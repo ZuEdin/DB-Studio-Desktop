@@ -63,7 +63,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
           <Shield size={32} />
         </div>
         <div className="space-y-2">
-          <h2 className="text-xl font-extrabold text-slate-800">Projekt-Erstellung gesperrt</h2>
+          <h2 className="text-xl font-extrabold text-slate-800">{t('backend.selector.creationLockedTitle')}</h2>
           <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
             Laut Active Directory Richtlinien dürfen **nur Administratoren** neue Projekte (lokal oder Cloud) anlegen.
           </p>
@@ -114,7 +114,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-xs">{user?.name || 'Zubeyr'}</span>
-                  <span className="text-[9px] bg-emerald-500/20 text-emerald-300 font-mono font-bold px-1.5 py-0.2 rounded border border-emerald-500/30">ANGEMELDET</span>
+                  <span className="text-[9px] bg-emerald-500/20 text-emerald-300 font-mono font-bold px-1.5 py-0.2 rounded border border-emerald-500/30">{t('backend.selector.signedIn')}</span>
                 </div>
                 <p className="text-[10px] text-slate-300">{user?.email || 'zuboedin@gmail.com'}</p>
               </div>
@@ -125,7 +125,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
           </div>
 
           <div className="text-center">
-            <h2 className="text-lg font-bold text-slate-800">Neues leeres Projekt konfigurieren</h2>
+            <h2 className="text-lg font-bold text-slate-800">{t('backend.selector.configEmptyTitle')}</h2>
             <p className="text-xs text-slate-500 mt-0.5">Wählen Sie den Projekt-Typ, Ihre Datenbank und das gewünschte Backend-Framework.</p>
           </div>
 
@@ -133,7 +133,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
           <div className="space-y-2">
             <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1">
               <Users size={14} className="text-blue-600" />
-              1. Projekt-Typ wählen
+              {t('backend.selector.step1Type')}
             </label>
             <div className="grid grid-cols-2 gap-3">
               <div 
@@ -143,7 +143,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5 font-bold text-xs text-blue-900">
                     <Cloud size={16} className="text-blue-600" />
-                    Team Cloud Projekt
+                    {t('backend.selector.cloudProject')}
                   </div>
                   {newProjectType === 'cloud' && <div className="w-2 h-2 rounded-full bg-blue-600"></div>}
                 </div>
@@ -162,7 +162,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900">
                     <HardDrive size={16} className="text-indigo-600" />
-                    Normales / Lokales Projekt
+                    {t('backend.selector.localProject')}
                   </div>
                   {newProjectType === 'local' && <div className="w-2 h-2 rounded-full bg-indigo-600"></div>}
                 </div>
@@ -182,7 +182,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
             <div>
               <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1">
                 <Database size={13} className="text-emerald-600" />
-                2. Datenbank
+                {t('backend.selector.step2Db')}
               </label>
               <div className="space-y-1.5">
                 {[
@@ -207,7 +207,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
             <div>
               <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1">
                 <Code size={13} className="text-indigo-600" />
-                3. Backend-Framework
+                {t('backend.selector.step3Backend')}
               </label>
               <div className="space-y-1.5">
                 {[
@@ -231,7 +231,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
 
           {/* SCHRITT 4: Projektname */}
           <div className="space-y-1.5 pt-2 border-t border-slate-100">
-            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider">4. Projektname</label>
+            <label className="block text-xs font-extrabold text-slate-500 uppercase tracking-wider">{t('backend.selector.step4Name')}</label>
             <input 
               type="text" 
               className="w-full border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold text-slate-800 shadow-sm"
@@ -308,7 +308,7 @@ export const NewProjectForm: React.FC<NewProjectFormProps> = ({
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-blue-600/30 text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus size={16} />
-            <span>Leeres Projekt Jetzt Erstellen</span>
+            <span>{t('backend.selector.createEmptyBtn')}</span>
           </button>
         </div>
       ) : (

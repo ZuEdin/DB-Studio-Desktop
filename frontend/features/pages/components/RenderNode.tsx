@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent } from '../../../types/index';
 import { 
   LayoutTemplate, Layers, TrendingUp, DollarSign, AlertCircle, Tag, Play, Search, 
@@ -23,6 +24,7 @@ interface SubPagePreviewNodeProps {
 }
 
 export const SubPagePreviewNode: React.FC<SubPagePreviewNodeProps> = ({ node, queries, tables, pages }) => {
+    const { t } = useTranslation();
     let content = null;
     
     switch (node.type) {

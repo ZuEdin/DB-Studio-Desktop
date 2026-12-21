@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query } from '../../../../types/index';
 import { 
   Radio, Globe, RefreshCw, UploadCloud, AlertCircle, PlayCircle,
@@ -63,6 +64,7 @@ export const LiveSyncTab: React.FC<LiveSyncTabProps> = ({
   isSyncingSql = false,
   onToggleConnection
 }) => {
+  const { t } = useTranslation();
   return (
     <div id="live_sync_tab_container" className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200">
       
@@ -77,9 +79,9 @@ export const LiveSyncTab: React.FC<LiveSyncTabProps> = ({
                 {externalSqlConnected ? <Wifi size={18} /> : <WifiOff size={18} />}
               </div>
               <div>
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Verbindung zum Externen SQL Server</h3>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('backend.dbstudio.extSqlTitle')}</h3>
                 <p className="text-sm font-bold text-white mt-0.5">
-                  {externalSqlConnected ? '🟢 AKTIV & VERBUNDEN' : '🔴 OFFLINE / VERBINDUNGSFEHLER'}
+                  {externalSqlConnected ? t('backend.dbstudio.extSqlConnected') : t('backend.dbstudio.extSqlOffline')}
                 </p>
               </div>
             </div>
@@ -94,7 +96,7 @@ export const LiveSyncTab: React.FC<LiveSyncTabProps> = ({
                   : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/20'
               }`}
             >
-              {externalSqlConnected ? '🔌 Offline simulieren' : '⚡ Online schalten'}
+              {externalSqlConnected ? t('backend.dbstudio.simulateOffline') : t('backend.dbstudio.switchOnline')}
             </button>
           </div>
 
@@ -140,10 +142,10 @@ export const LiveSyncTab: React.FC<LiveSyncTabProps> = ({
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Radio className="text-indigo-400" size={20} />
-              <span>Punkt 1: Live Realtime Sync & Server Bridge</span>
+              <span>{t('backend.dbstudio.liveSyncTitle')}</span>
               <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full font-mono border border-indigo-500/30">Local IndexedDB ⇄ Self-Host Backend</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">Verbinden Sie DB Studio Pro direkt mit Ihrem lokalen oder gehosteten Backend-Server für automatischen Datenabgleich.</p>
+            <p className="text-xs text-slate-400 mt-1">{t('backend.dbstudio.liveSyncSubtitle')}</p>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -181,19 +183,19 @@ export const LiveSyncTab: React.FC<LiveSyncTabProps> = ({
             className="md:col-span-2 py-2 px-3 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-600 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw size={12} className={isTestingServer ? 'animate-spin' : ''} />
-            <span>Verbindung testen</span>
+            <span>{t('backend.dbstudio.testConnection')}</span>
           </button>
 
           <div className="md:col-span-3">
             {serverHealth ? (
               <div className={`p-2 rounded-xl text-[11px] font-medium border flex items-center gap-2 ${serverHealth.connected ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${serverHealth.connected ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`}></span>
-                <span className="truncate">{serverHealth.connected ? `Verbunden (${serverHealth.latency}ms)` : 'Verbindung fehlgeschlagen'}</span>
+                <span className="truncate">{serverHealth.connected ? t('backend.dbstudio.connectedMs', { ms: serverHealth.latency }) : t('backend.dbstudio.connFailed')}</span>
               </div>
             ) : (
               <div className="p-2 bg-slate-950/60 text-slate-500 text-[11px] border border-slate-800 rounded-xl flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-                <span>Ungeprüft</span>
+                <span>{t('backend.dbstudio.unchecked')}</span>
               </div>
             )}
           </div>
@@ -223,7 +225,7 @@ export const LiveSyncTab: React.FC<LiveSyncTabProps> = ({
               className="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:border-transparent text-white font-bold text-xs shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer border border-indigo-400/20"
             >
               <UploadCloud size={14} className={isUploading ? 'animate-bounce' : ''} />
-              <span>{isUploading ? 'Daten werden übertragen...' : 'Lokal ➔ Server hochladen'}</span>
+              <span>{isUploading ? t('backend.dbstudio.uploading') : t('backend.dbstudio.uploadBtn')}</span>
             </button>
           </div>
 
@@ -244,7 +246,7 @@ export const LiveSyncTab: React.FC<LiveSyncTabProps> = ({
               className="w-full py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:text-slate-600 text-slate-300 font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border border-slate-700"
             >
               <RefreshCw size={14} className={isDownloading ? 'animate-spin' : ''} />
-              <span>{isDownloading ? 'Hole Server-Stand...' : 'Server ➔ Lokal herunterladen'}</span>
+              <span>{isDownloading ? t('backend.dbstudio.downloading') : t('backend.dbstudio.downloadBtn')}</span>
             </button>
           </div>
         </div>

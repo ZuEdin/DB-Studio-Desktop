@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../../types/index';
 import { RbacRole } from '../types';
 import { Shield, Database } from 'lucide-react';
@@ -35,6 +36,7 @@ export const SecurityRbacTab: React.FC<SecurityRbacTabProps> = ({
   showMessage,
   selectedTables,
 }) => {
+  const { t } = useTranslation();
   const rlsCode = generateRlsPolicies(tables, selectedTables, rbacRoles);
   const rbacCode = generateRbacMiddlewareCode();
 
@@ -49,7 +51,7 @@ export const SecurityRbacTab: React.FC<SecurityRbacTabProps> = ({
 
   const handleCopy = (code: string, label: string) => {
     navigator.clipboard.writeText(code);
-    showMessage("Kopiert", `${label} wurde erfolgreich in die Zwischenablage kopiert.`, "success");
+    showMessage(t('backend.common.copied'), `${label} wurde erfolgreich in die Zwischenablage kopiert.`, "success");
   };
 
   return (
@@ -59,10 +61,10 @@ export const SecurityRbacTab: React.FC<SecurityRbacTabProps> = ({
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Shield className="text-indigo-400" size={20} />
-              <span>Punkt 4: Security & Dynamic RBAC Roles Generator</span>
+              <span>{t('backend.dbstudio.rbacTitle')}</span>
               <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-mono border border-emerald-500/30">Row Level Security (RLS) Active</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">Definieren Sie rollenbasierte Zugriffsrechte (RBAC), Zeilenebenen-Sicherheitsregeln (RLS) und Sicherheits-Guards.</p>
+            <p className="text-xs text-slate-400 mt-1">{t('backend.dbstudio.rbacSubtitle')}</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -84,7 +86,7 @@ export const SecurityRbacTab: React.FC<SecurityRbacTabProps> = ({
         {/* Role Permissions Matrix */}
         <div className="space-y-3">
           <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
-            <span>Tabellen-Zugriffsmatrix für Rolle '{selectedRole}'</span>
+            <span>{t('backend.dbstudio.matrixForRole', { role: selectedRole })}</span>
             <span className="text-slate-400 font-normal text-[11px]">{rbacRoles.find(r => r.name === selectedRole)?.description}</span>
           </h3>
 
@@ -92,7 +94,7 @@ export const SecurityRbacTab: React.FC<SecurityRbacTabProps> = ({
             <table className="w-full text-left text-xs font-mono">
               <thead className="bg-slate-900 border-b border-slate-800 text-slate-400 uppercase text-[10px]">
                 <tr>
-                  <th className="p-3">Tabelle</th>
+                  <th className="p-3">{t('backend.dbstudio.colTable')}</th>
                   <th className="p-3 text-center">SELECT (Read)</th>
                   <th className="p-3 text-center">INSERT (Create)</th>
                   <th className="p-3 text-center">UPDATE (Edit)</th>
@@ -196,7 +198,7 @@ export const SecurityRbacTab: React.FC<SecurityRbacTabProps> = ({
                 onClick={() => handleCopy(rlsCode, "PostgreSQL RLS Policies")}
                 className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer transition-colors"
               >
-                SQL Kopieren
+                {t('backend.dbstudio.copySql')}
               </button>
             </div>
             <pre className="text-slate-300 max-h-56 overflow-y-auto leading-relaxed"><code>{rlsCode}</code></pre>
@@ -209,7 +211,7 @@ export const SecurityRbacTab: React.FC<SecurityRbacTabProps> = ({
                 onClick={() => handleCopy(rbacCode, "Express RBAC Middleware")}
                 className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer transition-colors"
               >
-                TS Kopieren
+                {t('backend.dbstudio.copyTs')}
               </button>
             </div>
             <pre className="text-slate-300 max-h-56 overflow-y-auto leading-relaxed"><code>{rbacCode}</code></pre>

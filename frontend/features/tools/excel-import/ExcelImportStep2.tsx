@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database, FileSpreadsheet } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { Table, FieldType } from '../../../types/index';
@@ -50,6 +51,7 @@ export const ExcelImportStep2: React.FC<ExcelImportStep2Props> = ({
   tables,
   rawRows,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col h-full gap-4">
       <div className="bg-blue-50 border border-blue-200 p-3 rounded text-sm text-blue-800 flex flex-wrap justify-between items-center gap-4">

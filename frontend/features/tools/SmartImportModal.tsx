@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Macro, SmartImportConfig, ImportFieldMapping } from '../../types/index';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { X, Upload, FileSpreadsheet, FileCode, CheckCircle, ArrowRight, Save, Database, AlertCircle } from 'lucide-react';
@@ -16,6 +17,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
   targetTableId,
   onImportCompleted
 }) => {
+  const { t } = useTranslation();
   const { tables, updateTable } = useProjectStore();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);

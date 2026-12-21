@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Table } from '../../../../types/index';
 
@@ -19,14 +20,15 @@ export const SplitViewList: React.FC<SplitViewListProps> = ({
   formSettings,
   sourceTable,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="w-1/3 border-r border-slate-200 overflow-y-auto bg-slate-50/50" id="form-split-view-list">
       {isCreating && (
         <div className="p-3 border-b border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-l-emerald-600">
           <div className="font-bold text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
-            <Plus size={14} className="text-emerald-600" /> [Neuer Datensatz]
+            <Plus size={14} className="text-emerald-600" /> [{t('forms.view.newRecord')}]
           </div>
-          <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5 font-medium">Wird jetzt eingegeben...</div>
+          <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5 font-medium">{t('forms.view.enteringNow')}</div>
         </div>
       )}
       {data.map((row, idx) => {
@@ -59,7 +61,7 @@ export const SplitViewList: React.FC<SplitViewListProps> = ({
             }`}
           >
             <div className="font-semibold text-sm text-slate-700 truncate">
-              {mainField ? String(row[mainField.name] ?? '') || `Datensatz #${idx + 1}` : `Datensatz #${idx + 1}`}
+              {mainField ? String(row[mainField.name] ?? '') || t('forms.view.recordNumber', { num: idx + 1 }) : t('forms.view.recordNumber', { num: idx + 1 })}
             </div>
             <div className="text-xs text-slate-400 mt-1">
               {subField ? `${subField.name}: ${row[subField.name] ?? ''}` : `Index: ${idx}`}
@@ -68,7 +70,7 @@ export const SplitViewList: React.FC<SplitViewListProps> = ({
         );
       })}
       {data.length === 0 && !isCreating && (
-        <div className="p-4 text-center text-xs text-slate-400">Keine Daten</div>
+        <div className="p-4 text-center text-xs text-slate-400">{t('forms.view.noDataShort')}</div>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { User, Code, Play, Trash, Info } from 'lucide-react';
 import { SchemaCommit } from './types';
 
@@ -23,6 +24,7 @@ export const VersionControlDetails: React.FC<VersionControlDetailsProps> = ({
   handleCheckoutCommit,
   handleDeleteCommit,
 }) => {
+  const { t } = useTranslation();
   if (!selectedCommit) {
     return (
       <div className="flex-grow flex items-center justify-center text-slate-400 italic text-sm">

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Form, Table, Query, FormElement, Relationship } from '../../types/index';
 import { Monitor } from 'lucide-react';
 import { LinkSubformModal } from './components/LinkSubformModal';
@@ -35,6 +36,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
   onFormChange,
   actionTrigger
 }) => {
+  const { t } = useTranslation();
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [showLookupModal, setShowLookupModal] = useState(false);
   const [showCodeExport, setShowCodeExport] = useState(false);
@@ -243,12 +245,12 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
               <div className="flex gap-4 items-center">
                 <span>{form.name}</span>
                 <div className="flex bg-black/20 rounded p-1">
-                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('layout'); }} className={`px-3 py-1 rounded text-sm transition-colors ${activeTab === 'layout' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}>Layout</button>
-                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('validation'); }} className={`px-3 py-1 rounded text-sm transition-colors flex items-center gap-1 ${activeTab === 'validation' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}><Monitor size={14} /> UX &amp; Logik</button>
+                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('layout'); }} className={`px-3 py-1 rounded text-sm transition-colors ${activeTab === 'layout' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}>{t('forms.designer.layoutTab')}</button>
+                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('validation'); }} className={`px-3 py-1 rounded text-sm transition-colors flex items-center gap-1 ${activeTab === 'validation' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}><Monitor size={14} /> {t('forms.designer.uxLogicTab')}</button>
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={(e) => { e.stopPropagation(); onFormChange({ ...form, mode: form.mode === 'edit' ? 'readonly' : 'edit' }); }} className="text-xs bg-slate-700 px-2 py-1 rounded">{form.mode === 'edit' ? 'Modus: Bearbeiten' : 'Modus: Lesen'}</button>
+                <button onClick={(e) => { e.stopPropagation(); onFormChange({ ...form, mode: form.mode === 'edit' ? 'readonly' : 'edit' }); }} className="text-xs bg-slate-700 px-2 py-1 rounded">{form.mode === 'edit' ? t('forms.designer.modeEdit') : t('forms.designer.modeRead')}</button>
               </div>
             </div>
             <div className="flex-1 overflow-auto relative">
@@ -280,7 +282,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                       onAddAccordionSection={(accId) => updateFormLayout(form, (l) => { const acc = findElement(l, accId); if (acc) { if (!acc.children) acc.children = []; acc.children.push({ id: 'collapse_' + crypto.randomUUID(), type: 'collapse_section', label: 'Neue Sektion', isExpanded: true, children: [] }); } }, onFormChange)}
                     />
                   ) : (
-                    <div className="text-slate-400 text-center mt-20">Kein Layout.</div>
+                    <div className="text-slate-400 text-center mt-20">{t('forms.common.noLayout')}</div>
                   )}
                 </div>
               ) : (

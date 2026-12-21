@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, 
   XAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell 
@@ -18,6 +19,7 @@ export const ChartViewPreview: React.FC<ChartViewPreviewProps> = ({
   configObj,
   mockRows
 }) => {
+  const { t } = useTranslation();
   const chartData = mockRows.map(row => {
     const newRow = { ...row };
     if (configObj.series) {

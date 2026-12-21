@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 
 interface RoadmapCustomTaskFormProps {
@@ -16,6 +17,7 @@ export const RoadmapCustomTaskForm: React.FC<RoadmapCustomTaskFormProps> = ({
   setCustomPhase,
   addCustomTask,
 }) => {
+  const { t } = useTranslation();
   return (
     <form onSubmit={addCustomTask} className="bg-slate-900/40 p-4 rounded-xl border border-slate-800/60 space-y-4">
       <h4 className="text-xs font-bold text-white flex items-center gap-1.5">

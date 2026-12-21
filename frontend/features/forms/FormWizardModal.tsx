@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query, Form, FormElement, Relationship } from '../../types/index';
 import { X, Layout, Columns, Layers, Info } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
@@ -17,9 +18,10 @@ export const FormWizardModal: React.FC<FormWizardModalProps> = ({
   onClose,
 }) => {
   const store = useProjectStore();
+  const { t } = useTranslation();
   const { relationships, forms, setForms } = store;
 
-  const [formName, setFormName] = useState('Neues Formular');
+  const [formName, setFormName] = useState(t('forms.wizard.newFormDefault'));
   const [source, setSource] = useState<string>(''); // "table:id" or "query:id"
   const [selectedSubforms, setSelectedSubforms] = useState<Record<string, boolean>>({});
 
@@ -138,7 +140,7 @@ export const FormWizardModal: React.FC<FormWizardModalProps> = ({
         const mainTabPage: FormElement = {
             id: 'tabpage_' + crypto.randomUUID(),
             type: 'tab_page',
-            label: 'Allgemein',
+            label: t('forms.wizard.generalTab'),
             children: sourceFields.map(f => {
                 const wType = getFieldWidgetType(f.id, f.name);
                 return {

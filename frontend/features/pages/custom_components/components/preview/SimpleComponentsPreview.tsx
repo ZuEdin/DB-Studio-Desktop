@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   TrendingUp, Users, DollarSign, Activity, Calendar, Percent, Award, ShoppingCart 
 } from 'lucide-react';
@@ -14,6 +15,7 @@ export const SimpleComponentsPreview: React.FC<SimpleComponentsPreviewProps> = (
   configObj,
   mockRows
 }) => {
+  const { t } = useTranslation();
   if (componentType === 'text') {
     return (
       <div className="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">

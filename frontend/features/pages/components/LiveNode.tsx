@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent } from '../../../types/index';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { executeSelectQuery } from '../../queries/utils/queryExecution';
@@ -30,6 +31,7 @@ interface LiveNodeProps {
 }
 
 export const LiveNode: React.FC<LiveNodeProps> = ({ node, context }) => {
+    const { t } = useTranslation();
     const { queries, tables, relationships, pages, forms, updateTable, customComponents = [] } = useProjectStore();
     const { params, setParam } = useContext(PageParamsContext);
     const { openFormModal, showConfirm, navigate, openMacroModal, openSmartImportModal, activeRole } = useContext(PageViewContext);

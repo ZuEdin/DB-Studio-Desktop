@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Code } from 'lucide-react';
 
 interface VersionControlJsonModalProps {
@@ -10,6 +11,7 @@ export const VersionControlJsonModal: React.FC<VersionControlJsonModalProps> = (
   showJsonModal,
   onClose,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-slate-900 rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] flex flex-col border border-slate-200 dark:border-slate-800">
@@ -23,7 +25,7 @@ export const VersionControlJsonModal: React.FC<VersionControlJsonModalProps> = (
             onClick={onClose}
             className="text-slate-400 hover:text-slate-600 text-xs font-bold"
           >
-            Schließen
+            {t('tools.common.close')}
           </button>
         </div>
         <div className="flex-1 overflow-auto p-4 bg-slate-950 text-slate-200 font-mono text-xs leading-relaxed rounded-b-lg">

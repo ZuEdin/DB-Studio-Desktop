@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Form, Table, FormElement, FormPrintSettings } from '../../../types/index';
 import { Printer, Download, X, Copy, Check, FileText, Settings2, Layout, Building2, Calendar, User, Eye } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -24,6 +25,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
   allTables = [],
   allForms = [],
 }) => {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState<FormPrintSettings>({
     paperFormat: 'a4',
     orientation: 'portrait',
@@ -55,7 +57,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
       const val = currentRecord[fieldName] ?? currentRecord[el.fieldId] ?? '';
       printableFields.push({
         label,
-        value: typeof val === 'boolean' ? (val ? 'Ja' : 'Nein') : String(val ?? ''),
+        value: typeof val === 'boolean' ? (val ? t('forms.common.yes') : t('forms.common.no')) : String(val ?? ''),
         width: el.width,
         type: el.widgetType || fieldObj?.type,
       });
@@ -72,7 +74,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
       const val = currentRecord[f.name];
       printableFields.push({
         label: f.name,
-        value: typeof val === 'boolean' ? (val ? 'Ja' : 'Nein') : String(val ?? ''),
+        value: typeof val === 'boolean' ? (val ? t('forms.common.yes') : t('forms.common.no')) : String(val ?? ''),
         type: f.type,
       });
     });

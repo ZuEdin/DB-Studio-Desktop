@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Plus, Trash2, Filter, ArrowUpDown, Eye, Search, Sparkles, Tag, Sliders, CheckCircle2 
 } from 'lucide-react';
@@ -29,6 +30,7 @@ export const FilterAndDisplayProperties: React.FC<FilterAndDisplayPropertiesProp
   queries,
   pages,
 }) => {
+  const { t } = useTranslation();
   const props = selectedNode.props || {};
 
   // Retrieve available columns from selected dataSource

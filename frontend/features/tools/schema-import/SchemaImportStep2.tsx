@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, Database } from 'lucide-react';
 import { Table } from '../../../types/index';
 
@@ -11,6 +12,7 @@ export const SchemaImportStep2: React.FC<SchemaImportStep2Props> = ({
   detectedFormat,
   parsedTables,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex-1 p-6 flex flex-col gap-4 overflow-y-auto">
       <div className="bg-white rounded-lg p-4 border border-slate-200 shadow-sm shrink-0 flex items-center justify-between">

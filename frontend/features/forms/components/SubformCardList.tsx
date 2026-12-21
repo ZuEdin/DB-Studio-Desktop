@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Edit2, Trash2, LayoutGrid, CheckCircle2 } from 'lucide-react';
 import { Table, Form } from '../../../types/index';
 
@@ -29,6 +30,7 @@ export const SubformCardList: React.FC<SubformCardListProps> = ({
   onDeleteRecord,
   onAddRecord,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="w-full space-y-3">
       <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -51,7 +53,7 @@ export const SubformCardList: React.FC<SubformCardListProps> = ({
 
       {dataRows.length === 0 ? (
         <div className="p-6 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-950/40">
-          <p className="text-slate-400 text-xs mb-2">Keine Einträge vorhanden.</p>
+          <p className="text-slate-400 text-xs mb-2">{t('forms.common.noData')}</p>
           {!isReadOnly && canAdd && (
             <button
               type="button"
@@ -107,7 +109,7 @@ export const SubformCardList: React.FC<SubformCardListProps> = ({
                       onClick={() => onEditRecord(rowItem)}
                       className="text-xs text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 px-2 py-1 rounded font-semibold flex items-center gap-1 transition-colors"
                     >
-                      <Edit2 size={12} /> Bearbeiten
+                      <Edit2 size={12} /> {t('forms.common.edit')}
                     </button>
                   )}
                   {canDelete && (
@@ -116,7 +118,7 @@ export const SubformCardList: React.FC<SubformCardListProps> = ({
                       onClick={() => onDeleteRecord(rowItem)}
                       className="text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2 py-1 rounded font-semibold flex items-center gap-1 transition-colors"
                     >
-                      <Trash2 size={12} /> Löschen
+                      <Trash2 size={12} /> {t('forms.common.delete')}
                     </button>
                   )}
                 </div>

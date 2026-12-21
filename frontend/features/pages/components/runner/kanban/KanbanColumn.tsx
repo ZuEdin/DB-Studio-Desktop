@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { KanbanCard } from './KanbanCard';
 import { getNestedValueCaseInsensitive } from '../../../utils/pageViewUtils';
 
@@ -62,6 +63,7 @@ export const KanbanColumn: React.FC<KanbanColumnProps> = ({
     onPromoteToMainTask,
     layoutMode = 'columns',
 }) => {
+    const { t } = useTranslation();
     // Recursive function to render a card and all its children down the tree
     const renderCardAndChildren = (row: any, depth: number = 0) => {
         const rowId = row.id !== undefined && row.id !== null ? row.id : (row.Id !== undefined && row.Id !== null ? row.Id : null);

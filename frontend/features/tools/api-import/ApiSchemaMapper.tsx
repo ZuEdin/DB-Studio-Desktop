@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Field } from '../../../types/index';
 import { inferFieldType } from '../../../utils/apiImportHelper';
 
@@ -19,6 +20,7 @@ export const ApiSchemaMapper: React.FC<ApiSchemaMapperProps> = ({
   setSchemaOverrides,
   data,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="p-4 h-full overflow-auto bg-slate-50">
       <h3 className="text-lg font-bold text-slate-700 mb-2">Schema & Datentyp Mapping</h3>

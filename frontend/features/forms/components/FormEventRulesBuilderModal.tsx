@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Zap,
   Plus,
@@ -42,6 +43,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
   reports = [],
   onSaveForm,
 }) => {
+  const { t } = useTranslation();
   const [rules, setRules] = useState<FormEventHandler[]>(() => form.eventHandlers || []);
   const [selectedRuleId, setSelectedRuleId] = useState<string | null>(
     form.eventHandlers && form.eventHandlers.length > 0 ? form.eventHandlers[0].id : null
@@ -144,13 +146,13 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
             </div>
             <div>
               <h3 className="font-bold text-base flex items-center gap-2">
-                No-Code Formular-Ereignissteuerung &amp; Automatisierung
+                {t('forms.modals.eventRulesTitle')}
                 <span className="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/40">
-                  Access VBA &amp; Macro Alternative
+                  {t('forms.modals.eventRulesBadge')}
                 </span>
               </h3>
               <p className="text-xs text-slate-400">
-                Regelbasierte Aktionen beim Laden, Speichern, Validieren oder Ändern von Feldern ohne Code
+                {t('forms.modals.eventRulesSubtitle')}
               </p>
             </div>
           </div>

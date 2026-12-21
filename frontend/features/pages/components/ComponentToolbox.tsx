@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponentType } from '../../../types/index';
 import { 
   Square, Columns, Rows, CreditCard, LayoutTemplate, Layers, 
@@ -15,6 +16,7 @@ interface ComponentToolboxProps {
 }
 
 export const ComponentToolbox: React.FC<ComponentToolboxProps> = ({ onOpenTemplates }) => {
+  const { t } = useTranslation();
   const { queries, tables, customComponents = [] } = useProjectStore();
   const ui = useUIStore();
   const [searchTerm, setSearchTerm] = useState('');

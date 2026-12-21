@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Form, Table, Query } from '../../types/index';
 import { Plus, ShieldAlert } from 'lucide-react';
 import { useFormViewState } from './hooks/useFormViewState';
@@ -61,6 +62,7 @@ export const FormView: React.FC<FormViewProps> = (props) => {
   } = props;
 
   const { relationships } = useProjectStore();
+  const { t } = useTranslation();
   const state = useFormViewState(props);
 
   const headerColorClass = isSubform
@@ -135,22 +137,21 @@ export const FormView: React.FC<FormViewProps> = (props) => {
                   <div className="flex items-center gap-2">
                     <Plus size={16} className="text-emerald-600 shrink-0" />
                     <span>
-                      <strong>Neuer Datensatz:</strong> Bitte die Felder ausfüllen und unten auf{' '}
-                      <strong>Datensatz Speichern</strong> klicken.
+                      <strong>{t('forms.view.newRecord')}:</strong> {t('forms.view.newRecordHint')}
                     </span>
                   </div>
                   <button
                     onClick={state.cancelCreate}
                     className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white font-bold underline text-xs shrink-0"
                   >
-                    Abbrechen
+                    {t('forms.common.cancel')}
                   </button>
                 </div>
               )}
               {state.activeFilters.length > 0 && (
                 <div className="mb-4 px-3 py-2 bg-blue-50/90 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 rounded-lg text-xs flex flex-wrap items-center gap-2 shadow-2xs">
                   <span className="font-bold text-blue-900 dark:text-blue-300">
-                    {state.filterEnabled ? 'Aktive Filter' : 'Filter (deaktiviert)'}
+                    {state.filterEnabled ? t('forms.view.activeFilters') : t('forms.view.filtersDisabled')}
                   </span>
                   {state.activeFilters.map((f, idx) => (
                     <span
@@ -166,17 +167,17 @@ export const FormView: React.FC<FormViewProps> = (props) => {
                 form.layout ? (
                   elementRenderer(form.layout)
                 ) : (
-                  <div>Kein Layout definiert.</div>
+                  <div>{t('forms.common.noLayout')}</div>
                 )
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-slate-400">
-                  <p className="mb-4">Keine Daten vorhanden.</p>
+                  <p className="mb-4">{t('forms.common.noData')}</p>
                   {!state.isReadOnly && !state.isCreating && (
                     <button
                       onClick={state.startCreate}
                       className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow-sm transition-all"
                     >
-                      <Plus size={16} /> Ersten Datensatz anlegen
+                      <Plus size={16} /> {t('forms.view.createFirstRecord')}
                     </button>
                   )}
                 </div>

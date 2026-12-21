@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Edit3, X, CheckCircle2 } from 'lucide-react';
 
 interface CalendarFormModalProps {
@@ -20,6 +21,7 @@ export const CalendarFormModal: React.FC<CalendarFormModalProps> = ({
   onClose,
   onSubmit
 }) => {
+  const { t } = useTranslation();
   if (!isOpen || !linkedTable) return null;
 
   const isAdd = mode === 'add';

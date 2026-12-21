@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Server, HelpCircle, Play } from 'lucide-react';
 
 interface LiveDatabaseSyncStep1ConnectProps {
@@ -40,6 +41,7 @@ export const LiveDatabaseSyncStep1Connect: React.FC<LiveDatabaseSyncStep1Connect
   setSsl,
   handleConnect,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm space-y-4">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-850">

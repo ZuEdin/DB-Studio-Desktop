@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Shield, Sparkles, Users } from 'lucide-react';
 import { Form, FormElement, Table } from '../../../../types/index';
 import { CalculatedFormulaSection } from './CalculatedFormulaSection';
@@ -36,6 +37,7 @@ export const FieldWidgetSection: React.FC<FieldWidgetSectionProps> = ({
   onLookupPropertyChange,
   onShowLookupModal,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="border p-3 rounded bg-slate-50 space-y-3">
       <div>

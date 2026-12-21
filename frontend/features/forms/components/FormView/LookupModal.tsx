@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, ExternalLink } from 'lucide-react';
 import { Form, Table, Query } from '../../../../types/index';
 
@@ -33,6 +34,7 @@ export const LookupModal: React.FC<LookupModalProps> = ({
   handleQuickCreateSave,
   FormViewComponent,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen || !lookupModal) return null;
   const targetTable = allTables.find((t) => t.id === lookupModal.targetTableId);
   if (!targetTable) return null;
@@ -67,7 +69,7 @@ export const LookupModal: React.FC<LookupModalProps> = ({
       <div className="bg-white w-full max-w-3xl h-[85vh] rounded-xl shadow-2xl flex flex-col overflow-hidden relative border border-slate-300">
         <div className="flex justify-between items-center bg-slate-100 p-2 px-4 border-b border-slate-200 shrink-0">
           <span className="text-sm font-bold text-slate-600 flex items-center gap-2">
-            <ExternalLink size={14} /> Quick Create: {targetTable.name}
+            <ExternalLink size={14} /> {t('forms.view.quickCreate', { name: targetTable.name })}
           </span>
           <button onClick={onClose} className="p-1 hover:bg-slate-200 rounded text-slate-500">
             <X size={18} />

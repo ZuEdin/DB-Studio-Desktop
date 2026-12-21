@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Form, FormElement } from '../../../types/index';
 import {
   Columns, Layout, ChevronsUpDown, GripVertical, Plus, BookOpen, Calculator,
@@ -21,6 +22,7 @@ export const FormToolboxSidebar: React.FC<FormToolboxSidebarProps> = ({
   onFormChange,
   onOpenCodeExport
 }) => {
+  const { t } = useTranslation();
   const addLayoutElement = (newEl: FormElement) => {
     updateFormLayout(
       form,
@@ -59,8 +61,8 @@ export const FormToolboxSidebar: React.FC<FormToolboxSidebarProps> = ({
             type: 'tabs',
             className: 'my-4',
             children: [
-              { id: 'tabpage_' + crypto.randomUUID(), type: 'tab_page', label: 'Registerkarte 1', children: [] },
-              { id: 'tabpage_' + crypto.randomUUID(), type: 'tab_page', label: 'Registerkarte 2', children: [] }
+              { id: 'tabpage_' + crypto.randomUUID(), type: 'tab_page', label: t('forms.designer.tabPage1'), children: [] },
+              { id: 'tabpage_' + crypto.randomUUID(), type: 'tab_page', label: t('forms.designer.tabPage2'), children: [] }
             ]
           })}
           className="bg-emerald-50 border border-emerald-300 p-2 rounded-lg cursor-grab text-xs flex items-center justify-between text-emerald-950 hover:bg-emerald-100 font-bold shadow-xs transition-colors"

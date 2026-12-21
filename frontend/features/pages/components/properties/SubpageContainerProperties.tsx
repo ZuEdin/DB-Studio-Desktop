@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Trash2, Layers, Sparkles, ArrowRight, Link, HelpCircle } from 'lucide-react';
 import { PageComponent, CustomPage } from '../../../../types';
 
@@ -13,6 +14,7 @@ export const SubpageContainerProperties: React.FC<SubpageContainerPropertiesProp
   updateSelectedNodeProps,
   pages,
 }) => {
+  const { t } = useTranslation();
   const mappings = selectedNode.props.parameterMappings || [];
   const targetSubPageId = selectedNode.props.subPageId;
   const targetSubPage = pages.find(p => p.id === targetSubPageId);

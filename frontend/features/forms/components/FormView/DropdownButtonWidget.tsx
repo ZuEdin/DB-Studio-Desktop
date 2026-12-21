@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Form, Table, FormElement, Query, getWidthClasses } from '../../../../types/index';
 import { ChevronDown, Zap } from 'lucide-react';
 import { executeMacro, getSavedMacros } from '../../../logic/MacroEngine';
@@ -23,6 +24,7 @@ export const DropdownButtonWidget: React.FC<DropdownButtonWidgetProps> = ({
   onTableChange,
   setSubformModal,
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -91,14 +93,14 @@ export const DropdownButtonWidget: React.FC<DropdownButtonWidgetProps> = ({
           'bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-4 rounded-lg shadow-sm transition-colors cursor-pointer inline-flex items-center gap-2'
         }
       >
-        <span>{el.label || 'Aktionen'}</span>
+        <span>{el.label || t('forms.common.actions')}</span>
         <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
         <div className="absolute right-0 sm:left-0 mt-1.5 w-56 rounded-lg bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-[150] animate-in fade-in zoom-in-95 duration-100">
           {items.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-slate-400 italic">Keine Optionen vorhanden</div>
+            <div className="px-3 py-2 text-xs text-slate-400 italic">{t('forms.view.noOptions')}</div>
           ) : (
             items.map((item) => (
               <button

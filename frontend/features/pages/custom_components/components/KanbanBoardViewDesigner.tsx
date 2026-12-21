@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders, Plus, Trash2 } from 'lucide-react';
 import { useProjectStore } from '../../../../stores/useProjectStore';
 
@@ -15,6 +16,7 @@ export const KanbanBoardViewDesigner: React.FC<KanbanBoardViewDesignerProps> = (
   tables,
   fields,
 }) => {
+  const { t } = useTranslation();
   const [newId, setNewId] = useState('');
   const [newLabel, setNewLabel] = useState('');
   const { customComponents = [] } = useProjectStore();

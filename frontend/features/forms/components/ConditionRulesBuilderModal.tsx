@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders, Plus, Trash2, Check, X, Shield, Eye, Lock } from 'lucide-react';
 import { Form, FormElement, Table } from '../../../types/index';
 
@@ -32,6 +33,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
   sourceTable,
   onSaveForm,
 }) => {
+  const { t } = useTranslation();
   const [rules, setRules] = useState<ConditionalRule[]>(() => (form as any).conditionalRules || []);
 
   if (!isOpen) return null;
@@ -67,8 +69,8 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
           <div className="flex items-center gap-2.5">
             <Sliders size={20} className="text-blue-400" />
             <div>
-              <h3 className="font-bold text-base">Visueller No-Code Regel-Builder</h3>
-              <p className="text-xs text-slate-400">Bedingte Sichtbarkeit, Pflichtfelder & Logik steuern</p>
+              <h3 className="font-bold text-base">{t('forms.modals.rulesTitle')}</h3>
+              <p className="text-xs text-slate-400">{t('forms.modals.rulesSubtitle')}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
@@ -81,14 +83,14 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
           {rules.length === 0 ? (
             <div className="text-center py-10 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950/40">
               <Eye size={32} className="mx-auto text-slate-400 mb-2" />
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Keine Regeln definiert</p>
-              <p className="text-xs text-slate-400 mb-4">Erstellen Sie bedingte Verhaltensregeln für Felder und Unterformulare.</p>
+              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{t('forms.modals.noRules')}</p>
+              <p className="text-xs text-slate-400 mb-4">{t('forms.modals.noRulesDesc')}</p>
               <button
                 type="button"
                 onClick={handleAddRule}
                 className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-xs inline-flex items-center gap-2 shadow-sm"
               >
-                <Plus size={14} /> Erste Regel hinzufügen
+                <Plus size={14} /> {t('forms.modals.addFirstRule')}
               </button>
             </div>
           ) : (
@@ -121,7 +123,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                   {/* Conditions List */}
                   <div className="space-y-2">
                     <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                      WENN (Bedingungen):
+                      {t('forms.modals.whenConditions')}
                     </span>
                     {rule.conditions.map((cond, cIdx) => (
                       <div key={cIdx} className="flex items-center gap-2 text-xs">

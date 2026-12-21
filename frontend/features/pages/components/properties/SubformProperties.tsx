@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent, Table } from '../../../../types';
 import { Layers, Plus, Trash2, Database, DollarSign } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export const SubformProperties: React.FC<SubformPropertiesProps> = ({
   updateSelectedNodeProps,
   tables,
 }) => {
+  const { t } = useTranslation();
   const props = selectedNode.props || {};
   const currentTable = tables.find(t => t.id === props.subTableId);
   const fields = currentTable ? currentTable.fields || [] : [];

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, BackendConfig } from '../../types/index';
 import { Users, ShieldAlert, Check, Copy, Code, HelpCircle, AlertTriangle, ArrowRight, Server, Database, Plus, Trash2 } from 'lucide-react';
 
@@ -10,6 +11,7 @@ interface MultiTenancyWizardProps {
 }
 
 export const MultiTenancyWizard: React.FC<MultiTenancyWizardProps> = ({ config, tables, onUpdateConfig, showMessage }) => {
+    const { t } = useTranslation();
     const [enabled, setEnabled] = useState(config.multiTenancy?.enabled || false);
     const [strategy, setStrategy] = useState<'discriminator' | 'database'>(config.multiTenancy?.strategy || 'discriminator');
     const [tenantField, setTenantField] = useState(config.multiTenancy?.tenantField || 'tenant_id');
@@ -29,14 +31,14 @@ export const MultiTenancyWizard: React.FC<MultiTenancyWizardProps> = ({ config, 
                 }
             });
         }
-        showMessage('Erfolg', 'Multi-Tenancy Konfiguration erfolgreich aktualisiert.', 'success');
+        showMessage(t('backend.common.success'), t('backend.multiTenancy.savedMsg'), 'success');
     };
 
     const handleCopy = (text: string) => {
         navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-        showMessage('Erfolg', 'SaaS Scaffold Code kopiert!', 'success');
+        showMessage(t('backend.common.success'), t('backend.multiTenancy.copiedMsg'), 'success');
     };
 
     const toggleTenantTable = (id: string) => {
@@ -205,9 +207,9 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
         <div className="h-full flex flex-col bg-slate-50 dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800">
             <div className="p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <Users size={20} className="text-amber-500" /> Multi-Tenant (SaaS) Architecture Setup
+                    <Users size={20} className="text-amber-500" /> {t('backend.multiTenancy.title')}
                 </h2>
-                <p className="text-xs text-slate-500">Konfigurieren Sie Mandantenfähigkeit für Ihre App. Wählen Sie zwischen logischer Trennung (Column) oder physischer Isolation (mehrere DBs).</p>
+                <p className="text-xs text-slate-500">{t('backend.multiTenancy.subtitle')}</p>
             </div>
 
             <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
@@ -216,8 +218,8 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                     {/* Master Switch */}
                     <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
                         <div>
-                            <h3 className="text-sm font-bold text-slate-800 dark:text-white">SaaS Mandantenfähigkeit (Multi-Tenancy) aktivieren</h3>
-                            <p className="text-xs text-slate-500 mt-1">Bereitet den Code für die sichere Bereitstellung für Hunderte separate Firmen/Kunden vor.</p>
+                            <h3 className="text-sm font-bold text-slate-800 dark:text-white">{t('backend.multiTenancy.enableTitle')}</h3>
+                            <p className="text-xs text-slate-500 mt-1">{t('backend.multiTenancy.enableDesc')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer select-none">
                             <input 
@@ -234,7 +236,7 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                         <>
                             {/* Strategy Select */}
                             <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
-                                <h3 className="text-sm font-bold text-slate-800 dark:text-white">Multi-Tenant Strategie auswählen</h3>
+                                <h3 className="text-sm font-bold text-slate-800 dark:text-white">{t('backend.multiTenancy.selectStrategy')}</h3>
                                 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div 
@@ -243,7 +245,7 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                                     >
                                         <div className="flex items-center gap-2 mb-2">
                                             <Database size={16} className="text-amber-500" />
-                                            <span className="text-xs font-bold text-slate-800 dark:text-white">Shared Schema (Logisch)</span>
+                                            <span className="text-xs font-bold text-slate-800 dark:text-white">{t('backend.multiTenancy.sharedSchemaTitle')}</span>
                                         </div>
                                         <p className="text-[11px] text-slate-500 leading-normal">
                                             Alle Mandanten teilen sich eine einzige Datenbank. Ein Diskriminator-Feld (z.B. <code className="font-mono bg-slate-100 p-0.5 text-red-500">tenant_id</code>) trennt die Daten. Günstig, extrem performant & einfach zu migrieren.
@@ -256,7 +258,7 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                                     >
                                         <div className="flex items-center gap-2 mb-2">
                                             <Server size={16} className="text-amber-500" />
-                                            <span className="text-xs font-bold text-slate-800 dark:text-white">Schema-per-Tenant / DB (Physisch)</span>
+                                            <span className="text-xs font-bold text-slate-800 dark:text-white">{t('backend.multiTenancy.dbPerTenantTitle')}</span>
                                         </div>
                                         <p className="text-[11px] text-slate-500 leading-normal">
                                             Jeder Kunde besitzt seine eigene relationale Datenbank. Höchste physische Datensicherheit und Isolation. Bestens geeignet für große Firmen-Lösungen oder strenge Compliance-Richtlinien.
@@ -268,11 +270,11 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                             {/* Options depending on Strategy */}
                             {strategy === 'discriminator' ? (
                                 <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
-                                    <h3 className="text-sm font-bold text-slate-800 dark:text-white">Shared Schema Optionen</h3>
+                                    <h3 className="text-sm font-bold text-slate-800 dark:text-white">{t('backend.multiTenancy.sharedOptionsTitle')}</h3>
                                     
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Diskriminator-Feld (Spalten-Name)</label>
+                                            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">{t('backend.multiTenancy.discriminatorField')}</label>
                                             <input 
                                                 type="text" 
                                                 value={tenantField} 
@@ -302,10 +304,10 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                             ) : (
                                 <div className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3 shadow-sm">
                                     <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5 text-amber-600">
-                                        <ShieldAlert size={16} /> Compliance & Sicherheits-Hinweis
+                                        <ShieldAlert size={16} /> {t('backend.multiTenancy.complianceTitle')}
                                     </h3>
                                     <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                                        Die DB-per-Tenant Strategie erzeugt dynamische Verbindungspools im Arbeitsspeicher des Node.js-Servers. Stellen Sie sicher, dass Ihre Hostings-Plattform genügend Dateihandles und offene Verbindungen (max_connections) unterstützt, da für jeden Tenant ein Mini-Pool erzeugt wird.
+                                        {t('backend.multiTenancy.complianceDesc')}
                                     </p>
                                 </div>
                             )}
@@ -316,7 +318,7 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                                     onClick={handleSaveConfig}
                                     className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow transition-colors"
                                 >
-                                    SaaS Struktur übernehmen
+                                    {t('backend.multiTenancy.applyBtn')}
                                 </button>
                             </div>
                         </>
@@ -333,7 +335,7 @@ export async function useDynamicTenantDb(req: MultiTenantRequest, res: Response,
                             onClick={() => handleCopy(generateCode())}
                             className="text-xs flex items-center gap-1 hover:text-white text-slate-400"
                         >
-                            {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+                            {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />} <span>{copied ? t('backend.common.copied') : t('backend.common.copy')}</span>
                         </button>
                     </div>
                     <div className="flex-grow p-4 overflow-y-auto font-mono text-[11px] leading-relaxed select-all bg-slate-950">

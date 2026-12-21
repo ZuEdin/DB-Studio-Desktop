@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ElectronSettings } from '../../types/index';
 import { X, Save, Server, AppWindow, Globe } from 'lucide-react';
 
@@ -10,6 +11,7 @@ interface ElectronSettingsModalProps {
 }
 
 export const ElectronSettingsModal: React.FC<ElectronSettingsModalProps> = ({ settings, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [includeBackend, setIncludeBackend] = useState(settings.includeBackend ?? true);
   const [bundleFrontend, setBundleFrontend] = useState(settings.bundleFrontend ?? true);
   const [targetUrl, setTargetUrl] = useState(settings.targetUrl ?? 'http://localhost:3000');
@@ -28,13 +30,13 @@ export const ElectronSettingsModal: React.FC<ElectronSettingsModalProps> = ({ se
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-lg border border-slate-300">
         <div className="flex justify-between items-center p-4 bg-slate-800 text-white border-b border-slate-700">
           <h2 className="text-lg font-bold flex items-center gap-2">
-             <AppWindow size={20} className="text-teal-400" /> Electron Konfiguration
+             <AppWindow size={20} className="text-teal-400" /> {t('backend.electronSettings.title')}
           </h2>
           <button onClick={onClose} className="text-slate-400 hover:text-white"><X size={20} /></button>
         </div>
         
         <div className="p-6 space-y-6">
-          <p className="text-sm text-slate-500">Definieren Sie die Architektur Ihrer Desktop-Anwendung.</p>
+          <p className="text-sm text-slate-500">{t('backend.electronSettings.subtitle')}</p>
 
           {/* Scenario 1: Backend Integration */}
           <div className="bg-slate-50 p-4 rounded border border-slate-200">
@@ -50,14 +52,14 @@ export const ElectronSettingsModal: React.FC<ElectronSettingsModalProps> = ({ se
                             onChange={e => setIncludeBackend(e.target.checked)}
                             className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
                         />
-                        Integriertes Backend (Node.js)
+                        {t('backend.electronSettings.integratedBackend')}
                     </label>
                     <p className="text-xs text-slate-500 mt-1">
-                        Soll die App einen eigenen lokalen Server (Express.js + DB) beinhalten? 
+                        {t('backend.electronSettings.integratedBackendDesc')} 
                         <br/>
-                        <span className="italic text-slate-400">Ja: Die App startet beim Öffnen im Hintergrund einen Server.</span>
+                        <span className="italic text-slate-400">{t('backend.electronSettings.integratedBackendYes')}</span>
                         <br/>
-                        <span className="italic text-slate-400">Nein: Die App greift nur auf externe APIs zu.</span>
+                        <span className="italic text-slate-400">{t('backend.electronSettings.integratedBackendNo')}</span>
                     </p>
                 </div>
              </div>
@@ -77,14 +79,14 @@ export const ElectronSettingsModal: React.FC<ElectronSettingsModalProps> = ({ se
                             onChange={e => setBundleFrontend(e.target.checked)}
                             className="rounded text-teal-600 focus:ring-teal-500 w-4 h-4"
                         />
-                        Frontend bündeln (Offline-fähig)
+                        {t('backend.electronSettings.bundleFrontend')}
                     </label>
                     <p className="text-xs text-slate-500 mt-1">
-                        Soll der React/Angular Code kompiliert und in die App integriert werden?
+                        {t('backend.electronSettings.bundleFrontendDesc')}
                         <br/>
-                        <span className="italic text-slate-400">Ja: App lädt lokale HTML-Dateien (schnell, offline).</span>
+                        <span className="italic text-slate-400">{t('backend.electronSettings.bundleFrontendYes')}</span>
                         <br/>
-                        <span className="italic text-slate-400">Nein: App fungiert als Browser für eine URL.</span>
+                        <span className="italic text-slate-400">{t('backend.electronSettings.bundleFrontendNo')}</span>
                     </p>
                 </div>
              </div>
@@ -92,7 +94,7 @@ export const ElectronSettingsModal: React.FC<ElectronSettingsModalProps> = ({ se
              {!bundleFrontend && (
                  <div className="mt-4 pl-12 animate-in fade-in slide-in-from-top-1">
                      <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1">
-                         <Globe size={12}/> Ziel-URL (z.B. Webserver)
+                         <Globe size={12}/> {t('backend.electronSettings.targetUrl')}
                      </label>
                      <input 
                         type="text" 
@@ -108,10 +110,10 @@ export const ElectronSettingsModal: React.FC<ElectronSettingsModalProps> = ({ se
 
         <div className="flex justify-end gap-3 p-4 bg-slate-50 border-t border-slate-200">
           <button onClick={onClose} className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2 rounded text-sm font-medium">
-            Abbrechen
+            {t('backend.common.cancel')}
           </button>
           <button onClick={handleSave} className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded text-sm font-medium flex items-center gap-2">
-              <Save size={16} /> Speichern
+              <Save size={16} /> {t('backend.common.save')}
           </button>
         </div>
       </div>

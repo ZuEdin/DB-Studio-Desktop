@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { CheckCircle2 } from 'lucide-react';
 
 interface LiveDatabaseSyncStep4CompletedProps {
@@ -8,6 +9,7 @@ interface LiveDatabaseSyncStep4CompletedProps {
 export const LiveDatabaseSyncStep4Completed: React.FC<LiveDatabaseSyncStep4CompletedProps> = ({
   setSyncStep,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 shadow-sm flex flex-col items-center justify-center text-center space-y-4">
       <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">

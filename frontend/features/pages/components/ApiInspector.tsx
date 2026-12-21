@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SelectQuery } from '../../../types/index';
 
 interface ApiInspectorProps {
@@ -7,6 +8,7 @@ interface ApiInspectorProps {
 }
 
 export const ApiInspector: React.FC<ApiInspectorProps> = ({ queries, tables }) => {
+    const { t } = useTranslation();
     const [selectedType, setSelectedType] = useState<'table' | 'query'>('table');
     const [selectedId, setSelectedId] = useState<string>('');
     const [mockData, setMockData] = useState<any[] | null>(null);

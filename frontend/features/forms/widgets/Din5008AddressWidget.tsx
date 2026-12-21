@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Mail, Building2, MapPin, CheckCircle } from 'lucide-react';
 
 export interface Din5008AddressData {
@@ -27,6 +28,7 @@ export const Din5008AddressWidget: React.FC<Din5008AddressWidgetProps> = ({
   isReadOnly = false,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const parsedData: Din5008AddressData = typeof value === 'string' && value.startsWith('{')
     ? (() => {
         try {

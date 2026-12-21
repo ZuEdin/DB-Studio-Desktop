@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Field, Query, SelectQuery } from '../../../types/index';
 import { X, GripVertical, ArrowRight, Check, Search, Plus, Trash2, AlignCenter, ArrowUpAZ, ArrowDownAZ } from 'lucide-react';
 
@@ -30,6 +31,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
   onSave,
   onClose,
 }) => {
+  const { t } = useTranslation();
   // Map tables and queries into a unified data structure
   const dataSources = React.useMemo(() => {
     const tableSources = allTables.map(t => ({

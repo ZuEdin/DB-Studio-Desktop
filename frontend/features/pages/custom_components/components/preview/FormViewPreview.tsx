@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface FormViewPreviewProps {
   configObj: any;
@@ -9,6 +10,7 @@ export const FormViewPreview: React.FC<FormViewPreviewProps> = ({
   configObj,
   forms
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl space-y-4">
       <div className="flex justify-between items-center pb-2 border-b dark:border-slate-800">

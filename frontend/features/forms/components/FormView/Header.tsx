@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, X, Printer } from 'lucide-react';
 
 interface HeaderProps {
@@ -22,6 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenPrintModal,
   headerColorClass,
 }) => {
+  const { t } = useTranslation();
   if (hideHeader) return null;
 
   return (
@@ -30,7 +32,7 @@ export const Header: React.FC<HeaderProps> = ({
         <span>{formName}</span>
         {isCreating && (
           <span className="bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-            <Plus size={12} strokeWidth={3} /> Neuer Datensatz
+            <Plus size={12} strokeWidth={3} /> {t('forms.view.newRecord')}
           </span>
         )}
       </div>
@@ -44,17 +46,17 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenPrintModal}
             className="flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-2.5 py-1 rounded transition-colors shadow-2xs"
-            title="Drucken / PDF-Export"
+            title={t('forms.view.printPdfTooltip')}
           >
             <Printer size={14} />
-            <span className="hidden sm:inline">Drucken</span>
+            <span className="hidden sm:inline">{t('forms.common.print')}</span>
           </button>
         )}
         {!!onClose && (
           <button
             onClick={onClose}
             className="text-white/70 hover:text-white p-1 rounded transition-colors"
-            title="Schließen"
+            title={t('forms.common.close')}
           >
             <X size={18} />
           </button>

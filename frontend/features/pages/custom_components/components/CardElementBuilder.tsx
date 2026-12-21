@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { LayoutGrid, Plus, ArrowUpDown, Trash2 } from 'lucide-react';
 
 interface CardElementBuilderProps {
@@ -12,6 +13,7 @@ export const CardElementBuilder: React.FC<CardElementBuilderProps> = ({
   updateVisualConfig,
   fields,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3 pt-4 border-t border-slate-100">
       <div className="flex justify-between items-center">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { CustomPage, PageComponent } from '../../../types/index';
 import { 
   Trash2, Layers, LayoutTemplate, Database 
@@ -36,6 +37,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
   updateSelectedNodeProps,
   setShowDeleteConfirm,
 }) => {
+  const { t } = useTranslation();
   const { queries, tables, pages, forms, customComponents = [] } = useProjectStore();
 
   const rolesTable = tables.find(t => t.name === 'sys_roles');

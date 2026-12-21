@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Upload, Database, RefreshCw, AlertCircle } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -6,6 +7,7 @@ import { Table, Field } from '../../../types/index';
 import { inferFieldType } from '../../../utils/apiImportHelper';
 
 export const AccessImportSection: React.FC = () => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 

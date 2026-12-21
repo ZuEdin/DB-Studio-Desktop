@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, Plus, Trash2, Hash, ArrowUpDown, CheckCircle, AlertCircle } from 'lucide-react';
 
 export interface MeasurementRow {
@@ -56,6 +57,7 @@ export const MeasurementGridWidget: React.FC<MeasurementGridWidgetProps> = ({
   defaultUnit = 'm²',
   onChange,
 }) => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<MeasurementRow[]>(() => {
     if (value) {
       if (Array.isArray(value)) return value;

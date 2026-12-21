@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { Filter, ArrowUp, ArrowDown, RotateCcw } from 'lucide-react';
 
@@ -23,6 +24,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
   setFilterEnabled,
   setActiveSort,
 }) => {
+  const { t } = useTranslation();
   return createPortal(
     <div
       style={{ top: y, left: x }}
@@ -31,7 +33,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
       id="form-context-menu"
     >
       <div className="px-3 py-1.5 border-b border-slate-100 dark:border-slate-700 text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
-        Filter & Sortieren
+        {t('forms.view.filterSort')}
       </div>
       <button
         onClick={() => {
@@ -45,7 +47,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 font-medium"
       >
         <Filter size={14} className="text-indigo-600" />
-        <span>Filtern nach Auswahl (="{value !== null && value !== undefined ? String(value) : ''}")</span>
+        <span>{t('forms.view.filterEquals', { val: value !== null && value !== undefined ? String(value) : '' })}</span>
       </button>
       <button
         onClick={() => {
@@ -59,7 +61,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 font-medium"
       >
         <Filter size={14} className="text-rose-600" />
-        <span>Filter ausschließen (&ne; "{value !== null && value !== undefined ? String(value) : ''}")</span>
+        <span>{t('forms.view.filterNotEquals', { val: value !== null && value !== undefined ? String(value) : '' })}</span>
       </button>
       <div className="border-t border-slate-100 dark:border-slate-700 my-1"></div>
       <button
@@ -70,7 +72,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 font-medium"
       >
         <ArrowUp size={14} className="text-emerald-600" />
-        <span>Aufsteigend sortieren ({fieldName})</span>
+        <span>{t('forms.view.sortAsc', { field: fieldName })}</span>
       </button>
       <button
         onClick={() => {
@@ -80,7 +82,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 font-medium"
       >
         <ArrowDown size={14} className="text-amber-600" />
-        <span>Absteigend sortieren ({fieldName})</span>
+        <span>{t('forms.view.sortDesc', { field: fieldName })}</span>
       </button>
       <div className="border-t border-slate-100 dark:border-slate-700 my-1"></div>
       <button
@@ -91,7 +93,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 font-medium"
       >
         <RotateCcw size={14} className="text-slate-500" />
-        <span>Filter für {fieldName} entfernen</span>
+        <span>{t('forms.view.removeFilterFor', { field: fieldName })}</span>
       </button>
       <button
         onClick={() => {
@@ -102,7 +104,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 text-rose-600 dark:text-rose-400 flex items-center gap-2 font-medium"
       >
         <RotateCcw size={14} />
-        <span>Alle Filter & Sortierungen löschen</span>
+        <span>{t('forms.view.clearAllFilters')}</span>
       </button>
     </div>,
     document.body

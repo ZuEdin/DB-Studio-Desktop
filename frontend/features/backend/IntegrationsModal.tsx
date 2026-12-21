@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { IntegrationsConfig, SsoConfig, WebhookConfig, StorageConfig, AiIntegrationConfig, CollaborationConfig } from '../../types/index';
 import { X, Save, HardDrive, Key, CloudLightning, Plus, Trash2, Bot, MessageCircle, Wifi } from 'lucide-react';
 
@@ -10,6 +11,7 @@ interface IntegrationsModalProps {
 }
 
 export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'storage' | 'sso' | 'webhooks' | 'ai' | 'chat'>('storage');
   
   const [storage, setStorage] = useState<StorageConfig>(config?.storage || { provider: 'local' });
@@ -61,14 +63,14 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
         <div className="flex justify-between items-center p-5 bg-slate-900 text-white shrink-0">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-               <CloudLightning size={24} className="text-yellow-400"/> Integrations Hub
+               <CloudLightning size={24} className="text-yellow-400"/> {t('backend.integrations.title')}
             </h2>
-            <p className="text-slate-400 text-sm mt-1">Verbinden Sie Ihre App mit der Außenwelt.</p>
+            <p className="text-slate-400 text-sm mt-1">{t('backend.integrations.subtitle')}</p>
           </div>
           <button 
             onClick={onClose} 
             className="text-slate-400 hover:text-white p-1 rounded-md hover:bg-slate-800 transition-colors"
-            title="Schließen (Esc)"
+            title={t('backend.common.closeEsc')}
           >
             <X size={24} />
           </button>
@@ -81,31 +83,31 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                     onClick={() => setActiveTab('storage')}
                     className={`w-full text-left p-3 rounded flex items-center gap-3 transition-colors ${activeTab === 'storage' ? 'bg-white shadow text-blue-600 font-bold border border-slate-200' : 'text-slate-600 hover:bg-slate-200'}`}
                 >
-                    <HardDrive size={18} /> Datei-Speicher
+                    <HardDrive size={18} /> {t('backend.integrations.tabStorage')}
                 </button>
                 <button 
                     onClick={() => setActiveTab('sso')}
                     className={`w-full text-left p-3 rounded flex items-center gap-3 transition-colors ${activeTab === 'sso' ? 'bg-white shadow text-blue-600 font-bold border border-slate-200' : 'text-slate-600 hover:bg-slate-200'}`}
                 >
-                    <Key size={18} /> Single Sign-On (SSO)
+                    <Key size={18} /> {t('backend.integrations.tabSso')}
                 </button>
                 <button 
                     onClick={() => setActiveTab('webhooks')}
                     className={`w-full text-left p-3 rounded flex items-center gap-3 transition-colors ${activeTab === 'webhooks' ? 'bg-white shadow text-blue-600 font-bold border border-slate-200' : 'text-slate-600 hover:bg-slate-200'}`}
                 >
-                    <CloudLightning size={18} /> Webhooks & Zapier
+                    <CloudLightning size={18} /> {t('backend.integrations.tabWebhooks')}
                 </button>
                 <button 
                     onClick={() => setActiveTab('ai')}
                     className={`w-full text-left p-3 rounded flex items-center gap-3 transition-colors ${activeTab === 'ai' ? 'bg-white shadow text-purple-600 font-bold border border-slate-200' : 'text-slate-600 hover:bg-slate-200'}`}
                 >
-                    <Bot size={18} /> AI & Intelligence
+                    <Bot size={18} /> {t('backend.integrations.tabAi')}
                 </button>
                 <button 
                     onClick={() => setActiveTab('chat')}
                     className={`w-full text-left p-3 rounded flex items-center gap-3 transition-colors ${activeTab === 'chat' ? 'bg-white shadow text-green-600 font-bold border border-slate-200' : 'text-slate-600 hover:bg-slate-200'}`}
                 >
-                    <MessageCircle size={18} /> Realtime & Chat
+                    <MessageCircle size={18} /> {t('backend.integrations.tabChat')}
                 </button>
             </div>
 
@@ -115,19 +117,19 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                 {activeTab === 'storage' && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="bg-blue-50 border border-blue-200 p-4 rounded text-sm text-blue-800">
-                            Wählen Sie aus, wo hochgeladene Dateien (Bilder, Dokumente) gespeichert werden sollen.
+                            {t('backend.integrations.storageInfo')}
                         </div>
                         
                         <div>
-                            <label className="block font-bold text-slate-700 mb-2">Provider</label>
+                            <label className="block font-bold text-slate-700 mb-2">{t('backend.integrations.providerLabel')}</label>
                             <select 
                                 value={storage.provider}
                                 onChange={e => setStorage({ ...storage, provider: e.target.value as any })}
                                 className="w-full border p-2 rounded"
                             >
-                                <option value="local">Lokales Dateisystem (Uploads/)</option>
-                                <option value="s3">Amazon S3 (AWS)</option>
-                                <option value="azure">Azure Blob Storage</option>
+                                <option value="local">{t('backend.integrations.providerLocal')}</option>
+                                <option value="s3">{t('backend.integrations.providerS3')}</option>
+                                <option value="azure">{t('backend.integrations.providerAzure')}</option>
                             </select>
                         </div>
 
@@ -206,7 +208,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                 )}
                             </div>
                         ))}
-                        <button onClick={addSso} className="flex items-center gap-2 text-blue-600 font-bold text-sm hover:underline"><Plus size={16}/> Anbieter hinzufügen</button>
+                        <button onClick={addSso} className="flex items-center gap-2 text-blue-600 font-bold text-sm hover:underline"><Plus size={16}/> {t('backend.integrations.addProvider')}</button>
                     </div>
                 )}
 
@@ -272,7 +274,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                 </div>
                             </div>
                         ))}
-                        <button onClick={addWebhook} className="flex items-center gap-2 text-blue-600 font-bold text-sm hover:underline"><Plus size={16}/> Webhook hinzufügen</button>
+                        <button onClick={addWebhook} className="flex items-center gap-2 text-blue-600 font-bold text-sm hover:underline"><Plus size={16}/> {t('backend.integrations.addWebhook')}</button>
                     </div>
                 )}
 
@@ -413,10 +415,10 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
         {/* Footer */}
         <div className="flex justify-end gap-3 p-5 bg-slate-50 border-t border-slate-200 shrink-0">
           <button onClick={onClose} className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-6 py-2 rounded-lg text-sm font-medium transition-colors">
-            Abbrechen
+            {t('backend.common.cancel')}
           </button>
           <button onClick={handleSave} className="bg-slate-900 hover:bg-black text-white px-6 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-colors">
-            <Save size={18} /> Konfiguration speichern
+            <Save size={18} /> {t('backend.common.saveConfig')}
           </button>
         </div>
       </div>

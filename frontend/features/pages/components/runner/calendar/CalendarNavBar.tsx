@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CalendarViewType } from './types';
 import { formatMonthYear, getStartOfWeek } from './utils';
@@ -20,6 +21,7 @@ export const CalendarNavBar: React.FC<CalendarNavBarProps> = ({
   setToday,
   setCurrentView,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
       {/* Left Side: Period selector */}

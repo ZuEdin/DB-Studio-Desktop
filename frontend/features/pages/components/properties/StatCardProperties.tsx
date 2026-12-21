@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent } from '../../../../types';
 import { TrendingUp, DollarSign, Users, Award, Clock, Activity, Briefcase, Zap } from 'lucide-react';
 
@@ -11,6 +12,7 @@ export const StatCardProperties: React.FC<StatCardPropertiesProps> = ({
   selectedNode,
   updateSelectedNodeProps,
 }) => {
+  const { t } = useTranslation();
   const props = selectedNode.props || {};
 
   const colors = [

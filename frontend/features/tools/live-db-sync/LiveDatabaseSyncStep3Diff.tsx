@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders, Check, CheckCircle2 } from 'lucide-react';
 import { Table } from '../../../types/index';
 
@@ -29,6 +30,7 @@ export const LiveDatabaseSyncStep3Diff: React.FC<LiveDatabaseSyncStep3DiffProps>
   setSyncStep,
   handleApplySync,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex flex-col gap-4 min-h-0">
       <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-850">

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   CheckCircle2, 
   XCircle, 
@@ -36,6 +37,7 @@ export const E2eTestSuiteRunner: React.FC<E2eTestSuiteRunnerProps> = ({
   runnerStatus,
   onAppendLog,
 }) => {
+  const { t } = useTranslation();
   const [isRunningAll, setIsRunningAll] = useState(false);
   const [testCases, setTestCases] = useState<TestCase[]>([
     {
@@ -153,7 +155,7 @@ export const E2eTestSuiteRunner: React.FC<E2eTestSuiteRunnerProps> = ({
           className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
         >
           {isRunningAll ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}
-          <span>{isRunningAll ? 'Führe Test-Suite aus...' : 'Alle E2E-Tests starten'}</span>
+          <span>{isRunningAll ? t('backend.dbstudio.e2eRunning') : t('backend.dbstudio.e2eStart')}</span>
         </button>
       </div>
 

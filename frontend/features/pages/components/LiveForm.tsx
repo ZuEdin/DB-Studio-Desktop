@@ -1,4 +1,5 @@
 import React, { useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent } from '../../../types/index';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { FormView } from '../../forms/FormView';
@@ -13,6 +14,7 @@ interface LiveFormProps {
 }
 
 export const LiveForm: React.FC<LiveFormProps> = ({ node, context }) => {
+    const { t } = useTranslation();
     const { forms, tables, updateTable } = useProjectStore();
     const { params } = useContext(PageParamsContext);
 

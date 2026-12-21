@@ -308,10 +308,10 @@ Priorisierte Aufgabenliste für den Sprung von der funktionsstarken Beta zu eine
 - [x] `queries/` (`23 / 23` auf `useTranslation` umgestellt – u. a. `QueryDesignerView`)
 - [x] `tables/` (`28 / 28` auf `useTranslation` umgestellt – u. a. `TableView`, `TableDesigner`)
 - [x] `reports/` (`31 / 31` – 30 UI-Komponenten auf `useTranslation` umgestellt, `ReportDesignerModals.tsx` reiner Wrapper ohne UI-Texte; `reportsTranslations.ts` angelegt)
-- [ ] `backend/` (`36 / 37` ohne `useTranslation`)
-- [ ] `forms/` (`50 / 50` ohne `useTranslation` – u. a. `FormDesignerView`, `FormView`)
-- [ ] `tools/` (`52 / 52` ohne `useTranslation` – u. a. `OnlineDbManagerPanel`, `VersionControlView`, `RoadmapView`)
-- [ ] `pages/` (`67 / 67` ohne `useTranslation`)
+- [x] `backend/` (`37 / 37` – alle UI-Komponenten auf `useTranslation` umgestellt; `backendTranslations.ts` angelegt)
+- [x] `forms/` (`50 / 50` – alle UI-Komponenten auf `useTranslation` umgestellt; `formsTranslations.ts` angelegt)
+- [x] `tools/` (`52 / 52` – alle UI-Komponenten inkl. `OnlineDbManagerPanel`, `VersionControlView`, `RoadmapView` auf `useTranslation` umgestellt; `toolsTranslations.ts` angelegt)
+- [x] `pages/` (`67 / 67` – alle UI-Komponenten auf `useTranslation` umgestellt; `pagesTranslations.ts` angelegt)
 
 ---
 

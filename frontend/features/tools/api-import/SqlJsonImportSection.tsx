@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FileCode, FileJson, Plus, Upload } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -10,6 +11,7 @@ interface SqlJsonImportSectionProps {
 }
 
 export const SqlJsonImportSection: React.FC<SqlJsonImportSectionProps> = ({ showMessage }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 

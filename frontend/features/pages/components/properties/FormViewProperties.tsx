@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent, Form, Table } from '../../../../types';
 
 interface FormViewPropertiesProps {
@@ -14,6 +15,7 @@ export const FormViewProperties: React.FC<FormViewPropertiesProps> = ({
   forms,
   tables,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="pt-4 border-t border-slate-200 space-y-4">
       <h4 className="text-xs font-bold text-emerald-600 mb-2">Formular (Embedded)</h4>

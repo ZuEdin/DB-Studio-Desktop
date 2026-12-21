@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders } from 'lucide-react';
 
 interface TextViewDesignerProps {
@@ -10,6 +11,7 @@ export const TextViewDesigner: React.FC<TextViewDesignerProps> = ({
   configObj,
   updateVisualConfig,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider flex items-center gap-1">

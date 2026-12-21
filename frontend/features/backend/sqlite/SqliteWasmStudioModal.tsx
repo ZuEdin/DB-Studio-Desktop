@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Database, 
   Upload, 
@@ -32,6 +33,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
   initialFile,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 
@@ -188,7 +190,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer shadow-xs"
             >
               <Save size={14} />
-              <span>Lokal speichern (FSA)</span>
+              <span>{t('backend.sqliteWasm.saveLocalFsa')}</span>
             </button>
             <button
               onClick={onClose}
@@ -204,7 +206,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
           <div className="flex items-center gap-2">
             <label className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg cursor-pointer font-bold border border-slate-700">
               <Upload size={14} className="text-amber-400" />
-              <span>.sqlite / .db Datei öffnen</span>
+              <span>{t('backend.sqliteWasm.openFile')}</span>
               <input
                 type="file"
                 accept=".sqlite,.db,.sqlite3"
@@ -219,7 +221,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold cursor-pointer"
               >
                 <Sparkles size={14} />
-                <span>In Projekt-Designer übernehmen ({inspection.tableCount} Tabellen)</span>
+                <span>{t('backend.sqliteWasm.importToDesigner', { count: inspection.tableCount })}</span>
               </button>
             )}
           </div>
@@ -231,7 +233,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                 activeTab === 'tables' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              Tabellen ({inspection?.tableCount || 0})
+              {t('backend.sqliteWasm.tabTables', { count: inspection?.tableCount || 0 })}
             </button>
             <button
               onClick={() => setActiveTab('query')}
@@ -239,7 +241,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                 activeTab === 'query' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              SQL Abfrage-Editor
+              {t('backend.sqliteWasm.tabQuery')}
             </button>
           </div>
         </div>
@@ -251,11 +253,11 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
               {/* Left Tables Sidebar */}
               <div className="w-64 bg-slate-950/70 border-r border-slate-800 p-3 flex flex-col overflow-y-auto">
                 <div className="text-[11px] font-bold text-slate-400 uppercase px-2 mb-2">
-                  SQLite Tabellen
+                  {t('backend.sqliteWasm.sqliteTables')}
                 </div>
                 {inspection?.tables.length === 0 ? (
                   <div className="text-xs text-slate-500 p-4 text-center">
-                    Keine Tabellen vorhanden. Laden Sie eine .sqlite-Datei hoch.
+                    {t('backend.sqliteWasm.noTables')}
                   </div>
                 ) : (
                   inspection?.tables.map((t) => (
@@ -305,11 +307,11 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                           <thead className="bg-slate-950 text-slate-400 font-mono text-[11px] border-b border-slate-800">
                             <tr>
                               <th className="p-2.5">#</th>
-                              <th className="p-2.5">Spaltenname</th>
-                              <th className="p-2.5">SQLite Typ</th>
-                              <th className="p-2.5">Not Null</th>
-                              <th className="p-2.5">Primary Key</th>
-                              <th className="p-2.5">Default</th>
+                              <th className="p-2.5">{t('backend.sqliteWasm.colName')}</th>
+                              <th className="p-2.5">{t('backend.sqliteWasm.colType')}</th>
+                              <th className="p-2.5">{t('backend.sqliteWasm.colNotNull')}</th>
+                              <th className="p-2.5">{t('backend.sqliteWasm.colPk')}</th>
+                              <th className="p-2.5">{t('backend.sqliteWasm.colDefault')}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-800/60 font-mono">
@@ -358,13 +360,13 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
             <div className="flex-1 flex flex-col p-5 space-y-4 overflow-hidden">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400">SQL Abfrage eingeben:</span>
+                  <span className="text-xs font-bold text-slate-400">{t('backend.sqliteWasm.enterSql')}</span>
                   <button
                     onClick={handleRunQuery}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold cursor-pointer"
                   >
                     <Play size={13} />
-                    <span>Ausführen</span>
+                    <span>{t('backend.common.execute')}</span>
                   </button>
                 </div>
                 <textarea
@@ -378,7 +380,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
               {/* Query Result Grid */}
               <div className="flex-1 border border-slate-800 rounded-xl overflow-hidden bg-slate-950 flex flex-col">
                 <div className="p-2.5 bg-slate-900 border-b border-slate-800 text-xs font-mono text-slate-400 flex items-center justify-between">
-                  <span>Ergebnis: {queryResult?.rows?.length || 0} Zeilen</span>
+                  <span>{t('backend.sqliteWasm.resultRows', { count: queryResult?.rows?.length || 0 })}</span>
                   {queryResult?.error && <span className="text-rose-400">{queryResult.error}</span>}
                 </div>
                 <div className="flex-1 overflow-auto p-2">
@@ -403,7 +405,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                     </table>
                   ) : (
                     <div className="text-center py-12 text-slate-600 text-xs font-mono">
-                      Keine Datenzeilen zurückgegeben.
+                      {t('backend.sqliteWasm.noRowsReturned')}
                     </div>
                   )}
                 </div>
@@ -418,7 +420,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400" />
             <span>Datei: {inspection?.fileName || 'Keine'} ({((inspection?.fileSizeBytes || 0) / 1024).toFixed(1)} KB)</span>
           </div>
-          <div>{statusMessage || 'WASM Engine bereit'}</div>
+          <div>{statusMessage || t('backend.sqliteWasm.engineReady')}</div>
         </div>
 
       </div>

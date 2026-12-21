@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Settings } from 'lucide-react';
 
 interface MetadataSectionProps {
@@ -18,6 +19,7 @@ export const MetadataSection: React.FC<MetadataSectionProps> = ({
   componentType,
   handleTypeChange,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-3">
       <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshCw, Server, Plus, Trash2, Upload, Check, X, Edit3 } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -11,6 +12,7 @@ interface BackendSyncSectionProps {
 }
 
 export const BackendSyncSection: React.FC<BackendSyncSectionProps> = ({ showMessage }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 

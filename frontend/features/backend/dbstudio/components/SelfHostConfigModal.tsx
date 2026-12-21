@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Server, Download } from 'lucide-react';
 
 interface SelfHostConfigModalProps {
@@ -24,6 +25,7 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
   setIncludeWwwroot,
   onDownloadZip,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -32,7 +34,7 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 bg-slate-800/80 border-b border-slate-700">
           <div className="flex items-center gap-2.5">
             <Server className="text-indigo-400" size={18} />
-            <h3 className="text-sm font-bold text-white">Self-Host Unterordner & wwwroot Konfiguration</h3>
+            <h3 className="text-sm font-bold text-white">{t('backend.dbstudio.selfHostTitle')}</h3>
           </div>
           <button
             type="button"
@@ -51,7 +53,7 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
 
           {/* Tech Stack Select */}
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">Backend Tech-Stack:</label>
+            <label className="block text-xs font-semibold text-slate-300 mb-1">{t('backend.dbstudio.techStackLabel')}</label>
             <select
               value={selfHostLang}
               onChange={(e) => setSelfHostLang(e.target.value as any)}
@@ -109,7 +111,7 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
             >
-              Schließen
+              {t('backend.common.close')}
             </button>
             <button
               type="button"
@@ -117,7 +119,7 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
             >
               <Download size={14} />
-              <span>Jetzt Self-Host ZIP herunterladen</span>
+              <span>{t('backend.dbstudio.downloadSelfHostZip')}</span>
             </button>
           </div>
         </div>

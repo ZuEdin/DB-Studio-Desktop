@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Zap, XCircle, PlayCircle, Terminal } from 'lucide-react';
 import { E2eTestSuiteRunner } from './E2eTestSuiteRunner';
 
@@ -23,6 +24,7 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
   handleStopDeployedServer,
   handleDeployServer,
 }) => {
+  const { t } = useTranslation();
   return (
     <div id="live_server_runner_tab_container" className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200">
       
@@ -32,13 +34,13 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <Zap className="text-amber-400" size={20} />
-              <h2 className="text-base font-bold text-white uppercase tracking-wider">Dynamische Server-Laufzeitumgebung</h2>
+              <h2 className="text-base font-bold text-white uppercase tracking-wider">{t('backend.dbstudio.runnerTitle')}</h2>
               <span className="text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
-                SCHARFE AUSFÜHRUNG
+                {t('backend.dbstudio.runnerBadge')}
               </span>
             </div>
             <p className="text-xs text-slate-400 max-w-2xl">
-              Führt den generierten Code (C# .NET / Node.js) direkt auf dem Server in einem isolierten Prozess aus. Der Server weist dem Runner automatisch einen freien Port zwischen 10.000 und 60.000 zu.
+              {t('backend.dbstudio.runnerDesc')}
             </p>
           </div>
 
@@ -49,7 +51,7 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
                 className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-lg transition-all cursor-pointer"
               >
                 <XCircle size={14} />
-                <span>Server Stoppen (Port {deployedPort})</span>
+                <span>{t('backend.dbstudio.stopServer', { port: deployedPort })}</span>
               </button>
             ) : (
               <button
@@ -58,7 +60,7 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all disabled:opacity-50 cursor-pointer"
               >
                 <PlayCircle size={16} className={isDeployingServer ? 'animate-spin' : ''} />
-                <span>{isDeployingServer ? 'Deploye auf Server...' : 'Auf Server Ausführen & Port Zuweisen'}</span>
+                <span>{isDeployingServer ? t('backend.dbstudio.deployingServer') : t('backend.dbstudio.runOnServer')}</span>
               </button>
             )}
           </div>
@@ -67,7 +69,7 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
         {/* Status Metrics Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-slate-500">Prozess-Status</span>
+            <span className="text-[10px] uppercase font-bold text-slate-500">{t('backend.dbstudio.processStatus')}</span>
             <div className="flex items-center gap-2 mt-1">
               <span className={`w-3 h-3 rounded-full ${runnerStatus === 'RUNNING' ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}`} />
               <span className="font-mono text-sm font-bold text-white">{runnerStatus}</span>
@@ -75,9 +77,9 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
           </div>
 
           <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
-            <span className="text-[10px] uppercase font-bold text-slate-500">Zugewiesener Port</span>
+            <span className="text-[10px] uppercase font-bold text-slate-500">{t('backend.dbstudio.assignedPort')}</span>
             <div className="font-mono text-sm font-bold text-amber-400 mt-1">
-              {deployedPort ? `:${deployedPort}` : 'Kein Port aktiv'}
+              {deployedPort ? `:${deployedPort}` : t('backend.dbstudio.noPortActive')}
             </div>
           </div>
 

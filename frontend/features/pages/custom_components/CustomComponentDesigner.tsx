@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Box, Code, Save, ArrowLeft, AlertCircle, RefreshCw, Eye, CheckCircle2 
 } from 'lucide-react';
@@ -27,6 +28,7 @@ interface CustomComponentDesignerProps {
 }
 
 export const CustomComponentDesigner: React.FC<CustomComponentDesignerProps> = ({ componentId }) => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const { customComponents = [], setCustomComponents, saveProject, queries, tables, forms, pages, relationships } = useProjectStore();
   

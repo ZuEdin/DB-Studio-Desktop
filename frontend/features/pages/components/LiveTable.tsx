@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent, ColumnDisplayConfig, QuickFilterPreset } from '../../../types/index';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { 
@@ -24,6 +25,7 @@ interface LiveTableProps {
 }
 
 export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData, loading }) => {
+    const { t } = useTranslation();
     const { queries, tables, updateTable } = useProjectStore();
     const { params, setParam } = useContext(PageParamsContext);
     const { openFormModal, showConfirm, navigate } = useContext(PageViewContext);

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database, Filter, Sliders, PlayCircle } from 'lucide-react';
 import { PageComponent, Query, Table, CustomPage, Form, SelectQuery } from '../../../../types';
 import { FilterAndDisplayProperties } from './FilterAndDisplayProperties';
@@ -20,6 +21,7 @@ export const TableAndRepeaterProperties: React.FC<TableAndRepeaterPropertiesProp
   pages,
   forms,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = React.useState<'source' | 'filter' | 'actions'>('source');
 
   return (

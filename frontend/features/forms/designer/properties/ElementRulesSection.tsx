@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Settings2, Shield, Trash2 } from 'lucide-react';
 import { FormElement, Table } from '../../../../types/index';
 import { RegexRuleBuilder } from '../RegexRuleBuilder';
@@ -15,6 +16,7 @@ export const ElementRulesSection: React.FC<ElementRulesSectionProps> = ({
   sourceTable,
   onPropertyChange,
 }) => {
+  const { t } = useTranslation();
   return (
     <>
       <div>

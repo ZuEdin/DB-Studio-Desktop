@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GitPullRequest, ArrowRight, ShieldCheck, Check, Trash2, Code } from 'lucide-react';
 import { MergeRequest, GitBranch, SchemaCommit } from './types';
 
@@ -23,6 +24,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
   onDeleteMR,
   provider,
 }) => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'list' | 'create'>('list');
   
   // New MR form

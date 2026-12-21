@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calculator, Layers } from 'lucide-react';
 import { FormElement, Table } from '../../../../types/index';
 
@@ -22,6 +23,7 @@ export const CalculatedFormulaSection: React.FC<CalculatedFormulaSectionProps> =
   availableSubforms,
   onPropertyChange,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="p-2.5 bg-amber-50 text-amber-900 text-xs rounded border border-amber-300/80 space-y-2.5">
       <div className="font-bold text-amber-950 flex items-center justify-between">

@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Save, Download, Upload } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -9,6 +10,7 @@ interface BackupRestoreSectionProps {
 }
 
 export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ showMessage }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
   

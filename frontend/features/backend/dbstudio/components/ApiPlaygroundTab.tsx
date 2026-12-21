@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../../types/index';
 import { 
   PlayCircle, Play, Copy, Check, CheckCircle2, XCircle, Clock, Zap, RefreshCw, Layers, ShieldCheck, Database
@@ -65,6 +66,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
   remoteServerUrl,
   showMessage,
 }) => {
+  const { t } = useTranslation();
   const [copiedCode, setCopiedCode] = useState(false);
   const [localResponse, setLocalResponse] = useState<any>(null);
   const [isLocalRunning, setIsLocalRunning] = useState(false);
@@ -144,7 +146,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
     navigator.clipboard.writeText(code);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
-    showMessage("Kopiert", "Spezifikation wurde in die Zwischenablage kopiert.", "success");
+    showMessage(t('backend.common.copied'), "Spezifikation wurde in die Zwischenablage kopiert.", "success");
   };
 
   // Execute interactive manual API request
@@ -279,7 +281,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
     }
 
     setIsRunningE2E(false);
-    showMessage("E2E Testsuite Abgeschlossen", "Alle Controller-Endpunkte wurden validiert.", "success");
+    showMessage(t('backend.dbstudio.e2eDoneTitle'), t('backend.dbstudio.e2eDoneMsg'), "success");
   };
 
   const activeResponse = localResponse || playgroundResponse;
@@ -292,10 +294,10 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <PlayCircle className="text-indigo-400" size={20} />
-              <span>Punkt 3: REST API Test Suite, E2E Runner & OpenAPI</span>
+              <span>{t('backend.dbstudio.apiTabTitle')}</span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              End-to-End Test aller Controller-Endpunkte, interaktiver Request-Builder und Spezifikations-Exporte.
+              {t('backend.dbstudio.apiTabSubtitle')}
             </p>
           </div>
 
@@ -332,10 +334,10 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
               <div className="flex items-center gap-3">
                 <div className="text-right">
                   <div className="text-xs font-mono font-bold text-slate-300">
-                    Ergebnis: {passedCount} / {e2eTests.length} Bestanden
+                    {t('backend.dbstudio.e2eResult', { passed: passedCount, total: e2eTests.length })}
                   </div>
                   <div className="text-[10px] text-slate-500 font-mono">
-                    {passedCount === e2eTests.length && e2eTests[0].status === 'PASSED' ? 'Alle Tests Grün' : 'Bereit'}
+                    {passedCount === e2eTests.length && e2eTests[0].status === 'PASSED' ? t('backend.dbstudio.e2eAllGreen') : t('backend.dbstudio.e2eReady')}
                   </div>
                 </div>
                 <button
@@ -344,7 +346,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                   className="px-4 py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw size={14} className={isRunningE2E ? 'animate-spin' : ''} />
-                  <span>{isRunningE2E ? 'Führe Tests aus...' : 'E2E Tests Ausführen'}</span>
+                  <span>{isRunningE2E ? t('backend.dbstudio.e2eRunning') : t('backend.dbstudio.e2eRunBtn')}</span>
                 </button>
               </div>
             </div>
@@ -352,10 +354,10 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
             {/* Test Items Table */}
             <div className="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden font-mono text-xs">
               <div className="grid grid-cols-12 bg-slate-900/80 p-3 text-slate-400 font-bold border-b border-slate-800">
-                <div className="col-span-4">Testfall</div>
-                <div className="col-span-4">Endpunkt & Methode</div>
-                <div className="col-span-2">Erwartung / Assertion</div>
-                <div className="col-span-2 text-right">Status & Latenz</div>
+                <div className="col-span-4">{t('backend.dbstudio.e2eTestCase')}</div>
+                <div className="col-span-4">{t('backend.dbstudio.e2eEndpoint')}</div>
+                <div className="col-span-2">{t('backend.dbstudio.e2eAssertion')}</div>
+                <div className="col-span-2 text-right">{t('backend.dbstudio.e2eStatusLatency')}</div>
               </div>
 
               <div className="divide-y divide-slate-800/60">
@@ -472,14 +474,14 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                 className="w-full py-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all border border-emerald-400/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Play size={14} className={isExecutingApiReq || isLocalRunning ? 'animate-spin' : ''} />
-                <span>Anfrage Senden ({playgroundMethod} /api/data/{playgroundTable.toLowerCase()})</span>
+                <span>{t('backend.dbstudio.sendRequest')} ({playgroundMethod} /api/data/{playgroundTable.toLowerCase()})</span>
               </button>
             </div>
 
             {/* Right Response Viewer */}
             <div className="lg:col-span-7 bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-xs flex flex-col min-h-[320px]">
               <div className="flex justify-between items-center pb-3 border-b border-slate-800 text-slate-400">
-                <span className="font-bold text-slate-200">HTTP Antwort-Stream</span>
+                <span className="font-bold text-slate-200">{t('backend.dbstudio.httpResponseStream')}</span>
                 {activeResponse && (
                   <div className="flex items-center gap-3">
                     <span className={`px-2 py-0.5 rounded font-bold ${
@@ -518,7 +520,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer font-bold"
               >
                 {copiedCode ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                <span>{copiedCode ? 'Kopiert!' : 'Kopieren'}</span>
+                <span>{copiedCode ? t('backend.common.copied') : t('backend.common.copy')}</span>
               </button>
             </div>
             <div className="bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-xs">
@@ -537,7 +539,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer font-bold"
               >
                 {copiedCode ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                <span>{copiedCode ? 'Kopiert!' : 'Kopieren'}</span>
+                <span>{copiedCode ? t('backend.common.copied') : t('backend.common.copy')}</span>
               </button>
             </div>
             <div className="bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-xs">

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table } from '../../../../types/index';
 import { FileText, Copy, Check } from 'lucide-react';
 import { generateMigrationScripts } from '../utils/codeGenerators';
@@ -21,6 +22,7 @@ export const SchemaMigrationsTab: React.FC<SchemaMigrationsTabProps> = ({
   setMigrationDialect,
   showMessage,
 }) => {
+  const { t } = useTranslation();
   const [copiedCode, setCopiedCode] = useState(false);
   const code = generateMigrationScripts(migrationDialect, tables, selectedTables);
 
@@ -28,7 +30,7 @@ export const SchemaMigrationsTab: React.FC<SchemaMigrationsTabProps> = ({
     navigator.clipboard.writeText(code);
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
-    showMessage("Kopiert", "Migrations-Code wurde in die Zwischenablage kopiert.", "success");
+    showMessage(t('backend.common.copied'), "Migrations-Code wurde in die Zwischenablage kopiert.", "success");
   };
 
   return (
@@ -38,9 +40,9 @@ export const SchemaMigrationsTab: React.FC<SchemaMigrationsTabProps> = ({
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <FileText className="text-indigo-400" size={20} />
-              <span>Punkt 2: Automatische DB Schema Migrationen & DDL Export</span>
+              <span>{t('backend.dbstudio.migrationsTitle')}</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">Generieren Sie sofort ausführbare SQL DDL Migrationsdateien und ORM-Schemas für Ihre Produktiv-Datenbanken.</p>
+            <p className="text-xs text-slate-400 mt-1">{t('backend.dbstudio.migrationsSubtitle')}</p>
           </div>
 
           {/* Dialect Selector */}
@@ -68,7 +70,7 @@ export const SchemaMigrationsTab: React.FC<SchemaMigrationsTabProps> = ({
               className="flex items-center gap-1.5 px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition-colors cursor-pointer"
             >
               {copiedCode ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-              <span>{copiedCode ? 'Kopiert!' : 'Code Kopieren'}</span>
+              <span>{copiedCode ? t('backend.common.copied') : t('backend.dbstudio.copyCodeBtn')}</span>
             </button>
           </div>
 

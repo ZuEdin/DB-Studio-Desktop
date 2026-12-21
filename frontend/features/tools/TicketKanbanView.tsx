@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Ticket } from '../../types/index';
 import { Plus, GripVertical, Trash2 } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface TicketKanbanViewProps {
 }
 
 export const TicketKanbanView: React.FC<TicketKanbanViewProps> = ({ tickets, onUpdateTickets }) => {
+  const { t } = useTranslation();
   const [draggedTicketId, setDraggedTicketId] = useState<string | null>(null);
 
   const columns = [

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { QrCode, Scan, CheckCircle2, Sparkles } from 'lucide-react';
 
 interface BarcodeScannerWidgetProps {
@@ -16,6 +17,7 @@ export const BarcodeScannerWidget: React.FC<BarcodeScannerWidgetProps> = ({
   isReadOnly = false,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const [isScanning, setIsScanning] = useState(false);
 
   const simulateScan = (sampleCode: string) => {

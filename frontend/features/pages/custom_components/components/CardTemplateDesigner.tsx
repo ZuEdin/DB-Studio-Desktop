@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, ArrowUp, ArrowDown, Type, LayoutGrid, CheckSquare, EyeOff, Eye } from 'lucide-react';
 
 export const CardTemplateDesigner: React.FC<{
@@ -7,6 +8,7 @@ export const CardTemplateDesigner: React.FC<{
   tables: any[];
   fields: any[];
 }> = ({ configObj, updateVisualConfig, tables, fields }) => {
+  const { t } = useTranslation();
   const fieldsConfig = configObj.fields || [];
   const cardStyle = configObj.cardStyle || {
     padding: 'p-3',

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Zap } from 'lucide-react';
 import { Form, FormElement } from '../../../../types/index';
 import { getSavedMacros } from '../../../logic/MacroEngine';
@@ -14,6 +15,7 @@ export const ButtonActionsSection: React.FC<ButtonActionsSectionProps> = ({
   allForms,
   onPropertyChange,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="border border-purple-200 bg-purple-50/70 rounded-lg p-3 text-xs space-y-3">
       <div className="flex items-center gap-1.5 font-bold text-purple-900 border-b border-purple-200 pb-2">

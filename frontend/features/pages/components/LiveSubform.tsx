@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PageComponent, Table } from '../../../types';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { Plus, Trash2, Edit2, Check, X, Layers, AlertCircle, DollarSign } from 'lucide-react';
@@ -9,6 +10,7 @@ interface LiveSubformProps {
 }
 
 export const LiveSubform: React.FC<LiveSubformProps> = ({ node, context }) => {
+  const { t } = useTranslation();
   const { tables, updateTable } = useProjectStore();
   const props = node.props || {};
   const table = tables.find(t => t.id === props.subTableId);

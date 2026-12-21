@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Box, Plus, Search, Edit2, Trash2 } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 
 export const CustomComponentsManager: React.FC = () => {
+  const { t } = useTranslation();
   const { customComponents = [], setCustomComponents, saveProject } = useProjectStore();
   const ui = useUIStore();
   const [searchTerm, setSearchTerm] = useState('');

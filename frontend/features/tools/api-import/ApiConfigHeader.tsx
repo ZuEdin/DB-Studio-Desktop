@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Globe, ChevronDown, ChevronUp, Server, RefreshCw, Save, 
   Table as TableIcon, FileSpreadsheet, FileJson, FileText, Play 
@@ -58,6 +59,7 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
   onSaveTable,
   constructPreviewUrl,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="bg-white p-4 border-b border-slate-200 shadow-sm shrink-0 max-h-[50vh] overflow-y-auto">
       <div className="flex justify-between items-center mb-4">

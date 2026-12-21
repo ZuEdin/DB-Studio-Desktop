@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GitBranch, Globe, Link, Check, RefreshCw } from 'lucide-react';
 import { RemoteConfig } from './types';
 
@@ -17,6 +18,7 @@ export const VersionControlRemoteSettings: React.FC<VersionControlRemoteSettings
   onPull,
   isSyncing,
 }) => {
+  const { t } = useTranslation();
   const [provider, setProvider] = useState<'github' | 'gitlab'>(remote.provider || 'github');
   const [repoName, setRepoName] = useState(remote.repoName || 'my-org/database-schema');
   const [username, setUsername] = useState(remote.username || 'git-developer');

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Database,
   Download,
@@ -50,6 +51,7 @@ const emptyConnection = (): DbConnectionProfile => ({
 });
 
 export const OnlineDbManagerPanel: React.FC = () => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 

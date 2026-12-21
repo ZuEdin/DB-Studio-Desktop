@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 
 interface VersionControlFormProps {
@@ -20,6 +21,7 @@ export const VersionControlForm: React.FC<VersionControlFormProps> = ({
   relationshipsCount,
   handleCreateCommit,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
       <form onSubmit={handleCreateCommit} className="space-y-3">

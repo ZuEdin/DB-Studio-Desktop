@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshCw, ShieldAlert } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { Table, Field } from '../../types/index';
@@ -19,6 +20,7 @@ interface LiveDatabaseSyncViewProps {
 }
 
 export const LiveDatabaseSyncView: React.FC<LiveDatabaseSyncViewProps> = ({ showMessage, onSaveTable }) => {
+  const { t } = useTranslation();
   const projectTables = useProjectStore(state => state.tables);
   const addTable = useProjectStore(state => state.addTable);
   const backendConfig = useProjectStore(state => state.backendConfig);

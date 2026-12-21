@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Globe, FileJson, Save, Table as TableIcon, Sliders, Server, GitFork,
   Upload, Download, FileSpreadsheet, Database, FileCode, FileText
@@ -53,6 +54,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
   backendConfig, 
   onUpdateConfig 
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
 

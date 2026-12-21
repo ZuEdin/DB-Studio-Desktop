@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, AlertTriangle } from 'lucide-react';
 import { ColumnMapping } from './ExcelImportStep2';
 
@@ -13,6 +14,7 @@ export const ExcelImportStep3: React.FC<ExcelImportStep3Props> = ({
   setTableName,
   mappings,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center h-full gap-6 max-w-lg mx-auto w-full">
       <div className="bg-green-50 p-6 rounded-full text-green-600 mb-4 animate-in zoom-in">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Table, Query, Relationship } from '../../types/index';
 
 // Subcomponents imports
@@ -38,6 +39,7 @@ export const DbstudioBackendView: React.FC<DbstudioBackendViewProps> = ({
   showMessage, 
   onSetView 
 }) => {
+  const { t } = useTranslation();
   const {
     config,
     updateConfig,
@@ -188,7 +190,7 @@ export const DbstudioBackendView: React.FC<DbstudioBackendViewProps> = ({
         onActivateBackend={() => {
           updateConfig({ mode: 'REGISTERED' });
           setActiveMode('cloud');
-          showMessage("Backend Aktiviert", "Das Enterprise-Backend wurde erfolgreich aktiviert und auf den Produktiv-Modus umgestellt.", "success");
+          showMessage(t('backend.dbstudio.backendActivatedTitle'), t('backend.dbstudio.backendActivatedMsg'), "success");
         }}
         selfHostLang={selfHostLang}
         setSelfHostLang={setSelfHostLang}

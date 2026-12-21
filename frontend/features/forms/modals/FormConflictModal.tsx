@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, GitMerge, Check, ArrowRight, X, RefreshCw } from 'lucide-react';
 
 export interface FormConflictField {
@@ -31,6 +32,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
   onResolve,
   onCancel,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   // Find all conflicting fields
@@ -87,7 +89,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
 
   const formatValue = (val: any) => {
     if (val === null || val === undefined) return <span className="italic text-slate-400">Leer</span>;
-    if (typeof val === 'boolean') return val ? 'Ja' : 'Nein';
+    if (typeof val === 'boolean') return val ? t('forms.common.yes') : t('forms.common.no');
     if (typeof val === 'object') return JSON.stringify(val);
     return String(val);
   };
@@ -103,7 +105,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                Versionskonflikt erkannt (Optimistic Locking)
+                {t('forms.modals.conflictTitle')}
               </h3>
               <p className="text-xs text-amber-800 dark:text-amber-300">
                 Datensatz <span className="font-mono font-bold">#{recordId}</span> im Formular "{formName}" wurde auf dem Server zwischenzeitlich geändert.
