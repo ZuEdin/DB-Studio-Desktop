@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { ChevronDown, ChevronUp, HelpCircle, Shield } from 'lucide-react';
+import { ChevronDown, ChevronUp, HelpCircle, Puzzle, Shield } from 'lucide-react';
 import { ConnectionSettingsModal } from './modals/ConnectionSettingsModal';
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../stores/useProjectStore';
@@ -27,6 +27,8 @@ import { ERDiagramTab } from './ribbon/tabs/ERDiagramTab';
 import { ProjectsTab } from './ribbon/tabs/ProjectsTab';
 import { PageDesignTab } from './ribbon/tabs/PageDesignTab';
 import { SecurityTab } from './ribbon/tabs/SecurityTab';
+import { PluginRibbonExtensions } from './ribbon/PluginRibbonExtensions';
+import { usePluginStore } from '../stores/usePluginStore';
 
 interface RibbonProps {
   onAction: (action: string, payload?: any) => void;
@@ -63,6 +65,10 @@ export const Ribbon: React.FC<RibbonProps> = ({ onAction }) => {
     }))
   );
   const workspaceProfile = useWorkspaceTabsStore((s) => s.workspaceProfile);
+  const plugins = usePluginStore((s) => s.plugins);
+  const hasPluginsTabButtons = plugins.some(
+    (p) => p.enabled && (p.buttons || []).some((b) => b.targetTab === 'plugins')
+  );
   const currentDbType = backendConfig?.dbType || 'SQLITE';
 
   const [showConnectionModal, setShowConnectionModal] = useState(false);
@@ -159,6 +165,8 @@ export const Ribbon: React.FC<RibbonProps> = ({ onAction }) => {
         return <ProjectsTab onAction={onAction} />;
       case 'security':
         return <SecurityTab onAction={onAction} />;
+      case 'plugins':
+        return <PluginRibbonExtensions targetTab="plugins" isDedicatedPluginsTab />;
       default:
         return <HomeTab onAction={onAction} />;
     }
@@ -247,6 +255,19 @@ export const Ribbon: React.FC<RibbonProps> = ({ onAction }) => {
               className={getTabClass('deploy', 'border-green-500')}
             >
               {t('ribbon_tabs.deploy', 'Bereitstellung & Generator')}
+            </button>
+          )}
+
+          {(activeTab === 'plugins' || hasPluginsTabButtons) && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('plugins')}
+              className={getTabClass('plugins', 'border-indigo-500')}
+            >
+              <span className="inline-flex items-center gap-1">
+                <Puzzle size={13} />
+                {t('ribbon_tabs.plugins', 'Add-Ins')}
+              </span>
             </button>
           )}
 
@@ -344,6 +365,9 @@ export const Ribbon: React.FC<RibbonProps> = ({ onAction }) => {
       {isOpen && (
         <div className="h-28 px-4 flex items-center gap-2 overflow-visible shadow-inner bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800/80 animate-in fade-in slide-in-from-top-2 duration-200">
           {renderActiveTab()}
+          {activeTab !== 'plugins' && (
+            <PluginRibbonExtensions targetTab={activeTab} />
+          )}
         </div>
       )}
 

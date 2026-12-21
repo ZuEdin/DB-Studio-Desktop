@@ -1,0 +1,804 @@
+import React, { useRef, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronRight,
+  Download,
+  FolderPlus,
+  Play,
+  Plus,
+  Power,
+  Puzzle,
+  Trash2,
+  Upload,
+  Zap,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  PLUGIN_CATALOG,
+  usePluginStore,
+} from '../../../stores/usePluginStore';
+import { useUIStore } from '../../../stores/useUIStore';
+import {
+  executePluginButton,
+  executePluginScript,
+} from '../../../services/pluginRuntimeService';
+import {
+  DbStudioPlugin,
+  PluginActionType,
+  PluginEventHook,
+  PluginEventType,
+  PluginRibbonButton,
+  PluginRibbonTargetTab,
+} from '../../../types/plugins';
+
+const TARGET_TABS: Array<{ id: PluginRibbonTargetTab; label: string }> = [
+  { id: 'plugins', label: 'Add-Ins (Eigener Tab)' },
+  { id: 'home', label: 'Start' },
+  { id: 'create', label: 'Erstellen' },
+  { id: 'external', label: 'Externe Daten' },
+  { id: 'pages', label: 'Pages / Web-App' },
+  { id: 'projekte', label: 'Projekte' },
+  { id: 'security', label: 'Sicherheit' },
+  { id: 'deploy', label: 'Bereitstellung & Generator' },
+  { id: 'table_design', label: 'Tabellen-Entwurf' },
+  { id: 'query_design', label: 'Abfrage-Entwurf' },
+  { id: 'form_design', label: 'Formular-Entwurf' },
+  { id: 'report_design', label: 'Berichts-Entwurf' },
+  { id: 'workflow_design', label: 'Workflow-Entwurf' },
+  { id: 'er_diagram', label: 'Beziehungs-Tools' },
+  { id: 'page_design', label: 'Page-Entwurf' },
+];
+
+const EVENT_HOOK_TYPES: Array<{ id: PluginEventType; label: string }> = [
+  { id: 'FORM_BEFORE_SAVE', label: 'FORM_BEFORE_SAVE (Vor Formular-Speicherung)' },
+  { id: 'FORM_AFTER_SAVE', label: 'FORM_AFTER_SAVE (Nach Formular-Speicherung)' },
+  { id: 'FORM_FIELD_CHANGE', label: 'FORM_FIELD_CHANGE (Feldänderung im Formular)' },
+  { id: 'PRINT_REPORT', label: 'PRINT_REPORT (Bericht drucken)' },
+  { id: 'FORM_PRINT', label: 'FORM_PRINT (Formular drucken)' },
+];
+
+const ICON_OPTIONS = [
+  'Puzzle',
+  'Zap',
+  'ShieldCheck',
+  'Activity',
+  'Printer',
+  'Database',
+  'Code',
+  'FileText',
+  'Settings',
+  'Sparkles',
+  'Play',
+  'Globe',
+  'Wrench',
+  'Layers',
+  'Terminal',
+  'CheckCircle2',
+  'Bell',
+];
+
+export const AddInsManagerPanel: React.FC = () => {
+  const { t } = useTranslation();
+  const ui = useUIStore();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const {
+    plugins,
+    installPlugin,
+    uninstallPlugin,
+    togglePlugin,
+    addButtonToPlugin,
+    updateButtonInPlugin,
+    removeButtonFromPlugin,
+    addHookToPlugin,
+    updateHookInPlugin,
+    removeHookFromPlugin,
+  } = usePluginStore();
+
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newAuthor, setNewAuthor] = useState('Benutzer');
+  const [newVersion, setNewVersion] = useState('1.0.0');
+  const [newDescription, setNewDescription] = useState('');
+
+  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as Partial<DbStudioPlugin>;
+      if (!parsed.name || !parsed.id) {
+        ui.addToast(
+          t(
+            'backstage.addins.invalid_file',
+            'Ungültiges Plugin-Format (id und name erforderlich).'
+          ),
+          'error'
+        );
+        return;
+      }
+      installPlugin({
+        id: String(parsed.id),
+        name: String(parsed.name),
+        version: String(parsed.version || '1.0.0'),
+        author: String(parsed.author || 'Extern'),
+        description: String(parsed.description || ''),
+        enabled: parsed.enabled ?? true,
+        source: 'file',
+        buttons: Array.isArray(parsed.buttons) ? parsed.buttons : [],
+        hooks: Array.isArray(parsed.hooks) ? parsed.hooks : [],
+      });
+      setExpandedId(String(parsed.id));
+      ui.addToast(
+        t('backstage.addins.installed_toast', 'Plugin „{{name}}“ installiert.', {
+          name: parsed.name,
+        }),
+        'success'
+      );
+    } catch (err) {
+      ui.addToast(
+        `Fehler beim Lesen der Plugin-Datei: ${err instanceof Error ? err.message : String(err)}`,
+        'error'
+      );
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleCreateCustomPlugin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = newName.trim();
+    if (!cleanName) return;
+    const id =
+      cleanName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') +
+      '-' +
+      Date.now().toString(36);
+
+    const defaultBtn: PluginRibbonButton = {
+      id: `btn-${Date.now().toString(36)}`,
+      label: cleanName.slice(0, 18),
+      icon: 'Puzzle',
+      targetTab: 'plugins',
+      groupName: cleanName,
+      order: 10,
+      size: 'large',
+      actionType: 'toast',
+      actionPayload: `Add-In „${cleanName}“ wurde ausgeführt!`,
+      tooltip: cleanName,
+    };
+
+    installPlugin({
+      id,
+      name: cleanName,
+      version: newVersion.trim() || '1.0.0',
+      author: newAuthor.trim() || 'Benutzer',
+      description:
+        newDescription.trim() || 'Benutzerdefiniertes DB Studio Add-In.',
+      enabled: true,
+      source: 'custom',
+      buttons: [defaultBtn],
+      hooks: [],
+    });
+
+    setNewName('');
+    setNewDescription('');
+    setShowCreateForm(false);
+    setExpandedId(id);
+    ui.addToast(`Add-In „${cleanName}“ erstellt.`, 'success');
+  };
+
+  const handleExportPlugin = (plugin: DbStudioPlugin) => {
+    const json = JSON.stringify(plugin, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${plugin.id}.dbplugin.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleAddButton = (plugin: DbStudioPlugin) => {
+    const btn: PluginRibbonButton = {
+      id: `btn-${Date.now().toString(36)}`,
+      label: 'Neuer Button',
+      icon: 'Zap',
+      targetTab: 'plugins',
+      groupName: plugin.name,
+      order: (plugin.buttons.length + 1) * 10,
+      size: 'large',
+      actionType: 'toast',
+      actionPayload: `Aktion aus „${plugin.name}“ ausgeführt.`,
+      tooltip: '',
+    };
+    addButtonToPlugin(plugin.id, btn);
+  };
+
+  const handleAddHook = (plugin: DbStudioPlugin) => {
+    const hook: PluginEventHook = {
+      id: `hook-${Date.now().toString(36)}`,
+      event: 'FORM_AFTER_SAVE',
+      enabled: true,
+      description: 'Neuer Event-Hook',
+      script: `ctx.toast('Hook aus ${plugin.name} ausgelöst!', 'info');`,
+    };
+    addHookToPlugin(plugin.id, hook);
+  };
+
+  return (
+    <div className="p-5 rounded-xl bg-[#333333] border border-[#444444] space-y-5">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Puzzle size={16} className="text-indigo-400" />
+            <h2 className="text-xs font-semibold text-neutral-200 uppercase tracking-wider">
+              {t('backstage.addins.title', 'Add-Ins & Plugins')}
+            </h2>
+          </div>
+          <p className="text-xs text-neutral-400 max-w-2xl">
+            {t(
+              'backstage.addins.subtitle',
+              'Installieren Sie Erweiterungen, greifen Sie über Event-Hooks in Formulare und Berichte ein und positionieren Sie eigene Menüband-Buttons flexibel in beliebigen Tabs.'
+            )}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,.dbplugin,.dbplugin.json"
+            onChange={handleFileImport}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#2a2a2a] hover:bg-[#3a3a3a] text-neutral-200 border border-[#4a4a4a] text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <Upload size={13} className="text-indigo-400" />
+            <span>{t('backstage.addins.import_btn', 'Plugin-Datei laden (.json)')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowCreateForm((v) => !v)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <FolderPlus size={13} />
+            <span>{t('backstage.addins.create_btn', 'Neues Add-In erstellen')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Neues eigenes Add-In Formular */}
+      {showCreateForm && (
+        <form
+          onSubmit={handleCreateCustomPlugin}
+          className="p-4 rounded-lg bg-[#282828] border border-indigo-500/40 space-y-3"
+        >
+          <div className="text-xs font-semibold text-indigo-300">
+            {t('backstage.addins.create_title', 'Eigenes Add-In anlegen')}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] text-neutral-400 mb-1">
+                {t('backstage.addins.field_name', 'Name')} *
+              </label>
+              <input
+                type="text"
+                required
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="z. B. Mein Export-Helfer"
+                className="w-full px-2.5 py-1.5 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-neutral-400 mb-1">
+                {t('backstage.addins.field_author', 'Autor')}
+              </label>
+              <input
+                type="text"
+                value={newAuthor}
+                onChange={(e) => setNewAuthor(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-neutral-400 mb-1">
+                {t('backstage.addins.field_version', 'Version')}
+              </label>
+              <input
+                type="text"
+                value={newVersion}
+                onChange={(e) => setNewVersion(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-[11px] text-neutral-400 mb-1">
+              {t('backstage.addins.field_description', 'Beschreibung')}
+            </label>
+            <input
+              type="text"
+              value={newDescription}
+              onChange={(e) => setNewDescription(e.target.value)}
+              placeholder="Was macht dieses Add-In?"
+              className="w-full px-2.5 py-1.5 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(false)}
+              className="px-3 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#444] text-xs text-neutral-200 cursor-pointer"
+            >
+              {t('common.cancel', 'Abbrechen')}
+            </button>
+            <button
+              type="submit"
+              className="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer"
+            >
+              {t('backstage.addins.save_new', 'Erstellen & konfigurieren')}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Installierte Plugins */}
+      <div className="space-y-2.5">
+        <div className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+          {t('backstage.addins.installed_heading', 'Installierte Add-Ins')} ({plugins.length})
+        </div>
+
+        {plugins.length === 0 ? (
+          <div className="p-4 rounded-lg bg-[#2a2a2a] border border-dashed border-[#444] text-xs text-neutral-400 text-center">
+            {t(
+              'backstage.addins.empty',
+              'Noch keine Add-Ins installiert. Wählen Sie unten eine Vorlage aus dem Katalog oder importieren Sie eine Plugin-Datei.'
+            )}
+          </div>
+        ) : (
+          plugins.map((plugin) => {
+            const isExpanded = expandedId === plugin.id;
+            return (
+              <div
+                key={plugin.id}
+                className="rounded-lg bg-[#2a2a2a] border border-[#404040] overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-3 p-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedId(isExpanded ? null : plugin.id)
+                    }
+                    className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
+                  >
+                    {isExpanded ? (
+                      <ChevronDown size={15} className="text-neutral-400 shrink-0" />
+                    ) : (
+                      <ChevronRight size={15} className="text-neutral-400 shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-bold text-neutral-100 truncate">
+                          {plugin.name}
+                        </span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#383838] text-neutral-300">
+                          v{plugin.version}
+                        </span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                            plugin.enabled
+                              ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30'
+                              : 'bg-neutral-800 text-neutral-400 border border-neutral-600/40'
+                          }`}
+                        >
+                          {plugin.enabled
+                            ? t('backstage.addins.active', 'Aktiv')
+                            : t('backstage.addins.inactive', 'Deaktiviert')}
+                        </span>
+                        <span className="text-[10px] text-neutral-400">
+                          {plugin.buttons.length} Buttons · {plugin.hooks.length} Hooks
+                        </span>
+                      </div>
+                      {plugin.description && (
+                        <div className="text-[11px] text-neutral-400 truncate mt-0.5">
+                          {plugin.description}
+                        </div>
+                      )}
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => togglePlugin(plugin.id)}
+                      title={plugin.enabled ? 'Deaktivieren' : 'Aktivieren'}
+                      className={`p-1.5 rounded border text-xs transition-colors cursor-pointer ${
+                        plugin.enabled
+                          ? 'bg-emerald-900/30 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/50'
+                          : 'bg-[#353535] border-[#4a4a4a] text-neutral-400 hover:text-neutral-200'
+                      }`}
+                    >
+                      <Power size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportPlugin(plugin)}
+                      title="Als .dbplugin.json exportieren"
+                      className="p-1.5 rounded bg-[#353535] hover:bg-[#444] border border-[#4a4a4a] text-neutral-300 cursor-pointer"
+                    >
+                      <Download size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => uninstallPlugin(plugin.id)}
+                      title="Deinstallieren"
+                      className="p-1.5 rounded bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-red-300 cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+
+                {isExpanded && (
+                  <div className="border-t border-[#3b3b3b] p-3.5 bg-[#232323] space-y-4">
+                    {/* Menüband-Buttons positionieren */}
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-indigo-300 uppercase tracking-wider">
+                          {t(
+                            'backstage.addins.buttons_heading',
+                            'Menüband-Buttons & Positionierung'
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleAddButton(plugin)}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-[11px] text-indigo-200 font-semibold cursor-pointer"
+                        >
+                          <Plus size={12} />
+                          <span>{t('backstage.addins.add_button', 'Button hinzufügen')}</span>
+                        </button>
+                      </div>
+
+                      {plugin.buttons.length === 0 ? (
+                        <div className="text-[11px] text-neutral-500 italic">
+                          Keine Menüband-Buttons konfiguriert.
+                        </div>
+                      ) : (
+                        plugin.buttons.map((btn) => (
+                          <div
+                            key={btn.id}
+                            className="p-3 rounded bg-[#2c2c2c] border border-[#3f3f3f] space-y-2.5"
+                          >
+                            <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+                              <div>
+                                <label className="block text-[10px] text-neutral-400 mb-0.5">
+                                  Button-Text
+                                </label>
+                                <input
+                                  type="text"
+                                  value={btn.label}
+                                  onChange={(e) =>
+                                    updateButtonInPlugin(plugin.id, btn.id, {
+                                      label: e.target.value,
+                                    })
+                                  }
+                                  className="w-full px-2 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] text-neutral-400 mb-0.5">
+                                  Ziel-Tab im Menüband
+                                </label>
+                                <select
+                                  value={btn.targetTab}
+                                  onChange={(e) =>
+                                    updateButtonInPlugin(plugin.id, btn.id, {
+                                      targetTab: e.target.value as PluginRibbonTargetTab,
+                                    })
+                                  }
+                                  className="w-full px-2 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                                >
+                                  {TARGET_TABS.map((tab) => (
+                                    <option key={tab.id} value={tab.id}>
+                                      {tab.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] text-neutral-400 mb-0.5">
+                                  Gruppe
+                                </label>
+                                <input
+                                  type="text"
+                                  value={btn.groupName}
+                                  onChange={(e) =>
+                                    updateButtonInPlugin(plugin.id, btn.id, {
+                                      groupName: e.target.value,
+                                    })
+                                  }
+                                  className="w-full px-2 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] text-neutral-400 mb-0.5">
+                                  Icon & Größe
+                                </label>
+                                <div className="flex gap-1">
+                                  <select
+                                    value={btn.icon}
+                                    onChange={(e) =>
+                                      updateButtonInPlugin(plugin.id, btn.id, {
+                                        icon: e.target.value,
+                                      })
+                                    }
+                                    className="w-full px-1.5 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                                  >
+                                    {ICON_OPTIONS.map((ic) => (
+                                      <option key={ic} value={ic}>
+                                        {ic}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <select
+                                    value={btn.size}
+                                    onChange={(e) =>
+                                      updateButtonInPlugin(plugin.id, btn.id, {
+                                        size: e.target.value as 'large' | 'small',
+                                      })
+                                    }
+                                    className="px-1.5 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                                  >
+                                    <option value="large">Groß</option>
+                                    <option value="small">Klein</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] text-neutral-400 mb-0.5">
+                                  Aktionstyp & Reihenfolge
+                                </label>
+                                <div className="flex gap-1">
+                                  <select
+                                    value={btn.actionType}
+                                    onChange={(e) =>
+                                      updateButtonInPlugin(plugin.id, btn.id, {
+                                        actionType: e.target.value as PluginActionType,
+                                      })
+                                    }
+                                    className="w-full px-1.5 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                                  >
+                                    <option value="script">JavaScript</option>
+                                    <option value="toast">Toast-Hinweis</option>
+                                    <option value="open_view">Ansicht öffnen</option>
+                                    <option value="open_url">URL öffnen</option>
+                                  </select>
+                                  <input
+                                    type="number"
+                                    value={btn.order}
+                                    onChange={(e) =>
+                                      updateButtonInPlugin(plugin.id, btn.id, {
+                                        order: Number(e.target.value) || 0,
+                                      })
+                                    }
+                                    title="Reihenfolge"
+                                    className="w-14 px-1.5 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-start gap-2">
+                              <textarea
+                                rows={2}
+                                value={btn.actionPayload}
+                                onChange={(e) =>
+                                  updateButtonInPlugin(plugin.id, btn.id, {
+                                    actionPayload: e.target.value,
+                                  })
+                                }
+                                placeholder={
+                                  btn.actionType === 'script'
+                                    ? 'JS-Code mit ctx.project, ctx.toast(...), ctx.showMessage(...)'
+                                    : btn.actionType === 'open_view'
+                                      ? 'z. B. welcome, relationships, sql_console'
+                                      : 'Text oder https://...'
+                                }
+                                className="flex-1 px-2.5 py-1.5 rounded bg-[#1b1b1b] border border-[#444] text-[11px] font-mono text-neutral-200"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => executePluginButton(plugin, btn)}
+                                title="Button-Aktion testen"
+                                className="px-2.5 py-1.5 rounded bg-emerald-700/40 hover:bg-emerald-700/60 border border-emerald-500/40 text-emerald-200 text-xs flex items-center gap-1 cursor-pointer"
+                              >
+                                <Play size={12} />
+                                <span>Test</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeButtonFromPlugin(plugin.id, btn.id)}
+                                title="Button entfernen"
+                                className="p-1.5 rounded bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-red-300 cursor-pointer"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Event-Hooks */}
+                    <div className="space-y-2.5 pt-2 border-t border-[#363636]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-amber-300 uppercase tracking-wider">
+                          {t(
+                            'backstage.addins.hooks_heading',
+                            'Event-Hooks (Eingriffe in Abläufe)'
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleAddHook(plugin)}
+                          className="flex items-center gap-1 px-2.5 py-1 rounded bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/40 text-[11px] text-amber-200 font-semibold cursor-pointer"
+                        >
+                          <Zap size={12} />
+                          <span>{t('backstage.addins.add_hook', 'Event-Hook hinzufügen')}</span>
+                        </button>
+                      </div>
+
+                      {plugin.hooks.length === 0 ? (
+                        <div className="text-[11px] text-neutral-500 italic">
+                          Keine Event-Hooks definiert.
+                        </div>
+                      ) : (
+                        plugin.hooks.map((hook) => (
+                          <div
+                            key={hook.id}
+                            className="p-3 rounded bg-[#2c2c2c] border border-[#3f3f3f] space-y-2"
+                          >
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <select
+                                value={hook.event}
+                                onChange={(e) =>
+                                  updateHookInPlugin(plugin.id, hook.id, {
+                                    event: e.target.value as PluginEventType,
+                                  })
+                                }
+                                className="px-2 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
+                              >
+                                {EVENT_HOOK_TYPES.map((ev) => (
+                                  <option key={ev.id} value={ev.id}>
+                                    {ev.label}
+                                  </option>
+                                ))}
+                              </select>
+
+                              <label className="flex items-center gap-1.5 text-xs text-neutral-300 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={hook.enabled}
+                                  onChange={(e) =>
+                                    updateHookInPlugin(plugin.id, hook.id, {
+                                      enabled: e.target.checked,
+                                    })
+                                  }
+                                />
+                                <span>Aktiv</span>
+                              </label>
+
+                              <div className="flex-1" />
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  executePluginScript(
+                                    hook.script,
+                                    plugin.name,
+                                    hook.event,
+                                    { test: true }
+                                  )
+                                }
+                                className="px-2 py-1 rounded bg-emerald-700/40 hover:bg-emerald-700/60 border border-emerald-500/40 text-emerald-200 text-[11px] flex items-center gap-1 cursor-pointer"
+                              >
+                                <Play size={11} />
+                                <span>Test</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeHookFromPlugin(plugin.id, hook.id)}
+                                className="p-1 rounded bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-red-300 cursor-pointer"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+
+                            <textarea
+                              rows={2}
+                              value={hook.script}
+                              onChange={(e) =>
+                                updateHookInPlugin(plugin.id, hook.id, {
+                                  script: e.target.value,
+                                })
+                              }
+                              className="w-full px-2.5 py-1.5 rounded bg-[#1b1b1b] border border-[#444] text-[11px] font-mono text-neutral-200"
+                            />
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Katalog */}
+      <div className="space-y-2.5 pt-2 border-t border-[#444]">
+        <div className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+          {t('backstage.addins.catalog_heading', 'Verfügbarer Add-In Katalog')}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {PLUGIN_CATALOG.map((item) => {
+            const isInstalled = plugins.some((p) => p.id === item.id);
+            return (
+              <div
+                key={item.id}
+                className="p-3.5 rounded-lg bg-[#2a2a2a] border border-[#404040] flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-neutral-100">
+                      {item.name}
+                    </span>
+                    <span className="text-[10px] font-mono text-neutral-400">
+                      v{item.version}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    installPlugin(item);
+                    setExpandedId(item.id);
+                    ui.addToast(`Plugin „${item.name}“ installiert.`, 'success');
+                  }}
+                  className={`w-full py-1.5 px-3 rounded text-xs font-semibold transition-colors cursor-pointer ${
+                    isInstalled
+                      ? 'bg-[#363636] hover:bg-[#444] text-neutral-200 border border-[#4c4c4c]'
+                      : 'bg-indigo-600/80 hover:bg-indigo-500 text-white'
+                  }`}
+                >
+                  {isInstalled
+                    ? t('backstage.addins.reinstall', 'Neu installieren / Zurücksetzen')
+                    : t('backstage.addins.install', 'Installieren')}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -239,52 +239,82 @@ try {{
 
           if ($fType -eq 'INTEGER') {{
             $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Integer)
+            $p.IsNullable = $true
             $parsedInt = 0
+            $parsedDbl = 0.0
             if ($null -ne $val -and $strVal -ne '' -and [int]::TryParse($strVal, [ref]$parsedInt)) {{
               $p.Value = $parsedInt
+            }} elseif ($null -ne $val -and $strVal -ne '' -and [double]::TryParse($strVal.Replace(',', '.'), [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$parsedDbl) -and -not [double]::IsNaN($parsedDbl) -and -not [double]::IsInfinity($parsedDbl) -and $parsedDbl -ge [int]::MinValue -and $parsedDbl -le [int]::MaxValue) {{
+              $p.Value = [int][Math]::Round($parsedDbl)
             }} else {{
               $p.Value = [DBNull]::Value
             }}
           }} elseif ($fType -eq 'DOUBLE') {{
             $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Double)
+            $p.IsNullable = $true
             $parsedDbl = 0.0
             $normDbl = $strVal.Replace(',', '.')
-            if ($null -ne $val -and $normDbl -ne '' -and [double]::TryParse($normDbl, [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$parsedDbl)) {{
+            if ($null -ne $val -and $normDbl -ne '' -and [double]::TryParse($normDbl, [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$parsedDbl) -and -not [double]::IsNaN($parsedDbl) -and -not [double]::IsInfinity($parsedDbl)) {{
               $p.Value = $parsedDbl
             }} else {{
               $p.Value = [DBNull]::Value
             }}
           }} elseif ($fType -eq 'BIT') {{
             $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Boolean)
-            $isTrue = ($strVal -eq '1' -or $strVal -ieq 'true' -or $strVal -ieq 'ja' -or $strVal -ieq 'yes')
-            $p.Value = $isTrue
+            $p.IsNullable = $true
+            if ($val -is [bool]) {{
+              $p.Value = [bool]$val
+            }} else {{
+              $isTrue = ($strVal -eq '1' -or $strVal -ieq 'true' -or $strVal -ieq 'ja' -or $strVal -ieq 'yes')
+              $p.Value = $isTrue
+            }}
           }} elseif ($fType -eq 'DATETIME') {{
             $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::Date)
+            $p.IsNullable = $true
             $parsedDt = [datetime]::MinValue
-            if ($null -ne $val -and $strVal -ne '' -and [datetime]::TryParse($strVal, [ref]$parsedDt)) {{
-              $p.Value = $parsedDt
+            $okDt = $false
+            if ($val -is [datetime]) {{
+              $parsedDt = [datetime]$val
+              $okDt = $true
+            }} elseif ($null -ne $val -and $strVal -ne '') {{
+              $okDt = [datetime]::TryParse($strVal, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind, [ref]$parsedDt)
+              if (-not $okDt) {{
+                $okDt = [datetime]::TryParse($strVal, [ref]$parsedDt)
+              }}
+            }}
+            if ($okDt -and $parsedDt.Year -ge 100 -and $parsedDt.Year -le 9999) {{
+              $p.Value = New-Object DateTime($parsedDt.Year, $parsedDt.Month, $parsedDt.Day, $parsedDt.Hour, $parsedDt.Minute, $parsedDt.Second)
             }} else {{
               $p.Value = [DBNull]::Value
             }}
           }} elseif ($fType -eq 'LONGTEXT') {{
             $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::LongVarWChar)
+            $p.IsNullable = $true
             if ($null -eq $val) {{
+              $p.Size = 1
               $p.Value = [DBNull]::Value
             }} else {{
-              $p.Value = [string]$val
+              $s = if ($val -is [System.Array] -or $val -is [pscustomobject]) {{ ($val | ConvertTo-Json -Compress -Depth 5) }} else {{ [string]$val }}
+              $p.Size = [Math]::Max(1, $s.Length)
+              $p.Value = $s
             }}
           }} else {{
-            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::VarWChar)
+            $maxLen = if ($fType -eq 'TEXT(120)') {{ 120 }} else {{ 255 }}
+            $p = $insCmd.Parameters.Add('@p', [System.Data.OleDb.OleDbType]::VarWChar, $maxLen)
+            $p.IsNullable = $true
             if ($null -eq $val) {{
               $p.Value = [DBNull]::Value
             }} else {{
-              $s = [string]$val
-              $maxLen = if ($fType -eq 'TEXT(120)') {{ 120 }} else {{ 255 }}
+              $s = if ($val -is [System.Array] -or $val -is [pscustomobject]) {{ ($val | ConvertTo-Json -Compress -Depth 5) }} else {{ [string]$val }}
               $p.Value = if ($s.Length -gt $maxLen) {{ $s.Substring(0, $maxLen) }} else {{ $s }}
             }}
           }}
         }}
-        [void]$insCmd.ExecuteNonQuery()
+        try {{
+          [void]$insCmd.ExecuteNonQuery()
+        }} catch {{
+          throw "Access-Export Fehler in Tabelle '$($tbl.name)': $($_.Exception.Message)"
+        }}
       }}
     }}
   }}

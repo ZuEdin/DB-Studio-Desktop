@@ -20,6 +20,7 @@ import { LocalGitBackupPanel } from './LocalGitBackupPanel';
 import { SystemHealthPanel } from './SystemHealthPanel';
 import { FtpDeployPanel } from './FtpDeployPanel';
 import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPanel';
+import { AddInsManagerPanel } from './AddInsManagerPanel';
 
 export const OptionenTab: React.FC = () => {
   const { t } = useTranslation();
@@ -180,6 +181,9 @@ export const OptionenTab: React.FC = () => {
 
         {/* Native Online-Datenbanken (PostgreSQL, MySQL, MS SQL) */}
         <OnlineDbManagerPanel />
+
+        {/* Add-Ins & Plugins */}
+        <AddInsManagerPanel />
 
         {/* Keyboard Shortcuts Overview */}
         <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">

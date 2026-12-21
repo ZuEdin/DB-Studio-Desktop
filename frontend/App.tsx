@@ -15,6 +15,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { useAppController } from './hooks/useAppController';
 import { useAuthStore } from './stores/useAuthStore';
 import { useUIStore } from './stores/useUIStore';
+import { initPluginRuntime } from './services/pluginRuntimeService';
 import { useDisclaimerStore } from './stores/useDisclaimerStore';
 import { useProjectStore } from './stores/useProjectStore';
 import { useBridgeStore } from './stores/useBridgeStore';
@@ -257,6 +258,10 @@ export default function App() {
       };
     }
   }, [checkAdSession, initDisclaimer]);
+
+  React.useEffect(() => {
+    return initPluginRuntime();
+  }, []);
 
   const dragOverlay = isGlobalDragOver ? (
     <div className="fixed inset-0 z-[9999] bg-indigo-950/75 backdrop-blur-sm border-4 border-dashed border-indigo-400 flex items-center justify-center pointer-events-none">
