@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { Layers, RefreshCw, Sun, Moon, Printer, AlertCircle, X } from 'lucide-react';
+import { Layers, RefreshCw, Sun, Moon, Printer, AlertCircle, X, Save } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
 import { ViewType, DbType } from '../../types/index';
@@ -28,6 +28,7 @@ export const DetachedWindowView: React.FC = () => {
   const [initialized, setInitialized] = useState(false);
   const [bootstrapError, setBootstrapError] = useState<string | null>(null);
   const [localView, setLocalView] = useState<ViewType>({ type: 'welcome' });
+  const [draftActiveObject, setDraftActiveObject] = useState<any>(null);
   const [modalType, setModalType] = useState<'access_mdb_import' | 'schema_diff' | undefined>(undefined);
   const [windowTitle, setWindowTitle] = useState('DB Studio Pro');
 
@@ -117,6 +118,24 @@ export const DetachedWindowView: React.FC = () => {
         }
         useProjectStore.getState().loadProject(boot.project);
         setLocalView(boot.view);
+        if (boot.activeObject) {
+          setDraftActiveObject(boot.activeObject);
+        } else if (boot.view.type === 'table_create') {
+          setDraftActiveObject({
+            id: 'new_table_' + Date.now(),
+            name: 'NeueTabelle',
+            fields: [
+              {
+                id: crypto.randomUUID(),
+                name: 'Id',
+                type: 'INTEGER',
+                isPrimaryKey: true,
+                isAutoIncrement: true,
+              },
+            ],
+            data: [],
+          });
+        }
         setModalType(boot.modalType);
         setWindowTitle(boot.title);
         setInitialized(true);
@@ -136,41 +155,70 @@ export const DetachedWindowView: React.FC = () => {
 
   const activeObject = useMemo(() => {
     const v = localView as any;
-    if (v.tableId) return tables.find((t) => t.id === v.tableId) || null;
-    if (v.queryId) return queries.find((q) => q.id === v.queryId) || null;
-    if (v.reportId) return reports.find((r) => r.id === v.reportId) || null;
-    if (v.formId) return forms.find((f) => f.id === v.formId) || null;
-    if (v.chartId) return charts.find((c) => c.id === v.chartId) || null;
-    if (v.workflowId) return workflows.find((w) => w.id === v.workflowId) || null;
-    if (v.pageId) return pages.find((p) => p.id === v.pageId) || null;
-    return null;
-  }, [localView, tables, queries, reports, forms, charts, workflows, pages]);
+    if (v.tableId) return tables.find((t) => t.id === v.tableId) || draftActiveObject;
+    if (v.queryId) return queries.find((q) => q.id === v.queryId) || draftActiveObject;
+    if (v.reportId) return reports.find((r) => r.id === v.reportId) || draftActiveObject;
+    if (v.formId) return forms.find((f) => f.id === v.formId) || draftActiveObject;
+    if (v.chartId) return charts.find((c) => c.id === v.chartId) || draftActiveObject;
+    if (v.workflowId) return workflows.find((w) => w.id === v.workflowId) || draftActiveObject;
+    if (v.pageId) return pages.find((p) => p.id === v.pageId) || draftActiveObject;
+    return draftActiveObject;
+  }, [localView, tables, queries, reports, forms, charts, workflows, pages, draftActiveObject]);
 
   const handleActiveObjectChange = (obj: any) => {
     if (!obj) return;
+    setDraftActiveObject(obj);
     if ('fields' in obj && !('nodes' in obj) && !('sourceType' in obj)) {
       const exists = tables.some((t) => t.id === obj.id);
       if (exists) updateTable(obj);
-      else addTable(obj);
     } else if ('nodes' in obj && 'active' in obj) {
-      setWorkflows(workflows.map((w) => (w.id === obj.id ? obj : w)));
+      const exists = workflows.some((w) => w.id === obj.id);
+      if (exists) setWorkflows(workflows.map((w) => (w.id === obj.id ? obj : w)));
     } else if ('nodes' in obj && 'type' in obj && !('triggers' in obj)) {
       const exists = queries.some((q) => q.id === obj.id);
-      setQueries(exists ? queries.map((q) => (q.id === obj.id ? obj : q)) : [...queries, obj]);
+      if (exists) setQueries(queries.map((q) => (q.id === obj.id ? obj : q)));
     } else if ('sourceType' in obj && 'layout' in obj) {
       const exists = forms.some((f) => f.id === obj.id);
-      setForms(exists ? forms.map((f) => (f.id === obj.id ? obj : f)) : [...forms, obj]);
+      if (exists) setForms(forms.map((f) => (f.id === obj.id ? obj : f)));
     } else if ('sourceType' in obj && !('controls' in obj)) {
       const exists = reports.some((r) => r.id === obj.id);
-      setReports(exists ? reports.map((r) => (r.id === obj.id ? obj : r)) : [...reports, obj]);
+      if (exists) setReports(reports.map((r) => (r.id === obj.id ? obj : r)));
     } else if ('controls' in obj) {
       const exists = forms.some((f) => f.id === obj.id);
-      setForms(exists ? forms.map((f) => (f.id === obj.id ? obj : f)) : [...forms, obj]);
+      if (exists) setForms(forms.map((f) => (f.id === obj.id ? obj : f)));
     } else if ('config' in obj && 'type' in obj) {
       const exists = charts.some((c) => c.id === obj.id);
-      setCharts(exists ? charts.map((c) => (c.id === obj.id ? obj : c)) : [...charts, obj]);
+      if (exists) setCharts(charts.map((c) => (c.id === obj.id ? obj : c)));
     } else if ('layout' in obj && !('sourceType' in obj)) {
-      setPages(pages.map((p) => (p.id === obj.id ? obj : p)));
+      const exists = pages.some((p) => p.id === obj.id);
+      if (exists) setPages(pages.map((p) => (p.id === obj.id ? obj : p)));
+    }
+  };
+
+  const handleSaveDetachedObject = () => {
+    if (!activeObject) return;
+    if ('fields' in activeObject && !('nodes' in activeObject) && !('sourceType' in activeObject)) {
+      const exists = tables.some((t) => t.id === activeObject.id);
+      if (exists) {
+        updateTable(activeObject);
+      } else {
+        addTable(activeObject);
+        setLocalView({ type: 'table_edit', tableId: activeObject.id });
+      }
+      setWindowTitle(activeObject.name || windowTitle);
+      useUIStore.getState().addToast(`Tabelle "${activeObject.name}" gespeichert.`, 'success');
+    } else if ('nodes' in activeObject && 'type' in activeObject && !('triggers' in activeObject)) {
+      const exists = queries.some((q) => q.id === activeObject.id);
+      setQueries(exists ? queries.map((q) => (q.id === activeObject.id ? activeObject : q)) : [...queries, activeObject]);
+      useUIStore.getState().addToast(`Abfrage "${activeObject.name}" gespeichert.`, 'success');
+    } else if ('sourceType' in activeObject && !('controls' in activeObject)) {
+      const exists = reports.some((r) => r.id === activeObject.id);
+      setReports(exists ? reports.map((r) => (r.id === activeObject.id ? activeObject : r)) : [...reports, activeObject]);
+      useUIStore.getState().addToast(`Bericht "${activeObject.name}" gespeichert.`, 'success');
+    } else if ('controls' in activeObject || ('sourceType' in activeObject && 'layout' in activeObject)) {
+      const exists = forms.some((f) => f.id === activeObject.id);
+      setForms(exists ? forms.map((f) => (f.id === activeObject.id ? activeObject : f)) : [...forms, activeObject]);
+      useUIStore.getState().addToast(`Formular "${activeObject.name}" gespeichert.`, 'success');
     }
   };
 
@@ -213,6 +261,17 @@ export const DetachedWindowView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5">
+          {!modalType && activeObject && (
+            <button
+              type="button"
+              onClick={handleSaveDetachedObject}
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors cursor-pointer mr-1"
+              title="Änderungen speichern & mit Hauptfenster synchronisieren"
+            >
+              <Save size={13} />
+              <span>Speichern</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => window.print()}

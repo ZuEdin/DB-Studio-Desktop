@@ -344,7 +344,7 @@ pub fn toggle_span_all_monitors(
 }
 
 #[tauri::command]
-pub fn close_current_window(window: WebviewWindow) {
+pub async fn close_current_window(window: WebviewWindow) {
   let _ = window.close();
 }
 
@@ -361,10 +361,10 @@ pub fn get_detached_bootstrap(
 }
 
 #[tauri::command]
-pub fn open_detached_window(
+pub async fn open_detached_window(
   app_handle: AppHandle,
   window: WebviewWindow,
-  bootstrap_store: State<DetachedBootstrapStore>,
+  bootstrap_store: State<'_, DetachedBootstrapStore>,
   window_label: String,
   title: String,
   url_hash: String,

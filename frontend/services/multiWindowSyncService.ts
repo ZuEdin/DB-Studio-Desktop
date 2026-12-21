@@ -1,6 +1,7 @@
 import { emit, listen } from '@tauri-apps/api/event';
 import { invokeIpc, isTauriRuntime } from './tauriIpc';
 import { useProjectStore } from '../stores/useProjectStore';
+import { useUIStore } from '../stores/useUIStore';
 import { Project, ViewType } from '../types/index';
 
 export const DETACHABLE_VIEW_TYPES = new Set<ViewType['type']>([
@@ -65,6 +66,7 @@ interface SyncPayload {
 export interface DetachedBootstrap {
   project: Project;
   view: ViewType;
+  activeObject?: any;
   modalType?: 'access_mdb_import' | 'schema_diff';
   title: string;
   createdAt: number;
@@ -103,9 +105,36 @@ export async function openViewInDetachedWindow(view: ViewType, title: string): P
   if (!isDetachableView(view)) return;
 
   const token = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  let currentActiveObject = useUIStore.getState().activeObject;
+  if (!currentActiveObject && view.type === 'table_create') {
+    currentActiveObject = {
+      id: 'new_table_' + Date.now(),
+      name: 'NeueTabelle',
+      fields: [
+        {
+          id: crypto.randomUUID(),
+          name: 'Id',
+          type: 'INTEGER',
+          isPrimaryKey: true,
+          isAutoIncrement: true,
+        },
+      ],
+      data: [],
+    };
+  } else if (!currentActiveObject && view.type === 'query_designer' && !(view as any).queryId) {
+    currentActiveObject = {
+      id: 'new_query_' + Date.now(),
+      type: 'SELECT',
+      name: 'NeueAbfrage',
+      nodes: [],
+      columns: [],
+    };
+  }
+
   const bootstrap: DetachedBootstrap = {
     project: buildCurrentProjectSnapshot(),
     view,
+    activeObject: currentActiveObject || undefined,
     title,
     createdAt: Date.now(),
   };

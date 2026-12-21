@@ -339,6 +339,6 @@ Für komfortables Arbeiten (insbesondere im 2-Bildschirm-Betrieb parallel zur Ha
 - [x] **`AccessMdbMigrationModal` / `SchemaDiffModal`** – Große Import- und Schema-Vergleichs-Assistenten als eigenes Fenster (über „Eigenes Fenster“-Button im Header abdockbar)
 
 ### Offene Bugs / Nacharbeiten (Multi-Window)
-- [ ] **Zweitfenster-Bug beheben (`detached_*` / `open_detached_window`)** *(noch nicht behoben – später fortsetzen)*:
-  - [ ] Zweites Fenster lässt sich über die Fensterkontrolle (Schließen-Button) nicht schließen
-  - [ ] Zweites Fenster zeigt keinen Inhalt an, sondern lädt endlos (Ursache in Tauri v2 WebView2-Initialisierung / `WebviewUrl::App` / `initialization_script` / `DetachedWindowView` debuggen, z. B. eigene `detached.html` Entry-Page oder Query-Parameter statt Hash + `on_window_event` prüfen)
+- [x] **Zweitfenster-Bug behoben (`detached_*` / `open_detached_window`)**:
+  - [x] Zweites Fenster lässt sich über die Fensterkontrolle (Schließen-Button) schließen (`capabilities/default.json` auf `"*"`, `open_detached_window` als `async fn`)
+  - [x] Zweites Fenster zeigt Inhalt an und unterstützt auch neu erstellte Tabellen (`table_create`) vor dem ersten Speichern inkl. **Speichern**-Button & Live-Sync ins Hauptfenster
