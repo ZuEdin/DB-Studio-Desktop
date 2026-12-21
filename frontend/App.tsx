@@ -22,10 +22,15 @@ import { invokeIpc, isTauriRuntime } from './services/tauriIpc';
 import { listen } from '@tauri-apps/api/event';
 import type { Project } from './types/index';
 import { RunnerWindowView } from './features/runner/RunnerWindowView';
+import { DetachedWindowView } from './components/workspace/DetachedWindowView';
+import { initProjectMultiWindowSync } from './services/multiWindowSyncService';
 
 export default function App() {
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#/runner')) {
     return <RunnerWindowView />;
+  }
+  if (typeof window !== 'undefined' && window.location.hash.startsWith('#/detached')) {
+    return <DetachedWindowView />;
   }
 
   const app = useAppController();
@@ -45,6 +50,7 @@ export default function App() {
 
   React.useEffect(() => {
     initDisclaimer();
+    const stopMultiWindowSync = initProjectMultiWindowSync();
     if (checkAdSession) {
       checkAdSession();
     }

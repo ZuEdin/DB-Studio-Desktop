@@ -18,13 +18,16 @@ import {
   Database,
   Play,
   CheckCircle2,
-  Terminal
+  Terminal,
+  ExternalLink
 } from 'lucide-react';
+import { openModalInDetachedWindow } from '../../services/multiWindowSyncService';
 
 interface SchemaDiffModalProps {
   currentTables: Table[];
   lastSnapshot: Table[] | undefined;
   dbType: DbType;
+  isDetachedWindow?: boolean;
   onSnapshot: () => void;
   onClose: () => void;
 }
@@ -33,6 +36,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
   currentTables,
   lastSnapshot,
   dbType: initialDbType,
+  isDetachedWindow = false,
   onSnapshot,
   onClose
 }) => {
@@ -140,6 +144,21 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                 <option value={DbType.SQL} className="bg-slate-900">MS SQL Server</option>
               </select>
             </div>
+
+            {!isDetachedWindow && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  void openModalInDetachedWindow('schema_diff', t('mid_mod.schema_diff.title', 'Schema-Diff & Migration'));
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer"
+                title="In eigenem Fenster (2. Bildschirm) öffnen"
+              >
+                <ExternalLink size={14} />
+                <span className="hidden sm:inline">Eigenes Fenster</span>
+              </button>
+            )}
 
             <button
               onClick={onClose}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CheckCircle2, Code2, Database, Download, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Code2, Database, Download, ExternalLink, X } from 'lucide-react';
+import { openModalInDetachedWindow } from '../../../services/multiWindowSyncService';
 import { Table, Relationship } from '../../../types';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -21,6 +22,7 @@ import { VbaConverterModal } from './VbaConverterModal';
 
 interface AccessMdbMigrationModalProps {
   initialFile?: File | null;
+  isDetachedWindow?: boolean;
   onSaveTables: (tables: Table[], relationships?: Relationship[], queries?: any[], forms?: any[], reports?: any[]) => void;
   onClose: () => void;
   onShowToast?: (msg: string, type: 'success' | 'info' | 'warning' | 'error') => void;
@@ -28,6 +30,7 @@ interface AccessMdbMigrationModalProps {
 
 export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = ({
   initialFile,
+  isDetachedWindow = false,
   onSaveTables,
   onClose,
   onShowToast,
@@ -202,6 +205,20 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {!isDetachedWindow && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  void openModalInDetachedWindow('access_mdb_import', t('small_mod.access_migration.title'));
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer"
+                title="In eigenem Fenster (2. Bildschirm) öffnen"
+              >
+                <ExternalLink size={14} />
+                <span className="hidden sm:inline">Eigenes Fenster</span>
+              </button>
+            )}
             <button
               onClick={() => setShowVbaModal(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold"

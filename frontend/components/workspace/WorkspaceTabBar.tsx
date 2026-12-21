@@ -15,9 +15,11 @@ import {
   Share2,
   Cpu,
   Briefcase,
-  Layers
+  Layers,
+  ExternalLink
 } from 'lucide-react';
 import { WorkspaceTab, WorkspaceTabKind } from '../../stores/useWorkspaceTabsStore';
+import { isDetachableView } from '../../services/multiWindowSyncService';
 
 interface WorkspaceTabBarProps {
   openTabs: WorkspaceTab[];
@@ -31,6 +33,7 @@ interface WorkspaceTabBarProps {
   onReorderTabs: (fromIndex: number, toIndex: number) => void;
   onToggleSplitView: () => void;
   onOpenInSplitView: (key: string) => void;
+  onDetachTab?: (tab: WorkspaceTab) => void;
   onGoHome: () => void;
   onOpenCommandPalette: () => void;
 }
@@ -74,6 +77,7 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
   onReorderTabs,
   onToggleSplitView,
   onOpenInSplitView,
+  onDetachTab,
   onGoHome,
   onOpenCommandPalette
 }) => {
@@ -81,6 +85,8 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
   const [contextMenu, setContextMenu] = useState<{ key: string; x: number; y: number } | null>(null);
+  const activeTabObj = openTabs.find((tb) => tb.key === activeTabKey) || null;
+  const canDetachActive = Boolean(onDetachTab && activeTabObj && isDetachableView(activeTabObj.view));
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
     setDragIndex(index);
@@ -216,8 +222,20 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
         })}
       </div>
 
-      {/* Right: Split-View Toggle + Command Palette Button */}
+      {/* Right: Detach Window + Split-View Toggle + Command Palette Button */}
       <div className="flex items-center gap-1.5 shrink-0">
+        {canDetachActive && activeTabObj && onDetachTab && (
+          <button
+            type="button"
+            onClick={() => onDetachTab(activeTabObj)}
+            title={t('workspace.detach_window_tooltip', 'Aktive Ansicht in eigenem Fenster (2. Bildschirm) öffnen')}
+            className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium whitespace-nowrap shrink-0 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+          >
+            <ExternalLink size={12} className="shrink-0" />
+            <span className="hidden xl:inline">{t('workspace.detach_window', 'Eigenes Fenster')}</span>
+          </button>
+        )}
+
         {openTabs.length > 0 && (
           <button
             type="button"
@@ -266,6 +284,23 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
                 <span>{t('workspace.open_in_split', 'In Split-View öffnen')}</span>
               </button>
             )}
+            {(() => {
+              const targetTab = openTabs.find((tb) => tb.key === contextMenu.key);
+              if (!targetTab || !onDetachTab || !isDetachableView(targetTab.view)) return null;
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDetachTab(targetTab);
+                    setContextMenu(null);
+                  }}
+                  className="w-full text-left px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"
+                >
+                  <ExternalLink size={13} className="text-emerald-500 shrink-0" />
+                  <span>{t('workspace.open_in_new_window', 'In eigenem Fenster öffnen')}</span>
+                </button>
+              );
+            })()}
             <button
               type="button"
               onClick={() => {

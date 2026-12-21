@@ -312,3 +312,28 @@ Priorisierte Aufgabenliste für den Sprung von der funktionsstarken Beta zu eine
 - [ ] `forms/` (`50 / 50` ohne `useTranslation` – u. a. `FormDesignerView`, `FormView`)
 - [ ] `tools/` (`52 / 52` ohne `useTranslation` – u. a. `OnlineDbManagerPanel`, `VersionControlView`, `RoadmapView`)
 - [ ] `pages/` (`67 / 67` ohne `useTranslation`)
+
+---
+
+## 5. Multi-Window-Architektur (Komponenten für eigene Desktop-Fenster)
+
+Für komfortables Arbeiten (insbesondere im 2-Bildschirm-Betrieb parallel zur Hauptdatenbank) sollten folgende Komponenten über eigene Tauri-Fenster (`WebviewWindow`) geöffnet werden können:
+
+### Hohe Priorität (Haupt-Designer & Vorschau)
+- [x] **`ReportDesignerView` + `ReportView` (Live-Vorschau)** – Entwurf auf Bildschirm 1, DIN-5008-/PDF-Vorschau auf Bildschirm 2
+- [x] **`FormDesignerView` + `FormView`** – Formular-Editor und Live-Datenerfassung parallel
+- [x] **`QueryDesignerView` + `QueryResultsView`** – SQL-/Abfrage-Designer und Ergebnistabelle nebeneinander
+- [x] **`TableDesigner` + `TableView`** – Tabellenschema bearbeiten, während Datensätze im zweiten Fenster sichtbar bleiben
+- [x] **`RelationshipsView` (`ERDiagramCanvas`)** – ER-Beziehungsdiagramm dauerhaft als Referenz auf dem zweiten Monitor
+
+### Mittlere Priorität (Workflows, Pages & Live-Datenbanken)
+- [x] **`PageDesigner` + `PageView`** – App-/SDUI-Seitendesigner getrennt von der Vorschau
+- [x] **`WorkflowDesigner` / `LogicDesigner`** – Automatisierungen & Makros parallel zu Tabellen/Formularen
+- [x] **`LiveDatabaseSyncView` (`OnlineDbManagerPanel`)** – Online-Datenbank-Explorer (MySQL/Postgres/MSSQL) als eigenes Fenster
+- [x] **`ChartView` / `DashboardDesigner`** – Live-BI-Dashboards & Diagramme abdockbar auf den zweiten Monitor
+
+### Niedrige Priorität (Kollaboration, Dev-Tools & Backstage)
+- [x] **`BackendView` / `DbstudioBackendView` / `ApiRoutingDesigner`** – Generierter Code & API-Routen im separaten Fenster
+- [x] **`VersionControlView` & `AuditTrailView`** – Git-Historie / Diffs & Audit-Protokoll separat
+- [x] **`TicketBoard` & `ChatPanel`** – Team-Chat und Aufgabenboard als schwebendes/eigenes Nebenfenster
+- [x] **`AccessMdbMigrationModal` / `SchemaDiffModal`** – Große Import- und Schema-Vergleichs-Assistenten als eigenes Fenster (über „Eigenes Fenster“-Button im Header abdockbar)

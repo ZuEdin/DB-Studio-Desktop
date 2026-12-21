@@ -29,6 +29,11 @@ pub fn setup_system_tray(app: &mut App) -> tauri::Result<()> {
       }
       "tray_quit" => {
         stop_all_runners(app);
+        crate::network::lan_server::stop_lan_server_internal(app);
+        crate::system::sidecar::stop_sidecar_internal(app);
+        for (_, w) in app.webview_windows() {
+          let _ = w.destroy();
+        }
         app.exit(0);
       }
       _ => {}

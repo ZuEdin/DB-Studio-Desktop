@@ -88,6 +88,7 @@ pub fn run() {
     .manage(network::lan_server::LanServerState::default())
     .manage(system::sidecar::SidecarState::default())
     .manage(system::window_control::PreviousWindowBounds::default())
+    .manage(system::window_control::DetachedBootstrapStore::default())
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
@@ -204,8 +205,11 @@ pub fn run() {
       system::sidecar::start_express_sidecar,
       system::sidecar::stop_express_sidecar,
       system::window_control::exit_app,
+      system::window_control::close_current_window,
+      system::window_control::get_detached_bootstrap,
       system::window_control::get_monitor_info,
-      system::window_control::toggle_span_all_monitors
+      system::window_control::toggle_span_all_monitors,
+      system::window_control::open_detached_window
     ])
     .setup(|app| {
       system::logger::install_panic_hook(app.handle());
@@ -218,6 +222,24 @@ pub fn run() {
       }
       system::tray::setup_system_tray(app)?;
       Ok(())
+    })
+    .on_window_event(|window, event| {
+      if matches!(event, tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed)
+        && window.label() == "main"
+      {
+        let app = window.app_handle();
+        ops::process_manager::stop_all_runners(app);
+        network::lan_server::stop_lan_server_internal(app);
+        system::sidecar::stop_sidecar_internal(app);
+        for (label, w) in app.webview_windows() {
+          if label != "main" {
+            let _ = w.destroy();
+          }
+        }
+        if matches!(event, tauri::WindowEvent::Destroyed) {
+          app.exit(0);
+        }
+      }
     })
     .build(tauri::generate_context!())
     .expect("error while building tauri application")

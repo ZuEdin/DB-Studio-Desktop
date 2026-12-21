@@ -7,6 +7,7 @@ import { ViewRouter } from './ViewRouter';
 import { ErrorBoundary } from './common/ErrorBoundary';
 import { WorkspaceTabBar } from './workspace/WorkspaceTabBar';
 import { SplitViewPane } from './workspace/SplitViewPane';
+import { openViewInDetachedWindow } from '../services/multiWindowSyncService';
 import { useProjectStore } from '../stores/useProjectStore';
 import { useUIStore } from '../stores/useUIStore';
 import { useWorkspaceTabsStore, WorkspaceTab } from '../stores/useWorkspaceTabsStore';
@@ -409,6 +410,11 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         onReorderTabs={reorderTabs}
         onToggleSplitView={toggleSplitView}
         onOpenInSplitView={openInSplitView}
+        onDetachTab={(tab) => {
+          openViewInDetachedWindow(tab.view, tab.title).catch((err) => {
+            showMessage('Fehler', `Fenster konnte nicht geöffnet werden: ${err?.message || err}`, 'error');
+          });
+        }}
         onGoHome={() => onSetView({ type: 'welcome' })}
         onOpenCommandPalette={() => setShowCommandPalette(true)}
       />

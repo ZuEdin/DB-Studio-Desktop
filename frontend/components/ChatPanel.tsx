@@ -1,7 +1,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Chat, ChatMessage } from '../types/index';
-import { MessageSquare, Users, X, Send, ChevronLeft, MoreVertical, Circle, ClipboardList, Sparkles, LogOut, Settings, LogIn } from 'lucide-react';
+import { MessageSquare, Users, X, Send, ChevronLeft, MoreVertical, Circle, ClipboardList, Sparkles, LogOut, Settings, LogIn, ExternalLink } from 'lucide-react';
+import { openViewInDetachedWindow } from '../services/multiWindowSyncService';
 import { useTicketState } from '../hooks/useTicketState';
 import { TicketBoard } from './TicketBoard';
 import { AiSchemaAssistant } from './AiSchemaAssistant';
@@ -97,6 +98,14 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                 </span>
             </div>
             <div className="flex items-center gap-1">
+                <button
+                    type="button"
+                    onClick={() => openViewInDetachedWindow({ type: 'tickets_board' }, 'Team-Aufgaben & Tickets')}
+                    title="In eigenem Fenster öffnen"
+                    className="hover:bg-slate-700 p-1 rounded text-emerald-400 hover:text-emerald-300 cursor-pointer"
+                >
+                    <ExternalLink size={15}/>
+                </button>
                 <button onClick={logout} title="Logout" className="hover:bg-red-900/40 p-1 rounded text-red-400 hover:text-red-200">
                     <LogOut size={16}/>
                 </button>
