@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Project, DbType } from '../../types/index';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -27,6 +28,7 @@ interface AccessBackstageViewProps {
 export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   onCloseBackstage,
 }) => {
+  const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
   
@@ -519,7 +521,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   const handleExitApp = async () => {
     if (ui.isDirty) {
       const confirmed = window.confirm(
-        'Es gibt ungespeicherte Änderungen. Möchten Sie DB Studio Pro trotzdem beenden?'
+        t('backstage.exit_confirm', 'Es gibt ungespeicherte Änderungen. Möchten Sie DB Studio Pro trotzdem beenden?')
       );
       if (!confirmed) return;
     }
@@ -608,8 +610,8 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
 
         {activeSubTab === 'speichern_unter' && (
           <div className="p-10 max-w-xl">
-            <h1 className="text-2xl font-light text-white mb-2">Speichern unter</h1>
-            <p className="text-xs text-neutral-400 mb-6">Exportieren Sie das Datenbankschema und die Tabellendaten</p>
+            <h1 className="text-2xl font-light text-white mb-2">{t('backstage.save_as.title')}</h1>
+            <p className="text-xs text-neutral-400 mb-6">{t('backstage.save_as.subtitle')}</p>
             <div className="space-y-4">
               <button
                 onClick={() => {
@@ -618,10 +620,10 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
                 className="w-full p-4 rounded-xl bg-[#333333] hover:bg-[#3d3d3d] border border-[#444444] text-left transition-colors flex items-center justify-between"
               >
                 <div>
-                  <h3 className="text-sm font-semibold text-white">DB Studio Datenbankdatei (.dbsp / .json)</h3>
-                  <p className="text-xs text-neutral-400">Komplettes Projekt inkl. aller Tabellen, Beziehungen, Abfragen und Daten</p>
+                  <h3 className="text-sm font-semibold text-white">{t('backstage.save_as.dbsp_title')}</h3>
+                  <p className="text-xs text-neutral-400">{t('backstage.save_as.dbsp_desc')}</p>
                 </div>
-                <span className="text-xs font-bold text-indigo-400">Exportieren →</span>
+                <span className="text-xs font-bold text-indigo-400">{t('backstage.save_as.export_action')}</span>
               </button>
             </div>
           </div>
@@ -633,15 +635,15 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
 
         {activeSubTab === 'drucken' && (
           <div className="p-10 max-w-xl">
-            <h1 className="text-2xl font-light text-white mb-2">Drucken & Berichts-Export</h1>
-            <p className="text-xs text-neutral-400 mb-6">Drucken Sie Tabellen, Berichte oder Exportieren Sie als PDF</p>
+            <h1 className="text-2xl font-light text-white mb-2">{t('backstage.print.title')}</h1>
+            <p className="text-xs text-neutral-400 mb-6">{t('backstage.print.subtitle')}</p>
             <button
               onClick={() => {
                 window.print();
               }}
               className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-md shadow-xs transition-colors"
             >
-              Druckansicht öffnen
+              {t('backstage.print.open_btn')}
             </button>
           </div>
         )}

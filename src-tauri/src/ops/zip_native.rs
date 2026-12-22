@@ -108,3 +108,36 @@ pub fn write_generated_project_tree(
     message: format!("{} generierte Dateien direkt auf Platte geschrieben.", entries.len()),
   })
 }
+
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn normalize_rel_path_blocks_traversal() {
+    assert!(normalize_rel_path("../secret.txt").is_err());
+    assert!(normalize_rel_path("a/../../b.txt").is_err());
+    assert!(normalize_rel_path("").is_err());
+    let ok = normalize_rel_path("src/main.rs").expect("valid path");
+    assert_eq!(ok, PathBuf::from("src").join("main.rs"));
+  }
+
+  #[test]
+  fn write_zip_bundle_creates_archive() {
+    let tmp = std::env::temp_dir().join("dbsp_test_zip_bundle.zip");
+    let _ = fs::remove_file(&tmp);
+    let res = write_zip_bundle(
+      tmp.to_string_lossy().to_string(),
+      vec![ZipEntryInput {
+        path: "hello/world.txt".to_string(),
+        content: "Hallo Rust ZIP".to_string(),
+      }],
+    )
+    .expect("zip write failed");
+    assert!(res.success);
+    assert_eq!(res.file_count, 1);
+    assert!(tmp.is_file());
+    let _ = fs::remove_file(&tmp);
+  }
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { 
   Layers, 
   Users, 
@@ -36,6 +37,7 @@ export const TemplateFilterToolbar: React.FC<TemplateFilterToolbarProps> = ({
   onManageProviders,
   variant = 'dark'
 }) => {
+  const { t } = useTranslation();
   const isDark = variant === 'dark';
   const activeTabInfo = tabs.find(t => t.id === activeTab) || tabs[0];
 
@@ -106,13 +108,13 @@ export const TemplateFilterToolbar: React.FC<TemplateFilterToolbarProps> = ({
                 ? 'bg-[#333333] hover:bg-[#3d3d3d] text-neutral-200 border-[#4a4a4a]'
                 : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300 shadow-xs'
             }`}
-            title="Vorlagen von konfigurierten Anbietern aktualisieren"
+            title={t('backstage.toolbar.sync_title', 'Vorlagen von konfigurierten Anbietern aktualisieren')}
           >
             <RefreshCw
               size={13}
               className={isSyncing ? 'animate-spin text-indigo-400' : 'text-neutral-400'}
             />
-            <span>{isSyncing ? 'Synchronisiere...' : 'Anbieter synchronisieren'}</span>
+            <span>{isSyncing ? t('backstage.toolbar.syncing', 'Synchronisiere...') : t('backstage.toolbar.sync_btn', 'Anbieter synchronisieren')}</span>
           </button>
 
           {onManageProviders && (
@@ -124,7 +126,7 @@ export const TemplateFilterToolbar: React.FC<TemplateFilterToolbarProps> = ({
                   ? 'bg-[#333333] hover:bg-[#3d3d3d] text-neutral-300 hover:text-white border-[#4a4a4a]'
                   : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border-slate-300'
               }`}
-              title="Anbieter-URLs & Quellen verwalten"
+              title={t('backstage.toolbar.manage_providers', 'Anbieter-URLs & Quellen verwalten')}
             >
               <Settings size={14} />
             </button>
@@ -145,7 +147,7 @@ export const TemplateFilterToolbar: React.FC<TemplateFilterToolbarProps> = ({
             id="input-search-templates"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={`Vorlagen in "${activeTabInfo.name}" durchsuchen (z.B. CRM, Kasse, IoT)...`}
+            placeholder={t('backstage.toolbar.search_placeholder', { name: activeTabInfo.name })}
             className={`w-full pl-9 pr-8 py-2 rounded-xl text-xs outline-none transition-all ${
               isDark
                 ? 'bg-[#232323] border border-[#3d3d3d] text-white placeholder-neutral-500 focus:border-indigo-500 focus:bg-[#282828]'
@@ -156,7 +158,7 @@ export const TemplateFilterToolbar: React.FC<TemplateFilterToolbarProps> = ({
             <button
               onClick={() => onSearchChange('')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white p-0.5 rounded cursor-pointer"
-              title="Suche zurücksetzen"
+              title={t('backstage.toolbar.clear_search', 'Suche zurücksetzen')}
             >
               <X size={13} />
             </button>
@@ -181,9 +183,9 @@ export const TemplateFilterToolbar: React.FC<TemplateFilterToolbarProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 className="text-indigo-400 hover:text-indigo-300 hover:underline flex items-center gap-0.5 shrink-0"
-                title="Quell-URL im Browser öffnen"
+                title={t('backstage.toolbar.open_source', 'Quell-URL im Browser öffnen')}
               >
-                <span>Quelle</span>
+                <span>{t('backstage.toolbar.source_label', 'Quelle')}</span>
                 <ExternalLink size={10} />
               </a>
             )}

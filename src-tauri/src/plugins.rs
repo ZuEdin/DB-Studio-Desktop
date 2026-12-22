@@ -336,3 +336,38 @@ pub fn execute_plugin_cli_command(
   }
   Ok(stdout)
 }
+
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use serde_json::json;
+
+  #[test]
+  fn sanitize_plugin_id_removes_traversal() {
+    assert_eq!(sanitize_plugin_id("../evil/plugin"), "---evil-plugin");
+    assert_eq!(sanitize_plugin_id("my_plugin-1"), "my_plugin-1");
+  }
+
+  #[test]
+  fn sign_and_verify_plugin_manifest_roundtrip() {
+    let keys = generate_plugin_signing_keypair();
+    let manifest = json!({
+      "id": "demo-plugin",
+      "name": "Demo Plugin",
+      "version": "1.0.0",
+      "permissions": { "allowProjectRead": true }
+    });
+    let signed = sign_plugin_manifest(manifest, keys.secret_key_hex).expect("sign failed");
+    let res = verify_plugin_manifest(signed.clone()).expect("verify failed");
+    assert!(res.valid);
+    assert_eq!(res.signature_match, Some(true));
+    assert_eq!(res.ed25519_verified, Some(true));
+
+    let mut tampered = signed;
+    tampered["version"] = json!("9.9.9");
+    let tampered_res = verify_plugin_manifest(tampered).expect("verify failed");
+    assert!(!tampered_res.valid);
+    assert_eq!(tampered_res.ed25519_verified, Some(false));
+  }
+}

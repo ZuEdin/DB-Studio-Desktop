@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DbType } from '../../../types/index';
 import { X, Check, HardDrive, Cpu, Globe, Server, Layers, Plus, Lock, Cloud } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
   onClose,
   onCreate,
 }) => {
+  const { t } = useTranslation();
   const [dbName, setDbName] = useState('Datenbank1');
   const [storageScope, setStorageScope] = useState<'private' | 'cloud'>('private');
   // Strict priority: Default database engine is always IndexedDB
@@ -30,28 +32,28 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
   const engines = [
     {
       id: DbType.SQLite,
-      name: 'IndexedDB (Browser-Speicher)',
-      sub: 'Standard & Priorität: 100% Client-Persistenz ohne Serverzwang',
+      name: t('backstage.new_modal.engine_indexeddb'),
+      sub: t('backstage.new_modal.engine_indexeddb_sub'),
       icon: HardDrive,
       recommended: true,
-      badge: 'STANDARD',
+      badge: t('backstage.new_modal.engine_badge_default'),
     },
     {
       id: DbType.SQL,
-      name: 'Microsoft SQL Server / MSSQL',
-      sub: 'Enterprise Schema mit T-SQL Kompatibilität & .NET Anbindung',
+      name: t('backstage.new_modal.engine_mssql'),
+      sub: t('backstage.new_modal.engine_mssql_sub'),
       icon: Server,
     },
     {
       id: DbType.MySQL,
-      name: 'MySQL / MariaDB',
-      sub: 'Standard Web-RDBMS mit InnoDB-Tabellen & utf8mb4',
+      name: t('backstage.new_modal.engine_mysql'),
+      sub: t('backstage.new_modal.engine_mysql_sub'),
       icon: Globe,
     },
     {
       id: DbType.PostgreSQL,
-      name: 'PostgreSQL',
-      sub: 'Fortgeschrittenes RDBMS mit JSONB & UUIDs',
+      name: t('backstage.new_modal.engine_pg'),
+      sub: t('backstage.new_modal.engine_pg_sub'),
       icon: Cpu,
     },
   ];
@@ -69,8 +71,8 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
               <Layers size={16} />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-white">Neue Datenbank erstellen</h2>
-              <p className="text-xs text-neutral-400">Neues Datenbankschema in DB Studio anlegen</p>
+              <h2 className="text-base font-semibold text-white">{t('backstage.new_modal.title')}</h2>
+              <p className="text-xs text-neutral-400">{t('backstage.new_modal.subtitle')}</p>
             </div>
           </div>
           <button
@@ -85,14 +87,14 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
           {/* File Name */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-2">
-              Datenbankname
+              {t('backstage.new_modal.name_label')}
             </label>
             <div className="relative flex items-center">
               <input
                 type="text"
                 value={dbName}
                 onChange={(e) => setDbName(e.target.value)}
-                placeholder="z. B. Kundenverwaltung"
+                placeholder={t('backstage.new_modal.name_placeholder')}
                 className="w-full bg-[#383838] border border-[#555555] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg px-3.5 py-2 text-sm text-white placeholder-neutral-500 outline-none pr-16 font-medium"
                 autoFocus
               />
@@ -105,7 +107,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
           {/* Project Type / Scope Selector */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-2">
-              Bereich & Typ (Klar zuordenbar)
+              {t('backstage.new_modal.scope_label')}
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -120,14 +122,14 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5 font-bold text-xs">
                     <Lock size={13} className="text-indigo-400" />
-                    <span>Privat (IndexedDB)</span>
+                    <span>{t('backstage.new_modal.private_title')}</span>
                   </div>
                   <span className="text-[9px] font-extrabold bg-indigo-600/80 text-indigo-100 px-1.5 py-0.5 rounded">
-                    LOKAL
+                    {t('backstage.new_modal.private_badge')}
                   </span>
                 </div>
                 <p className="text-[10px] text-neutral-400 leading-tight">
-                  100% lokal im Browser gespeichert (Priorität), offline-fähig & privat.
+                  {t('backstage.new_modal.private_desc')}
                 </p>
               </button>
 
@@ -143,14 +145,14 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5 font-bold text-xs">
                     <Cloud size={13} className="text-sky-400" />
-                    <span>Cloud Workspace</span>
+                    <span>{t('backstage.new_modal.cloud_title')}</span>
                   </div>
                   <span className="text-[9px] font-extrabold bg-sky-600/80 text-sky-100 px-1.5 py-0.5 rounded">
-                    CLOUD
+                    {t('backstage.new_modal.cloud_badge')}
                   </span>
                 </div>
                 <p className="text-[10px] text-neutral-400 leading-tight">
-                  In der Cloud gesichert für Team-Kollaboration & Multi-Geräte Zugriff.
+                  {t('backstage.new_modal.cloud_desc')}
                 </p>
               </button>
             </div>
@@ -159,7 +161,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
           {/* Database Storage Engine Selector */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-2">
-              Speicher- & Datenbank-Engine (Priorität: IndexedDB)
+              {t('backstage.new_modal.engine_label')}
             </label>
             <div className="space-y-1.5">
               {engines.map((eng) => {
@@ -198,7 +200,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
           {/* Backend Export Preset */}
           <div>
             <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
-              Ziel-Backend Architektur
+              {t('backstage.new_modal.backend_label')}
             </label>
             <div className="grid grid-cols-4 gap-2">
               {[
@@ -230,14 +232,14 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-700 rounded-md transition-colors"
             >
-              Abbrechen
+              {t('backstage.new_modal.cancel')}
             </button>
             <button
               type="submit"
               className="flex items-center gap-2 px-5 py-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-bold rounded-md shadow-md transition-colors"
             >
               <Plus size={15} />
-              <span>Datenbank erstellen</span>
+              <span>{t('backstage.new_modal.create_btn')}</span>
             </button>
           </div>
         </form>

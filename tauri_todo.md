@@ -1,6 +1,7 @@
 # DB Studio Pro – Tauri Desktop Roadmap & ToDo
 
-Dieses Dokument fasst den aktuellen Stand der Tauri-v2-Desktop-Integration sowie die nächsten Schritte zur schrittweisen Migration der `server.ts`-Schnittstellen auf native Rust-IPC-Commands zusammen.
+> **Status:** ✅ Alle Tauri-Migrationsphasen (Phase 1–8) sind vollständig abgeschlossen und in Rust (`src-tauri/`) umgesetzt.  
+> **Aktuelle Übersicht & Erweiterungen:** Siehe [todo.md](./todo.md).
 
 ---
 

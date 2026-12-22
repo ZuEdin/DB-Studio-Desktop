@@ -248,10 +248,10 @@ Priorisierte Aufgabenliste für den Sprung von der funktionsstarken Beta zu eine
   - [x] `InfoTab.tsx` & `KontoTab.tsx` (Projektinfo, Wartung, Benutzerprofil, AD-Domäne, Theme)
   - [x] `OptionenTab.tsx` (Auto-Save, Haftungsausschluss, Tastaturkürzel, Speichern-Toast)
   - [x] `about/UeberDbStudioHeader.tsx` (Hero-Banner, Laufzeit-Anzeige, 5 Tab-Buttons)
-- [ ] **Verbleibende Backstage-Unterkomponenten (15 Dateien in `features/backstage/`):**
+- [x] **Verbleibende Backstage-Unterkomponenten (15 Dateien in `features/backstage/`):**
   - [x] `about/`-Inhaltssektionen (`DesktopOverviewSection`, `DatabasesAndDriversSection`, `CodegenAndDevopsSection`, `DachAndSecuritySection`, `FaqAndTechStackSection`)
   - [x] Options-Panels (`SharedRuntimesPanel`, `SystemHealthPanel`, `FtpDeployPanel`, `LocalGitBackupPanel`) & `FeedbackBugReportTab`
-  - [ ] Hilfs- & Rahmenkomponenten (`AccessBackstageView`, `NewDatabaseModal`, `TemplateFilterToolbar`, `AccessDatabaseCard`, `UeberDbStudioTab`)
+  - [x] Hilfs- & Rahmenkomponenten (`AccessBackstageView`, `NewDatabaseModal`, `TemplateFilterToolbar`, `AccessDatabaseCard`, `UeberDbStudioTab`)
 
 #### 2. Shell & Ribbon (`frontend/components/ribbon/`, `locales/shellTranslations.ts`)
 - [x] `HomeTab.tsx` auf `t(...)` umgestellt (`home_ribbon.*` in allen 6 Sprachen).
@@ -378,3 +378,17 @@ Für komfortables Arbeiten (insbesondere im 2-Bildschirm-Betrieb parallel zur Ha
 - [x] **6. Globale Suche (`Strg+K` `CommandPalette`) über Rust/SQLite:** Volltextsuche über Tabellen & Datensätze per Rust-Command `sqlite_global_search`.
 - [x] **7. System-Tray-Hintergrundmodus (`system/tray.rs`):** Fenster in den Tray minimieren/wiederherstellen (`minimize_to_tray`), damit der Tokio-Scheduler im Hintergrund weiterläuft.
 - [x] **8. Abschließender Build & Windows-Installer:** `cargo check`, `npm --prefix frontend run build` und `npm run tauri build` (MSI 12.91 MiB & NSIS 10.08 MiB).
+
+---
+
+## 7. Bereinigter Gesamtstatus & Offene Dokumentation / Optionale nächste Schritte
+
+### Stand der offenen Checklisten
+* **`todo.md`:** Alle Punkte aus Phase 1–6 (inkl. Mehrsprachigkeit in allen 6 Sprachen, Multi-Window, Add-In/Plugin-System, Rust-Engines, Access-Formular-HTML-Übernahme und Windows-Installer) sind **100 % erledigt (`[x]`)**.
+* **`tauri_todo.md`:** Alle Tauri-Migrationsphasen (Phase 1–8) sind **abgeschlossen (`[x]`)**.
+* **`docs/1_ARCHITECTURE_AND_ROADMAPS.md`:** Der Webhook-Ingest-Endpunkt wurde auf Rust (`lan_server.rs`) aktualisiert und abgeschlossen (`[x]`).
+
+### Optionale nächste Schritte (Qualität & Release-Pflege)
+- [ ] **Automatisierte Rust-Unit-Tests (`cargo test`):** Tests für `plugins.rs` (Ed25519/SHA-256), `zip_native.rs` (Path-Traversal), `streaming.rs` (CSV/SQL-Escaping) und `diff_merge.rs` ergänzen.
+- [ ] **Frontend-Bundle weiter entschlacken (optional):** `faker` und verbliebene `JSZip`-/`pdf`-Importe komplett dynamisch laden.
+- [ ] **Dokumentations-Abgleich (`docs/` & `README.md`):** Plugin-/Add-In-System, System-Tray, Tokio-Scheduler sowie native Rust-Excel/PDF/ZIP-Engines bei Bedarf in `README.md` und `docs/` nachtragen.

@@ -305,3 +305,25 @@ pub fn stream_export_sql_dump(
     message: format!("SQL-Dump mit {total_rows} Datensätzen per Rust-Streaming geschrieben."),
   })
 }
+
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn csv_escape_and_parse_roundtrip() {
+    let cell = "Hallo; \"Welt\"";
+    let escaped = escape_csv_cell(cell, ';');
+    assert_eq!(escaped, "\"Hallo; \"\"Welt\"\"\"");
+    let parsed = parse_csv_line(&format!("{escaped};42"), ';');
+    assert_eq!(parsed, vec!["Hallo; \"Welt\"".to_string(), "42".to_string()]);
+  }
+
+  #[test]
+  fn sql_dump_escapes_strings() {
+    assert_eq!(sql_literal(&serde_json::json!("O'Reilly")), "'O''Reilly'");
+    assert_eq!(sql_literal(&serde_json::Value::Null), "NULL");
+    assert_eq!(sql_literal(&serde_json::json!(true)), "1");
+  }
+}

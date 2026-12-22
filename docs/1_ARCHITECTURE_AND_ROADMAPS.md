@@ -730,13 +730,13 @@ Diese 8 High-Impact Features heben **DB Studio Pro** auf das Niveau marktführen
 - [x] **Bi-Direktionale Event-Bridges (Client Event-Bus):**
   - Anbindung an den internen DB Studio Event-Bus (`features/event-bus/`).
 
-### 📥 7. Webhook & Event-Trigger Ingestion Hub (UI ✅ / Express Ingest Endpoint in P3 🔄)
+### 📥 7. Webhook & Event-Trigger Ingestion Hub (Status: 100% ABGESCHLOSSEN ✅)
 - [x] **Inbound Webhook Studio & Payload-Simulator:**
   - UI-Hub (`features/webhooks/`) zur Konfiguration von Webhook-Endpunkten und visuellen Payload-Mappings.
 - [x] **Payload Schema-Validator:**
   - Visuelle Validierung eingehender JSON-Payloads im Studio.
-- [ ] **Serverseitiger Express Ingest Endpoint (`POST /api/webhooks/ingest/:hookId`):**
-  - Echter Express-Endpunkt mit HMAC-Signaturprüfung und persistenter Event-Queue (offen in `todo.md` P3).
+- [x] **Serverseitiger Ingest Endpoint (`POST /webhooks/ingest/:hookId`):**
+  - Echter Axum-LAN-Server-Endpunkt im Rust-Backend (`src-tauri/src/network/lan_server.rs`) mit lokaler Event-Queue (`/webhooks/queue` + `ack`).
 
 ### 🌐 8. Multi-DB Sync Matrix & Hybrid-Replikation (Status: 100% ABGESCHLOSSEN ✅)
 - [x] **Heterogene Datenbank-Synchronisation:**

@@ -257,3 +257,46 @@ pub fn merge_projects_three_way(
     conflicts,
   }
 }
+
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn schema_diff_detects_added_removed_and_type_changes() {
+    let left = json!({
+      "tables": [
+        { "name": "Users", "fields": [{ "name": "id", "type": "INTEGER" }, { "name": "name", "type": "TEXT" }] },
+        { "name": "Legacy", "fields": [{ "name": "id", "type": "INTEGER" }] }
+      ]
+    });
+    let right = json!({
+      "tables": [
+        { "name": "Users", "fields": [{ "name": "id", "type": "INTEGER" }, { "name": "name", "type": "VARCHAR" }, { "name": "email", "type": "TEXT" }] },
+        { "name": "Orders", "fields": [{ "name": "id", "type": "INTEGER" }] }
+      ]
+    });
+    let diff = compute_project_schema_diff(left, right);
+    assert_eq!(diff.added_tables, vec!["Orders"]);
+    assert_eq!(diff.removed_tables, vec!["Legacy"]);
+    assert_eq!(diff.modified_tables, vec!["Users"]);
+    assert_eq!(diff.field_diffs.len(), 2);
+  }
+
+  #[test]
+  fn three_way_merge_merges_tables_and_reports_conflicts() {
+    let base = json!({ "tables": [{ "name": "Users", "fields": [{ "name": "age", "type": "INTEGER" }] }] });
+    let left = json!({ "tables": [{ "name": "Users", "fields": [{ "name": "age", "type": "INTEGER" }] }] });
+    let right = json!({
+      "tables": [
+        { "name": "Users", "fields": [{ "name": "age", "type": "TEXT" }, { "name": "role", "type": "TEXT" }] },
+        { "name": "Invoices", "fields": [{ "name": "id", "type": "INTEGER" }] }
+      ]
+    });
+    let res = merge_projects_three_way(base, left, right);
+    assert_eq!(res.added_tables, 1);
+    assert_eq!(res.updated_tables, 1);
+    assert_eq!(res.conflicts.len(), 1);
+  }
+}
