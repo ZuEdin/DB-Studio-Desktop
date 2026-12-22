@@ -517,3 +517,37 @@ pub fn kill_port_process(port: u16) -> Result<KillPortResult, String> {
     Err("Port-Killer ist aktuell nur unter Windows implementiert.".to_string())
   }
 }
+
+/// Opens an interactive terminal preloaded with the update command for a known developer tool,
+/// waiting for user confirmation (Enter / any key) before executing.
+#[tauri::command]
+pub fn launch_tool_update(tool_id: String) -> Result<String, String> {
+  let (title, cmd) = match tool_id.as_str() {
+    "rust" | "cargo" => ("Rust / Cargo Update", "rustup update"),
+    "tauriCli" => ("Tauri CLI Update", "cargo install tauri-cli --locked"),
+    "nodejs" => ("Node.js Update", "winget upgrade OpenJS.NodeJS"),
+    "npm" => ("npm Update", "npm install -g npm@latest"),
+    "dotnetSdk" => (".NET SDK Update", "winget upgrade Microsoft.DotNet.SDK.10"),
+    "php" => ("PHP Update", "winget upgrade PHP.PHP.8.3"),
+    "git" => ("Git Update", "git update-git-for-windows"),
+    _ => return Err(format!("Kein automatischer Update-Befehl für '{tool_id}' hinterlegt.")),
+  };
+
+  #[cfg(target_os = "windows")]
+  {
+    let script = format!(
+      "echo. & echo ================================================== & echo   {title} & echo   Befehl: {cmd} & echo ================================================== & echo   Druecke eine Taste (z. B. ENTER) zum Starten, & echo   oder schliesse das Fenster zum Abbrechen. & echo. & pause & {cmd}"
+    );
+    Command::new("cmd")
+      .args(["/C", "start", title, "cmd", "/K", &script])
+      .spawn()
+      .map_err(|e| format!("Terminal konnte nicht gestartet werden: {e}"))?;
+    return Ok(cmd.to_string());
+  }
+
+  #[cfg(not(target_os = "windows"))]
+  {
+    let _ = title;
+    Err(format!("Bitte im Terminal ausführen: {cmd}"))
+  }
+}

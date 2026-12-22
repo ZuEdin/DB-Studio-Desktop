@@ -165,6 +165,7 @@ pub fn run() {
       ops::process_manager::check_port_in_use,
       ops::process_manager::get_environment_health,
       ops::process_manager::check_latest_tool_versions,
+      ops::process_manager::launch_tool_update,
       ops::process_manager::kill_port_process,
       // plugins
       plugins::get_plugins_dir,

@@ -227,6 +227,10 @@ export async function checkLatestToolVersions(): Promise<LatestToolVersions> {
   return invokeIpc<LatestToolVersions>('check_latest_tool_versions');
 }
 
+export async function launchToolUpdate(toolId: string): Promise<string> {
+  return invokeIpc<string>('launch_tool_update', { toolId });
+}
+
 export async function killPortProcess(port: number): Promise<KillPortResult> {
   return invokeIpc<KillPortResult>('kill_port_process', { port });
 }

@@ -2,16 +2,18 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
-  ArrowUpCircle,
   CheckCircle2,
   Cpu,
+  ExternalLink,
   FileText,
   FolderOpen,
   Power,
   RefreshCw,
   Skull,
+  Terminal,
   XCircle,
 } from 'lucide-react';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import {
   checkLatestToolVersions,
   EnvironmentHealth,
@@ -20,6 +22,7 @@ import {
   getWindowsAutostart,
   killPortProcess,
   LatestToolVersions,
+  launchToolUpdate,
   readRecentAppLogs,
   revealInExplorer,
   setWindowsAutostart,
@@ -131,6 +134,32 @@ export const SystemHealthPanel: React.FC = () => {
     }
   };
 
+  const handleLaunchUpdate = async (toolId: string, label: string, downloadUrl?: string) => {
+    try {
+      const cmd = await launchToolUpdate(toolId);
+      ui.addToast(`Terminal für ${label} gestartet (${cmd}).`, 'info');
+    } catch (err: any) {
+      if (downloadUrl) {
+        try {
+          await openUrl(downloadUrl);
+          ui.addToast(`Download-Seite für ${label} im Browser geöffnet.`, 'info');
+          return;
+        } catch {
+          // fall through to error toast
+        }
+      }
+      ui.addToast(err?.message || String(err), 'error');
+    }
+  };
+
+  const handleOpenDownloadUrl = async (label: string, downloadUrl: string) => {
+    try {
+      await openUrl(downloadUrl);
+    } catch (err: any) {
+      ui.addToast(`Link für ${label} konnte nicht geöffnet werden: ${err?.message || err}`, 'error');
+    }
+  };
+
   if (!isTauriRuntime()) {
     return null;
   }
@@ -138,60 +167,78 @@ export const SystemHealthPanel: React.FC = () => {
   const tools = health
     ? [
         {
+          id: 'rust',
           label: 'Rust (rustc)',
           installed: health.rust.installed,
           version: health.rust.version,
           latest: latestVersions?.rust,
+          downloadUrl: 'https://www.rust-lang.org/tools/install',
         },
         {
+          id: 'cargo',
           label: 'Cargo',
           installed: health.cargo.installed,
           version: health.cargo.version,
           latest: latestVersions?.rust,
+          downloadUrl: 'https://www.rust-lang.org/tools/install',
         },
         {
+          id: 'tauriCli',
           label: 'Tauri CLI',
           installed: health.tauriCli.installed,
           version: health.tauriCli.version,
           latest: latestVersions?.tauriCli,
+          downloadUrl: 'https://v2.tauri.app/start/prerequisites/',
         },
         {
+          id: 'dotnetSdk',
           label: '.NET SDK',
           installed: health.dotnetSdk.installed,
           version: health.dotnetSdk.version
             ? `${health.dotnetSdk.version}${health.dotnetSdk.sdks.length > 1 ? ` (+${health.dotnetSdk.sdks.length - 1})` : ''}`
             : null,
           latest: latestVersions?.dotnetSdk,
+          downloadUrl: 'https://dotnet.microsoft.com/download',
         },
         {
+          id: 'nodejs',
           label: 'Node.js',
           installed: health.nodejs.installed,
           version: health.nodejs.version,
           latest: latestVersions?.nodejs,
+          downloadUrl: 'https://nodejs.org/en/download',
         },
         {
+          id: 'npm',
           label: 'npm',
           installed: health.npm.installed,
           version: health.npm.version,
           latest: latestVersions?.npm,
+          downloadUrl: 'https://www.npmjs.com/package/npm',
         },
         {
+          id: 'php',
           label: 'PHP',
           installed: health.php.installed,
           version: health.php.version,
           latest: latestVersions?.php,
+          downloadUrl: 'https://windows.php.net/download/',
         },
         {
+          id: 'docker',
           label: 'Docker',
           installed: health.docker.installed,
           version: health.docker.version,
           latest: null,
+          downloadUrl: 'https://www.docker.com/products/docker-desktop/',
         },
         {
+          id: 'git',
           label: 'Git',
           installed: health.git.installed,
           version: health.git.version,
           latest: latestVersions?.git,
+          downloadUrl: 'https://git-scm.com/downloads',
         },
       ]
     : [];
@@ -297,10 +344,27 @@ export const SystemHealthPanel: React.FC = () => {
                     {tool.latest ? `Aktuell: ${tool.latest}` : 'Prüfe Online-Version...'}
                   </span>
                   {tool.latest && tool.installed && updateState === 'update_available' && (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 font-semibold shrink-0">
-                      <ArrowUpCircle size={10} />
-                      Update
-                    </span>
+                    <div className="inline-flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleLaunchUpdate(tool.id, tool.label, tool.downloadUrl)}
+                        title={`Update-Befehl im Terminal öffnen (${tool.label})`}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-500/40 font-semibold cursor-pointer transition-colors"
+                      >
+                        <Terminal size={10} />
+                        Update
+                      </button>
+                      {tool.downloadUrl && (
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenDownloadUrl(tool.label, tool.downloadUrl)}
+                          title={`Download-Seite im Browser öffnen (${tool.downloadUrl})`}
+                          className="p-0.5 rounded bg-[#363636] hover:bg-[#4a4a4a] text-neutral-300 hover:text-white border border-[#4a4a4a] cursor-pointer transition-colors"
+                        >
+                          <ExternalLink size={10} />
+                        </button>
+                      )}
+                    </div>
                   )}
                   {tool.latest && tool.installed && updateState === 'up_to_date' && (
                     <span className="px-1.5 py-0.5 rounded bg-emerald-950/50 text-emerald-300 border border-emerald-500/30 font-semibold shrink-0">
