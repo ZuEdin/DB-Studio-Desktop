@@ -80,7 +80,7 @@ DB Studio Desktop/
 │       ├── runtimes/         # cache.rs, deployer.rs, stacks.rs
 │       ├── plugins.rs        # Add-Ins (%APPDATA%), Ed25519/SHA-256 Signatur, CLI-Sandbox
 │       └── system/           # autostart.rs, files_secrets.rs (DPAPI), fs_watcher.rs, logger.rs, tray.rs, window_control.rs
-└── tauri_todo.md             # Dokumentierte Ausbauphasen & Status
+└── todo.md                   # Zentrale Entwicklungs-TODOs & Status
 ```
 
 ---

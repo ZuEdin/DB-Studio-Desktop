@@ -24,7 +24,7 @@
 # 📖 DB Studio Pro Desktop – Ausführliche Produktdokumentation & Architektur
 
 > **Version:** DB Studio Pro `v2.5.0` (Tauri v2 Desktop Edition)  
-> **Status:** Alle Desktop- & Rust-Ausbauphasen (Phasen 1–8 in `tauri_todo.md`) umgesetzt  
+> **Status:** Alle Desktop- & Rust-Ausbauphasen (Phasen 1–8) vollständig umgesetzt  
 > **Entwickler:** Edin Zubovic (Solo-Entwickler, über 14 Monate kontinuierliche Vollzeit-Entwicklungsarbeit)  
 > **Architektur:** Local-First Desktop-Suite (React/TypeScript in `frontend/`) + Native Rust / Tauri v2 Engine (`src-tauri/src/`) + Embedded SQLite (`rusqlite` / WASM) + Native Online-Treiber (`sqlx` / `tiberius`)
 
