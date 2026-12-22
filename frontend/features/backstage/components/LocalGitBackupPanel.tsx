@@ -36,7 +36,12 @@ export const LocalGitBackupPanel: React.FC = () => {
 
   const [backups, setBackups] = useState<BackupEntry[]>([]);
   const [processes, setProcesses] = useState<RunningProcessInfo[]>([]);
-  const [lanStatus, setLanStatus] = useState<LanServerStatus>({ running: false, port: 3030 });
+  const [lanStatus, setLanStatus] = useState<LanServerStatus>({ running: false, port: 3030, httpsPort: 3443 });
+  const [lanHttpPort, setLanHttpPort] = useState(3030);
+  const [lanEnableHttps, setLanEnableHttps] = useState(true);
+  const [lanHttpsPort, setLanHttpsPort] = useState(3443);
+  const [lanCertPath, setLanCertPath] = useState('');
+  const [lanKeyPath, setLanKeyPath] = useState('');
   const [gitOutput, setGitOutput] = useState<string>('');
   const [isGitRepo, setIsGitRepo] = useState<boolean | null>(null);
   const [commitMsg, setCommitMsg] = useState('DB Studio Pro Update');
@@ -459,6 +464,62 @@ export const LocalGitBackupPanel: React.FC = () => {
               ? t('local_git_backup.lan_active', { url: lanStatus.lanUrl })
               : t('local_git_backup.lan_desc')}
           </p>
+          {lanStatus.running && lanStatus.httpsUrl && (
+            <div className="text-[11px] font-mono text-emerald-300 bg-emerald-950/30 border border-emerald-500/30 rounded px-2.5 py-1.5 flex items-center justify-between gap-2 flex-wrap">
+              <span>HTTPS: {lanStatus.httpsUrl}</span>
+              <span className="text-[10px] text-emerald-400 uppercase">
+                TLS: {lanStatus.tlsMode || 'self-signed'}
+              </span>
+            </div>
+          )}
+          {!lanStatus.running && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <div className="flex items-center gap-2">
+                <label className="text-[11px] text-neutral-400 shrink-0">HTTP Port:</label>
+                <input
+                  type="number"
+                  value={lanHttpPort}
+                  onChange={(e) => setLanHttpPort(Number(e.target.value) || 3030)}
+                  className="w-20 px-2 py-1 rounded bg-[#222] border border-[#444] text-xs font-mono text-neutral-100"
+                />
+                <label className="flex items-center gap-1 text-[11px] text-neutral-300 cursor-pointer ml-2">
+                  <input
+                    type="checkbox"
+                    checked={lanEnableHttps}
+                    onChange={(e) => setLanEnableHttps(e.target.checked)}
+                  />
+                  <span>HTTPS</span>
+                </label>
+                {lanEnableHttps && (
+                  <input
+                    type="number"
+                    value={lanHttpsPort}
+                    onChange={(e) => setLanHttpsPort(Number(e.target.value) || 3443)}
+                    className="w-20 px-2 py-1 rounded bg-[#222] border border-[#444] text-xs font-mono text-neutral-100"
+                    title="HTTPS-Port"
+                  />
+                )}
+              </div>
+              {lanEnableHttps && (
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={lanCertPath}
+                    onChange={(e) => setLanCertPath(e.target.value)}
+                    placeholder="Optional: cert.pem (leer = Auto-Zertifikat)"
+                    className="flex-1 px-2 py-1 rounded bg-[#222] border border-[#444] text-[11px] text-neutral-200"
+                  />
+                  <input
+                    type="text"
+                    value={lanKeyPath}
+                    onChange={(e) => setLanKeyPath(e.target.value)}
+                    placeholder="Optional: key.pem"
+                    className="w-32 px-2 py-1 rounded bg-[#222] border border-[#444] text-[11px] text-neutral-200"
+                  />
+                </div>
+              )}
+            </div>
+          )}
           {!lanStatus.running ? (
             <button
               onClick={async () => {
@@ -468,9 +529,19 @@ export const LocalGitBackupPanel: React.FC = () => {
                 }
                 setBusy('lan');
                 try {
-                  const st = await startLanTeamServer(3030, store.projectId);
+                  const st = await startLanTeamServer(lanHttpPort, store.projectId, {
+                    enableHttps: lanEnableHttps,
+                    httpsPort: lanHttpsPort,
+                    certPath: lanCertPath.trim() || undefined,
+                    keyPath: lanKeyPath.trim() || undefined,
+                  });
                   setLanStatus(st);
-                  ui.addToast(t('local_git_backup.lan_started', { url: st.lanUrl }), 'success');
+                  ui.addToast(
+                    st.httpsUrl
+                      ? `${t('local_git_backup.lan_started', { url: st.lanUrl })} | HTTPS: ${st.httpsUrl}`
+                      : t('local_git_backup.lan_started', { url: st.lanUrl }),
+                    'success'
+                  );
                 } catch (e: any) {
                   ui.addToast(t('local_git_backup.lan_error', { msg: e?.message || e }), 'error');
                 } finally {

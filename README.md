@@ -55,8 +55,10 @@ Die frühere externe `bridge-app` wurde vollständig durch native Rust-Module in
 * **FTP / FTPS / SFTP-Upload:** Gespeicherte Server-Profile (Passwörter DPAPI-verschlüsselt), automatische Build-Dateierkennung, Live-Upload-Fortschritt mit Abbruch und HTTP-Health-Check.
 
 ### 5. 🛡️ Diagnose, Stabilität & System-Integration
-* **System-Diagnose (`Optionen`):** SDK-Scanner (`.NET SDK`, `Node.js`, `npm`, `Docker`, `Git`, `Rust`), Port-Blocker-Killer und Windows-Autostart-Toggle.
+* **System-Diagnose (`Optionen`):** SDK-Scanner (`.NET SDK`, `Node.js`, `npm`, `PHP`, `Docker`, `Git`, `Rust`, `Cargo`, `Tauri CLI`) inkl. Online-Versionsabgleich & Update-Hinweis, Port-Blocker-Killer und Windows-Autostart-Toggle.
 * **Crash- & Release-Diagnose:** Rust-Panic-Hook + rotierendes Logfile (`DB Studio Pro/logs/app.log`) mit direktem „Log-Ordner öffnen“ und „App-Log anzeigen“.
+* **Plugin- / Add-In-System (`Datei → Optionen → Add-Ins & Plugins`):** Flexible Menüband-Buttons, abbrechbare Event-Hooks (`cancelable`), gesandboxter `plugin_view`, `%APPDATA%`-Persistenz sowie SHA-256/Ed25519-Manifest-Prüfung.
+* **Native Rust-Performance-Engines & Hintergrundbetrieb:** Streaming-CSV/SQL-Import & -Export, natives Excel (`.xlsx`/`.xls` via `calamine` & `rust_xlsxwriter`), Vektor-PDF (`export_native_vector_pdf`), direktes ZIP-Bundling (`write_zip_bundle`), Schema-Diff/3-Wege-Merge, Tokio-Hintergrund-Scheduler, System-Tray (`minimize_to_tray`) sowie pixelgetreue HTML-Übernahme von MS-Access-Formularen.
 
 ---
 
@@ -71,12 +73,13 @@ DB Studio Desktop/
 │   └── stores/               # Zustand Stores (Project, UI, Config, Bridge)
 ├── src-tauri/                # Rust / Tauri v2 Backend
 │   └── src/
-│       ├── db/               # sqlite.rs, access_oledb.rs, connections.rs, online_drivers.rs
+│       ├── db/               # sqlite.rs, access_oledb.rs, excel_native.rs, streaming.rs, connections.rs, online_drivers.rs
 │       ├── network/          # http_ai.rs, lan_server.rs, smtp.rs
-│       ├── ops/              # backups.rs, ftp_deploy.rs, git.rs, packaging.rs, process_manager.rs
-│       ├── projects/         # commands.rs (atomares .dbsp), paths.rs
+│       ├── ops/              # backups.rs, ftp_deploy.rs, git.rs, packaging.rs, pdf_native.rs, process_manager.rs, scheduler.rs, zip_native.rs
+│       ├── projects/         # commands.rs (atomares .dbsp), diff_merge.rs, paths.rs
 │       ├── runtimes/         # cache.rs, deployer.rs, stacks.rs
-│       └── system/           # autostart.rs, files_secrets.rs (DPAPI), logger.rs, tray.rs
+│       ├── plugins.rs        # Add-Ins (%APPDATA%), Ed25519/SHA-256 Signatur, CLI-Sandbox
+│       └── system/           # autostart.rs, files_secrets.rs (DPAPI), fs_watcher.rs, logger.rs, tray.rs, window_control.rs
 └── tauri_todo.md             # Dokumentierte Ausbauphasen & Status
 ```
 

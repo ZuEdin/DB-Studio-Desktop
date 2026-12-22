@@ -4,21 +4,47 @@ export interface LanServerStatus {
   running: boolean;
   port: number;
   lanUrl?: string | null;
+  httpsPort?: number | null;
+  httpsUrl?: string | null;
+  tlsMode?: string | null;
   projectId?: string | null;
+}
+
+export interface LanServerStartOptions {
+  enableHttps?: boolean;
+  httpsPort?: number;
+  certPath?: string;
+  keyPath?: string;
 }
 
 export async function getLanServerStatus(): Promise<LanServerStatus> {
   if (!isTauriRuntime()) {
-    return { running: false, port: 3030, lanUrl: null, projectId: null };
+    return {
+      running: false,
+      port: 3030,
+      lanUrl: null,
+      httpsPort: 3443,
+      httpsUrl: null,
+      tlsMode: null,
+      projectId: null,
+    };
   }
   return invokeIpc<LanServerStatus>('get_lan_server_status');
 }
 
 export async function startLanTeamServer(
   port: number,
-  projectId: string
+  projectId: string,
+  options?: LanServerStartOptions
 ): Promise<LanServerStatus> {
-  return invokeIpc<LanServerStatus>('start_lan_team_server', { port, projectId });
+  return invokeIpc<LanServerStatus>('start_lan_team_server', {
+    port,
+    projectId,
+    enableHttps: options?.enableHttps ?? true,
+    httpsPort: options?.httpsPort ?? 3443,
+    certPath: options?.certPath || null,
+    keyPath: options?.keyPath || null,
+  });
 }
 
 export async function stopLanTeamServer(): Promise<LanServerStatus> {

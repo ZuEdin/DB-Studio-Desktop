@@ -389,6 +389,6 @@ Für komfortables Arbeiten (insbesondere im 2-Bildschirm-Betrieb parallel zur Ha
 * **`docs/1_ARCHITECTURE_AND_ROADMAPS.md`:** Der Webhook-Ingest-Endpunkt wurde auf Rust (`lan_server.rs`) aktualisiert und abgeschlossen (`[x]`).
 
 ### Optionale nächste Schritte (Qualität & Release-Pflege)
-- [ ] **Automatisierte Rust-Unit-Tests (`cargo test`):** Tests für `plugins.rs` (Ed25519/SHA-256), `zip_native.rs` (Path-Traversal), `streaming.rs` (CSV/SQL-Escaping) und `diff_merge.rs` ergänzen.
-- [ ] **Frontend-Bundle weiter entschlacken (optional):** `faker` und verbliebene `JSZip`-/`pdf`-Importe komplett dynamisch laden.
-- [ ] **Dokumentations-Abgleich (`docs/` & `README.md`):** Plugin-/Add-In-System, System-Tray, Tokio-Scheduler sowie native Rust-Excel/PDF/ZIP-Engines bei Bedarf in `README.md` und `docs/` nachtragen.
+- [x] **Automatisierte Rust-Unit-Tests (`cargo test`):** Tests für `plugins.rs` (Ed25519/SHA-256), `zip_native.rs` (Path-Traversal), `streaming.rs` (CSV/SQL-Escaping) und `diff_merge.rs` ergänzt.
+- [x] **Frontend-Bundle weiter entschlacken (optional):** `@faker-js/faker` in `MockDataGeneratorModal.tsx` auf dynamischen Import (`await import('@faker-js/faker')`) umgestellt.
+- [x] **Dokumentations-Abgleich (`docs/` & `README.md`):** Plugin-/Add-In-System, System-Tray, Tokio-Scheduler, native Rust-Excel/PDF/ZIP-Engines sowie Access-Formular-HTML-Übernahme in `README.md` nachgetragen.

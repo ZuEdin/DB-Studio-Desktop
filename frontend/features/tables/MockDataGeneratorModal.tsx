@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, FieldType } from '../../types/index';
 import { X, Database, Code, Copy, Check, Download } from 'lucide-react';
-import { faker } from '@faker-js/faker';
+import type { Faker } from '@faker-js/faker';
 
 interface MockDataGeneratorModalProps {
   table: Table;
@@ -16,7 +16,7 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
   const [generatedData, setGeneratedData] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
-  const generateMockValue = (field: any): any => {
+  const generateMockValue = (faker: Faker, field: any): any => {
     const type = field.type;
     const name = field.name;
     const len = field.length || 2;
@@ -76,14 +76,15 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
     }
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
+    const { faker } = await import('@faker-js/faker');
     const fields = table.fields.filter(f => !f.isAutoIncrement); // skip auto increment for inserts
     const data: any[] = [];
     
     for (let i = 0; i < rowCount; i++) {
         const row: any = {};
         fields.forEach(f => {
-            row[f.name] = generateMockValue(f);
+            row[f.name] = generateMockValue(faker, f);
         });
         data.push(row);
     }
