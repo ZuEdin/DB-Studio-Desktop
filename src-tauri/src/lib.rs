@@ -143,6 +143,7 @@ pub fn run() {
       ops::packaging::build_local_tauri_app,
       ops::packaging::render_html_to_pdf,
       ops::pdf_native::export_native_vector_pdf,
+      ops::docx_native::export_native_docx,
       ops::zip_native::write_zip_bundle,
       ops::zip_native::write_generated_project_tree,
       ops::scheduler::register_scheduled_job,

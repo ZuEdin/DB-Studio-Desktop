@@ -560,7 +560,12 @@ export const Canvas: React.FC<CanvasProps> = ({
 
   const handleFieldMouseDown = (e: React.MouseEvent, tableId: string, fieldId: string, nodeId: string) => {
     setSelectedNodeIds([nodeId]);
-    if (!isInteractive || onRemoveNode) return; 
+    if (onRemoveNode) {
+      // Im Abfrage-Designer soll das Ziehen eines Feldes HTML5-Drag&Drop starten, nicht die ganze Tabelle verschieben
+      e.stopPropagation();
+      return;
+    }
+    if (!isInteractive) return;
     e.stopPropagation();
     setConnectionStart({ tableId, fieldId, nodeId });
   };

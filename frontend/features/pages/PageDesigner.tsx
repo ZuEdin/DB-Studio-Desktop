@@ -146,22 +146,33 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
   };
 
   const handleDropElement = (e: React.DragEvent, parentId: string) => {
-      let type = e.dataTransfer.getData('componentType') as PageComponentType;
-      if (!type) {
-          type = e.dataTransfer.getData('text/plain') as PageComponentType;
+      e.preventDefault();
+      e.stopPropagation();
+
+      let jsonPayload: any = null;
+      try {
+        const rawJson = e.dataTransfer.getData('application/json');
+        if (rawJson) jsonPayload = JSON.parse(rawJson);
+      } catch {
+        // ignore
       }
+
+      let type = (jsonPayload?.type ||
+        e.dataTransfer.getData('componentType') ||
+        e.dataTransfer.getData('componenttype') ||
+        e.dataTransfer.getData('text/plain')) as PageComponentType;
       if (!type) return;
 
-      const templateText = e.dataTransfer.getData('templateText');
-      const dataSourceType = e.dataTransfer.getData('dataSourceType');
-      const dataSourceId = e.dataTransfer.getData('dataSourceId');
-      const columns = e.dataTransfer.getData('columns');
-      const customComponentId = e.dataTransfer.getData('customComponentId');
+      const templateText = jsonPayload?.templateText ?? e.dataTransfer.getData('templateText');
+      const dataSourceType = jsonPayload?.dataSourceType ?? e.dataTransfer.getData('dataSourceType');
+      const dataSourceId = jsonPayload?.dataSourceId ?? e.dataTransfer.getData('dataSourceId');
+      const columns = jsonPayload?.columns ?? e.dataTransfer.getData('columns');
+      const customComponentId = jsonPayload?.customComponentId ?? e.dataTransfer.getData('customComponentId');
       const defaultPropsRaw = e.dataTransfer.getData('defaultProps');
 
-      let parsedDefaultProps = {};
+      let parsedDefaultProps = jsonPayload?.defaultProps || {};
       if (defaultPropsRaw) {
-        try { parsedDefaultProps = JSON.parse(defaultPropsRaw); } catch {}
+        try { parsedDefaultProps = { ...parsedDefaultProps, ...JSON.parse(defaultPropsRaw) }; } catch {}
       }
 
       const newNode: PageComponent = {
@@ -510,6 +521,13 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
         <div 
           className="flex-1 p-6 md:p-8 overflow-auto flex justify-center bg-slate-100/70 dark:bg-slate-950/70 relative transition-all duration-200 min-w-0"
           onClick={() => setSelectedNodeId(null)}
+          onDragOver={(e) => {
+            e.preventDefault();
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            handleDropElement(e, selectedNodeId && selectedNode?.children ? selectedNodeId : page.layout.id);
+          }}
         >
            {/* Subtle Canvas Background */}
            <div className="absolute top-0 left-0 right-0 bottom-0 pointer-events-none bg-slate-100/60 dark:bg-slate-950/60"></div>

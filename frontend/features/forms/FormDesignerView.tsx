@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Table, Query, FormElement, Relationship } from '../../types/index';
-import { Monitor } from 'lucide-react';
+import { Code2, Grid3X3, Monitor, Redo2, Smartphone, Tablet, Undo2 } from 'lucide-react';
 import { LinkSubformModal } from './components/LinkSubformModal';
 import { LookupConfigModal } from './components/LookupConfigModal';
 import { PropertiesPanel } from './designer/PropertiesPanel';
@@ -45,9 +45,75 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
   const [showFormulaModal, setShowFormulaModal] = useState(false);
   const [showRbacModal, setShowRbacModal] = useState(false);
   const [showLifecycleModal, setShowLifecycleModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'layout' | 'validation'>('layout');
+  const [activeTab, setActiveTab] = useState<'layout' | 'validation' | 'access_html'>('layout');
+  const [previewViewport, setPreviewViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [showGridOverlay, setShowGridOverlay] = useState(false);
+  const [undoStack, setUndoStack] = useState<Form[]>([]);
+  const [redoStack, setRedoStack] = useState<Form[]>([]);
   const [activeDesignerTabs, setActiveDesignerTabs] = useState<Record<string, string>>({});
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+
+  const applyFormChange = (nextForm: Form) => {
+    setUndoStack((prev) => [...prev.slice(-29), form]);
+    setRedoStack([]);
+    onFormChange(nextForm);
+  };
+
+  const handleUndo = () => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((s) => s.slice(0, -1));
+    setRedoStack((r) => [...r, form]);
+    onFormChange(prev);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((r) => r.slice(0, -1));
+    setUndoStack((u) => [...u, form]);
+    onFormChange(next);
+  };
+
+  const accessCustomHtml = (form as any).customHtml as string | undefined;
+
+  useEffect(() => {
+    setUndoStack([]);
+    setRedoStack([]);
+  }, [form.id]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if (
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z')
+      ) {
+        e.preventDefault();
+        handleRedo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedElementId) {
+        e.preventDefault();
+        handleDuplicateElement(form, selectedElementId, applyFormChange, setSelectedElementId);
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedElementId) {
+        e.preventDefault();
+        deleteSelected();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const mainFormTable = allTables.find((t) => t.id === form.sourceId);
 
@@ -85,7 +151,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
     allForms,
     mainFormTable,
     activeDesignerTabs,
-    onFormChange
+    onFormChange: applyFormChange
   });
 
   const handlePropertyChange = (key: keyof FormElement, value: any) => {
@@ -238,24 +304,139 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
       )}
 
       {/* Main Canvas */}
-      <div className="flex-1 p-8 overflow-y-auto" onClick={() => setSelectedElementId(null)}>
-        <div className="max-w-4xl mx-auto">
+      <div className="flex-1 p-6 overflow-y-auto" onClick={() => setSelectedElementId(null)}>
+        <div
+          className={`mx-auto transition-all duration-200 ${
+            previewViewport === 'mobile'
+              ? 'max-w-[390px]'
+              : previewViewport === 'tablet'
+                ? 'max-w-[768px]'
+                : 'max-w-5xl'
+          }`}
+        >
           <div className="bg-white min-h-[600px] shadow-lg rounded-lg overflow-hidden flex flex-col border border-slate-300">
-            <div className="p-4 bg-slate-800 text-white font-bold flex justify-between items-center shrink-0">
-              <div className="flex gap-4 items-center">
+            <div className="px-4 py-3 bg-slate-800 text-white font-bold flex justify-between items-center gap-3 flex-wrap shrink-0">
+              <div className="flex gap-3 items-center flex-wrap">
                 <span>{form.name}</span>
                 <div className="flex bg-black/20 rounded p-1">
-                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('layout'); }} className={`px-3 py-1 rounded text-sm transition-colors ${activeTab === 'layout' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}>{t('forms.designer.layoutTab')}</button>
-                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('validation'); }} className={`px-3 py-1 rounded text-sm transition-colors flex items-center gap-1 ${activeTab === 'validation' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}><Monitor size={14} /> {t('forms.designer.uxLogicTab')}</button>
+                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('layout'); }} className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${activeTab === 'layout' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}>{t('forms.designer.layoutTab')}</button>
+                  <button onClick={(e) => { e.stopPropagation(); setActiveTab('validation'); }} className={`px-3 py-1 rounded text-xs transition-colors flex items-center gap-1 cursor-pointer ${activeTab === 'validation' ? 'bg-white text-slate-900 font-bold' : 'text-white/70 hover:text-white'}`}><Monitor size={13} /> {t('forms.designer.uxLogicTab')}</button>
+                  {accessCustomHtml && (
+                    <button onClick={(e) => { e.stopPropagation(); setActiveTab('access_html'); }} className={`px-3 py-1 rounded text-xs transition-colors flex items-center gap-1 cursor-pointer ${activeTab === 'access_html' ? 'bg-white text-slate-900 font-bold' : 'text-emerald-300 hover:text-white'}`}><Code2 size={13} /> Access HTML</button>
+                  )}
                 </div>
               </div>
-              <div className="flex gap-2">
-                <button onClick={(e) => { e.stopPropagation(); onFormChange({ ...form, mode: form.mode === 'edit' ? 'readonly' : 'edit' }); }} className="text-xs bg-slate-700 px-2 py-1 rounded">{form.mode === 'edit' ? t('forms.designer.modeEdit') : t('forms.designer.modeRead')}</button>
+
+              <div className="flex items-center gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
+                {/* Undo / Redo */}
+                <div className="flex items-center bg-black/20 rounded p-0.5">
+                  <button
+                    type="button"
+                    onClick={handleUndo}
+                    disabled={undoStack.length === 0}
+                    className="p-1.5 rounded text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+                    title="Rückgängig (Strg+Z)"
+                  >
+                    <Undo2 size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRedo}
+                    disabled={redoStack.length === 0}
+                    className="p-1.5 rounded text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+                    title="Wiederholen (Strg+Y)"
+                  >
+                    <Redo2 size={14} />
+                  </button>
+                </div>
+
+                {/* Viewport Switcher */}
+                <div className="flex items-center bg-black/20 rounded p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewViewport('desktop')}
+                    className={`p-1.5 rounded cursor-pointer ${previewViewport === 'desktop' ? 'bg-indigo-600 text-white' : 'text-white/70 hover:text-white'}`}
+                    title="Desktop-Ansicht (100%)"
+                  >
+                    <Monitor size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewViewport('tablet')}
+                    className={`p-1.5 rounded cursor-pointer ${previewViewport === 'tablet' ? 'bg-indigo-600 text-white' : 'text-white/70 hover:text-white'}`}
+                    title="Tablet-Ansicht (768px)"
+                  >
+                    <Tablet size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewViewport('mobile')}
+                    className={`p-1.5 rounded cursor-pointer ${previewViewport === 'mobile' ? 'bg-indigo-600 text-white' : 'text-white/70 hover:text-white'}`}
+                    title="Mobil-Ansicht (390px)"
+                  >
+                    <Smartphone size={14} />
+                  </button>
+                </div>
+
+                {/* Raster Overlay */}
+                <button
+                  type="button"
+                  onClick={() => setShowGridOverlay((v) => !v)}
+                  className={`p-1.5 rounded text-xs flex items-center gap-1 cursor-pointer ${showGridOverlay ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white/80 hover:text-white'}`}
+                  title="12-Spalten-Raster ein-/ausblenden"
+                >
+                  <Grid3X3 size={14} />
+                </button>
+
+                <button onClick={() => applyFormChange({ ...form, mode: form.mode === 'edit' ? 'readonly' : 'edit' })} className="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded cursor-pointer">{form.mode === 'edit' ? t('forms.designer.modeEdit') : t('forms.designer.modeRead')}</button>
               </div>
             </div>
+
+            {selectedEl && selectedEl.id !== form.layout?.id && activeTab === 'layout' && (
+              <div className="px-4 py-1.5 bg-indigo-50 border-b border-indigo-200 flex items-center justify-between gap-2 text-xs" onClick={(e) => e.stopPropagation()}>
+                <span className="font-semibold text-indigo-900 truncate">
+                  Ausgewählt: <span className="font-mono">{selectedEl.label || selectedEl.type}</span>
+                </span>
+                <div className="flex items-center gap-1">
+                  <span className="text-[11px] text-indigo-700 mr-1">Breite:</span>
+                  {(['1/4', '1/3', '1/2', '2/3', 'full'] as const).map((w) => (
+                    <button
+                      key={w}
+                      type="button"
+                      onClick={() =>
+                        updateFormLayout(
+                          form,
+                          (l) => {
+                            const target = findElement(l, selectedEl.id);
+                            if (target) target.width = w;
+                          },
+                          applyFormChange
+                        )
+                      }
+                      className={`px-2 py-0.5 rounded font-mono text-[11px] cursor-pointer ${
+                        selectedEl.width === w
+                          ? 'bg-indigo-600 text-white font-bold'
+                          : 'bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100'
+                      }`}
+                    >
+                      {w}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="flex-1 overflow-auto relative">
               {activeTab === 'layout' ? (
-                <div className="p-6">
+                <div className="p-6 relative">
+                  {showGridOverlay && (
+                    <div className="pointer-events-none absolute inset-6 grid grid-cols-12 gap-4 z-0 opacity-30">
+                      {Array.from({ length: 12 }).map((_, i) => (
+                        <div key={i} className="bg-indigo-200/70 border border-dashed border-indigo-400 rounded h-full" />
+                      ))}
+                    </div>
+                  )}
+                  <div className="relative z-10">
                   {form.layout ? (
                     <FormCanvasElement
                       el={form.layout}
@@ -284,9 +465,19 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                   ) : (
                     <div className="text-slate-400 text-center mt-20">{t('forms.common.noLayout')}</div>
                   )}
+                  </div>
+                </div>
+              ) : activeTab === 'access_html' && accessCustomHtml ? (
+                <div className="p-6">
+                  <iframe
+                    srcDoc={accessCustomHtml}
+                    title={`Access HTML: ${form.name}`}
+                    sandbox="allow-scripts allow-forms"
+                    className="w-full min-h-[520px] border border-slate-200 rounded-lg bg-white"
+                  />
                 </div>
               ) : (
-                <FormUxLogicTab form={form} displayedFields={displayedFields} onFormChange={onFormChange} />
+                <FormUxLogicTab form={form} displayedFields={displayedFields} onFormChange={applyFormChange} />
               )}
             </div>
           </div>

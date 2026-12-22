@@ -51,6 +51,13 @@ import {
   SummaryResult,
 } from './utils/groupTreeProcessor';
 import { eventBus } from '../../services/eventBus';
+import { isTauriRuntime } from '../../services/tauriIpc';
+import {
+  excelExportTableToXlsx,
+  exportNativeDocx,
+  exportNativeVectorPdf,
+} from '../../services/localOpsService';
+import { useUIStore } from '../../stores/useUIStore';
 
 interface ReportViewProps {
   report: Report;
@@ -88,6 +95,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   widgetMode,
 }) => {
   const { t } = useTranslation();
+  const addToast = useUIStore((s) => s.addToast);
   const [detailView, setDetailView] = useState<{ targetTableId: string; recordId: any } | null>(null);
 
   // Normalize group levels
@@ -178,7 +186,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
     );
   }, [data, groupLevels, sourceFields, report.summaries, report.settings?.groupMethod]);
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
     const doc = new jsPDF({ orientation: report.settings?.orientation || 'portrait' });
 
     // Vector Logo
@@ -319,20 +327,102 @@ export const ReportView: React.FC<ReportViewProps> = ({
       });
     }
 
+    if (isTauriRuntime()) {
+      try {
+        const { save } = await import('@tauri-apps/plugin-dialog');
+        const target = await save({
+          defaultPath: `${report.name.replace(/[^a-z0-9]/gi, '_')}.pdf`,
+          filters: [{ name: 'PDF', extensions: ['pdf'] }],
+        });
+        if (!target) return;
+        await exportNativeVectorPdf(report.name, headers, body, target);
+        addToast(`Bericht als Vektor-PDF gespeichert: ${target}`, 'success');
+        return;
+      } catch (err: any) {
+        addToast(`Rust-PDF-Export Fehler: ${err?.message || err}`, 'error');
+        return;
+      }
+    }
+
     doc.save(`${report.name.replace(/[^a-z0-9]/gi, '_')}.pdf`);
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     const exportData = flattenGroupTreeForExport(
       groupTree,
       groupLevels,
       displayColumns.map((c) => ({ label: c.label, fieldName: c.fieldName }))
     );
 
+    if (isTauriRuntime()) {
+      try {
+        const { save } = await import('@tauri-apps/plugin-dialog');
+        const target = await save({
+          defaultPath: `${report.name.replace(/[^a-z0-9]/gi, '_')}.xlsx`,
+          filters: [{ name: 'Excel', extensions: ['xlsx'] }],
+        });
+        if (!target) return;
+        const headers = displayColumns.map((c) => c.label);
+        const rowsMatrix = exportData.map((row: any) =>
+          displayColumns.map((c) => row[c.label] ?? row[c.fieldName] ?? '')
+        );
+        const res = await excelExportTableToXlsx(target, report.name, headers, rowsMatrix);
+        addToast(res.message, 'success');
+        return;
+      } catch (err: any) {
+        addToast(`Rust-Excel-Export Fehler: ${err?.message || err}`, 'error');
+        return;
+      }
+    }
+
     const ws = XLSX.utils.json_to_sheet(exportData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, t('reports.view.sheetName', 'Bericht'));
     XLSX.writeFile(wb, `${report.name.replace(/[^a-z0-9]/gi, '_')}.xlsx`);
+  };
+
+  const handleExportWord = async () => {
+    const exportData = flattenGroupTreeForExport(
+      groupTree,
+      groupLevels,
+      displayColumns.map((c) => ({ label: c.label, fieldName: c.fieldName }))
+    );
+    const headers = displayColumns.map((c) => c.label);
+    const rowsMatrix = exportData.map((row: any) =>
+      displayColumns.map((c) => row[c.label] ?? row[c.fieldName] ?? '')
+    );
+
+    if (isTauriRuntime()) {
+      try {
+        const { save } = await import('@tauri-apps/plugin-dialog');
+        const target = await save({
+          defaultPath: `${report.name.replace(/[^a-z0-9]/gi, '_')}.docx`,
+          filters: [{ name: 'Word-Dokument', extensions: ['docx'] }],
+        });
+        if (!target) return;
+        await exportNativeDocx(
+          report.name,
+          report.settings?.subtitle || null,
+          headers,
+          rowsMatrix,
+          target
+        );
+        addToast(`Bericht als Word (.docx) gespeichert: ${target}`, 'success');
+        return;
+      } catch (err: any) {
+        addToast(`Rust-Word-Export Fehler: ${err?.message || err}`, 'error');
+        return;
+      }
+    }
+
+    const htmlDoc = `<html><head><meta charset="utf-8"></head><body><h1>${report.name}</h1><table border="1" cellspacing="0" cellpadding="4"><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsMatrix.map((r) => `<tr>${r.map((c) => `<td>${String(c ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
+    const blob = new Blob([htmlDoc], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${report.name.replace(/[^a-z0-9]/gi, '_')}.doc`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handlePrint = () => {
@@ -490,16 +580,22 @@ export const ReportView: React.FC<ReportViewProps> = ({
               <Printer size={14} /> {t('reports.view.printButton')}
             </button>
             <button
-              onClick={handleExportExcel}
+              onClick={() => void handleExportExcel()}
               className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded font-semibold text-xs transition-colors shadow-sm cursor-pointer"
             >
               <FileSpreadsheet size={14} /> {t('reports.view.excelButton')}
             </button>
             <button
-              onClick={handleExportPDF}
+              onClick={() => void handleExportPDF()}
               className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded font-semibold text-xs transition-colors shadow-sm cursor-pointer"
             >
               <FileText size={14} /> {t('reports.view.pdfButton')}
+            </button>
+            <button
+              onClick={() => void handleExportWord()}
+              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded font-semibold text-xs transition-colors shadow-sm cursor-pointer"
+            >
+              <FileText size={14} /> Word (.docx)
             </button>
           </div>
         </div>

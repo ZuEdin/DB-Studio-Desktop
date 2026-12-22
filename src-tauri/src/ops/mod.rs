@@ -1,4 +1,5 @@
 pub mod backups;
+pub mod docx_native;
 pub mod ftp_deploy;
 pub mod git;
 pub mod packaging;

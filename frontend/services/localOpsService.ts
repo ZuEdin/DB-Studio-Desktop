@@ -615,6 +615,22 @@ export async function exportNativeVectorPdf(
   });
 }
 
+export async function exportNativeDocx(
+  title: string,
+  subtitle: string | null,
+  headers: string[],
+  rows: unknown[][],
+  outputPath: string
+): Promise<string> {
+  return invokeIpc<string>('export_native_docx', {
+    title,
+    subtitle,
+    headers,
+    rows,
+    outputPath,
+  });
+}
+
 export async function writeZipBundle(
   outputPath: string,
   entries: ZipEntryInput[]

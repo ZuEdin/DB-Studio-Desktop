@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, FormElement } from '../../../types/index';
 import {
   Columns, Layout, ChevronsUpDown, GripVertical, Plus, BookOpen, Calculator,
-  ShieldCheck, PenTool, MapPin, Building2, Navigation, QrCode, Euro, Code, Zap, ChevronDown
+  ShieldCheck, PenTool, MapPin, Building2, Navigation, QrCode, Euro, Code, Zap, ChevronDown, Search, X
 } from 'lucide-react';
 import { updateFormLayout } from './formLayoutUtils';
 
@@ -23,6 +23,11 @@ export const FormToolboxSidebar: React.FC<FormToolboxSidebarProps> = ({
   onOpenCodeExport
 }) => {
   const { t } = useTranslation();
+  const [toolboxSearch, setToolboxSearch] = useState('');
+  const searchLower = toolboxSearch.trim().toLowerCase();
+  const filteredFields = displayedFields.filter((f) =>
+    !searchLower || f.label.toLowerCase().includes(searchLower)
+  );
   const addLayoutElement = (newEl: FormElement) => {
     updateFormLayout(
       form,
@@ -36,6 +41,25 @@ export const FormToolboxSidebar: React.FC<FormToolboxSidebarProps> = ({
 
   return (
     <div className="h-1/3 border-t border-slate-300 p-4 overflow-y-auto bg-slate-50">
+      <div className="relative mb-3">
+        <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          type="text"
+          value={toolboxSearch}
+          onChange={(e) => setToolboxSearch(e.target.value)}
+          placeholder="Feld oder Widget suchen..."
+          className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 outline-none focus:border-indigo-500"
+        />
+        {toolboxSearch && (
+          <button
+            type="button"
+            onClick={() => setToolboxSearch('')}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+          >
+            <X size={12} />
+          </button>
+        )}
+      </div>
       <h4 className="font-bold text-xs text-slate-500 uppercase mb-2">Struktur-Elemente</h4>
       <div className="space-y-1 mb-4">
         <div
@@ -90,17 +114,30 @@ export const FormToolboxSidebar: React.FC<FormToolboxSidebarProps> = ({
         </div>
       </div>
 
-      <h4 className="font-bold text-xs text-slate-500 uppercase mb-2">Verfügbare Felder</h4>
-      <p className="text-[10px] text-slate-400 mb-2">Drag & Drop auf das Formular.</p>
+      <h4 className="font-bold text-xs text-slate-500 uppercase mb-2">Verfügbare Felder ({filteredFields.length})</h4>
+      <p className="text-[10px] text-slate-400 mb-2">Drag & Drop oder Klick (+) zum Hinzufügen.</p>
       <div className="space-y-1 mb-4">
-        {displayedFields.map((f) => (
+        {filteredFields.map((f) => (
           <div
             key={f.fieldId}
             draggable
             onDragStart={(e) => e.dataTransfer.setData('application/json', JSON.stringify({ type: 'field', fieldId: f.fieldId, label: f.label }))}
-            className="bg-white border p-1.5 rounded cursor-grab text-sm hover:shadow-sm flex gap-2 hover:border-blue-400 active:cursor-grabbing"
+            onClick={() => addLayoutElement({
+              id: 'elem_' + crypto.randomUUID(),
+              type: 'field',
+              fieldId: f.fieldId,
+              label: f.label,
+              width: '1/2',
+              widgetType: 'text',
+            })}
+            className="bg-white border p-1.5 rounded cursor-pointer text-sm hover:shadow-sm flex items-center justify-between gap-2 hover:border-blue-400"
+            title="Per Klick hinzufügen oder auf das Formular ziehen"
           >
-            <GripVertical size={14} className="text-slate-400" /> {f.label}
+            <span className="flex items-center gap-2 truncate">
+              <GripVertical size={14} className="text-slate-400 shrink-0" />
+              <span className="truncate">{f.label}</span>
+            </span>
+            <Plus size={13} className="text-indigo-500 shrink-0" />
           </div>
         ))}
       </div>

@@ -22,6 +22,10 @@ export const ComponentToolbox: React.FC<ComponentToolboxProps> = ({ onOpenTempla
   const [searchTerm, setSearchTerm] = useState('');
 
   const handleDragStart = (e: React.DragEvent, type: PageComponentType, defaultProps?: Record<string, any>) => {
+      e.dataTransfer.setData(
+        'application/json',
+        JSON.stringify({ kind: 'page_component', type, defaultProps })
+      );
       e.dataTransfer.setData('componentType', type);
       e.dataTransfer.setData('text/plain', type);
       if (defaultProps) {

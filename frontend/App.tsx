@@ -168,25 +168,65 @@ export default function App() {
         }
       };
 
+      const handleDroppedBrowserFile = async (file: File) => {
+        const lower = file.name.toLowerCase();
+        const uiState = useUIStore.getState();
+        try {
+          if (lower.endsWith('.dbsp')) {
+            const text = await file.text();
+            const parsed = JSON.parse(text) as Project;
+            if (!parsed || !parsed.id || !parsed.data) {
+              throw new Error('Ungültige .dbsp-Projektstruktur.');
+            }
+            openProjectInUi(parsed);
+            uiState.addToast(`Projekt „${parsed.name || file.name}“ per Drag & Drop geöffnet.`, 'success');
+            return;
+          }
+          if (lower.endsWith('.accdb') || lower.endsWith('.mdb')) {
+            uiState.setPendingAccessFile(file);
+            uiState.setShowAccessMdbModal(true);
+            return;
+          }
+          if (lower.endsWith('.sqlite') || lower.endsWith('.db') || lower.endsWith('.sqlite3')) {
+            uiState.setPendingSqliteFile(file);
+            uiState.setShowSqliteWasmModal(true);
+          }
+        } catch (err: any) {
+          uiState.addToast(`Datei konnte nicht geladen werden: ${err?.message || String(err)}`, 'error');
+        }
+      };
+
+      const onWinDragOver = (e: DragEvent) => {
+        if (e.dataTransfer?.types?.includes('Files')) {
+          e.preventDefault();
+          setIsGlobalDragOver(true);
+        }
+      };
+      const onWinDragLeave = (e: DragEvent) => {
+        if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
+          setIsGlobalDragOver(false);
+        }
+      };
+      const onWinDrop = (e: DragEvent) => {
+        if (!e.dataTransfer?.types?.includes('Files')) return;
+        e.preventDefault();
+        setIsGlobalDragOver(false);
+        const f = e.dataTransfer.files?.[0];
+        if (f) {
+          void handleDroppedBrowserFile(f);
+        }
+      };
+      window.addEventListener('dragover', onWinDragOver);
+      window.addEventListener('dragleave', onWinDragLeave);
+      window.addEventListener('drop', onWinDrop);
+      unlistenDragDrop = () => {
+        window.removeEventListener('dragover', onWinDragOver);
+        window.removeEventListener('dragleave', onWinDragLeave);
+        window.removeEventListener('drop', onWinDrop);
+      };
+
       void import('@tauri-apps/api/window').then(({ getCurrentWindow }) => {
         const win = getCurrentWindow();
-        void win.onDragDropEvent((event) => {
-          const type = event.payload?.type;
-          if (type === 'enter' || type === 'over') {
-            setIsGlobalDragOver(true);
-          } else if (type === 'leave') {
-            setIsGlobalDragOver(false);
-          } else if (type === 'drop') {
-            setIsGlobalDragOver(false);
-            const paths = (event.payload as { paths?: string[] }).paths;
-            if (Array.isArray(paths) && paths.length > 0) {
-              void handleDroppedPath(paths[0]);
-            }
-          }
-        }).then((fn) => {
-          unlistenDragDrop = fn;
-        });
-
         void win.onCloseRequested(async (event) => {
           if (allowClose) return;
           const uiState = useUIStore.getState();

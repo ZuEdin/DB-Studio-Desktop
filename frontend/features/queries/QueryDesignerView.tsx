@@ -241,6 +241,50 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
           const y = e.clientY - rect.top;
           setNodes([...nodes, { id: `node_${Date.now()}`, tableId: table.id, x, y }]);
         }
+      } else if (data.type === 'query') {
+        const allQueries = useProjectStore.getState().queries || [];
+        const droppedQuery = allQueries.find((q) => q.id === data.id);
+        if (!droppedQuery || droppedQuery.id === query.id) return;
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const baseX = e.clientX - rect.left;
+        const baseY = e.clientY - rect.top;
+
+        const existingTableIds = new Set(nodes.map((n) => n.tableId));
+        const addedNodes: QueryNode[] = [];
+        (droppedQuery.nodes || []).forEach((qn, idx) => {
+          if (!existingTableIds.has(qn.tableId) && tables.some((t) => t.id === qn.tableId)) {
+            existingTableIds.add(qn.tableId);
+            addedNodes.push({
+              id: `node_${Date.now()}_${idx}`,
+              tableId: qn.tableId,
+              x: Math.max(20, baseX + idx * 40),
+              y: Math.max(20, baseY + idx * 30),
+            });
+          }
+        });
+
+        if (addedNodes.length > 0) {
+          setNodes([...nodes, ...addedNodes]);
+        }
+
+        const existingColKeys = new Set(
+          queryColumns.map((c) => `${c.tableId}:${c.fieldId}`)
+        );
+        const addedCols: QueryColumn[] = [];
+        (droppedQuery.columns || []).forEach((qc, idx) => {
+          const key = `${qc.tableId}:${qc.fieldId}`;
+          if (!existingColKeys.has(key)) {
+            existingColKeys.add(key);
+            addedCols.push({
+              ...qc,
+              id: `col_${Date.now()}_${idx}`,
+            });
+          }
+        });
+        if (addedCols.length > 0) {
+          setQueryColumns([...queryColumns, ...addedCols]);
+        }
+        ui.addToast(`Abfrage „${droppedQuery.name}“ in Entwurf übernommen.`, 'success');
       }
     } catch (err) {
       console.error("Drop error", err);
@@ -321,6 +365,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
 
   const handleGridDrop = (e: React.DragEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     try {
       const json = e.dataTransfer.getData('application/json');
       if (!json) return;
