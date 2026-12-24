@@ -109,7 +109,7 @@ export const SequenceConfigModal: React.FC<SequenceConfigModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="text-white/80 hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors"
           >

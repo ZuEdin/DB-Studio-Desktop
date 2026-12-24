@@ -58,7 +58,7 @@ export const WeatherAndDailyLogRunner: React.FC<{ props?: Record<string, any> }>
                 weather === 'SUNNY' ? 'bg-amber-100 dark:bg-amber-950/60 border-amber-400 text-amber-900 dark:text-amber-200 font-bold' : 'border-slate-300 dark:border-slate-700'
               }`}
             >
-              <Sun size={12} /> Sonnig
+              <Sun size={12} /> {t('pageButtons.sunny')}
             </button>
             <button
               onClick={() => setWeather('RAIN')}
@@ -66,7 +66,7 @@ export const WeatherAndDailyLogRunner: React.FC<{ props?: Record<string, any> }>
                 weather === 'RAIN' ? 'bg-blue-100 dark:bg-blue-950/60 border-blue-400 text-blue-900 dark:text-blue-200 font-bold' : 'border-slate-300 dark:border-slate-700'
               }`}
             >
-              <CloudRain size={12} /> Regen
+              <CloudRain size={12} /> {t('pageButtons.rain')}
             </button>
           </div>
         </div>

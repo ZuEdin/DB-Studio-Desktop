@@ -138,7 +138,7 @@ export const LiveSubform: React.FC<LiveSubformProps> = ({ node, context }) => {
             onClick={() => setIsAdding(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm transition"
           >
-            <Plus size={14} /> Neue Zeile
+            <Plus size={14} /> {t('pageButtons.newRow')}
           </button>
         )}
       </div>
@@ -184,7 +184,7 @@ export const LiveSubform: React.FC<LiveSubformProps> = ({ node, context }) => {
                           type="button"
                           onClick={() => handleSaveEdit(idx)}
                           className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
-                          title="Speichern"
+                          title={t('backstage.nav.save')}
                         >
                           <Check size={14} />
                         </button>
@@ -192,7 +192,7 @@ export const LiveSubform: React.FC<LiveSubformProps> = ({ node, context }) => {
                           type="button"
                           onClick={() => { setEditingIndex(null); setEditRowData({}); }}
                           className="p-1 text-slate-400 hover:bg-slate-100 rounded"
-                          title="Abbrechen"
+                          title={t('backstage.new_modal.cancel')}
                         >
                           <X size={14} />
                         </button>
@@ -204,7 +204,7 @@ export const LiveSubform: React.FC<LiveSubformProps> = ({ node, context }) => {
                             type="button"
                             onClick={() => { setEditingIndex(idx); setEditRowData(row); }}
                             className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded"
-                            title="Bearbeiten"
+                            title={t('projects.requirements.edit')}
                           >
                             <Edit2 size={13} />
                           </button>
@@ -214,7 +214,7 @@ export const LiveSubform: React.FC<LiveSubformProps> = ({ node, context }) => {
                             type="button"
                             onClick={() => handleDeleteRow(idx)}
                             className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded"
-                            title="Löschen"
+                            title={t('backstage.home.row_delete')}
                           >
                             <Trash2 size={13} />
                           </button>
@@ -247,9 +247,9 @@ export const LiveSubform: React.FC<LiveSubformProps> = ({ node, context }) => {
                       onClick={handleAddRow}
                       className="px-2 py-1 bg-indigo-600 text-white rounded text-xs font-semibold hover:bg-indigo-700"
                     >
-                      Hinzufügen
+                      {t('tables.field_props.add')}
                     </button>
-                    <button
+                    <button title={t('tables.common.close')}
                       type="button"
                       onClick={() => { setIsAdding(false); setNewRow({}); }}
                       className="p-1 text-slate-400 hover:bg-slate-200 rounded"

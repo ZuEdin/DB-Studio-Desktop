@@ -37,7 +37,7 @@ export const TableAndRepeaterProperties: React.FC<TableAndRepeaterPropertiesProp
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
-          <Database size={12} /> Datenquelle
+          <Database size={12} /> {t('small_mod.charts.data_source')}
         </button>
         <button
           type="button"
@@ -48,7 +48,7 @@ export const TableAndRepeaterProperties: React.FC<TableAndRepeaterPropertiesProp
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
-          <Filter size={12} /> Filter & Anzeige
+          <Filter size={12} /> {t('pageButtons.filterAndDisplay')}
         </button>
         {selectedNode.type === 'table_view' && (
           <button
@@ -60,7 +60,7 @@ export const TableAndRepeaterProperties: React.FC<TableAndRepeaterPropertiesProp
                 : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
-            <PlayCircle size={12} /> Aktionen
+            <PlayCircle size={12} /> {t('small_mod.scheduler.col_actions')}
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Table, TableNode, Relationship, NODE_WIDTH } from '../../types/index';
 import { X, Globe, Table as TableIcon } from 'lucide-react';
@@ -31,6 +32,7 @@ export const TableNodeElement: React.FC<TableNodeElementProps> = ({
     handleFieldMouseUp,
     handleFieldDragStart
 }) => {
+  const { t } = useTranslation();
     return (
         <div
             className={`absolute bg-white dark:bg-slate-900 border border-slate-400 dark:border-slate-800 rounded-sm select-none transition-shadow transition-colors duration-300 ${selectedNodeIds.includes(node.id) ? 'z-30 shadow-xl border-blue-500 dark:border-blue-500' : 'z-20 shadow-md'}`}
@@ -58,7 +60,7 @@ export const TableNodeElement: React.FC<TableNodeElementProps> = ({
                     <span className="font-bold text-xs truncate text-slate-700 dark:text-slate-200" title={table.name}>{table.name}</span>
                 </div>
                 {onRemoveNode && (
-                    <button onClick={() => onRemoveNode(node.id)} className="text-slate-400 hover:text-red-500">
+                    <button title={t('sharedBtns.remove')} onClick={() => onRemoveNode(node.id)} className="text-slate-400 hover:text-red-500">
                         <X size={14} />
                     </button>
                 )}

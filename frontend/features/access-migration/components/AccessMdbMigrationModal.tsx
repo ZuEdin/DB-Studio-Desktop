@@ -255,10 +255,10 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                   void openModalInDetachedWindow('access_mdb_import', t('small_mod.access_migration.title'));
                 }}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer"
-                title="In eigenem Fenster (2. Bildschirm) öffnen"
+                title={t('workspace.detach_window_tooltip')}
               >
                 <ExternalLink size={14} />
-                <span className="hidden sm:inline">Eigenes Fenster</span>
+                <span className="hidden sm:inline">{t('workspace.detach_window')}</span>
               </button>
             )}
             <button
@@ -268,7 +268,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
               <Code2 size={14} />
               <span>{t('small_mod.access_migration.vba_btn')}</span>
             </button>
-            <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+            <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
               <X size={18} />
             </button>
           </div>
@@ -304,7 +304,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                     disabled={loading}
                     className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0 cursor-pointer"
                   >
-                    Nativ öffnen (.accdb/.mdb)
+                    {t('sharedBtns.openNativelyAccdbMdb')}
                   </button>
                 </div>
               )}

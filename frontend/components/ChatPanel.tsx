@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Chat, ChatMessage } from '../types/index';
@@ -23,6 +24,7 @@ interface ChatPanelProps {
 export const ChatPanel: React.FC<ChatPanelProps> = ({ 
   isOpen, onClose, chats, activeChatId, onSelectChat, onSendMessage 
 }) => {
+  const { t } = useTranslation();
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const activeChat = chats.find(c => c.id === activeChatId);
@@ -61,7 +63,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                 <LogIn size={18}/>
                 <span className="font-bold text-sm">System Login</span>
             </div>
-            <button onClick={onClose} className="hover:bg-slate-700 p-1 rounded text-slate-300 hover:text-white">
+            <button title={t('tables.common.close')} onClick={onClose} className="hover:bg-slate-700 p-1 rounded text-slate-300 hover:text-white">
                 <X size={18}/>
             </button>
         </div>
@@ -87,7 +89,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         <div className="bg-slate-800 text-white p-3 flex justify-between items-center shrink-0 h-10">
             <div className="flex items-center gap-2 min-w-0">
                 {activeChatId ? (
-                    <button onClick={() => onSelectChat(null)} className="hover:bg-slate-700 p-1 rounded">
+                    <button title={t('sharedBtns.back')} onClick={() => onSelectChat(null)} className="hover:bg-slate-700 p-1 rounded">
                         <ChevronLeft size={18}/>
                     </button>
                 ) : (
@@ -101,15 +103,15 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                 <button
                     type="button"
                     onClick={() => openViewInDetachedWindow({ type: 'tickets_board' }, 'Team-Aufgaben & Tickets')}
-                    title="In eigenem Fenster öffnen"
+                    title={t('workspace.open_in_new_window')}
                     className="hover:bg-slate-700 p-1 rounded text-emerald-400 hover:text-emerald-300 cursor-pointer"
                 >
                     <ExternalLink size={15}/>
                 </button>
-                <button onClick={logout} title="Logout" className="hover:bg-red-900/40 p-1 rounded text-red-400 hover:text-red-200">
+                <button onClick={logout} title={t('auth.logout')} className="hover:bg-red-900/40 p-1 rounded text-red-400 hover:text-red-200">
                     <LogOut size={16}/>
                 </button>
-                <button onClick={onClose} className="hover:bg-slate-700 p-1 rounded text-slate-300 hover:text-white">
+                <button title={t('tables.common.close')} onClick={onClose} className="hover:bg-slate-700 p-1 rounded text-slate-300 hover:text-white">
                     <X size={18}/>
                 </button>
             </div>
@@ -128,7 +130,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                             className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-[10px] font-bold transition-all ${activeTab === 'chat' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             <MessageSquare size={12} />
-                            <span>Chat</span>
+                            <span>{t('sharedBtns.chat')}</span>
                         </button>
                         <button 
                             type="button"
@@ -136,7 +138,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                             className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-[10px] font-bold transition-all ${activeTab === 'ai_assistant' ? 'bg-white shadow-sm text-indigo-600' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             <Sparkles size={12} className="text-indigo-500" />
-                            <span>AI</span>
+                            <span>{t('sharedBtns.ai')}</span>
                         </button>
                         <button 
                             type="button"
@@ -144,7 +146,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                             className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-[10px] font-bold transition-all ${activeTab === 'tickets' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             <ClipboardList size={12} />
-                            <span>Tickets</span>
+                            <span>{t('sharedBtns.tickets')}</span>
                         </button>
                         {isAdmin() && (
                             <button 
@@ -153,7 +155,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                                 className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-[10px] font-bold transition-all ${activeTab === 'settings' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-800'}`}
                             >
                                 <Settings size={12} />
-                                <span>Settings</span>
+                                <span>{t('sharedBtns.settings')}</span>
                             </button>
                         )}
                     </div>
@@ -272,7 +274,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
                         />
-                        <button 
+                        <button title={t('sharedBtns.send')}
                             type="submit" 
                             disabled={!inputText.trim()}
                             className="bg-blue-600 text-white w-9 h-9 rounded-full flex items-center justify-center hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-sm"

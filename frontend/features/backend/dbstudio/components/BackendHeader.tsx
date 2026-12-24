@@ -84,7 +84,7 @@ export const BackendHeader: React.FC<BackendHeaderProps> = ({
             id="btn_open_team_chat"
             onClick={onOpenTeamChat}
             className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition-all border border-indigo-500/30 cursor-pointer"
-            title="Öffnet den Team Chat & Realtime Log (/api/chat/messages)"
+            title={t('backendButtons.openChat')}
           >
             <MessageSquare size={14} />
             <span>{t('backend.dbstudio.teamChatBtn')}</span>
@@ -95,7 +95,7 @@ export const BackendHeader: React.FC<BackendHeaderProps> = ({
             id="btn_open_selfhost_config"
             onClick={onOpenSelfHostConfig}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition-all cursor-pointer"
-            title="Unterordner & wwwroot Web-Config Einstellungen anpassen"
+            title={t('backendButtons.folders')}
           >
             <Server size={14} className="text-indigo-400" />
             <span>{t('backend.dbstudio.subfolderBtn')}</span>
@@ -111,10 +111,10 @@ export const BackendHeader: React.FC<BackendHeaderProps> = ({
             id="btn_download_dbstudio_backend_zip"
             onClick={onDownloadZip}
             className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition-all border border-emerald-500/30 cursor-pointer"
-            title={`Lädt das vollständige DB Studio Pro Self-Host Backend (${selfHostLang.toUpperCase()}) als ZIP-Paket herunter`}
+            title={t('backendButtons.selfhost', { language: selfHostLang.toUpperCase() })}
           >
             <Download size={14} />
-            <span>Self-Host ZIP ({selfHostLang === 'nodejs' ? 'Node.js' : selfHostLang === 'csharp' ? '.NET C#' : selfHostLang === 'php' ? 'Laravel' : 'Python'})</span>
+            <span>{t('backendButtons.selfhostZip', { language: selfHostLang === 'nodejs' ? 'Node.js' : selfHostLang === 'csharp' ? '.NET C#' : selfHostLang === 'php' ? 'Laravel' : 'Python' })}</span>
           </button>
 
           {/* Local vs Team Cloud Main Toggle Switch */}

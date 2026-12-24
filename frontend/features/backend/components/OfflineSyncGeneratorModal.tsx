@@ -177,18 +177,18 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
               onClick={handleDownloadZip}
               className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-colors"
             >
-              <Download size={14} className="text-emerald-400" /> ZIP Download
+              <Download size={14} className="text-emerald-400" /> {t('backendButtons.zip')}
             </button>
             <button
               onClick={handleSave}
               className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-bold shadow-md shadow-emerald-900/30 transition-all"
             >
-              <Check size={14} /> Speichern
+              <Check size={14} /> {t('backend.common.save')}
             </button>
             <button 
               onClick={onClose} 
               className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors ml-2"
-              title="Schließen (Esc)"
+              title={t('backend.common.closeEsc')}
             >
               <X size={18} />
             </button>
@@ -520,7 +520,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       <div className="truncate flex-1">
                         <div className="truncate">{filename}</div>
                         <div className={`text-[9px] truncate ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>
-                          {file.language.toUpperCase()} • {file.content.split('\n').length} Zeilen
+                          {file.language.toUpperCase()} • {file.content.split('\n').length} {t('backendButtons.lines')}
                         </div>
                       </div>
                     </button>

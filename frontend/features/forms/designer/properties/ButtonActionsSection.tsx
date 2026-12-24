@@ -197,7 +197,7 @@ export const ButtonActionsSection: React.FC<ButtonActionsSectionProps> = ({
             }}
             className="text-red-500 hover:bg-red-50 py-0.5 rounded text-[11px] font-bold w-full text-center"
           >
-            Aktion entfernen
+            {t('formButtons.removeAction')}
           </button>
         </div>
       ))}
@@ -212,7 +212,7 @@ export const ButtonActionsSection: React.FC<ButtonActionsSectionProps> = ({
         }}
         className="text-purple-700 bg-purple-100 hover:bg-purple-200 w-full rounded-md py-1.5 font-bold shadow-2xs flex items-center justify-center gap-1 transition-colors"
       >
-        <Zap size={14} /> + Aktion / Makro hinzufügen
+        <Zap size={14} /> {t('formButtons.addActionOrMacro')}
       </button>
     </div>
   );

@@ -155,7 +155,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                     <h3 className="font-bold flex items-center gap-2">
                         <User className="text-blue-400" size={20}/> Benutzer auswählen
                     </h3>
-                    <button onClick={onClose} className="text-slate-400 hover:text-white"><X size={20}/></button>
+                    <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white"><X size={20}/></button>
                 </div>
 
                 {/* Tabs */}
@@ -164,13 +164,13 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                         onClick={() => setActiveTab('me')}
                         className={`flex-1 py-3 text-sm font-bold transition-colors ${activeTab === 'me' ? 'bg-white text-blue-600 border-t-2 border-blue-600' : 'text-slate-500 hover:bg-slate-200'}`}
                     >
-                        Aktueller User
+                        {t('formButtons.currentUser')}
                     </button>
                     <button 
                         onClick={() => setActiveTab('search')}
                         className={`flex-1 py-3 text-sm font-bold transition-colors ${activeTab === 'search' ? 'bg-white text-blue-600 border-t-2 border-blue-600' : 'text-slate-500 hover:bg-slate-200'}`}
                     >
-                        Suchen
+                        {t('forms.common.search')}
                     </button>
                 </div>
 
@@ -208,7 +208,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                                 onClick={() => onSelect(me.username, me.displayName)}
                                 className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 shadow-sm mt-4"
                             >
-                                <Check size={18}/> Als "{me.username}" übernehmen
+                                <Check size={18}/> {t('formButtons.asUser', { name: me.username })}
                             </button>
                         </div>
                     )}
@@ -225,7 +225,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                                     onKeyDown={e => e.key === 'Enter' && handleSearch()}
                                     autoFocus
                                 />
-                                <button onClick={handleSearch} className="bg-slate-700 text-white px-4 rounded hover:bg-slate-800">
+                                <button title={t('forms.common.search')} onClick={handleSearch} className="bg-slate-700 text-white px-4 rounded hover:bg-slate-800">
                                     <Search size={18}/>
                                 </button>
                             </div>
@@ -239,7 +239,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                                         </div>
                                         <div className="text-right">
                                             <div className="text-xs text-slate-400">{u.department}</div>
-                                            <button className="text-blue-600 text-xs font-bold opacity-0 group-hover:opacity-100">Wählen</button>
+                                            <button className="text-blue-600 text-xs font-bold opacity-0 group-hover:opacity-100">{t('backend.selector.selectTemplate')}</button>
                                         </div>
                                     </div>
                                 )) : (

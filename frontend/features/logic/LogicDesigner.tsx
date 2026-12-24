@@ -233,7 +233,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                         <div key={step.id} className="bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-3 text-xs">
                                                             <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-700">
                                                                 <span className="font-bold text-slate-800 dark:text-slate-200">{t('small_mod.logic.action_prefix', { num: idx + 1, name: step.name })}</span>
-                                                                <button 
+                                                                <button title={t('backend.common.delete')}
                                                                     onClick={() => {
                                                                         const filtered = selectedMacro.steps.filter(s => s.id !== step.id);
                                                                         const updated = { ...selectedMacro, steps: filtered };
@@ -500,7 +500,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                     placeholder={t('small_mod.logic.default_placeholder')}
                                                 />
                                             </div>
-                                            <button onClick={() => updateStates(states.filter(s => s.id !== state.id))} className="text-red-500 hover:bg-red-50 p-2 rounded mb-0.5">
+                                            <button title={t('backend.common.delete')} onClick={() => updateStates(states.filter(s => s.id !== state.id))} className="text-red-500 hover:bg-red-50 p-2 rounded mb-0.5">
                                                 <Trash2 size={18}/>
                                             </button>
                                         </div>
@@ -549,7 +549,7 @@ export const LogicDesigner: React.FC<LogicDesignerProps> = ({ config, onUpdateCo
                                                             </div>
                                                             <textarea placeholder={t('small_mod.logic.step_content_placeholder')} value={step.content} onChange={e => { const t=[...tours]; const steps=[...(t[tourIdx].steps || [])]; steps[stepIdx] = { ...steps[stepIdx], content: e.target.value }; t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} rows={2} className="w-full text-sm border p-2 rounded dark:bg-slate-800 dark:border-slate-600 dark:text-white"></textarea>
                                                         </div>
-                                                        <button onClick={() => { const t=[...tours]; const steps=(t[tourIdx].steps || []).filter((_, idx) => idx !== stepIdx); t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} className="text-red-500 hover:bg-red-50 p-1.5 rounded mt-1">
+                                                        <button title={t('backend.common.delete')} onClick={() => { const t=[...tours]; const steps=(t[tourIdx].steps || []).filter((_, idx) => idx !== stepIdx); t[tourIdx] = { ...t[tourIdx], steps }; updateTours(t); }} className="text-red-500 hover:bg-red-50 p-1.5 rounded mt-1">
                                                             <Trash2 size={16}/>
                                                         </button>
                                                     </div>

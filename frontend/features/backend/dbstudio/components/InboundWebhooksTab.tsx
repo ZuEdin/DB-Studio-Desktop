@@ -201,7 +201,7 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
                   onClick={() => setTestPayload(JSON.stringify(currentCfg.samplePayload, null, 2))}
                   className="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer font-mono"
                 >
-                  Standard zurücksetzen
+                  {t('backendButtons.reset')}
                 </button>
               </div>
               <textarea
@@ -219,14 +219,14 @@ export const InboundWebhooksTab: React.FC<InboundWebhooksTabProps> = ({
                 className="flex-1 py-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Send size={14} className={isSendingTest ? 'animate-spin' : ''} />
-                <span>Signierten Webhook senden (POST {currentCfg.endpoint})</span>
+                <span>{t('backendButtons.sendSigned', { endpoint: currentCfg.endpoint })}</span>
               </button>
               <button
                 onClick={() => handleCopy(curlCommand, 'curl')}
                 className="px-4 py-3 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {copiedUrl === 'curl' ? <Check size={14} className="text-emerald-400" /> : <Terminal size={14} />}
-                <span>cURL Befehl</span>
+                <span>{t('backendButtons.curl')}</span>
               </button>
             </div>
           </div>

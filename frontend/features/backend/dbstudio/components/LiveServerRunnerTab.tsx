@@ -109,7 +109,7 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
               onClick={() => setRunnerLogs([])}
               className="text-[10px] text-slate-500 hover:text-slate-300 underline cursor-pointer"
             >
-              Clear Logs
+              {t('backendButtons.clearLogs')}
             </button>
           </div>
           <div className="p-4 h-64 overflow-y-auto space-y-1 text-slate-300 bg-slate-950">

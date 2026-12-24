@@ -73,7 +73,7 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
           </div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
             <X size={18} />
           </button>
         )}

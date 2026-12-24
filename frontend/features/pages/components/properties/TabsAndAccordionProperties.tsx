@@ -79,7 +79,7 @@ export const TabsAndAccordionProperties: React.FC<TabsAndAccordionPropertiesProp
             onClick={handleAddTab}
             className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 px-2 py-0.5 rounded"
           >
-            <Plus size={12} /> Hinzufügen
+            <Plus size={12} /> {t('tables.field_props.add')}
           </button>
         </div>
 
@@ -99,7 +99,7 @@ export const TabsAndAccordionProperties: React.FC<TabsAndAccordionPropertiesProp
                   onClick={() => handleRemoveTab(idx)}
                   disabled={tabs.length <= 1}
                   className={`p-1 text-slate-400 hover:text-red-500 rounded ${tabs.length <= 1 ? 'opacity-30 cursor-not-allowed' : ''}`}
-                  title="Tab entfernen"
+                  title={t('pageButtons.removeTab')}
                 >
                   <Trash2 size={13} />
                 </button>

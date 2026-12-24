@@ -150,8 +150,8 @@ export const LiveNode: React.FC<LiveNodeProps> = ({ node, context }) => {
 
         case 'tabs_container': {
             const tabs = node.props.tabs || [
-                { id: 'tab1', label: 'Tab 1' },
-                { id: 'tab2', label: 'Tab 2' }
+                { id: 'tab1', label: t('formButtons.tabN', { n: 1 }) },
+                { id: 'tab2', label: t('formButtons.tabN', { n: 2 }) }
             ];
             const currentTab = activeTab || node.props.defaultTab || tabs[0]?.id || 'tab1';
             content = (
@@ -269,8 +269,8 @@ export const LiveNode: React.FC<LiveNodeProps> = ({ node, context }) => {
 
         case 'action_group': {
             const actions = node.props.actions || [
-                { label: 'Exportieren', icon: 'Download', variant: 'secondary' },
-                { label: 'Speichern', icon: 'Check', variant: 'primary' }
+                { label: t('tools.common.export'), icon: 'Download', variant: 'secondary' },
+                { label: t('tables.common.save'), icon: 'Check', variant: 'primary' }
             ];
             content = (
                 <div className={`flex flex-wrap items-center gap-2 ${node.props.className || ''}`}>
@@ -587,7 +587,7 @@ export const LiveNode: React.FC<LiveNodeProps> = ({ node, context }) => {
                      className={`px-4 py-2 bg-indigo-600 text-white rounded font-medium shadow-sm hover:bg-indigo-700 transition-colors m-2 ${node.props.className || ''}`} 
                      style={node.props.style}
                  >
-                     {resolvePlaceholders(node.props.label || 'Button', context, params)}
+                     {resolvePlaceholders(node.props.label || t('formButtons.button'), context, params)}
                  </button>
              );
              break;

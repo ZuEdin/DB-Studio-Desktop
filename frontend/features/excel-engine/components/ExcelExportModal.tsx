@@ -101,7 +101,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >

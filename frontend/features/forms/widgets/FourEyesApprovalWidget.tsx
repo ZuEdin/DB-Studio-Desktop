@@ -237,14 +237,14 @@ export const FourEyesApprovalWidget: React.FC<FourEyesApprovalWidgetProps> = ({
                         onClick={() => handleReject(stage.stageId)}
                         className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1"
                       >
-                        <XCircle size={12} /> Ablehnen
+                        <XCircle size={12} /> {t('formButtons.reject')}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleApprove(stage.stageId)}
                         className="text-xs text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded font-bold transition-colors flex items-center gap-1 shadow-2xs"
                       >
-                        <CheckCircle2 size={12} /> Digital signieren
+                        <CheckCircle2 size={12} /> {t('formButtons.signDigitally')}
                       </button>
                     </>
                   ) : (
@@ -253,7 +253,7 @@ export const FourEyesApprovalWidget: React.FC<FourEyesApprovalWidgetProps> = ({
                       onClick={() => handleReset(stage.stageId)}
                       className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 underline ml-auto"
                     >
-                      Signatur zurücksetzen
+                      {t('formButtons.resetSignature')}
                     </button>
                   )}
                 </div>

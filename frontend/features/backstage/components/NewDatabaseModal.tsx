@@ -88,32 +88,32 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
     {
       id: DbType.SQLite,
       name: 'SQLite (.db / .sqlite) & IndexedDB',
-      sub: 'Dateibasiert & lokal – ideal für Desktop (Tauri/MAUI), Offline & schnelles Prototyping',
+      sub: t('startChoice.sqliteSub'),
       icon: HardDrive,
-      badge: 'Standard',
+      badge: t('startChoice.standard'),
     },
     {
       id: DbType.PostgreSQL,
       name: 'PostgreSQL',
-      sub: 'Moderne Open-Source Enterprise-DB mit JSONB, Schemas & hoher Skalierbarkeit',
+      sub: t('startChoice.pgSub'),
       icon: Cpu,
     },
     {
       id: DbType.MySQL,
       name: 'MySQL / MariaDB',
-      sub: 'Klassische Web- und PHP-/Laravel-Datenbank für Cloud & On-Premise',
+      sub: t('startChoice.mysqlSub'),
       icon: Globe,
     },
     {
       id: DbType.SQL,
       name: 'Microsoft SQL Server (MSSQL)',
-      sub: 'T-SQL, Views, Stored Procedures & native .NET / Windows-Auth Integration',
+      sub: t('startChoice.sqlSub'),
       icon: Server,
     },
     {
       id: DbType.NoSQL,
-      name: 'NoSQL / Dokumenten-DB (MongoDB / JSON)',
-      sub: 'Schema-flexible Collections & verschachtelte JSON-Dokumente',
+      name: t('startChoice.noSql'),
+      sub: t('startChoice.noSqlSub'),
       icon: Braces,
     },
   ];
@@ -121,26 +121,26 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
   const startModes: { id: InitialSchemaMode; label: string; desc: string; icon: React.ComponentType<any> }[] = [
     {
       id: 'design_first',
-      label: 'Im Tabellen-Designer starten',
-      desc: 'Erstellt Tabelle1 und öffnet direkt die Entwurfsansicht für eigene Felder',
+      label: t('startChoice.design'),
+      desc: t('startChoice.designDesc'),
       icon: PencilRuler,
     },
     {
       id: 'default_table',
-      label: 'Standard-Tabelle (Datenansicht)',
-      desc: 'Startet mit Tabelle1 (ID + Feld1) und 2 Beispieldatensätzen',
+      label: t('startChoice.defaultTable'),
+      desc: t('startChoice.defaultDesc'),
       icon: Table2,
     },
     {
       id: 'starter_schema',
-      label: 'Starter-Schema (Kunden & Einstellungen)',
-      desc: 'Legt direkt zwei verknüpfbare Basistabellen mit typischen Feldern an',
+      label: t('startChoice.starter'),
+      desc: t('startChoice.starterDesc'),
       icon: Sparkles,
     },
     {
       id: 'empty',
-      label: 'Komplett leer',
-      desc: 'Leeres Projekt ohne Tabellen – ideal für SQL/Schema-Import',
+      label: t('startChoice.empty'),
+      desc: t('startChoice.emptyDesc'),
       icon: FolderOpen,
     },
   ];
@@ -153,7 +153,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
     { id: 'mudblazor', label: 'MudBlazor' },
     { id: 'maui', label: '.NET MAUI' },
     { id: 'tauri', label: 'Tauri Desktop' },
-    { id: 'none', label: 'Nur API / Ohne UI' },
+    { id: 'none', label: t('startChoice.apiOnly') },
   ];
 
   return (
@@ -178,7 +178,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-700/70 transition-colors"
@@ -228,7 +228,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
                         {t('backstage.new_modal.private_title')}
                       </span>
                       <span className="text-[9px] font-bold bg-indigo-600/80 text-indigo-100 px-1.5 py-0.5 rounded">
-                        Lokal
+                        {t('small_mod.collaboration.local_badge')}
                       </span>
                     </div>
                     <p className="text-[10px] text-neutral-400 leading-snug">
@@ -251,7 +251,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
                         {t('backstage.new_modal.cloud_title')}
                       </span>
                       <span className="text-[9px] font-bold bg-sky-600/80 text-sky-100 px-1.5 py-0.5 rounded">
-                        Team
+                        {t('sharedBtns.team')}
                       </span>
                     </div>
                     <p className="text-[10px] text-neutral-400 leading-snug">
@@ -408,7 +408,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
                       Swagger / OpenAPI
                     </span>
                     <span className={`text-[10px] font-bold ${useSwagger ? 'text-emerald-400' : 'text-neutral-500'}`}>
-                      {useSwagger ? 'AN' : 'AUS'}
+                      {useSwagger ? t('ribbonButtons.on') : t('ribbonButtons.off')}
                     </span>
                   </button>
 
@@ -423,10 +423,10 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
                   >
                     <span className="flex items-center gap-2 font-medium">
                       <Shield size={14} className={useAuth ? 'text-indigo-400' : 'text-neutral-500'} />
-                      Login &amp; Rollen
+                      {t('sharedBtns.signInAndRoles')}
                     </span>
                     <span className={`text-[10px] font-bold ${useAuth ? 'text-emerald-400' : 'text-neutral-500'}`}>
-                      {useAuth ? 'AN' : 'AUS'}
+                      {useAuth ? t('ribbonButtons.on') : t('ribbonButtons.off')}
                     </span>
                   </button>
                 </div>

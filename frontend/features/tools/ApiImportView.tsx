@@ -322,7 +322,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
                   type="button"
                   onClick={() => setExtractColumn(header)}
                   className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-1 rounded border border-indigo-200 hover:bg-indigo-200 flex items-center gap-1 font-semibold transition-colors"
-                  title="Klicken um als eigene Tabelle zu extrahieren"
+                  title={t('toolButtons.extractAsASeparateTable')}
                 >
                   <GitFork size={12}/> Array ({val.length})
                 </button>
@@ -370,7 +370,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
               activeHubTab === 'import' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Upload size={16}/> Import-Zentrum
+            <Upload size={16}/> {t('toolButtons.importCenter')}
           </button>
           
           <button 
@@ -379,7 +379,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
               activeHubTab === 'export' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Download size={16}/> Tabellen-Exporteur
+            <Download size={16}/> {t('toolButtons.tableExport')}
           </button>
 
           <button 
@@ -388,7 +388,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
               activeHubTab === 'backend_sync' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Server size={16}/> Datenquellen &amp; Backend-Sync
+            <Server size={16}/> {t('toolButtons.dataSourcesAndBackendSync')}
           </button>
 
           <button 
@@ -397,7 +397,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
               activeHubTab === 'backup' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Save size={16}/> Speichern &amp; Sichern
+            <Save size={16}/> {t('catalog.saveGroup')}
           </button>
         </div>
 
@@ -424,7 +424,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
                   activeImportType === 'api' ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <Globe size={16} className="text-blue-500" /> API / REST Schnittstelle
+                <Globe size={16} className="text-blue-500" /> {t('toolButtons.restApi')}
               </button>
 
               <button 
@@ -433,7 +433,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
                   activeImportType === 'excel' ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <FileSpreadsheet size={16} className="text-emerald-600" /> Excel-Import (.xlsx)
+                <FileSpreadsheet size={16} className="text-emerald-600" /> {t('toolButtons.importExcelXlsx')}
               </button>
 
               <button 
@@ -442,7 +442,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
                   activeImportType === 'access' ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <Database size={16} className="text-orange-600" /> Access XML Import
+                <Database size={16} className="text-orange-600" /> {t('toolButtons.importAccessXml')}
               </button>
 
               <button 
@@ -451,7 +451,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
                   activeImportType === 'sql_json' ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <FileCode size={16} className="text-purple-600" /> Schema / SQL &amp; JSON
+                <FileCode size={16} className="text-purple-600" /> {t('toolButtons.schemaSqlAndJson')}
               </button>
 
               {/* NEW: CSV & DATEV Import */}
@@ -461,7 +461,7 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
                   activeImportType === 'csv_datev' ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
-                <FileText size={16} className="text-indigo-600" /> CSV &amp; DATEV Import
+                <FileText size={16} className="text-indigo-600" /> {t('toolButtons.importCsvAndDatev')}
               </button>
             </div>
 
@@ -515,13 +515,13 @@ export const ApiImportView: React.FC<ApiImportViewProps> = ({
                   {data.length > 0 && (
                     <div className="flex border-b border-slate-200 px-4 bg-white shrink-0">
                       <button type="button" onClick={() => setActiveViewTab('data')} className={`px-4 py-2 text-sm font-bold border-b-2 flex items-center gap-2 ${activeViewTab === 'data' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
-                        <TableIcon size={16} /> Daten-Vorschau
+                        <TableIcon size={16} /> {t('toolButtons.dataPreview')}
                       </button>
                       <button type="button" onClick={() => setActiveViewTab('schema')} className={`px-4 py-2 text-sm font-bold border-b-2 flex items-center gap-2 ${activeViewTab === 'schema' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
-                        <Sliders size={16} /> Datentyp-Mapper / Schema
+                        <Sliders size={16} /> {t('toolButtons.typeMappingAndSchema')}
                       </button>
                       <button type="button" onClick={() => setActiveViewTab('backend_code')} className={`px-4 py-2 text-sm font-bold border-b-2 flex items-center gap-2 ${activeViewTab === 'backend_code' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
-                        <Server size={16} className="text-emerald-500" /> ⚡ SQL Server Backend-Code
+                        <Server size={16} className="text-emerald-500" /> {t('toolButtons.sqlServerBackendCode')}
                       </button>
                     </div>
                   )}

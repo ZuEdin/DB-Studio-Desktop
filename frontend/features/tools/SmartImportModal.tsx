@@ -210,7 +210,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
               <p className="text-xs text-slate-400">Importieren Sie Excel/CSV-Daten und verknüpfen Sie Spalten direkt mit Ihrer Datenbank.</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -265,7 +265,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
                   disabled={!rawText.trim()}
                   className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
                 >
-                  Text Parsen
+                  {t('toolButtons.parseText')}
                 </button>
               </div>
             </div>
@@ -277,7 +277,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
               <div className="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs font-mono">
                 <span className="text-slate-400">Erkannte Zeilen: <strong className="text-emerald-400">{parsedRows.length}</strong></span>
                 <span className="text-slate-400">Erkannte Spalten: <strong className="text-indigo-400">{fileColumns.length}</strong></span>
-                <button onClick={() => setStep(1)} className="text-indigo-400 hover:underline">← Datei ändern</button>
+                <button onClick={() => setStep(1)} className="text-indigo-400 hover:underline">{t('toolButtons.changeFile')}</button>
               </div>
 
               <div className="space-y-3">
@@ -317,22 +317,22 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
                     onClick={() => setImportStrategy('append')}
                     className={`p-3 rounded-xl border text-left transition-all ${importStrategy === 'append' ? 'bg-indigo-600/30 border-indigo-500 text-white font-bold' : 'bg-slate-950 border-slate-800 text-slate-400'}`}
                   >
-                    ➕ Anfügen (Append)
-                    <p className="text-[10px] text-slate-400 font-normal mt-1">Alle Zeilen neu eintragen</p>
+                    {t('toolButtons.append')}
+                    <p className="text-[10px] text-slate-400 font-normal mt-1">{t('toolButtons.insertAllRowsAsNew')}</p>
                   </button>
                   <button
                     onClick={() => setImportStrategy('update_by_pk')}
                     className={`p-3 rounded-xl border text-left transition-all ${importStrategy === 'update_by_pk' ? 'bg-indigo-600/30 border-indigo-500 text-white font-bold' : 'bg-slate-950 border-slate-800 text-slate-400'}`}
                   >
-                    🔄 Aktualisieren (Update)
-                    <p className="text-[10px] text-slate-400 font-normal mt-1">Bestehende Zeilen per PK überschreiben</p>
+                    {t('toolButtons.update')}
+                    <p className="text-[10px] text-slate-400 font-normal mt-1">{t('toolButtons.overwriteMatchingRowsByPrimaryKey')}</p>
                   </button>
                   <button
                     onClick={() => setImportStrategy('upsert')}
                     className={`p-3 rounded-xl border text-left transition-all ${importStrategy === 'upsert' ? 'bg-indigo-600/30 border-indigo-500 text-white font-bold' : 'bg-slate-950 border-slate-800 text-slate-400'}`}
                   >
-                    ⚡ Upsert (Merge)
-                    <p className="text-[10px] text-slate-400 font-normal mt-1">Update bei Treffer, sonst Anfügen</p>
+                    {t('toolButtons.upsertMerge')}
+                    <p className="text-[10px] text-slate-400 font-normal mt-1">{t('toolButtons.updateMatchesAndAppendNewRows')}</p>
                   </button>
                 </div>
               </div>
@@ -366,7 +366,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
         {/* Modal Footer */}
         <div className="px-6 py-4 border-t border-slate-800 bg-slate-950 flex justify-between items-center">
           <button onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">
-            Abbrechen
+            {t('backstage.new_modal.cancel')}
           </button>
           {step === 2 && (
             <button
@@ -374,7 +374,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all border border-emerald-400/30 cursor-pointer"
             >
               <CheckCircle size={16} />
-              <span>Import Jetzt Ausführen ({parsedRows.length} Zeilen)</span>
+              <span>{t('toolButtons.importRows', { n: parsedRows.length })}</span>
             </button>
           )}
         </div>

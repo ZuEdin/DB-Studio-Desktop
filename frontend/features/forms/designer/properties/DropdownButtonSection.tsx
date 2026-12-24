@@ -53,7 +53,7 @@ export const DropdownButtonSection: React.FC<DropdownButtonSectionProps> = ({
             }}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2 py-1 rounded text-[11px] flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
           >
-            <Plus size={12} /> Button hinzufügen
+            <Plus size={12} /> {t('backstage.addins.add_button')}
           </button>
         </div>
 
@@ -78,9 +78,9 @@ export const DropdownButtonSection: React.FC<DropdownButtonSectionProps> = ({
                   onPropertyChange('dropdownItems', updated);
                 }}
                 className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1 rounded transition-colors text-[11px] font-bold flex items-center gap-0.5"
-                title="Unter-Button löschen"
+                title={t('formButtons.deleteSubButton')}
               >
-                <Trash2 size={13} /> Entfernen
+                <Trash2 size={13} /> {t('sharedBtns.remove')}
               </button>
             </div>
 
@@ -117,7 +117,7 @@ export const DropdownButtonSection: React.FC<DropdownButtonSectionProps> = ({
                   }}
                   className="text-indigo-600 hover:text-indigo-800 text-[10px] font-bold underline"
                 >
-                  + Befehl hinzufügen
+                  {t('formButtons.addCommand')}
                 </button>
               </div>
 
@@ -148,7 +148,7 @@ export const DropdownButtonSection: React.FC<DropdownButtonSectionProps> = ({
                         onPropertyChange('dropdownItems', updated);
                       }}
                       className="text-red-500 hover:bg-red-100 p-1 rounded"
-                      title="Befehl löschen"
+                      title={t('formButtons.deleteCommand')}
                     >
                       <Trash2 size={12} />
                     </button>

@@ -221,6 +221,7 @@ export const midModulesDe = {
       close_btn: 'Schließen',
     },
     schema_diff: {
+      title: 'Schema-Diff & Migration',
       sqlite_rebuild_prefix: 'SQLite Rebuild-Engine aktiv:',
       sqlite_rebuild_desc: 'Die Änderungen enthalten Spaltenlöschungen oder Typ-Modifikationen. Es wurde ein atomarer 3-Schritt Rebuild-Code (`_temp` Tabelle ➔ Daten kopieren ➔ Drop & Rename) generiert.',
       copied_btn: 'Kopiert!',
@@ -666,6 +667,7 @@ export const midModulesEn = {
       close_btn: 'Close',
     },
     schema_diff: {
+      title: 'Schema Diff & Migration',
       sqlite_rebuild_prefix: 'SQLite Rebuild Engine active:',
       sqlite_rebuild_desc: 'The changes include column drops or type modifications. An atomic 3-step rebuild script (`_temp` table ➔ copy data ➔ drop & rename) was generated.',
       copied_btn: 'Copied!',
@@ -1111,6 +1113,7 @@ export const midModulesFr = {
       close_btn: 'Fermer',
     },
     schema_diff: {
+      title: 'Diff de schéma & Migration',
       sqlite_rebuild_prefix: 'Moteur Rebuild SQLite actif :',
       sqlite_rebuild_desc: 'Les modifications incluent des suppressions de colonnes ou changements de type. Un script atomique en 3 étapes (`_temp` ➔ copie ➔ Drop & Rename) a été généré.',
       copied_btn: 'Copié !',
@@ -1556,6 +1559,7 @@ export const midModulesIt = {
       close_btn: 'Chiudi',
     },
     schema_diff: {
+      title: 'Diff dello schema e Migrazione',
       sqlite_rebuild_prefix: 'Motore Rebuild SQLite attivo:',
       sqlite_rebuild_desc: 'Le modifiche includono eliminazione colonne o cambio tipo. Generato script atomico a 3 passaggi (`_temp` ➔ copia dati ➔ Drop & Rename).',
       copied_btn: 'Copiato!',
@@ -2001,6 +2005,7 @@ export const midModulesBs = {
       close_btn: 'Zatvori',
     },
     schema_diff: {
+      title: 'Razlika šeme i migracija',
       sqlite_rebuild_prefix: 'SQLite Rebuild Engine aktivan:',
       sqlite_rebuild_desc: 'Promjene uključuju brisanje kolona ili promjenu tipa. Generisan je atomski 3-korak Rebuild kod (`_temp` tabela ➔ kopiranje ➔ Drop & Rename).',
       copied_btn: 'Kopirano!',
@@ -2446,6 +2451,7 @@ export const midModulesNo = {
       close_btn: 'Lukk',
     },
     schema_diff: {
+      title: 'Skjemadiff og migrering',
       sqlite_rebuild_prefix: 'SQLite Rebuild-motor aktiv:',
       sqlite_rebuild_desc: 'Endringene inkluderer kolonnesletting eller typeendringer. En atomisk 3-trinns gjenoppbyggingskode (`_temp`-tabell ➔ kopier data ➔ Drop & Rename) ble generert.',
       copied_btn: 'Kopiert!',

@@ -220,7 +220,7 @@ export const DummyDataWizard: React.FC<DummyDataWizardProps> = ({ tables, onGene
                   <p className="text-[10px] text-purple-200">Befülle deine Tabellen in Sekundenschnelle mit realistischen Daten</p>
                 </div>
             </div>
-            <button onClick={onClose} className="hover:bg-white/10 p-1.5 rounded-full transition"><X size={18}/></button>
+            <button title={t('tables.common.close')} onClick={onClose} className="hover:bg-white/10 p-1.5 rounded-full transition"><X size={18}/></button>
         </div>
 
         {/* Tab Selector */}
@@ -235,7 +235,7 @@ export const DummyDataWizard: React.FC<DummyDataWizardProps> = ({ tables, onGene
               disabled={isSynthesizing}
             >
               <Sparkles size={13} />
-              🧠 AI-gestützte Synthese
+              {t('toolButtons.aiAssistedSynthesis')}
             </button>
             <button 
               onClick={() => { if (!isSynthesizing) setMode('standard'); }}
@@ -247,7 +247,7 @@ export const DummyDataWizard: React.FC<DummyDataWizardProps> = ({ tables, onGene
               disabled={isSynthesizing}
             >
               <Wand2 size={13} />
-              Standard Heuristik
+              {t('toolButtons.standardHeuristics')}
             </button>
         </div>
         
@@ -383,7 +383,7 @@ export const DummyDataWizard: React.FC<DummyDataWizardProps> = ({ tables, onGene
               className="px-4 py-2 text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded font-semibold transition"
               disabled={isSynthesizing}
             >
-              Abbrechen
+              {t('backstage.new_modal.cancel')}
             </button>
             <button 
               onClick={handleRun} 
@@ -393,12 +393,12 @@ export const DummyDataWizard: React.FC<DummyDataWizardProps> = ({ tables, onGene
               {isSynthesizing ? (
                 <>
                   <Loader2 size={13} className="animate-spin" />
-                  Synthetisiere...
+                  {t('toolButtons.synthesizing')}
                 </>
               ) : (
                 <>
                   <Sparkles size={13} />
-                  Daten generieren
+                  {t('toolButtons.generateData')}
                 </>
               )}
             </button>

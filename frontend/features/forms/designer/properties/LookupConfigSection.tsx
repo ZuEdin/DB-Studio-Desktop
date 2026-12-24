@@ -38,9 +38,9 @@ export const LookupConfigSection: React.FC<LookupConfigSectionProps> = ({
           type="button"
           onClick={onShowLookupModal}
           className="text-[10px] bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold border border-blue-200 px-2 py-0.5 rounded transition-colors"
-          title="Erweiterten Lookup-Assistenten öffnen"
+          title={t('formButtons.openAdvancedLookupWizard')}
         >
-          Assistent öffnen
+          {t('backstage.new.open_wizard')}
         </button>
       </div>
 
@@ -125,7 +125,7 @@ export const LookupConfigSection: React.FC<LookupConfigSectionProps> = ({
           onClick={onShowLookupModal}
           className="w-full mt-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-1.5 px-3 rounded flex items-center justify-center gap-1.5 transition-colors shadow-xs"
         >
-          <Settings2 size={13} /> Mehrspaltig &amp; Sortierung konfigurieren
+          <Settings2 size={13} /> {t('formButtons.configureMultipleColumnsAndSorting')}
         </button>
       </div>
 
@@ -168,7 +168,7 @@ export const LookupConfigSection: React.FC<LookupConfigSectionProps> = ({
                 onClick={() => onPropertyChange('dependentLookup', undefined)}
                 className="text-[10px] text-red-600 hover:underline"
               >
-                Zurücksetzen
+                {t('ribbonButtons.reset')}
               </button>
             )}
           </div>

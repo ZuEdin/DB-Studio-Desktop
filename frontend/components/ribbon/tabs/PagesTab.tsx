@@ -12,33 +12,33 @@ export const PagesTab: React.FC<PagesTabProps> = ({ onAction }) => {
   const { t } = useTranslation();
   return (
     <div className="flex gap-4 h-full">
-      <RibbonGroup label="App-Struktur & Seiten">
-        <RibbonButton icon={<Layers className="text-indigo-600" />} label="Navigation & Seiten" onClick={() => onAction('navigation_designer')} size="large" />
+      <RibbonGroup label={t('ribbonButtons.appStructureAndPages')}>
+        <RibbonButton icon={<Layers className="text-indigo-600" />} label={t('ribbonButtons.navigationAndPages')} onClick={() => onAction('navigation_designer')} size="large" />
       </RibbonGroup>
 
-      <RibbonGroup label="Custom Components (SDUI)">
-        <RibbonButton icon={<PlusCircle className="text-emerald-600" />} label="Komponente erstellen" onClick={() => onAction('create_custom_component')} size="large" />
-        <RibbonButton icon={<Box className="text-blue-600" />} label="Meine Komponenten" onClick={() => onAction('manage_custom_components')} size="large" />
+      <RibbonGroup label={t('ribbonButtons.customComponentsSdui')}>
+        <RibbonButton icon={<PlusCircle className="text-emerald-600" />} label={t('ribbonButtons.createComponent')} onClick={() => onAction('create_custom_component')} size="large" />
+        <RibbonButton icon={<Box className="text-blue-600" />} label={t('ribbonButtons.myComponents')} onClick={() => onAction('manage_custom_components')} size="large" />
       </RibbonGroup>
 
-      <RibbonGroup label="App Einstellungen">
-        <RibbonButton icon={<Settings className="text-slate-600" />} label="Globale Logik" onClick={() => onAction('logic_designer')} />
-        <RibbonButton icon={<ShieldCheck className="text-emerald-600" />} label="Sicherheit" onClick={() => onAction('security_manager')} />
+      <RibbonGroup label={t('ribbonButtons.appSettings')}>
+        <RibbonButton icon={<Settings className="text-slate-600" />} label={t('ribbonButtons.globalLogic')} onClick={() => onAction('logic_designer')} />
+        <RibbonButton icon={<ShieldCheck className="text-emerald-600" />} label={t('navigation.icons.shield')} onClick={() => onAction('security_manager')} />
       </RibbonGroup>
 
-      <RibbonGroup label="Architektur (Engine)">
-        <RibbonButton icon={<Route className="text-cyan-600" />} label="API Router" onClick={() => onAction('api_routing_designer')} />
-        <RibbonButton icon={<Zap className="text-purple-600" />} label="Lifecycle (States)" onClick={() => onAction('lifecycle_designer')} />
-        <RibbonButton icon={<Users className="text-amber-600" />} label="Multi-Tenant" onClick={() => onAction('multi_tenancy_wizard')} />
-        <RibbonButton icon={<Database className="text-emerald-600" />} label="Daten-Seeder" onClick={() => onAction('data_seeder_view')} />
+      <RibbonGroup label={t('ribbonButtons.architecture')}>
+        <RibbonButton icon={<Route className="text-cyan-600" />} label={t('ribbonButtons.apiRouter')} onClick={() => onAction('api_routing_designer')} />
+        <RibbonButton icon={<Zap className="text-purple-600" />} label={t('ribbonButtons.lifecycleStates')} onClick={() => onAction('lifecycle_designer')} />
+        <RibbonButton icon={<Users className="text-amber-600" />} label={t('ribbonButtons.multiTenant')} onClick={() => onAction('multi_tenancy_wizard')} />
+        <RibbonButton icon={<Database className="text-emerald-600" />} label={t('ribbonButtons.dataSeeder')} onClick={() => onAction('data_seeder_view')} />
       </RibbonGroup>
 
-      <RibbonGroup label="Personalisierung">
-        <RibbonButton icon={<Briefcase className="text-pink-600" />} label="Branding & Theme" onClick={() => onAction('theme_designer')} />
+      <RibbonGroup label={t('ribbonButtons.personalization')}>
+        <RibbonButton icon={<Briefcase className="text-pink-600" />} label={t('ribbonButtons.brandingAndTheme')} onClick={() => onAction('theme_designer')} />
       </RibbonGroup>
 
-      <RibbonGroup label="Testdaten" isLast>
-        <RibbonButton icon={<Wand2 className="text-purple-600" />} label="Testdaten Gen" onClick={() => onAction('generate_dummy')} />
+      <RibbonGroup label={t('table_design_ribbon.group_testdata')} isLast>
+        <RibbonButton icon={<Wand2 className="text-purple-600" />} label={t('ribbonButtons.generateTestData')} onClick={() => onAction('generate_dummy')} />
       </RibbonGroup>
     </div>
   );

@@ -87,7 +87,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
               <p className="text-xs text-slate-400">{t('tables_ex.adv_filter.subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>

@@ -49,7 +49,7 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
           <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
             <Server size={18} className="text-indigo-600" /> Backend-API registrieren
           </h3>
-          <button 
+          <button title={t('tables.common.close')}
             type="button"
             onClick={() => setShowBackendApiModal(false)}
             className="text-slate-400 hover:text-slate-600 font-bold text-sm"
@@ -164,7 +164,7 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
             disabled={isRegistering}
             className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
           >
-            Abbrechen
+            {t('backstage.new_modal.cancel')}
           </button>
           <button 
             type="button"
@@ -174,11 +174,11 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
           >
             {isRegistering ? (
               <>
-                <RefreshCw className="animate-spin text-white" size={14} /> Registriere...
+                <RefreshCw className="animate-spin text-white" size={14} /> {t('toolButtons.registering')}
               </>
             ) : (
               <>
-                <Save size={14} /> API im Backend speichern
+                <Save size={14} /> {t('toolButtons.saveApiInBackend')}
               </>
             )}
           </button>

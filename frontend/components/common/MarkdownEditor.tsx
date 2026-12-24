@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import {
   Bold,
@@ -43,6 +44,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   onFocus,
   onContextMenu,
 }) => {
+  const { t } = useTranslation();
   const [viewMode, setViewMode] = useState<'edit' | 'preview' | 'split'>('edit');
   const [showCheatsheet, setShowCheatsheet] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -139,7 +141,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertFormatting('**', '**', 'Fetter Text')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Fett (Ctrl+B)"
+            title={t('sharedBtns.boldCtrlB')}
           >
             <Bold size={14} />
           </button>
@@ -148,7 +150,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertFormatting('*', '*', 'Kursiver Text')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Kursiv (Ctrl+I)"
+            title={t('sharedBtns.italicCtrlI')}
           >
             <Italic size={14} />
           </button>
@@ -157,7 +159,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertFormatting('~~', '~~', 'Durchgestrichen')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Durchgestrichen"
+            title={t('sharedBtns.strikethrough')}
           >
             <Strikethrough size={14} />
           </button>
@@ -169,7 +171,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertLinePrefix('# ')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Überschrift 1"
+            title={t('sharedBtns.heading1')}
           >
             <Heading1 size={14} />
           </button>
@@ -178,7 +180,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertLinePrefix('## ')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Überschrift 2"
+            title={t('sharedBtns.heading2')}
           >
             <Heading2 size={14} />
           </button>
@@ -190,7 +192,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertLinePrefix('- ')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Aufzählung (- Punkt)"
+            title={t('sharedBtns.bulletedList')}
           >
             <List size={14} />
           </button>
@@ -199,7 +201,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertLinePrefix('1. ')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Nummerierte Liste (1. Punkt)"
+            title={t('sharedBtns.numberedList')}
           >
             <ListOrdered size={14} />
           </button>
@@ -208,7 +210,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertLinePrefix('- [ ] ')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Checkliste (- [ ] Aufgabe)"
+            title={t('sharedBtns.checklist')}
           >
             <CheckSquare size={14} />
           </button>
@@ -220,7 +222,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertLinePrefix('> ')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Zitat / Blockquote"
+            title={t('sharedBtns.blockQuote')}
           >
             <Quote size={14} />
           </button>
@@ -229,7 +231,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertFormatting('```\n', '\n```', 'Code hier...')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Code-Block"
+            title={t('sharedBtns.codeBlock')}
           >
             <Code size={14} />
           </button>
@@ -238,7 +240,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             disabled={disabled || viewMode === 'preview'}
             onClick={() => insertFormatting('[', '](https://example.com)', 'Linktext')}
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Link einfügen"
+            title={t('sharedBtns.insertLink')}
           >
             <Link size={14} />
           </button>
@@ -253,7 +255,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
               )
             }
             className="p-1 rounded hover:bg-slate-200 hover:text-slate-900 disabled:opacity-40 transition-colors"
-            title="Tabelle einfügen"
+            title={t('query_design_ribbon.add_table')}
           >
             <Table size={14} />
           </button>
@@ -264,7 +266,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             className={`p-1 rounded transition-colors ml-1 ${
               showCheatsheet ? 'bg-blue-100 text-blue-700' : 'hover:bg-slate-200 text-slate-500'
             }`}
-            title="Markdown Hilfe anzeigen"
+            title={t('sharedBtns.showMarkdownHelp')}
           >
             <HelpCircle size={14} />
           </button>
@@ -282,7 +284,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             }`}
           >
             <Edit3 size={12} />
-            Editor
+            {t('sharedBtns.editor')}
           </button>
           <button
             type="button"
@@ -294,7 +296,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             }`}
           >
             <Columns size={12} />
-            Split
+            {t('sharedBtns.splitView')}
           </button>
           <button
             type="button"
@@ -306,7 +308,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             }`}
           >
             <Eye size={12} />
-            Vorschau
+            {t('mid_mod.agency.tab_preview')}
           </button>
         </div>
       </div>
@@ -334,7 +336,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             onClick={() => setShowCheatsheet(false)}
             className="text-blue-700 hover:text-blue-900 font-bold text-xs"
           >
-            Schließen
+            {t('backstage.nav.close')}
           </button>
         </div>
       )}

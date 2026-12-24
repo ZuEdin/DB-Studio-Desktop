@@ -106,7 +106,7 @@ export const WpShortcodesTab: React.FC<WpShortcodesTabProps> = ({
                   <button
                     onClick={() => copyToClipboard(code, `table-${table.id}`)}
                     className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-600 dark:text-slate-300"
-                    title="Shortcode kopieren"
+                    title={t('wordpress.shortcodes.copy_title')}
                   >
                     {copiedKey === `table-${table.id}` ? <Check className="w-4 h-4 text-blue-600" /> : <Copy className="w-4 h-4" />}
                   </button>
@@ -131,7 +131,7 @@ export const WpShortcodesTab: React.FC<WpShortcodesTabProps> = ({
                   <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{report.name}</div>
                   <div className="text-[11px] font-mono text-purple-600 dark:text-purple-400 truncate">{code}</div>
                 </div>
-                <button
+                <button title={t('tables.common.copy')}
                   onClick={() => copyToClipboard(code, `report-${report.id}`)}
                   className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-600 dark:text-slate-300"
                 >
@@ -148,7 +148,7 @@ export const WpShortcodesTab: React.FC<WpShortcodesTabProps> = ({
                   <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{page.name}</div>
                   <div className="text-[11px] font-mono text-amber-600 dark:text-amber-400 truncate">{code}</div>
                 </div>
-                <button
+                <button title={t('tables.common.copy')}
                   onClick={() => copyToClipboard(code, `page-${page.id}`)}
                   className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-600 dark:text-slate-300"
                 >

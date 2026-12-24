@@ -61,14 +61,14 @@ export const ApiInspector: React.FC<ApiInspectorProps> = ({ queries, tables }) =
                     onClick={() => handleSelectType('table')}
                     className={`flex-1 py-1 rounded text-center font-medium transition ${selectedType === 'table' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:text-slate-800'}`}
                 >
-                    Tabellen
+                    {t('backstage.new.table_plural')}
                 </button>
                 <button 
                     type="button"
                     onClick={() => handleSelectType('query')}
                     className={`flex-1 py-1 rounded text-center font-medium transition ${selectedType === 'query' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:text-slate-800'}`}
                 >
-                    Abfragen
+                    {t('small_mod.charts.queries_group')}
                 </button>
             </div>
 

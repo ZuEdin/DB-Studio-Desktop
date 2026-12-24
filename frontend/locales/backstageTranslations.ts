@@ -265,6 +265,8 @@ export const backstageDe = {
     },
     exit_confirm: 'Es gibt ungespeicherte Änderungen. Möchten Sie DB Studio Pro trotzdem beenden?',
     addins: {
+      open_folder_title: "Plugin-Verzeichnis in %APPDATA% öffnen",
+      open_folder: "%APPDATA%-Ordner",
       title: 'Add-Ins & Plugins',
       subtitle: 'Installieren Sie Erweiterungen, greifen Sie über Event-Hooks in Formulare und Berichte ein und positionieren Sie eigene Menüband-Buttons flexibel in beliebigen Tabs.',
       import_btn: 'Plugin-Datei laden (.json)',
@@ -807,6 +809,8 @@ export const backstageEn = {
     },
     exit_confirm: 'There are unsaved changes. Do you still want to exit DB Studio Pro?',
     addins: {
+      open_folder_title: "Open plugin directory in %APPDATA%",
+      open_folder: "%APPDATA% folder",
       title: 'Add-Ins & Plugins',
       subtitle: 'Install extensions, hook into forms and reports via event hooks, and position custom ribbon buttons flexibly in any tab.',
       import_btn: 'Load Plugin File (.json)',
@@ -1349,6 +1353,8 @@ export const backstageFr = {
     },
     exit_confirm: 'Il y a des modifications non enregistrées. Quitter DB Studio Pro quand même ?',
     addins: {
+      open_folder_title: "Ouvrir le dossier des extensions dans %APPDATA%",
+      open_folder: "Dossier %APPDATA%",
       title: 'Compléments & Plugins',
       subtitle: 'Installez des extensions, intervenez sur les formulaires et rapports via des hooks et positionnez vos boutons de ruban dans n’importe quel onglet.',
       import_btn: 'Charger un fichier plugin (.json)',
@@ -1891,6 +1897,8 @@ export const backstageIt = {
     },
     exit_confirm: 'Ci sono modifiche non salvate. Vuoi uscire comunque da DB Studio Pro?',
     addins: {
+      open_folder_title: "Apri cartella plugin in %APPDATA%",
+      open_folder: "Cartella %APPDATA%",
       title: 'Componenti aggiuntivi & Plugin',
       subtitle: 'Installa estensioni, intervieni su moduli e report tramite hook di eventi e posiziona pulsanti personalizzati in qualsiasi scheda della barra.',
       import_btn: 'Carica file plugin (.json)',
@@ -2433,6 +2441,8 @@ export const backstageBs = {
     },
     exit_confirm: 'Postoje nesačuvane izmjene. Želite li ipak zatvoriti DB Studio Pro?',
     addins: {
+      open_folder_title: "Otvori mapu dodataka u %APPDATA%",
+      open_folder: "Mapa %APPDATA%",
       title: 'Dodaci & Plugini',
       subtitle: 'Instalirajte proširenja, presretnite obrasce i izvještaje putem event hookova i postavite vlastite tipke u bilo koju karticu trake.',
       import_btn: 'Učitaj plugin datoteku (.json)',
@@ -2975,6 +2985,8 @@ export const backstageNo = {
     },
     exit_confirm: 'Det finnes ulagrede endringer. Vil du avslutte DB Studio Pro likevel?',
     addins: {
+      open_folder_title: "Åpne utvidelsesmappen i %APPDATA%",
+      open_folder: "%APPDATA%-mappe",
       title: 'Tillegg & Plugins',
       subtitle: 'Installer utvidelser, koble deg til skjemaer og rapporter via hendelseskroker og plasser egendefinerte båndknapper i valgfri fane.',
       import_btn: 'Last inn plugin-fil (.json)',

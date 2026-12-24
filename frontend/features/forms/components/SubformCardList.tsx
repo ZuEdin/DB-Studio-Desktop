@@ -46,7 +46,7 @@ export const SubformCardList: React.FC<SubformCardListProps> = ({
             onClick={onAddRecord}
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow-sm transition-colors"
           >
-            <Plus size={14} /> Neu
+            <Plus size={14} /> {t('backstage.nav.new')}
           </button>
         )}
       </div>
@@ -60,7 +60,7 @@ export const SubformCardList: React.FC<SubformCardListProps> = ({
               onClick={onAddRecord}
               className="text-blue-600 dark:text-blue-400 font-semibold text-xs hover:underline inline-flex items-center gap-1"
             >
-              <Plus size={12} /> Ersten Eintrag anlegen
+              <Plus size={12} /> {t('forms.view.createFirstRecord')}
             </button>
           )}
         </div>

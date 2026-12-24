@@ -59,16 +59,16 @@ export const FormDesignTab: React.FC<FormDesignTabProps> = ({ onAction }) => {
   return (
     <div className="flex gap-2 h-full items-stretch">
       {/* 1. Ansichten */}
-      <RibbonGroup label="Ansichten">
+      <RibbonGroup label={t('table_design_ribbon.group_views')}>
         <RibbonButton
           icon={<LayoutTemplate className="text-indigo-600" />}
-          label="Entwurfsansicht"
+          label={t('statusbar.design_view')}
           active={isFormDesigner}
           onClick={() => {
             if (formId) ui.setCurrentView({ type: 'form_designer', formId });
           }}
           size="large"
-          title="Visueller Formular-Designer"
+          title={t('ribbonButtons.visualFormDesigner')}
         />
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[120px]">
           <button
@@ -80,79 +80,79 @@ export const FormDesignTab: React.FC<FormDesignTabProps> = ({ onAction }) => {
                 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-semibold'
                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
             }`}
-            title="Formular-Ansicht (Live Dateneingabe)"
+            title={t('ribbonButtons.enterLiveDataInFormView')}
           >
             <Eye size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="truncate">Formularansicht</span>
+            <span className="truncate">{t('statusbar.form_view')}</span>
           </button>
           <button
             onClick={() => onAction('form_export_code')}
             className="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Quellcode (React / HTML / C# Razor) generieren"
+            title={t('ribbonButtons.generateSourceCodeReactHtmlC')}
           >
             <Code size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
-            <span className="truncate">Code generieren</span>
+            <span className="truncate">{t('ribbonButtons.generateCode')}</span>
           </button>
         </div>
       </RibbonGroup>
 
       {/* 2. Steuerelemente (Toolbox) */}
-      <RibbonGroup label="Steuerelemente">
+      <RibbonGroup label={t('ribbon.groups.controls')}>
         <RibbonButton
           icon={<FormInput className="text-blue-600 dark:text-blue-400" />}
-          label="Textfeld"
+          label={t('reports.freeformManager.addLabel')}
           onClick={() => onAction('form_add_text_input')}
           size="large"
-          title="Fügt ein Eingabefeld für Text oder Zahlen hinzu"
+          title={t('ribbonButtons.addATextOrNumberInput')}
         />
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[115px] border-r border-slate-200/50 dark:border-slate-700/60 pr-2">
           <button
             onClick={() => onAction('form_add_dropdown_input')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Kombinationsfeld / Lookup Dropdown"
+            title={t('ribbonButtons.comboBoxWithLookup')}
           >
             <ListOrdered size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
-            <span className="truncate">Dropdown / Lookup</span>
+            <span className="truncate">{t('ribbonButtons.lookupList')}</span>
           </button>
           <button
             onClick={() => onAction('form_add_checkbox_input')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Kontrollkästchen / Checkbox"
+            title={t('ribbonButtons.addACheckbox')}
           >
             <CheckSquare size={13} className="text-teal-600 dark:text-teal-400 shrink-0" />
-            <span className="truncate">Kontrollkästchen</span>
+            <span className="truncate">{t('ribbonButtons.checkbox')}</span>
           </button>
           <button
             onClick={() => onAction('form_add_date_input')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Datumsauswahl / Kalenderfeld"
+            title={t('ribbonButtons.selectADateFromACalendar')}
           >
             <Calendar size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
-            <span className="truncate">Datumsauswahl</span>
+            <span className="truncate">{t('forms.designer.dateField')}</span>
           </button>
         </div>
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[115px]">
           <button
             onClick={() => onAction('form_add_subform')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Unterformular für 1:n Master-Detail Beziehungen (z.B. Rechnungspositionen)"
+            title={t('ribbonButtons.subformForOneToManyRelationships')}
           >
             <SplitSquareVertical size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="truncate">Unterformular</span>
+            <span className="truncate">{t('ribbonButtons.subform')}</span>
           </button>
           <button
             onClick={() => onAction('form_add_label')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Bezeichnungsfeld / Statischer Text"
+            title={t('ribbonButtons.staticTextLabel')}
           >
             <Type size={13} className="text-slate-600 dark:text-slate-400 shrink-0" />
-            <span className="truncate">Bezeichnungsfeld</span>
+            <span className="truncate">{t('ribbonButtons.label')}</span>
           </button>
         </div>
       </RibbonGroup>
 
       {/* 3. Layout & Container */}
-      <RibbonGroup label="Layout & Container">
+      <RibbonGroup label={t('ribbonButtons.layoutAndContainers')}>
         <RibbonButton
           icon={<Box className="text-blue-600" />}
           label={t('ribbon.actions.container')}
@@ -160,54 +160,54 @@ export const FormDesignTab: React.FC<FormDesignTabProps> = ({ onAction }) => {
         />
         <RibbonButton
           icon={<Columns className="text-indigo-600" />}
-          label="2 Spalten"
+          label={t('ribbonButtons.twoColumns')}
           onClick={() => onAction('form_add_2col')}
         />
         <RibbonButton
           icon={<Layout className="text-emerald-600" />}
-          label="Tabs (Register)"
+          label={t('page_design_ribbon.tabs')}
           onClick={() => onAction('form_add_tabs')}
         />
         <RibbonButton
           icon={<ChevronsUpDown className="text-violet-600" />}
-          label="Akkordeon"
+          label={t('ribbonButtons.accordion')}
           onClick={() => onAction('form_add_accordion')}
         />
       </RibbonGroup>
 
       {/* 4. Logik & Enterprise-Tools */}
-      <RibbonGroup label="Logik & Enterprise">
+      <RibbonGroup label={t('ribbonButtons.logicAndEnterprise')}>
         <RibbonButton
           icon={<Sliders className="text-blue-600" />}
-          label="Regel-Builder"
+          label={t('ribbonButtons.ruleBuilder')}
           onClick={() => onAction('form_rules_builder')}
-          title="No-Code Regelbuilder für bedingte Sichtbarkeit & Pflichtfelder"
+          title={t('ribbonButtons.setConditionalVisibilityAndRequiredFields')}
         />
         <RibbonButton
           icon={<Calculator className="text-amber-600" />}
-          label="Formel-Editor"
+          label={t('ribbonButtons.formulaEditor')}
           onClick={() => onAction('form_formula_editor')}
-          title="Berechnungs-Editor für mathematische, Datums- und Subform-Formeln"
+          title={t('ribbonButtons.editMathDateAndSubformFormulas')}
         />
         <RibbonButton
           icon={<ShieldCheck className="text-emerald-600" />}
-          label="Feld-RBAC"
+          label={t('ribbonButtons.fieldRbac')}
           onClick={() => onAction('form_field_rbac')}
-          title="Feldbezogene Berechtigungen & Datenmaskierung"
+          title={t('ribbonButtons.fieldPermissionsAndDataMasking')}
         />
         <RibbonButton
           icon={<Zap className="text-purple-600" />}
-          label="Lifecycle Hooks"
+          label={t('ribbonButtons.lifecycleHooks')}
           onClick={() => onAction('form_lifecycle_hooks')}
-          title="Formular-Events: onLoad, beforeSave, afterSave"
+          title={t('ribbonButtons.formEventsOnloadBeforesaveAftersave')}
         />
       </RibbonGroup>
 
       {/* 5. Schaltflächen & Aktionen */}
-      <RibbonGroup label="Aktionen & Makros">
+      <RibbonGroup label={t('ribbonButtons.actionsAndMacros')}>
         <RibbonButton
           icon={<Zap className="text-amber-500 fill-amber-400" />}
-          label="Makro-Button"
+          label={t('ribbonButtons.macroButton')}
           onClick={() => onAction('form_add_button')}
         />
         <RibbonButton
@@ -217,64 +217,64 @@ export const FormDesignTab: React.FC<FormDesignTabProps> = ({ onAction }) => {
               <ChevronDown size={12} className="text-indigo-600" />
             </div>
           }
-          label="Dropdown-Menü"
+          label={t('ribbonButtons.dropdownMenu')}
           onClick={() => onAction('form_add_dropdown_button')}
         />
       </RibbonGroup>
 
       {/* 5. Bau- & Fach-Widgets */}
-      <RibbonGroup label="Bau- & Fach-Widgets">
+      <RibbonGroup label={t('ribbonButtons.constructionAndSpecialistWidgets')}>
         <RibbonButton
           icon={<BookOpen className="text-blue-600" />}
-          label="GAEB-Picker"
+          label={t('ribbonButtons.gaebPicker')}
           onClick={() => onAction('form_add_gaeb_picker')}
         />
         <RibbonButton
           icon={<Calculator className="text-amber-600" />}
-          label="Aufmaß-Grid"
+          label={t('ribbonButtons.measurementGrid')}
           onClick={() => onAction('form_add_measurement_grid')}
         />
         <RibbonButton
           icon={<ShieldCheck className="text-indigo-600" />}
-          label="4-Augen"
+          label={t('ribbonButtons.dualApproval')}
           onClick={() => onAction('form_add_four_eyes')}
         />
         <RibbonButton
           icon={<PenTool className="text-purple-600" />}
-          label="Unterschrift"
+          label={t('ribbonButtons.signature')}
           onClick={() => onAction('form_add_signature')}
         />
         <RibbonButton
           icon={<Image className="text-rose-600" />}
-          label="Plan-Marker"
+          label={t('ribbonButtons.planMarker')}
           onClick={() => onAction('form_add_photo_marker')}
         />
         <RibbonButton
           icon={<Barcode className="text-slate-700" />}
-          label="GiroCode QR"
+          label={t('ribbonButtons.girocodeQr')}
           onClick={() => onAction('form_add_barcode')}
         />
       </RibbonGroup>
 
       {/* 6. Anordnung */}
-      <RibbonGroup label="Anordnung">
+      <RibbonGroup label={t('ribbonButtons.arrangement')}>
         <RibbonButton
           icon={<Copy className="text-blue-600" />}
-          label="Duplizieren"
+          label={t('backstage.home.row_duplicate')}
           onClick={() => onAction('form_duplicate')}
         />
         <RibbonButton
           icon={<Trash2 className="text-rose-600" />}
-          label="Löschen"
+          label={t('backstage.home.row_delete')}
           onClick={() => onAction('form_delete')}
         />
       </RibbonGroup>
 
       {/* 7. Druck & Export */}
-      <RibbonGroup label="Druck" isLast>
+      <RibbonGroup label={t('ribbonButtons.printing')} isLast>
         <RibbonButton
           icon={<Printer className="text-blue-600" />}
-          label="Drucken / PDF"
+          label={t('mid_mod.agency.print_pdf_btn')}
           onClick={() => onAction('form_open_print')}
         />
       </RibbonGroup>

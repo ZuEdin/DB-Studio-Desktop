@@ -122,7 +122,7 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
               <p className="text-[11px] text-slate-400">macOS (AirPrint), Linux (CUPS), Windows (Spooler) & PDF/A-3b</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors cursor-pointer">
+          <button title={t('reports.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors cursor-pointer">
             <X size={18} />
           </button>
         </div>

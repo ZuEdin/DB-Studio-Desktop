@@ -183,7 +183,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer shadow-xs"
             >
               <Download size={14} className="text-emerald-400" />
-              <span>.sqlite Export</span>
+              <span>{t('backendButtons.sqlite')}</span>
             </button>
             <button
               onClick={handleSaveViaFileSystem}
@@ -192,7 +192,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
               <Save size={14} />
               <span>{t('backend.sqliteWasm.saveLocalFsa')}</span>
             </button>
-            <button
+            <button title={t('backend.common.close')}
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 cursor-pointer ml-2"
             >

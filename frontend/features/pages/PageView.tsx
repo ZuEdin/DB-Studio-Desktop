@@ -160,19 +160,19 @@ export const PageView: React.FC<PageViewProps> = ({ page, onSetView }) => {
                   <button
                     onClick={() => setIsMacroModalOpen(true)}
                     className="flex items-center gap-1.5 px-2.5 py-1 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 border border-indigo-500/40 rounded text-[11px] font-bold transition-all"
-                    title="Makro Manager Öffnen"
+                    title={t('pageButtons.openMacroManager')}
                   >
                     <Cpu size={13} />
-                    <span>Makros</span>
+                    <span>{t('ribbonButtons.macros')}</span>
                   </button>
 
                   <button
                     onClick={() => setSmartImportState({ isOpen: true })}
                     className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 rounded text-[11px] font-bold transition-all"
-                    title="Smart Excel/CSV Upload Wizard"
+                    title={t('pageButtons.excelCsvUploadWizard')}
                   >
                     <Upload size={13} />
-                    <span>Smart Upload</span>
+                    <span>{t('pageButtons.smartUpload')}</span>
                   </button>
 
                   <span className="text-slate-700">|</span>
@@ -213,16 +213,16 @@ export const PageView: React.FC<PageViewProps> = ({ page, onSetView }) => {
                   <button
                       onClick={() => setPageParams({})}
                       className="bg-slate-800 hover:bg-slate-700 active:bg-slate-950 border border-slate-700 hover:border-slate-600 text-slate-300 hover:text-white px-2 py-0.5 rounded text-[10px] font-bold transition flex items-center gap-1"
-                      title="Parameter zurücksetzen"
+                      title={t('pageButtons.resetParameters')}
                   >
-                      Reset
+                      {t('ribbonButtons.reset')}
                   </button>
               </div>
           </div>
 
           <div className="flex-1 p-8 overflow-auto relative">
               <div className="absolute top-4 right-4 z-10 flex gap-2">
-                 <button onClick={() => onSetView({ type: 'page_designer', pageId: page.id })} className="px-3 py-1 bg-white border border-slate-300 shadow-sm rounded text-xs font-semibold hover:bg-slate-50 transition">Zurück zum Designer</button>
+                 <button onClick={() => onSetView({ type: 'page_designer', pageId: page.id })} className="px-3 py-1 bg-white border border-slate-300 shadow-sm rounded text-xs font-semibold hover:bg-slate-50 transition">{t('pageButtons.backToDesigner')}</button>
               </div>
               <div className="max-w-[95%] mx-auto w-full bg-white shadow-md border border-slate-200 rounded-xl min-h-[800px] p-8 relative">
                   {currentPage.layout ? (
@@ -241,7 +241,7 @@ export const PageView: React.FC<PageViewProps> = ({ page, onSetView }) => {
                            <h3 className="text-sm font-bold text-slate-800">
                                {activeFormModal.mode === 'create' ? 'Neuen Datensatz anlegen' : 'Datensatz bearbeiten'} - {modalForm.name}
                            </h3>
-                           <button onClick={() => setActiveFormModal(null)} className="text-slate-400 hover:text-slate-600 transition">
+                           <button title={t('tables.common.close')} onClick={() => setActiveFormModal(null)} className="text-slate-400 hover:text-slate-600 transition">
                                <X size={18} />
                            </button>
                        </div>
@@ -293,13 +293,13 @@ export const PageView: React.FC<PageViewProps> = ({ page, onSetView }) => {
                               onClick={() => setActiveConfirm(null)} 
                               className="px-3.5 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold rounded text-xs transition"
                           >
-                              Abbrechen
+                              {t('backstage.new_modal.cancel')}
                           </button>
                           <button 
                               onClick={activeConfirm.onConfirm} 
                               className="px-3.5 py-1.5 bg-red-600 text-white hover:bg-red-700 font-semibold rounded text-xs transition shadow-sm"
                           >
-                              Löschen
+                              {t('backstage.home.row_delete')}
                           </button>
                       </div>
                   </div>

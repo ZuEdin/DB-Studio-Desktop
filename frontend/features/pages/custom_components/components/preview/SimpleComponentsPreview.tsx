@@ -40,7 +40,7 @@ export const SimpleComponentsPreview: React.FC<SimpleComponentsPreviewProps> = (
               configObj.variant === 'danger' ? 'bg-red-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700'
             }`}
           >
-            {configObj.label || 'Aktions-Button'}
+            {configObj.label || t('pageButtons.actionButton')}
           </button>
         </div>
       </div>

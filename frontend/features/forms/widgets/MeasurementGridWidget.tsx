@@ -160,7 +160,7 @@ export const MeasurementGridWidget: React.FC<MeasurementGridWidgetProps> = ({
               onClick={addRow}
               className="text-xs bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 text-amber-800 dark:text-amber-200 px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-800 font-semibold flex items-center gap-1 transition-colors"
             >
-              <Plus size={13} /> Zeile hinzufügen
+              <Plus size={13} /> {t('tables.seeder.add_row')}
             </button>
           )}
         </div>
@@ -274,7 +274,7 @@ export const MeasurementGridWidget: React.FC<MeasurementGridWidgetProps> = ({
                         onClick={() => removeRow(row.id)}
                         disabled={rows.length <= 1}
                         className="text-slate-400 hover:text-rose-600 disabled:opacity-30 transition-colors"
-                        title="Zeile entfernen"
+                        title={t('formButtons.removeRow')}
                       >
                         <Trash2 size={13} />
                       </button>

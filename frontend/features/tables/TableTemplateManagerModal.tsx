@@ -214,7 +214,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
               </button>
             </div>
 
-            <button
+            <button title={t('tables.common.close')}
               id="btn-close-template-modal"
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"

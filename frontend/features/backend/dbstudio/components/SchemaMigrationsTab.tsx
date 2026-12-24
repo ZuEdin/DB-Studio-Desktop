@@ -53,7 +53,7 @@ export const SchemaMigrationsTab: React.FC<SchemaMigrationsTabProps> = ({
                 onClick={() => setMigrationDialect(d)}
                 className={`px-3 py-1.5 rounded-lg transition-all uppercase ${migrationDialect === d ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-slate-200'}`}
               >
-                {d === 'sql' ? 'Raw SQL' : d}
+                {d === 'sql' ? t('backendButtons.raw') : d}
               </button>
             ))}
           </div>

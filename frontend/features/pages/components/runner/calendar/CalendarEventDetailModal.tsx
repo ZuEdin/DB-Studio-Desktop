@@ -31,7 +31,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
             <CalendarIcon size={16} />
             <span className="text-xs font-bold uppercase tracking-wider">Termindetails</span>
           </div>
-          <button 
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="text-white/80 hover:text-white hover:scale-110 transition-transform"
           >
@@ -97,15 +97,15 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
                 className="flex-1 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs"
               >
                 <Edit3 size={13} />
-                Bearbeiten
+                {t('projects.requirements.edit')}
               </button>
               <button 
                 onClick={onDelete}
                 className="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-2xs"
-                title="Eintrag löschen"
+                title={t('pageButtons.deleteEntry')}
               >
                 <Trash2 size={13} />
-                Löschen
+                {t('backstage.home.row_delete')}
               </button>
             </>
           ) : (

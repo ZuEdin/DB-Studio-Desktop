@@ -62,7 +62,7 @@ export const ComputedColumnModal: React.FC<ComputedColumnModalProps> = ({
               <p className="text-xs text-slate-400">{t('tables_ex.computed_modal.field_label')} <span className="font-mono text-amber-300 font-bold">{field.name}</span></p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>

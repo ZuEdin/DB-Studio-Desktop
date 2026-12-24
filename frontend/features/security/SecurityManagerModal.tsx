@@ -575,7 +575,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
             </h2>
             <p className="text-slate-300 text-sm mt-1">{t('security.manager.subtitle')}</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -634,7 +634,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                                         <React.Fragment key={group.id}>
                                             <tr className="hover:bg-slate-100 border-b border-slate-300 bg-slate-200/50">
                                                 <td className="p-2 pl-3 border-r border-slate-300 bg-slate-100 sticky left-0 font-bold text-slate-800 flex items-center gap-2 z-10">
-                                                    <button onClick={() => toggleGroupExpand(group.id)} className="text-slate-500 hover:text-slate-800">
+                                                    <button title={t('sharedBtns.next')} onClick={() => toggleGroupExpand(group.id)} className="text-slate-500 hover:text-slate-800">
                                                         {isGroupExpanded ? <ChevronDown size={16}/> : <ChevronRight size={16}/>}
                                                     </button>
                                                     <div className="flex items-center gap-2">
@@ -693,7 +693,7 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
                                                     <React.Fragment key={table.id}>
                                                         <tr className="hover:bg-slate-50 border-b border-slate-200 bg-slate-50/30">
                                                             <td className="p-2 pl-8 border-r border-slate-200 bg-white sticky left-0 font-bold text-slate-800 flex items-center gap-2 z-10">
-                                                                <button onClick={() => toggleTableExpand(table.id)} className="text-slate-400 hover:text-slate-700">
+                                                                <button title={t('sharedBtns.next')} onClick={() => toggleTableExpand(table.id)} className="text-slate-400 hover:text-slate-700">
                                                                     {isTableExpanded ? <ChevronDown size={16}/> : <ChevronRight size={16}/>}
                                                                 </button>
                                                                 <div className="flex items-center gap-2">

@@ -55,7 +55,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
             <SlidersHorizontal size={16} className="text-indigo-400" />
             <span>{t('forms.view.manageFiltersTitle', { name: formName })}</span>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white">
             <X size={18} />
           </button>
         </div>
@@ -125,7 +125,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                 disabled={!newFilterField}
                 className="col-span-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-semibold rounded text-xs py-1.5 transition-colors flex items-center justify-center gap-1"
               >
-                <Plus size={14} /> Add
+                <Plus size={14} /> {t('backend.common.add')}
               </button>
             </div>
           </div>
@@ -179,7 +179,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                           : `"${String(f.value)}"`}
                       </span>
                     </div>
-                    <button
+                    <button title={t('backend.common.delete')}
                       onClick={() => setActiveFilters((prev) => prev.filter((_, idx) => idx !== i))}
                       className="text-slate-400 hover:text-rose-600 p-1"
                     >
@@ -206,7 +206,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
             onClick={onClose}
             className="px-4 py-1.5 bg-slate-800 text-white rounded text-xs font-semibold hover:bg-slate-900 transition-colors"
           >
-            Schließen
+            {t('backstage.nav.close')}
           </button>
         </div>
       </div>

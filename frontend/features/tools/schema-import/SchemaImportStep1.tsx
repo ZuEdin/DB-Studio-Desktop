@@ -34,7 +34,7 @@ export const SchemaImportStep1: React.FC<SchemaImportStep1Props> = ({
                   format === f ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-300'
                 }`}
               >
-                {f === 'auto' ? 'Auto-Erkennung' : f.toUpperCase()}
+                {f === 'auto' ? t('toolButtons.autoDetect') : f.toUpperCase()}
               </button>
             ))}
           </div>

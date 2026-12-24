@@ -32,7 +32,7 @@ export const CronBuilderModal: React.FC<CronBuilderModalProps> = ({ initialValue
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-md border border-slate-300 overflow-hidden">
         <div className="p-4 bg-slate-800 text-white flex justify-between items-center">
             <h3 className="font-bold">{t('small_mod.scheduler.cron_title')}</h3>
-            <button onClick={onClose}><X size={18}/></button>
+            <button title={t('tables.common.close')} onClick={onClose}><X size={18}/></button>
         </div>
         
         <div className="p-6 space-y-6">

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Layers, RefreshCw, Sun, Moon, Printer, AlertCircle, X, Save } from 'lucide-react';
@@ -17,6 +18,7 @@ import {
 } from '../../services/multiWindowSyncService';
 
 export const DetachedWindowView: React.FC = () => {
+  const { t } = useTranslation();
   const token = useMemo(() => {
     const hash = window.location.hash || '';
     const qIdx = hash.indexOf('?');
@@ -265,17 +267,17 @@ export const DetachedWindowView: React.FC = () => {
               type="button"
               onClick={handleSaveDetachedObject}
               className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors cursor-pointer mr-1"
-              title="Änderungen speichern & mit Hauptfenster synchronisieren"
+              title={t('sharedBtns.saveChangesAndSyncWithMain')}
             >
               <Save size={13} />
-              <span>Speichern</span>
+              <span>{t('backstage.nav.save')}</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => window.print()}
             className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-            title="Drucken"
+            title={t('backstage.nav.print')}
           >
             <Printer size={14} />
           </button>
@@ -283,7 +285,7 @@ export const DetachedWindowView: React.FC = () => {
             type="button"
             onClick={toggleDarkMode}
             className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-            title={darkMode ? 'Heller Modus' : 'Dunkler Modus'}
+            title={darkMode ? t('sharedBtns.lightMode') : t('sharedBtns.darkMode')}
           >
             {darkMode ? <Sun size={14} className="text-yellow-400" /> : <Moon size={14} />}
           </button>
@@ -291,7 +293,7 @@ export const DetachedWindowView: React.FC = () => {
             type="button"
             onClick={closeThisWindow}
             className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-rose-600 transition-colors cursor-pointer ml-1"
-            title="Fenster schließen"
+            title={t('sharedBtns.closeWindow')}
           >
             <X size={14} />
           </button>

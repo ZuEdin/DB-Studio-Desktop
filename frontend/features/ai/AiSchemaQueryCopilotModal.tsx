@@ -116,7 +116,7 @@ export const AiSchemaQueryCopilotModal: React.FC<AiSchemaQueryCopilotModalProps>
             </div>
           </div>
 
-          <button 
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors"
           >

@@ -187,7 +187,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
             <Code2 size={20} className="text-emerald-400" />
             <h3 className="font-bold text-base">{t('small_mod.codegen.title')}</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>

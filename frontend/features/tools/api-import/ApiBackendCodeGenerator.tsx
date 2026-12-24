@@ -84,7 +84,7 @@ export const ApiBackendCodeGenerator: React.FC<ApiBackendCodeGeneratorProps> = (
               className="flex items-center gap-1.5 text-xs font-bold bg-white border border-slate-300 rounded px-2.5 py-1 text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
             >
               {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-              {copied ? 'Kopiert!' : 'Code kopieren'}
+              {copied ? t('tables.common.copied') : t('queries.export_modal.copy_code')}
             </button>
           </div>
           <pre className="flex-1 p-4 font-mono text-xs overflow-auto bg-slate-950 text-emerald-400 select-text leading-relaxed">
@@ -111,7 +111,7 @@ export const ApiBackendCodeGenerator: React.FC<ApiBackendCodeGeneratorProps> = (
                   showMessage("Kopiert", "SQL-Migrationsskript kopiert.", "success");
                 }}
                 className="absolute right-2 top-2 p-1 bg-slate-800 border border-slate-700 rounded text-slate-400 hover:text-white transition-colors"
-                title="Kopieren"
+                title={t('tables.common.copy')}
               >
                 <Copy size={12} />
               </button>

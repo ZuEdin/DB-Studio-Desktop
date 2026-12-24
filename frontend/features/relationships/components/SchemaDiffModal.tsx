@@ -106,7 +106,7 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               <p className="text-xs text-neutral-500">{t('relationships.diff.subtitle')}</p>
             </div>
           </div>
-          <button 
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded-md"
           >

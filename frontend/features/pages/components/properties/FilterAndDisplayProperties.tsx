@@ -175,14 +175,14 @@ export const FilterAndDisplayProperties: React.FC<FilterAndDisplayPropertiesProp
                 onClick={() => updateSelectedNodeProps({ filterLogic: 'AND' })}
                 className={`px-1.5 py-0.5 rounded font-bold transition ${filterLogic === 'AND' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}
               >
-                UND (Alle)
+                {t('pageButtons.andAll')}
               </button>
               <button
                 type="button"
                 onClick={() => updateSelectedNodeProps({ filterLogic: 'OR' })}
                 className={`px-1.5 py-0.5 rounded font-bold transition ${filterLogic === 'OR' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}
               >
-                ODER (Mind. 1)
+                {t('pageButtons.orAtLeastOne')}
               </button>
             </div>
           )}
@@ -200,7 +200,7 @@ export const FilterAndDisplayProperties: React.FC<FilterAndDisplayPropertiesProp
               onClick={addFilterRule}
               className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700"
             >
-              <Plus size={13} /> Filter-Regel hinzufügen
+              <Plus size={13} /> {t('pageButtons.addFilterRule')}
             </button>
           </div>
         ) : (
@@ -218,7 +218,7 @@ export const FilterAndDisplayProperties: React.FC<FilterAndDisplayPropertiesProp
                     type="button"
                     onClick={() => removeFilterRule(idx)}
                     className="text-slate-400 hover:text-rose-500 p-0.5 transition"
-                    title="Regel entfernen"
+                    title={t('tables_ex.adv_filter.remove_rule_tooltip')}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -327,7 +327,7 @@ export const FilterAndDisplayProperties: React.FC<FilterAndDisplayPropertiesProp
               onClick={addFilterRule}
               className="w-full py-1.5 bg-white dark:bg-slate-900 border border-dashed border-indigo-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 transition flex items-center justify-center gap-1"
             >
-              <Plus size={13} /> Weitere Filter-Regel hinzufügen
+              <Plus size={13} /> {t('pageButtons.addAnotherFilterRule')}
             </button>
           </div>
         )}
@@ -376,7 +376,7 @@ export const FilterAndDisplayProperties: React.FC<FilterAndDisplayPropertiesProp
               onClick={addQuickFilter}
               className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold hover:underline flex items-center gap-0.5"
             >
-              <Plus size={11} /> Chip hinzufügen
+              <Plus size={11} /> {t('pageButtons.addChip')}
             </button>
           </div>
 
@@ -409,7 +409,7 @@ export const FilterAndDisplayProperties: React.FC<FilterAndDisplayPropertiesProp
                     placeholder="Wert (z.B. Offen)"
                     className="w-20 px-1.5 py-0.5 text-[11px] border border-slate-300 dark:border-slate-600 rounded font-mono"
                   />
-                  <button
+                  <button title={t('backend.common.delete')}
                     type="button"
                     onClick={() => removeQuickFilter(idx)}
                     className="text-slate-400 hover:text-rose-500 p-0.5"

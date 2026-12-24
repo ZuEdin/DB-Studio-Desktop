@@ -92,7 +92,7 @@ export const FormViewProperties: React.FC<FormViewPropertiesProps> = ({
             }}
             className="text-[9px] text-indigo-700 hover:underline font-bold"
           >
-            + Hinzufügen
+            {t('projects.merger.sources.add_btn')}
           </button>
         </span>
         {(() => {
@@ -132,7 +132,7 @@ export const FormViewProperties: React.FC<FormViewPropertiesProps> = ({
                       <option value="">Formular-Feld</option>
                       {formFields.map(f => <option key={f.name} value={f.name}>{f.name}</option>)}
                     </select>
-                    <button
+                    <button title={t('backendButtons.unmap')}
                       type="button"
                       onClick={() => {
                         updateSelectedNodeProps({

@@ -59,7 +59,7 @@ export const SubformModal: React.FC<SubformModalProps> = ({
           <span className="text-sm font-bold text-indigo-800 flex items-center gap-2">
             <Layout size={14} /> {isEditing ? t('forms.view.editEntry') : t('forms.view.addEntry')}: {targetForm.name}
           </span>
-          <button onClick={onClose} className="p-1 hover:bg-indigo-100 rounded text-indigo-400">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1 hover:bg-indigo-100 rounded text-indigo-400">
             <X size={18} />
           </button>
         </div>

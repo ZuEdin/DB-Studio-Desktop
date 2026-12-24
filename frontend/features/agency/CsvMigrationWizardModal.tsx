@@ -139,7 +139,7 @@ Max Mustermann,Hauptstraße 12, 10115 Berlin,max@example.com,1250.50,01.03.2025`
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-slate-800 rounded-lg transition text-slate-400">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 hover:bg-slate-800 rounded-lg transition text-slate-400">
             <X size={20} />
           </button>
         </div>

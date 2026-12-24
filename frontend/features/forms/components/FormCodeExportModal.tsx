@@ -58,7 +58,7 @@ export const FormCodeExportModal: React.FC<FormCodeExportModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"
           >

@@ -102,7 +102,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
               <p className="text-xs text-neutral-500">{t('relationships.constraints.subtitle')}</p>
             </div>
           </div>
-          <button 
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded-md"
           >
@@ -231,7 +231,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
                           />
                           <span>{t('relationships.constraints.unique_label')}</span>
                         </label>
-                        <button
+                        <button title={t('sharedBtns.remove')}
                           onClick={() => handleRemoveIndex(idx.id)}
                           className="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded"
                         >
@@ -337,7 +337,7 @@ export const IndexConstraintDesignerModal: React.FC<IndexConstraintDesignerModal
                             className="w-full px-2 py-1 text-xs rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 font-mono text-emerald-600"
                           />
                         </div>
-                        <button
+                        <button title={t('sharedBtns.remove')}
                           onClick={() => handleRemoveCheck(chk.id)}
                           className="mt-4 p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded"
                         >

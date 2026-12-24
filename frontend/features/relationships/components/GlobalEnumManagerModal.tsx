@@ -98,7 +98,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
               <p className="text-xs text-neutral-500">{t('relationships.enums.subtitle')}</p>
             </div>
           </div>
-          <button 
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded-md"
           >
@@ -200,7 +200,7 @@ export const GlobalEnumManagerModal: React.FC<GlobalEnumManagerModalProps> = ({
                           }}
                           className="flex-1 px-2.5 py-1 text-xs font-mono rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800"
                         />
-                        <button
+                        <button title={t('sharedBtns.remove')}
                           onClick={() => {
                             const newVals = selectedEnum.values.filter((_, i) => i !== idx);
                             setEnumsList(prev => prev.map(item => item.id === selectedEnum.id ? { ...item, values: newVals } : item));

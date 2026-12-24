@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { ExternalLink, Puzzle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { usePluginStore } from '../../stores/usePluginStore';
@@ -15,6 +16,7 @@ export const PluginPanelView: React.FC<PluginPanelViewProps> = ({
   html,
   url,
 }) => {
+  const { t } = useTranslation();
   const plugin = usePluginStore((s) => s.plugins.find((p) => p.id === pluginId));
   const [reloadNonce, setReloadNonce] = useState(0);
 
@@ -66,7 +68,7 @@ export const PluginPanelView: React.FC<PluginPanelViewProps> = ({
             className="px-2.5 py-1 rounded text-xs bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 cursor-pointer"
           >
             <RefreshCw size={12} />
-            Neu laden
+            {t('small_mod.runner.reload_btn')}
           </button>
         </div>
       </div>

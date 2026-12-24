@@ -152,7 +152,7 @@ export const WidgetProperties: React.FC<WidgetPropertiesProps> = ({
                   placeholder="Button Label"
                   className="flex-1 px-1.5 py-0.5 text-xs border border-slate-300 rounded bg-white"
                 />
-                <button
+                <button title={t('sharedBtns.remove')}
                   type="button"
                   onClick={() => handleRemoveAction(idx)}
                   className="p-1 text-slate-400 hover:text-red-500"
@@ -185,7 +185,7 @@ export const WidgetProperties: React.FC<WidgetPropertiesProps> = ({
             onClick={handleAddAction}
             className="w-full text-center py-1.5 border border-dashed border-indigo-300 text-indigo-600 text-xs font-semibold rounded hover:bg-indigo-50"
           >
-            + Button hinzufügen
+            {t('pageButtons.addButton')}
           </button>
         </div>
       </div>

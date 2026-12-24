@@ -30,7 +30,7 @@ const WIDTH_PRESETS = [
   { label: '1/2 (50%)', val: '1/2' },
   { label: '2/3 (66%)', val: '2/3' },
   { label: '3/4 (75%)', val: '3/4' },
-  { label: 'Voll (100%)', val: 'full' },
+  { label: '100%', val: 'full' },
 ];
 
 export const ContainerLayoutSection: React.FC<ContainerLayoutSectionProps> = ({
@@ -203,7 +203,7 @@ export const ContainerLayoutSection: React.FC<ContainerLayoutSectionProps> = ({
                   key={item.col}
                   type="button"
                   onClick={() => onPropertyChange('width', item.val)}
-                  title={`Auf ${item.val} (${item.col}/12 Spalten) setzen`}
+                  title={t('formButtons.span', { value: item.val, col: item.col })}
                   className={`h-6 rounded-xs text-[9px] font-bold transition-all flex items-center justify-center ${
                     isActive
                       ? 'bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700'
@@ -231,7 +231,7 @@ export const ContainerLayoutSection: React.FC<ContainerLayoutSectionProps> = ({
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-200'
                 }`}
               >
-                {preset.label}
+                {preset.val === 'full' ? t('formButtons.fullWidth') : preset.label}
               </button>
             ))}
           </div>

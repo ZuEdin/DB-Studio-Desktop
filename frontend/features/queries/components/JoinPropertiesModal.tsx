@@ -82,7 +82,7 @@ export const JoinPropertiesModal: React.FC<JoinPropertiesModalProps> = ({
             <GitCommit className="w-5 h-5 text-indigo-400" />
             <h3 className="font-bold text-base">{t('queries.join_props.title')}</h3>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="text-slate-400 hover:text-white p-1 rounded-md transition-colors"
           >

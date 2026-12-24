@@ -305,7 +305,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
               >
                 <div className="flex justify-between items-center px-1">
                    <GripVertical size={12} className="text-slate-400 cursor-move" />
-                   <button onClick={() => removeColumn(col.id)} className="text-slate-400 hover:text-red-600"><Trash2 size={12} /></button>
+                   <button title={t('backend.common.delete')} onClick={() => removeColumn(col.id)} className="text-slate-400 hover:text-red-600"><Trash2 size={12} /></button>
                 </div>
               </td>
             ))}

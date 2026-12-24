@@ -181,7 +181,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
         <div className="border border-blue-500/40 rounded-lg overflow-hidden bg-slate-950/60 shadow-lg">
           <div className="bg-blue-950/80 px-3 py-2 border-b border-blue-500/30 flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <button
+              <button title={t('reports.wysiwyg.toggleBand')}
                 onClick={() => toggleBandCollapse('reportHeader')}
                 className="text-blue-400 hover:text-white cursor-pointer"
               >
@@ -231,7 +231,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
                       className="p-2 bg-slate-900 border border-blue-500/40 rounded flex items-center justify-between text-xs text-blue-100"
                     >
                       <span className="font-mono">{elem.content}</span>
-                      <button
+                      <button title={t('reports.delete')}
                         onClick={() => removeFreeformElement(elem.id)}
                         className="text-red-400 hover:text-red-300 p-1"
                       >
@@ -248,7 +248,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
         <div className="border border-cyan-500/40 rounded-lg overflow-hidden bg-slate-950/60 shadow-lg">
           <div className="bg-cyan-950/80 px-3 py-2 border-b border-cyan-500/30 flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <button
+              <button title={t('reports.wysiwyg.toggleBand')}
                 onClick={() => toggleBandCollapse('pageHeader')}
                 className="text-cyan-400 hover:text-white cursor-pointer"
               >
@@ -288,7 +288,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
           <div key={grp.fieldId || gIdx} className="border border-amber-500/50 rounded-lg overflow-hidden bg-slate-950/60 shadow-lg">
             <div className="bg-amber-950/80 px-3 py-2 border-b border-amber-500/30 flex justify-between items-center">
               <div className="flex items-center gap-2">
-                <button
+                <button title={t('reports.wysiwyg.toggleBand')}
                   onClick={() => toggleBandCollapse(`grp_hdr_${gIdx}`)}
                   className="text-amber-400 hover:text-white cursor-pointer"
                 >
@@ -322,7 +322,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
         <div className="border border-emerald-500/50 rounded-lg overflow-hidden bg-slate-950/60 shadow-lg">
           <div className="bg-emerald-950/80 px-3 py-2 border-b border-emerald-500/30 flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <button
+              <button title={t('reports.wysiwyg.toggleBand')}
                 onClick={() => toggleBandCollapse('detailBand')}
                 className="text-emerald-400 hover:text-white cursor-pointer"
               >
@@ -374,7 +374,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
           <div key={grp.fieldId || gIdx} className="border border-orange-500/50 rounded-lg overflow-hidden bg-slate-950/60 shadow-lg">
             <div className="bg-orange-950/80 px-3 py-2 border-b border-orange-500/30 flex justify-between items-center">
               <div className="flex items-center gap-2">
-                <button
+                <button title={t('reports.wysiwyg.toggleBand')}
                   onClick={() => toggleBandCollapse(`grp_ftr_${gIdx}`)}
                   className="text-orange-400 hover:text-white cursor-pointer"
                 >
@@ -412,7 +412,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
         <div className="border border-indigo-500/40 rounded-lg overflow-hidden bg-slate-950/60 shadow-lg">
           <div className="bg-indigo-950/80 px-3 py-2 border-b border-indigo-500/30 flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <button
+              <button title={t('reports.wysiwyg.toggleBand')}
                 onClick={() => toggleBandCollapse('pageFooter')}
                 className="text-indigo-400 hover:text-white cursor-pointer"
               >
@@ -440,7 +440,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
             <div className="p-3 bg-indigo-950/20 border-t border-indigo-900/30 flex justify-between items-center text-xs text-indigo-200 font-mono">
               <span className="text-slate-400">=Datum()</span>
               <span className="bg-slate-900 px-3 py-1 rounded border border-indigo-500/40 font-bold">
-                ="Seite " & [Seite] & " von " & [Seiten]
+                ="Seite " & [Seite] & " von " & {t('reports.expressionBuilder.pagesButton')}
               </span>
             </div>
           )}
@@ -450,7 +450,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
         <div className="border border-red-500/50 rounded-lg overflow-hidden bg-slate-950/60 shadow-lg">
           <div className="bg-red-950/80 px-3 py-2 border-b border-red-500/30 flex justify-between items-center">
             <div className="flex items-center gap-2">
-              <button
+              <button title={t('reports.wysiwyg.toggleBand')}
                 onClick={() => toggleBandCollapse('reportFooter')}
                 className="text-red-400 hover:text-white cursor-pointer"
               >

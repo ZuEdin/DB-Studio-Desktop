@@ -140,7 +140,7 @@ export const LiveDatabaseSyncStep3Diff: React.FC<LiveDatabaseSyncStep3DiffProps>
           onClick={() => setSyncStep('connect')}
           className="px-4 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
         >
-          Zurück
+          {t('sharedBtns.back')}
         </button>
         <button
           type="button"
@@ -148,7 +148,7 @@ export const LiveDatabaseSyncStep3Diff: React.FC<LiveDatabaseSyncStep3DiffProps>
           className="flex items-center gap-1.5 px-5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md text-xs transition"
         >
           <CheckCircle2 size={13} />
-          <span>Ausgewählte 2-Wege-Änderungen ausführen & synchronisieren</span>
+          <span>{t('toolButtons.applySelectedChangesInBothDirections')}</span>
         </button>
       </div>
     </div>

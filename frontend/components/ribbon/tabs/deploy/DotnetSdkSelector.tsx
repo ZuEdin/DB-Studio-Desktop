@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, Terminal } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -37,6 +38,7 @@ export const DotnetSdkSelector: React.FC<DotnetSdkSelectorProps> = ({
   onChange,
   contextLabel = '.NET SDK Version',
 }) => {
+  const { t } = useTranslation();
   const inTauri = isTauriRuntime();
   const [loading, setLoading] = useState(inTauri);
   const [installedSdks, setInstalledSdks] = useState<string[]>([]);
@@ -113,10 +115,10 @@ export const DotnetSdkSelector: React.FC<DotnetSdkSelectorProps> = ({
             onClick={() => void loadSdks()}
             disabled={loading}
             className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-            title="Installierte .NET SDKs auf diesem PC erneut prüfen"
+            title={t('ribbonButtons.recheckInstalledNetSdks')}
           >
             <RefreshCw size={10} className={loading ? 'animate-spin' : ''} />
-            <span>{loading ? 'Prüfe PC...' : 'SDKs prüfen'}</span>
+            <span>{loading ? t('ribbonButtons.checkingPc') : t('ribbonButtons.checkSdks')}</span>
           </button>
         )}
       </div>
@@ -140,7 +142,7 @@ export const DotnetSdkSelector: React.FC<DotnetSdkSelectorProps> = ({
               className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               <Terminal size={11} />
-              <span>.NET 10.0 per Terminal installieren</span>
+              <span>{t('ribbonButtons.installNet100ViaTerminal')}</span>
             </button>
             <button
               type="button"
@@ -148,7 +150,7 @@ export const DotnetSdkSelector: React.FC<DotnetSdkSelectorProps> = ({
               className="px-2.5 py-1 rounded bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               <ExternalLink size={11} />
-              <span>Download-Seite öffnen</span>
+              <span>{t('ribbonButtons.openDownloadPage')}</span>
             </button>
           </div>
         </div>

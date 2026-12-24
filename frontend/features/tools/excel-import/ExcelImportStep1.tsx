@@ -56,7 +56,7 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
           disabled={loading}
           className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold shadow-md transition-all"
         >
-          {loading ? 'Lese Datei...' : 'Datei wählen'}
+          {loading ? t('toolButtons.readingFile') : t('toolButtons.chooseFile')}
         </button>
       </div>
     );
@@ -92,7 +92,7 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-slate-700 truncate group-hover:text-green-800">{sheetName}</p>
-                <p className="text-xs text-slate-400">Arbeitsblatt {sIdx + 1}</p>
+                <p className="text-xs text-slate-400">{t('toolButtons.worksheet')} {sIdx + 1}</p>
               </div>
             </button>
           ))}
@@ -107,7 +107,7 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
           }}
           className="text-xs text-slate-400 hover:text-slate-600 text-center underline"
         >
-          Andere Datei wählen
+          {t('toolButtons.chooseAnotherFile')}
         </button>
       </div>
     );

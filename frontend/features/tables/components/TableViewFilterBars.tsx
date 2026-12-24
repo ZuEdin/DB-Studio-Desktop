@@ -120,7 +120,7 @@ export const TableViewFilterBars: React.FC<TableViewFilterBarsProps> = ({
                       }`}
                     />
                     {filters[h] && (
-                      <button
+                      <button title={t('reports.dashboardDesigner.clearFilter')}
                         onClick={() => onSetFilter(h, '')}
                         className="absolute right-1 top-0.5 text-orange-400 hover:text-orange-600"
                       >

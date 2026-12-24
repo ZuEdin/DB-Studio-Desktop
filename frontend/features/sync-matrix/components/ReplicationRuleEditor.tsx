@@ -74,7 +74,7 @@ return {
       {/* Header Bar */}
       <div className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xs">
         <div className="flex items-center gap-2">
-          <button
+          <button title={t('sharedBtns.back')}
             onClick={onBack}
             className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 transition-colors"
           >

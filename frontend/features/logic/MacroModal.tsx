@@ -113,7 +113,7 @@ export const MacroModal: React.FC<MacroModalProps> = ({
               <p className="text-xs text-slate-400">{t('small_mod.logic.macro_modal_subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -212,7 +212,7 @@ export const MacroModal: React.FC<MacroModalProps> = ({
                     <div key={step.id} className="bg-slate-950 rounded-xl border border-slate-800 p-4 space-y-3 font-mono text-xs">
                       <div className="flex justify-between items-center pb-2 border-b border-slate-800/60">
                         <span className="font-bold text-indigo-300">{t('small_mod.logic.action_prefix', { num: idx + 1, name: step.name })}</span>
-                        <button
+                        <button title={t('backend.common.delete')}
                           onClick={() => {
                             const filtered = selectedMacro.steps.filter(s => s.id !== step.id);
                             setSelectedMacro({ ...selectedMacro, steps: filtered });

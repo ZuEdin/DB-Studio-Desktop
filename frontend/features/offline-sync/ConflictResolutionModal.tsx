@@ -56,7 +56,7 @@ export const ConflictResolutionModal: React.FC<ConflictResolutionModalProps> = (
             <AlertTriangle className="w-5 h-5" />
             <span>{t('mid_mod.offline_sync.conflict_title')}</span>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-slate-500"
           >

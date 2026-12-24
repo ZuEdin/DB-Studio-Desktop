@@ -93,7 +93,7 @@ export const RoadmapPhaseSection: React.FC<RoadmapPhaseSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => convertToTicket(item)}
-                  title="In Team-Aufgabe / Kanban-Ticket umwandeln"
+                  title={t('toolButtons.convertToTeamTaskOrKanban')}
                   className="p-1 rounded bg-slate-800 hover:bg-indigo-600 hover:text-white text-indigo-400 transition-all border border-slate-700/50"
                 >
                   <Ticket size={11} />
@@ -104,7 +104,7 @@ export const RoadmapPhaseSection: React.FC<RoadmapPhaseSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => deleteCustomTask(item.id)}
-                    title="Ziel löschen"
+                    title={t('toolButtons.deleteTarget')}
                     className="p-1 rounded bg-slate-800 hover:bg-red-600 hover:text-white text-red-400 transition-all border border-slate-700/50"
                   >
                     <Trash2 size={11} />

@@ -79,11 +79,11 @@ export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
     return (
       <div className="absolute -top-3.5 right-1.5 bg-slate-900 text-white text-[10px] rounded-md flex items-center shadow-lg z-30 overflow-hidden border border-slate-700/80 divide-x divide-slate-700" onClick={(e) => e.stopPropagation()}>
         <span className="px-1.5 py-0.5 text-[9px] font-mono text-indigo-300 font-bold bg-slate-800" title="Aktuelle Breite">{currentWidth}</span>
-        <button onClick={(e) => { e.preventDefault(); handleWidthStep(el.id, -1); }} className="px-1.5 py-0.5 hover:bg-slate-700 transition-colors font-bold text-slate-300 hover:text-white" title="Verkleinern (-)">-</button>
-        <button onClick={(e) => { e.preventDefault(); handleWidthStep(el.id, 1); }} className="px-1.5 py-0.5 hover:bg-slate-700 transition-colors font-bold text-slate-300 hover:text-white" title="Vergrößern (+)">+</button>
-        <button onClick={(e) => { e.preventDefault(); handleMoveElementDirect(el.id, 'up'); }} className="p-1 hover:bg-slate-700 transition-colors text-slate-300 hover:text-white" title="Nach oben"><ArrowUp size={11} /></button>
-        <button onClick={(e) => { e.preventDefault(); handleMoveElementDirect(el.id, 'down'); }} className="p-1 hover:bg-slate-700 transition-colors text-slate-300 hover:text-white" title="Nach unten"><ArrowDown size={11} /></button>
-        <button onClick={(e) => { e.preventDefault(); handleDuplicateElement(el.id); }} className="p-1 hover:bg-slate-700 transition-colors text-indigo-300 hover:text-indigo-100" title="Duplizieren"><Copy size={11} /></button>
+        <button onClick={(e) => { e.preventDefault(); handleWidthStep(el.id, -1); }} className="px-1.5 py-0.5 hover:bg-slate-700 transition-colors font-bold text-slate-300 hover:text-white" title={t('formButtons.zoomOut')}>-</button>
+        <button onClick={(e) => { e.preventDefault(); handleWidthStep(el.id, 1); }} className="px-1.5 py-0.5 hover:bg-slate-700 transition-colors font-bold text-slate-300 hover:text-white" title={t('formButtons.zoomIn')}>+</button>
+        <button onClick={(e) => { e.preventDefault(); handleMoveElementDirect(el.id, 'up'); }} className="p-1 hover:bg-slate-700 transition-colors text-slate-300 hover:text-white" title={t('navigation.tree.move_up')}><ArrowUp size={11} /></button>
+        <button onClick={(e) => { e.preventDefault(); handleMoveElementDirect(el.id, 'down'); }} className="p-1 hover:bg-slate-700 transition-colors text-slate-300 hover:text-white" title={t('navigation.tree.move_down')}><ArrowDown size={11} /></button>
+        <button onClick={(e) => { e.preventDefault(); handleDuplicateElement(el.id); }} className="p-1 hover:bg-slate-700 transition-colors text-indigo-300 hover:text-indigo-100" title={t('backstage.home.row_duplicate')}><Copy size={11} /></button>
         <button onClick={(e) => { e.preventDefault(); deleteSelected(); }} className="p-1 hover:bg-red-600 transition-colors text-red-300 hover:text-white" title={t('forms.common.delete')}><Trash2 size={11} /></button>
       </div>
     );
@@ -155,7 +155,7 @@ export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
                       : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700'
                   }`}
                 >
-                  {tab.label || `Registerkarte ${idx + 1}`}
+                  {tab.label || t('formButtons.tabN', { n: idx + 1 })}
                 </button>
               ))}
             </div>
@@ -165,7 +165,7 @@ export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
                 onClick={(e) => { e.stopPropagation(); onAddTabPage(el.id); }}
                 className="m-1 bg-blue-50 hover:bg-blue-100 text-blue-600 px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1"
               >
-                <Plus size={10} strokeWidth={3} /> Tab hinzufügen
+                <Plus size={10} strokeWidth={3} /> {t('formButtons.addTab')}
               </button>
             )}
           </div>
@@ -193,7 +193,7 @@ export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
                 onClick={(e) => { e.stopPropagation(); onAddAccordionSection(el.id); }}
                 className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1"
               >
-                <Plus size={10} strokeWidth={3} /> Sektion hinzufügen
+                <Plus size={10} strokeWidth={3} /> {t('formButtons.addSection')}
               </button>
             )}
           </div>
@@ -370,7 +370,7 @@ export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
           <SelectionOverlayActions />
           <GripHandle />
           <button className={`${el.className} pointer-events-none opacity-90 shadow-sm transition-all focus:ring`}>
-            {el.label || 'Button'}
+            {el.label || t('formButtons.button')}
           </button>
         </div>
         <DropIndicator position="after" />
@@ -388,7 +388,7 @@ export const FormCanvasElement: React.FC<FormCanvasElementProps> = (props) => {
           <GripHandle />
           <div className="inline-flex items-center gap-2 pointer-events-none">
             <button className={`${el.className || 'bg-slate-800 text-white font-bold py-2 px-4 rounded-lg shadow-sm'} opacity-90 flex items-center gap-2`}>
-              <span>{el.label || 'Aktionen'}</span>
+              <span>{el.label || t('small_mod.scheduler.col_actions')}</span>
               <ChevronDown size={14} />
             </button>
             <span className="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-semibold border border-slate-300">

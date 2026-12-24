@@ -85,7 +85,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
                   onClick={() => updateVisualConfig({ tableStyle: style })}
                   className={`px-1.5 py-1 border rounded text-[10px] capitalize font-medium ${configObj.tableStyle === style ? 'bg-indigo-50 border-indigo-300 text-indigo-600 font-bold dark:bg-indigo-950/30 dark:border-indigo-700 dark:text-indigo-400' : 'bg-white text-slate-500 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-700'}`}
                 >
-                  {style}
+                  {t(`pageButtons.${style}`)}
                 </button>
               ))}
             </div>
@@ -273,7 +273,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
               className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 dark:bg-indigo-950/30 px-2 py-1 rounded hover:bg-indigo-100 transition"
             >
               <Plus size={12} />
-              <span>Spalte</span>
+              <span>{t('tables.kanban.column_prefix')}</span>
             </button>
           </div>
 
@@ -297,7 +297,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
                       }}
                       disabled={index === 0}
                       className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 disabled:opacity-25"
-                      title="Nach oben"
+                      title={t('navigation.tree.move_up')}
                     >
                       <ArrowUpDown size={11} />
                     </button>
@@ -311,7 +311,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
                       }}
                       disabled={index === configObj.columns.length - 1}
                       className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 disabled:opacity-25"
-                      title="Nach unten"
+                      title={t('navigation.tree.move_down')}
                     >
                       <ArrowUpDown size={11} className="rotate-180" />
                     </button>
@@ -321,7 +321,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
                         updateVisualConfig({ columns: nextCols });
                       }}
                       className="p-1 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded"
-                      title="Löschen"
+                      title={t('backstage.home.row_delete')}
                     >
                       <Trash2 size={11} />
                     </button>
@@ -413,6 +413,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
                         {['left', 'center', 'right'].map((align) => (
                           <button
                             key={align}
+                            title={t(`sharedBtns.${align === 'center' ? 'centered' : align}`)}
                             type="button"
                             onClick={() => {
                               const nextCols = [...configObj.columns];
@@ -421,7 +422,7 @@ export const TableViewDesigner: React.FC<TableViewDesignerProps> = ({
                             }}
                             className={`flex-1 text-[10px] py-0.5 capitalize rounded ${col.align === align ? 'bg-slate-200 dark:bg-slate-700 font-bold dark:text-white' : 'text-slate-400'}`}
                           >
-                            {align.substring(0, 1)}
+                            {t(`sharedBtns.${align === 'center' ? 'centered' : align}`).charAt(0)}
                           </button>
                         ))}
                       </div>

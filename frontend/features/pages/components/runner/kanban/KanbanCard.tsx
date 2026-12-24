@@ -198,7 +198,7 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
                                 e.stopPropagation();
                                 onPromoteToMainTask(row);
                             }}
-                            title="Zu Hauptaufgabe machen"
+                            title={t('pageButtons.makeTopLevelTask')}
                             className="p-0.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors"
                         >
                             <i className="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
@@ -321,7 +321,7 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
                                 e.stopPropagation();
                                 onPromoteToMainTask(row);
                             }}
-                            title="Zu Hauptaufgabe machen"
+                            title={t('pageButtons.makeTopLevelTask')}
                             className="p-0.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors"
                         >
                             <i className="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>

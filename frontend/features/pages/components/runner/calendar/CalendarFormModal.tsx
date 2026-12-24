@@ -40,7 +40,7 @@ export const CalendarFormModal: React.FC<CalendarFormModalProps> = ({
               {isAdd ? `Neuer Eintrag in "${linkedTable.name}"` : 'Eintrag bearbeiten'}
             </h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-slate-600">
             <X size={18} />
           </button>
         </div>
@@ -117,7 +117,7 @@ export const CalendarFormModal: React.FC<CalendarFormModalProps> = ({
               onClick={onClose}
               className="flex-1 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl py-2 px-4 text-xs font-bold text-slate-500"
             >
-              Abbrechen
+              {t('backstage.new_modal.cancel')}
             </button>
             <button
               type="submit"
@@ -125,10 +125,10 @@ export const CalendarFormModal: React.FC<CalendarFormModalProps> = ({
             >
               {isAdd ? (
                 <>
-                  <CheckCircle2 size={13} /> Speichern
+                  <CheckCircle2 size={13} /> {t('backstage.nav.save')}
                 </>
               ) : (
-                'Änderungen speichern'
+                t('pageButtons.saveChanges')
               )}
             </button>
           </div>

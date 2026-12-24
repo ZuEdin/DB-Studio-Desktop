@@ -71,10 +71,10 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
             type="button"
             onClick={() => setIsConfigCollapsed(!isConfigCollapsed)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-300 transition-colors mr-1"
-            title={isConfigCollapsed ? "Einstellungen maximieren" : "Einstellungen minimieren"}
+            title={isConfigCollapsed ? t('toolButtons.maximizeSettings') : t('toolButtons.minimizeSettings')}
           >
             {isConfigCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-            <span>{isConfigCollapsed ? "Ausklappen" : "Einklappen"}</span>
+            <span>{isConfigCollapsed ? t('formButtons.expand') : t('formButtons.collapse')}</span>
           </button>
           {backendConfig && (
             <button 
@@ -85,9 +85,9 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                   ? 'bg-blue-50 border-blue-200 text-blue-700' 
                   : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
               }`}
-              title="Globale Server-URL definieren"
+              title={t('toolButtons.setGlobalServerUrl')}
             >
-              <Server size={14}/> {backendConfig.apiBaseUrl ? 'Basis-URL aktiv' : 'Basis-URL definieren'}
+              <Server size={14}/> {backendConfig.apiBaseUrl ? t('toolButtons.baseUrlActive') : t('toolButtons.setBaseUrl')}
             </button>
           )}
           {data.length > 0 && onSaveTable && (
@@ -108,15 +108,15 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                     type="button"
                     onClick={handleSaveClick}
                     className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white pl-4 pr-3 py-2 text-sm font-semibold transition-colors border-r border-indigo-500"
-                    title="Daten direkt als eigene Tabelle in IndexedDB speichern"
+                    title={t('toolButtons.saveDataInASeparateIndexeddb')}
                   >
-                    <Save size={16} /> Speichern als eigene Tabelle
+                    <Save size={16} /> {t('toolButtons.saveAsSeparateTable')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowSaveDropdown(!showSaveDropdown)}
                     className="bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-2 text-sm font-semibold transition-colors h-[38px] flex items-center justify-center"
-                    title="Weitere Speicher- & Export-Optionen"
+                    title={t('toolButtons.moreSaveAndExportOptions')}
                   >
                     <ChevronDown size={16} className={`transition-transform duration-200 ${showSaveDropdown ? 'rotate-180' : ''}`} />
                   </button>
@@ -140,9 +140,9 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                         >
                           <TableIcon size={18} className="text-indigo-600 mt-0.5 shrink-0" />
                           <div>
-                            <span className="font-bold block text-xs text-slate-800">In App-Datenbank speichern</span>
+                            <span className="font-bold block text-xs text-slate-800">{t('toolButtons.saveInAppDatabase')}</span>
                             <span className="text-[10px] text-slate-500 block leading-normal mt-0.5">
-                              Erstellt automatisch eine eigene Tabelle im lokalen App-Speicher (IndexedDB). Kein SQL-Code erforderlich!
+                              {t('toolButtons.createALocalIndexeddbTableAutomatically')}
                             </span>
                           </div>
                         </button>
@@ -159,9 +159,9 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                         >
                           <Server size={18} className="text-indigo-600 mt-0.5 shrink-0" />
                           <div>
-                            <span className="font-bold block text-xs text-slate-800">Als Backend-API speichern</span>
+                            <span className="font-bold block text-xs text-slate-800">{t('toolButtons.saveAsBackendApi')}</span>
                             <span className="text-[10px] text-slate-500 block leading-normal mt-0.5">
-                              Registriert die API am Backend (Option A Proxy / Option B Server-Datenbank) für vollständige Kontrolle.
+                              {t('toolButtons.registerTheApiWithAProxy')}
                             </span>
                           </div>
                         </button>
@@ -179,7 +179,7 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                           className="w-full text-left px-2.5 py-1.5 text-xs text-slate-700 hover:bg-white hover:text-emerald-700 rounded flex items-center gap-2 transition-colors mt-1 font-medium"
                         >
                           <FileSpreadsheet size={14} className="text-emerald-600" />
-                          <span>Excel-Export (.xlsx)</span>
+                          <span>{t('toolButtons.exportExcelXlsx')}</span>
                         </button>
 
                         <button
@@ -191,7 +191,7 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                           className="w-full text-left px-2.5 py-1.5 text-xs text-slate-700 hover:bg-white hover:text-amber-700 rounded flex items-center gap-2 transition-colors font-medium"
                         >
                           <FileJson size={14} className="text-amber-600" />
-                          <span>JSON-Export (.json)</span>
+                          <span>{t('toolButtons.exportJsonJson')}</span>
                         </button>
 
                         <button
@@ -203,7 +203,7 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                           className="w-full text-left px-2.5 py-1.5 text-xs text-slate-700 hover:bg-white hover:text-rose-700 rounded flex items-center gap-2 transition-colors font-medium"
                         >
                           <FileText size={14} className="text-rose-600" />
-                          <span>PDF-Export (.pdf)</span>
+                          <span>{t('toolButtons.exportPdfPdf')}</span>
                         </button>
                       </div>
                     </div>
@@ -239,7 +239,7 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
             disabled={isLoading || !url}
             className="ml-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-1 rounded text-[11px] flex items-center gap-1.5 disabled:opacity-50 transition-colors"
           >
-            {isLoading ? 'Laden...' : <><Play size={12} /> Abrufen</>}
+            {isLoading ? t('tools.common.loading') : <><Play size={12} /> {t('toolButtons.fetch')}</>}
           </button>
         </div>
       )}
@@ -285,7 +285,7 @@ export const ApiConfigHeader: React.FC<ApiConfigHeaderProps> = ({
                 disabled={isLoading || !url}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
               >
-                {isLoading ? 'Laden...' : <><Play size={16} /> Abrufen</>}
+                {isLoading ? t('tools.common.loading') : <><Play size={16} /> {t('toolButtons.fetch')}</>}
               </button>
             </div>
           </div>

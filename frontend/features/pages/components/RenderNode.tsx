@@ -54,7 +54,7 @@ export const SubPagePreviewNode: React.FC<SubPagePreviewNodeProps> = ({ node, qu
         case 'button':
             content = (
                 <button disabled className={`px-2.5 py-1 bg-indigo-600/50 text-white text-[10px] rounded m-0.5 opacity-70 cursor-not-allowed ${node.props.className || ''}`} style={node.props.style}>
-                    {node.props.label || 'Button'}
+                    {node.props.label || t('formButtons.button')}
                 </button>
             );
             break;
@@ -114,6 +114,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
     onDelete,
     onSelectParent
 }) => {
+    const { t } = useTranslation();
     const { queries, tables, pages } = useProjectStore();
     const isSelected = selectedNodeId === node.id;
     const [activeTabId, setActiveTabId] = useState<string>('');
@@ -282,8 +283,8 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
 
         case 'tabs_container': {
             const tabs = node.props.tabs || [
-                { id: 'tab1', label: 'Tab 1', icon: 'FileText' },
-                { id: 'tab2', label: 'Tab 2', icon: 'List' }
+                { id: 'tab1', label: t('formButtons.tabN', { n: 1 }), icon: 'FileText' },
+                { id: 'tab2', label: t('formButtons.tabN', { n: 2 }), icon: 'List' }
             ];
             const currentTab = activeTabId || node.props.defaultTab || tabs[0]?.id || 'tab1';
             content = (
@@ -447,8 +448,8 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
 
         case 'action_group': {
             const actions = node.props.actions || [
-                { label: 'Exportieren', icon: 'Download', variant: 'secondary' },
-                { label: 'Speichern', icon: 'Check', variant: 'primary' }
+                { label: t('tools.common.export'), icon: 'Download', variant: 'secondary' },
+                { label: t('tables.common.save'), icon: 'Check', variant: 'primary' }
             ];
             content = (
                 <div className={`flex flex-wrap items-center gap-2 p-1 ${node.props.className || ''}`}>
@@ -560,7 +561,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
         }
 
         case 'button':
-             content = <button className={`px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 m-1 shadow-2xs ${node.props.className || ''}`} style={node.props.style}>{node.props.label || 'Button'}</button>;
+             content = <button className={`px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 m-1 shadow-2xs ${node.props.className || ''}`} style={node.props.style}>{node.props.label || t('formButtons.button')}</button>;
              isDropTarget = false;
              break;
 
@@ -681,7 +682,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onSelectParent(node.id); }}
                             className="p-0.5 hover:bg-indigo-700 rounded text-indigo-100 hover:text-white"
-                            title="Übergeordnetes Element auswählen"
+                            title={t('pageButtons.selectParentElement')}
                         >
                             <CornerLeftUp size={11} />
                         </button>
@@ -692,7 +693,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onDuplicate(node.id); }}
                             className="p-0.5 hover:bg-indigo-700 rounded text-indigo-100 hover:text-white"
-                            title="Element duplizieren"
+                            title={t('pageButtons.duplicateElement')}
                         >
                             <Copy size={11} />
                         </button>
@@ -704,7 +705,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onMove(node.id, 'up'); }}
                                 className="p-0.5 hover:bg-indigo-700 rounded text-indigo-100 hover:text-white"
-                                title="Nach oben verschieben"
+                                title={t('reports.wizard.moveUp')}
                             >
                                 <ArrowUp size={11} />
                             </button>
@@ -712,7 +713,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onMove(node.id, 'down'); }}
                                 className="p-0.5 hover:bg-indigo-700 rounded text-indigo-100 hover:text-white"
-                                title="Nach unten verschieben"
+                                title={t('reports.wizard.moveDown')}
                             >
                                 <ArrowDown size={11} />
                             </button>
@@ -724,7 +725,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onDelete(node.id); }}
                             className="p-0.5 hover:bg-red-600 rounded text-indigo-100 hover:text-white ml-1"
-                            title="Element löschen"
+                            title={t('reports.freeformManager.deleteElement')}
                         >
                             <Trash2 size={11} />
                         </button>

@@ -110,7 +110,7 @@ export const DbmlSplitEditor: React.FC<DbmlSplitEditorProps> = ({
           >
             <Download size={16} />
           </button>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-800"
           >

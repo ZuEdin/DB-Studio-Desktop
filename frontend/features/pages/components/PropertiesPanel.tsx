@@ -53,7 +53,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
           <button 
             onClick={() => setShowDeleteConfirm(true)} 
             className="text-slate-400 hover:text-red-500 hidden sm:block delay-150 transition" 
-            title="Löschen"
+            title={t('backstage.home.row_delete')}
           >
             <Trash2 size={16} />
           </button>

@@ -139,7 +139,7 @@ export const AutomationExportModal: React.FC<AutomationExportModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
           >
@@ -272,12 +272,16 @@ export const AutomationExportModal: React.FC<AutomationExportModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-xs text-white">{tpl.title}</span>
+                      <span className="font-bold text-xs text-white">{tpl.eventType === 'table.created'
+                        ? t('suggestions.newRecord', { table: tpl.samplePayload.table })
+                        : t('suggestions.workflowDone', { name: defaultWorkflow.name })}</span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 text-amber-400">
                         {tpl.eventType}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-400">{tpl.description}</p>
+                    <p className="text-[11px] text-slate-400">{tpl.eventType === 'table.created'
+                        ? t('suggestions.onCreate', { table: tpl.samplePayload.table })
+                        : t('suggestions.onComplete')}</p>
                   </button>
                 ))}
               </div>

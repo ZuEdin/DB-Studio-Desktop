@@ -32,7 +32,7 @@ export const ElectronSettingsModal: React.FC<ElectronSettingsModalProps> = ({ se
           <h2 className="text-lg font-bold flex items-center gap-2">
              <AppWindow size={20} className="text-teal-400" /> {t('backend.electronSettings.title')}
           </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-white"><X size={20} /></button>
+          <button title={t('backend.common.close')} onClick={onClose} className="text-slate-400 hover:text-white"><X size={20} /></button>
         </div>
         
         <div className="p-6 space-y-6">

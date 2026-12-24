@@ -55,7 +55,7 @@ export const ReportSummariesTab: React.FC<ReportSummariesTabProps> = ({
             </select>
           </div>
           <div className="col-span-2 flex items-end">
-            <button
+            <button title={t('reports.add')}
               onClick={() => {
                 const fieldEl = document.getElementById('summary-field-select') as HTMLSelectElement;
                 const calcEl = document.getElementById('summary-calc-select') as HTMLSelectElement;
@@ -82,7 +82,7 @@ export const ReportSummariesTab: React.FC<ReportSummariesTabProps> = ({
                 </span>
                 <span className="text-xs font-bold text-slate-800">{sum.fieldName}</span>
               </div>
-              <button
+              <button title={t('reports.delete')}
                 onClick={() => onRemoveSummary(idx)}
                 className="p-1 text-red-500 hover:bg-red-50 rounded"
               >

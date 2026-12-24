@@ -64,7 +64,7 @@ export const MessageModal: React.FC<MessageModalProps> = ({ type, title, message
         {/* Header styling mimics classic OS dialogs slightly but modern */}
         <div className="flex justify-between items-center p-3 border-b border-slate-100 bg-slate-50">
           <span className="font-semibold text-sm text-slate-600">{title}</span>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-slate-700">
             <X size={18} />
           </button>
         </div>

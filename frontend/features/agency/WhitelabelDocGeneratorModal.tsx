@@ -159,7 +159,7 @@ export const WhitelabelDocGeneratorModal: React.FC<WhitelabelDocGeneratorModalPr
               <p className="text-xs text-blue-200">{t('mid_mod.agency.whitelabel_subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-white/10 rounded-lg transition text-slate-200">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 hover:bg-white/10 rounded-lg transition text-slate-200">
             <X size={20} />
           </button>
         </div>

@@ -76,7 +76,7 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
             </h2>
             <p className="text-blue-100 text-sm mt-1">{t('queries_ex.update_wizard.subtitle')}</p>
           </div>
-          <button onClick={onClose} className="text-blue-200 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-blue-200 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -200,7 +200,7 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                                             value={crit.value}
                                             onChange={e => updateCriterion(crit.id, 'value', e.target.value)}
                                         />
-                                        <button onClick={() => removeCriterion(crit.id)} className="text-slate-400 hover:text-red-500"><Trash2 size={16}/></button>
+                                        <button title={t('backend.common.delete')} onClick={() => removeCriterion(crit.id)} className="text-slate-400 hover:text-red-500"><Trash2 size={16}/></button>
                                     </div>
                                 ))}
                             </div>

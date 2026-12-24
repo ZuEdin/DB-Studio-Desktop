@@ -286,9 +286,9 @@ export const FormWidget: React.FC<FormWidgetProps> = ({
                       <button 
                         onClick={() => openPicker('me')}
                         className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-bold shadow-sm transition-colors whitespace-nowrap"
-                        title="Mich selbst eintragen"
+                        title={t('formButtons.assignToMe')}
                       >
-                          Ich (Auto)
+                          {t('formButtons.meAuto')}
                       </button>
                   )}
               </div>
@@ -327,7 +327,7 @@ export const FormWidget: React.FC<FormWidgetProps> = ({
                         onClick={() => openPicker('search')}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-bold shadow-sm transition-colors whitespace-nowrap flex items-center gap-1"
                       >
-                          <Search size={14}/> Suchen
+                          <Search size={14}/> {t('forms.common.search')}
                       </button>
                   )}
               </div>
@@ -348,7 +348,7 @@ export const FormWidget: React.FC<FormWidgetProps> = ({
           <div className={mergedClassName}>
               <div className={`flex items-center gap-2.5 ${element.hideLabel ? 'mt-2' : 'mt-6'} mb-2`}>
                   {isSwitch ? (
-                      <button
+                      <button role="switch" aria-checked={!!value} aria-label={t('sharedBtns.toggleValue', { field: fieldName })}
                           id={elementId}
                           type="button"
                           disabled={isReadOnly}
@@ -408,7 +408,7 @@ export const FormWidget: React.FC<FormWidgetProps> = ({
                     <button 
                         onClick={() => element.lookup && onOpenLookupModal(element.lookup.tableId, fieldName, element.lookup.quickCreateFormId)}
                         className="shrink-0 h-9 w-9 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded flex items-center justify-center transition-colors shadow-sm focus:ring focus:ring-indigo-200"
-                        title="Neuen Eintrag erstellen (+)"
+                        title={t('formButtons.newEntry')}
                     >
                         <Plus size={16} strokeWidth={2.5} />
                     </button>

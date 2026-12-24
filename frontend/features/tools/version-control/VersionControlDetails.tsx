@@ -76,14 +76,14 @@ export const VersionControlDetails: React.FC<VersionControlDetailsProps> = ({
               className="flex items-center gap-1 px-3 py-1 text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold rounded shadow transition-all"
             >
               <Play size={12} />
-              <span>Wiederherstellen (Checkout)</span>
+              <span>{t('toolButtons.restoreCheckout')}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleDeleteCommit(selectedCommit.id)}
               className="p-1 hover:text-red-500 text-slate-400 rounded hover:bg-red-50 dark:hover:bg-red-950/20"
-              title="Commit löschen"
+              title={t('toolButtons.deleteCommit')}
             >
               <Trash size={14} />
             </button>

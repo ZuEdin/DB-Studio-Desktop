@@ -368,7 +368,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
               Schritt {step} von 3: {step === 1 ? 'Datei & Arbeitsblatt wählen' : step === 2 ? 'Spalten zuweisen' : 'Abschließen'}
             </p>
           </div>
-          <button onClick={onClose} className="text-green-200 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-green-200 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -389,7 +389,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
                     className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <Zap size={13} />
-                    Nativ mit Rust öffnen
+                    {t('toolButtons.openNativelyWithRust')}
                   </button>
                 </div>
               )}
@@ -442,7 +442,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
         <div className="p-5 bg-white border-t border-slate-200 flex justify-between shrink-0">
           {step > 1 ? (
             <button onClick={() => setStep(prev => (prev - 1) as any)} className="px-6 py-2 text-slate-600 hover:bg-slate-100 rounded font-medium border border-slate-300">
-              Zurück
+              {t('sharedBtns.back')}
             </button>
           ) : (
             <div></div>
@@ -450,13 +450,13 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
 
           {step === 2 && (
             <button onClick={() => setStep(3)} className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold shadow-md flex items-center gap-2">
-              Weiter <ArrowRight size={18}/>
+              {t('sharedBtns.next')} <ArrowRight size={18}/>
             </button>
           )}
           
           {step === 3 && (
             <button onClick={handleFinish} className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2">
-              <Database size={18}/> Import Abschließen
+              <Database size={18}/> {t('toolButtons.finishImport')}
             </button>
           )}
         </div>

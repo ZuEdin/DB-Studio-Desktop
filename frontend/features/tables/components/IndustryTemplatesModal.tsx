@@ -46,7 +46,7 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
               <p className="text-xs text-slate-400">{t('tables_ex.industry_templates.subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>

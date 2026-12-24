@@ -66,7 +66,7 @@ const TabsContainerWidget: React.FC<{
                   : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/50 dark:hover:bg-slate-800/30'
               }`}
             >
-              {tab.label || `Registerkarte ${idx + 1}`}
+              {tab.label || t('formButtons.tabN', { n: idx + 1 })}
             </button>
           );
         })}
@@ -84,6 +84,7 @@ const AccordionContainerWidget: React.FC<{
   el: FormElement;
   renderChild: (childEl: FormElement) => React.ReactNode;
 }> = ({ el, renderChild }) => {
+  const { t } = useTranslation();
   const sections = el.children || [];
   const [openSectionIds, setOpenSectionIds] = React.useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
@@ -123,16 +124,16 @@ const AccordionContainerWidget: React.FC<{
                   <ChevronRight size={16} className="text-slate-400 shrink-0" />
                 )}
                 <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                  {section.label || `Bereich ${idx + 1}`}
+                  {section.label || t('formButtons.sectionN', { n: idx + 1 })}
                 </span>
                 {section.children && (
                   <span className="text-[10px] bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono px-2 py-0.5 rounded-full">
-                    {section.children.length} Felder
+                    {section.children.length} {t('command_palette.fields')}
                   </span>
                 )}
               </div>
               <span className="text-xs text-slate-400">
-                {isOpen ? 'Einklappen' : 'Ausklappen'}
+                {isOpen ? t('formButtons.collapse') : t('formButtons.expand')}
               </span>
             </button>
             {isOpen && (
@@ -151,6 +152,7 @@ const CollapseSectionWidget: React.FC<{
   el: FormElement;
   renderChild: (childEl: FormElement) => React.ReactNode;
 }> = ({ el, renderChild }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = React.useState<boolean>(() => !el.isCollapsedByDefault);
 
   return (
@@ -171,10 +173,10 @@ const CollapseSectionWidget: React.FC<{
             <ChevronRight size={16} className="text-slate-400 shrink-0" />
           )}
           <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
-            {el.label || 'Ausklappbarer Bereich'}
+            {el.label || t('formButtons.collapsibleSection')}
           </span>
         </div>
-        <span className="text-xs text-slate-400">{isOpen ? 'Einklappen' : 'Ausklappen'}</span>
+        <span className="text-xs text-slate-400">{isOpen ? t('formButtons.collapse') : t('formButtons.expand')}</span>
       </button>
       {isOpen && (
         <div className="p-4 bg-white dark:bg-slate-900 space-y-4 border-t border-slate-100 dark:border-slate-800 animate-fadeIn">
@@ -208,6 +210,7 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
   FormViewComponent,
   errorsByField = {},
 }) => {
+  const { t } = useTranslation();
   if (!evalVisibility(el)) return null;
 
   const renderChild = (childEl: FormElement) => (
@@ -335,7 +338,7 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
           }
         >
           <Zap size={16} className="text-amber-300 fill-amber-200" />
-          <span>{el.label || 'Makro ausführen'}</span>
+          <span>{el.label || t('formButtons.runMacro')}</span>
         </button>
       </div>
     );
@@ -527,7 +530,7 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
               onClick={() => handleOpenSubformModalLocal()}
               className="bg-white hover:bg-blue-50 text-blue-600 border border-blue-200 rounded px-2.5 py-1 text-xs font-semibold flex items-center gap-1 shadow-2xs transition-colors"
             >
-              <Plus size={12} strokeWidth={3} /> Eintrag hinzufügen
+              <Plus size={12} strokeWidth={3} /> {t('forms.view.addEntry')}
             </button>
           )}
         </div>
@@ -616,7 +619,7 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
                               onClick={() => handleOpenSubformModalLocal(rowItem)}
                               className="text-blue-600 hover:text-blue-800 font-semibold hover:underline"
                             >
-                              Bearbeiten
+                              {t('projects.requirements.edit')}
                             </button>
                           )}
                           {canDelete && (
@@ -625,7 +628,7 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
                               onClick={() => handleDeleteSubformRowLocal(rowItem)}
                               className="text-rose-600 hover:text-rose-800 font-semibold hover:underline"
                             >
-                              Löschen
+                              {t('backstage.home.row_delete')}
                             </button>
                           )}
                         </td>
@@ -678,7 +681,7 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
                   onClick={() => handleOpenSubformModalLocal()}
                   className="bg-blue-50 text-blue-600 px-4 py-2 rounded text-sm font-medium hover:bg-blue-100 transition-colors mx-auto flex items-center gap-2"
                 >
-                  <Plus size={14} /> Ersten Eintrag erstellen
+                  <Plus size={14} /> {t('formButtons.createFirstEntry')}
                 </button>
               )}
             </div>

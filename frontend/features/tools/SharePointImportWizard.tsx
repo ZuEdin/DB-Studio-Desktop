@@ -190,7 +190,7 @@ export const SharePointImportWizard: React.FC<SharePointImportWizardProps> = ({ 
             </h2>
             <p className="text-teal-100 text-sm mt-1">Echte Daten aus SharePoint Online Listen & Libraries.</p>
           </div>
-          <button onClick={onClose} className="text-teal-200 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-teal-200 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -238,7 +238,7 @@ export const SharePointImportWizard: React.FC<SharePointImportWizardProps> = ({ 
                                         onClick={() => setAuthMethod('integrated')}
                                         className={`flex-1 py-2 px-3 text-xs rounded border transition-colors ${authMethod === 'integrated' ? 'bg-teal-50 border-teal-500 text-teal-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600'}`}
                                     >
-                                        Integriert / Cookies
+                                        {t('toolButtons.integratedCookies')}
                                     </button>
                                 </div>
 
@@ -274,7 +274,7 @@ export const SharePointImportWizard: React.FC<SharePointImportWizardProps> = ({ 
                             disabled={loading || !siteUrl || (authMethod === 'token' && !accessToken)}
                             className="bg-teal-700 hover:bg-teal-800 text-white w-full py-2 rounded mt-6 font-bold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {loading ? 'Verbinde...' : 'Verbinden & Listen laden'}
+                            {loading ? t('toolButtons.connecting') : t('toolButtons.connectAndLoadLists')}
                         </button>
                     </div>
                 </div>
@@ -374,12 +374,12 @@ export const SharePointImportWizard: React.FC<SharePointImportWizardProps> = ({ 
 
         <div className="p-5 bg-white border-t border-slate-200 flex justify-between shrink-0">
             {step > 1 ? (
-                <button onClick={() => setStep(prev => (prev - 1) as any)} className="px-4 py-2 border rounded text-slate-600 hover:bg-slate-50">Zurück</button>
+                <button onClick={() => setStep(prev => (prev - 1) as any)} className="px-4 py-2 border rounded text-slate-600 hover:bg-slate-50">{t('sharedBtns.back')}</button>
             ) : ( <div></div> )}
 
             {step === 3 && (
                 <button onClick={handleFinish} disabled={loading} className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded font-bold shadow-md flex items-center gap-2">
-                    {loading ? 'Importiere...' : <><Save size={18}/> Importieren & Speichern</>}
+                    {loading ? t('toolButtons.importing') : <><Save size={18}/> {t('toolButtons.importAndSave')}</>}
                 </button>
             )}
         </div>

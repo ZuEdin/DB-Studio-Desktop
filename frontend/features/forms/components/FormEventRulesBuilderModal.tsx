@@ -156,7 +156,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition-colors"
           >
@@ -177,7 +177,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                 onClick={handleAddRule}
                 className="bg-amber-600 hover:bg-amber-700 text-white p-1 rounded-lg text-xs flex items-center gap-1 px-2 font-semibold shadow-2xs cursor-pointer"
               >
-                <Plus size={13} /> Neu
+                <Plus size={13} /> {t('backstage.nav.new')}
               </button>
             </div>
 
@@ -212,7 +212,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     </div>
 
                     <div className="flex items-center gap-1">
-                      <button
+                      <button title={t('reports.wizard.moveUp')}
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -223,7 +223,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                       >
                         <ArrowUp size={12} />
                       </button>
-                      <button
+                      <button title={t('reports.wizard.moveDown')}
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -234,7 +234,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                       >
                         <ArrowDown size={12} />
                       </button>
-                      <button
+                      <button title={t('backend.common.delete')}
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -284,7 +284,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                       onClick={handleTestRunRule}
                       className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer"
                     >
-                      <Play size={13} /> Regel Live Testen
+                      <Play size={13} /> {t('formButtons.testRuleLive')}
                     </button>
                   </div>
                 </div>
@@ -601,14 +601,14 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
               onClick={onClose}
               className="px-4 py-2 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
             >
-              Abbrechen
+              {t('backstage.new_modal.cancel')}
             </button>
             <button
               type="button"
               onClick={handleSave}
               className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 cursor-pointer"
             >
-              <Check size={14} /> Ereignis-Regeln Speichern
+              <Check size={14} /> {t('formButtons.saveEventRules')}
             </button>
           </div>
         </div>

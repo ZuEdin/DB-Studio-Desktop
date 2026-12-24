@@ -89,7 +89,7 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
             </div>
           </div>
 
-          <button
+          <button title={t('backend.common.close')}
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 cursor-pointer"
           >
@@ -127,7 +127,7 @@ export const BaaSExportModal: React.FC<BaaSExportModalProps> = ({
               }`}
             >
               <Server size={15} />
-              <span>PocketBase (Self-Hosted SQLite)</span>
+              <span>{t('backendButtons.pocket')}</span>
             </button>
           </div>
 

@@ -281,7 +281,7 @@ export const ProjectMergeModal: React.FC<ProjectMergeModalProps> = ({ isOpen, on
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
           >

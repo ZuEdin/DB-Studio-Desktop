@@ -404,7 +404,7 @@ export const CustomComponentDesigner: React.FC<CustomComponentDesignerProps> = (
           <button 
             onClick={() => ui.setCurrentView({ type: 'custom_components_manager' })}
             className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-500 transition"
-            title="Zurück"
+            title={t('sharedBtns.back')}
           >
             <ArrowLeft size={18} />
           </button>
@@ -426,14 +426,14 @@ export const CustomComponentDesigner: React.FC<CustomComponentDesignerProps> = (
             className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition ${activeTab === 'visual' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}
           >
             <Eye size={13} />
-            <span>🎨 Visueller Designer</span>
+            <span>{t('pageButtons.visualDesigner')}</span>
           </button>
           <button
             onClick={() => setActiveTab('json')}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition ${activeTab === 'json' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'}`}
           >
             <Code size={13} />
-            <span>💻 JSON-Code (Dev)</span>
+            <span>{t('pageButtons.jsonCodeDev')}</span>
           </button>
         </div>
 
@@ -442,7 +442,7 @@ export const CustomComponentDesigner: React.FC<CustomComponentDesignerProps> = (
             onClick={() => ui.setCurrentView({ type: 'custom_components_manager' })}
             className="px-3 py-1.5 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition"
           >
-            Abbrechen
+            {t('backstage.new_modal.cancel')}
           </button>
           <button 
             onClick={handleSave}
@@ -450,7 +450,7 @@ export const CustomComponentDesigner: React.FC<CustomComponentDesignerProps> = (
             className="flex items-center gap-1.5 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold rounded-lg shadow-sm transition"
           >
             <Save size={14} />
-            <span>In Registry speichern</span>
+            <span>{t('pageButtons.saveToRegistry')}</span>
           </button>
         </div>
       </div>

@@ -103,7 +103,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
           designView: { type: 'report_designer', reportId: report.id } as ViewType,
           designTab: 'report_design',
           runtimeView: { type: 'report_view', reportId: report.id } as ViewType,
-          runtimeLabel: 'Berichtsansicht',
+          runtimeLabel: t('ribbonButtons.reportView'),
           isAlreadyDesign: currentView.type === 'report_designer',
           isRuntime: currentView.type === 'report_view'
         };
@@ -119,12 +119,12 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
 
       if (page) {
         return {
-          typeLabel: 'Seite',
+          typeLabel: t('ribbonButtons.page'),
           name: page.name,
           designView: { type: 'page_designer', pageId: page.id } as ViewType,
           designTab: 'page_design',
           runtimeView: { type: 'page_view', pageId: page.id } as ViewType,
-          runtimeLabel: 'Seitenansicht',
+          runtimeLabel: t('ribbonButtons.pageView'),
           isAlreadyDesign: currentView.type === 'page_designer',
           isRuntime: currentView.type === 'page_view'
         };
@@ -137,7 +137,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
       const workflow = workflowId ? store.workflows?.find(w => w.id === workflowId) : store.workflows?.[0];
       if (workflow) {
         return {
-          typeLabel: 'Workflow',
+          typeLabel: t('ribbonButtons.workflow'),
           name: workflow.name,
           designView: { type: 'workflow_designer', workflowId: workflow.id } as ViewType,
           designTab: 'workflow_design',
@@ -153,24 +153,24 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
     if (activeObject) {
       if ('fields' in activeObject && 'name' in activeObject) {
         return {
-          typeLabel: 'Tabelle',
+          typeLabel: t('home_ribbon.type_table'),
           name: (activeObject as Table).name,
           designView: { type: 'table_edit', tableId: (activeObject as Table).id } as ViewType,
           designTab: 'table_design',
           runtimeView: { type: 'table_data', tableId: (activeObject as Table).id } as ViewType,
-          runtimeLabel: 'Datenblatt',
+          runtimeLabel: t('home_ribbon.view_datasheet'),
           isAlreadyDesign: false,
           isRuntime: false
         };
       }
       if ('columns' in activeObject && 'name' in activeObject) {
         return {
-          typeLabel: 'Abfrage',
+          typeLabel: t('home_ribbon.type_query'),
           name: (activeObject as Query).name,
           designView: { type: 'query_designer', queryId: (activeObject as Query).id } as ViewType,
           designTab: 'query_design',
           runtimeView: { type: 'query_results', queryId: (activeObject as Query).id } as ViewType,
-          runtimeLabel: 'Ergebnisansicht',
+          runtimeLabel: t('home_ribbon.view_results'),
           isAlreadyDesign: false,
           isRuntime: false
         };
@@ -178,7 +178,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
     }
 
     return null;
-  }, [currentView, activeObject, store.tables, store.queries, store.forms, store.reports, store.pages, store.workflows]);
+  }, [currentView, activeObject, store.tables, store.queries, store.forms, store.reports, store.pages, store.workflows, t]);
 
   const handleSwitchToDesign = () => {
     if (!activeTargetInfo) return;
@@ -194,15 +194,15 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
 
   return (
     <div className="flex gap-4 h-full items-stretch">
-      <RibbonGroup label="Entwurf">
-        <RibbonButton icon={<Network className="text-blue-600" />} label={t('shell.relationships', 'Beziehungen')} onClick={() => onAction('relationships')} size="large" />
+      <RibbonGroup label={t('workspace.mode_design')}>
+        <RibbonButton icon={<Network className="text-blue-600" />} label={t('ribbon.actions.relationships')} onClick={() => onAction('relationships')} size="large" />
       </RibbonGroup>
 
       {/* Sortieren und Filtern */}
       <RibbonGroup label={t('home_ribbon.group_sort_filter')}>
         <RibbonButton 
           icon={<Filter className="text-slate-700" />} 
-          label={t('home_ribbon.filter')} 
+          label={t('home_ribbon.filter')}
           onClick={() => onAction('form_filter_advanced')} 
           size="large" 
         />
@@ -236,7 +236,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[110px]">
           <button 
             onClick={() => onAction('form_filter_selection')}
-            title="Filtert nach dem aktuell markierten Zellwert (Access 'Filter nach Auswahl')"
+            title={t('ribbonButtons.filterByTheSelectedCellValue')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
           >
             <Zap size={13} className="text-amber-500 shrink-0" />
@@ -244,7 +244,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
           </button>
           <button 
             onClick={() => onAction('form_filter_advanced')}
-            title="Öffnet das erweiterte Filter-Modalfenster mit Mehrfach-Kriterien"
+            title={t('ribbonButtons.openAdvancedFiltersWithMultipleCriteria')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
           >
             <SlidersHorizontal size={13} className="text-blue-500 shrink-0" />
@@ -252,7 +252,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
           </button>
           <button 
             onClick={() => onAction('form_toggle_filter')}
-            title="Blendet die Schnell-Suchzeile direkt über den Tabellenspalten ein/aus"
+            title={t('ribbonButtons.toggleTheQuickSearchRowAbove')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
           >
             <CheckSquare size={13} className="text-emerald-600 shrink-0" />
@@ -269,7 +269,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
               <RefreshCw className="text-emerald-600 dark:text-emerald-400 w-5 h-5" />
             </div>
           } 
-          label={t('home_ribbon.refresh_all')} 
+          label={t('home_ribbon.refresh_all')}
           onClick={() => onAction('form_refresh')} 
           size="large" 
         />
@@ -371,7 +371,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
             size="large"
             active={activeTargetInfo.isAlreadyDesign}
             onClick={handleSwitchToDesign}
-            title={`In die Entwurfsansicht für ${activeTargetInfo.typeLabel} "${activeTargetInfo.name}" wechseln`}
+            title={t('ribbonButtons.designFor', { type: activeTargetInfo.typeLabel, name: activeTargetInfo.name })}
           />
 
           <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[130px]">
@@ -382,7 +382,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
                   ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 font-semibold ring-1 ring-amber-300 dark:ring-amber-700'
                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
-              title={`Entwurfsansicht für ${activeTargetInfo.typeLabel} "${activeTargetInfo.name}" öffnen`}
+              title={t('ribbonButtons.designFor', { type: activeTargetInfo.typeLabel, name: activeTargetInfo.name })}
             >
               <PencilRuler size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
               <span className="truncate">{t('home_ribbon.design_view')}</span>
@@ -396,7 +396,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
                     ? 'bg-blue-100 dark:bg-blue-950/70 text-blue-900 dark:text-blue-300 font-semibold ring-1 ring-blue-300 dark:ring-blue-700'
                     : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
-                title={`${activeTargetInfo.runtimeLabel} für ${activeTargetInfo.typeLabel} "${activeTargetInfo.name}" öffnen`}
+                title={t('ribbonButtons.viewFor', { view: activeTargetInfo.runtimeLabel, type: activeTargetInfo.typeLabel, name: activeTargetInfo.name })}
               >
                 <Eye size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
                 <span className="truncate">{activeTargetInfo.runtimeLabel}</span>

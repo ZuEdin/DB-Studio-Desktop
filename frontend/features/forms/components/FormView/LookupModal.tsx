@@ -71,7 +71,7 @@ export const LookupModal: React.FC<LookupModalProps> = ({
           <span className="text-sm font-bold text-slate-600 flex items-center gap-2">
             <ExternalLink size={14} /> {t('forms.view.quickCreate', { name: targetTable.name })}
           </span>
-          <button onClick={onClose} className="p-1 hover:bg-slate-200 rounded text-slate-500">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1 hover:bg-slate-200 rounded text-slate-500">
             <X size={18} />
           </button>
         </div>

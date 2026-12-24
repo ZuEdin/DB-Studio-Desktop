@@ -125,7 +125,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
               ? 'text-amber-400 opacity-100' 
               : 'text-neutral-400 opacity-0 group-hover:opacity-100 hover:text-white'
           }`}
-          title={isPinned ? 'Von Favoriten entfernen' : 'An Favoriten anheften'}
+          title={isPinned ? t('sharedBtns.removeFromFavorites') : t('sharedBtns.pinToFavorites')}
         >
           <Pin size={15} className={isPinned ? 'fill-amber-400 rotate-45' : ''} />
         </button>
@@ -138,7 +138,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
               setMenuOpen(!menuOpen);
             }}
             className="p-1.5 rounded text-neutral-400 hover:text-white hover:bg-neutral-600/60 opacity-0 group-hover:opacity-100 transition-all"
-            title="Optionen"
+            title={t('backstage.nav.options')}
           >
             <MoreVertical size={15} />
           </button>

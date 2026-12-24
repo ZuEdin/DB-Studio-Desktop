@@ -29,7 +29,7 @@ export const LinkSubformModal: React.FC<LinkSubformModalProps> = ({ mainForm, su
             <Link className="text-blue-600" />
             <h2 className="text-lg font-bold text-slate-800">{t('forms.modals.linkSubformTitle')}</h2>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-800"><X size={20} /></button>
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-500 hover:text-slate-800"><X size={20} /></button>
         </div>
         
         <div className="p-6">
@@ -51,7 +51,7 @@ export const LinkSubformModal: React.FC<LinkSubformModalProps> = ({ mainForm, su
         </div>
         <div className="flex justify-end gap-3 p-4 bg-slate-50 border-t border-slate-200">
           <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">{t('forms.common.cancel')}</button>
-          <button onClick={handleLink} disabled={!masterField || !childField} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold disabled:opacity-50">Verknüpfen</button>
+          <button onClick={handleLink} disabled={!masterField || !childField} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold disabled:opacity-50">{t('formButtons.link')}</button>
         </div>
       </div>
     </div>

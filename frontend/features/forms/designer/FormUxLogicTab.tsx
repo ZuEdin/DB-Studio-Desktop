@@ -118,7 +118,7 @@ export const FormUxLogicTab: React.FC<FormUxLogicTabProps> = ({
                   onFormChange({ ...form, crossFieldValidations: updated });
                 }}
               >
-                Löschen
+                {t('backstage.home.row_delete')}
               </button>
             </div>
           ))}
@@ -137,7 +137,7 @@ export const FormUxLogicTab: React.FC<FormUxLogicTabProps> = ({
               onFormChange({ ...form, crossFieldValidations: [...(form.crossFieldValidations || []), newRule] });
             }}
           >
-            <Plus size={16} /> Neue UX Regel
+            <Plus size={16} /> {t('formButtons.newUxRule')}
           </button>
         </div>
       </div>

@@ -83,7 +83,7 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
                         <button 
                           onClick={() => onRemoveMember(m.id)}
                           className="text-slate-400 hover:text-red-500 p-1 hover:bg-red-50 rounded transition-colors"
-                          title="Mitglied entfernen"
+                          title={t('backendButtons.removeMember')}
                         >
                           <Trash2 size={13} />
                         </button>

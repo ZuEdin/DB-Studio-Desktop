@@ -61,7 +61,7 @@ export const VersionControlForm: React.FC<VersionControlFormProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 disabled:bg-slate-300 disabled:dark:bg-slate-800 text-white text-xs font-bold rounded shadow transition-all"
           >
             <Plus size={14} />
-            <span>Schema committen</span>
+            <span>{t('toolButtons.commitSchema')}</span>
           </button>
         </div>
       </form>

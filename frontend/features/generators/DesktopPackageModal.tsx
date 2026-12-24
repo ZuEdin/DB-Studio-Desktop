@@ -95,7 +95,7 @@ export const DesktopPackageModal: React.FC<DesktopPackageModalProps> = ({ isOpen
               <Download size={14} />
               {t('mid_mod.generators.download_config_btn')}
             </button>
-            <button
+            <button title={t('tables.common.close')}
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
             >

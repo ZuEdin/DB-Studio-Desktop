@@ -172,7 +172,7 @@ export const CardTemplateDesigner: React.FC<{
             onClick={addField}
             className="text-[10px] bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 px-2.5 py-1 rounded-md flex items-center gap-1 font-bold transition"
           >
-            <Plus size={12} /> Feld hinzufügen
+            <Plus size={12} /> {t('table_design_ribbon.group_add_field')}
           </button>
         </div>
 
@@ -211,7 +211,7 @@ export const CardTemplateDesigner: React.FC<{
                       onClick={() => moveField(i, 'up')}
                       disabled={i === 0}
                       className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30"
-                      title="Nach oben verschieben"
+                      title={t('reports.wizard.moveUp')}
                     >
                       <ArrowUp size={13} />
                     </button>
@@ -219,14 +219,14 @@ export const CardTemplateDesigner: React.FC<{
                       onClick={() => moveField(i, 'down')}
                       disabled={i === fieldsConfig.length - 1}
                       className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30"
-                      title="Nach unten verschieben"
+                      title={t('reports.wizard.moveDown')}
                     >
                       <ArrowDown size={13} />
                     </button>
                     <button
                       onClick={() => removeField(i)}
                       className="p-1 rounded text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                      title="Feld löschen"
+                      title={t('table_design_ribbon.delete_field')}
                     >
                       <Trash2 size={13} />
                     </button>
@@ -249,7 +249,7 @@ export const CardTemplateDesigner: React.FC<{
                         type="button"
                         onClick={() => updateField(i, { showLabel: f.showLabel === false ? true : false })}
                         className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600"
-                        title={f.showLabel !== false ? 'Label anzeigen' : 'Label ausblenden'}
+                        title={f.showLabel !== false ? t('pageButtons.showLabel') : t('pageButtons.hideLabel')}
                       >
                         {f.showLabel !== false ? <Eye size={12} /> : <EyeOff size={12} />}
                       </button>

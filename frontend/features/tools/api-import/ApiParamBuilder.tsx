@@ -45,7 +45,7 @@ export const ApiParamBuilder: React.FC<ApiParamBuilderProps> = ({
           onClick={() => setShowParamBuilder(!showParamBuilder)} 
           className="flex items-center gap-1 text-slate-600 hover:text-blue-600 font-semibold"
         >
-          <Sliders size={14} /> {showParamBuilder ? 'Parameter verbergen' : 'Parameter & Optionen'}
+          <Sliders size={14} /> {showParamBuilder ? t('toolButtons.hideParameters') : t('toolButtons.parametersAndOptions')}
         </button>
         <div className="text-slate-400 text-xs truncate max-w-xl font-mono bg-slate-100 px-2 py-0.5 rounded">
           {constructPreviewUrl()}
@@ -76,7 +76,7 @@ export const ApiParamBuilder: React.FC<ApiParamBuilderProps> = ({
                     type="button"
                     onClick={() => updateParam(param.id, { type: 'text' })}
                     className={`px-2 py-1 ${param.type === 'text' ? 'bg-blue-100 text-blue-700' : 'text-slate-400 hover:bg-slate-50'}`}
-                    title="Freitext"
+                    title={t('toolButtons.freeText')}
                   >
                     <Type size={14} />
                   </button>
@@ -84,7 +84,7 @@ export const ApiParamBuilder: React.FC<ApiParamBuilderProps> = ({
                     type="button"
                     onClick={() => updateParam(param.id, { type: 'select' })}
                     className={`px-2 py-1 ${param.type === 'select' ? 'bg-blue-100 text-blue-700' : 'text-slate-400 hover:bg-slate-50'}`}
-                    title="Dropdown Liste"
+                    title={t('toolButtons.dropdownList')}
                   >
                     <List size={14} />
                   </button>
@@ -117,7 +117,7 @@ export const ApiParamBuilder: React.FC<ApiParamBuilderProps> = ({
                   />
                 )}
 
-                <button 
+                <button title={t('backend.common.delete')}
                   type="button"
                   onClick={() => removeParam(param.id)} 
                   className="text-slate-400 hover:text-red-500"
@@ -131,7 +131,7 @@ export const ApiParamBuilder: React.FC<ApiParamBuilderProps> = ({
               onClick={addParam} 
               className="text-xs flex items-center gap-1 text-blue-600 hover:underline mt-2"
             >
-              <Plus size={12} /> Parameter hinzufügen
+              <Plus size={12} /> {t('queries_ex.params_modal.add_param')}
             </button>
           </div>
         </div>

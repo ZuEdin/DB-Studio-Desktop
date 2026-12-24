@@ -12,15 +12,15 @@ interface FormulaEditorModalProps {
 }
 
 const FORMULA_FUNCTIONS = [
-  { name: 'SUM', snippet: 'SUM(subform.NettoBetrag)', desc: 'Summe aller Werte einer Unterformular-Spalte' },
-  { name: 'AVG', snippet: 'AVG(subform.Wert)', desc: 'Durchschnittswert' },
-  { name: 'COUNT', snippet: 'COUNT(subform.ID)', desc: 'Anzahl der Zeilen' },
-  { name: 'MIN', snippet: 'MIN(subform.Preis)', desc: 'Minimalwert' },
-  { name: 'MAX', snippet: 'MAX(subform.Preis)', desc: 'Maximalwert' },
-  { name: 'DATEDIF', snippet: 'DATEDIF([StartDatum], [EndDatum], "D")', desc: 'Datumsdifferenz in Tagen' },
-  { name: 'IF', snippet: 'IF([Betrag] > 1000, [Betrag] * 0.9, [Betrag])', desc: 'Bedingte Logik' },
-  { name: 'ROUND', snippet: 'ROUND([GesamtNetto] * 1.19, 2)', desc: 'Kaufmännische Runden auf N Nachkommastellen' },
-  { name: 'CONCAT', snippet: 'CONCAT([Vorname], " ", [Nachname])', desc: 'Textzeichenketten zusammenfügen' },
+  { name: 'SUM', snippet: 'SUM(subform.NettoBetrag)' },
+  { name: 'AVG', snippet: 'AVG(subform.Wert)' },
+  { name: 'COUNT', snippet: 'COUNT(subform.ID)' },
+  { name: 'MIN', snippet: 'MIN(subform.Preis)' },
+  { name: 'MAX', snippet: 'MAX(subform.Preis)' },
+  { name: 'DATEDIF', snippet: 'DATEDIF([StartDatum], [EndDatum], "D")' },
+  { name: 'IF', snippet: 'IF([Betrag] > 1000, [Betrag] * 0.9, [Betrag])' },
+  { name: 'ROUND', snippet: 'ROUND([GesamtNetto] * 1.19, 2)' },
+  { name: 'CONCAT', snippet: 'CONCAT([Vorname], " ", [Nachname])' },
 ];
 
 export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
@@ -50,7 +50,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
               <p className="text-xs text-slate-400">{t('forms.modals.formulaSubtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
             <X size={18} />
           </button>
         </div>
@@ -81,7 +81,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
                   key={fn.name}
                   type="button"
                   onClick={() => insertSnippet(fn.snippet)}
-                  title={fn.desc}
+                  title={t(`formButtons.${fn.name}`)}
                   className="bg-slate-100 hover:bg-amber-50 hover:border-amber-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors"
                 >
                   {fn.name}()

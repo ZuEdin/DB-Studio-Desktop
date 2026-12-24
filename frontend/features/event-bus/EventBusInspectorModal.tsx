@@ -104,7 +104,7 @@ export const EventBusInspectorModal: React.FC<EventBusInspectorModalProps> = ({ 
             >
               <Trash2 size={15} />
             </button>
-            <button
+            <button title={t('tables.common.close')}
               onClick={onClose}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors ml-2"
             >

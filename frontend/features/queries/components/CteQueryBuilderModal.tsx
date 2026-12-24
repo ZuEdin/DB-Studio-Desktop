@@ -68,7 +68,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
             <GitCommit size={20} className="text-purple-400" />
             <h3 className="font-bold text-base">{t('queries.cte.title')}</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -106,7 +106,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
                 </div>
 
                 {ctes.length > 1 && (
-                  <button
+                  <button title={t('backend.common.delete')}
                     onClick={() => setCtes(ctes.filter((c) => c.id !== cte.id))}
                     className="text-rose-600 hover:text-rose-800"
                   >

@@ -97,7 +97,7 @@ export const ButtonInfoModal: React.FC<ButtonInfoModalProps> = ({
               className="w-full pl-9 pr-4 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100"
             />
             {searchQuery && (
-              <button 
+              <button title={t('sharedBtns.clearSearch')}
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
               >

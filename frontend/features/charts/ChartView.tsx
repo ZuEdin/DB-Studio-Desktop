@@ -136,7 +136,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
         <div className={`${isConfigOpen ? 'w-80' : 'w-0'} bg-white border-r border-slate-300 transition-all duration-300 overflow-hidden flex flex-col`}>
             <div className="p-4 bg-slate-800 text-white flex justify-between items-center">
                 <h2 className="font-bold flex items-center gap-2"><Settings size={18}/> {t('small_mod.charts.settings_title')}</h2>
-                <button onClick={() => setIsConfigOpen(false)}><Settings size={14}/></button>
+                <button title={t('tables.common.close')} onClick={() => setIsConfigOpen(false)}><Settings size={14}/></button>
             </div>
             
             <div className="p-4 space-y-6 overflow-y-auto flex-1">
@@ -215,7 +215,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
         {/* Main Chart Area */}
         <div className="flex-1 flex flex-col p-4">
             {!isConfigOpen && (
-                <button onClick={() => setIsConfigOpen(true)} className="absolute top-4 left-4 bg-white p-2 rounded shadow border z-10">
+                <button title={t('sharedBtns.settings')} onClick={() => setIsConfigOpen(true)} className="absolute top-4 left-4 bg-white p-2 rounded shadow border z-10">
                     <Settings size={16}/>
                 </button>
             )}

@@ -369,7 +369,7 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
                   onClick={() => ui.setShowAstCodeSyncModal(true)}
                   className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-lg cursor-pointer transition-all shadow shrink-0"
                 >
-                  AST Sync öffnen
+                  {t('sharedBtns.openAstSync')}
                 </button>
               </div>
             </div>
@@ -413,10 +413,10 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
                   >
                     <div className="font-semibold flex items-center gap-1.5">
                       <HardDrive size={14} className="text-indigo-400" />
-                      <span>IndexedDB (Standard)</span>
+                      <span>{t('sharedBtns.indexeddbDefault')}</span>
                     </div>
                     <p className="text-[10px] text-neutral-400 mt-1">
-                      100% autark im Browser ohne Serverabhängigkeit
+                      {t('sharedBtns.runsEntirelyInTheBrowserWithout')}
                     </p>
                   </button>
 
@@ -431,10 +431,10 @@ export const OeffnenTab: React.FC<OeffnenTabProps> = ({
                   >
                     <div className="font-semibold flex items-center gap-1.5">
                       <Server size={14} className="text-emerald-400" />
-                      <span>Remote Server API</span>
+                      <span>{t('sharedBtns.remoteServerApi')}</span>
                     </div>
                     <p className="text-[10px] text-neutral-400 mt-1">
-                      Zentralisierte Synchronisation mit Backend-Datenbank
+                      {t('sharedBtns.centralSyncWithTheBackendDatabase')}
                     </p>
                   </button>
                 </div>

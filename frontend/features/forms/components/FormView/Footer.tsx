@@ -169,7 +169,7 @@ export const Footer: React.FC<FooterProps> = ({
                 />
                 <Search size={12} className="absolute left-2.5 top-2 text-slate-400" />
                 {globalSearchText && (
-                  <button
+                  <button title={t('sharedBtns.clearSearch')}
                     onClick={() => setGlobalSearchText('')}
                     className="absolute right-2 top-2 text-slate-400 hover:text-slate-600 text-[9px] font-bold"
                   >
@@ -193,10 +193,10 @@ export const Footer: React.FC<FooterProps> = ({
                     ? 'bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100'
                     : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-600 hover:bg-slate-300'
                 }`}
-                title={activeFilters.length === 0 ? 'Keine aktiven Filter' : 'Filter umschalten'}
+                title={activeFilters.length === 0 ? t('formButtons.noActiveFilters') : t('formButtons.toggleFilter')}
               >
                 <Filter size={11} />
-                <span>{activeFilters.length === 0 ? 'Kein Filter' : filterEnabled ? 'Gefiltert' : 'Ungefiltert'}</span>
+                <span>{activeFilters.length === 0 ? t('formButtons.noFilter') : filterEnabled ? t('formButtons.filtered') : t('formButtons.unfiltered')}</span>
               </button>
             )}
 
@@ -205,7 +205,7 @@ export const Footer: React.FC<FooterProps> = ({
                 className="p-1.5 bg-white hover:bg-rose-50 dark:bg-slate-900 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-slate-300 dark:border-slate-700 rounded transition-colors flex items-center justify-center"
                 onClick={deleteCurrentRecord}
                 disabled={processedData.length === 0}
-                title="Datensatz löschen"
+                title={t('home_ribbon.delete_single')}
               >
                 <Trash2 size={13} />
               </button>
@@ -216,7 +216,7 @@ export const Footer: React.FC<FooterProps> = ({
                 onClick={onClose}
                 className="px-2.5 py-1 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded hover:bg-slate-100 dark:hover:bg-slate-600 text-xs font-semibold shadow-xs"
               >
-                Schließen
+                {t('backstage.nav.close')}
               </button>
             )}
           </div>

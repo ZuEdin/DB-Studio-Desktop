@@ -152,7 +152,7 @@ export const TeamCloudAuth: React.FC<TeamCloudAuthProps> = ({
             disabled={setupBusy}
             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded text-xs transition-colors shadow-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            {setupBusy ? 'Wird eingerichtet...' : 'Administrator-Konto festlegen'}
+            {setupBusy ? t('backend.selector.settingUp') : t('backend.selector.claimAdminBtn')}
             {!setupBusy && <ShieldCheck size={14} />}
           </button>
         </div>

@@ -40,7 +40,7 @@ export const PageExpectedParamsEditor: React.FC<PageExpectedParamsEditorProps> =
                     className="flex-1 px-2 py-1 text-xs border border-slate-300 rounded font-mono"
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAdd(); } }}
                 />
-                <button 
+                <button title={t('backend.common.add')}
                     type="button"
                     onClick={handleAdd}
                     className="px-2 py-1 bg-slate-800 text-white rounded text-xs font-bold hover:bg-slate-700"
@@ -55,7 +55,7 @@ export const PageExpectedParamsEditor: React.FC<PageExpectedParamsEditorProps> =
                     {expected.map(p => (
                         <span key={p} className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 text-[10px] font-mono px-2 py-0.5 rounded border border-emerald-100">
                             {p}
-                            <button type="button" onClick={() => handleRemove(p)} className="text-emerald-500 hover:text-emerald-800 font-bold focus:outline-none">×</button>
+                            <button title={t('sharedBtns.remove')} type="button" onClick={() => handleRemove(p)} className="text-emerald-500 hover:text-emerald-800 font-bold focus:outline-none">×</button>
                         </span>
                     ))}
                 </div>

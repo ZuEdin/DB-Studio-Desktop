@@ -263,7 +263,7 @@ export const StartseiteTab: React.FC<StartseiteTabProps> = ({
             className="w-full bg-[#3d3d3d] hover:bg-[#454545] focus:bg-[#484848] border border-[#555555] focus:border-indigo-500 rounded-md pl-9 pr-3 py-1.5 text-xs text-white placeholder-neutral-400 outline-none transition-colors"
           />
           {searchQuery && (
-            <button
+            <button title={t('sharedBtns.clearSearch')}
               onClick={() => setSearchQuery('')}
               className="absolute right-2.5 text-neutral-400 hover:text-white"
             >

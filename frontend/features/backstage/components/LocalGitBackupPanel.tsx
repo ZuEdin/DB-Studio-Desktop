@@ -217,7 +217,7 @@ export const LocalGitBackupPanel: React.FC<{ onRestored: () => Promise<void> }> 
                   } finally {
                     setBusy(null);
                   }
-                }}>Als Kopie wiederherstellen</button>}
+                }}>{t('sharedBtns.restoreAsACopy')}</button>}
                 <span className="text-neutral-400 shrink-0">{b.sizeKb} KB</span>
               </div>
             ))}

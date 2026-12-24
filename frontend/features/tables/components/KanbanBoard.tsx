@@ -322,7 +322,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({ table, onUpdateRow }) 
                                                 </div>
                                             )}
 
-                                            <button 
+                                            <button title={t('backend.common.delete')}
                                                 type="button" 
                                                 onClick={() => setAdditionalUpdates(additionalUpdates.filter((_, i) => i !== idx))}
                                                 className="text-slate-400 hover:text-red-500 p-1"

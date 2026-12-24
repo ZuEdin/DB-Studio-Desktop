@@ -73,7 +73,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
               <p className="text-xs text-slate-400">{t('forms.modals.rulesSubtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
             <X size={18} />
           </button>
         </div>
@@ -111,7 +111,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                       }}
                       className="font-bold text-sm bg-transparent border-b border-transparent focus:border-blue-500 outline-none text-slate-800 dark:text-slate-200"
                     />
-                    <button
+                    <button title={t('sharedBtns.remove')}
                       type="button"
                       onClick={() => handleRemoveRule(rule.id)}
                       className="text-rose-600 hover:text-rose-700 p-1 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded"
@@ -226,7 +226,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                 onClick={handleAddRule}
                 className="w-full py-2.5 border-2 border-dashed border-blue-300 dark:border-blue-800 rounded-xl text-blue-600 dark:text-blue-400 font-bold text-xs hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors flex items-center justify-center gap-2"
               >
-                <Plus size={14} /> Weitere Regel hinzufügen
+                <Plus size={14} /> {t('formButtons.addAnotherRule')}
               </button>
             </div>
           )}
@@ -235,10 +235,10 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
         {/* Modal Footer */}
         <div className="p-4 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
           <button onClick={onClose} className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800">
-            Abbrechen
+            {t('backstage.new_modal.cancel')}
           </button>
           <button onClick={handleSave} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs flex items-center gap-1.5 shadow-sm">
-            <Check size={14} /> Regeln Speichern
+            <Check size={14} /> {t('formButtons.saveRules')}
           </button>
         </div>
       </div>

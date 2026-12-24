@@ -151,7 +151,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
             >
               <Activity size={16} />
             </button>
-            <button
+            <button title={t('tables.common.close')}
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-700 transition-colors"
             >
@@ -219,7 +219,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                 onClick={() => handleAction('start')}
                 disabled={busyAction !== null}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold transition-colors shadow-xs"
-                title="Projektprozesse starten"
+                title={t('sharedBtns.startProjectProcesses')}
               >
                 {busyAction === 'start' ? (
                   <Loader2 size={13} className="animate-spin text-white" />
@@ -234,7 +234,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                   onClick={() => handleAction('restart')}
                   disabled={busyAction !== null}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-slate-200 font-semibold transition-colors cursor-pointer"
-                  title="Projektprozesse neu starten (Ports freigeben & sauberer Neustart)"
+                  title={t('sharedBtns.releasePortsAndRestartProjectProcesses')}
                 >
                   {busyAction === 'restart' ? (
                     <Loader2 size={13} className="animate-spin text-cyan-400" />
@@ -247,7 +247,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                   onClick={() => handleAction('stop')}
                   disabled={busyAction !== null}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 disabled:opacity-50 text-rose-200 border border-rose-700/50 font-semibold transition-colors cursor-pointer"
-                  title="Alle aktiven Hintergrundprozesse (Backend & Frontend) beenden & Ports freigeben"
+                  title={t('sharedBtns.stopBackendAndFrontendProcessesAnd')}
                 >
                   {busyAction === 'stop' ? (
                     <Loader2 size={13} className="animate-spin text-rose-300" />

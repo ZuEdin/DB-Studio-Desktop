@@ -87,7 +87,7 @@ export const ReportFormattingPanel: React.FC<ReportFormattingPanelProps> = ({ co
                                     onChange={e => updateRule(rIdx, { style: { ...rule.style, bold: e.target.checked } })}
                                   /> {t('reports.formattingPanel.bold')}
                               </label>
-                              <button onClick={() => removeRule(rIdx)} className="ml-auto text-slate-400 hover:text-red-500"><Trash2 size={14}/></button>
+                              <button title={t('reports.delete')} onClick={() => removeRule(rIdx)} className="ml-auto text-slate-400 hover:text-red-500"><Trash2 size={14}/></button>
                           </div>
                       </div>
                   ))}

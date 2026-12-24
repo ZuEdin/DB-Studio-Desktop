@@ -112,7 +112,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             type="button"
             onClick={onCancel}
             className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg"
@@ -132,14 +132,14 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
               onClick={() => applyAllSource('server')}
               className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg font-medium transition-colors"
             >
-              Alle Server-Werte übernehmen
+              {t('formButtons.useAllServerValues')}
             </button>
             <button
               type="button"
               onClick={() => applyAllSource('local')}
               className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-colors shadow-2xs"
             >
-              Alle lokalen Werte erzwingen
+              {t('formButtons.forceAllLocalValues')}
             </button>
           </div>
         </div>
@@ -213,14 +213,14 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
             onClick={onCancel}
             className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           >
-            Abbrechen (Nicht speichern)
+            {t('formButtons.cancelWithoutSaving')}
           </button>
           <button
             type="button"
             onClick={handleConfirmMerge}
             className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition-colors flex items-center gap-2"
           >
-            <GitMerge size={15} /> Zusammenführung speichern
+            <GitMerge size={15} /> {t('formButtons.saveMerge')}
           </button>
         </div>
       </div>

@@ -217,7 +217,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                     <button 
                         onClick={() => setShowFilters(!showFilters)} 
                         className={`p-1.5 border rounded-md flex items-center justify-center transition ${showFilters ? 'bg-indigo-50 border-indigo-200 text-indigo-600 dark:bg-slate-800 dark:text-indigo-400' : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'}`}
-                        title="Spaltenfilter umschalten"
+                        title={t('pageButtons.toggleColumnFilters')}
                     >
                         <Filter size={15} />
                     </button>
@@ -236,7 +236,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                 }}
                             />
                             {globalSearch && (
-                                <button 
+                                <button title={t('sharedBtns.clearSearch')}
                                     onClick={() => { setGlobalSearch(''); setCurrentPage(1); }}
                                     className="absolute right-2 top-2 text-slate-400 hover:text-slate-600"
                                 >
@@ -251,7 +251,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                             onClick={() => openFormModal(node.props.createFormId, 'create')}
                             className="flex items-center gap-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3 rounded shadow-sm transition"
                         >
-                            <Plus size={13} /> Neu hinzufügen
+                            <Plus size={13} /> {t('pageButtons.addNew')}
                         </button>
                     )}
                 </div>
@@ -269,7 +269,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200'
                         }`}
                     >
-                        Alle ({fetchedData.length})
+                        {t('pageButtons.allRows', { n: fetchedData.length })}
                     </button>
                     {quickFilters.map(qf => {
                         const isActive = activeQuickFilterId === qf.id;
@@ -351,7 +351,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                                     onClick={() => { setColumnFilters({}); setCurrentPage(1); }} 
                                                     className="text-red-500 hover:text-red-700 text-[10px] font-semibold"
                                                 >
-                                                    Zurücksetzen
+                                                    {t('ribbonButtons.reset')}
                                                 </button>
                                             )}
                                         </th>}
@@ -394,10 +394,10 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                                             }
                                                         }}
                                                         className="inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 px-2.5 py-1 rounded-md bg-indigo-50/50 hover:bg-indigo-100/60 dark:bg-indigo-950/20 dark:hover:bg-indigo-900/40 border border-indigo-100/30 dark:border-indigo-900/30 transition shadow-xs"
-                                                        title="Details anzeigen"
+                                                        title={t('reports.groupNode.detailsTitle')}
                                                     >
                                                         <Eye size={13} />
-                                                        <span className="hidden sm:inline">Details</span>
+                                                        <span className="hidden sm:inline">{t('pageButtons.details')}</span>
                                                     </button>
                                                     {node.props.editFormId && (
                                                         <button 
@@ -406,10 +406,10 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                                                 openFormModal(node.props.editFormId, 'edit', rowId);
                                                             }}
                                                             className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 px-2.5 py-1 rounded-md bg-amber-50/50 hover:bg-amber-100/60 dark:bg-amber-950/20 dark:hover:bg-amber-900/40 border border-amber-100/30 dark:border-amber-900/30 transition shadow-xs"
-                                                            title="Datensatz bearbeiten"
+                                                            title={t('workflows.designer.db_update_label')}
                                                         >
                                                             <Pencil size={13} />
-                                                            <span className="hidden sm:inline">Bearbeiten</span>
+                                                            <span className="hidden sm:inline">{t('projects.requirements.edit')}</span>
                                                         </button>
                                                     )}
                                                     <button 
@@ -427,10 +427,10 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                                             );
                                                         }}
                                                         className="inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 px-2.5 py-1 rounded-md bg-red-50/50 hover:bg-red-100/60 dark:bg-red-950/20 dark:hover:bg-red-900/40 border border-red-100/30 dark:border-red-900/30 transition shadow-xs"
-                                                        title="Löschen"
+                                                        title={t('backstage.home.row_delete')}
                                                     >
                                                         <Trash2 size={13} />
-                                                        <span className="hidden sm:inline">Löschen</span>
+                                                        <span className="hidden sm:inline">{t('backstage.home.row_delete')}</span>
                                                     </button>
                                                 </td>
                                             )}
@@ -459,9 +459,9 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                     disabled={safeCurrentPage <= 1}
                                     className="px-2 py-1 border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-50 transition"
                                 >
-                                    Erste
+                                    {t('pageButtons.first')}
                                 </button>
-                                <button 
+                                <button title={t('sharedBtns.back')}
                                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))} 
                                     disabled={safeCurrentPage <= 1}
                                     className="p-1 border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-50 transition flex items-center justify-center"
@@ -471,7 +471,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                 <span className="px-3 py-1 font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded">
                                     Seite {safeCurrentPage} von {totalPages}
                                 </span>
-                                <button 
+                                <button title={t('sharedBtns.next')}
                                     onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} 
                                     disabled={safeCurrentPage >= totalPages}
                                     className="p-1 border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-50 transition flex items-center justify-center"
@@ -483,7 +483,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                     disabled={safeCurrentPage >= totalPages}
                                     className="px-2 py-1 border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-50 transition"
                                 >
-                                    Letzte
+                                    {t('pageButtons.last')}
                                 </button>
                             </div>
                         </div>

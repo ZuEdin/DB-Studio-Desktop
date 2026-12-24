@@ -143,7 +143,7 @@ export const ExcelImportStep2: React.FC<ExcelImportStep2Props> = ({
                           {(map.enumValues || []).map((val, eIdx) => (
                             <span key={eIdx} className="bg-blue-100 text-blue-800 text-[10px] px-1.5 py-0.5 rounded font-medium flex items-center gap-1 shrink-0">
                               {val}
-                              <button
+                              <button title={t('sharedBtns.remove')}
                                 type="button"
                                 onClick={() => {
                                   const newVals = (map.enumValues || []).filter(v => v !== val);

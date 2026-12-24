@@ -84,7 +84,7 @@ export const OpenApiPostmanExportModal: React.FC<OpenApiPostmanExportModalProps>
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-slate-800 rounded-lg transition text-slate-400">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 hover:bg-slate-800 rounded-lg transition text-slate-400">
             <X size={20} />
           </button>
         </div>

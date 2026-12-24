@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   FolderPlus, ChevronDown, Sparkles, LayoutTemplate, 
@@ -15,12 +16,13 @@ interface PagePresetsSplitButtonProps {
 }
 
 export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
-  label = 'Vorlagen & Presets',
+  label,
   onApplyPreset,
   onOpenModal,
   onClearLayout,
   disabled = false
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -39,18 +41,20 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
   }, [isOpen]);
 
   const categories = [
-    { id: 'all', label: 'Alle' },
-    { id: 'master_detail', label: 'Master-Detail' },
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'crm', label: 'CRM & Kunde' },
-    { id: 'forms', label: 'Formulare' }
+    { id: 'all', label: t('small_mod.templates.cat_all') },
+    { id: 'master_detail', label: t('ribbonButtons.masterDetail') },
+    { id: 'dashboard', label: t('workspace.dashboard') },
+    { id: 'crm', label: t('ribbonButtons.crmCustomer') },
+    { id: 'forms', label: t('ribbon.groups.forms') }
   ];
 
+  const presetName = (preset: PagePreset) => t(`ribbonButtons.${preset.id}`);
+  const presetDescription = (preset: PagePreset) => t(`ribbonButtons.${preset.id}_desc`);
   const filteredPresets = PAGE_PRESETS.filter(p => {
     const matchesCat = selectedCategory === 'all' || p.category === selectedCategory;
     const matchesSearch = 
-      p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.description.toLowerCase().includes(searchTerm.toLowerCase());
+      presetName(p).toLowerCase().includes(searchTerm.toLowerCase()) ||
+      presetDescription(p).toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCat && matchesSearch;
   });
 
@@ -78,14 +82,14 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
             if (!disabled) setIsOpen(prev => !prev);
           }}
           disabled={disabled}
-          title="Vorlagen & Presets öffnen"
+          title={t('ribbonButtons.openTemplatesAndPresets')}
           className="flex flex-col items-center justify-center pt-1.5 px-3 pb-0.5 w-24 text-slate-700 dark:text-slate-200 hover:text-indigo-900 dark:hover:text-white transition-colors"
         >
           <div className="scale-125 mb-1 text-indigo-600 dark:text-indigo-400">
             <FolderPlus size={20} />
           </div>
           <span className="text-xs font-semibold leading-tight text-center">
-            {label}
+            {label ?? t('page_design_ribbon.group_presets')}
           </span>
         </button>
 
@@ -96,7 +100,7 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
             if (!disabled) setIsOpen(prev => !prev);
           }}
           disabled={disabled}
-          title="Vorlagen-Liste aufklappen"
+          title={t('ribbonButtons.showTemplateList')}
           className="w-full flex items-center justify-center py-0.5 border-t border-slate-200 dark:border-slate-700 hover:bg-indigo-200 dark:hover:bg-indigo-900/50 transition-colors"
         >
           <ChevronDown size={12} className={`text-slate-600 dark:text-slate-300 transition-transform ${isOpen ? 'rotate-180 text-indigo-600' : ''}`} />
@@ -111,13 +115,13 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
           <div className="p-3 bg-indigo-900 border-b border-indigo-800 text-white flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-indigo-300" />
-              <span className="font-bold text-xs">Seiten-Vorlagen & Layout Presets</span>
+              <span className="font-bold text-xs">{t('ribbonButtons.presetHeading')}</span>
             </div>
             <button
               onClick={onOpenModal}
               className="text-[10px] bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded text-indigo-200 hover:text-white transition font-medium flex items-center gap-1"
             >
-              Katalog <ArrowRight size={10} />
+              {t('page_design_ribbon.catalog')} <ArrowRight size={10} />
             </button>
           </div>
 
@@ -129,7 +133,7 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Vorlage nach Name oder Funktion suchen..."
+                placeholder={t('ribbonButtons.findPreset')}
                 className="w-full pl-7 pr-2.5 py-1 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:border-indigo-500 text-slate-800 dark:text-slate-200"
                 autoFocus
               />
@@ -168,14 +172,14 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
                   <div className="flex-1 pr-2">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="font-bold text-xs text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                        {preset.name}
+                        {presetName(preset)}
                       </span>
                       <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${getCategoryBadgeClass(preset.category)}`}>
-                        {preset.category}
+                        {categories.find(cat => cat.id === preset.category)?.label}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                      {preset.description}
+                      {presetDescription(preset)}
                     </p>
                   </div>
                   <div className="p-1 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 opacity-0 group-hover:opacity-100 transition shrink-0 mt-1">
@@ -185,7 +189,7 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
               ))
             ) : (
               <div className="p-4 text-center text-xs text-slate-400">
-                Keine Vorlagen gefunden.
+                {t('tables.templates_modal.no_templates_found')}
               </div>
             )}
           </div>
@@ -199,7 +203,7 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
               }}
               className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-semibold flex items-center gap-1"
             >
-              <LayoutTemplate size={12} /> Vollständigen Katalog öffnen...
+              <LayoutTemplate size={12} /> {t('ribbonButtons.openFullCatalog')}
             </button>
             {onClearLayout && (
               <button
@@ -209,7 +213,7 @@ export const PagePresetsSplitButton: React.FC<PagePresetsSplitButtonProps> = ({
                 }}
                 className="text-[10px] text-red-500 hover:text-red-700 font-medium hover:underline"
               >
-                Layout leeren
+                {t('ribbonButtons.clearLayout')}
               </button>
             )}
           </div>

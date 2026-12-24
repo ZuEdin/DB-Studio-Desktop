@@ -116,7 +116,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
             <Layers size={20} className="text-blue-400" />
             <h3 className="font-bold text-base">{t('reports.bandModelModal.headerTitle', 'Hochentwickeltes Bänder-Modell & Seitenumbruch-Manager')}</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('reports.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -164,21 +164,21 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <button
+                    <button title={t('reports.wizard.moveUp')}
                       onClick={() => moveBand(idx, 'UP')}
                       disabled={idx === 0}
                       className="p-1 rounded hover:bg-slate-200 text-slate-600 disabled:opacity-30"
                     >
                       <ArrowUp size={14} />
                     </button>
-                    <button
+                    <button title={t('reports.wizard.moveDown')}
                       onClick={() => moveBand(idx, 'DOWN')}
                       disabled={idx === bands.length - 1}
                       className="p-1 rounded hover:bg-slate-200 text-slate-600 disabled:opacity-30"
                     >
                       <ArrowDown size={14} />
                     </button>
-                    <button
+                    <button title={t('reports.delete')}
                       onClick={() => setBands(bands.filter((b) => b.id !== band.id))}
                       className="p-1 rounded hover:bg-rose-100 text-rose-600 ml-1"
                     >

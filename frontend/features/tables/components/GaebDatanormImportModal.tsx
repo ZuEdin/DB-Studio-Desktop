@@ -190,7 +190,7 @@ A;N;300501;Schallschutz-Dämmschlauch 15/9mm;2.10;m;`;
               <p className="text-xs text-slate-400">{t('tables_ex.gaeb_import.subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>

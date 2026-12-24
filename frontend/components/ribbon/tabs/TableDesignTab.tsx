@@ -74,7 +74,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
             }
           }}
           size="large"
-          title="Zur interaktiven Tabellen-Datenansicht wechseln"
+          title={t('ribbonButtons.switchToInteractiveTableData')}
         />
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[120px]">
           <button
@@ -90,7 +90,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
                 ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 font-semibold' 
                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
             }`}
-            title="Tabellen-Entwurfsansicht zur Schema-Bearbeitung"
+            title={t('ribbonButtons.editTheTableSchemaInDesign')}
           >
             <Eye size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.design_view')}</span>
@@ -98,7 +98,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_open_ddl')}
             className="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="SQL DDL Skript (CREATE TABLE / ALTER TABLE) anzeigen"
+            title={t('ribbonButtons.showSqlDdlCreateTableAlter')}
           >
             <Code size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.sql_ddl')}</span>
@@ -113,7 +113,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           label={t('table_design_ribbon.new_field')}
           onClick={() => onAction('table_add_field')}
           size="large"
-          title="Fügt der aktuellen Tabelle ein Standard-Feld hinzu"
+          title={t('ribbonButtons.addADefaultFieldToThis')}
         />
 
         {/* Spalte 1: Standard-Datentypen */}
@@ -121,7 +121,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => handleAddFieldWithType('VARCHAR', 255)}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Textfeld (Kurzer Text / VARCHAR)"
+            title={t('ribbonButtons.shortTextVarchar')}
           >
             <Type size={13} className="text-blue-500 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.short_text')}</span>
@@ -129,7 +129,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => handleAddFieldWithType('INTEGER')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Ganzzahl / Zahl (INTEGER)"
+            title={t('ribbonButtons.wholeNumberInteger')}
           >
             <Hash size={13} className="text-amber-500 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.integer')}</span>
@@ -137,7 +137,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => handleAddFieldWithType('DECIMAL')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Währungsfeld / Dezimal (DECIMAL 10,2)"
+            title={t('ribbonButtons.currencyDecimal102')}
           >
             <DollarSign size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.currency')}</span>
@@ -149,7 +149,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => handleAddFieldWithType('DATETIME')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Datum & Uhrzeit (DATETIME / TIMESTAMP)"
+            title={t('ribbonButtons.dateAndTimeDatetimeTimestamp')}
           >
             <Calendar size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.datetime')}</span>
@@ -157,7 +157,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => handleAddFieldWithType('BOOLEAN')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Ja / Nein Schalter (BOOLEAN)"
+            title={t('ribbonButtons.yesNoSwitchBoolean')}
           >
             <ToggleLeft size={13} className="text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.boolean')}</span>
@@ -165,7 +165,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => handleAddFieldWithType('ENUM')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Auswahlliste / Lookup Dropdown (ENUM)"
+            title={t('ribbonButtons.lookupDropdownEnum')}
           >
             <ListOrdered size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.enum_list')}</span>
@@ -180,14 +180,14 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           label={t('table_design_ribbon.primary_key')}
           onClick={() => onAction('table_toggle_pk')}
           size="large"
-          title="Ausgewähltes Feld als Primärschlüssel (Primary Key) festlegen oder aufheben"
+          title={t('ribbonButtons.togglePrimaryKeyForTheSelected')}
         />
 
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[130px] border-r border-slate-200/50 dark:border-slate-700/60 pr-2">
           <button
             onClick={() => onAction('table_toggle_nullable')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Pflichtfeld (NOT NULL) aktivieren oder deaktivieren"
+            title={t('ribbonButtons.toggleRequiredFieldNotNull')}
           >
             <CheckCircle2 size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.not_null')}</span>
@@ -195,7 +195,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_toggle_unique')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Eindeutiger Index (UNIQUE Constraint)"
+            title={t('ribbonButtons.uniqueIndexUnique')}
           >
             <Lock size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.unique')}</span>
@@ -203,7 +203,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_delete_selected_field')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-800 dark:hover:text-rose-300 transition-colors text-left font-medium cursor-pointer"
-            title="Ausgewähltes Feld aus der Tabelle entfernen"
+            title={t('ribbonButtons.removeTheSelectedFieldFromThe')}
           >
             <Trash2 size={13} className="text-rose-500 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.delete_field')}</span>
@@ -214,7 +214,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_open_computed_modal')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Berechnete Spalte mit Formel / SQL-Ausdruck"
+            title={t('ribbonButtons.calculatedColumnWithFormulaOrSql')}
           >
             <Calculator size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.computed_field')}</span>
@@ -222,7 +222,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_open_sequence_modal')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="AutoWert / Sequenz (Startwert & Schrittweite)"
+            title={t('ribbonButtons.autoIncrementSequenceWithStartAnd')}
           >
             <Binary size={13} className="text-cyan-600 dark:text-cyan-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.sequence_field')}</span>
@@ -230,7 +230,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_open_validation_modal')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Validierungsregeln & Gültigkeitsprüfung"
+            title={t('ribbonButtons.configureValidationRules')}
           >
             <Sliders size={13} className="text-violet-600 dark:text-violet-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.validation_rules')}</span>
@@ -245,13 +245,13 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           label={t('table_design_ribbon.industry_templates')}
           onClick={() => onAction('table_open_templates_modal')}
           size="large"
-          title="Fertige Tabellen-Vorlagen für Handwerk, Bau, GAEB, VOB, CRM & ERP einfügen"
+          title={t('ribbonButtons.insertConstructionGaebVobCrmAnd')}
         />
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[130px]">
           <button
             onClick={() => onAction('table_apply_audit_fields')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Fügt ErstelltAm, ErstelltVon, GeändertAm, GeändertVon automatisch hinzu"
+            title={t('ribbonButtons.addCreationAndModificationDatesAnd')}
           >
             <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.audit_fields')}</span>
@@ -259,7 +259,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_open_gaeb_import')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="GAEB / DATANORM / Baukatalog Schema-Import"
+            title={t('ribbonButtons.importGaebDatanormOrConstructionCatalog')}
           >
             <FileSpreadsheet size={13} className="text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.gaeb_datanorm')}</span>
@@ -267,7 +267,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('relationships')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Öffnet das relationale ER-Beziehungsdiagramm"
+            title={t('ribbonButtons.openTheErDiagram')}
           >
             <Network size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.check_relations')}</span>
@@ -282,13 +282,13 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           label={t('table_design_ribbon.testdata_10')}
           onClick={() => onAction('table_generate_mock', { count: 10 })}
           size="large"
-          title="Generiert 10 realistische Testdatensätze für die aktuelle Tabelle"
+          title={t('ribbonButtons.generate10RealisticTestRecordsFor')}
         />
         <div className="flex flex-col gap-1 justify-center h-full py-1 min-w-[110px]">
           <button
             onClick={() => onAction('table_generate_mock', { count: 50 })}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="50 Testdatensätze generieren"
+            title={t('ribbonButtons.generate50TestRecords')}
           >
             <Sparkles size={13} className="text-purple-500 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.testdata_50')}</span>
@@ -296,7 +296,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_generate_mock', { count: 100 })}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="100 Testdatensätze generieren"
+            title={t('ribbonButtons.generate100TestRecords')}
           >
             <Layers size={13} className="text-purple-600 dark:text-purple-400 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.testdata_100')}</span>
@@ -304,7 +304,7 @@ export const TableDesignTab: React.FC<TableDesignTabProps> = ({ onAction }) => {
           <button
             onClick={() => onAction('table_open_mock_generator')}
             className="flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Erweiterten Mock-Daten-Generator öffnen"
+            title={t('ribbonButtons.openAdvancedTestDataGenerator')}
           >
             <Dices size={13} className="text-amber-500 shrink-0" />
             <span className="truncate">{t('table_design_ribbon.configure')}</span>

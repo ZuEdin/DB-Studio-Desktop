@@ -238,7 +238,7 @@ export const CustomTableViewRunner: React.FC<CustomTableViewRunnerProps> = ({
                                                     </span>
                                                 ) : elem.type === 'button' ? (
                                                     <button className="mt-1 px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] rounded font-semibold uppercase">
-                                                        {String(val ?? elem.label ?? 'Button')}
+                                                        {String(val ?? elem.label ?? t('formButtons.button'))}
                                                     </button>
                                                 ) : (
                                                     <span className="dark:text-slate-300">{String(val ?? '')}</span>

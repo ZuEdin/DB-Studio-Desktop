@@ -30,7 +30,7 @@ export const VersionControlList: React.FC<VersionControlListProps> = ({
             onClick={generateDefaultCommits}
             className="mt-2 text-xs text-amber-500 underline"
           >
-            Mock-Daten generieren
+            {t('toolButtons.generateMockData')}
           </button>
         </div>
       ) : (

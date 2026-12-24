@@ -51,7 +51,7 @@ export const FormToolboxSidebar: React.FC<FormToolboxSidebarProps> = ({
           className="w-full pl-8 pr-7 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 outline-none focus:border-indigo-500"
         />
         {toolboxSearch && (
-          <button
+          <button title={t('sharedBtns.clearSearch')}
             type="button"
             onClick={() => setToolboxSearch('')}
             className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
@@ -177,7 +177,7 @@ export const FormToolboxSidebar: React.FC<FormToolboxSidebarProps> = ({
         onClick={onOpenCodeExport}
         className="w-full bg-slate-800 hover:bg-slate-900 text-white p-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer mb-4"
       >
-        <Code size={14} className="text-amber-400" /> Code Export (React / Angular)
+        <Code size={14} className="text-amber-400" /> {t('formButtons.exportCodeReactAngular')}
       </button>
 
       <h4 className="font-bold text-xs text-slate-500 uppercase mb-2">Schaltflächen & Makros</h4>

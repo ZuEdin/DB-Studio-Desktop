@@ -37,7 +37,7 @@ export const CalendarDayView: React.FC<CalendarDayViewProps> = ({
             onClick={() => onOpenAddModal(currentDate)}
             className="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition-colors shadow-xs"
           >
-            <Plus size={13} /> Neuer Termin
+            <Plus size={13} /> {t('pages.calendar.newEvent')}
           </button>
         )}
       </div>

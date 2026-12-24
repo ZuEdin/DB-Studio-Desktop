@@ -165,10 +165,10 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                   void openModalInDetachedWindow('schema_diff', t('mid_mod.schema_diff.title', 'Schema-Diff & Migration'));
                 }}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer"
-                title="In eigenem Fenster (2. Bildschirm) öffnen"
+                title={t('workspace.detach_window_tooltip')}
               >
                 <ExternalLink size={14} />
-                <span className="hidden sm:inline">Eigenes Fenster</span>
+                <span className="hidden sm:inline">{t('workspace.detach_window')}</span>
               </button>
             )}
 

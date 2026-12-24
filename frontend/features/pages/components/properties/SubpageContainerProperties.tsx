@@ -121,9 +121,9 @@ export const SubpageContainerProperties: React.FC<SubpageContainerPropertiesProp
               type="button"
               onClick={handleAutoMap}
               className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-indigo-200 dark:border-slate-700"
-              title="Parameter automatisch mit 1 Klick verbinden"
+              title={t('pageButtons.linkParametersInOneClick')}
             >
-              <Sparkles size={11} /> Auto-Mapping
+              <Sparkles size={11} /> {t('pageButtons.autoMap')}
             </button>
           )}
         </div>
@@ -140,7 +140,7 @@ export const SubpageContainerProperties: React.FC<SubpageContainerPropertiesProp
                 <button 
                   onClick={() => removeMapping(idx)}
                   className="text-slate-400 hover:text-rose-500 p-0.5 transition"
-                  title="Mapping löschen"
+                  title={t('backendButtons.unmap')}
                   type="button"
                 >
                   <Trash2 size={13} />
@@ -196,7 +196,7 @@ export const SubpageContainerProperties: React.FC<SubpageContainerPropertiesProp
             className="w-full text-center py-2 border border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-center gap-1"
             type="button"
           >
-            + Weiteres Parameter-Mapping hinzufügen
+            {t('pageButtons.addAnotherParameterMapping')}
           </button>
         </div>
       </div>

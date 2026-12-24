@@ -47,7 +47,7 @@ export const DuplicateWizard: React.FC<WizardProps> = ({ tables, onSave, onClose
       <div className="bg-white rounded-lg p-6 w-96 shadow-xl">
         <div className="flex justify-between mb-4">
           <h2 className="font-bold flex items-center gap-2"><Copy size={18}/> {t('queries_ex.quick_wizards.dup_title')}</h2>
-          <button onClick={onClose}><X size={18}/></button>
+          <button title={t('tables.common.close')} onClick={onClose}><X size={18}/></button>
         </div>
         <div className="space-y-4">
           <div>
@@ -108,7 +108,7 @@ export const InconsistencyWizard: React.FC<WizardProps> = ({ tables, onSave, onC
       <div className="bg-white rounded-lg p-6 w-96 shadow-xl">
         <div className="flex justify-between mb-4">
           <h2 className="font-bold flex items-center gap-2"><Unlink size={18}/> {t('queries_ex.quick_wizards.inc_title')}</h2>
-          <button onClick={onClose}><X size={18}/></button>
+          <button title={t('tables.common.close')} onClick={onClose}><X size={18}/></button>
         </div>
         <p className="text-xs text-slate-500 mb-4">{t('queries_ex.quick_wizards.inc_desc')}</p>
         <div className="space-y-4">

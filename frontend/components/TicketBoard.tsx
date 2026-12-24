@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Ticket } from '../types/index';
 import { useProjectStore } from '../stores/useProjectStore';
@@ -33,6 +34,7 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
   searchQuery,
   setSearchQuery
 }) => {
+  const { t } = useTranslation();
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
@@ -113,7 +115,7 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
           </span>
           <button
             onClick={() => onDeleteTicket(ticket.id)}
-            title="Ticket löschen"
+            title={t('sharedBtns.deleteTicket')}
             className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-red-500 p-0.5 rounded transition"
           >
             <Trash2 size={13} />
@@ -144,9 +146,9 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
                 }));
               }}
               className="text-[9px] bg-indigo-100 hover:bg-indigo-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-indigo-700 dark:text-indigo-300 px-1 py-0.5 rounded font-bold transition shrink-0"
-              title="Zur Tabelle springen"
+              title={t('sharedBtns.goToTable')}
             >
-              Öffnen
+              {t('backstage.nav.open')}
             </button>
           </div>
         )}
@@ -170,7 +172,7 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
               onClick={() => onUpdateTicketStatus(ticket.id, 'todo')}
               className="text-[9px] text-blue-600 hover:underline px-1 py-0.5 rounded"
             >
-              Zu Todo
+              {t('sharedBtns.moveToToDo')}
             </button>
           )}
           {ticket.status !== 'in_progress' && (
@@ -178,7 +180,7 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
               onClick={() => onUpdateTicketStatus(ticket.id, 'in_progress')}
               className="text-[9px] text-amber-600 hover:underline px-1 py-0.5 rounded"
             >
-              Zu In Arbeit
+              {t('sharedBtns.moveToInProgress')}
             </button>
           )}
           {ticket.status !== 'done' && (
@@ -186,7 +188,7 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
               onClick={() => onUpdateTicketStatus(ticket.id, 'done')}
               className="text-[9px] text-emerald-600 hover:underline px-1 py-0.5 rounded"
             >
-              Erledigt
+              {t('projects.overview.status_done')}
             </button>
           )}
         </div>
@@ -229,7 +231,7 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
             onClick={() => setShowAddForm(!showAddForm)}
             className="bg-blue-600 text-white hover:bg-blue-700 px-2 py-1 rounded text-xs font-bold flex items-center gap-1 transition"
           >
-            {showAddForm ? 'Schließen' : <><Plus size={14} /> Neu</>}
+            {showAddForm ? t('backstage.nav.close') : <><Plus size={14} /> {t('backstage.nav.new')}</>}
           </button>
         </div>
 
@@ -356,13 +358,13 @@ export const TicketBoard: React.FC<TicketBoardProps> = ({
                 onClick={() => setShowAddForm(false)}
                 className="px-2 py-1 border border-slate-300 text-slate-600 rounded text-xs hover:bg-slate-100 transition"
               >
-                Abbrechen
+                {t('backstage.new_modal.cancel')}
               </button>
               <button
                 type="submit"
                 className="px-2.5 py-1 bg-blue-600 text-white font-bold rounded text-xs hover:bg-blue-700 transition"
               >
-                Ticket anlegen
+                {t('sharedBtns.createTicket')}
               </button>
             </div>
           </form>

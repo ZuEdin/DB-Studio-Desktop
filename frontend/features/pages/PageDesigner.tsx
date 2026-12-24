@@ -325,13 +325,13 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
                         onClick={() => setShowDeleteConfirm(false)}
                         className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition"
                     >
-                        Abbrechen
+                        {t('backstage.new_modal.cancel')}
                     </button>
                     <button 
                         onClick={deleteSelectedNode}
                         className="px-3.5 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition shadow-xs"
                     >
-                        Löschen
+                        {t('backstage.home.row_delete')}
                     </button>
                 </div>
             </div>
@@ -352,7 +352,7 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
                             <p className="text-xs text-indigo-200">Wählen Sie ein vorgefertigtes, hochprofessionelles UI-Layout aus</p>
                         </div>
                     </div>
-                    <button 
+                    <button title={t('tables.common.close')}
                         onClick={() => setShowPresetsModal(false)}
                         className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition"
                     >
@@ -384,7 +384,7 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
                                 onClick={() => handleApplyPreset(preset.layout)}
                                 className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs"
                             >
-                                <Check size={14} /> Diese Vorlage laden
+                                <Check size={14} /> {t('pageButtons.loadThisTemplate')}
                             </button>
                         </div>
                     ))}
@@ -396,7 +396,7 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
                         onClick={() => setShowPresetsModal(false)}
                         className="px-4 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
-                        Schließen
+                        {t('backstage.nav.close')}
                     </button>
                 </div>
             </div>
@@ -444,23 +444,23 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
               <button
                 onClick={() => setCanvasWidthMode('standard')}
                 className={`px-2 py-0.5 rounded-md transition ${canvasWidthMode === 'standard' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400'}`}
-                title="Kompakte Canvas-Breite (1024px)"
+                title={t('pageButtons.compactCanvas1024Px')}
               >
                 1024px
               </button>
               <button
                 onClick={() => setCanvasWidthMode('wide')}
                 className={`px-2 py-0.5 rounded-md transition ${canvasWidthMode === 'wide' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400'}`}
-                title="Breite Canvas-Breite (1280px)"
+                title={t('pageButtons.wideCanvas1280Px')}
               >
                 1280px
               </button>
               <button
                 onClick={() => setCanvasWidthMode('full')}
                 className={`px-2 py-0.5 rounded-md transition ${canvasWidthMode === 'full' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-bold shadow-xs' : 'text-slate-600 dark:text-slate-400'}`}
-                title="Maximale Canvas-Breite (Fluid)"
+                title={t('pageButtons.fullCanvasWidthFluid')}
               >
-                Maximal
+                {t('pageButtons.maximum')}
               </button>
             </div>
 
@@ -472,10 +472,10 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
                   ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800' 
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50'
               }`}
-              title="Toolbox Leiste ein-/ausblenden"
+              title={t('pageButtons.toggleToolbox')}
             >
               <Sidebar size={13} />
-              <span className="hidden md:inline">Toolbox</span>
+              <span className="hidden md:inline">{t('pageButtons.toolbox')}</span>
             </button>
 
             <button
@@ -485,17 +485,17 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
                   ? 'bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800' 
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50'
               }`}
-              title="Eigenschaften-Panel ein-/ausblenden"
+              title={t('pageButtons.togglePropertiesPanel')}
             >
               <Sliders size={13} />
-              <span className="hidden md:inline">Eigenschaften</span>
+              <span className="hidden md:inline">{t('page_design_ribbon.props_on')}</span>
             </button>
 
             <button 
                 onClick={() => onSetView({ type: 'page_view', pageId: page.id })} 
                 className="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 flex items-center gap-1.5 shadow-xs transition"
             >
-                <Eye size={13}/> Vorschau
+                <Eye size={13}/> {t('mid_mod.agency.tab_preview')}
             </button>
         </div>
       </div>
@@ -512,7 +512,7 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
         <button
           onClick={() => setIsPageToolboxOpen(!isPageToolboxOpen)}
           className={`absolute top-4 ${isPageToolboxOpen ? 'left-[296px]' : 'left-2'} z-30 p-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-md text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:scale-110 transition duration-150 flex items-center justify-center`}
-          title={isPageToolboxOpen ? "Toolbox einklappen (Mehr Platz auf Canvas)" : "Toolbox ausklappen"}
+          title={isPageToolboxOpen ? t('pageButtons.collapseToolboxForMoreSpace') : t('pageButtons.expandToolbox')}
         >
           {isPageToolboxOpen ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
         </button>
@@ -550,7 +550,7 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
         <button
           onClick={() => setIsPagePropertiesOpen(!isPagePropertiesOpen)}
           className={`absolute top-4 ${isPagePropertiesOpen ? 'right-[328px]' : 'right-2'} z-30 p-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 shadow-md text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:scale-110 transition duration-150 flex items-center justify-center`}
-          title={isPagePropertiesOpen ? "Eigenschaften einklappen (Mehr Platz auf Canvas)" : "Eigenschaften ausklappen"}
+          title={isPagePropertiesOpen ? t('pageButtons.collapsePropertiesForMoreSpace') : t('pageButtons.expandProperties')}
         >
           {isPagePropertiesOpen ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>

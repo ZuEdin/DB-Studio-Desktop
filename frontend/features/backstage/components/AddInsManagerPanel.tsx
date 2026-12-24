@@ -269,7 +269,7 @@ export const AddInsManagerPanel: React.FC = () => {
                     ui.addToast(`Plugin-Ordner Fehler: ${err?.message || err}`, 'error')
                   );
               }}
-              title="Plugin-Verzeichnis in %APPDATA% öffnen"
+              title={t('backstage.addins.open_folder_title')}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#2a2a2a] hover:bg-[#3a3a3a] text-neutral-200 border border-[#4a4a4a] text-xs font-semibold transition-colors cursor-pointer"
             >
               <FolderOpen size={13} className="text-amber-400" />
@@ -367,7 +367,7 @@ export const AddInsManagerPanel: React.FC = () => {
               onClick={() => setShowCreateForm(false)}
               className="px-3 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#444] text-xs text-neutral-200 cursor-pointer"
             >
-              {t('common.cancel', 'Abbrechen')}
+              {t('tables.common.cancel')}
             </button>
             <button
               type="submit"
@@ -433,7 +433,7 @@ export const AddInsManagerPanel: React.FC = () => {
                             : t('backstage.addins.inactive', 'Deaktiviert')}
                         </span>
                         <span className="text-[10px] text-neutral-400">
-                          {plugin.buttons.length} Buttons · {plugin.hooks.length} Hooks
+                          {plugin.buttons.length} {t('sharedBtns.buttons')} {plugin.hooks.length} Hooks
                         </span>
                       </div>
                       {plugin.description && (
@@ -448,7 +448,7 @@ export const AddInsManagerPanel: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => togglePlugin(plugin.id)}
-                      title={plugin.enabled ? 'Deaktivieren' : 'Aktivieren'}
+                      title={plugin.enabled ? t('sharedBtns.disable') : t('sharedBtns.enable')}
                       className={`p-1.5 rounded border text-xs transition-colors cursor-pointer ${
                         plugin.enabled
                           ? 'bg-emerald-900/30 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/50'
@@ -460,7 +460,7 @@ export const AddInsManagerPanel: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleExportPlugin(plugin)}
-                      title="Als .dbplugin.json exportieren"
+                      title={t('sharedBtns.exportAsDbpluginJson')}
                       className="p-1.5 rounded bg-[#353535] hover:bg-[#444] border border-[#4a4a4a] text-neutral-300 cursor-pointer"
                     >
                       <Download size={13} />
@@ -468,7 +468,7 @@ export const AddInsManagerPanel: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => uninstallPlugin(plugin.id)}
-                      title="Deinstallieren"
+                      title={t('sharedBtns.uninstall')}
                       className="p-1.5 rounded bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-red-300 cursor-pointer"
                     >
                       <Trash2 size={13} />
@@ -524,7 +524,7 @@ export const AddInsManagerPanel: React.FC = () => {
                               }}
                               className="px-2.5 py-1 rounded bg-emerald-700/30 hover:bg-emerald-700/50 border border-emerald-500/40 text-[11px] text-emerald-200 font-semibold cursor-pointer"
                             >
-                              Manifest prüfen
+                              {t('sharedBtns.validateManifest')}
                             </button>
                           </div>
 
@@ -758,16 +758,16 @@ export const AddInsManagerPanel: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => executePluginButton(plugin, btn)}
-                                title="Button-Aktion testen"
+                                title={t('sharedBtns.testButtonAction')}
                                 className="px-2.5 py-1.5 rounded bg-emerald-700/40 hover:bg-emerald-700/60 border border-emerald-500/40 text-emerald-200 text-xs flex items-center gap-1 cursor-pointer"
                               >
                                 <Play size={12} />
-                                <span>Test</span>
+                                <span>{t('sharedBtns.testAction')}</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => removeButtonFromPlugin(plugin.id, btn.id)}
-                                title="Button entfernen"
+                                title={t('sharedBtns.removeButton')}
                                 className="p-1.5 rounded bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-red-300 cursor-pointer"
                               >
                                 <Trash2 size={13} />
@@ -852,9 +852,9 @@ export const AddInsManagerPanel: React.FC = () => {
                                 className="px-2 py-1 rounded bg-emerald-700/40 hover:bg-emerald-700/60 border border-emerald-500/40 text-emerald-200 text-[11px] flex items-center gap-1 cursor-pointer"
                               >
                                 <Play size={11} />
-                                <span>Test</span>
+                                <span>{t('sharedBtns.testAction')}</span>
                               </button>
-                              <button
+                              <button title={t('backend.common.delete')}
                                 type="button"
                                 onClick={() => removeHookFromPlugin(plugin.id, hook.id)}
                                 className="p-1 rounded bg-red-950/40 hover:bg-red-900/50 border border-red-500/30 text-red-300 cursor-pointer"

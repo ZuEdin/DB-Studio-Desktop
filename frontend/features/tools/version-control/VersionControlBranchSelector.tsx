@@ -50,7 +50,7 @@ export const VersionControlBranchSelector: React.FC<VersionControlBranchSelector
           className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
         >
           <Plus size={12} />
-          <span>Neu</span>
+          <span>{t('backstage.nav.new')}</span>
         </button>
       </div>
 
@@ -73,13 +73,13 @@ export const VersionControlBranchSelector: React.FC<VersionControlBranchSelector
               onClick={() => setIsAdding(false)}
               className="px-2 py-1 text-[10px] text-slate-500 hover:text-slate-700 font-semibold"
             >
-              Abbrechen
+              {t('backstage.new_modal.cancel')}
             </button>
             <button
               type="submit"
               className="px-2.5 py-1 text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded transition-all"
             >
-              Erstellen
+              {t('modals.button_info.cat_create')}
             </button>
           </div>
         </form>
@@ -117,7 +117,7 @@ export const VersionControlBranchSelector: React.FC<VersionControlBranchSelector
                     onDeleteBranch(b.name);
                   }}
                   className="text-slate-400 hover:text-red-500 p-0.5"
-                  title="Branch löschen"
+                  title={t('toolButtons.deleteBranch')}
                 >
                   <Trash2 size={11} />
                 </button>

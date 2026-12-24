@@ -122,7 +122,7 @@ export const AccessImportWizard: React.FC<AccessImportWizardProps> = ({ onSave, 
             </h2>
             <p className="text-red-100 text-sm mt-1">Importieren Sie Struktur und Daten aus MS Access.</p>
           </div>
-          <button onClick={onClose} className="text-red-200 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-red-200 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -146,7 +146,7 @@ export const AccessImportWizard: React.FC<AccessImportWizardProps> = ({ onSave, 
                             disabled={loading}
                             className="bg-red-700 hover:bg-red-800 text-white px-6 py-3 rounded-lg font-bold shadow-md transition-all flex items-center gap-2 mx-auto"
                         >
-                            {loading ? 'Analysiere XML...' : <><Upload size={18}/> XML Datei wählen</>}
+                            {loading ? t('toolButtons.analyzingXml') : <><Upload size={18}/> {t('toolButtons.chooseXmlFile')}</>}
                         </button>
                     </div>
                     <div className="flex gap-2 text-xs text-slate-400">
@@ -180,12 +180,12 @@ export const AccessImportWizard: React.FC<AccessImportWizardProps> = ({ onSave, 
 
         <div className="p-5 bg-white border-t border-slate-200 flex justify-between shrink-0">
             {step === 2 ? (
-                <button onClick={() => setStep(1)} className="px-4 py-2 border rounded text-slate-600 hover:bg-slate-50">Zurück</button>
+                <button onClick={() => setStep(1)} className="px-4 py-2 border rounded text-slate-600 hover:bg-slate-50">{t('sharedBtns.back')}</button>
             ) : ( <div></div> )}
 
             {step === 2 && (
                 <button onClick={handleImport} className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold shadow-md flex items-center gap-2">
-                    Importieren <ArrowRight size={18}/>
+                    {t('tools.common.import')} <ArrowRight size={18}/>
                 </button>
             )}
         </div>

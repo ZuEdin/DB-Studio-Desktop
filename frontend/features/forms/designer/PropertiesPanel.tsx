@@ -188,14 +188,14 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                   onClick={() => onMoveElement('up')}
                   className="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 p-2 rounded flex items-center justify-center gap-1 font-bold text-xs shadow-xs transition-colors"
                 >
-                  <ArrowUp size={14} /> Nach oben
+                  <ArrowUp size={14} /> {t('navigation.tree.move_up')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onMoveElement('down')}
                   className="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 p-2 rounded flex items-center justify-center gap-1 font-bold text-xs shadow-xs transition-colors"
                 >
-                  <ArrowDown size={14} /> Nach unten
+                  <ArrowDown size={14} /> {t('navigation.tree.move_down')}
                 </button>
               </div>
             )}
@@ -204,7 +204,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
               onClick={onDeleteSelected}
               className="w-full mt-4 bg-red-50 text-red-600 border border-red-200 p-2 rounded hover:bg-red-100 flex items-center justify-center gap-2"
             >
-              <Trash2 size={14} /> Element löschen
+              <Trash2 size={14} /> {t('reports.freeformManager.deleteElement')}
             </button>
           </div>
         ) : (

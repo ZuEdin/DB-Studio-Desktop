@@ -29,7 +29,7 @@ export const CalendarNavBar: React.FC<CalendarNavBarProps> = ({
         <button 
           onClick={prevPeriod}
           className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-          title="Zurück"
+          title={t('sharedBtns.back')}
         >
           <ChevronLeft size={16} />
         </button>
@@ -37,12 +37,12 @@ export const CalendarNavBar: React.FC<CalendarNavBarProps> = ({
           onClick={setToday}
           className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
         >
-          Heute
+          {t('pages.calendar.today')}
         </button>
         <button 
           onClick={nextPeriod}
           className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-          title="Vor"
+          title={t('pageButtons.forward')}
         >
           <ChevronRight size={16} />
         </button>
@@ -69,7 +69,7 @@ export const CalendarNavBar: React.FC<CalendarNavBarProps> = ({
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              {v === 'month' ? 'Monat' : v === 'week' ? 'Woche' : v === 'day' ? 'Tag' : 'Agenda'}
+              {v === 'month' ? t('pages.calendar.month') : v === 'week' ? t('pages.calendar.week') : v === 'day' ? t('pages.calendar.day') : t('pageButtons.agenda')}
             </button>
           );
         })}

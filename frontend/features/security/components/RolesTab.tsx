@@ -65,7 +65,7 @@ export const RolesTab: React.FC<RolesTabProps> = ({
                 <td className="p-3 text-slate-600">{r.Description || '-'}</td>
                 <td className="p-3 text-right">
                   {String(r.Id) !== '1' && (
-                    <button
+                    <button title={t('backend.common.delete')}
                       onClick={() => onDeleteRole(r.Id)}
                       className="text-slate-400 hover:text-red-500 p-1 rounded hover:bg-red-50"
                     >

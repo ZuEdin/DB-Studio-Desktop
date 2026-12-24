@@ -171,10 +171,10 @@ export const VersionControlView: React.FC = () => {
             type="button"
             onClick={vc.generateDefaultCommits}
             className="flex items-center gap-1 px-3 py-1.5 text-xs border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition text-slate-600 dark:text-slate-300"
-            title="Initiales Schema-Snapshot erstellen"
+            title={t('toolButtons.createInitialSchemaSnapshot')}
           >
             <RefreshCw size={12} />
-            <span>Reset</span>
+            <span>{t('ribbonButtons.reset')}</span>
           </button>
         </div>
       </div>
@@ -194,7 +194,7 @@ export const VersionControlView: React.FC = () => {
                     onClick={() => void refreshLocalGit()}
                     className="text-[11px] px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200"
                   >
-                    Status
+                    {t('ribbonButtons.status')}
                   </button>
                 </div>
                 <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
@@ -276,7 +276,7 @@ export const VersionControlView: React.FC = () => {
                               onClick={() => void runLocalGit('remote', () => localGitSetRemote(deployDir, localRemoteUrl))}
                               className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold"
                             >
-                              Remote (origin) setzen
+                              {t('local_git_backup.set_remote')}
                             </button>
                           </div>
                         </>
@@ -346,7 +346,7 @@ export const VersionControlView: React.FC = () => {
                           }
                           className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold"
                         >
-                          Repo erstellen
+                          {t('toolButtons.createRepository')}
                         </button>
                       </div>
 
@@ -371,7 +371,7 @@ export const VersionControlView: React.FC = () => {
                           }
                           className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-semibold"
                         >
-                          CI/CD-Pipeline generieren
+                          {t('toolButtons.generateCiCdPipeline')}
                         </button>
                       </div>
                     </div>

@@ -92,7 +92,7 @@ export const SubformEditableGrid: React.FC<SubformEditableGridProps> = ({
             onClick={onRowAdd}
             className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2.5 py-1 rounded text-xs flex items-center gap-1.5 shadow-2xs transition-colors"
           >
-            <Plus size={13} strokeWidth={2.5} /> Zeile hinzufügen
+            <Plus size={13} strokeWidth={2.5} /> {t('tables.seeder.add_row')}
           </button>
         )}
       </div>
@@ -164,7 +164,7 @@ export const SubformEditableGrid: React.FC<SubformEditableGridProps> = ({
                           type="button"
                           onClick={() => onRowDuplicate(rowIdx)}
                           className="p-1 text-slate-400 hover:text-blue-600 rounded transition-colors"
-                          title="Zeile duplizieren"
+                          title={t('formButtons.duplicateRow')}
                         >
                           <Copy size={13} />
                         </button>
@@ -174,7 +174,7 @@ export const SubformEditableGrid: React.FC<SubformEditableGridProps> = ({
                           type="button"
                           onClick={() => onRowDelete(rowIdx)}
                           className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors"
-                          title="Zeile löschen"
+                          title={t('tables.view.delete_row_tooltip')}
                         >
                           <Trash2 size={13} />
                         </button>

@@ -63,7 +63,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-2xl border border-slate-300">
         <div className="flex justify-between items-center p-4 bg-slate-100 border-b border-slate-200">
           <h2 className="text-lg font-bold text-slate-800">{t('relationships.edit_modal.title')}</h2>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-800">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-500 hover:text-slate-800">
             <X size={20} />
           </button>
         </div>

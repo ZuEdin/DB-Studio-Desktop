@@ -43,11 +43,11 @@ export const RoadmapArchitectureChart: React.FC<RoadmapArchitectureChartProps> =
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-bold text-white font-sans">
                 <Laptop size={13} className="text-amber-400" />
-                <span>Lokal-First Desktop (Entwickler)</span>
+                <span>{t('toolButtons.localFirstDesktopDeveloper')}</span>
               </span>
               <span className="text-[9px] font-bold text-amber-300 uppercase px-1 rounded bg-amber-500/10 font-mono">SQLite / IDB</span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">Sichere lokale Metadaten-Generierung, läuft komplett offline auf Ihrem System.</p>
+            <p className="text-[10px] text-slate-400 mt-1">{t('toolButtons.generateLocalMetadataEntirelyOffline')}</p>
           </button>
 
           {/* Connector */}
@@ -73,11 +73,11 @@ export const RoadmapArchitectureChart: React.FC<RoadmapArchitectureChartProps> =
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-bold text-white font-sans">
                 <RefreshCw size={12} className="text-sky-400 animate-spin" style={{ animationDuration: '6s' }} />
-                <span>Sync Bridge (Uploader)</span>
+                <span>{t('toolButtons.syncBridgeUpload')}</span>
               </span>
-              <span className="text-[9px] font-bold text-sky-300 uppercase px-1 rounded bg-sky-500/10 font-mono">SQL Migrations</span>
+              <span className="text-[9px] font-bold text-sky-300 uppercase px-1 rounded bg-sky-500/10 font-mono">{t('toolButtons.sqlMigrations')}</span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">Interaktive Diff-Analyse, FK-Validierung und automatische Routen-Generierung.</p>
+            <p className="text-[10px] text-slate-400 mt-1">{t('toolButtons.interactiveComparisonForeignKeyChecksAnd')}</p>
           </button>
 
           {/* Connector */}
@@ -99,11 +99,11 @@ export const RoadmapArchitectureChart: React.FC<RoadmapArchitectureChartProps> =
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-bold text-white font-sans">
                 <Cloud size={13} className="text-emerald-400" />
-                <span>Team-Cloud Hub (Hosted Cluster)</span>
+                <span>{t('toolButtons.teamCloudHostedCluster')}</span>
               </span>
               <span className="text-[9px] font-bold text-emerald-300 uppercase px-1 rounded bg-emerald-500/10 font-mono">Postgres / Spanner</span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">Mandantenfähige Kollaboration, Multiplayer-Sitzungen und synchronisierte Tickets.</p>
+            <p className="text-[10px] text-slate-400 mt-1">{t('toolButtons.multiTenantCollaborationSharedSessionsAnd')}</p>
           </button>
 
         </div>
@@ -167,7 +167,7 @@ export const RoadmapArchitectureChart: React.FC<RoadmapArchitectureChartProps> =
           onClick={() => onSetView({ type: 'tickets_board' })}
           className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded text-xs font-bold transition-colors flex items-center gap-1 font-sans"
         >
-          <span>Tickets</span>
+          <span>{t('sharedBtns.tickets')}</span>
           <ArrowUpRight size={12} />
         </button>
       </div>

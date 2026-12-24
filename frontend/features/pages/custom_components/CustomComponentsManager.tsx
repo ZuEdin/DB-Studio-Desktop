@@ -69,7 +69,7 @@ export const CustomComponentsManager: React.FC = () => {
               className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm hover:shadow transition"
             >
               <Plus size={16} />
-              <span>Erstellen</span>
+              <span>{t('modals.button_info.cat_create')}</span>
             </button>
           </div>
         </div>
@@ -89,7 +89,7 @@ export const CustomComponentsManager: React.FC = () => {
                   className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition"
                 >
                   <Plus size={16} />
-                  <span>Jetzt erstellen</span>
+                  <span>{t('backstage.new.create_now')}</span>
                 </button>
               )}
             </div>
@@ -124,14 +124,14 @@ export const CustomComponentsManager: React.FC = () => {
                         <button 
                           onClick={(e) => { e.stopPropagation(); handleEdit(comp.id); }}
                           className="p-1.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 rounded hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
-                          title="Bearbeiten"
+                          title={t('projects.requirements.edit')}
                         >
                           <Edit2 size={14} />
                         </button>
                         <button 
                           onClick={(e) => handleDelete(comp.id, e)}
                           className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded hover:bg-red-50 dark:hover:bg-red-900/30 transition"
-                          title="Löschen"
+                          title={t('backstage.home.row_delete')}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -168,14 +168,14 @@ export const CustomComponentsManager: React.FC = () => {
                 onClick={() => setDeleteComponentId(null)} 
                 className="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-xl transition"
               >
-                Abbrechen
+                {t('backstage.new_modal.cancel')}
               </button>
               <button 
                 type="button" 
                 onClick={confirmDelete} 
                 className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition shadow-sm"
               >
-                Unwiderruflich löschen
+                {t('pageButtons.deletePermanently')}
               </button>
             </div>
           </div>

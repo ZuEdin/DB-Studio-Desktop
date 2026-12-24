@@ -32,6 +32,7 @@ const RenderNode: React.FC<RenderNodeProps> = ({
   node, icon: DefaultIcon, colorClass, bgClass, onSelect, type,
   openFolders, toggleFolder, onItemContextMenu, handleDragStart
 }) => {
+  const { t } = useTranslation();
   const getIcon = (n: TreeNode<any>) => {
       if (type === 'table' && (n.item as Table).isApiImport) return Globe;
       if (type === 'report' && (n.item as Report).sourceType === 'dashboard') return LayoutTemplate;
@@ -65,7 +66,7 @@ const RenderNode: React.FC<RenderNodeProps> = ({
           <span className="ml-1.5 px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[9px] rounded font-semibold flex-shrink-0">Sub</span>
         )}
       </div>
-      <button 
+      <button title={t('sharedBtns.more')}
         type="button"
         onClick={(e) => {
           e.preventDefault();
@@ -376,7 +377,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onSetView }) => {
           <Database size={16} />
           <span>{t('sidebar.all_objects')}</span>
         </div>
-        <button onClick={() => toggleSidebar(false)} className="text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 p-0.5 rounded">
+        <button title={t('sharedBtns.hideSidebar')} onClick={() => toggleSidebar(false)} className="text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 p-0.5 rounded">
            <PanelLeftClose size={16} />
         </button>
       </div>

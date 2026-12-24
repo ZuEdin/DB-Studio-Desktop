@@ -106,7 +106,7 @@ export const KontoTab: React.FC = () => {
                     : 'bg-[#383838] border-[#444444] text-neutral-300 hover:bg-[#3d3d3d]'
                 }`}
               >
-                <div className="font-semibold">Dunkelgrau (Standard)</div>
+                <div className="font-semibold">{t('sharedBtns.darkGrayDefault')}</div>
                 <div className="text-[10px] text-neutral-400 mt-0.5">DB Studio Charcoal</div>
               </button>
 
@@ -118,8 +118,8 @@ export const KontoTab: React.FC = () => {
                     : 'bg-[#383838] border-[#444444] text-neutral-300 hover:bg-[#3d3d3d]'
                 }`}
               >
-                <div className="font-semibold">Bunt / Hell</div>
-                <div className="text-[10px] text-neutral-400 mt-0.5">Klassischer Kontrast</div>
+                <div className="font-semibold">{t('sharedBtns.colorfulLight')}</div>
+                <div className="text-[10px] text-neutral-400 mt-0.5">{t('sharedBtns.classicContrast')}</div>
               </button>
             </div>
           </div>

@@ -85,7 +85,7 @@ export const CustomComponentRunner: React.FC<CustomComponentRunnerProps> = ({
                             conf.variant === 'outline' ? 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-50' : ''
                         }`}
                     >
-                        {conf.label || 'Aktions-Button'}
+                        {conf.label || t('pageButtons.actionButton')}
                     </button>
                 </div>
             );
@@ -198,7 +198,7 @@ export const CustomComponentRunner: React.FC<CustomComponentRunnerProps> = ({
                                                             : 'bg-indigo-600 hover:bg-indigo-700 text-white'
                                             }`}
                                         >
-                                            {child.config?.label || 'Aktion'}
+                                            {child.config?.label || t('queries_ex.params_modal.col_action')}
                                         </button>
                                     </div>
                                 )}

@@ -179,8 +179,8 @@ export const ExportCenterSection: React.FC = () => {
                 <div className="p-4 rounded-full bg-emerald-100 text-emerald-700 group-hover:scale-110 transition-transform">
                   <FileSpreadsheet size={24}/>
                 </div>
-                <span className="text-xs font-bold text-slate-700">Excel-Export</span>
-                <span className="text-[10px] text-slate-400">Erzeugt .xlsx Datei</span>
+                <span className="text-xs font-bold text-slate-700">{t('catalog.export_excel_label')}</span>
+                <span className="text-[10px] text-slate-400">{t('toolButtons.createAnXlsxFile')}</span>
               </button>
 
               {/* Access XML Export Card */}
@@ -191,8 +191,8 @@ export const ExportCenterSection: React.FC = () => {
                 <div className="p-4 rounded-full bg-orange-100 text-orange-700 group-hover:scale-110 transition-transform">
                   <Database size={24}/>
                 </div>
-                <span className="text-xs font-bold text-slate-700">XML Data Export</span>
-                <span className="text-[10px] text-slate-400">XML Schema &amp; Data</span>
+                <span className="text-xs font-bold text-slate-700">{t('toolButtons.exportXmlData')}</span>
+                <span className="text-[10px] text-slate-400">{t('toolButtons.xmlSchemaAndData')}</span>
               </button>
 
               {/* SQL Script Export Card */}
@@ -203,8 +203,8 @@ export const ExportCenterSection: React.FC = () => {
                 <div className="p-4 rounded-full bg-indigo-100 text-indigo-700 group-hover:scale-110 transition-transform">
                   <FileCode size={24}/>
                 </div>
-                <span className="text-xs font-bold text-slate-700">SQL Dump / Schema</span>
-                <span className="text-[10px] text-slate-400">Generiert DDL &amp; INSERTs</span>
+                <span className="text-xs font-bold text-slate-700">{t('catalog.export_sql_label')}</span>
+                <span className="text-[10px] text-slate-400">{t('toolButtons.generateDdlAndInsertStatements')}</span>
               </button>
 
               {/* JSON Export Card */}
@@ -215,8 +215,8 @@ export const ExportCenterSection: React.FC = () => {
                 <div className="p-4 rounded-full bg-slate-100 text-slate-700 group-hover:scale-110 transition-transform">
                   <FileJson size={24}/>
                 </div>
-                <span className="text-xs font-bold text-slate-700">JSON Export</span>
-                <span className="text-[10px] text-slate-400">Flaches JSON-Array</span>
+                <span className="text-xs font-bold text-slate-700">{t('toolButtons.exportJson')}</span>
+                <span className="text-[10px] text-slate-400">{t('toolButtons.flatJsonArray')}</span>
               </button>
 
             </div>

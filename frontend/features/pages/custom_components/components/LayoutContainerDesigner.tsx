@@ -213,7 +213,7 @@ export const LayoutContainerDesigner: React.FC<LayoutContainerDesignerProps> = (
             onClick={handleAddChild}
             className="flex items-center gap-1 px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded shadow-xs"
           >
-            <Plus size={11} /> Element hinzufügen
+            <Plus size={11} /> {t('pageButtons.addElement')}
           </button>
         </div>
 
@@ -249,7 +249,7 @@ export const LayoutContainerDesigner: React.FC<LayoutContainerDesignerProps> = (
                         onClick={(e) => handleMoveChild(idx, 'up', e)}
                         disabled={idx === 0}
                         className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 disabled:opacity-30"
-                        title="Nach oben verschieben"
+                        title={t('reports.wizard.moveUp')}
                       >
                         <ChevronUp size={12} />
                       </button>
@@ -257,14 +257,14 @@ export const LayoutContainerDesigner: React.FC<LayoutContainerDesignerProps> = (
                         onClick={(e) => handleMoveChild(idx, 'down', e)}
                         disabled={idx === children.length - 1}
                         className="p-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 disabled:opacity-30"
-                        title="Nach unten verschieben"
+                        title={t('reports.wizard.moveDown')}
                       >
                         <ChevronDown size={12} />
                       </button>
                       <button
                         onClick={(e) => handleRemoveChild(idx, e)}
                         className="p-1 hover:bg-red-100 hover:text-red-600 rounded text-slate-400 transition"
-                        title="Löschen"
+                        title={t('backstage.home.row_delete')}
                       >
                         <Trash2 size={12} />
                       </button>
@@ -278,10 +278,10 @@ export const LayoutContainerDesigner: React.FC<LayoutContainerDesignerProps> = (
                         <label className="block text-[9px] text-slate-400 font-bold uppercase mb-1">Element-Typ</label>
                         <div className="grid grid-cols-4 gap-1">
                           {[
-                            { id: 'text', label: 'Text', icon: Type },
-                            { id: 'button', label: 'Button', icon: Sliders },
-                            { id: 'metric_card', label: 'Metrik', icon: CreditCard },
-                            { id: 'component_ref', label: 'Ref', icon: Layers }
+                            { id: 'text', label: t('pageButtons.text'), icon: Type },
+                            { id: 'button', label: t('formButtons.button'), icon: Sliders },
+                            { id: 'metric_card', label: t('pageButtons.metric'), icon: CreditCard },
+                            { id: 'component_ref', label: t('pageButtons.ref'), icon: Layers }
                           ].map(t => {
                             const Icon = t.icon;
                             const isSel = child.type === t.id;

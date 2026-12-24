@@ -187,12 +187,12 @@ export const StatusBar: React.FC<StatusBarProps> = ({ currentView, activeObject,
             <button
               type="button"
               onClick={() => useBridgeStore.getState().setRunnerModalOpen(true)}
-              title="Live-Konsole & Runner-Logs öffnen"
+              title={t('sharedBtns.openLiveConsoleAndRunnerLogs')}
               className="flex items-center gap-1.5 cursor-pointer"
             >
               <Activity size={12} className="text-emerald-500 animate-pulse" />
               <span>
-                Runner aktiv · Port {runningProcesses[0].port}
+                {t('sharedBtns.runnerActivePort')} {runningProcesses[0].port}
               </span>
             </button>
             <button
@@ -201,7 +201,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ currentView, activeObject,
                 await stopLocalRunner(runningProcesses[0].id);
                 setRunningProcesses(await listRunningProcesses());
               }}
-              title="Laufenden Runner stoppen"
+              title={t('sharedBtns.stopActiveRunner')}
               className="ml-1 p-0.5 rounded hover:bg-red-500/20 text-red-500 cursor-pointer"
             >
               <Square size={10} />
@@ -234,7 +234,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({ currentView, activeObject,
                 <Keyboard size={18} className="text-indigo-500 shrink-0" />
                 <span>{t('shortcuts.modal_title', 'Tastatur-Shortcuts (Hotkeys)')}</span>
               </div>
-              <button
+              <button title={t('tables.common.close')}
                 type="button"
                 onClick={() => setShowShortcutsModal(false)}
                 className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"

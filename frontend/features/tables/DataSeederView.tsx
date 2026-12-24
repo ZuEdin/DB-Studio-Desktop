@@ -250,7 +250,7 @@ export const DataSeederView: React.FC<DataSeederViewProps> = ({ tables, backendC
                                                 );
                                             })}
                                             <td className="p-1 text-center">
-                                                <button onClick={() => handleRemoveRow(rowIdx)} className="text-slate-400 hover:text-red-500 p-1.5 rounded">
+                                                <button title={t('backend.common.delete')} onClick={() => handleRemoveRow(rowIdx)} className="text-slate-400 hover:text-red-500 p-1.5 rounded">
                                                     <Trash2 size={12}/>
                                                 </button>
                                             </td>

@@ -386,7 +386,7 @@ export const TableView: React.FC<TableViewProps> = ({
                 disabled={rustBusy}
                 className="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-800 text-white font-semibold cursor-pointer"
               >
-                {rustBusy ? 'Suche...' : 'SQLite-Suche'}
+                {rustBusy ? t('sharedBtns.search') : t('sharedBtns.sqliteSearch')}
               </button>
               {rustPagedRows !== null && (
                 <>
@@ -399,7 +399,7 @@ export const TableView: React.FC<TableViewProps> = ({
                       onClick={() => void runRustSqliteSearch(rustSearchQuery, Math.max(0, rustPageOffset - 200))}
                       className="px-2 py-0.5 rounded bg-white border border-slate-300 cursor-pointer"
                     >
-                      Zurück
+                      {t('sharedBtns.back')}
                     </button>
                   )}
                   {rustTotalCount !== null && rustPageOffset + 200 < rustTotalCount && (
@@ -408,7 +408,7 @@ export const TableView: React.FC<TableViewProps> = ({
                       onClick={() => void runRustSqliteSearch(rustSearchQuery, rustPageOffset + 200)}
                       className="px-2 py-0.5 rounded bg-white border border-slate-300 cursor-pointer"
                     >
-                      Weiter
+                      {t('sharedBtns.next')}
                     </button>
                   )}
                   <button
@@ -420,7 +420,7 @@ export const TableView: React.FC<TableViewProps> = ({
                     }}
                     className="px-2 py-0.5 rounded text-slate-600 hover:text-slate-900 underline cursor-pointer"
                   >
-                    Zurücksetzen
+                    {t('ribbonButtons.reset')}
                   </button>
                 </>
               )}
@@ -439,7 +439,7 @@ export const TableView: React.FC<TableViewProps> = ({
                 onClick={() => void handleRustVectorPdfExport()}
                 className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
               >
-                Vektor-PDF
+                {t('sharedBtns.vectorPdf')}
               </button>
             </div>
           </div>

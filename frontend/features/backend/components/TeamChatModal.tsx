@@ -203,11 +203,11 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
               onClick={fetchMessages}
               disabled={loading}
               className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition-colors"
-              title="Aktualisieren"
+              title={t('backend.common.refresh')}
             >
               <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             </button>
-            <button 
+            <button title={t('backend.common.close')}
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition-colors"
             >

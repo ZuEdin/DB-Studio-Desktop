@@ -20,7 +20,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onAction }) => {
       <RibbonGroup label={t('projects_ribbon.group_federation')}>
         <RibbonButton 
           icon={<GitMerge className="text-indigo-600" />} 
-          label={t('projects_ribbon.merge_projects')} 
+          label={t('projects_ribbon.merge_projects')}
           onClick={() => onAction('open_project_merger')} 
           size="large" 
           sublabel={t('projects_ribbon.merge_sub')}
@@ -30,19 +30,19 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onAction }) => {
       <RibbonGroup label={t('projects_ribbon.group_control')}>
         <RibbonButton 
           icon={<Briefcase className="text-emerald-600" />} 
-          label={t('projects_ribbon.dashboard_stages')} 
+          label={t('projects_ribbon.dashboard_stages')}
           onClick={() => onAction('project_dashboard')} 
           size="large" 
         />
         <RibbonButton 
           icon={<ClipboardList className="text-indigo-600" />} 
-          label={t('projects_ribbon.requirements')} 
+          label={t('projects_ribbon.requirements')}
           onClick={() => onAction('project_requirements')} 
           size="large" 
         />
         <RibbonButton 
           icon={<Route className="text-blue-600" />} 
-          label={t('projects_ribbon.vmodel')} 
+          label={t('projects_ribbon.vmodel')}
           onClick={() => onAction('project_vmodel')} 
           size="large" 
         />
@@ -51,25 +51,25 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onAction }) => {
       <RibbonGroup label={t('projects_ribbon.group_agency')}>
         <RibbonButton 
           icon={<FileText className="text-blue-600" />} 
-          label={t('projects_ribbon.whitelabel_doc')} 
+          label={t('projects_ribbon.whitelabel_doc')}
           onClick={() => onAction('open_whitelabel_doc')} 
           size="large" 
         />
         <RibbonButton 
           icon={<ShieldCheck className="text-emerald-600" />} 
-          label={t('projects_ribbon.client_approval')} 
+          label={t('projects_ribbon.client_approval')}
           onClick={() => onAction('open_client_approval')} 
           size="large" 
         />
         <RibbonButton 
           icon={<Server className="text-indigo-600" />} 
-          label={t('projects_ribbon.openapi')} 
+          label={t('projects_ribbon.openapi')}
           onClick={() => onAction('open_openapi_exporter')} 
           size="large" 
         />
         <RibbonButton 
           icon={<Wand2 className="text-amber-600" />} 
-          label={t('projects_ribbon.csv_wizard')} 
+          label={t('projects_ribbon.csv_wizard')}
           onClick={() => onAction('open_csv_migration')} 
           size="large" 
         />
@@ -78,13 +78,13 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onAction }) => {
       <RibbonGroup label={t('projects_ribbon.group_arch')}>
         <RibbonButton 
           icon={<Zap className="text-amber-600" />} 
-          label={t('projects_ribbon.dotnet_signalr')} 
+          label={t('projects_ribbon.dotnet_signalr')}
           onClick={() => onAction('project_dotnet')} 
           size="large" 
         />
         <RibbonButton 
           icon={<Database className="text-teal-600" />} 
-          label={t('projects_ribbon.sqlite_dbs')} 
+          label={t('projects_ribbon.sqlite_dbs')}
           onClick={() => onAction('project_sqlite')} 
           size="large" 
         />
@@ -93,7 +93,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onAction }) => {
       <RibbonGroup label={t('projects_ribbon.group_selfhost')}>
         <RibbonButton 
           icon={<Layers className="text-purple-600" />} 
-          label={t('projects_ribbon.rebuild_studio')} 
+          label={t('projects_ribbon.rebuild_studio')}
           onClick={() => onAction('project_rebuild')} 
           size="large" 
         />
@@ -103,7 +103,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onAction }) => {
         {user?.isAuthenticated ? (
           <RibbonButton 
             icon={<Cloud className="text-blue-500" />} 
-            label={`Cloud: ${user.name}`} 
+            label={t('ribbonButtons.cloudUser', { name: user.name })}
             onClick={() => setIsChatOpen(true)} 
             size="large" 
             sublabel={user.role === 'admin' ? t('projects_ribbon.role_admin') : t('projects_ribbon.role_user')}
@@ -111,7 +111,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ onAction }) => {
         ) : (
           <RibbonButton 
             icon={<LogIn className="text-blue-600" />} 
-            label={t('projects_ribbon.cloud_login')} 
+            label={t('projects_ribbon.cloud_login')}
             onClick={() => setIsChatOpen(true)} 
             size="large" 
             sublabel={t('projects_ribbon.team_features')}

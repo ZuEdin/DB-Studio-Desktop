@@ -169,7 +169,7 @@ export const WorkflowDebuggerPanel: React.FC<WorkflowDebuggerPanelProps> = ({
                         className="bg-slate-950 border border-amber-500 px-1 py-0.5 rounded text-[10px] text-white outline-none w-28"
                         autoFocus
                       />
-                      <button
+                      <button title={t('backend.common.save')}
                         type="button"
                         onClick={() => handleSaveEdit(fullPath)}
                         className="text-[9px] px-1.5 py-0.5 bg-amber-500 text-slate-950 font-bold rounded"

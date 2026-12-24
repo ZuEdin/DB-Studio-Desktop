@@ -60,7 +60,7 @@ export const GaebExportModal: React.FC<GaebExportModalProps> = ({
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
             <X className="w-5 h-5" />
           </button>
         </div>

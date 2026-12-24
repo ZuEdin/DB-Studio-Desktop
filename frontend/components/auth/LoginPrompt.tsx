@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { LogIn, User, Lock, Loader2, AlertCircle, UserPlus, ShieldCheck } from 'lucide-react';
 
 export const LoginPrompt: React.FC = () => {
+  const { t } = useTranslation();
   const {
     login,
     register,
@@ -173,7 +175,7 @@ export const LoginPrompt: React.FC = () => {
             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
           >
             {isLoading ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
-            <span>Administrator-Konto festlegen</span>
+            <span>{t('backend.selector.claimAdminBtn')}</span>
           </button>
         </form>
       </div>
@@ -258,7 +260,7 @@ export const LoginPrompt: React.FC = () => {
           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
         >
           {isLoading ? <Loader2 size={18} className="animate-spin" /> : (isRegistering ? <UserPlus size={18} /> : <LogIn size={18} />)}
-          <span>{isRegistering ? 'Konto erstellen' : 'Anmelden'}</span>
+          <span>{isRegistering ? t('backend.selector.createAccountTitle') : t('auth.login')}</span>
         </button>
       </form>
 
@@ -271,7 +273,7 @@ export const LoginPrompt: React.FC = () => {
           }}
           className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
         >
-          {isRegistering ? 'Bereits ein Konto? Hier anmelden' : 'Noch kein Konto? Hier registrieren'}
+          {isRegistering ? t('backend.selector.alreadyAccount') : t('backend.selector.noAccount')}
         </button>
       </div>
 

@@ -210,7 +210,7 @@ export const TextProperties: React.FC<TextPropertiesProps> = ({
               disabled={!selectedField}
               className="w-full py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-bold transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
             >
-              <Sparkles size={12} /> Einfügen
+              <Sparkles size={12} /> {t('catalog.insert')}
             </button>
           </div>
         </div>
@@ -238,12 +238,12 @@ export const TextProperties: React.FC<TextPropertiesProps> = ({
           <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Format-Typ</label>
           <div className="grid grid-cols-3 gap-1.5">
             {[
-              { id: 'none', label: 'Standard', icon: Type },
-              { id: 'date', label: 'Datum', icon: Calendar },
-              { id: 'currency', label: 'Währung', icon: DollarSign },
-              { id: 'number', label: 'Zahl', icon: Hash },
-              { id: 'text', label: 'Text-Transform', icon: Type },
-              { id: 'boolean', label: 'Ja / Nein', icon: CheckSquare },
+              { id: 'none', label: t('startChoice.standard'), icon: Type },
+              { id: 'date', label: t('reports.expressionBuilder.dateButton'), icon: Calendar },
+              { id: 'currency', label: t('pageButtons.currency'), icon: DollarSign },
+              { id: 'number', label: t('pageButtons.number'), icon: Hash },
+              { id: 'text', label: t('pageButtons.text'), icon: Type },
+              { id: 'boolean', label: t('pageButtons.bool'), icon: CheckSquare },
             ].map(item => {
               const IconComp = item.icon;
               const isSelected = (props.formatType || 'none') === item.id;
@@ -523,7 +523,7 @@ export const TextProperties: React.FC<TextPropertiesProps> = ({
         >
           <span className="flex items-center gap-1.5">
             <Info size={13} className="text-indigo-500" />
-            Inline Pipe-Formatierung ({'{{feld | pipe}}'})
+            {t('pageButtons.pipes')} ({'{{feld | pipe}}'})
           </span>
           {showPipeHelp ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>

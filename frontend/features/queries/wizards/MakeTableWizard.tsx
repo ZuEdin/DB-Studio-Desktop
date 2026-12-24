@@ -335,7 +335,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               {t('queries_ex.make_table_wizard.subtitle')}
             </p>
           </div>
-          <button onClick={onClose} className="text-teal-200 hover:text-white transition-colors cursor-pointer p-1 rounded">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-teal-200 hover:text-white transition-colors cursor-pointer p-1 rounded">
             <X size={24} />
           </button>
         </div>

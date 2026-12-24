@@ -227,7 +227,7 @@ export class ${targetName}Controller {
                                         <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${methodColors[r.method]}`}>{r.method}</span>
                                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate font-mono">{r.path}</span>
                                     </div>
-                                    <button 
+                                    <button title={t('backend.common.delete')}
                                         onClick={(e) => { e.stopPropagation(); handleDeleteRoute(r.id); }} 
                                         className="text-slate-400 hover:text-red-500 p-1 rounded"
                                     >
@@ -412,7 +412,7 @@ export class ${targetName}Controller {
                                                     className="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
                                                 /> {t('backend.apiRouting.requiredField')}
                                             </label>
-                                            <button 
+                                            <button title={t('backend.common.delete')}
                                                 onClick={() => {
                                                     const f = activeRoute.validationFields.filter((_, i) => i !== idx);
                                                     handleUpdateRoute(activeRoute.id, { validationFields: f });

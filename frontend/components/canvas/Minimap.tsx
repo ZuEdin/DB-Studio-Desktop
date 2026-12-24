@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Table, TableNode, TableGroup, HEADER_HEIGHT, FIELD_HEIGHT, NODE_WIDTH } from '../../types/index';
 import { Map, Eye, EyeOff } from 'lucide-react';
@@ -43,6 +44,7 @@ export const Minimap: React.FC<MinimapProps> = ({
     handleMinimapInteraction,
     onRemoveNode
 }) => {
+  const { t } = useTranslation();
     return (
         <div 
             className="absolute bottom-16 right-4 z-20 transition-all duration-300"
@@ -58,7 +60,7 @@ export const Minimap: React.FC<MinimapProps> = ({
                     <button 
                         onClick={() => setShowMinimap(!showMinimap)}
                         className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        title={showMinimap ? "Minimap einklappen" : "Minimap ausklappen"}
+                        title={showMinimap ? t('sharedBtns.collapseMinimap') : t('sharedBtns.expandMinimap')}
                     >
                         {showMinimap ? <EyeOff size={13} /> : <Eye size={13} />}
                     </button>

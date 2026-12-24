@@ -408,7 +408,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                           type="button"
                           onClick={() => handleDeleteMapping(m.id)}
                           className="text-slate-500 hover:text-red-400 p-1 rounded transition-colors cursor-pointer"
-                          title="Mapping entfernen"
+                          title={t('backendButtons.unmap')}
                         >
                           <Trash2 size={13} />
                         </button>
@@ -444,7 +444,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                     onClick={handleAddMapping}
                     className="px-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-[11px] font-bold flex items-center justify-center cursor-pointer transition-colors"
                   >
-                    Hinzufügen
+                    {t('backend.common.add')}
                   </button>
                 </div>
               </div>
@@ -488,7 +488,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                           setInviteName(member.name);
                           setInviteRole(member.role);
                         }}
-                        title="Mitglied bearbeiten"
+                        title={t('backendButtons.editMember')}
                         className="p-1 text-slate-400 hover:text-indigo-400 hover:bg-slate-800 rounded transition-colors cursor-pointer"
                       >
                         <Edit2 size={12} />
@@ -496,7 +496,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteTeamMember(member.email)}
-                        title="Mitglied entfernen"
+                        title={t('backendButtons.removeMember')}
                         className="p-1 text-slate-400 hover:text-red-400 hover:bg-slate-800 rounded transition-colors cursor-pointer"
                       >
                         <Trash2 size={12} />
@@ -521,7 +521,7 @@ export const TeamCloudTab: React.FC<TeamCloudTabProps> = ({
                     }}
                     className="text-[10px] text-slate-400 hover:text-slate-200 cursor-pointer"
                   >
-                    Abbrechen
+                    {t('backend.common.cancel')}
                   </button>
                 </div>
                 

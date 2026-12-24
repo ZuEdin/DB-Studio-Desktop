@@ -28,7 +28,7 @@ export const ApiPresetButtons: React.FC<ApiPresetButtonsProps> = ({
           }}
           className="bg-white border border-slate-300 hover:border-blue-500 hover:bg-blue-50 text-xs font-medium text-slate-700 px-3 py-1.5 rounded transition-all flex items-center gap-1 shadow-sm"
         >
-          <Globe size={12} className="text-blue-500" /> Benutzer-Daten (REST)
+          <Globe size={12} className="text-blue-500" /> {t('toolButtons.userDataRest')}
         </button>
         <button 
           type="button"
@@ -39,7 +39,7 @@ export const ApiPresetButtons: React.FC<ApiPresetButtonsProps> = ({
           }}
           className="bg-white border border-slate-300 hover:border-blue-500 hover:bg-blue-50 text-xs font-medium text-slate-700 px-3 py-1.5 rounded transition-all flex items-center gap-1 shadow-sm"
         >
-          <Globe size={12} className="text-emerald-500" /> Todo-Liste (REST)
+          <Globe size={12} className="text-emerald-500" /> {t('toolButtons.toDoListRest')}
         </button>
         <button 
           type="button"
@@ -50,7 +50,7 @@ export const ApiPresetButtons: React.FC<ApiPresetButtonsProps> = ({
           }}
           className="bg-white border border-slate-300 hover:border-blue-500 hover:bg-blue-50 text-xs font-medium text-slate-700 px-3 py-1.5 rounded transition-all flex items-center gap-1 shadow-sm"
         >
-          <Globe size={12} className="text-orange-500" /> Produkt-Katalog (DummyJSON)
+          <Globe size={12} className="text-orange-500" /> {t('toolButtons.productCatalogDummyjson')}
         </button>
       </div>
     </div>

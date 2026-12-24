@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useConfigStore, DEFAULT_TEMPLATE_PROVIDERS } from '../../stores/useConfigStore';
 import { ExternalTemplateProvider } from '../../types/config';
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 
 export const ExternalProvidersSettings: React.FC = () => {
+  const { t } = useTranslation();
   const { config, updateConfig } = useConfigStore();
   const ui = useUIStore();
 
@@ -133,16 +135,16 @@ export const ExternalProvidersSettings: React.FC = () => {
             onClick={handleSyncAll}
             disabled={isSyncing}
             className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
-            title="Alle aktiven Anbieter nach neuen Schemen abfragen"
+            title={t('sharedBtns.checkAllActiveProvidersForNew')}
           >
             <RefreshCw size={13} className={isSyncing ? 'animate-spin' : ''} />
-            <span>{isSyncing ? 'Synchronisiere...' : 'Jetzt Synchronisieren'}</span>
+            <span>{isSyncing ? t('backstage.toolbar.syncing') : t('sharedBtns.syncNow')}</span>
           </button>
           <button
             id="btn-reset-providers"
             onClick={handleResetToDefaults}
             className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
-            title="Auf Standard-Provider zurücksetzen"
+            title={t('sharedBtns.restoreDefaultProviders')}
           >
             <RotateCcw size={15} />
           </button>
@@ -235,13 +237,13 @@ export const ExternalProvidersSettings: React.FC = () => {
                           : 'bg-blue-50 hover:bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
                       }`}
                     >
-                      {p.enabled ? 'Deaktivieren' : 'Aktivieren'}
+                      {p.enabled ? t('sharedBtns.disable') : t('sharedBtns.enable')}
                     </button>
                     <button
                       id={`btn-delete-${p.id}`}
                       onClick={() => handleDeleteProvider(p.id)}
                       className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded transition-colors"
-                      title="Anbieter löschen"
+                      title={t('sharedBtns.deleteProvider')}
                     >
                       <Trash2 size={15} />
                     </button>
@@ -371,7 +373,7 @@ export const ExternalProvidersSettings: React.FC = () => {
             className="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
           >
             <RefreshCw size={12} className={isTesting ? 'animate-spin' : ''} />
-            <span>{isTesting ? 'Prüfe Verbindung...' : 'URL Testen'}</span>
+            <span>{isTesting ? t('modals.bridge_runner.checking') : t('sharedBtns.testUrl')}</span>
           </button>
           <button
             id="btn-save-provider"
@@ -381,7 +383,7 @@ export const ExternalProvidersSettings: React.FC = () => {
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
           >
             <Plus size={14} />
-            <span>Anbieter Speichern</span>
+            <span>{t('sharedBtns.saveProvider')}</span>
           </button>
         </div>
       </div>

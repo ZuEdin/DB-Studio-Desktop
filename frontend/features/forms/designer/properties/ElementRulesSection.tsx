@@ -56,7 +56,7 @@ export const ElementRulesSection: React.FC<ElementRulesSectionProps> = ({
                     onPropertyChange('validationRules', updated);
                   }}
                   className="text-rose-500 hover:text-rose-700 p-0.5 rounded hover:bg-rose-50"
-                  title="Regel löschen"
+                  title={t('tables.kanban.delete_rule')}
                 >
                   <Trash2 size={12} />
                 </button>
@@ -179,7 +179,7 @@ export const ElementRulesSection: React.FC<ElementRulesSectionProps> = ({
             }}
             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded p-1.5 text-[11px] font-bold shadow-2xs transition-colors"
           >
-            + Validierungsregel hinzufügen
+            {t('formButtons.addValidationRule')}
           </button>
         </div>
       </div>
@@ -194,7 +194,7 @@ export const ElementRulesSection: React.FC<ElementRulesSectionProps> = ({
               onClick={() => onPropertyChange('visibilityCondition', undefined)}
               className="text-rose-500 hover:text-rose-700 font-normal text-[10px]"
             >
-              Zurücksetzen
+              {t('ribbonButtons.reset')}
             </button>
           )}
         </div>

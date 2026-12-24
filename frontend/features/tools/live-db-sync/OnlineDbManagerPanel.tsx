@@ -236,7 +236,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
             }}
             className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-xs flex items-center gap-1 cursor-pointer"
           >
-            <Plus size={12} /> Neu
+            <Plus size={12} /> {t('backstage.nav.new')}
           </button>
         </div>
       </div>
@@ -375,7 +375,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
           disabled={busy !== null}
           className="px-2.5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
         >
-          <Save size={12} /> Profil speichern
+          <Save size={12} /> {t('ftp_deploy.save_profile')}
         </button>
         {form.id && (
           <button
@@ -384,7 +384,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
             disabled={busy !== null}
             className="px-2.5 py-1.5 rounded bg-red-900/60 hover:bg-red-800 text-red-200 text-xs flex items-center gap-1 cursor-pointer"
           >
-            <Trash2 size={12} /> Löschen
+            <Trash2 size={12} /> {t('backstage.home.row_delete')}
           </button>
         )}
         <button
@@ -393,7 +393,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
           disabled={busy !== null || !form.host.trim()}
           className="px-2.5 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] disabled:opacity-50 text-xs flex items-center gap-1 cursor-pointer"
         >
-          <Wifi size={12} /> {busy === 'test' ? 'Teste...' : 'Verbindung testen'}
+          <Wifi size={12} /> {busy === 'test' ? t('toolButtons.testing') : t('ftp_deploy.test_conn')}
         </button>
         <button
           type="button"
@@ -401,7 +401,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
           disabled={busy !== null || !form.host.trim()}
           className="px-2.5 py-1.5 rounded bg-sky-700 hover:bg-sky-600 disabled:opacity-50 text-white text-xs flex items-center gap-1 cursor-pointer"
         >
-          <Database size={12} /> {busy === 'inspect' ? 'Lade Schema...' : 'Tabellen laden'}
+          <Database size={12} /> {busy === 'inspect' ? t('toolButtons.loadingSchema') : t('toolButtons.loadTables')}
         </button>
         {schema.length > 0 && (
           <button
@@ -410,7 +410,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
             disabled={busy !== null || selectedTables.length === 0}
             className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
           >
-            <Download size={12} /> In .dbsp importieren ({selectedTables.length})
+            <Download size={12} /> {t('toolButtons.importDbsp', { n: selectedTables.length })}
           </button>
         )}
       </div>
@@ -472,7 +472,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
             disabled={busy !== null || !form.host.trim()}
             className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
           >
-            <Play size={12} /> {busy === 'query' ? 'Läuft...' : 'SQL ausführen'}
+            <Play size={12} /> {busy === 'query' ? t('small_mod.scheduler.trigger_running') : t('tools.onlineDb.runSql')}
           </button>
         </div>
         <textarea

@@ -54,9 +54,9 @@ export const LiveDatabaseSyncStep1Connect: React.FC<LiveDatabaseSyncStep1Connect
         <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Synchronisations-Richtung (Zweibahnstraße)</label>
         <div className="grid grid-cols-3 gap-2">
           {[
-            { id: 'bidirectional', label: '🔄 2-Wege-Sync', desc: 'Beidseitiger Abgleich (IndexedDB ↔ Live SQL)' },
-            { id: 'download', label: '📥 Download (Live ➔ IndexedDB)', desc: 'Live SQL-Tabellen lokal importieren' },
-            { id: 'upload', label: '📤 Upload (IndexedDB ➔ Live)', desc: 'Lokale Tabellen auf SQL Server anlegen' }
+            { id: 'bidirectional', label: t('toolButtons.syncBoth'), desc: t('toolButtons.syncBothDesc') },
+            { id: 'download', label: t('toolButtons.syncDown'), desc: t('toolButtons.syncDownDesc') },
+            { id: 'upload', label: t('toolButtons.syncUp'), desc: t('toolButtons.syncUpDesc') }
           ].map((mode) => (
             <button
               type="button"
@@ -83,7 +83,7 @@ export const LiveDatabaseSyncStep1Connect: React.FC<LiveDatabaseSyncStep1Connect
             { id: 'postgresql', label: 'PostgreSQL', color: 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20' },
             { id: 'mysql', label: 'MySQL', color: 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20' },
             { id: 'mssql', label: 'SQL Server', color: 'border-red-500 text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-950/20' },
-            { id: 'sqlite', label: 'SQLite (File)', color: 'border-amber-500 text-amber-600 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/20' }
+            { id: 'sqlite', label: t('toolButtons.sqliteFile'), color: 'border-amber-500 text-amber-600 dark:text-amber-400 bg-amber-50/50 dark:bg-amber-950/20' }
           ].map((db) => (
             <button
               type="button"
@@ -206,7 +206,7 @@ export const LiveDatabaseSyncStep1Connect: React.FC<LiveDatabaseSyncStep1Connect
           className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition disabled:opacity-50 text-xs"
         >
           <Play size={13} className="fill-white" />
-          <span>Verbindung testen & Scan starten</span>
+          <span>{t('toolButtons.testConnectionAndScan')}</span>
         </button>
       </div>
     </div>

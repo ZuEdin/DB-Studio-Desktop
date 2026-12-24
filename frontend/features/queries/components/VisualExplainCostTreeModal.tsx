@@ -70,7 +70,7 @@ export const VisualExplainCostTreeModal: React.FC<VisualExplainCostTreeModalProp
             <Cpu size={20} className="text-amber-400" />
             <h3 className="font-bold text-base">{t('queries_ex.visual_explain.title')}</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>

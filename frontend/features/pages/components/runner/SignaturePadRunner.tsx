@@ -64,7 +64,7 @@ export const SignaturePadRunner: React.FC<{ props?: Record<string, any> }> = ({ 
             onClick={clearCanvas}
             className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1"
           >
-            <RotateCcw size={12} /> Zurücksetzen
+            <RotateCcw size={12} /> {t('ribbonButtons.reset')}
           </button>
         </div>
       </div>

@@ -49,7 +49,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.auth_methods_desc'),
               icon: <Key size={14} className="text-emerald-600" />,
               onClick: () => onAction('open_security_auth'),
-              badge: 'Auth',
+              badge: t('ribbonButtons.auth'),
               badgeColor: 'emerald'
             },
             {
@@ -58,7 +58,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.win_ad_desc'),
               icon: <Server size={14} className="text-blue-600" />,
               onClick: () => onAction('open_security_ad'),
-              badge: 'AD/LDAP',
+              badge: t('ribbonButtons.adLdap'),
               badgeColor: 'blue'
             },
             {
@@ -67,7 +67,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.session_track_desc'),
               icon: <UserCheck size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_auth'),
-              badge: 'Session',
+              badge: t('ribbonButtons.session'),
               badgeColor: 'indigo'
             },
             {
@@ -76,7 +76,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.auth_forms_desc'),
               icon: <UserCog size={14} className="text-amber-600" />,
               onClick: () => onAction('open_security_auth'),
-              badge: 'UI',
+              badge: t('ribbonButtons.ui'),
               badgeColor: 'amber'
             }
           ]}
@@ -99,7 +99,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.crud_matrix_desc'),
               icon: <ShieldCheck size={14} className="text-emerald-600" />,
               onClick: () => onAction('open_security_matrix'),
-              badge: 'Matrix',
+              badge: t('ribbonButtons.matrix'),
               badgeColor: 'emerald'
             },
             {
@@ -108,7 +108,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.roles_def_desc'),
               icon: <Users size={14} className="text-blue-600" />,
               onClick: () => onAction('open_security_roles'),
-              badge: 'sys_roles',
+              badge: t('ribbonButtons.sysRoles'),
               badgeColor: 'blue'
             },
             {
@@ -117,7 +117,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.group_perms_desc'),
               icon: <FolderLock size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_matrix'),
-              badge: 'RBAC',
+              badge: t('ribbonButtons.rbac'),
               badgeColor: 'indigo'
             },
             {
@@ -126,7 +126,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.reset_rbac_desc'),
               icon: <RotateCcw size={14} className="text-rose-600" />,
               onClick: () => onAction('open_security_roles'),
-              badge: 'Reset',
+              badge: t('ribbonButtons.reset'),
               badgeColor: 'rose'
             }
           ]}
@@ -149,7 +149,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.rls_sep_desc'),
               icon: <ShieldAlert size={14} className="text-rose-600" />,
               onClick: () => onAction('open_security_rls'),
-              badge: 'RLS',
+              badge: t('ribbonButtons.rls'),
               badgeColor: 'rose'
             },
             {
@@ -158,7 +158,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.rls_sql_desc'),
               icon: <Database size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_rls'),
-              badge: 'SQL DDL',
+              badge: t('ribbonButtons.sqlDdl'),
               badgeColor: 'indigo'
             },
             {
@@ -167,7 +167,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.rls_guards_desc'),
               icon: <FileCode size={14} className="text-teal-600" />,
               onClick: () => onAction('open_security_rls'),
-              badge: 'Guards',
+              badge: t('ribbonButtons.guards'),
               badgeColor: 'teal'
             }
           ]}
@@ -190,7 +190,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.audit_timeline_desc'),
               icon: <History size={14} className="text-purple-600" />,
               onClick: () => onAction('open_audit_trail'),
-              badge: 'Audit',
+              badge: t('ribbonButtons.audit'),
               badgeColor: 'purple'
             },
             {
@@ -199,7 +199,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.audit_tt_desc'),
               icon: <RotateCcw size={14} className="text-blue-600" />,
               onClick: () => onAction('open_audit_trail'),
-              badge: 'Time-Travel',
+              badge: t('ribbonButtons.timeTravel'),
               badgeColor: 'blue'
             },
             {
@@ -208,7 +208,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.audit_export_desc'),
               icon: <FileCode size={14} className="text-emerald-600" />,
               onClick: () => onAction('open_audit_trail'),
-              badge: 'Export',
+              badge: t('ribbonButtons.export'),
               badgeColor: 'emerald'
             }
           ]}
@@ -237,7 +237,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.scripts_sql_desc'),
               icon: <Database size={14} className="text-blue-600" />,
               onClick: () => onAction('open_security_scripts'),
-              badge: 'DDL',
+              badge: t('ribbonButtons.ddl'),
               badgeColor: 'blue'
             },
             {
@@ -246,7 +246,7 @@ export const SecurityTab: React.FC<SecurityTabProps> = ({ onAction }) => {
               description: t('security_ribbon.scripts_mw_desc'),
               icon: <FileCode size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_security_scripts'),
-              badge: 'Backend',
+              badge: t('ribbonButtons.backend'),
               badgeColor: 'indigo'
             }
           ]}

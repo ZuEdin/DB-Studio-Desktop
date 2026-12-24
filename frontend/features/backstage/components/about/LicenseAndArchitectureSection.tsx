@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -5,6 +6,7 @@ import { Copy, Check, Download, ShieldAlert, Award, FileText } from 'lucide-reac
 import licenseMd from '../../../../../LICENSE.md?raw';
 
 export const LicenseAndArchitectureSection: React.FC = () => {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -72,7 +74,7 @@ export const LicenseAndArchitectureSection: React.FC = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#333334] hover:bg-[#3f3f41] border border-[#4a4a4d] text-xs font-medium text-neutral-200 transition-colors cursor-pointer"
           >
             {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-            <span>{copied ? 'Kopiert!' : 'LICENSE.md kopieren'}</span>
+            <span>{copied ? t('tables.common.copied') : t('sharedBtns.copyLicenseMd')}</span>
           </button>
 
           <button
@@ -81,7 +83,7 @@ export const LicenseAndArchitectureSection: React.FC = () => {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition-colors cursor-pointer"
           >
             <Download size={13} />
-            <span>LICENSE.md speichern</span>
+            <span>{t('sharedBtns.saveLicenseMd')}</span>
           </button>
         </div>
       </div>

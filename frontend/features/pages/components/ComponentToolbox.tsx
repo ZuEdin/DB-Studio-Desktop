@@ -54,11 +54,11 @@ export const ComponentToolbox: React.FC<ComponentToolboxProps> = ({ onOpenTempla
               <FolderPlus size={15} />
             </div>
             <div>
-              <div className="text-xs font-bold text-indigo-950 dark:text-indigo-300 group-hover:text-indigo-600 transition">Vorlagen & Presets</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Master-Detail, Dashboard, etc.</div>
+              <div className="text-xs font-bold text-indigo-950 dark:text-indigo-300 group-hover:text-indigo-600 transition">{t('page_design_ribbon.group_presets')}</div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('pageButtons.masterDetailDashboardsAndMore')}</div>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-full border border-indigo-100 dark:border-indigo-800">Neu</span>
+          <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-full border border-indigo-100 dark:border-indigo-800">{t('backstage.nav.new')}</span>
         </button>
       )}
 
@@ -438,9 +438,9 @@ export const ComponentToolbox: React.FC<ComponentToolboxProps> = ({ onOpenTempla
                 type="button"
                 onClick={() => ui.setCurrentView({ type: 'custom_component_designer' })}
                 className="text-[10px] text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 font-bold flex items-center gap-0.5"
-                title="Neue Custom Component erstellen"
+                title={t('pageButtons.createCustomComponent')}
             >
-                <Plus size={10} /> Neu
+                <Plus size={10} /> {t('backstage.nav.new')}
             </button>
         </div>
         

@@ -36,7 +36,7 @@ export const FileTab: React.FC<FileTabProps> = ({ onAction, currentDbType }) => 
         onClick={() => onAction('close_project')}
       >
         <X className="w-8 h-8 mb-1" />
-        <span className="text-xs">Projekt schließen</span>
+        <span className="text-xs">{t('ribbonButtons.closeProject')}</span>
       </div>
 
       <div className="flex gap-1 border-l border-r border-slate-300 dark:border-slate-700 px-2 h-12 items-center">
@@ -44,7 +44,7 @@ export const FileTab: React.FC<FileTabProps> = ({ onAction, currentDbType }) => 
             onClick={undo} 
             disabled={history?.past.length === 0}
             className="p-2 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded disabled:text-slate-300 dark:disabled:text-slate-600 text-slate-700 dark:text-slate-200 cursor-pointer disabled:cursor-not-allowed transition-colors" 
-            title="Undo (Ctrl+Z)"
+            title={t('ribbonButtons.undoCtrlZ')}
           >
               <Undo size={20} />
           </button>
@@ -52,7 +52,7 @@ export const FileTab: React.FC<FileTabProps> = ({ onAction, currentDbType }) => 
             onClick={redo} 
             disabled={history?.future.length === 0}
             className="p-2 hover:bg-slate-200/70 dark:hover:bg-slate-800 rounded disabled:text-slate-300 dark:disabled:text-slate-600 text-slate-700 dark:text-slate-200 cursor-pointer disabled:cursor-not-allowed transition-colors" 
-            title="Redo (Ctrl+Y)"
+            title={t('ribbonButtons.redoCtrlY')}
           >
               <Redo size={20} />
           </button>
@@ -63,7 +63,7 @@ export const FileTab: React.FC<FileTabProps> = ({ onAction, currentDbType }) => 
         onClick={() => onAction('open_app_info')}
       >
         <Info className="w-8 h-8 text-slate-500 dark:text-slate-400 mb-1" />
-        <span className="text-xs">Info / Über</span>
+        <span className="text-xs">{t('ribbonButtons.about')}</span>
       </div>
 
       <div className="flex flex-col justify-center text-sm text-slate-600 dark:text-slate-300 ml-2 border-l border-slate-300 dark:border-slate-700 pl-4">

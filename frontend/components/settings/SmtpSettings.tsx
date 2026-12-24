@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, Mail, Save, Server, ShieldCheck } from 'lucide-react';
 import { getApiUrl } from '../../stores/useConfigStore';
@@ -17,6 +18,7 @@ interface SmtpFormState {
 }
 
 export const SmtpSettings: React.FC = () => {
+  const { t } = useTranslation();
   const ui = useUIStore();
   const [form, setForm] = useState<SmtpFormState>({
     enabled: false,
@@ -282,7 +284,7 @@ export const SmtpSettings: React.FC = () => {
           className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 font-semibold flex items-center gap-1.5"
         >
           {isTesting ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />}
-          <span>Verbindung testen</span>
+          <span>{t('ftp_deploy.test_conn')}</span>
         </button>
         <button
           type="submit"
@@ -290,7 +292,7 @@ export const SmtpSettings: React.FC = () => {
           className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5"
         >
           {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-          <span>SMTP speichern</span>
+          <span>{t('sharedBtns.saveSmtp')}</span>
         </button>
       </div>
     </form>

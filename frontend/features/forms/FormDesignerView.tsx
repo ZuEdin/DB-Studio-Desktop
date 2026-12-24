@@ -335,7 +335,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                     onClick={handleUndo}
                     disabled={undoStack.length === 0}
                     className="p-1.5 rounded text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer"
-                    title="Rückgängig (Strg+Z)"
+                    title={t('ribbonButtons.undoCtrlZ')}
                   >
                     <Undo2 size={14} />
                   </button>
@@ -344,7 +344,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                     onClick={handleRedo}
                     disabled={redoStack.length === 0}
                     className="p-1.5 rounded text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer"
-                    title="Wiederholen (Strg+Y)"
+                    title={t('ribbonButtons.redoCtrlY')}
                   >
                     <Redo2 size={14} />
                   </button>
@@ -356,7 +356,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                     type="button"
                     onClick={() => setPreviewViewport('desktop')}
                     className={`p-1.5 rounded cursor-pointer ${previewViewport === 'desktop' ? 'bg-indigo-600 text-white' : 'text-white/70 hover:text-white'}`}
-                    title="Desktop-Ansicht (100%)"
+                    title={t('formButtons.desktopView100')}
                   >
                     <Monitor size={14} />
                   </button>
@@ -364,7 +364,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                     type="button"
                     onClick={() => setPreviewViewport('tablet')}
                     className={`p-1.5 rounded cursor-pointer ${previewViewport === 'tablet' ? 'bg-indigo-600 text-white' : 'text-white/70 hover:text-white'}`}
-                    title="Tablet-Ansicht (768px)"
+                    title={t('formButtons.tabletView768Px')}
                   >
                     <Tablet size={14} />
                   </button>
@@ -372,7 +372,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                     type="button"
                     onClick={() => setPreviewViewport('mobile')}
                     className={`p-1.5 rounded cursor-pointer ${previewViewport === 'mobile' ? 'bg-indigo-600 text-white' : 'text-white/70 hover:text-white'}`}
-                    title="Mobil-Ansicht (390px)"
+                    title={t('formButtons.mobileView390Px')}
                   >
                     <Smartphone size={14} />
                   </button>
@@ -383,7 +383,7 @@ export const FormDesignerView: React.FC<FormDesignerViewProps> = ({
                   type="button"
                   onClick={() => setShowGridOverlay((v) => !v)}
                   className={`p-1.5 rounded text-xs flex items-center gap-1 cursor-pointer ${showGridOverlay ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-white/80 hover:text-white'}`}
-                  title="12-Spalten-Raster ein-/ausblenden"
+                  title={t('formButtons.toggle12ColumnGrid')}
                 >
                   <Grid3X3 size={14} />
                 </button>

@@ -280,7 +280,7 @@ export const RunnerWindowView: React.FC = () => {
             type="button"
             onClick={() => void handleRestart()}
             disabled={!progress.targetDir || restarting}
-            title={exited ? 'Anwendung erneut starten' : t('small_mod.runner.restart_title')}
+            title={exited ? t('sharedBtns.restartApplication') : t('small_mod.runner.restart_title')}
             className={`px-2.5 py-1.5 rounded text-white text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${
               exited ? 'bg-emerald-600 hover:bg-emerald-500 font-semibold' : 'bg-indigo-600/90 hover:bg-indigo-500'
             }`}
@@ -290,7 +290,7 @@ export const RunnerWindowView: React.FC = () => {
             ) : (
               <RotateCcw size={12} className={restarting ? 'animate-spin' : ''} />
             )}
-            <span>{exited ? 'Erneut starten' : t('small_mod.runner.restart_btn')}</span>
+            <span>{exited ? t('sharedBtns.restart') : t('small_mod.runner.restart_btn')}</span>
           </button>
 
           <button
@@ -379,7 +379,7 @@ export const RunnerWindowView: React.FC = () => {
                     className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <ExternalLink size={13} />
-                    <span>Swagger / API öffnen (Port {progress.port})</span>
+                    <span>{t('sharedBtns.openSwaggerApiPort')} {progress.port})</span>
                   </button>
                 )}
                 <button
@@ -388,7 +388,7 @@ export const RunnerWindowView: React.FC = () => {
                   className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Terminal size={13} />
-                  <span>{showLogs ? 'Live-Logs ausblenden' : 'Live-Logs anzeigen'}</span>
+                  <span>{showLogs ? t('sharedBtns.hideLiveLogs') : t('sharedBtns.showLiveLogs')}</span>
                 </button>
               </div>
             </div>
@@ -431,7 +431,7 @@ export const RunnerWindowView: React.FC = () => {
                     className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
                     <Play size={15} />
-                    <span>{restarting ? 'Starte...' : 'Erneut starten'}</span>
+                    <span>{restarting ? t('sharedBtns.starting') : t('sharedBtns.restart')}</span>
                   </button>
                 </div>
               ) : (

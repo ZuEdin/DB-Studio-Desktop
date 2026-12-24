@@ -138,7 +138,7 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
               <p className="text-sm text-slate-500">{t('tables.mock_generator.subtitle_prefix')} <span className="font-semibold">&quot;{table.name}&quot;</span></p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full text-slate-500 transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full text-slate-500 transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -182,10 +182,10 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
                     <div className="flex justify-between items-center bg-slate-800 text-slate-200 px-4 py-2 rounded-t-lg">
                         <span className="text-xs font-mono">{table.name}_mock.{format}</span>
                         <div className="flex gap-2">
-                            <button onClick={handleCopy} className="hover:text-white p-1 rounded transition-colors">
+                            <button title={t('tables.common.copy')} onClick={handleCopy} className="hover:text-white p-1 rounded transition-colors">
                                 {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
                             </button>
-                            <button onClick={handleDownload} className="hover:text-white p-1 rounded transition-colors">
+                            <button title={t('sharedBtns.download')} onClick={handleDownload} className="hover:text-white p-1 rounded transition-colors">
                                 <Download size={14} />
                             </button>
                         </div>

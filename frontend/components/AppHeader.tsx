@@ -221,8 +221,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
                     }}
                     title={
                       store.backendConfig?.onlineLiveMode
-                        ? 'Klicken, um auf lokalen .dbsp-Modus umzuschalten'
-                        : 'Klicken, um direkt mit dem verknüpften Online-Server zu verbinden'
+                        ? t('sharedBtns.switchToLocalDbspMode')
+                        : t('sharedBtns.connectToTheLinkedServer')
                     }
                     className={`rounded px-2 py-0.5 flex items-center gap-1 text-[9px] font-bold border cursor-pointer transition-colors ${
                       store.backendConfig?.onlineLiveMode
@@ -231,7 +231,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
                     }`}
                   >
                     <span>
-                      {store.backendConfig?.onlineLiveMode ? 'LIVE ONLINE' : 'LOKAL (.DBSP) · Verbinden'}
+                      {store.backendConfig?.onlineLiveMode ? t('sharedBtns.online') : t('sharedBtns.localDbspConnect')}
                     </span>
                   </button>
                 )}
@@ -289,7 +289,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
                             </span>
                             <span className="text-slate-400 text-[9px] truncate mt-0.5">{user.email || user.role}</span>
                         </div>
-                        {isAdmin() && <span title="Administrator"><Shield size={10} className="text-amber-400 shrink-0" /></span>}
+                        {isAdmin() && <span title={t('sharedBtns.administrator')}><Shield size={10} className="text-amber-400 shrink-0" /></span>}
                         <ChevronDown size={11} className={`text-slate-400 transition-transform shrink-0 ${userMenuOpen ? 'rotate-180' : ''}`} />
                      </button>
                      

@@ -271,7 +271,7 @@ export const MultiFormatSmartImportWizard: React.FC<MultiFormatSmartImportWizard
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -326,9 +326,9 @@ export const MultiFormatSmartImportWizard: React.FC<MultiFormatSmartImportWizard
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <Plus size={14} className="text-blue-600" /> Neue Tabelle erstellen
+                      <Plus size={14} className="text-blue-600" /> {t('toolButtons.createNewTable')}
                     </div>
-                    <span className="text-[11px] font-normal text-slate-400">Automatische Schema-Generierung</span>
+                    <span className="text-[11px] font-normal text-slate-400">{t('toolButtons.automaticSchemaGeneration')}</span>
                   </button>
 
                   <button
@@ -341,9 +341,9 @@ export const MultiFormatSmartImportWizard: React.FC<MultiFormatSmartImportWizard
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <Database size={14} className="text-emerald-600" /> In bestehende Tabelle
+                      <Database size={14} className="text-emerald-600" /> {t('toolButtons.intoExistingTable')}
                     </div>
-                    <span className="text-[11px] font-normal text-slate-400">An vorhandene Tabelle anfügen</span>
+                    <span className="text-[11px] font-normal text-slate-400">{t('toolButtons.appendToExistingTable')}</span>
                   </button>
                 </div>
 
@@ -468,7 +468,7 @@ export const MultiFormatSmartImportWizard: React.FC<MultiFormatSmartImportWizard
             onClick={step === 2 ? () => setStep(1) : onClose}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
           >
-            {step === 2 ? 'Zurück' : 'Abbrechen'}
+            {step === 2 ? t('sharedBtns.back') : t('backstage.new_modal.cancel')}
           </button>
 
           {step === 2 && (
@@ -478,7 +478,7 @@ export const MultiFormatSmartImportWizard: React.FC<MultiFormatSmartImportWizard
               className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md flex items-center gap-2 transition-all"
             >
               <CheckCircle2 size={15} />
-              {importMode === 'new_table' ? 'Tabelle jetzt erstellen & importieren' : 'Daten jetzt importieren'}
+              {importMode === 'new_table' ? t('toolButtons.createTableAndImport') : t('toolButtons.importDataNow')}
             </button>
           )}
         </div>

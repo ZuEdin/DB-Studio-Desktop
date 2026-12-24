@@ -130,7 +130,7 @@ export const PluginRibbonExtensions: React.FC<PluginRibbonExtensionsProps> = ({
               icon={renderPluginIcon(button.icon, 18)}
               label={button.label}
               size={button.size === 'large' ? 'large' : 'normal'}
-              title={button.tooltip || `${plugin.name} (v${plugin.version})`}
+              title={button.tooltip || t('ribbonButtons.pluginVersion', { name: plugin.name, version: plugin.version })}
               onClick={() => executePluginButton(plugin, button)}
             />
           ))}

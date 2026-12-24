@@ -156,7 +156,7 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
           onClick={() => setShowCalculator(!showCalculator)}
           className="text-[10px] font-bold text-slate-600 dark:text-slate-400 hover:text-blue-600 flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded cursor-pointer"
         >
-          <Calculator size={11} /> {showCalculator ? 'Ausblenden' : 'Steuer & VOB/B Vorschau'}
+          <Calculator size={11} /> {showCalculator ? t('formButtons.hide') : t('formButtons.taxAndVobBPreview')}
         </button>
       </div>
 
@@ -196,7 +196,7 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
                       ? 'bg-red-600 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
                   }`}
-                  title="Österreich (20%, 10%, 13%, 0%)"
+                  title={t('formButtons.austria2010130')}
                 >
                   🇦🇹 AT (20%)
                 </button>
@@ -213,7 +213,7 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
                       ? 'bg-blue-600 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
                   }`}
-                  title="Deutschland (19%, 7%, 0%)"
+                  title={t('formButtons.germany1970')}
                 >
                   🇩🇪 DE (19%)
                 </button>
@@ -230,7 +230,7 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
                       ? 'bg-red-700 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
                   }`}
-                  title="Schweiz (8.1%, 2.6%, 3.8%)"
+                  title={t('formButtons.switzerland81263')}
                 >
                   🇨🇭 CH (8.1%)
                 </button>
@@ -248,9 +248,9 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
                         ? 'bg-emerald-600 text-white shadow-xs'
                         : 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-50'
                     }`}
-                    title="Aus Tabelle 'Steuersaetze'"
+                    title={t('formButtons.fromTableSteuersaetze')}
                   >
-                    <Database size={10} /> DB-Tabelle ({tableTaxRates.length})
+                    <Database size={10} /> {t('formButtons.dbTable', { n: tableTaxRates.length })}
                   </button>
                 )}
 
@@ -264,9 +264,9 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
                       ? 'bg-amber-600 text-white shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100'
                   }`}
-                  title="Eigenen Steuersatz eingeben"
+                  title={t('formButtons.enterCustomTaxRate')}
                 >
-                  Manuell %
+                  {t('formButtons.manual')}
                 </button>
               </div>
             </div>
@@ -277,9 +277,9 @@ export const CurrencyCalculationWidget: React.FC<CurrencyCalculationWidgetProps>
                 type="button"
                 onClick={handleCreateTaxRatesTable}
                 className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.5 rounded"
-                title="Erstellt die Tabelle 'Steuersaetze' direkt in Ihrer Projektdatenbank"
+                title={t('formButtons.createTheSteuersaetzeTableInThis')}
               >
-                <PlusCircle size={11} /> Tabelle "Steuersätze" anlegen
+                <PlusCircle size={11} /> {t('formButtons.createTaxRatesTable')}
               </button>
             )}
             {createdSuccess && (

@@ -59,7 +59,7 @@ export const CalculatedFormulaSection: React.FC<CalculatedFormulaSectionProps> =
                   onPropertyChange('calculationFormula', current ? `${current} [${f.name}]` : `[${f.name}]`);
                 }}
                 className="px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 rounded text-[10px] font-mono transition-colors"
-                title={`Feld [${f.name}] an Formel anhängen`}
+                title={t('formButtons.appendField', { field: f.name })}
               >
                 + [{f.name}]
               </button>
@@ -102,7 +102,7 @@ export const CalculatedFormulaSection: React.FC<CalculatedFormulaSectionProps> =
                         );
                       }}
                       className="text-[9px] bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-1.5 py-0.5 rounded font-mono"
-                      title={`Zeilenanzahl von ${sub.name} zählen`}
+                      title={t('formButtons.countRows', { table: sub.name })}
                     >
                       + COUNT({subName})
                     </button>
@@ -121,7 +121,7 @@ export const CalculatedFormulaSection: React.FC<CalculatedFormulaSectionProps> =
                           );
                         }}
                         className="text-[9px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-1 py-0.5 rounded font-mono"
-                        title={`Summe von ${subName}.${nf.name}`}
+                        title={t('formButtons.sumField', { field: `${subName}.${nf.name}` })}
                       >
                         + SUM({subName}.{nf.name})
                       </button>
@@ -139,7 +139,7 @@ export const CalculatedFormulaSection: React.FC<CalculatedFormulaSectionProps> =
                           );
                         }}
                         className="text-[9px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-1 py-0.5 rounded font-mono"
-                        title={`Durchschnitt von ${subName}.${nf.name}`}
+                        title={t('formButtons.avgField', { field: `${subName}.${nf.name}` })}
                       >
                         + AVG({subName}.{nf.name})
                       </button>
@@ -158,13 +158,13 @@ export const CalculatedFormulaSection: React.FC<CalculatedFormulaSectionProps> =
         </label>
         <div className="grid grid-cols-1 gap-1 max-h-36 overflow-y-auto pr-0.5">
           {[
-            { label: '🎂 Alter: AGE([Geburtsdatum])', formula: 'AGE([Geburtsdatum])' },
-            { label: '🧮 Multiplikation: [Preis] * [Menge]', formula: '[Preis] * [Menge]' },
-            { label: "👤 Text: CONCAT([Vorname], ' ', [Nachname])", formula: "CONCAT([Vorname], ' ', [Nachname])" },
-            { label: '🏷️ MwSt / Brutto: ROUND([Netto] * 1.19, 2)', formula: 'ROUND([Netto] * 1.19, 2)' },
-            { label: '🔀 Bedingung: IIF([Menge] > 10, Rabatt, Normal)', formula: 'IIF([Menge] > 10, [Preis] * 0.9, [Preis])' },
-            { label: '📊 Subform Summe: SUM([Positionen.Gesamtpreis])', formula: 'SUM([Positionen.Gesamtpreis])' },
-            { label: "📅 Tage: DATEDIFF('day', [Startdatum], [Enddatum])", formula: "DATEDIFF('day', [Startdatum], [Enddatum])" },
+            { label: '🎂 ' + t('formButtons.age'), formula: 'AGE([Geburtsdatum])' },
+            { label: '🧮 ' + t('formButtons.multiply'), formula: '[Preis] * [Menge]' },
+            { label: '👤 ' + t('formButtons.CONCAT'), formula: "CONCAT([Vorname], ' ', [Nachname])" },
+            { label: '🏷️ ' + t('formButtons.gross'), formula: 'ROUND([Netto] * 1.19, 2)' },
+            { label: '🔀 ' + t('formButtons.IF'), formula: 'IIF([Menge] > 10, [Preis] * 0.9, [Preis])' },
+            { label: '📊 ' + t('formButtons.SUM'), formula: 'SUM([Positionen.Gesamtpreis])' },
+            { label: '📅 ' + t('formButtons.DATEDIF'), formula: "DATEDIFF('day', [Startdatum], [Enddatum])" },
           ].map((preset) => (
             <button
               key={preset.formula}
@@ -172,7 +172,7 @@ export const CalculatedFormulaSection: React.FC<CalculatedFormulaSectionProps> =
               onClick={() => onPropertyChange('calculationFormula', preset.formula)}
               className="text-left px-2 py-1 bg-white hover:bg-amber-100 border border-amber-200 rounded text-[11px] font-mono text-amber-900 transition-colors"
             >
-              {preset.label}
+              {preset.label} · {preset.formula}
             </button>
           ))}
         </div>

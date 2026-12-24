@@ -90,7 +90,7 @@ export const ReportEmailModal: React.FC<ReportEmailModalProps> = ({
             <Mail size={18} className="text-blue-400" />
             <span>{t('reports.emailModal.title')}</span>
           </div>
-          <button
+          <button title={t('reports.close')}
             onClick={onClose}
             className="text-slate-400 hover:text-white text-xs font-bold px-2 py-1 rounded"
           >

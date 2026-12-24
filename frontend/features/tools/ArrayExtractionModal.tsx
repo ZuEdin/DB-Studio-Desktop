@@ -118,7 +118,7 @@ export const ArrayExtractionModal: React.FC<ArrayExtractionModalProps> = ({ pare
                 Wandelt das Array <strong>"{arrayColumn}"</strong> in eine eigene relationale Tabelle um.
             </p>
           </div>
-          <button onClick={onClose} className="text-indigo-300 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-indigo-300 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -167,9 +167,9 @@ export const ArrayExtractionModal: React.FC<ArrayExtractionModalProps> = ({ pare
         </div>
 
         <div className="p-5 bg-white border-t border-slate-200 flex justify-end gap-2 shrink-0">
-            <button onClick={onClose} className="px-4 py-2 border rounded text-slate-600 hover:bg-slate-50">Abbrechen</button>
+            <button onClick={onClose} className="px-4 py-2 border rounded text-slate-600 hover:bg-slate-50">{t('backstage.new_modal.cancel')}</button>
             <button onClick={handleSave} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded font-bold shadow-md flex items-center gap-2">
-                <Save size={18}/> Als Tabelle speichern
+                <Save size={18}/> {t('toolButtons.saveAsTable')}
             </button>
         </div>
 

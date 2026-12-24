@@ -88,7 +88,7 @@ export const DashboardDesigner: React.FC<DashboardDesignerProps> = ({ report, ta
                     className="w-full pl-3 pr-8 py-1.5 bg-slate-50 border border-slate-300 rounded text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium" 
                 />
                 {globalFilter && (
-                    <button onClick={() => setGlobalFilter('')} className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 text-[10px] font-bold">
+                    <button title={t('reports.dashboardDesigner.clearFilter')} onClick={() => setGlobalFilter('')} className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 text-[10px] font-bold">
                         ✕
                     </button>
                 )}

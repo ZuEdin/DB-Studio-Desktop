@@ -222,7 +222,7 @@ export const TableViewPreview: React.FC<TableViewPreviewProps> = ({
                           </span>
                         ) : elem.type === 'button' ? (
                           <button disabled className="mt-1 px-3 py-1 bg-indigo-600/70 text-white text-[10px] rounded hover:bg-indigo-700/70 font-semibold pointer-events-none opacity-80 uppercase">
-                            {String(val ?? elem.label ?? 'CTA Button')}
+                            {String(val ?? elem.label ?? t('pageButtons.actionButton'))}
                           </button>
                         ) : (
                           <span className="dark:text-slate-200">{String(val ?? '-')}</span>

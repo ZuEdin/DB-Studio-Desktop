@@ -34,7 +34,7 @@ export const CardElementBuilder: React.FC<CardElementBuilderProps> = ({
           className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded hover:bg-indigo-100 transition"
         >
           <Plus size={12} />
-          <span>Element</span>
+          <span>{t('pageButtons.element')}</span>
         </button>
       </div>
 
@@ -58,7 +58,7 @@ export const CardElementBuilder: React.FC<CardElementBuilderProps> = ({
                   }}
                   disabled={idx === 0}
                   className="p-1 hover:bg-slate-200 rounded text-slate-400 disabled:opacity-25"
-                  title="Nach oben"
+                  title={t('navigation.tree.move_up')}
                 >
                   <ArrowUpDown size={11} />
                 </button>
@@ -72,7 +72,7 @@ export const CardElementBuilder: React.FC<CardElementBuilderProps> = ({
                   }}
                   disabled={idx === configObj.cardTemplate.length - 1}
                   className="p-1 hover:bg-slate-200 rounded text-slate-400 disabled:opacity-25"
-                  title="Nach unten"
+                  title={t('navigation.tree.move_down')}
                 >
                   <ArrowUpDown size={11} className="rotate-180" />
                 </button>
@@ -82,7 +82,7 @@ export const CardElementBuilder: React.FC<CardElementBuilderProps> = ({
                     updateVisualConfig({ cardTemplate: next });
                   }}
                   className="p-1 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded"
-                  title="Löschen"
+                  title={t('backstage.home.row_delete')}
                 >
                   <Trash2 size={11} />
                 </button>

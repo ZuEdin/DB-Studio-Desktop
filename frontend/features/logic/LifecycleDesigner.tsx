@@ -269,7 +269,7 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                             {states.map(s => (
                                 <div key={s} className="flex items-center gap-1.5 bg-purple-50 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300 px-2.5 py-1.5 rounded-lg border border-purple-100 dark:border-purple-900 text-xs font-bold font-mono">
                                     <span>{s}</span>
-                                    <button onClick={() => handleRemoveState(s)} className="text-purple-400 hover:text-red-500 font-normal">×</button>
+                                    <button title={t('sharedBtns.remove')} onClick={() => handleRemoveState(s)} className="text-purple-400 hover:text-red-500 font-normal">×</button>
                                 </div>
                             ))}
                         </div>
@@ -339,7 +339,7 @@ ${transitionsCheck || '        // Keine Transitionen konfiguriert'}
                                             <span className="ml-4 px-1.5 py-0.5 bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300 rounded text-[9px] font-bold">{t('small_mod.logic.role_badge', { role: tr.requiredRole })}</span>
                                         )}
                                     </div>
-                                    <button onClick={() => handleRemoveTransition(tr.id)} className="text-slate-400 hover:text-red-500 p-1">
+                                    <button title={t('sharedBtns.remove')} onClick={() => handleRemoveTransition(tr.id)} className="text-slate-400 hover:text-red-500 p-1">
                                         <Trash2 size={12}/>
                                     </button>
                                 </div>

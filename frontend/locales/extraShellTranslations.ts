@@ -1,4 +1,8 @@
 export const shellTranslationsFr = {
+  auth: {
+    login: "Se connecter",
+    logout: "Se déconnecter",
+  },
   ribbon_tabs: {
     home: 'Accueil',
     external: 'Données externes',
@@ -40,6 +44,9 @@ export const shellTranslationsFr = {
     all_desc: 'Tous les onglets et outils visibles'
   },
   workspace: {
+    detach_window_tooltip: "Ouvrir la vue active dans une fenêtre pour un deuxième écran",
+    detach_window: "Fenêtre distincte",
+    open_in_new_window: "Ouvrir dans une fenêtre distincte",
     dashboard: 'Tableau de bord',
     scope_default: 'Espace de travail',
     mode_design: 'Création',
@@ -155,6 +162,10 @@ export const shellTranslationsFr = {
     tickets_board: 'Tâches d’équipe & Tickets'
   },
   header: {
+    restore_window_multi: "{{count}} écrans détectés – restaurer la taille",
+    span_all_monitors: "{{count}} écrans détectés – agrandir sur tous les écrans",
+    restore_window_single: "1 écran détecté – restaurer la fenêtre",
+    maximize_window_single: "1 écran détecté – agrandir la fenêtre",
     rename_tooltip: 'Double-clic pour renommer',
     copilot_placeholder: 'Copilote IA : Question ou schéma...',
     copilot_ready: 'Prêt',
@@ -169,6 +180,10 @@ export const shellTranslationsFr = {
 };
 
 export const shellTranslationsIt = {
+  auth: {
+    login: "Accedi",
+    logout: "Esci",
+  },
   ribbon_tabs: {
     home: 'Home',
     external: 'Dati esterni',
@@ -210,6 +225,9 @@ export const shellTranslationsIt = {
     all_desc: 'Tutte le schede e gli strumenti visibili'
   },
   workspace: {
+    detach_window_tooltip: "Apri la vista attiva in una finestra per il secondo schermo",
+    detach_window: "Finestra separata",
+    open_in_new_window: "Apri in finestra separata",
     dashboard: 'Dashboard',
     scope_default: 'Area di lavoro',
     mode_design: 'Struttura',
@@ -325,6 +343,10 @@ export const shellTranslationsIt = {
     tickets_board: 'Attività & Ticket'
   },
   header: {
+    restore_window_multi: "{{count}} schermi rilevati – ripristina dimensioni",
+    span_all_monitors: "{{count}} schermi rilevati – ingrandisci su tutti gli schermi",
+    restore_window_single: "1 schermo rilevato – ripristina finestra",
+    maximize_window_single: "1 schermo rilevato – ingrandisci finestra",
     rename_tooltip: 'Doppio clic per rinominare',
     copilot_placeholder: 'AI Copilot: Domanda o schema...',
     copilot_ready: 'Pronto',
@@ -339,6 +361,10 @@ export const shellTranslationsIt = {
 };
 
 export const shellTranslationsBs = {
+  auth: {
+    login: "Prijavi se",
+    logout: "Odjavi se",
+  },
   ribbon_tabs: {
     home: 'Početna',
     external: 'Eksterni podaci',
@@ -380,6 +406,9 @@ export const shellTranslationsBs = {
     all_desc: 'Sve kartice i alati vidljivi'
   },
   workspace: {
+    detach_window_tooltip: "Otvori aktivni prikaz u prozoru za drugi ekran",
+    detach_window: "Zaseban prozor",
+    open_in_new_window: "Otvori u zasebnom prozoru",
     dashboard: 'Kontrolna tabla',
     scope_default: 'Radni prostor',
     mode_design: 'Dizajn',
@@ -495,6 +524,10 @@ export const shellTranslationsBs = {
     tickets_board: 'Timski zadaci & Tiketi'
   },
   header: {
+    restore_window_multi: "Otkriveno ekrana {{count}} – vrati veličinu prozora",
+    span_all_monitors: "Otkriveno ekrana {{count}} – proširi na sve ekrane",
+    restore_window_single: "Otkriven jedan ekran – vrati prozor",
+    maximize_window_single: "Otkriven jedan ekran – proširi prozor",
     rename_tooltip: 'Dvoklik za preimenovanje',
     copilot_placeholder: 'AI Copilot: Pitanje ili šema...',
     copilot_ready: 'Spremno',
@@ -509,6 +542,10 @@ export const shellTranslationsBs = {
 };
 
 export const shellTranslationsNo = {
+  auth: {
+    login: "Logg inn",
+    logout: "Logg ut",
+  },
   ribbon_tabs: {
     home: 'Hjem',
     external: 'Eksterne data',
@@ -550,6 +587,9 @@ export const shellTranslationsNo = {
     all_desc: 'Alle faner og verktøy synlige'
   },
   workspace: {
+    detach_window_tooltip: "Åpne aktiv visning i eget vindu for en ekstra skjerm",
+    detach_window: "Eget vindu",
+    open_in_new_window: "Åpne i eget vindu",
     dashboard: 'Dashbord',
     scope_default: 'Arbeidsområde',
     mode_design: 'Utforming',
@@ -665,6 +705,10 @@ export const shellTranslationsNo = {
     tickets_board: 'Teamoppgaver & Saker'
   },
   header: {
+    restore_window_multi: "{{count}} skjermer funnet – gjenopprett vindusstørrelse",
+    span_all_monitors: "{{count}} skjermer funnet – maksimer over alle skjermer",
+    restore_window_single: "Én skjerm funnet – gjenopprett vindu",
+    maximize_window_single: "Én skjerm funnet – maksimer vindu",
     rename_tooltip: 'Dobbeltklikk for å gi nytt navn',
     copilot_placeholder: 'AI Copilot: Spørsmål eller skjema...',
     copilot_ready: 'Klar',

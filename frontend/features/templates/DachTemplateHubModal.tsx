@@ -114,7 +114,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
             <X size={20} />
           </button>
         </div>

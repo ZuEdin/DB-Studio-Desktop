@@ -43,7 +43,7 @@ export const CalendarTopBar: React.FC<CalendarTopBarProps> = ({
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3 py-1 rounded-lg flex items-center gap-1 transition-colors shadow-xs"
           >
             <Plus size={13} />
-            Eintrag hinzufügen
+            {t('forms.view.addEntry')}
           </button>
         )}
         <span className="text-slate-400 dark:text-slate-600 font-mono text-[10px]">

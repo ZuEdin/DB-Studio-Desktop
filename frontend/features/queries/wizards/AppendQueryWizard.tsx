@@ -79,7 +79,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
             </h2>
             <p className="text-blue-100 text-sm mt-1">{t('queries_ex.append_wizard.subtitle')}</p>
           </div>
-          <button onClick={onClose} className="text-blue-200 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-blue-200 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>

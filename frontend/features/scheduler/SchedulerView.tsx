@@ -283,9 +283,9 @@ export const SchedulerView: React.FC<SchedulerViewProps> = ({
                         void minimizeToTray().catch(() => {});
                       }}
                       className="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
-                      title="Hauptfenster in Windows-Tray minimieren, Tokio-Jobs laufen weiter"
+                      title={t('sharedBtns.minimizeToTheWindowsTrayAnd')}
                     >
-                      In Tray minimieren
+                      {t('sharedBtns.minimizeToTray')}
                     </button>
                     <button
                       type="button"
@@ -308,7 +308,7 @@ export const SchedulerView: React.FC<SchedulerViewProps> = ({
                       }}
                       className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
                     >
-                      Job starten
+                      {t('sharedBtns.startJob')}
                     </button>
                   </div>
                 </div>
@@ -339,7 +339,7 @@ export const SchedulerView: React.FC<SchedulerViewProps> = ({
                             }}
                             className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer"
                           >
-                            Jetzt ausführen
+                            {t('sharedBtns.runNow')}
                           </button>
                           <button
                             type="button"
@@ -348,7 +348,7 @@ export const SchedulerView: React.FC<SchedulerViewProps> = ({
                             }}
                             className="px-2.5 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700 font-semibold cursor-pointer"
                           >
-                            Stoppen
+                            {t('local_git_backup.stop_btn')}
                           </button>
                         </div>
                       </div>

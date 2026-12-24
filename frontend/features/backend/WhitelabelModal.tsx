@@ -91,7 +91,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
             </h2>
             <p className="text-indigo-200 text-sm mt-1">{t('backend.whitelabel.subtitle')}</p>
           </div>
-          <button onClick={onClose} className="text-indigo-300 hover:text-white transition-colors">
+          <button title={t('backend.common.close')} onClick={onClose} className="text-indigo-300 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>

@@ -53,7 +53,7 @@ export const RoadmapCustomTaskForm: React.FC<RoadmapCustomTaskFormProps> = ({
             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors"
           >
             <Plus size={12} />
-            <span>Hinzufügen</span>
+            <span>{t('tables.field_props.add')}</span>
           </button>
         </div>
       </div>

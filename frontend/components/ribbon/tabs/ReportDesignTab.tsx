@@ -109,10 +109,10 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
                  </select>
              </div>
              <div className="flex gap-1 items-center justify-start text-slate-700 dark:text-slate-200">
-                 <button onClick={() => updateStyle({ bold: true })} className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded cursor-pointer" title="Bold"><Bold size={12}/></button>
-                 <button onClick={() => updateStyle({ bold: false })} className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 dark:text-slate-500 cursor-pointer" title="Normal"><Bold size={12} strokeWidth={1}/></button>
+                 <button onClick={() => updateStyle({ bold: true })} className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded cursor-pointer" title={t('ribbonButtons.bold')}><Bold size={12}/></button>
+                 <button onClick={() => updateStyle({ bold: false })} className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded text-slate-400 dark:text-slate-500 cursor-pointer" title={t('ribbonButtons.normal')}><Bold size={12} strokeWidth={1}/></button>
                  <div className="w-px bg-slate-300 dark:bg-slate-700 h-3 mx-1"></div>
-                 <button onClick={() => updateStyle({ italic: true })} className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded cursor-pointer" title="Italic"><Italic size={12}/></button>
+                 <button onClick={() => updateStyle({ italic: true })} className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded cursor-pointer" title={t('ribbonButtons.italic')}><Italic size={12}/></button>
              </div>
          </div>
       </RibbonGroup>
@@ -120,11 +120,11 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
       {/* Colors */}
       <RibbonGroup label={t('ribbon.groups.colors')}>
           <div className="flex flex-col gap-1 justify-center h-full">
-              <div className="flex items-center gap-1.5" title="Text Color">
+              <div className="flex items-center gap-1.5" title={t('ribbonButtons.textColor')}>
                   <Type size={12} className="text-slate-600 dark:text-slate-300"/>
                   <input type="color" className="w-5 h-5 border border-slate-300 dark:border-slate-700 p-0 rounded cursor-pointer bg-transparent" onChange={e => updateStyle({ color: e.target.value })} />
               </div>
-              <div className="flex items-center gap-1.5" title="Background Color">
+              <div className="flex items-center gap-1.5" title={t('ribbonButtons.backgroundColor')}>
                   <Palette size={12} className="text-slate-600 dark:text-slate-300"/>
                   <input type="color" className="w-5 h-5 border border-slate-300 dark:border-slate-700 p-0 rounded cursor-pointer bg-transparent" value="#ffffff" onChange={e => updateStyle({ backgroundColor: e.target.value })} />
               </div>
@@ -134,9 +134,9 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
       {/* Alignment */}
       <RibbonGroup label={t('ribbon.groups.alignment')}>
           <div className="flex gap-0.5 bg-slate-100 dark:bg-slate-800/80 rounded p-0.5 border border-slate-200 dark:border-slate-700 items-center text-slate-700 dark:text-slate-200">
-              <button onClick={() => updateStyle({ align: 'left' })} className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded hover:shadow-sm cursor-pointer"><AlignLeft size={14}/></button>
-              <button onClick={() => updateStyle({ align: 'center' })} className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded hover:shadow-sm cursor-pointer"><AlignCenter size={14}/></button>
-              <button onClick={() => updateStyle({ align: 'right' })} className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded hover:shadow-sm cursor-pointer"><AlignRight size={14}/></button>
+              <button title={t('ribbonButtons.alignLeft')} onClick={() => updateStyle({ align: 'left' })} className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded hover:shadow-sm cursor-pointer"><AlignLeft size={14}/></button>
+              <button title={t('ribbonButtons.alignCenter')} onClick={() => updateStyle({ align: 'center' })} className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded hover:shadow-sm cursor-pointer"><AlignCenter size={14}/></button>
+              <button title={t('ribbonButtons.alignRight')} onClick={() => updateStyle({ align: 'right' })} className="p-1 hover:bg-white dark:hover:bg-slate-700 rounded hover:shadow-sm cursor-pointer"><AlignRight size={14}/></button>
           </div>
       </RibbonGroup>
       
@@ -145,20 +145,20 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
           <div className="flex flex-col gap-1 justify-center h-full text-slate-700 dark:text-slate-200">
              <label className="flex items-center gap-1.5 text-xs cursor-pointer select-none">
                  <input type="checkbox" onChange={e => updateStyle({ borderBottom: e.target.checked })} className="scale-90" />
-                 <span>Border Bottom</span>
+                 <span>{t('ribbonButtons.bottomBorder')}</span>
               </label>
           </div>
       </RibbonGroup>
 
       {/* Gruppierung */}
-      <RibbonGroup label="Gruppierung">
+      <RibbonGroup label={t('ribbonButtons.grouping')}>
          <div className="flex flex-col gap-1 justify-center w-36 h-full">
              <select 
                  value={report.groupingFieldId || ''} 
                  onChange={e => updateReportSettings({ groupingFieldId: e.target.value || undefined })} 
                  className="w-full border border-slate-300 dark:border-slate-700 rounded p-1 text-[11px] bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"
              >
-                 <option value="">(Keine Gruppierung)</option>
+                 <option value="">{t('ribbonButtons.noGrouping')}</option>
                  {sourceFields.map(f => (<option key={f.id} value={f.id}>{f.name}</option>))}
              </select>
              {report.groupingFieldId && (
@@ -168,8 +168,8 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
                          onChange={e => updateReportSettings({ settings: { ...(report.settings || {}), groupMethod: e.target.value as any } })} 
                          className="border border-slate-300 dark:border-slate-700 rounded p-0.5 text-[9px] w-18 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none"
                      >
-                         <option value="full">Vollständig</option>
-                         <option value="firstLetter">1. Buchstabe</option>
+                         <option value="full">{t('ribbonButtons.fullValue')}</option>
+                         <option value="firstLetter">{t('ribbonButtons.firstLetter')}</option>
                      </select>
                      <label className="flex items-center gap-1 cursor-pointer text-[9px] select-none text-slate-600 dark:text-slate-300 truncate">
                          <input 
@@ -178,7 +178,7 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
                              onChange={e => updateReportSettings({ settings: { ...(report.settings || {}), pageBreakAfterGroup: e.target.checked } })} 
                              className="rounded border-slate-300 dark:border-slate-600 text-blue-600 scale-75" 
                          />
-                         <span>Umbruch</span>
+                         <span>{t('ribbonButtons.pageBreak')}</span>
                      </label>
                  </div>
              )}
@@ -186,21 +186,21 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
       </RibbonGroup>
 
       {/* Layout & Druck */}
-      <RibbonGroup label="Layout & Druck">
+      <RibbonGroup label={t('ribbonButtons.layoutAndPrinting')}>
          <div className="flex flex-col gap-1 justify-center w-28 h-full">
              <select 
                  value={report.settings?.orientation || 'portrait'} 
                  onChange={e => updateReportSettings({ settings: { ...(report.settings || {}), orientation: e.target.value as any } })} 
                  className="w-full border border-slate-300 dark:border-slate-700 rounded p-1 text-[11px] bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"
              >
-                 <option value="portrait">Hochformat (Portrait)</option>
-                 <option value="landscape">Querformat (Landscape)</option>
+                 <option value="portrait">{t('reports.portrait')}</option>
+                 <option value="landscape">{t('reports.landscape')}</option>
              </select>
          </div>
       </RibbonGroup>
 
       {/* DIN 5008 & VOB/B Engine */}
-      <RibbonGroup label="Baugewerbe & Normen">
+      <RibbonGroup label={t('ribbonButtons.constructionAndStandards')}>
          <div className="flex flex-col gap-1 justify-center h-full text-[10px]">
             <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 dark:text-slate-200">
                 <input 
@@ -223,7 +223,7 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
                   className="scale-90 rounded border-slate-300 dark:border-slate-600 text-blue-600"
                 />
                 <FileCheck size={12} className="text-blue-600 dark:text-blue-400" />
-                <span>DIN 5008 Briefbogen</span>
+                <span>{t('ribbonButtons.din5008Letterhead')}</span>
             </label>
             <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 dark:text-slate-200">
                 <input 
@@ -244,13 +244,13 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
                   className="scale-90 rounded border-slate-300 dark:border-slate-600 text-amber-600"
                 />
                 <Calculator size={12} className="text-amber-600 dark:text-amber-400" />
-                <span>VOB/B Summenmatrix</span>
+                <span>{t('ribbonButtons.vobBTotalsMatrix')}</span>
             </label>
          </div>
       </RibbonGroup>
 
       {/* E-Rechnung & QR-Codes */}
-      <RibbonGroup label="E-Rechnung & QR">
+      <RibbonGroup label={t('ribbonButtons.eInvoiceAndQr')}>
          <div className="flex flex-col gap-1 justify-center h-full text-[10px]">
             <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 dark:text-slate-200">
                 <input 
@@ -275,7 +275,7 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
                   className="scale-90 rounded border-slate-300 dark:border-slate-600 text-emerald-600"
                 />
                 <FileCode size={12} className="text-emerald-600 dark:text-emerald-400" />
-                <span>ZUGFeRD / Factur-X</span>
+                <span>{t('ribbonButtons.zugferdFacturX')}</span>
             </label>
             <label className="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 dark:text-slate-200">
                 <input 
@@ -297,51 +297,51 @@ export const ReportDesignTab: React.FC<ReportDesignTabProps> = ({ onAction }) =>
                   className="scale-90 rounded border-slate-300 dark:border-slate-600 text-red-600"
                 />
                 <QrCode size={12} className="text-red-600 dark:text-red-400" />
-                <span>Swiss QR-Bill</span>
+                <span>{t('ribbonButtons.swissQrBill')}</span>
             </label>
          </div>
       </RibbonGroup>
 
       {/* MFE Event Bus Print / Mail Trigger */}
-      <RibbonGroup label="MFE Ausgabe & Engine">
+      <RibbonGroup label={t('ribbonButtons.mfeOutputAndEngine')}>
         <div className="flex gap-1 items-center h-full">
             <button
               onClick={() => onAction('report_open_band_model')}
               className="flex flex-col items-center justify-center p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 cursor-pointer"
-              title="Bänder-Modell & Seitenumbruch-Manager"
+              title={t('ribbonButtons.manageBandsAndPageBreaks')}
             >
               <LayoutTemplate size={14} className="text-blue-600" />
-              <span className="text-[9px] font-semibold">Bänder</span>
+              <span className="text-[9px] font-semibold">{t('reports.designerView.tabBands')}</span>
             </button>
             <button
               onClick={() => onAction('report_open_label_thermal')}
               className="flex flex-col items-center justify-center p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 hover:text-amber-700 dark:hover:text-amber-400 cursor-pointer"
-              title="Endlosetiketten & POS Thermo-Bondruck"
+              title={t('ribbonButtons.continuousLabelsAndThermalReceipts')}
             >
               <QrCode size={14} className="text-amber-500" />
-              <span className="text-[9px] font-semibold">Etikett/Bon</span>
+              <span className="text-[9px] font-semibold">{t('ribbonButtons.labelReceipt')}</span>
             </button>
             <button
               onClick={() => onAction('report_open_pdf_workflow')}
               className="flex flex-col items-center justify-center p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 cursor-pointer"
-              title="PDF/A-3, ZUGFeRD 2.2 & E-Mail Versand Workflow"
+              title={t('ribbonButtons.sendPdfA3AndZugferd')}
             >
               <FileCode size={14} className="text-emerald-600" />
-              <span className="text-[9px] font-semibold">PDF/A Mail</span>
+              <span className="text-[9px] font-semibold">{t('ribbonButtons.emailPdfA')}</span>
             </button>
             <button
               onClick={() => eventBus.publish('PRINT_REPORT', { reportId: report.id, outputFormat: 'print_dialog' })}
               className="flex flex-col items-center justify-center p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-400 cursor-pointer"
-              title="Globalen Druckdialog auslösen (EventBus)"
+              title={t('ribbonButtons.openGlobalPrintDialog')}
             >
               <Printer size={14} />
-              <span className="text-[9px] font-semibold">Drucken</span>
+              <span className="text-[9px] font-semibold">{t('backstage.nav.print')}</span>
             </button>
         </div>
       </RibbonGroup>
 
       {/* Sicherheit */}
-      <RibbonGroup label="Sicherheit" isLast>
+      <RibbonGroup label={t('navigation.icons.shield')} isLast>
          <div className="flex flex-col gap-1 justify-center w-40 h-full">
              <input 
                  type="text"

@@ -424,7 +424,7 @@ export const CsvDatevImportSection: React.FC<CsvDatevImportSectionProps> = ({ sh
             onClick={handleImport}
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
           >
-            <CheckCircle2 size={16}/> Daten einlesen & Tabelle anlegen
+            <CheckCircle2 size={16}/> {t('toolButtons.readDataAndCreateTable')}
           </button>
 
           {csvProgress && (

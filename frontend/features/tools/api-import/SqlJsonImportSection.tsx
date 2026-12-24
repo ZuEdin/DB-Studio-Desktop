@@ -140,7 +140,7 @@ export const SqlJsonImportSection: React.FC<SqlJsonImportSectionProps> = ({ show
           onClick={handleSqlImport}
           className="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
         >
-          <Plus size={14}/> Schema generieren
+          <Plus size={14}/> {t('toolButtons.generateSchema')}
         </button>
       </div>
 
@@ -163,7 +163,7 @@ export const SqlJsonImportSection: React.FC<SqlJsonImportSectionProps> = ({ show
           onClick={handleJsonImport}
           className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
         >
-          <Upload size={14}/> JSON importieren
+          <Upload size={14}/> {t('toolButtons.importJson')}
         </button>
       </div>
     </div>

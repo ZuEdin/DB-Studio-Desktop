@@ -54,7 +54,7 @@ export const FormLifecycleHooksConfigModal: React.FC<FormLifecycleHooksConfigMod
               <p className="text-xs text-slate-400">`onLoad`, `beforeSave`, `afterSave`, `onChange`, `onDelete` Handler</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-white">
             <X size={18} />
           </button>
         </div>
@@ -118,7 +118,7 @@ export const FormLifecycleHooksConfigModal: React.FC<FormLifecycleHooksConfigMod
                     className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-1.5 text-xs"
                   />
 
-                  <button
+                  <button title={t('sharedBtns.remove')}
                     type="button"
                     onClick={() => handleRemove(h.id)}
                     className="text-rose-600 hover:text-rose-700 p-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded"

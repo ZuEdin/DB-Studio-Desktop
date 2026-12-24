@@ -39,7 +39,7 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
           <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
             <TableIcon size={18} className="text-blue-600" /> Tabelle speichern
           </h3>
-          <button 
+          <button title={t('tables.common.close')}
             type="button"
             onClick={() => setShowSaveModal(false)}
             className="text-slate-400 hover:text-slate-600 font-bold text-sm"
@@ -92,7 +92,7 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
             onClick={() => setShowSaveModal(false)}
             className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
           >
-            Abbrechen
+            {t('backstage.new_modal.cancel')}
           </button>
           <button 
             type="button"
@@ -103,7 +103,7 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
             disabled={!saveTableName}
             className="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-sm transition-colors flex items-center gap-1.5 disabled:opacity-50"
           >
-            <Save size={14} /> Speichern
+            <Save size={14} /> {t('backstage.nav.save')}
           </button>
         </div>
       </div>

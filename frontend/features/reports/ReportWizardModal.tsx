@@ -159,7 +159,7 @@ export const ReportWizardModal: React.FC<ReportWizardModalProps> = ({
             <FileText className="text-green-600" />
             <h2 className="text-lg font-bold text-slate-800">{t('reports.wizard.title')}</h2>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-800"><X size={20} /></button>
+          <button title={t('reports.close')} onClick={onClose} className="text-slate-500 hover:text-slate-800"><X size={20} /></button>
         </div>
         
         <div className="p-6 overflow-y-auto" style={{ maxHeight: '70vh' }}>

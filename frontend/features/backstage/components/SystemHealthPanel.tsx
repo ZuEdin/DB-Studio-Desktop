@@ -429,17 +429,17 @@ export const SystemHealthPanel: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleLaunchUpdate(tool.id, tool.label, tool.downloadUrl)}
-                        title={`Update-Befehl im Terminal öffnen (${tool.label})`}
+                        title={t('sharedBtns.openUpdateCommandInTerminalTool', { tool: tool.label })}
                         className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-500/40 font-semibold cursor-pointer transition-colors"
                       >
                         <Terminal size={10} />
-                        Update
+                        {t('sharedBtns.update')}
                       </button>
                       {tool.downloadUrl && (
                         <button
                           type="button"
                           onClick={() => void handleOpenDownloadUrl(tool.label, tool.downloadUrl)}
-                          title={`Download-Seite im Browser öffnen (${tool.downloadUrl})`}
+                          title={t('sharedBtns.openDownloadPageInBrowserUrl', { url: tool.downloadUrl })}
                           className="p-0.5 rounded bg-[#363636] hover:bg-[#4a4a4a] text-neutral-300 hover:text-white border border-[#4a4a4a] cursor-pointer transition-colors"
                         >
                           <ExternalLink size={10} />
@@ -554,7 +554,7 @@ export const SystemHealthPanel: React.FC = () => {
             className="px-2.5 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <FolderOpen size={13} />
-            <span>Ordner...</span>
+            <span>{t('sharedBtns.folder')}</span>
           </button>
           <button
             type="button"
@@ -563,7 +563,7 @@ export const SystemHealthPanel: React.FC = () => {
             className="px-3 py-1.5 rounded bg-sky-700 hover:bg-sky-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <Search size={13} />
-            <span>{depLoading ? 'Prüfe...' : 'Prüfen'}</span>
+            <span>{depLoading ? t('system_health.checking') : t('sharedBtns.check')}</span>
           </button>
           {depReport && (depReport.missingCount > 0 || depReport.mismatchCount > 0 || !depReport.nodeModulesExists) && (
             <button
@@ -572,7 +572,7 @@ export const SystemHealthPanel: React.FC = () => {
               className="px-3 py-1.5 rounded bg-amber-700 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Terminal size={13} />
-              <span>{depReport.isLinked ? 'In Shared Runtime nachinstallieren' : 'npm install starten'}</span>
+              <span>{depReport.isLinked ? t('sharedBtns.installInSharedRuntime') : t('sharedBtns.runNpmInstall')}</span>
             </button>
           )}
         </div>

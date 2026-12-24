@@ -337,7 +337,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
                     key={st.id} 
                     className="flex items-start gap-3 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800/80 hover:shadow-sm transition"
                   >
-                    <button 
+                    <button title={t('sharedBtns.stage')}
                       onClick={() => toggleStageStatus(st.id)}
                       className="mt-0.5 text-slate-400 hover:text-emerald-600 transition shrink-0"
                     >
@@ -363,7 +363,7 @@ export const ProjectOverview: React.FC<ProjectOverviewProps> = ({ onSetActivePro
                           }`}>
                             {st.status === 'done' ? t('projects.overview.status_done') : st.status === 'in_progress' ? t('projects.overview.status_in_progress') : t('projects.overview.status_todo')}
                           </span>
-                          <button 
+                          <button title={t('backend.common.delete')}
                             onClick={() => handleDeleteStage(st.id)}
                             className="text-slate-300 hover:text-red-500 transition p-0.5"
                           >

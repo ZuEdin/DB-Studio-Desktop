@@ -143,7 +143,7 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
             
             <div className="space-y-1.5 flex-1">
                 <button onClick={() => setTarget('docker')} className={`w-full text-left py-2.5 px-3 rounded flex items-center gap-3 text-sm transition-colors ${target === 'docker' ? 'bg-blue-600 text-white shadow-lg font-bold' : 'hover:bg-slate-700 text-slate-300'}`}>
-                    <Ship size={16} /> Docker Container
+                    <Ship size={16} /> {t('backendButtons.docker')}
                 </button>
                 <button onClick={() => setTarget('azure')} className={`w-full text-left py-2.5 px-3 rounded flex items-center gap-3 text-sm transition-colors ${target === 'azure' ? 'bg-blue-600 text-white shadow-lg font-bold' : 'hover:bg-slate-700 text-slate-300'}`}>
                     <Cloud size={16} /> IaC Azure & AWS
@@ -152,11 +152,11 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                     <Github size={16} /> GitHub Actions
                 </button>
                 <button onClick={() => setTarget('offline_sync')} className={`w-full text-left py-2.5 px-3 rounded flex items-center gap-3 text-sm transition-colors ${target === 'offline_sync' ? 'bg-blue-600 text-white shadow-lg font-bold' : 'hover:bg-slate-700 text-slate-300'}`}>
-                    <RefreshCw size={16} className="text-emerald-400" /> Offline-First (SQLite ➔ Cloud)
+                    <RefreshCw size={16} className="text-emerald-400" /> {t('backendButtons.offline')}
                 </button>
                 <div className="h-4 border-t border-slate-700/50 my-2"></div>
                 <button onClick={() => setTarget('ftp')} className={`w-full text-left py-2.5 px-3 rounded flex items-center gap-3 text-sm transition-colors ${target === 'ftp' ? 'bg-blue-600 text-white shadow-lg font-bold' : 'hover:bg-slate-700 text-slate-300'}`}>
-                    <Upload size={16} /> SFTP / Webhosting
+                    <Upload size={16} /> {t('backendButtons.hosting')}
                 </button>
             </div>
 
@@ -185,7 +185,7 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                     <p className="text-[11px] text-slate-500">{t('backend.deployment.headerSubtitle')}</p>
                   </div>
                 </div>
-                <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1.5 hover:bg-slate-100 rounded-full transition-colors"><X size={20}/></button>
+                <button title={t('backend.common.close')} onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1.5 hover:bg-slate-100 rounded-full transition-colors"><X size={20}/></button>
             </div>
 
             {/* Split layout: Parameter input (Left) & Dynamic Visualizer (Right) */}

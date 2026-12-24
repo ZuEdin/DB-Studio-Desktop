@@ -57,7 +57,7 @@ export const ExpressionBuilderModal: React.FC<ExpressionBuilderModalProps> = ({
             <Calculator size={20} className="text-amber-400" />
             <h3 className="font-bold text-base">{t('reports.expressionBuilder.title')}</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors cursor-pointer">
+          <button title={t('reports.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors cursor-pointer">
             <X size={18} />
           </button>
         </div>
@@ -90,19 +90,19 @@ export const ExpressionBuilderModal: React.FC<ExpressionBuilderModalProps> = ({
                   onClick={() => insertToken('=Summe([')}
                   className="px-2 py-1 bg-white border border-slate-300 hover:bg-amber-50 hover:border-amber-400 rounded text-slate-800 font-mono text-[11px] cursor-pointer"
                 >
-                  =Summe(...)
+                  {t('reports.expressionBuilder.sumButton')}
                 </button>
                 <button
                   onClick={() => insertToken('=Mittelwert([')}
                   className="px-2 py-1 bg-white border border-slate-300 hover:bg-amber-50 hover:border-amber-400 rounded text-slate-800 font-mono text-[11px] cursor-pointer"
                 >
-                  =Mittelwert(...)
+                  {t('reports.expressionBuilder.avgButton')}
                 </button>
                 <button
                   onClick={() => insertToken('=Anzahl([')}
                   className="px-2 py-1 bg-white border border-slate-300 hover:bg-amber-50 hover:border-amber-400 rounded text-slate-800 font-mono text-[11px] cursor-pointer"
                 >
-                  =Anzahl(...)
+                  {t('reports.expressionBuilder.countButton')}
                 </button>
                 <button
                   onClick={() => insertToken('=Min([')}
@@ -133,19 +133,19 @@ export const ExpressionBuilderModal: React.FC<ExpressionBuilderModalProps> = ({
                   onClick={() => insertToken('[Seite]')}
                   className="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 hover:border-blue-400 rounded text-slate-800 font-mono text-[11px] cursor-pointer"
                 >
-                  [Seite]
+                  {t('reports.expressionBuilder.pageButton')}
                 </button>
                 <button
                   onClick={() => insertToken('[Seiten]')}
                   className="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 hover:border-blue-400 rounded text-slate-800 font-mono text-[11px] cursor-pointer"
                 >
-                  [Seiten]
+                  {t('reports.expressionBuilder.pagesButton')}
                 </button>
                 <button
                   onClick={() => setExpression('=Datum()')}
                   className="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 hover:border-blue-400 rounded text-slate-800 font-mono text-[11px] cursor-pointer"
                 >
-                  =Datum()
+                  {t('reports.expressionBuilder.dateButton')}
                 </button>
               </div>
             </div>

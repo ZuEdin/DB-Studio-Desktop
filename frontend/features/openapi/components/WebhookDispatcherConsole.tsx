@@ -172,7 +172,7 @@ export const WebhookDispatcherConsole: React.FC<WebhookDispatcherConsoleProps> =
                 <div className="text-[10px] text-slate-400 font-mono truncate">{wh.url}</div>
               </div>
 
-              <button
+              <button title={t('backend.common.delete')}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleDeleteWebhook(wh.id);

@@ -222,7 +222,7 @@ export const RlsPolicyRuleEditor: React.FC<RlsPolicyRuleEditorProps> = ({
                   </div>
                 </div>
 
-                <button
+                <button title={t('backend.common.delete')}
                   onClick={() => handleDeleteRule(rule.id)}
                   className="text-slate-400 hover:text-rose-600 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >

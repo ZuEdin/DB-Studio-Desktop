@@ -159,7 +159,7 @@ export const AuditTrailModal: React.FC<AuditTrailModalProps> = ({
               <Check size={16} />
               <span>{restoreNotification}</span>
             </div>
-            <button onClick={() => setRestoreNotification(null)} className="text-white/80 hover:text-white">
+            <button title={t('tables.common.close')} onClick={() => setRestoreNotification(null)} className="text-white/80 hover:text-white">
               <X size={14} />
             </button>
           </div>

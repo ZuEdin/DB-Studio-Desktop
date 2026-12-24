@@ -72,7 +72,7 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
               <p className="text-xs text-rose-300">{t('tables_ex.cascade_delete.subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-rose-900 text-rose-300 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 rounded-lg hover:bg-rose-900 text-rose-300 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>

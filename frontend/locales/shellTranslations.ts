@@ -40,6 +40,9 @@ export const shellTranslationsDe = {
     all_desc: 'Alle Registerkarten und Werkzeuge sichtbar'
   },
   workspace: {
+    detach_window_tooltip: "Aktive Ansicht in eigenem Fenster (2. Bildschirm) öffnen",
+    detach_window: "Eigenes Fenster",
+    open_in_new_window: "In eigenem Fenster öffnen",
     dashboard: 'Dashboard',
     scope_default: 'Arbeitsbereich',
     mode_design: 'Entwurf',
@@ -155,6 +158,10 @@ export const shellTranslationsDe = {
     tickets_board: 'Team-Aufgaben & Tickets'
   },
   header: {
+    restore_window_multi: "{{count}} Bildschirme erkannt – Fenstergröße wiederherstellen",
+    span_all_monitors: "{{count}} Bildschirme erkannt – über alle Bildschirme maximieren",
+    restore_window_single: "1 Bildschirm erkannt – Fenster wiederherstellen",
+    maximize_window_single: "1 Bildschirm erkannt – Fenster maximieren",
     rename_tooltip: 'Doppelklick zum Umbenennen',
     copilot_placeholder: 'AI Copilot: Frage oder Schema...',
     copilot_ready: 'Vorbereitet',
@@ -210,6 +217,9 @@ export const shellTranslationsEn = {
     all_desc: 'Show all ribbon tabs and advanced tools'
   },
   workspace: {
+    detach_window_tooltip: "Open the active view in a separate window for a second display",
+    detach_window: "Separate window",
+    open_in_new_window: "Open in separate window",
     dashboard: 'Dashboard',
     scope_default: 'Workspace',
     mode_design: 'Design',
@@ -325,6 +335,10 @@ export const shellTranslationsEn = {
     tickets_board: 'Team Tasks & Tickets'
   },
   header: {
+    restore_window_multi: "{{count}} displays detected – restore window size",
+    span_all_monitors: "{{count}} displays detected – maximize across all displays",
+    restore_window_single: "1 display detected – restore window",
+    maximize_window_single: "1 display detected – maximize window",
     rename_tooltip: 'Double-click to rename',
     copilot_placeholder: 'AI Copilot: Query or Schema...',
     copilot_ready: 'Ready',

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { Group, AlignLeft as AlignLeftIcon } from 'lucide-react';
 
@@ -16,6 +17,7 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
     handleAlignTop,
     handleAlignLeft
 }) => {
+  const { t } = useTranslation();
     if (selectedNodeIds.length <= 1) return null;
 
     return (
@@ -23,10 +25,10 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
             <button 
                 onClick={handleGroupSelected}
                 className="flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-                title="Zu einer Gruppe zusammenfassen"
+                title={t('sharedBtns.groupSelection')}
             >
                 <Group size={16} className="text-slate-500 dark:text-slate-400" />
-                <span>Gruppieren</span>
+                <span>{t('sharedBtns.group')}</span>
             </button>
             
             <div className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-1"></div>
@@ -34,10 +36,10 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
             <button 
                 onClick={handleUngroupSelected}
                 className="flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-                title="Gruppierung aufheben"
+                title={t('sharedBtns.ungroup')}
             >
                 <Group size={16} className="text-slate-500 dark:text-slate-400 opacity-50" />
-                <span>Aufheben</span>
+                <span>{t('sharedBtns.ungroup')}</span>
             </button>
 
             <div className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-1"></div>
@@ -45,10 +47,10 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
             <button 
                 onClick={handleAlignTop}
                 className="flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-                title="An der höchsten Tabelle ausrichten"
+                title={t('sharedBtns.alignWithTheTopmostTable')}
             >
                 <AlignLeftIcon size={16} className="text-slate-500 dark:text-slate-400 rotate-90" />
-                <span>Oben ausrichten</span>
+                <span>{t('sharedBtns.alignTop')}</span>
             </button>
             
             <div className="w-px h-5 bg-slate-300 dark:bg-slate-700 mx-1"></div>
@@ -56,10 +58,10 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
             <button 
                 onClick={handleAlignLeft}
                 className="flex items-center gap-2 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors"
-                title="Am weitesten links stehenden Tabelle ausrichten"
+                title={t('sharedBtns.alignWithTheLeftmostTable')}
             >
                 <AlignLeftIcon size={16} className="text-slate-500 dark:text-slate-400" />
-                <span>Links ausrichten</span>
+                <span>{t('ribbonButtons.alignLeft')}</span>
             </button>
         </div>
     );

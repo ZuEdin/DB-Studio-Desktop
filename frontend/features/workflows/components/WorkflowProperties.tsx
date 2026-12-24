@@ -279,7 +279,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
                     <div key={idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5 text-xs">
                       <div className="flex items-center justify-between font-bold text-slate-700">
                         <span>{targetField ? targetField.name : m.fieldId}</span>
-                        <button
+                        <button title={t('sharedBtns.remove')}
                           type="button"
                           onClick={() => handleRemoveMapping(idx)}
                           className="text-slate-400 hover:text-rose-500 transition-colors"
@@ -854,7 +854,7 @@ export const WorkflowProperties: React.FC<WorkflowPropertiesProps> = ({
                   <div className="text-[10px] text-slate-400">{t('workflows.properties.bp_desc')}</div>
                 </div>
               </div>
-              <button
+              <button title={t('sharedBtns.breakpoint')}
                 type="button"
                 onClick={() => onUpdate({ hasBreakpoint: !nodeData.hasBreakpoint })}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${nodeData.hasBreakpoint ? 'bg-rose-600' : 'bg-slate-300'}`}

@@ -109,7 +109,7 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
               >
                 {val}
                 {!isReadOnly && (
-                  <button
+                  <button title={t('sharedBtns.remove')}
                     type="button"
                     onClick={() => handleRemoveEnum(val)}
                     className="text-slate-400 hover:text-red-500 font-bold ml-1"

@@ -102,7 +102,7 @@ export const VersionControlRemoteSettings: React.FC<VersionControlRemoteSettings
                     : 'border-slate-200 dark:border-slate-800 text-slate-400 hover:text-slate-600'
                 }`}
               >
-                GitLab (Self-Hosted ok)
+                {t('toolButtons.gitlabIncludingSelfHosted')}
               </button>
             </div>
           </div>
@@ -160,7 +160,7 @@ export const VersionControlRemoteSettings: React.FC<VersionControlRemoteSettings
             className="w-full py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-xs rounded transition-all flex items-center justify-center gap-1"
           >
             <Link size={12} />
-            <span>{isSyncing ? 'Prüfe API-Verbindung...' : 'Repository verbinden & testen'}</span>
+            <span>{isSyncing ? t('toolButtons.checkingApiConnection') : t('toolButtons.connectAndTestRepository')}</span>
           </button>
         </div>
       ) : (
@@ -188,7 +188,7 @@ export const VersionControlRemoteSettings: React.FC<VersionControlRemoteSettings
               className="flex items-center justify-center gap-1 py-1.5 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded font-semibold text-xs text-slate-700 dark:text-slate-300 transition-colors"
             >
               <RefreshCw size={12} className={isSyncing ? 'animate-spin' : ''} />
-              <span>Pull (Abrufen)</span>
+              <span>{t('toolButtons.pullFetch')}</span>
             </button>
             <button
               type="button"
@@ -207,7 +207,7 @@ export const VersionControlRemoteSettings: React.FC<VersionControlRemoteSettings
               onClick={() => void handleDisconnect()}
               className="text-[10px] text-red-500 hover:underline font-bold"
             >
-              Verbindung trennen / Bearbeiten
+              {t('toolButtons.disconnectOrEdit')}
             </button>
           </div>
         </div>

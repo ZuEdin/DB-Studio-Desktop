@@ -105,7 +105,7 @@ export const QueryCostPlanModal: React.FC<QueryCostPlanModalProps> = ({
               <p className="text-xs text-slate-400">{t('queries.cost_plan.subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-md">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-md">
             ✕
           </button>
         </div>

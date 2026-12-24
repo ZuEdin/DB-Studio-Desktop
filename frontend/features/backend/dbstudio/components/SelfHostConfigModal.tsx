@@ -36,7 +36,7 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
             <Server className="text-indigo-400" size={18} />
             <h3 className="text-sm font-bold text-white">{t('backend.dbstudio.selfHostTitle')}</h3>
           </div>
-          <button
+          <button title={t('backend.common.close')}
             type="button"
             onClick={onClose}
             className="text-slate-400 hover:text-white text-lg leading-none p-1 cursor-pointer"

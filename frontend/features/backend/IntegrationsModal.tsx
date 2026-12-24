@@ -174,7 +174,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                         
                         {sso.map((provider, idx) => (
                             <div key={idx} className="border p-4 rounded-lg space-y-3 relative group">
-                                <button onClick={() => removeSso(idx)} className="absolute top-2 right-2 text-slate-300 hover:text-red-500"><Trash2 size={16}/></button>
+                                <button title={t('backend.common.delete')} onClick={() => removeSso(idx)} className="absolute top-2 right-2 text-slate-300 hover:text-red-500"><Trash2 size={16}/></button>
                                 <div className="flex gap-4">
                                     <div className="w-1/3">
                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Anbieter</label>
@@ -221,7 +221,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
 
                         {webhooks.map((hook, idx) => (
                             <div key={idx} className="border p-4 rounded-lg space-y-3 relative">
-                                <button onClick={() => removeWebhook(idx)} className="absolute top-2 right-2 text-slate-300 hover:text-red-500"><Trash2 size={16}/></button>
+                                <button title={t('backend.common.delete')} onClick={() => removeWebhook(idx)} className="absolute top-2 right-2 text-slate-300 hover:text-red-500"><Trash2 size={16}/></button>
                                 <div>
                                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Webhook URL (Ziel)</label>
                                     <input 

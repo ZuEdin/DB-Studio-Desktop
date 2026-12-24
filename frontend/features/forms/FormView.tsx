@@ -192,7 +192,7 @@ export const FormView: React.FC<FormViewProps> = (props) => {
                   <ShieldAlert size={16} className="text-rose-600 shrink-0" />
                   <span>{state.validationError}</span>
                 </div>
-                <button onClick={() => state.setValidationError(null)} className="text-rose-400 hover:text-rose-700">
+                <button title={t('tables.common.close')} onClick={() => state.setValidationError(null)} className="text-rose-400 hover:text-rose-700">
                   ✕
                 </button>
               </div>
@@ -210,7 +210,7 @@ export const FormView: React.FC<FormViewProps> = (props) => {
                   onClick={state.cancelCreate}
                   className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white font-bold underline text-xs shrink-0"
                 >
-                  Abbrechen
+                  {t('backstage.new_modal.cancel')}
                 </button>
               </div>
             )}
@@ -243,7 +243,7 @@ export const FormView: React.FC<FormViewProps> = (props) => {
                     onClick={state.startCreate}
                     className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow-sm transition-all"
                   >
-                    <Plus size={16} /> Ersten Datensatz anlegen
+                    <Plus size={16} /> {t('forms.view.createFirstRecord')}
                   </button>
                 )}
               </div>

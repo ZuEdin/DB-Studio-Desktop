@@ -57,7 +57,7 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ table, rec
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"
           >

@@ -27,7 +27,7 @@ export const LiveDatabaseSyncStep4Completed: React.FC<LiveDatabaseSyncStep4Compl
           onClick={() => setSyncStep('connect')}
           className="px-4 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
         >
-          Neue Verbindung
+          {t('toolButtons.newConnection')}
         </button>
         <button
           type="button"
@@ -38,7 +38,7 @@ export const LiveDatabaseSyncStep4Completed: React.FC<LiveDatabaseSyncStep4Compl
           }}
           className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow transition"
         >
-          Modell-Beziehungen einsehen
+          {t('toolButtons.viewModelRelationships')}
         </button>
       </div>
     </div>

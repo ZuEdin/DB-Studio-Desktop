@@ -283,7 +283,7 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
                         }`}
                       />
                       {filters[key] && (
-                        <button
+                        <button title={t('reports.dashboardDesigner.clearFilter')}
                           onClick={() => setFilter(key, '')}
                           className="absolute right-1.5 top-1 text-amber-500 hover:text-amber-700"
                         >

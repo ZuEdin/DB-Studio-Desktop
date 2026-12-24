@@ -125,7 +125,7 @@ export const WebhookIngestionModal: React.FC<WebhookIngestionModalProps> = ({
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+          <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
             <X size={18} />
           </button>
         </div>

@@ -77,7 +77,7 @@ export const TicketKanbanView: React.FC<TicketKanbanViewProps> = ({ tickets, onU
             >
               <div className="p-4 flex justify-between items-center border-b border-slate-200">
                 <h3 className="font-bold text-slate-700">{col.title} <span className="text-slate-400 text-sm font-normal">({colTickets.length})</span></h3>
-                <button onClick={() => createTicket(col.id as any)} className="text-slate-400 hover:text-slate-700">
+                <button title={t('sharedBtns.createTicket')} onClick={() => createTicket(col.id as any)} className="text-slate-400 hover:text-slate-700">
                   <Plus size={18} />
                 </button>
               </div>
@@ -96,7 +96,7 @@ export const TicketKanbanView: React.FC<TicketKanbanViewProps> = ({ tickets, onU
                             onChange={(e) => updateTicket(ticket.id, { title: e.target.value })}
                             className="font-bold text-slate-800 bg-transparent border-none outline-none w-[90%]"
                         />
-                        <button onClick={() => deleteTicket(ticket.id)} className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-600 transition-opacity">
+                        <button title={t('backend.common.delete')} onClick={() => deleteTicket(ticket.id)} className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-600 transition-opacity">
                             <Trash2 size={14} />
                         </button>
                     </div>

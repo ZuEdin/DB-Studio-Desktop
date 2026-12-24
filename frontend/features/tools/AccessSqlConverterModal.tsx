@@ -76,7 +76,7 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
               <p className="text-[11px] text-slate-400 font-mono">Wandelt spezielle Funktionen (IIF, Nz, Format, &amp;) automatisch in Standard ANSI SQL / PostgreSQL um</p>
             </div>
           </div>
-          <button 
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-800"
           >
@@ -139,7 +139,7 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
             onClick={handleConvert}
             className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded border border-slate-300 flex items-center gap-1"
           >
-            <RefreshCw size={14} /> Neu Konvertieren
+            <RefreshCw size={14} /> {t('toolButtons.convertAgain')}
           </button>
 
           <div className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
               className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded border border-slate-300 flex items-center gap-1.5 transition-colors"
             >
               {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-              {copied ? 'Kopiert!' : 'SQL Kopieren'}
+              {copied ? t('tables.common.copied') : t('backend.dbstudio.copySql')}
             </button>
 
             {onApplySql && (
@@ -159,7 +159,7 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
                 }}
                 className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded shadow-xs flex items-center gap-1.5 transition-colors"
               >
-                In Abfrage Übernehmen <ArrowRight size={14} />
+                {t('toolButtons.useInQuery')} <ArrowRight size={14} />
               </button>
             )}
           </div>

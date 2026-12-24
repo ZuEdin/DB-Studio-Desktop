@@ -170,7 +170,7 @@ export const GaebPositionPickerWidget: React.FC<GaebPositionPickerWidgetProps> =
             onClick={handleClear}
             className="text-[11px] text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-0.5"
           >
-            <X size={12} /> Auswahl aufheben
+            <X size={12} /> {t('formButtons.clearSelection')}
           </button>
         )}
       </div>
@@ -204,7 +204,7 @@ export const GaebPositionPickerWidget: React.FC<GaebPositionPickerWidgetProps> =
                 onClick={() => setIsOpen(true)}
                 className="mt-1 text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium"
               >
-                Ändern
+                {t('small_mod.scheduler.edit_btn')}
               </button>
             )}
           </div>
@@ -216,7 +216,7 @@ export const GaebPositionPickerWidget: React.FC<GaebPositionPickerWidgetProps> =
           onClick={() => setIsOpen(true)}
           className="w-full py-3 px-4 border border-dashed border-slate-300 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 bg-slate-50/50 dark:bg-slate-800/30 flex items-center justify-center gap-2 text-sm font-medium transition-colors disabled:opacity-50"
         >
-          <Search size={15} /> Position aus GAEB / DIN 276 Katalog wählen...
+          <Search size={15} /> {t('formButtons.selectGaebDin276CatalogItem')}
         </button>
       )}
 
@@ -232,7 +232,7 @@ export const GaebPositionPickerWidget: React.FC<GaebPositionPickerWidgetProps> =
                   GAEB Leistungskatalog & DIN 276 Positions-Picker
                 </h3>
               </div>
-              <button
+              <button title={t('tables.common.close')}
                 type="button"
                 onClick={() => setIsOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800"
@@ -318,7 +318,7 @@ export const GaebPositionPickerWidget: React.FC<GaebPositionPickerWidgetProps> =
                         type="button"
                         className="mt-2 text-xs font-bold text-blue-600 dark:text-blue-400 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity ml-auto"
                       >
-                        Übernehmen <ChevronRight size={12} />
+                        {t('modals.common.apply')} <ChevronRight size={12} />
                       </button>
                     </div>
                   </div>
@@ -334,7 +334,7 @@ export const GaebPositionPickerWidget: React.FC<GaebPositionPickerWidgetProps> =
                 onClick={() => setIsOpen(false)}
                 className="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded font-medium"
               >
-                Schließen
+                {t('backstage.nav.close')}
               </button>
             </div>
           </div>

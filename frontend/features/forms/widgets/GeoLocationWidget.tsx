@@ -133,7 +133,7 @@ export const GeoLocationWidget: React.FC<GeoLocationWidgetProps> = ({
               className="flex items-center gap-1 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-md shadow-sm transition-colors disabled:opacity-50 whitespace-nowrap"
             >
               {isLoading ? <RefreshCw size={13} className="animate-spin" /> : <Navigation size={13} />}
-              <span>{parsedData ? 'Aktualisieren' : 'GPS Erfassen'}</span>
+              <span>{parsedData ? t('backend.common.refresh') : t('formButtons.captureGpsPosition')}</span>
             </button>
           )}
 

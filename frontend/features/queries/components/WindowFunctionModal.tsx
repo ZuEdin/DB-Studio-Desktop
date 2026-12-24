@@ -52,7 +52,7 @@ export const WindowFunctionModal: React.FC<WindowFunctionModalProps> = ({
             <Sliders size={20} className="text-blue-400" />
             <h3 className="font-bold text-base">{t('queries_ex.window_fn.title')}</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>

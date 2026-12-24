@@ -34,7 +34,7 @@ export const GitPushModal: React.FC<GitPushModalProps> = ({ onClose, onSuccess, 
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-md border border-slate-300 overflow-hidden">
         <div className="p-4 bg-slate-900 text-white flex justify-between items-center">
             <h3 className="font-bold flex items-center gap-2"><GitBranch size={18} className="text-orange-400"/> {t('small_mod.versioning.title')}</h3>
-            <button onClick={onClose}><X size={18}/></button>
+            <button title={t('tables.common.close')} onClick={onClose}><X size={18}/></button>
         </div>
         
         <div className="p-6 space-y-4">

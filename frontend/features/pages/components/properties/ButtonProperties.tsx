@@ -164,7 +164,7 @@ export const ButtonProperties: React.FC<ButtonPropertiesProps> = ({
                 }}
                 className="text-[9px] text-indigo-700 hover:underline font-bold"
               >
-                + Hinzufügen
+                {t('projects.merger.sources.add_btn')}
               </button>
             </span>
             {(() => {
@@ -204,7 +204,7 @@ export const ButtonProperties: React.FC<ButtonPropertiesProps> = ({
                           <option value="">Formular-Feld</option>
                           {formFields.map(f => <option key={f.name} value={f.name}>{f.name}</option>)}
                         </select>
-                        <button
+                        <button title={t('backendButtons.unmap')}
                           type="button"
                           onClick={() => {
                             updateSelectedNodeProps({
@@ -312,7 +312,7 @@ export const ButtonProperties: React.FC<ButtonPropertiesProps> = ({
                 }}
                 className="text-[9px] text-emerald-700 hover:underline font-bold"
               >
-                + Hinzufügen
+                {t('projects.merger.sources.add_btn')}
               </button>
             </span>
             {(() => {
@@ -353,7 +353,7 @@ export const ButtonProperties: React.FC<ButtonPropertiesProps> = ({
                           <option value="id">id (Standard)</option>
                           <option value="selectedId">selectedId</option>
                         </select>
-                        <button
+                        <button title={t('backendButtons.unmap')}
                           type="button"
                           onClick={() => {
                             updateSelectedNodeProps({

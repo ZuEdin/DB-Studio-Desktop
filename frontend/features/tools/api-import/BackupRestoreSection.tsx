@@ -91,7 +91,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ show
             onClick={() => { store.saveProject().then(() => ui.addToast("Daten erfolgreich in IndexedDB gespeichert!", "success")); }}
             className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl text-sm flex items-center gap-2 shadow-md transition-colors shrink-0 cursor-pointer"
           >
-            <Save size={18}/> In DB Speichern
+            <Save size={18}/> {t('toolButtons.saveInDatabase')}
           </button>
         </div>
 
@@ -111,7 +111,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ show
                 onClick={handleDownloadFullBackup}
                 className="w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-2.5 px-4 rounded-lg text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Download size={14}/> Backup-Datei erzeugen
+                <Download size={14}/> {t('toolButtons.createBackupFile')}
               </button>
             </div>
           </div>
@@ -137,7 +137,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ show
                 onClick={() => backupFileInputRef.current?.click()}
                 className="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 px-4 rounded-lg text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Upload size={14}/> Backup hochladen
+                <Upload size={14}/> {t('toolButtons.uploadBackup')}
               </button>
             </div>
           </div>

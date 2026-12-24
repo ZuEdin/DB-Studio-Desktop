@@ -271,7 +271,7 @@ export const FormWizardModal: React.FC<FormWizardModalProps> = ({
             <Layout className="text-indigo-600 dark:text-indigo-400" />
             <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Formular erstellen</h2>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"><X size={20} /></button>
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"><X size={20} /></button>
         </div>
         
         <div className="p-6 space-y-5 overflow-y-auto flex-1">
@@ -322,8 +322,8 @@ export const FormWizardModal: React.FC<FormWizardModalProps> = ({
         </div>
 
         <div className="flex justify-end gap-3 p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
-          <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-4 py-2 rounded text-sm">Abbrechen</button>
-          <button onClick={handleSave} disabled={!source || !formName} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold disabled:opacity-50">Formular erstellen</button>
+          <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-4 py-2 rounded text-sm">{t('backstage.new_modal.cancel')}</button>
+          <button onClick={handleSave} disabled={!source || !formName} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold disabled:opacity-50">{t('forms.wizard.createFormBtn')}</button>
         </div>
       </div>
     </div>

@@ -56,6 +56,26 @@ Vier Tests der früheren Server-Bridge werden nur bei vorhandenem Servercode aus
 
 [Vitest](frontend/tests/catalogTranslations.test.tsx) prüft Deutsch, Englisch, Französisch, Italienisch, Bosnisch und Norwegisch ohne deutschen Sprachfallback. [Playwright](e2e/catalog.spec.ts) prüft alle vier Bereiche auf Englisch. Insgesamt 56 Vitest-Tests bestanden, vier Server-Bridge-Tests übersprungen. Alle drei Playwright-Tests und der Frontend-Produktionsbuild waren erfolgreich. Die 37 TypeScript-Fehlermeldungen sind gegenüber dem vorherigen Stand unverändert.
 
+### P2 – Projektweite Prüfung der Schaltflächen
+
+Ausgangsstand der React-Oberfläche am 24.12.2026, ohne generierte Apps. Unter 2.308 Button-Stellen enthielten 811 feste Texte einschließlich technischer Begriffe. 50 Schlüssel fehlten in allen Sprachen, drei in einzelnen Sprachen. Bei 29 weiteren Schlüsseln stand in allen Sprachen derselbe deutsche Text. Die Gruppen überschneiden sich.
+
+Je Bereich Beschriftungen, Tooltips, Menüs und vorhandene ARIA-Texte in DE, EN, FR, IT, BS und NO ohne Fallback prüfen. Eigennamen, technische Kennungen und Nutzerdaten erhalten.
+
+- [x] **Ribbon** einschließlich Gruppen, Untermenüs und dynamischer Beschriftungen. Die erneute Suche fand keine festen Button-Texte und keine fehlenden statischen Schlüssel. Plug-in-Namen und benutzerdefinierte Beschriftungen bleiben erhalten.
+- [x] **Fehlende Button-Schlüssel** in allen sechs Sprachen ergänzen oder auf vorhandene Schlüssel umstellen. Die erneute Prüfung aller 2.308 Stellen fand keine fehlenden statischen Schlüssel.
+- [x] **Allgemeine Komponenten** einschließlich App-Kopfzeile, Arbeitsbereich und Kontextmenüs. Direkte Texte und Symbolbuttons geprüft.
+- [x] **Berichte und Druck** einschließlich der 40 fehlenden Schlüssel. Schlüssel, Formelbeschriftungen und Symbolbuttons geprüft. Produktnamen, Drucksysteme und Min/Max bleiben unverändert.
+- [x] **Backend** einschließlich der 29 unverändert deutschen Übersetzungen. Zusätzlich 68 aus Englisch übernommene Einträge für FR, IT, BS und NO übersetzt. Alle statischen Schlüssel und Platzhalter geprüft.
+- [x] **Backstage und Projekte**. Auch Datenbankauswahl und Startmodi lokalisiert.
+- [x] **Tabellen, Beziehungen und Schema-Vergleich**. Technische Kennungen und Beispielnummern beibehalten.
+- [x] **Formulare und Formular-Designer**. Formelhinweise und Vorlagen übersetzt. Die Formelsyntax und die Feldnamen bleiben erhalten.
+- [x] **Seiten und Seiten-Designer**. Auch Stil-, Farb- und Ausrichtungsoptionen sowie Standardaktionen lokalisiert.
+- [x] **Tools und Schnittstellen**. Import-, Export-, Synchronisierungs- und Git-Aktionen geprüft. Technische Kürzel und Befehle bleiben erhalten.
+- [x] **Weitere Module** einschließlich Access-Migration, Generatoren, OpenAPI, Runner, Scheduler, WordPress und Workflows. Direkte Texte, Schaltflächen zum Schließen und weitere Symbolbuttons geprüft.
+- [x] **Dynamische Beschriftungen und Symbolbuttons** prüfen und echte Textlücken schließen. AST-Prüfung über alle 753 UI-Dateien (ohne Generatoren) durchgeführt: 6 fehlende Sprachschlüssel in `resources.ts` (`app.description`, `ribbon.actions.query_update`), `ribbon.security`, `sidebar.multi_import`, `sidebar.schema_diff`, `mid_mod.schema_diff.title` sowie 182 fehlende `reports.*`-Schlüssel in `reportsTranslations.ts` für DE, EN, FR, IT, BS und NO ergänzt.
+- [x] **Automatisierte Prüfung** für fehlende Schlüssel, feste Texte und Platzhalter ergänzen und Regressionstests ausführen. [i18nConsistency.test.ts](frontend/tests/i18nConsistency.test.ts) prüft Vollständigkeit aller 6 Sprachen, identische `{{placeholder}}`-Variablen, alle statischen `t(...)`-Schlüssel sowie Button-Attribute und Symbolbuttons. 59 Vitest-Tests bestanden (4 Server-Bridge-Tests übersprungen), Frontend-Produktionsbuild erfolgreich.
+
 ## P3 – Generatoren und Open-Source-Veröffentlichung
 
 - [ ] **Generierung reproduzierbar machen.** JSON-Schema validieren, Layoutänderungen separat anwenden und bei erneuter Generierung individuelle Änderungen schützen. Identische Eingaben müssen identische Ausgaben liefern.

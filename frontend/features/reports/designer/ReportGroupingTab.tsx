@@ -78,21 +78,21 @@ export const ReportGroupingTab: React.FC<ReportGroupingTabProps> = ({
                   <span className="font-bold text-slate-800 text-xs">{group.fieldName}</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <button
+                  <button title={t('reports.wizard.moveUp')}
                     onClick={() => onMoveGroupLevel(idx, 'up')}
                     disabled={idx === 0}
                     className="p-1 text-slate-400 hover:text-slate-600 disabled:opacity-30"
                   >
                     <ArrowUp size={14} />
                   </button>
-                  <button
+                  <button title={t('reports.wizard.moveDown')}
                     onClick={() => onMoveGroupLevel(idx, 'down')}
                     disabled={idx === groupLevels.length - 1}
                     className="p-1 text-slate-400 hover:text-slate-600 disabled:opacity-30"
                   >
                     <ArrowDown size={14} />
                   </button>
-                  <button
+                  <button title={t('reports.delete')}
                     onClick={() => onRemoveGroupLevel(idx)}
                     className="p-1 text-red-500 hover:bg-red-50 rounded"
                   >

@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 import React from 'react';
 import {
   AlertTriangle,
@@ -178,7 +179,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Ansicht neu laden</span>
+            <span>{i18n.t('sharedBtns.reloadView')}</span>
           </button>
 
           {onNavigateHome && (
@@ -188,7 +189,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
             >
               <Home className="h-3.5 w-3.5" />
-              <span>Zum Dashboard</span>
+              <span>{i18n.t('sharedBtns.goToDashboard')}</span>
             </button>
           )}
 
@@ -199,7 +200,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 cursor-pointer"
             >
               {backupSaved ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-              <span>{backupSaved ? '.dbsp gesichert' : 'Notfall-Backup (.dbsp)'}</span>
+              <span>{backupSaved ? i18n.t('sharedBtns.dbspBackedUp') : i18n.t('sharedBtns.emergencyBackupDbsp')}</span>
             </button>
           )}
 
@@ -209,7 +210,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copied ? 'Kopiert' : 'Details kopieren'}</span>
+            <span>{copied ? i18n.t('small_mod.codegen.copied_btn') : i18n.t('sharedBtns.copyDetails')}</span>
           </button>
         </div>
 
@@ -221,7 +222,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
             >
               {showDetails ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-              <span>{showDetails ? 'Technische Details ausblenden' : 'Technische Details anzeigen'}</span>
+              <span>{showDetails ? i18n.t('sharedBtns.hideTechnicalDetails') : i18n.t('sharedBtns.showTechnicalDetails')}</span>
             </button>
 
             {showDetails && (

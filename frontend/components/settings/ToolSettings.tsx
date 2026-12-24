@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 
 import React, { useState } from 'react';
 import { useConfigStore } from '../../stores/useConfigStore';
@@ -7,6 +8,7 @@ import { ExternalProvidersSettings } from './ExternalProvidersSettings';
 import { SmtpSettings } from './SmtpSettings';
 
 export const ToolSettings: React.FC = () => {
+  const { t } = useTranslation();
   const { config, updateConfig, resetConfig } = useConfigStore();
   const { isAdmin } = useAuthStore();
   const [activeTab, setActiveTab] = useState<'system' | 'providers' | 'smtp'>('system');
@@ -35,7 +37,7 @@ export const ToolSettings: React.FC = () => {
           id="btn-reset-tool-settings"
           onClick={resetConfig}
           className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-colors"
-          title="Einstellungen zurücksetzen"
+          title={t('sharedBtns.resetSettings')}
         >
           <RefreshCcw size={18} />
         </button>
@@ -53,7 +55,7 @@ export const ToolSettings: React.FC = () => {
           }`}
         >
           <Server size={14} />
-          <span>System &amp; Speicher</span>
+          <span>{t('sharedBtns.systemAndStorage')}</span>
         </button>
         <button
           id="tab-btn-smtp"
@@ -65,7 +67,7 @@ export const ToolSettings: React.FC = () => {
           }`}
         >
           <Mail size={14} />
-          <span>SMTP E-Mail (Nodemailer)</span>
+          <span>{t('sharedBtns.smtpEmailNodemailer')}</span>
         </button>
         <button
           id="tab-btn-providers"
@@ -77,7 +79,7 @@ export const ToolSettings: React.FC = () => {
           }`}
         >
           <Globe size={14} />
-          <span>Vorlagen-Anbieter (URLs)</span>
+          <span>{t('sharedBtns.templateProvidersUrls')}</span>
         </button>
       </div>
 
@@ -104,7 +106,7 @@ export const ToolSettings: React.FC = () => {
                 }`}
               >
                 <div className="font-bold text-sm mb-1 text-slate-800 dark:text-white">DEMO</div>
-                <div className="text-[10px] text-slate-500">Lokale Mock-Daten & Simulationen</div>
+                <div className="text-[10px] text-slate-500">{t('sharedBtns.localMockDataAndSimulations')}</div>
               </button>
               <button
                 id="btn-mode-registered"
@@ -115,8 +117,8 @@ export const ToolSettings: React.FC = () => {
                     : 'border-slate-100 dark:border-slate-700 hover:border-slate-200 dark:hover:border-slate-600'
                 }`}
               >
-                <div className="font-bold text-sm mb-1 text-slate-800 dark:text-white">PRODUKTIV</div>
-                <div className="text-[10px] text-slate-500">Echtzeit API & Registrierte Dienste</div>
+                <div className="font-bold text-sm mb-1 text-slate-800 dark:text-white">{t('sharedBtns.production')}</div>
+                <div className="text-[10px] text-slate-500">{t('sharedBtns.liveApiAndRegisteredServices')}</div>
               </button>
             </div>
           </div>
@@ -138,7 +140,7 @@ export const ToolSettings: React.FC = () => {
                 }`}
               >
                 <div className="font-bold text-sm mb-1 text-slate-800 dark:text-white flex items-center gap-1.5">
-                   Local (Browser)
+                   {t('sharedBtns.localBrowser')}
                 </div>
                 <div className="text-[10px] text-slate-500">IndexedDB & LocalStorage</div>
               </button>
@@ -152,9 +154,9 @@ export const ToolSettings: React.FC = () => {
                 }`}
               >
                 <div className="font-bold text-sm mb-1 text-slate-800 dark:text-white flex items-center gap-1.5">
-                   <Server size={12} /> Server / App
+                   <Server size={12} /> {t('sharedBtns.serverApp')}
                 </div>
-                <div className="text-[10px] text-slate-500">REST API & SQL Cloud-Speicher</div>
+                <div className="text-[10px] text-slate-500">{t('sharedBtns.restApiAndSqlCloudStorage')}</div>
               </button>
             </div>
           </div>

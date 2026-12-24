@@ -134,7 +134,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
               <span>{isSyncing ? t('mid_mod.offline_sync.syncing_btn') : t('mid_mod.offline_sync.sync_now_btn')}</span>
             </button>
-            <button
+            <button title={t('tables.common.close')}
               onClick={onClose}
               className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500"
             >

@@ -60,10 +60,10 @@ export const ApiAuthSection: React.FC<ApiAuthSectionProps> = ({
                 : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-            {t === 'none' && 'Keine Auth'}
+            {t === 'none' && t('toolButtons.noAuthentication')}
             {t === 'bearer' && 'Bearer Token'}
-            {t === 'apiKey' && 'API-Key'}
-            {t === 'basic' && 'Basic Auth'}
+            {t === 'apiKey' && t('toolButtons.apiKey')}
+            {t === 'basic' && t('toolButtons.basicAuthentication')}
           </button>
         ))}
       </div>

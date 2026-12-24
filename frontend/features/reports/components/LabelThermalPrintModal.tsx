@@ -147,7 +147,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('reports.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -265,7 +265,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                       activeSubTab === 'hex' ? 'bg-blue-100 text-blue-800' : 'text-slate-600 hover:bg-slate-100'
                     }`}
                   >
-                    <Code size={13} /> Raw ESC/POS Bytes ({rawBytes.length} B)
+                    <Code size={13} /> {t('reports.labelThermal.rawBytes', { size: rawBytes.length })}
                   </button>
                 </div>
                 <button

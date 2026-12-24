@@ -79,7 +79,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
             onClick={onClose}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold"
           >
-            Schließen
+            {t('backstage.nav.close')}
           </button>
         </div>
 
@@ -94,7 +94,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
-            Alle {mrLabel}s ({mergeRequests.length})
+            {t('toolButtons.allRequests', { n: mergeRequests.length })}
           </button>
           <button
             type="button"
@@ -105,7 +105,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
-            Neues {mrLabel} erstellen
+            {t('toolButtons.newRequest', { kind: mrLabel })}
           </button>
         </div>
 
@@ -145,7 +145,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                       </div>
                       
                       {mr.status === 'open' && (
-                        <button
+                        <button title={t('backend.common.delete')}
                           type="button"
                           onClick={() => onDeleteMR(mr.id)}
                           className="text-slate-400 hover:text-red-500 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -187,7 +187,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                             className="flex items-center gap-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded shadow transition-all"
                           >
                             <Check size={11} />
-                            <span>Merge bestätigen</span>
+                            <span>{t('toolButtons.confirmMerge')}</span>
                           </button>
                         </div>
                       )}
@@ -274,14 +274,14 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                   onClick={() => setActiveTab('list')}
                   className="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-50 text-slate-500"
                 >
-                  Abbrechen
+                  {t('backstage.new_modal.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={!title.trim() || sourceBranch === targetBranch}
                   className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs shadow transition-all disabled:opacity-50"
                 >
-                  {mrLabel} absenden
+                  {t('toolButtons.submitRequest', { kind: mrLabel })}
                 </button>
               </div>
             </form>

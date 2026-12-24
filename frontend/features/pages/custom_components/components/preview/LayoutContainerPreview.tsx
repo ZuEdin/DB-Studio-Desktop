@@ -78,7 +78,7 @@ export const LayoutContainerPreview: React.FC<LayoutContainerPreviewProps> = ({
                               : 'bg-indigo-600 hover:bg-indigo-700 text-white'
                       }`}
                     >
-                      {child.config?.label || 'Aktion'}
+                      {child.config?.label || t('queries_ex.params_modal.col_action')}
                     </button>
                   </div>
                 )}

@@ -136,7 +136,7 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
               </p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors"
           >
@@ -205,14 +205,16 @@ export const TableNormalizationWizardModal: React.FC<TableNormalizationWizardMod
                       <div className="flex items-center justify-between font-bold text-xs text-slate-800 mb-1">
                         <span className="flex items-center gap-1.5">
                           <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                          {sugg.title}
+                          {t('suggestions.extract', { table: sugg.targetTableName })}
                         </span>
                         <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-mono">
                           {t('tables_ex.normalization_modal.score_impact', { impact: sugg.scoreImpact })}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                        {sugg.description}
+                        {t(sugg.groupKey === 'Orte' ? 'suggestions.postal' : 'suggestions.redundancy', {
+                          fields: sugg.fieldNamesToExtract.join(', '),
+                        })}
                       </p>
                     </button>
                   ))}

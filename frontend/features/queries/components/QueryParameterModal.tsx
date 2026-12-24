@@ -44,7 +44,7 @@ export const QueryParameterModal: React.FC<QueryParameterModalProps> = ({
               <p className="text-[11px] text-slate-400 font-mono">{t('queries_ex.param_modal.query_label', { name: queryName })}</p>
             </div>
           </div>
-          <button 
+          <button title={t('tables.common.close')}
             onClick={onCancel}
             className="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-800"
           >

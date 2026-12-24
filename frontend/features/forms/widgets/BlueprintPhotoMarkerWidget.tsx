@@ -205,7 +205,7 @@ export const BlueprintPhotoMarkerWidget: React.FC<BlueprintPhotoMarkerWidgetProp
               </div>
 
               {!isReadOnly && (
-                <button
+                <button title={t('backend.common.delete')}
                   type="button"
                   onClick={(e) => handleDeleteMarker(m.id, e)}
                   className="text-slate-400 hover:text-red-600 p-1 rounded"

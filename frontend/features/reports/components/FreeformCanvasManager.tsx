@@ -137,14 +137,14 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
             className="p-1.5 bg-white border border-indigo-300 rounded hover:bg-indigo-50 text-indigo-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
             title={t('reports.freeformManager.addBarcodeTitle', 'Barcode hinzufügen')}
           >
-            <Barcode size={12} /> +Barcode
+            <Barcode size={12} /> {t('reports.freeformManager.btnBarcode')}
           </button>
           <button
             onClick={() => handleAddElement('qrcode')}
             className="p-1.5 bg-white border border-indigo-300 rounded hover:bg-indigo-50 text-indigo-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
             title={t('reports.freeformManager.addQrTitle', 'QR-Code hinzufügen')}
           >
-            <QrCode size={12} /> +QR-Code
+            <QrCode size={12} /> {t('reports.freeformManager.btnQr')}
           </button>
           <button
             onClick={() => handleAddElement('stamp')}
@@ -165,7 +165,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
             className="p-1.5 bg-white border border-slate-300 rounded hover:bg-slate-50 text-slate-700 text-[10px] font-bold flex items-center gap-1 shadow-2xs"
             title={t('reports.freeformManager.addBoxTitle', 'Rahmen/Box hinzufügen')}
           >
-            <Box size={12} /> +Box
+            <Box size={12} /> {t('reports.freeformManager.btnBox')}
           </button>
           <button
             onClick={() => handleAddElement('line')}
@@ -379,7 +379,7 @@ export const FreeformCanvasManager: React.FC<FreeformCanvasProps> = ({
                       <label className="block text-[9px] font-bold text-slate-500 mb-0.5">{t('reports.freeformManager.stampColor', 'Stempel-Farbe')}</label>
                       <div className="flex gap-1">
                         {['#dc2626', '#16a34a', '#2563eb', '#d97706'].map((color) => (
-                          <button
+                          <button title={t('reports.freeformManager.pickColor', { color })}
                             key={color}
                             onClick={() => handleUpdateElement(el.id, { 
                               borderColor: color, 

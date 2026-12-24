@@ -64,7 +64,7 @@ export const SchemaCopilotTab: React.FC<SchemaCopilotTabProps> = ({
                   : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-slate-300'
               }`}
             >
-              <div className="font-bold text-xs text-slate-800 dark:text-slate-100">{preset.title}</div>
+              <div className="font-bold text-xs text-slate-800 dark:text-slate-100">{t(`suggestions.${preset.id}`)}</div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 font-mono">
                 {t('ai.schema_tab.tables_rels', { tables: preset.tables.length, rels: preset.relationships.length })}
               </div>

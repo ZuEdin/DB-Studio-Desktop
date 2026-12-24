@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from "react";
 import {
   Eye,
@@ -27,6 +28,7 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
   itemType,
   onAction,
 }) => {
+  const { t } = useTranslation();
   const menuRef = React.useRef<HTMLDivElement>(null);
   const [position, setPosition] = React.useState({ top: y, left: x });
 
@@ -65,14 +67,14 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
             className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
           >
             <FileText size={14} />
-            <span>Berichtsansicht (Vorschau)</span>
+            <span>{t('sharedBtns.reportPreview')}</span>
           </button>
           <button
             onClick={() => onAction("view")}
             className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
           >
             <Eye size={14} />
-            <span>Entwurfsansicht</span>
+            <span>{t('statusbar.design_view')}</span>
           </button>
         </>
       ) : itemType === "form" ? (
@@ -82,14 +84,14 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
             className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
           >
             <Layout size={14} />
-            <span>Formularansicht</span>
+            <span>{t('statusbar.form_view')}</span>
           </button>
           <button
             onClick={() => onAction("view")}
             className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
           >
             <Eye size={14} />
-            <span>Entwurfsansicht</span>
+            <span>{t('statusbar.design_view')}</span>
           </button>
         </>
       ) : itemType === "chart" ? (
@@ -98,7 +100,7 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
           className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
         >
           <PieChart size={14} />
-          <span>Öffnen</span>
+          <span>{t('backstage.nav.open')}</span>
         </button>
       ) : itemType === "workflow" ? (
         <button
@@ -106,7 +108,7 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
           className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
         >
           <GitFork size={14} />
-          <span>Workflow-Designer</span>
+          <span>{t('sharedBtns.workflowDesigner')}</span>
         </button>
       ) : itemType === "page" ? (
         <button
@@ -114,7 +116,7 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
           className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
         >
           <Layout size={14} />
-          <span>Seiten-Designer</span>
+          <span>{t('pages.designer.title')}</span>
         </button>
       ) : (
         <>
@@ -123,14 +125,14 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
             className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
           >
             <Sheet size={14} />
-            <span>Daten anzeigen</span>
+            <span>{t('sharedBtns.showData')}</span>
           </button>
           <button
             onClick={() => onAction("view")}
             className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
           >
             <Eye size={14} />
-            <span>Entwurfsansicht</span>
+            <span>{t('statusbar.design_view')}</span>
           </button>
         </>
       )}
@@ -139,21 +141,21 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
         className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
       >
         <Download size={14} />
-        <span>Exportieren</span>
+        <span>{t('tools.common.export')}</span>
       </button>
       <button
         onClick={() => onAction("rename")}
         className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
       >
         <Edit3 size={14} />
-        <span>Umbenennen</span>
+        <span>{t('backstage.home.row_rename')}</span>
       </button>
       <button
         onClick={() => onAction("duplicate")}
         className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
       >
         <Copy size={14} />
-        <span>Duplizieren</span>
+        <span>{t('backstage.home.row_duplicate')}</span>
       </button>
       <div className="my-1 border-t border-slate-200"></div>
       <button
@@ -161,7 +163,7 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
         className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-red-50 text-red-600"
       >
         <Trash2 size={14} />
-        <span>Löschen</span>
+        <span>{t('backstage.home.row_delete')}</span>
       </button>
     </div>
   );

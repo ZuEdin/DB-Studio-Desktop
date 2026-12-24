@@ -542,7 +542,7 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
                     }}
                     className="text-red-500 hover:text-red-700 text-xs font-semibold hover:underline transition-all cursor-pointer"
                 >
-                    Abmelden
+                    {t('auth.logout')}
                 </button>
             </div>
         )}
@@ -553,14 +553,14 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
                 onClick={() => setActiveSource('local')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${activeSource === 'local' ? 'bg-white shadow text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}
             >
-                <Database size={16}/> Lokal
+                <Database size={16}/> {t('backendButtons.local')}
             </button>
             {(user?.isAuthenticated || backendDetected) && (
                 <button 
                     onClick={() => setActiveSource('cloud')}
                     className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${activeSource === 'cloud' ? 'bg-white shadow text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                    <Database size={16}/> Team Cloud
+                    <Database size={16}/> {t('backendButtons.team')}
                     {!user?.isAuthenticated && (
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                     )}
@@ -571,7 +571,7 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
         <div className="flex justify-between items-center mb-4">
             <h2 className="text-sm font-bold text-slate-700 flex items-center gap-2 uppercase tracking-wide">
                 <FolderOpen size={16} /> {activeSource === 'local' ? 'Lokale Projekte' : 'Team Projekte'}
-                <button onClick={loadProjects} className="ml-2 p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-blue-500 transition-colors" title="Liste aktualisieren">
+                <button onClick={loadProjects} className="ml-2 p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-blue-500 transition-colors" title={t('backendButtons.refresh')}>
                     <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
                 </button>
             </h2>

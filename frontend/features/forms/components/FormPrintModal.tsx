@@ -274,10 +274,10 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
               onClick={handleCopyText}
               id="btn-copy-form-text"
               className="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-              title="Daten als Text in Zwischenablage kopieren"
+              title={t('formButtons.copyDataAsText')}
             >
               {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-              <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+              <span>{copied ? t('tables.common.copied') : t('tables.common.copy')}</span>
             </button>
             <button
               onClick={handleExportPdf}
@@ -286,7 +286,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
               className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
             >
               <Download size={14} />
-              <span>{isExportingPdf ? 'Exportiere...' : 'PDF Herunterladen'}</span>
+              <span>{isExportingPdf ? t('backstage.export.sqlite_busy') : t('formButtons.downloadPdf')}</span>
             </button>
             <button
               onClick={handleNativePrint}
@@ -294,9 +294,9 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
             >
               <Printer size={14} />
-              <span>Drucken</span>
+              <span>{t('backstage.nav.print')}</span>
             </button>
-            <button
+            <button title={t('tables.common.close')}
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-700 transition-colors ml-2"
             >
@@ -327,7 +327,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  Hochformat
+                  {t('reports.portrait')}
                 </button>
                 <button
                   type="button"
@@ -338,7 +338,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  Querformat
+                  {t('reports.landscape')}
                 </button>
               </div>
             </div>
@@ -358,7 +358,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                         : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
                     }`}
                   >
-                    {colNum} {colNum === 1 ? 'Spalte' : 'Spalten'}
+                    {colNum} {colNum === 1 ? t('tables.kanban.column_prefix') : t('security.rls_matrix.col_cols')}
                   </button>
                 ))}
               </div>

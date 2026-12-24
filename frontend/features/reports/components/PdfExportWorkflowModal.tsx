@@ -98,7 +98,7 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
             <FileText size={20} className="text-emerald-400" />
             <h3 className="font-bold text-base">{t('reports.pdfWorkflow.headerTitle', 'E-Rechnung (ZUGFeRD / XRechnung), PDF/A & E-Mail Workflow')}</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('reports.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={18} />
           </button>
         </div>

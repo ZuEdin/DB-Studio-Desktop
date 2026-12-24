@@ -64,7 +64,7 @@ export const QueryParametersModal: React.FC<QueryParametersModalProps> = ({
               <p className="text-xs text-slate-400">{t('queries_ex.params_modal.subtitle')}</p>
             </div>
           </div>
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="text-slate-400 hover:text-white p-1 rounded-md transition-colors"
           >

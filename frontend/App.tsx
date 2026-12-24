@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 
 import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -27,6 +28,7 @@ import { DetachedWindowView } from './components/workspace/DetachedWindowView';
 import { initProjectMultiWindowSync } from './services/multiWindowSyncService';
 
 export default function App() {
+  const { t } = useTranslation();
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#/runner')) {
     return <RunnerWindowView />;
   }
@@ -364,7 +366,7 @@ export default function App() {
             onClick={() => setForceDesignerMode(true)}
             className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[11px] cursor-pointer"
           >
-            Designer öffnen
+            {t('sharedBtns.openDesigner')}
           </button>
         </div>
       )}

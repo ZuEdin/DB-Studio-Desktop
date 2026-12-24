@@ -191,7 +191,7 @@ export const BackendSyncSection: React.FC<BackendSyncSectionProps> = ({ showMess
           <button 
             onClick={loadBackendApis}
             className="p-1 rounded hover:bg-slate-100 text-slate-500 hover:text-indigo-600 transition-colors"
-            title="Schnittstellenliste neu laden"
+            title={t('toolButtons.reloadInterfaceList')}
           >
             <RefreshCw size={14} className={loadingBackendApis ? "animate-spin" : ""}/>
           </button>
@@ -253,7 +253,7 @@ export const BackendSyncSection: React.FC<BackendSyncSectionProps> = ({ showMess
             disabled={registeringLocalTable}
             className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-1.5 px-3 rounded-lg text-xs flex items-center justify-center gap-2 transition-colors shadow-sm w-full"
           >
-            {registeringLocalTable ? 'Registrierung...' : <><Plus size={14}/> Im Backend registrieren</>}
+            {registeringLocalTable ? t('toolButtons.registration') : <><Plus size={14}/> {t('toolButtons.registerOnBackend')}</>}
           </button>
         </div>
 
@@ -287,24 +287,24 @@ export const BackendSyncSection: React.FC<BackendSyncSectionProps> = ({ showMess
                   <button
                     onClick={() => handleRefreshBackendApi(selectedBackendApi.name)}
                     className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow-sm transition-colors"
-                    title="Führt serverseitigen Fetch aus der Originalquelle aus und aktualisiert den JSON-Cache"
+                    title={t('toolButtons.fetchTheOriginalDataOnThe')}
                   >
-                    <RefreshCw size={14}/> Server-Sync triggern
+                    <RefreshCw size={14}/> {t('toolButtons.startServerSync')}
                   </button>
                 )}
 
                 <button
                   onClick={() => handleImportToLocalTable(selectedBackendApi)}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs flex items-center gap-1.5 shadow-sm transition-colors"
-                  title="Importiert diese Daten als neue Tabelle in den lokalen IndexedDB Workspace"
+                  title={t('toolButtons.importDataIntoANewLocal')}
                 >
-                  <Upload size={14}/> In lokale DB kopieren
+                  <Upload size={14}/> {t('toolButtons.copyToLocalDatabase')}
                 </button>
 
                 <button
                   onClick={() => handleDeleteBackendApiConfig(selectedBackendApi.name)}
                   className="bg-red-50 hover:bg-red-100 text-red-600 border border-red-100 font-semibold p-1.5 rounded-lg text-xs transition-colors"
-                  title="API Konfiguration vom Server löschen"
+                  title={t('toolButtons.deleteApiConfigurationFromServer')}
                 >
                   <Trash2 size={16}/>
                 </button>
@@ -328,13 +328,13 @@ export const BackendSyncSection: React.FC<BackendSyncSectionProps> = ({ showMess
                           onClick={handleUpdateServerCache}
                           className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1 px-3 rounded text-xs flex items-center gap-1 transition-colors"
                         >
-                          <Check size={14}/> Cache speichern
+                          <Check size={14}/> {t('toolButtons.saveCache')}
                         </button>
                         <button
                           onClick={() => { setIsEditingCache(false); handleSelectBackendApi(selectedBackendApi); }}
                           className="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-1 px-3 rounded text-xs flex items-center gap-1 transition-colors"
                         >
-                          <X size={14}/> Abbrechen
+                          <X size={14}/> {t('backstage.new_modal.cancel')}
                         </button>
                       </>
                     ) : (
@@ -342,7 +342,7 @@ export const BackendSyncSection: React.FC<BackendSyncSectionProps> = ({ showMess
                         onClick={() => setIsEditingCache(true)}
                         className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-semibold py-1 px-3 rounded text-xs flex items-center gap-1 transition-colors"
                       >
-                        <Edit3 size={14}/> Cache editieren
+                        <Edit3 size={14}/> {t('toolButtons.editCache')}
                       </button>
                     )}
                   </div>

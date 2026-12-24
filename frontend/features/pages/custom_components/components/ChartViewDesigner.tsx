@@ -106,7 +106,7 @@ export const ChartViewDesigner: React.FC<ChartViewDesignerProps> = ({
             onClick={() => updateVisualConfig({ series: [{ key: 'Revenue', label: 'Wert', color: '#4f46e5' }] })}
             className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold"
           >
-            + Reihe hinzufügen
+            {t('pageButtons.addRow')}
           </button>
         ) : (
           <div className="space-y-2">

@@ -16,13 +16,13 @@ export const StatCardProperties: React.FC<StatCardPropertiesProps> = ({
   const props = selectedNode.props || {};
 
   const colors = [
-    { id: 'indigo', label: 'Indigo', bg: 'bg-indigo-500' },
-    { id: 'emerald', label: 'Emerald (Grün)', bg: 'bg-emerald-500' },
-    { id: 'amber', label: 'Amber (Orange)', bg: 'bg-amber-500' },
-    { id: 'rose', label: 'Rose (Rot)', bg: 'bg-rose-500' },
-    { id: 'blue', label: 'Blue (Blau)', bg: 'bg-blue-500' },
-    { id: 'purple', label: 'Purple (Lila)', bg: 'bg-purple-500' },
-    { id: 'slate', label: 'Slate (Neutral)', bg: 'bg-slate-500' },
+    { id: 'indigo', bg: 'bg-indigo-500' },
+    { id: 'emerald', bg: 'bg-emerald-500' },
+    { id: 'amber', bg: 'bg-amber-500' },
+    { id: 'rose', bg: 'bg-rose-500' },
+    { id: 'blue', bg: 'bg-blue-500' },
+    { id: 'purple', bg: 'bg-purple-500' },
+    { id: 'slate', bg: 'bg-slate-500' },
   ];
 
   const icons = [
@@ -127,7 +127,7 @@ export const StatCardProperties: React.FC<StatCardPropertiesProps> = ({
               }`}
             >
               <span className={`w-2.5 h-2.5 rounded-full ${c.bg}`}></span>
-              {c.label.split(' ')[0]}
+              {t(`pageButtons.${c.id}`)}
             </button>
           ))}
         </div>

@@ -187,7 +187,7 @@ export const SignaturePadWidget: React.FC<SignaturePadWidgetProps> = ({
               disabled={!hasDrawn}
               className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40"
             >
-              <RotateCcw size={12} /> Löschen
+              <RotateCcw size={12} /> {t('backstage.home.row_delete')}
             </button>
           )}
           {hasDrawn && (
@@ -195,7 +195,7 @@ export const SignaturePadWidget: React.FC<SignaturePadWidgetProps> = ({
               type="button"
               onClick={handleDownload}
               className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 px-2.5 py-1.5 rounded transition-colors"
-              title="Unterschrift als PNG exportieren"
+              title={t('formButtons.exportSignatureAsPng')}
             >
               <Download size={12} /> PNG
             </button>

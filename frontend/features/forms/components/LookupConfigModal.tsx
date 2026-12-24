@@ -185,7 +185,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
             </h2>
             <p className="text-slate-300 text-sm mt-1">Definieren Sie Quelle, Sortierung und Anzeigeformat.</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -226,14 +226,14 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                                 <button 
                                     onClick={() => setSortDirection('ASC')}
                                     className={`flex-1 flex justify-center py-1 rounded text-xs ${sortDirection === 'ASC' ? 'bg-white shadow text-blue-600 font-bold' : 'text-slate-500 hover:bg-slate-200'}`}
-                                    title="Aufsteigend (A-Z, 0-9)"
+                                    title={t('formButtons.ascendingAZ09')}
                                 >
                                     <ArrowUpAZ size={16}/>
                                 </button>
                                 <button 
                                     onClick={() => setSortDirection('DESC')}
                                     className={`flex-1 flex justify-center py-1 rounded text-xs ${sortDirection === 'DESC' ? 'bg-white shadow text-blue-600 font-bold' : 'text-slate-500 hover:bg-slate-200'}`}
-                                    title="Absteigend (Z-A, 9-0)"
+                                    title={t('formButtons.descendingZA90')}
                                 >
                                     <ArrowDownAZ size={16}/>
                                 </button>
@@ -333,7 +333,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                                         onChange={(e) => updateItemConfig(idx, 'suffix', e.target.value)}
                                     />
 
-                                    <button 
+                                    <button title={t('sharedBtns.remove')}
                                         onClick={() => handleRemoveField(item.fieldId)}
                                         className="text-slate-400 hover:text-red-500 p-1 rounded hover:bg-red-50 transition-colors flex justify-center"
                                     >
@@ -365,10 +365,10 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
         {/* Footer */}
         <div className="flex justify-end gap-3 p-5 bg-slate-50 border-t border-slate-200 rounded-b-xl shrink-0">
           <button onClick={onClose} className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-6 py-2 rounded-lg text-sm font-medium transition-colors">
-            Abbrechen
+            {t('backstage.new_modal.cancel')}
           </button>
           <button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-colors">
-            <Check size={18} /> Konfiguration speichern
+            <Check size={18} /> {t('tables_ex.sequence_modal.save_config')}
           </button>
         </div>
       </div>

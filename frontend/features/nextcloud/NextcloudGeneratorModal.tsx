@@ -168,7 +168,7 @@ export const NextcloudGeneratorModal: React.FC<NextcloudGeneratorModalProps> = (
               <Save size={14} />
               {t('nextcloud.modal.save_config')}
             </button>
-            <button
+            <button title={t('tables.common.close')}
               onClick={onClose}
               className="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 transition"
             >

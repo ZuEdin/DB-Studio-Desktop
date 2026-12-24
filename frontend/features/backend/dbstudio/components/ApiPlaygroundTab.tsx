@@ -311,7 +311,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                   apiSpecTab === tab ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {tab === 'playground' ? 'API Playground' : tab === 'e2e_tests' ? '⚡ 1-Click E2E Testsuite' : tab === 'openapi' ? 'OpenAPI 3.0' : 'Postman Collection'}
+                {tab === 'playground' ? t('backendButtons.playground') : tab === 'e2e_tests' ? t('backendButtons.tests') : tab === 'openapi' ? 'OpenAPI 3.0' : t('backendButtons.collection')}
               </button>
             ))}
           </div>
@@ -456,7 +456,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                       onClick={() => setPlaygroundPayload(JSON.stringify({ name: `${playgroundTable} Eintrag`, status: "AKTIV" }, null, 2))}
                       className="text-[10px] text-slate-400 hover:text-slate-200 font-mono"
                     >
-                      Vorlage
+                      {t('backendButtons.template')}
                     </button>
                   </div>
                   <textarea

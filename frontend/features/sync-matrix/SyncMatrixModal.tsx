@@ -86,7 +86,7 @@ export const SyncMatrixModal: React.FC<SyncMatrixModalProps> = ({
             </div>
           </div>
 
-          <button
+          <button title={t('tables.common.close')}
             onClick={onClose}
             className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
           >

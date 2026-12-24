@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef } from 'react';
 import { Sparkles, Send, Database, HelpCircle, Check, Loader2, Play, Table, Plus, ChevronDown, RefreshCw, AlertCircle } from 'lucide-react';
 import { useProjectStore } from '../stores/useProjectStore';
@@ -21,6 +22,7 @@ interface Message {
 }
 
 export const AiSchemaAssistant: React.FC = () => {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'welcome',
@@ -47,15 +49,15 @@ export const AiSchemaAssistant: React.FC = () => {
 
   const presetPrompts = [
     {
-      label: 'E-Commerce Shop',
+      label: t('sharedBtns.shop'),
       prompt: 'Entwirfe ein Schema für einen E-Commerce Onlineshop mit Kunden, Bestellungen, Produkten und Bestellpositionen.'
     },
     {
-      label: 'Hotelbuchung',
+      label: t('sharedBtns.hotel'),
       prompt: 'Erstelle ein Hotelreservierungssystem mit Zimmern, Gästen, Buchungen und Rechnungen.'
     },
     {
-      label: 'Ticket Support',
+      label: t('sharedBtns.support'),
       prompt: 'Entwerfe ein Support-Ticket-System mit Kunden, Agenten, Tickets und Kommentaren.'
     }
   ];
@@ -293,7 +295,7 @@ export const AiSchemaAssistant: React.FC = () => {
                           onClick={() => handleApplyProposedSchema(msg.id, msg.proposedSchema!)}
                           className="flex items-center gap-1 text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded font-extrabold shadow transition shrink-0"
                         >
-                          <Plus size={11} strokeWidth={2.5} /> Schema anlegen
+                          <Plus size={11} strokeWidth={2.5} /> {t('sharedBtns.createSchema')}
                         </button>
                       )}
                     </div>
@@ -390,7 +392,7 @@ export const AiSchemaAssistant: React.FC = () => {
           placeholder="Eigene Idee beschreiben (KI Deaktiviert)..."
           className="flex-1 border border-slate-300 dark:border-slate-700 rounded-full px-3.5 py-1.5 text-xs bg-slate-100 dark:bg-slate-900 text-slate-400 dark:text-slate-500 cursor-not-allowed outline-none"
         />
-        <button 
+        <button title={t('sharedBtns.send')}
           type="button" 
           disabled={true}
           className="bg-slate-300 dark:bg-slate-800 text-slate-400 dark:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center cursor-not-allowed transition shadow-sm shrink-0"

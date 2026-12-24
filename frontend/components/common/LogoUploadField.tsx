@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef } from 'react';
 import { Upload, X, Image as ImageIcon, AlignLeft, AlignCenter, AlignRight, Link, Check, AlertCircle } from 'lucide-react';
 
@@ -22,6 +23,7 @@ export const LogoUploadField: React.FC<LogoUploadFieldProps> = ({
   showPositionSelector = true,
   compact = false
 }) => {
+  const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [urlDraft, setUrlDraft] = useState('');
@@ -118,7 +120,7 @@ export const LogoUploadField: React.FC<LogoUploadFieldProps> = ({
           className="text-[11px] text-blue-600 hover:text-blue-700 dark:text-blue-400 font-medium flex items-center gap-1 cursor-pointer"
         >
           <Link size={12} />
-          {showUrlInput ? 'Upload anzeigen' : 'URL eingeben'}
+          {showUrlInput ? t('sharedBtns.showUpload') : t('sharedBtns.enterUrl')}
         </button>
       </div>
 
@@ -136,7 +138,7 @@ export const LogoUploadField: React.FC<LogoUploadFieldProps> = ({
             onClick={handleApplyUrl}
             className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
           >
-            Übernehmen
+            {t('modals.common.apply')}
           </button>
         </div>
       ) : (
@@ -170,15 +172,15 @@ export const LogoUploadField: React.FC<LogoUploadFieldProps> = ({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="px-2 py-1 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors cursor-pointer"
-                    title="Anderes Bild wählen"
+                    title={t('sharedBtns.chooseAnotherImage')}
                   >
-                    Ändern
+                    {t('small_mod.scheduler.edit_btn')}
                   </button>
                   <button
                     type="button"
                     onClick={handleRemove}
                     className="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded transition-colors cursor-pointer"
-                    title="Logo entfernen"
+                    title={t('sharedBtns.removeLogo')}
                   >
                     <X size={16} />
                   </button>
@@ -243,7 +245,7 @@ export const LogoUploadField: React.FC<LogoUploadFieldProps> = ({
               }`}
             >
               <AlignLeft size={14} />
-              <span>Links</span>
+              <span>{t('sharedBtns.left')}</span>
             </button>
             <button
               type="button"
@@ -255,7 +257,7 @@ export const LogoUploadField: React.FC<LogoUploadFieldProps> = ({
               }`}
             >
               <AlignCenter size={14} />
-              <span>Zentriert</span>
+              <span>{t('sharedBtns.centered')}</span>
             </button>
             <button
               type="button"
@@ -267,7 +269,7 @@ export const LogoUploadField: React.FC<LogoUploadFieldProps> = ({
               }`}
             >
               <AlignRight size={14} />
-              <span>Rechts</span>
+              <span>{t('sharedBtns.right')}</span>
             </button>
           </div>
         </div>

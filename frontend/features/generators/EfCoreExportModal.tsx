@@ -107,7 +107,7 @@ export const EfCoreExportModal: React.FC<EfCoreExportModalProps> = ({ isOpen, on
               <Download size={14} />
               {t('mid_mod.generators.ef_download_all_btn')}
             </button>
-            <button
+            <button title={t('tables.common.close')}
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
             >

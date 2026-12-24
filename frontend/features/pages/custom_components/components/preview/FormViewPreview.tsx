@@ -43,8 +43,8 @@ export const FormViewPreview: React.FC<FormViewPreviewProps> = ({
             </div>
             {!configObj.hideActions && (
               <div className="flex justify-end gap-2 pt-2 border-t dark:border-slate-800">
-                <button disabled className="px-3 py-1 bg-slate-100 dark:bg-slate-800 border dark:border-slate-700 text-[10px] font-bold rounded dark:text-slate-300">Abbrechen</button>
-                <button disabled className="px-3 py-1 bg-indigo-600 text-white text-[10px] font-bold rounded">Speichern ({configObj.formMode === 'create' ? 'Anlegen' : 'Update'})</button>
+                <button disabled className="px-3 py-1 bg-slate-100 dark:bg-slate-800 border dark:border-slate-700 text-[10px] font-bold rounded dark:text-slate-300">{t('backstage.new_modal.cancel')}</button>
+                <button disabled className="px-3 py-1 bg-indigo-600 text-white text-[10px] font-bold rounded">{configObj.formMode === 'create' ? t('pageButtons.saveCreate') : t('pageButtons.saveUpdate')}</button>
               </div>
             )}
           </>
