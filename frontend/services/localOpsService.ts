@@ -12,6 +12,8 @@ export interface BackupEntry {
   filePath: string;
   sizeKb: number;
   modifiedMs: number;
+  legacy: boolean;
+  error?: string | null;
 }
 
 export interface LocalCmdResult {
@@ -22,7 +24,7 @@ export interface LocalCmdResult {
 }
 
 export async function createLocalBackup(
-  projectName: string,
+  projectId: string,
   projectJson: string,
   backupDir?: string,
   maxKeep = 10
@@ -31,17 +33,24 @@ export async function createLocalBackup(
     throw new Error('Lokale Backups sind nur in der Tauri Desktop-App verfügbar.');
   }
   return invokeIpc<BackupResult>('create_local_backup', {
-    projectName,
+    projectId,
     projectJson,
     backupDir: backupDir || null,
     maxKeep,
   });
 }
 
-export async function listLocalBackups(backupDir?: string): Promise<BackupEntry[]> {
+export async function listLocalBackups(projectId: string, backupDir?: string): Promise<BackupEntry[]> {
   if (!isTauriRuntime()) return [];
   return invokeIpc<BackupEntry[]>('list_local_backups', {
+    projectId,
     backupDir: backupDir || null,
+  });
+}
+
+export function restoreLocalBackup(projectId: string, entry: BackupEntry, backupDir?: string) {
+  return invokeIpc<string>('restore_local_backup', {
+    projectId, fileName: entry.fileName, legacy: entry.legacy, backupDir: backupDir || null,
   });
 }
 
@@ -145,36 +154,38 @@ export async function createAutoPreActionBackup(
     backendConfig?: any;
     lastSnapshot?: any;
     pages?: any[];
+    customComponents?: unknown[];
+    tickets?: unknown[];
+    chats?: unknown[];
   },
   reason: string
 ): Promise<BackupResult | null> {
   if (!isTauriRuntime() || !store?.projectId) return null;
-  try {
-    const project = {
-      id: store.projectId,
-      name: store.projectName || 'Datenbank',
-      lastModified: Date.now(),
-      autoBackupReason: reason,
-      data: {
-        tables: store.tables || [],
-        queries: store.queries || [],
-        reports: store.reports || [],
-        forms: store.forms || [],
-        charts: store.charts || [],
-        workflows: store.workflows || [],
-        relationships: store.relationships || [],
-        layout: store.layout || [],
-        tableGroups: store.tableGroups || [],
-        backendConfig: store.backendConfig || {},
-        lastSnapshot: store.lastSnapshot,
-        pages: store.pages || [],
-      },
-    };
-    const json = JSON.stringify(project, null, 2);
-    return await createLocalBackup(`${store.projectName || 'Datenbank'}_auto_${reason}`, json);
-  } catch {
-    return null;
-  }
+  const project = {
+    id: store.projectId,
+    name: store.projectName || 'Datenbank',
+    lastModified: Date.now(),
+    autoBackupReason: reason,
+    data: {
+      tables: store.tables || [],
+      queries: store.queries || [],
+      reports: store.reports || [],
+      forms: store.forms || [],
+      charts: store.charts || [],
+      workflows: store.workflows || [],
+      relationships: store.relationships || [],
+      layout: store.layout || [],
+      tableGroups: store.tableGroups || [],
+      backendConfig: store.backendConfig || {},
+      lastSnapshot: store.lastSnapshot,
+      pages: store.pages || [],
+      customComponents: store.customComponents,
+      tickets: store.tickets,
+      chats: store.chats,
+    },
+  };
+  const json = JSON.stringify(project, null, 2);
+  return await createLocalBackup(store.projectId, json);
 }
 
 export interface ToolCheckResult {

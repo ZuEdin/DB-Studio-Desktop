@@ -111,7 +111,7 @@ export const handleWorkflowRibbonActions = async (ctx: WorkflowActionContext): P
     }
 
     case 'save_workflow': {
-      void store.saveProject().then(() => ui.addToast('Workflow erfolgreich gespeichert.', 'success'));
+      void store.saveProject().then(() => ui.addToast('Workflow erfolgreich gespeichert.', 'success')).catch((error: unknown) => ui.addToast('Speichern fehlgeschlagen: ' + String(error), 'error'));
       return true;
     }
 

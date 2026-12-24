@@ -1,7 +1,10 @@
-use crate::projects::paths::sanitize_filename;
+use crate::projects::paths::{resolve_projects_dir, storage_key};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::io::Write;
 use serde::Serialize;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
 
@@ -21,6 +24,8 @@ pub struct BackupEntry {
   pub file_path: String,
   pub size_kb: f64,
   pub modified_ms: u64,
+  pub legacy: bool,
+  pub error: Option<String>,
 }
 
 fn resolve_backups_dir(app: &AppHandle, custom_dir: Option<String>) -> Result<PathBuf, String> {
@@ -42,107 +47,239 @@ fn resolve_backups_dir(app: &AppHandle, custom_dir: Option<String>) -> Result<Pa
   Ok(dir)
 }
 
-#[tauri::command]
-pub fn create_local_backup(
-  app: AppHandle,
-  project_name: String,
-  project_json: String,
-  backup_dir: Option<String>,
-  max_keep: Option<usize>,
-) -> Result<BackupResult, String> {
-  let dir = resolve_backups_dir(&app, backup_dir)?;
-  let safe_name = sanitize_filename(&project_name, "Datenbank");
-  let epoch_secs = SystemTime::now()
-    .duration_since(UNIX_EPOCH)
-    .map(|d| d.as_secs())
-    .unwrap_or(0);
+static BACKUP_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-  let file_name = format!("{safe_name}_{epoch_secs}.dbsp");
-  let target_path = dir.join(&file_name);
+fn validate_project(bytes: &[u8], id: &str) -> Result<Value, String> {
+  let project: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+  if project["id"].as_str() != Some(id) || !project["name"].is_string() {
+    return Err("Sicherung gehört nicht zu diesem Projekt".into());
+  }
+  let tables = project["data"]["tables"].as_array().ok_or("Tabellen fehlen")?;
+  for table in tables {
+    let fields = table["fields"].as_array().ok_or("Felder fehlen")?;
+    if !table["name"].is_string() || fields.iter().any(|f| !f["name"].is_string() || !f["type"].is_string())
+      || table.get("data").is_some_and(|rows| !rows.as_array().is_some_and(|a| a.iter().all(Value::is_object))) {
+      return Err("Ungültige Tabellenstruktur".into());
+    }
+  }
+  Ok(project)
+}
 
-  fs::write(&target_path, project_json)
-    .map_err(|e| format!("Backup konnte nicht geschrieben werden: {e}"))?;
+fn publish(path: &Path, bytes: &[u8]) -> Result<(), String> {
+  let mut tmp = tempfile::NamedTempFile::new_in(path.parent().ok_or("Zielordner fehlt")?)
+    .map_err(|e| e.to_string())?;
+  tmp.write_all(bytes).and_then(|_| tmp.as_file().sync_all()).map_err(|e| e.to_string())?;
+  tmp.persist_noclobber(path).map_err(|e| e.to_string())?;
+  Ok(())
+}
 
-  let keep = max_keep.unwrap_or(10).max(1);
-  let prefix = format!("{safe_name}_");
-  let mut matching: Vec<(u64, PathBuf)> = Vec::new();
+// Keep legacy files in place. Only verified, managed snapshots may rotate.
+fn read_snapshot(path: &Path, id: &str, legacy: bool) -> Result<Value, String> {
+  if !fs::symlink_metadata(path).map_err(|e| e.to_string())?.is_file() {
+    return Err("Keine reguläre Sicherungsdatei".into());
+  }
+  let bytes = fs::read(path).map_err(|e| e.to_string())?;
+  if !legacy {
+    let stem = path.file_stem().and_then(|s| s.to_str()).ok_or("Dateiname fehlt")?;
+    if !stem.starts_with("backup-") || !stem.ends_with(&format!("-{:x}", Sha256::digest(&bytes))) {
+      return Err("Prüfsumme der Sicherung stimmt nicht".into());
+    }
+  }
+  validate_project(&bytes, id)
+}
 
-  if let Ok(entries) = fs::read_dir(&dir) {
-    for entry in entries.flatten() {
+fn snapshots(root: &Path, id: &str, include_legacy: bool) -> Result<Vec<BackupEntry>, String> {
+  let mut list = Vec::new();
+  for (dir, legacy) in [(root.join(storage_key(id)?), false), (root.to_owned(), true)] {
+    if (legacy && !include_legacy) || !dir.try_exists().map_err(|e| e.to_string())? {
+      continue;
+    }
+    for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {
+      let entry = entry.map_err(|e| e.to_string())?;
       let path = entry.path();
-      if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-        if name.starts_with(&prefix) && name.ends_with(".dbsp") {
-          let modified = entry
-            .metadata()
-            .and_then(|m| m.modified())
-            .ok()
-            .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-            .map(|d| d.as_millis() as u64)
-            .unwrap_or(0);
-          matching.push((modified, path));
-        }
+      if path.extension().and_then(|e| e.to_str()) != Some("dbsp") {
+        continue;
       }
+      let error = read_snapshot(&path, id, legacy).err();
+      // Report damaged managed backups alongside valid ones. Never rotate them.
+      if error.is_some() && (legacy || !include_legacy) {
+        continue;
+      }
+      let meta = entry.metadata().map_err(|e| e.to_string())?;
+      let modified = meta.modified().map_err(|e| e.to_string())?;
+      list.push(BackupEntry {
+        file_name: entry.file_name().to_string_lossy().into_owned(),
+        file_path: path.to_string_lossy().into_owned(),
+        size_kb: (meta.len() as f64 / 1024.0 * 10.0).round() / 10.0,
+        modified_ms: modified.duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64,
+        legacy,
+        error,
+      });
     }
   }
+  list.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms).then_with(|| b.file_name.cmp(&a.file_name)));
+  Ok(list)
+}
 
-  matching.sort_by(|a, b| b.0.cmp(&a.0));
-  let mut rotated_count = 0usize;
-  if matching.len() > keep {
-    for (_, old_path) in matching.iter().skip(keep) {
-      if fs::remove_file(old_path).is_ok() {
-        rotated_count += 1;
-      }
-    }
+fn create_snapshot(root: &Path, id: &str, bytes: &[u8], keep: usize) -> Result<BackupResult, String> {
+  let _lock = BACKUP_LOCK.lock().map_err(|e| e.to_string())?;
+  validate_project(bytes, id)?;
+  let dir = root.join(storage_key(id)?);
+  fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+  let time = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?;
+  let name = format!("backup-{}-{:016x}-{:x}.dbsp", time.as_nanos(), rand::random::<u64>(), Sha256::digest(bytes));
+  let path = dir.join(&name);
+  let previous = snapshots(root, id, false)?;
+  publish(&path, bytes)?;
+  read_snapshot(&path, id, false)?;
+  let mut rotated_count = 0;
+  for old in previous.iter().skip(keep.saturating_sub(1)) {
+    let old_path = dir.join(&old.file_name);
+    read_snapshot(&old_path, id, false)?;
+    fs::remove_file(old_path).map_err(|e| format!("Sicherung erstellt, Rotation fehlgeschlagen: {e}"))?;
+    rotated_count += 1;
   }
-
   Ok(BackupResult {
     success: true,
-    file_path: target_path.to_string_lossy().to_string(),
+    file_path: path.to_string_lossy().into_owned(),
     rotated_count,
-    total_backups: matching.len().saturating_sub(rotated_count),
+    total_backups: previous.len() + 1 - rotated_count,
   })
 }
 
 #[tauri::command]
-pub fn list_local_backups(
-  app: AppHandle,
-  backup_dir: Option<String>,
-) -> Result<Vec<BackupEntry>, String> {
-  let dir = resolve_backups_dir(&app, backup_dir)?;
-  let mut list = Vec::new();
+pub fn create_local_backup(
+  app: AppHandle, project_id: String, project_json: String, backup_dir: Option<String>, max_keep: Option<usize>,
+) -> Result<BackupResult, String> {
+  create_snapshot(&resolve_backups_dir(&app, backup_dir)?, &project_id, project_json.as_bytes(), max_keep.unwrap_or(10))
+}
 
-  if let Ok(entries) = fs::read_dir(&dir) {
-    for entry in entries.flatten() {
-      let path = entry.path();
-      if !path.is_file() {
-        continue;
-      }
-      let file_name = path
-        .file_name()
-        .and_then(|n| n.to_str())
-        .unwrap_or_default()
-        .to_string();
-      if !file_name.ends_with(".dbsp") {
-        continue;
-      }
-      if let Ok(meta) = entry.metadata() {
-        let size_kb = ((meta.len() as f64) / 1024.0 * 10.0).round() / 10.0;
-        let modified_ms = meta
-          .modified()
-          .ok()
-          .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-          .map(|d| d.as_millis() as u64)
-          .unwrap_or(0);
-        list.push(BackupEntry {
-          file_name,
-          file_path: path.to_string_lossy().to_string(),
-          size_kb,
-          modified_ms,
-        });
-      }
+#[tauri::command]
+pub fn list_local_backups(app: AppHandle, project_id: String, backup_dir: Option<String>) -> Result<Vec<BackupEntry>, String> {
+  snapshots(&resolve_backups_dir(&app, backup_dir)?, &project_id, true)
+}
+
+fn restore_copy(root: &Path, projects: &Path, id: &str, file: &str, legacy: bool) -> Result<String, String> {
+  let key = storage_key(id)?;
+  if file.contains(['/', '\\', ':']) || !file.ends_with(".dbsp") {
+    return Err("Ungültiger Dateiname".into());
+  }
+  let path = if legacy { root.join(file) } else { root.join(key).join(file) };
+  let mut project = read_snapshot(&path, id, legacy)?;
+  let new_id = format!("{:032x}", rand::random::<u128>());
+  let name = format!("{} (Wiederherstellung {})", project["name"].as_str().unwrap(), &new_id[..8]);
+  project["id"] = new_id.clone().into();
+  project["name"] = name.clone().into();
+  project["isCloud"] = false.into();
+  project["lastModified"] = (SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis() as u64).into();
+  if let Some(obj) = project.as_object_mut() {
+    obj.remove("localFilePath");
+    obj.remove("owner");
+  }
+  let bytes = serde_json::to_vec_pretty(&project).map_err(|e| e.to_string())?;
+  publish(&projects.join(format!("{new_id}.dbsp")), &bytes)?;
+  Ok(name)
+}
+
+#[tauri::command]
+pub fn restore_local_backup(app: AppHandle, project_id: String, file_name: String, legacy: bool, backup_dir: Option<String>) -> Result<String, String> {
+  restore_copy(&resolve_backups_dir(&app, backup_dir)?, &resolve_projects_dir(&app)?, &project_id, &file_name, legacy)
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use serde_json::json;
+
+  fn project(id: &str, name: &str) -> Value {
+    json!({"id": id, "name": name, "data": {"tables": [
+      {"name":"Customers", "fields":[{"name":"id","type":"INT"}], "data":[{"id":7}]}
+    ], "forms": [{"id":"form1"}]}})
+  }
+
+  #[test]
+  fn rotation_is_scoped_and_never_touches_legacy_or_foreign_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    for name in ["Firma", "Firma_2025", "Firma_2026"] {
+      let bytes = project(name, name).to_string();
+      fs::write(root.join(format!("{name}_123.dbsp")), &bytes).unwrap();
+      create_snapshot(root, name, bytes.as_bytes(), 2).unwrap();
+    }
+    let bytes = project("Firma", "Renamed").to_string();
+    let a = create_snapshot(root, "Firma", bytes.as_bytes(), 2).unwrap();
+    let b = create_snapshot(root, "Firma", bytes.as_bytes(), 2).unwrap();
+    assert_ne!(a.file_path, b.file_path);
+    assert!(Path::new(&a.file_path).exists());
+    assert_eq!(b.rotated_count, 1);
+    let foreign = project("other", "Firma").to_string();
+    let stray = root.join(storage_key("Firma").unwrap()).join(format!("backup-1-{:x}.dbsp", Sha256::digest(&foreign)));
+    fs::write(&stray, &foreign).unwrap();
+    assert!(create_snapshot(root, "Firma", foreign.as_bytes(), 1).is_err());
+    create_snapshot(root, "Firma", bytes.as_bytes(), 1).unwrap();
+    assert!(stray.exists());
+    assert!(snapshots(root, "Firma", true).unwrap().iter().any(|e| e.error.is_some()));
+    fs::remove_file(stray).unwrap();
+    for id in ["Firma", "Firma_2025", "Firma_2026"] {
+      assert_eq!(snapshots(root, id, true).unwrap().len(), 2);
     }
   }
 
-  list.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms));
-  Ok(list)
+  #[test]
+  fn large_club_restore_preserves_all_rows_and_designs() {
+    let dir = tempfile::tempdir().unwrap();
+    let projects = tempfile::tempdir().unwrap();
+    let mut club = if let Some(out) = std::env::var_os("CLUB_EXPORT") {
+      serde_json::from_slice(&fs::read(PathBuf::from(out).join("Club.dbsp")).unwrap()).unwrap()
+    } else {
+      project("club-reference", "Club")
+    };
+    let data = &mut club["data"];
+    let rows = data["tables"].as_array_mut().unwrap().last_mut().unwrap()["data"].as_array_mut().unwrap();
+    for i in 2..=50_000 {
+      rows.push(json!({"id":i, "member":1, "cents":4200}));
+    }
+    let bytes = serde_json::to_vec(&club).unwrap();
+    create_snapshot(dir.path(), "club-reference", &bytes, 10).unwrap();
+    let entry = snapshots(dir.path(), "club-reference", true).unwrap().pop().unwrap();
+    restore_copy(dir.path(), projects.path(), "club-reference", &entry.file_name, false).unwrap();
+    let file = fs::read_dir(projects.path()).unwrap().next().unwrap().unwrap().path();
+    let copy: Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+    assert_eq!(copy["data"], club["data"]);
+  }
+
+  #[test]
+  fn legacy_and_managed_restore_validate_source_and_publish_only_copies() {
+    let dir = tempfile::tempdir().unwrap();
+    let projects = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let active = projects.path().join("Firma.dbsp");
+    fs::write(&active, "active").unwrap();
+    let original = project("A", "Firma");
+    let bytes = original.to_string();
+    fs::write(root.join("Firma_123.dbsp"), &bytes).unwrap();
+    create_snapshot(root, "A", bytes.as_bytes(), 2).unwrap();
+    let list = snapshots(root, "A", true).unwrap();
+    assert_eq!(list.len(), 2);
+    for entry in list {
+      let restore = |id| restore_copy(root, projects.path(), id, &entry.file_name, entry.legacy);
+      assert!(restore("B").is_err());
+      assert_eq!(read_snapshot(Path::new(&entry.file_path), "A", entry.legacy).unwrap(), original);
+      // Simulate an unavailable output directory between validation and publication.
+      assert!(restore_copy(root, &active, "A", &entry.file_name, entry.legacy).is_err());
+      assert_eq!(fs::read(&active).unwrap(), b"active");
+      let name = restore("A").unwrap();
+      let restored = fs::read_dir(projects.path()).unwrap().filter_map(|e| {
+        let bytes = fs::read(e.ok()?.path()).ok()?;
+        serde_json::from_slice::<Value>(&bytes).ok()
+      }).find(|v| v["name"] == name).unwrap();
+      assert_ne!(restored["id"], "A");
+      assert_eq!(restored["data"], original["data"]);
+      fs::write(&entry.file_path, if entry.legacy { "{".into() } else { project("A","Changed").to_string() }).unwrap();
+      assert!(restore("A").is_err());
+    }
+    assert!(publish(&active, b"overwrite").is_err());
+    assert_eq!(fs::read(&active).unwrap(), b"active");
+    assert_eq!(fs::read_dir(projects.path()).unwrap().count(), 3);
+  }
 }

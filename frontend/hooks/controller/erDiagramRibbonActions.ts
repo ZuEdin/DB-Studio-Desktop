@@ -10,7 +10,7 @@ export const handleErDiagramRibbonActions = (ctx: ErDiagramActionContext): boole
 
   switch (action) {
     case 'save_relationships':
-      void store.saveProject().then(() => ui.addToast('Layout gespeichert', 'success'));
+      void store.saveProject().then(() => ui.addToast('Layout gespeichert', 'success')).catch((error: unknown) => ui.addToast('Speichern fehlgeschlagen: ' + String(error), 'error'));
       return true;
 
     case 'auto_layout':

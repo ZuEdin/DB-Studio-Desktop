@@ -181,10 +181,16 @@ export const useAppController = () => {
         const exists = store.workflows.some((w) => w.id === activeObject.id);
         store.setWorkflows(exists ? store.workflows.map((w) => (w.id === activeObject.id ? (activeObject as Workflow) : w)) : [...store.workflows, activeObject as Workflow]);
       }
-      setIsDirty(false);
     }
 
-    await store.saveProject();
+    try {
+      await store.saveProject();
+    } catch (error) {
+      setIsDirty(true);
+      ui.addToast(`Speichern fehlgeschlagen: ${String(error)}`, 'error');
+      return { success: false };
+    }
+    setIsDirty(false);
     ui.addToast('Projekt gespeichert.', 'success');
     handleRibbonActionRef.current = handleRibbonAction;
 
@@ -227,7 +233,9 @@ export const useAppController = () => {
     const target = savePrompt.targetView;
     setSavePrompt({ show: false, targetView: undefined });
     if (action === 'cancel') return;
-    if (action === 'yes') await handleSave();
+    if (action === 'yes') {
+      if (!(await handleSave())?.success) return;
+    }
     else setIsDirty(false);
     if (target) handleSetView(target);
   };
@@ -296,7 +304,7 @@ export const useAppController = () => {
             confirmClass: 'bg-red-600 hover:bg-red-700 text-white font-bold',
             alternateText: 'Änderungen speichern',
             onAlternate: async () => {
-              await store.saveProject();
+              if (!(await handleSave())?.success) return;
               store.closeProject();
               setCurrentView({ type: 'welcome' });
             },
@@ -405,7 +413,7 @@ export const useAppController = () => {
   const handleSaveIntegrations = (newConfig: IntegrationsConfig) => {
     if (store.backendConfig) {
       store.setBackendConfig({ ...store.backendConfig, integrations: newConfig });
-      void store.saveProject().then(() => ui.addToast('Integrationen gespeichert.'));
+      void store.saveProject().then(() => ui.addToast('Integrationen gespeichert.')).catch((error: unknown) => ui.addToast('Speichern fehlgeschlagen: ' + String(error), 'error'));
     }
   };
 
@@ -457,12 +465,15 @@ export const useAppController = () => {
             tableGroups: store.tableGroups,
             backendConfig: conf || store.backendConfig,
             lastSnapshot: store.lastSnapshot,
+            customComponents: store.customComponents,
+            tickets: store.tickets,
+            chats: store.chats,
             pages: store.pages
           }
         };
         const dataStr = JSON.stringify(project, null, 2);
         if (isTauriRuntime()) {
-          void createLocalBackup(store.projectName || 'Datenbank', dataStr)
+          void createLocalBackup(store.projectId, dataStr)
             .then((res) => {
               ui.addToast(
                 `Sicherung erstellt (${res.totalBackups} Stände gespeichert): ${res.filePath}`,

@@ -24,6 +24,7 @@ import {
   RefreshCw,
   Shield
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import {
   Table as TableType,
   Query,
@@ -52,7 +53,7 @@ interface PaletteItem {
   subtitle: string;
   category: Exclude<CategoryFilter, 'all'>;
   keywords: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
   iconColor: string;
   run: () => void;
 }
@@ -97,11 +98,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const workspaceProfile = useWorkspaceTabsStore((s) => s.workspaceProfile);
   const setWorkspaceProfile = useWorkspaceTabsStore((s) => s.setWorkspaceProfile);
   const toggleSplitView = useWorkspaceTabsStore((s) => s.toggleSplitView);
-  const projectName = useProjectStore((s) => s.projectName);
+  const projectId = useProjectStore((s) => s.projectId);
   const [globalDbHits, setGlobalDbHits] = useState<SqliteGlobalHit[]>([]);
 
   useEffect(() => {
-    if (!isOpen || !isTauriRuntime() || !projectName) {
+    if (!isOpen || !isTauriRuntime() || !projectId) {
       setGlobalDbHits([]);
       return;
     }
@@ -110,13 +111,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       setGlobalDbHits([]);
       return;
     }
+    let active = true;
+    setGlobalDbHits([]);
     const timer = window.setTimeout(() => {
-      void sqliteGlobalSearch(projectName, q, 5)
-        .then(setGlobalDbHits)
-        .catch(() => setGlobalDbHits([]));
+      void sqliteGlobalSearch(projectId, q, 5)
+        .then(hits => { if (active) setGlobalDbHits(hits); })
+        .catch(() => { if (active) setGlobalDbHits([]); });
     }, 180);
-    return () => window.clearTimeout(timer);
-  }, [isOpen, projectName, search]);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [isOpen, projectId, search]);
 
   useEffect(() => {
     if (isOpen) {

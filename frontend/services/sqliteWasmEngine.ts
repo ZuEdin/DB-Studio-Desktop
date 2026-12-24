@@ -44,9 +44,44 @@ export class SqliteWasmEngine {
   private static activeDb: any = null;
   private static currentFileName: string = 'dbstudio_local.sqlite';
 
-  /**
-   * Initializes the sql.js WASM module with robust multi-CDN fallback
-   */
+  // Export in a separate connection so errors cannot replace the open database.
+  public static async buildProjectExport(tables: Table[]): Promise<Uint8Array> {
+    if (!tables.length) throw new Error('Keine Tabellen für den Export.');
+    const SQL = await this.getSqlJs();
+    const db = new SQL.Database();
+    const quote = (name: string) => '"' + name.replace(/"/g, '""') + '"';
+    try {
+      db.run('BEGIN');
+      for (const table of tables) {
+        if (!table.name.trim() || !table.fields.length) throw new Error('Ungültige Tabelle: ' + table.name);
+        const cols = table.fields.map(field => {
+          const type = /INT|BOOL/i.test(field.type) ? 'INTEGER'
+            : /REAL|FLOAT|DOUBLE|DEC|CURR/i.test(field.type) ? 'REAL' : 'TEXT';
+          return quote(field.name) + ' ' + type + (field.isPrimaryKey ? ' PRIMARY KEY' : '');
+        });
+        db.run('CREATE TABLE ' + quote(table.name) + ' (' + cols.join(', ') + ')');
+        const insert = db.prepare('INSERT INTO ' + quote(table.name) + ' VALUES (' + cols.map(() => '?').join(',') + ')');
+        try {
+          for (const row of table.data ?? []) {
+            insert.run(table.fields.map(({ name }) => {
+              const value = row[name];
+              if (value == null) return null;
+              if (typeof value === 'boolean') return Number(value);
+              return typeof value === 'object' ? JSON.stringify(value) : value;
+            }));
+          }
+        } finally {
+          insert.free();
+        }
+      }
+      db.run('COMMIT');
+      if (db.exec('PRAGMA integrity_check')[0]?.values[0]?.[0] !== 'ok') throw new Error('SQLite-Integritätsprüfung fehlgeschlagen.');
+      return db.export();
+    } finally {
+      db.close();
+    }
+  }
+
   public static async getSqlJs() {
     if (!this.sqlJsInstance) {
       const initializer = (typeof window !== 'undefined' && (window as any).initSqlJs) 
@@ -56,10 +91,10 @@ export class SqliteWasmEngine {
       if (typeof initializer === 'function') {
         try {
           this.sqlJsInstance = await initializer({
-            locateFile: (file: string) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${file}`
+            locateFile: (file: string) => `/sqljs/${file}`
           });
         } catch (cdnErr) {
-          console.warn("Primary cdnjs locateFile failed, trying sql.js.org fallback:", cdnErr);
+          console.warn("Local sql.js locateFile failed, trying sql.js.org fallback:", cdnErr);
           this.sqlJsInstance = await initializer({
             locateFile: (file: string) => `https://sql.js.org/dist/${file}`
           });
@@ -338,10 +373,9 @@ export class SqliteWasmEngine {
   /**
    * Downloads the SQLite database file directly in the browser
    */
-  public static downloadDatabaseFile(fileName?: string) {
-    const binary = this.exportBinary();
+  public static downloadDatabaseFile(fileName?: string, binary = this.exportBinary()) {
     const saveName = fileName || this.currentFileName || 'dbstudio_local.sqlite';
-    const blob = new Blob([binary], { type: 'application/x-sqlite3' });
+    const blob = new Blob([new Uint8Array(binary)], { type: 'application/x-sqlite3' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

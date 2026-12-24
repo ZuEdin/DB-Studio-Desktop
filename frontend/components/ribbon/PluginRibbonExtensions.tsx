@@ -18,6 +18,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePluginStore } from '../../stores/usePluginStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -26,7 +27,7 @@ import { DbStudioPlugin, PluginRibbonButton } from '../../types/plugins';
 import { RibbonGroup } from './RibbonGroup';
 import { RibbonButton } from './RibbonButton';
 
-const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   Puzzle,
   ShieldCheck,
   Activity,

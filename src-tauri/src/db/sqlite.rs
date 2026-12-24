@@ -1,10 +1,10 @@
-use crate::projects::paths::sanitize_filename;
+use crate::projects::paths::{resolve_projects_dir, sanitize_filename, storage_key};
 use rusqlite::{params_from_iter, types::{Value as SqlValue, ValueRef}, Connection};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -67,18 +67,69 @@ fn sqlite_val_to_json(val: ValueRef<'_>) -> Value {
   }
 }
 
-fn resolve_project_sqlite_path(app: &AppHandle, project_name: &str) -> Result<PathBuf, String> {
-  let base_dir = app
-    .path()
-    .document_dir()
-    .or_else(|_| app.path().app_data_dir())
-    .map_err(|e| format!("Konnte Benutzerverzeichnis nicht auflösen: {e}"))?;
-  let dir = base_dir.join("DB Studio Pro").join("Projects");
-  if !dir.exists() {
-    fs::create_dir_all(&dir).map_err(|e| format!("Fehler: {e}"))?;
+fn project_path(dir: &Path, id: &str) -> Result<PathBuf, String> {
+  Ok(dir.join("sqlite").join(format!("{}.sqlite", storage_key(id)?)))
+}
+
+fn validate_db(path: &Path) -> Result<(), String> {
+  let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+    .map_err(|e| e.to_string())?;
+  let check: String = db.query_row("PRAGMA integrity_check", [], |row| row.get(0))
+    .map_err(|e| e.to_string())?;
+  if check != "ok" {
+    return Err(format!("SQLite-Integritätsprüfung: {check}"));
   }
-  let safe_name = sanitize_filename(project_name, "Datenbank");
-  Ok(dir.join(format!("{safe_name}.sqlite")))
+  Ok(())
+}
+
+fn reject_journals(path: &Path) -> Result<(), String> {
+  for suffix in ["-wal", "-shm", "-journal"] {
+    let mut sidecar = path.as_os_str().to_owned();
+    sidecar.push(suffix);
+    if Path::new(&sidecar).try_exists().map_err(|e| e.to_string())? {
+      return Err(format!("SQLite-Begleitdatei vorhanden ({suffix}). Datenbank zuerst schließen."));
+    }
+  }
+  Ok(())
+}
+
+fn staged_database(target: &Path) -> Result<tempfile::TempPath, String> {
+  let dir = target.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+  fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+  tempfile::NamedTempFile::new_in(dir).map(|file| file.into_temp_path()).map_err(|e| e.to_string())
+}
+
+// A legacy SQLite file contains no owner ID. Only a deliberate sync can
+// associate it. Searches never guess ownership or create an empty database.
+fn sync_project(dir: &Path, id: &str, name: &str, copy_legacy: Option<bool>, tables: Vec<SyncTablePayload>) -> Result<String, String> {
+  let path = project_path(dir, id)?;
+  if path.try_exists().map_err(|e| e.to_string())? {
+    return sync_tables_to_sqlite_path(&path, tables);
+  }
+  let legacy = dir.join(format!("{}.sqlite", sanitize_filename(name, "Datenbank")));
+  let stage = staged_database(&path)?;
+  if legacy.try_exists().map_err(|e| e.to_string())? {
+    match copy_legacy {
+      None => return Err(format!("LEGACY_SQLITE:{}", legacy.display())),
+      Some(false) => (),
+      Some(true) => {
+        reject_journals(&legacy)?;
+        let source = Connection::open_with_flags(&legacy, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+          .map_err(|e| e.to_string())?;
+        let mut dest = Connection::open(&stage).map_err(|e| e.to_string())?;
+        let backup = rusqlite::backup::Backup::new(&source, &mut dest).map_err(|e| e.to_string())?;
+        if !matches!(backup.step(-1).map_err(|e| e.to_string())?, rusqlite::backup::StepResult::Done) {
+          return Err("Alte SQLite-Datei ist belegt".into());
+        }
+      }
+    }
+  } else if copy_legacy == Some(true) {
+    return Err("Alte SQLite-Datei nicht mehr vorhanden".into());
+  }
+  sync_tables_to_sqlite_path(&stage, tables)?;
+  validate_db(&stage)?;
+  stage.persist_noclobber(&path).map_err(|e| e.to_string())?;
+  Ok(path.to_string_lossy().into_owned())
 }
 
 fn map_to_sqlite_col_type(t: &str) -> &'static str {
@@ -219,9 +270,10 @@ fn sync_tables_to_sqlite_path(
 
   let tx = conn.transaction().map_err(|e| format!("Transaktionsfehler: {e}"))?;
 
+  let mut seen = std::collections::HashSet::new();
   for table in tables {
-    if table.fields.is_empty() {
-      continue;
+    if table.fields.is_empty() || table.name.trim().is_empty() || !seen.insert(table.name.to_ascii_lowercase()) {
+      return Err(format!("Ungültige oder doppelte Tabelle: {}", table.name));
     }
     let tbl = table.name.replace('"', "\"\"");
     let col_defs: Vec<String> = table
@@ -239,7 +291,7 @@ fn sync_tables_to_sqlite_path(
       .collect();
 
     let drop_sql = format!("DROP TABLE IF EXISTS \"{tbl}\"");
-    let _ = tx.execute(&drop_sql, []);
+    tx.execute(&drop_sql, []).map_err(|e| e.to_string())?;
     let create_sql = format!("CREATE TABLE \"{tbl}\" ({})", col_defs.join(", "));
     tx.execute(&create_sql, [])
       .map_err(|e| format!("CREATE TABLE Fehler ({tbl}): {e}"))?;
@@ -292,11 +344,12 @@ fn sync_tables_to_sqlite_path(
 #[tauri::command]
 pub fn sqlite_sync_project_tables(
   app: AppHandle,
+  project_id: String,
   project_name: String,
+  copy_legacy: Option<bool>,
   tables: Vec<SyncTablePayload>,
 ) -> Result<String, String> {
-  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
-  sync_tables_to_sqlite_path(&sqlite_path, tables)
+  sync_project(&resolve_projects_dir(&app)?, &project_id, &project_name, copy_legacy, tables)
 }
 
 #[tauri::command]
@@ -305,31 +358,44 @@ pub fn sqlite_export_to_file(
   tables: Vec<SyncTablePayload>,
 ) -> Result<String, String> {
   let path = PathBuf::from(&target_path);
-  if let Some(parent) = path.parent() {
-    if !parent.exists() {
-      let _ = fs::create_dir_all(parent);
-    }
+  if tables.is_empty() {
+    return Err("Keine Tabellen für den Export".into());
   }
-  if path.exists() {
-    let _ = fs::remove_file(&path);
+  reject_journals(&path)?;
+  let stage = staged_database(&path)?;
+  sync_tables_to_sqlite_path(&stage, tables)?;
+  validate_db(&stage)?;
+  reject_journals(&stage)?;
+  reject_journals(&path)?;
+  if path.try_exists().map_err(|e| e.to_string())? {
+    let guard = Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)
+      .map_err(|e| e.to_string())?;
+    guard.execute_batch("PRAGMA busy_timeout=0; BEGIN EXCLUSIVE").map_err(|e| e.to_string())?;
+    // Windows refuses replacement while our own SQLite handle is open.
+    #[cfg(windows)]
+    drop(guard);
+    reject_journals(&path)?;
+    stage.persist(&path).map_err(|e| format!("SQLite-Datei nicht ersetzt: {e}"))?;
+  } else {
+    stage.persist_noclobber(&path).map_err(|e| e.to_string())?;
   }
-  sync_tables_to_sqlite_path(&path, tables)
+  Ok(target_path)
 }
 
 #[tauri::command]
 pub fn sqlite_query_project_page(
   app: AppHandle,
-  project_name: String,
+  project_id: String,
   table_name: String,
   limit: i64,
   offset: i64,
 ) -> Result<SqlitePageResult, String> {
-  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
+  let sqlite_path = project_path(&resolve_projects_dir(&app)?, &project_id)?;
   if !sqlite_path.exists() {
     return Err(format!("Keine begleitende SQLite-Datei gefunden: {}", sqlite_path.display()));
   }
 
-  let conn = Connection::open(&sqlite_path)
+  let conn = Connection::open_with_flags(&sqlite_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
     .map_err(|e| format!("Konnte Projekt-SQLite nicht öffnen: {e}"))?;
 
   let tbl = table_name.replace('"', "\"\"");
@@ -366,7 +432,7 @@ pub fn sqlite_query_project_page(
 #[tauri::command]
 pub fn sqlite_search_project_page(
   app: AppHandle,
-  project_name: String,
+  project_id: String,
   table_name: String,
   search_query: Option<String>,
   sort_column: Option<String>,
@@ -374,11 +440,11 @@ pub fn sqlite_search_project_page(
   limit: i64,
   offset: i64,
 ) -> Result<SqlitePageResult, String> {
-  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
+  let sqlite_path = project_path(&resolve_projects_dir(&app)?, &project_id)?;
   if !sqlite_path.exists() {
     return Err(format!("Keine begleitende SQLite-Datei gefunden: {}", sqlite_path.display()));
   }
-  let conn = Connection::open(&sqlite_path)
+  let conn = Connection::open_with_flags(&sqlite_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
     .map_err(|e| format!("Konnte Projekt-SQLite nicht öffnen: {e}"))?;
   let tbl = table_name.replace('"', "\"\"");
 
@@ -462,7 +528,7 @@ pub struct SqliteGlobalHit {
 #[tauri::command]
 pub fn sqlite_global_search(
   app: AppHandle,
-  project_name: String,
+  project_id: String,
   query: String,
   limit_per_table: Option<i64>,
 ) -> Result<Vec<SqliteGlobalHit>, String> {
@@ -470,11 +536,11 @@ pub fn sqlite_global_search(
   if q.is_empty() {
     return Ok(Vec::new());
   }
-  let sqlite_path = resolve_project_sqlite_path(&app, &project_name)?;
+  let sqlite_path = project_path(&resolve_projects_dir(&app)?, &project_id)?;
   if !sqlite_path.exists() {
     return Ok(Vec::new());
   }
-  let conn = Connection::open(&sqlite_path)
+  let conn = Connection::open_with_flags(&sqlite_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
     .map_err(|e| format!("Konnte Projekt-SQLite nicht öffnen: {e}"))?;
 
   let mut tbl_stmt = conn
@@ -560,4 +626,79 @@ pub fn sqlite_global_search(
   }
 
   Ok(hits)
+}
+
+#[cfg(test)]
+mod integrity_tests {
+  use super::*;
+
+  fn tables(ids: &[i64]) -> Vec<SyncTablePayload> {
+    serde_json::from_value(json!([{
+      "name": "customers",
+      "fields": [{"name": "id", "type": "INT", "isPrimaryKey": true}],
+      "data": ids.iter().map(|id| json!({"id": id})).collect::<Vec<_>>()
+    }])).unwrap()
+  }
+
+  fn first(path: &Path) -> i64 {
+    Connection::open(path).unwrap().query_row("SELECT id FROM customers", [], |r| r.get(0)).unwrap()
+  }
+
+  #[test]
+  fn export_preserves_old_file_on_errors_locks_and_journals() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("export.db");
+    let export = |ids: &[i64]| sqlite_export_to_file(path.to_string_lossy().into_owned(), tables(ids));
+    export(&[3]).unwrap();
+    let original = fs::read(&path).unwrap();
+    assert!(export(&[7, 7]).is_err());
+    assert_eq!(fs::read(&path).unwrap(), original);
+    let lock = Connection::open(&path).unwrap();
+    lock.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    assert!(export(&[4]).is_err());
+    drop(lock);
+    for suffix in ["-wal", "-shm", "-journal"] {
+      let sidecar = dir.path().join(format!("export.db{suffix}"));
+      fs::write(&sidecar, b"sentinel").unwrap();
+      assert!(export(&[4]).is_err());
+      assert_eq!(fs::read(&sidecar).unwrap(), b"sentinel");
+      fs::remove_file(sidecar).unwrap();
+    }
+    assert_eq!(fs::read(&path).unwrap(), original);
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    export(&[5]).unwrap();
+    assert_eq!(first(&path), 5);
+  }
+
+  #[test]
+  fn same_name_and_rename_keep_separate_databases() {
+    let dir = tempfile::tempdir().unwrap();
+    let sync = |id, name, n| sync_project(dir.path(), id, name, None, tables(&[n])).unwrap();
+    let a = sync("A", "Firma", 1);
+    let b = sync("a", "Firma", 2);
+    assert_eq!(a, sync("A", "Renamed", 3));
+    assert_eq!(first(Path::new(&a)), 3);
+    assert_eq!(first(Path::new(&b)), 2);
+    assert!(project_path(dir.path(), " ").is_err());
+  }
+
+  #[test]
+  fn legacy_copy_needs_decision_and_retries_without_mutating_source() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let old = root.join("Firma.sqlite");
+    Connection::open(&old).unwrap().execute_batch("CREATE TABLE extra(v); INSERT INTO extra VALUES (42)").unwrap();
+    let original = fs::read(&old).unwrap();
+    let sync = |choice, ids: &[i64]| sync_project(root, "A", "Firma", choice, tables(ids));
+    assert!(sync(None, &[1]).unwrap_err().starts_with("LEGACY_SQLITE:"));
+    assert!(sync(Some(true), &[1, 1]).is_err());
+    assert!(!project_path(root, "A").unwrap().exists());
+    let path = sync(Some(true), &[2]).unwrap();
+    assert_eq!(path, sync(None, &[3]).unwrap());
+    let conn = Connection::open(path).unwrap();
+    assert_eq!(conn.query_row("SELECT v FROM extra", [], |r| r.get::<_, i64>(0)).unwrap(), 42);
+    let other = sync_project(root, "B", "Firma", Some(false), tables(&[4])).unwrap();
+    assert!(Connection::open(other).unwrap().prepare("SELECT * FROM extra").is_err());
+    assert_eq!(fs::read(old).unwrap(), original);
+  }
 }

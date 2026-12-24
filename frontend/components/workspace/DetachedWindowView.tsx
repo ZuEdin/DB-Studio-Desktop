@@ -10,7 +10,6 @@ import { ToastContainer } from '../Toast';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { AccessMdbMigrationModal } from '../../features/access-migration/components/AccessMdbMigrationModal';
 import { SchemaDiffModal } from '../../features/schema-diff/SchemaDiffModal';
-import { createAutoPreActionBackup } from '../../services/localOpsService';
 import { invokeIpc, isTauriRuntime } from '../../services/tauriIpc';
 import {
   initProjectMultiWindowSync,
@@ -304,8 +303,6 @@ export const DetachedWindowView: React.FC = () => {
           <AccessMdbMigrationModal
             isDetachedWindow={true}
             onSaveTables={(newTables, newRelations, newQueries, newForms, newReports) => {
-              const storeState = useProjectStore.getState();
-              void createAutoPreActionBackup(storeState, 'vor_accdb_import');
               newTables.forEach((tbl) => addTable(tbl));
               if (newRelations && newRelations.length > 0) {
                 setRelationships([...relationships, ...newRelations]);

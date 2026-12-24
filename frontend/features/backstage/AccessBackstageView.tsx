@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Project, DbType } from '../../types/index';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
-import { getAllProjects, getProjectById, deleteProjectFromStorage, saveProjectToStorage, updateProjectScope } from '../../services/storageService';
+import { getAllProjects, requireFullProject, deleteProjectFromStorage, saveProjectToStorage, updateProjectScope } from '../../services/storageService';
 import { isTauriRuntime } from '../../services/tauriIpc';
 import { exitDesktopApp } from '../../services/windowControlService';
 import { BackstageNavSidebar, BackstageTabType } from './components/BackstageNavSidebar';
@@ -104,7 +104,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   // Open existing project
   const handleOpenProject = async (id: string) => {
     try {
-      const proj = await getProjectById(id);
+      const proj = await requireFullProject(id);
       if (proj) {
         store.loadProject(proj);
         ui.setIsBackstageOpen(false);
@@ -412,7 +412,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
     try {
       const newId = crypto.randomUUID();
       const duplicate: Project = {
-        ...project,
+        ...await requireFullProject(project.id),
         id: newId,
         name: `${project.name} - Kopie`,
         lastModified: Date.now(),
@@ -439,13 +439,8 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
           if (store.projectId === id) {
             await store.renameProject(clean);
           } else {
-            const list = await getAllProjects();
-            const target = list.find((p) => p.id === id);
-            if (target) {
-              target.name = clean;
-              target.lastModified = Date.now();
-              await saveProjectToStorage(target);
-            }
+            const target = await requireFullProject(id);
+            await saveProjectToStorage({ ...target, name: clean, lastModified: Date.now() });
           }
           ui.setNameInput(null);
           ui.addToast("Datenbank umbenannt.", 'success');
@@ -461,8 +456,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   // Export project file (.dbsp / .json)
   const handleExportProject = async (id: string) => {
     try {
-      const list = await getAllProjects();
-      const target = list.find((p) => p.id === id);
+      const target = await requireFullProject(id);
       if (target) {
         const dataStr = JSON.stringify(target, null, 2);
         const blob = new Blob([dataStr], { type: 'application/json' });
@@ -472,7 +466,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
         a.download = `${target.name}.dbsp`;
         a.click();
         URL.revokeObjectURL(url);
-        ui.addToast("Projektdatei exportiert.", 'success');
+        ui.addToast("Download der Projektdatei gestartet.", 'success');
       }
     } catch (e) {
       ui.addToast("Export fehlgeschlagen.", 'error');
@@ -519,7 +513,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
       refreshProjects();
     } catch (e) {
       console.error("Import error", e);
-      ui.addToast("Ungültiges Dateiformat für den Import.", 'error');
+      ui.addToast("Import fehlgeschlagen: " + String(e), 'error');
     }
   };
 
@@ -550,7 +544,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
         'success'
       );
     } catch (e) {
-      ui.addToast("Fehler beim Speichern.", 'error');
+      ui.addToast("Fehler beim Speichern: " + String(e), 'error');
     }
   };
 
@@ -655,7 +649,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
           />
         )}
         {activeSubTab === 'konto' && <KontoTab />}
-        {activeSubTab === 'optionen' && <OptionenTab />}
+        {activeSubTab === 'optionen' && <OptionenTab onRestored={refreshProjects} />}
 
         {activeSubTab === 'speichern_unter' && (
           <div className="p-10 max-w-xl">

@@ -9,6 +9,7 @@ import {
   DockerComposePreset,
   generateDockerCompose,
   listLocalBackups,
+  restoreLocalBackup,
   listRunningProcesses,
   localGitCommit,
   localGitInit,
@@ -28,7 +29,7 @@ import { isTauriRuntime } from '../../../services/tauriIpc';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 
-export const LocalGitBackupPanel: React.FC = () => {
+export const LocalGitBackupPanel: React.FC<{ onRestored: () => Promise<void> }> = ({ onRestored }) => {
   const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
@@ -53,12 +54,14 @@ export const LocalGitBackupPanel: React.FC = () => {
   const refreshBackups = useCallback(async () => {
     if (!isTauriRuntime()) return;
     try {
-      const list = await listLocalBackups();
-      setBackups(list.slice(0, 5));
-    } catch {
-      // ignore
+      setBackups([]);
+      if (!store.projectId) return;
+      const list = await listLocalBackups(store.projectId);
+      if (useProjectStore.getState().projectId === store.projectId) setBackups(list);
+    } catch (error) {
+      useUIStore.getState().addToast(String(error), 'error');
     }
-  }, []);
+  }, [store.projectId]);
 
   const refreshGit = useCallback(async () => {
     if (!isTauriRuntime() || !deployDir) return;
@@ -139,13 +142,17 @@ export const LocalGitBackupPanel: React.FC = () => {
             layout: store.layout,
             tableGroups: store.tableGroups,
             backendConfig: store.backendConfig,
+            lastSnapshot: store.lastSnapshot,
             pages: store.pages,
+            customComponents: store.customComponents,
+            tickets: store.tickets,
+            chats: store.chats,
           },
         },
         null,
         2
       );
-      const res = await createLocalBackup(store.projectName || 'Datenbank', payload);
+      const res = await createLocalBackup(store.projectId, payload);
       ui.addToast(t('local_git_backup.backup_saved', { count: res.totalBackups }), 'success');
       await refreshBackups();
     } catch (e: any) {
@@ -193,10 +200,24 @@ export const LocalGitBackupPanel: React.FC = () => {
           </button>
         </div>
         {backups.length > 0 ? (
-          <div className="space-y-1">
+          <div className="space-y-1 max-h-60 overflow-auto">
             {backups.map((b) => (
               <div key={b.filePath} className="flex items-center justify-between text-[11px] bg-[#2a2a2a] px-2.5 py-1.5 rounded border border-[#3e3e3e]">
-                <span className="font-mono text-neutral-200 truncate">{b.fileName}</span>
+                <span title={b.filePath} className="text-neutral-200 truncate">{new Date(b.modifiedMs).toLocaleString()} {b.legacy && b.fileName}</span>
+                {b.error ? <span className="text-rose-300">{b.error}</span> :
+                <button className="text-blue-300 hover:underline" disabled={!!busy} onClick={async () => {
+                  if (!store.projectId) return;
+                  setBusy('restore');
+                  try {
+                    const name = await restoreLocalBackup(store.projectId, b);
+                    await onRestored();
+                    ui.addToast(`Lokale Projektkopie erstellt: ${name}`, 'success');
+                  } catch (error) {
+                    ui.addToast(String(error), 'error');
+                  } finally {
+                    setBusy(null);
+                  }
+                }}>Als Kopie wiederherstellen</button>}
                 <span className="text-neutral-400 shrink-0">{b.sizeKb} KB</span>
               </div>
             ))}
@@ -439,7 +460,8 @@ export const LocalGitBackupPanel: React.FC = () => {
               }
               setBusy('sqlite');
               try {
-                const path = await sqliteSyncProjectTables(store.projectName || 'Datenbank', store.tables as any);
+                const path = await sqliteSyncProjectTables(store.projectId, store.projectName || 'Datenbank', store.tables);
+                if (!path) return;
                 ui.addToast(t('local_git_backup.sqlite_synced', { path }), 'success');
               } catch (e: any) {
                 ui.addToast(t('local_git_backup.sqlite_error', { msg: e?.message || e }), 'error');
@@ -603,7 +625,12 @@ export const LocalGitBackupPanel: React.FC = () => {
                     ...store.backendConfig,
                     runtimeMode: e.target.checked,
                   });
-                  await store.saveProject();
+                  try {
+                    await store.saveProject();
+                  } catch (error) {
+                    ui.addToast(String(error), 'error');
+                    return;
+                  }
                   ui.addToast(
                     e.target.checked ? t('local_git_backup.runtime_on') : t('local_git_backup.runtime_off'),
                     'success'

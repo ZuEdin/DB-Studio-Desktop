@@ -179,7 +179,7 @@ export const useAppLockingAndSync = ({
           ui.setIsDirty(false);
           ui.addToast('Projekt automatisch gesichert.', 'info');
         } catch (err) {
-          console.error('Auto-Save fehlgeschlagen', err);
+          ui.addToast('Automatisches Speichern fehlgeschlagen: ' + String(err), 'error');
         }
       }
     }, 15000);

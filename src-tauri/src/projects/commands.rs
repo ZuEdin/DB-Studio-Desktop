@@ -1,6 +1,6 @@
 use super::paths::{
   find_all_files_for_id, find_existing_project_file, is_project_filename,
-  resolve_named_project_file, resolve_projects_dir,
+  resolve_named_project_file, resolve_projects_dir, remember_project, locate_project,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -71,6 +71,13 @@ fn write_atomic(target_path: &Path, content: &str) -> Result<(), String> {
 }
 
 pub fn save_local_project_inner(app: &AppHandle, project: &Value) -> Result<(), String> {
+  save_in_dir(&resolve_projects_dir(app)?, project)
+}
+
+fn save_in_dir(dir: &Path, project: &Value) -> Result<(), String> {
+  if project["isMetadataOnly"] == true || !project["data"]["tables"].is_array() {
+    return Err("Unvollständige Projektdaten. Speichern abgebrochen.".into());
+  }
   let id = project
     .get("id")
     .and_then(|v| v.as_str())
@@ -80,20 +87,25 @@ pub fn save_local_project_inner(app: &AppHandle, project: &Value) -> Result<(), 
     .and_then(|v| v.as_str())
     .unwrap_or("Datenbank");
 
-  let dir = resolve_projects_dir(app)?;
-  let target_path = resolve_named_project_file(&dir, id, name)?;
+  // Serialize name selection and publication across desktop windows.
+  static SAVE_LOCK: Mutex<()> = Mutex::new(());
+  let _save = SAVE_LOCK.lock().map_err(|e| e.to_string())?;
+  let previous = locate_project(dir, id)?;
+  let target_path = resolve_named_project_file(dir, id, name)?;
 
   let serialized = serde_json::to_string_pretty(project)
     .map_err(|e| format!("Fehler beim Serialisieren des Projekts: {e}"))?;
 
   write_atomic(&target_path, &serialized)?;
 
-  for old_path in find_all_files_for_id(&dir, id) {
-    if old_path != target_path {
-      let _ = fs::remove_file(&old_path);
+  remember_project(dir, id, &target_path);
+  if let Some(old) = previous.filter(|p| p != &target_path) {
+    let saved = target_path.canonicalize().map_err(|e| e.to_string())?;
+    if old.canonicalize().map_err(|e| e.to_string())? != saved
+      && super::paths::read_project_id_from_file(&old).as_deref() == Some(id) {
+      fs::remove_file(&old).map_err(|e| format!("Gespeichert, alte Datei nicht entfernt ({}): {e}", old.display()))?;
     }
   }
-
   Ok(())
 }
 
@@ -136,6 +148,7 @@ pub fn list_local_projects(app: AppHandle) -> Result<Vec<Value>, String> {
     if let Ok(content) = fs::read_to_string(&path) {
       if let Ok(parsed) = serde_json::from_str::<Value>(&content) {
         let id = parsed.get("id").cloned().unwrap_or(Value::Null);
+        if let Some(key) = id.as_str() { remember_project(&dir, key, &path); }
         let name = parsed.get("name").cloned().unwrap_or_else(|| json!("Unbenannt"));
         let last_modified = parsed.get("lastModified").cloned().unwrap_or_else(|| json!(0));
         let is_cloud = parsed.get("isCloud").cloned().unwrap_or_else(|| json!(false));
@@ -267,4 +280,53 @@ pub fn write_text_file(target_path: String, content: String) -> Result<String, S
   let path = PathBuf::from(&target_path);
   write_atomic(&path, &content)?;
   Ok(target_path)
+}
+
+#[cfg(test)]
+mod save_tests {
+  use super::*;
+  use crate::projects::paths::READ_BYTES;
+
+  #[test]
+  fn indexed_save_rechecks_id_after_external_replacement_and_rename() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let mut project = json!({"id":"one","name":"Club","data":{"tables":[]}});
+    save_in_dir(dir, &project).unwrap();
+    let original = dir.join("Club.dbsp");
+    assert!(save_in_dir(dir, &json!({"id":"one","name":"Club","isMetadataOnly":true})).is_err());
+    assert_eq!(fs::read_to_string(&original).unwrap(), serde_json::to_string_pretty(&project).unwrap());
+    fs::rename(&original, dir.join("Moved.dbsp")).unwrap();
+    fs::write(&original, r#"{"id":"two"}"#).unwrap();
+    project["name"] = json!("Renamed");
+    save_in_dir(dir, &project).unwrap();
+    assert_eq!(fs::read_to_string(original).unwrap(), r#"{"id":"two"}"#);
+    assert!(!dir.join("Moved.dbsp").exists());
+    assert_eq!(locate_project(dir, "one").unwrap(), Some(dir.join("Renamed.dbsp")));
+  }
+
+  #[test]
+  fn measure_indexed_save() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let mut project = json!({"id":"main","name":"Club","data":{"tables":[],"payload":"x".repeat(1024 * 1024)}});
+    save_in_dir(dir, &project).unwrap();
+    for i in 0..31 {
+      project["id"] = json!(format!("other-{i}"));
+      fs::write(dir.join(format!("{i}.dbsp")), project.to_string()).unwrap();
+    }
+    project["id"] = json!("main");
+    READ_BYTES.set(0);
+    let start = std::time::Instant::now();
+    let target = resolve_named_project_file(dir, "main", "Club").unwrap();
+    write_atomic(&target, &serde_json::to_string_pretty(&project).unwrap()).unwrap();
+    assert_eq!(find_all_files_for_id(dir, "main"), vec![target]);
+    let old = (start.elapsed(), READ_BYTES.get());
+    READ_BYTES.set(0);
+    let start = std::time::Instant::now();
+    save_in_dir(dir, &project).unwrap();
+    let new = (start.elapsed(), READ_BYTES.get());
+    println!("32 x 1 MiB, save time and project bytes read: scan {old:?}, indexed {new:?}");
+    assert!(new.1 * 15 < old.1);
+  }
 }

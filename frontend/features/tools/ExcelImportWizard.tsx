@@ -1,3 +1,4 @@
+import { backupBeforeChange } from '../../services/backupBeforeChange';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as XLSX from 'xlsx';
@@ -259,7 +260,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     setMappings(prev => prev.map(m => m.index === index ? { ...m, isPrimaryKey: true } : { ...m, isPrimaryKey: false }));
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     if (!tableName) return alert("Bitte Tabellennamen angeben.");
     
     const selectedMappings = mappings.filter(m => m.selected);
@@ -348,6 +349,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
       }
     });
 
+    if (!await backupBeforeChange('vor_excel_import')) return;
     onSave(newTable, newRelations);
     onClose();
   };

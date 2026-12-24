@@ -1,3 +1,4 @@
+import { backupBeforeChange } from '../../services/backupBeforeChange';
 import { Table } from '../../types/index';
 import { sanitizeProjectName } from '../../utils/nameUtils';
 import { generateBackendCode } from '../../utils/backendGenerators';
@@ -8,7 +9,6 @@ import { isTauriRuntime } from '../../services/tauriIpc';
 import { deployAndRunLocalProject } from '../../services/sharedRuntimeService';
 import {
   cleanLocalDeployDir,
-  createAutoPreActionBackup,
   revealInExplorer,
   stopLocalRunner,
 } from '../../services/localOpsService';
@@ -269,7 +269,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
     case 'deploy_to_bridge_clean': {
       const liveStore = useProjectStore.getState();
       if (isTauriRuntime()) {
-        await createAutoPreActionBackup(liveStore, 'vor_clean_rebuild');
+        if (!liveStore.projectId || !await backupBeforeChange('vor_clean_rebuild')) return true;
       }
       if (isTauriRuntime() && liveStore.backendConfig.localDeployDir) {
         try {
@@ -285,7 +285,8 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
           await cleanLocalDeployDir(liveStore.backendConfig.localDeployDir);
           ui.addToast('Vorher-Backup erstellt & Zielordner gesäubert – starte Clean Rebuild...', 'info');
         } catch (err: any) {
-          ui.addToast(`Clean Rebuild Hinweis: ${err?.message || err}`, 'warning');
+          ui.addToast(`Clean Rebuild abgebrochen: ${err?.message || err}`, 'error');
+          return true;
         }
       }
       // Fällt durch in den regulären Build & Run Ablauf

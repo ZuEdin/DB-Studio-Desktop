@@ -94,8 +94,9 @@ DB Studio Desktop/
 
 ### Befehle
 ```bash
-# 1. Frontend-Abhängigkeiten installieren
-npm --prefix frontend install
+# 1. Tauri-CLI und Playwright im Stammverzeichnis installieren, danach das Frontend
+npm ci
+npm --prefix frontend ci
 
 # 2. Frontend Produktions-Build erstellen
 npm --prefix frontend run build
@@ -104,8 +105,8 @@ npm --prefix frontend run build
 cargo check --manifest-path src-tauri/Cargo.toml
 
 # 4. Desktop-App im Entwicklungsmodus starten
-npx --prefix frontend tauri dev
+npm run tauri -- dev
 
 # 5. Windows-Installer (.exe / .msi) bauen
-npx --prefix frontend tauri build
+npm run tauri -- build
 ```

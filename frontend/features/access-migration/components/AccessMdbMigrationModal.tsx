@@ -1,3 +1,4 @@
+import { backupBeforeChange } from '../../../services/backupBeforeChange';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CheckCircle2, Code2, Database, Download, ExternalLink, X } from 'lucide-react';
@@ -166,7 +167,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
     }
   };
 
-  const handleExecuteImport = (mode: 'new_project' | 'import_into_current' = store.projectId ? 'import_into_current' : 'new_project') => {
+  const handleExecuteImport = async (mode: 'new_project' | 'import_into_current' = store.projectId ? 'import_into_current' : 'new_project') => {
     const filteredMeta = getFilteredMeta();
     if (!filteredMeta) return;
     const { tables, relationships, queries, forms, reports } = AccessMdbParser.convertToDBSP(filteredMeta);
@@ -199,12 +200,18 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
           },
         },
       };
-      void saveProjectToStorage(newProject);
+      try {
+        await saveProjectToStorage(newProject);
+      } catch (error) {
+        ui.addToast(`Speichern fehlgeschlagen: ${String(error)}`, 'error');
+        return;
+      }
       store.loadProject(newProject);
       ui.setIsBackstageOpen(false);
       ui.setActiveTab('home');
       onShowToast?.(t('small_mod.access_migration.new_db_toast', { name: projName, count: tables.length }), 'success');
     } else {
+      if (!await backupBeforeChange('vor_accdb_import')) return;
       onSaveTables(tables, relationships, queries, forms, reports);
       ui.setIsBackstageOpen(false);
       ui.setActiveTab('home');

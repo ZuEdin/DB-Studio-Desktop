@@ -1,3 +1,4 @@
+import { backupBeforeChange } from '../../services/backupBeforeChange';
 
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -104,7 +105,8 @@ export const AccessImportWizard: React.FC<AccessImportWizardProps> = ({ onSave, 
     reader.readAsText(file);
   };
 
-  const handleImport = () => {
+  const handleImport = async () => {
+      if (!await backupBeforeChange('vor_access_import')) return;
       foundTables.forEach(t => onSave(t));
       onClose();
   };

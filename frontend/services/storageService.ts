@@ -72,21 +72,19 @@ const openDB = (): Promise<IDBDatabase> => {
 };
 
 export const saveProjectToStorage = async (project: Project): Promise<void> => {
+  if (project.isMetadataOnly || !Array.isArray(project.data?.tables)) {
+    throw new Error('Unvollständige Projektdaten. Speichern abgebrochen.');
+  }
   const { storage } = useConfigStore.getState().config;
   
   if (storage === 'server') {
-    try {
-      const response = await fetch(getRemoteUrl('/projects'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(project)
-      });
-      if (!response.ok) throw new Error('Remote storage error');
-      return;
-    } catch (e) {
-      console.warn('Remote storage failed, falling back to local', e);
-      // Fallback allowed or strictly restricted? User said "switch between", so fallback is safe if it fails
-    }
+    const response = await fetch(getRemoteUrl('/projects'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(project)
+    });
+    if (!response.ok) throw new Error(`Server konnte Projekt nicht speichern (HTTP ${response.status})`);
+    return;
   }
 
   if (isTauriRuntime()) {
@@ -168,6 +166,14 @@ export const getAllProjects = async (): Promise<Project[]> => {
     request.onerror = (e) => reject((e.target as any).error);
   });
 };
+
+export async function requireFullProject(id: string): Promise<Project> {
+  const project = await getProjectById(id);
+  if (!project || project.id !== id || project.isMetadataOnly || !Array.isArray(project.data?.tables)) {
+    throw new Error('Projekt fehlt oder ist unvollständig.');
+  }
+  return project;
+}
 
 export const getProjectById = async (id: string): Promise<Project | undefined> => {
   const { storage } = useConfigStore.getState().config;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sliders, Check, ChevronDown, Database, HardHat, Code2, Layers } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { WorkspaceProfile, useWorkspaceTabsStore } from '../../stores/useWorkspaceTabsStore';
 import { useUIStore } from '../../stores/useUIStore';
 
@@ -12,7 +13,7 @@ interface ProfileOption {
   labelFallback: string;
   descKey: string;
   descFallback: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
 }
 
 const PROFILE_OPTIONS: ProfileOption[] = [

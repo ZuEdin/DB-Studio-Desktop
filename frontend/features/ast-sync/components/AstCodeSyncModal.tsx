@@ -1,3 +1,4 @@
+import { backupBeforeChange } from '../../../services/backupBeforeChange';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, Relationship } from '../../../types';
@@ -190,9 +191,10 @@ export const AstCodeSyncModal: React.FC<AstCodeSyncModalProps> = ({
     setDiffs(prev => prev.map(d => ({ ...d, selected: select })));
   };
 
-  const handleApplySync = () => {
+  const handleApplySync = async () => {
     const updated = AstCodeSyncEngine.applyDiffToTables(currentTables, parsedTables, diffs);
     const selectedCount = diffs.filter(d => d.selected).length;
+    if (!await backupBeforeChange('vor_ast_schema_sync')) return;
     onApplyChanges(updated);
     onShowToast?.(t('small_mod.ast_sync.sync_success_toast', { count: selectedCount }), 'success');
     onClose();

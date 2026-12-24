@@ -7,7 +7,6 @@ import { InputModal } from './modals/InputModal';
 import { ConfirmationModal } from './modals/ConfirmationModal';
 import { MessageModal } from './modals/MessageModal';
 import { LazyFallback } from './common/LazyFallback';
-import { createAutoPreActionBackup } from '../services/localOpsService';
 import {
   ReportWizardModal,
   FormWizardModal,
@@ -342,7 +341,6 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
           <ExcelImportWizard 
             tables={tables}
             onSave={(table, newRelations) => {
-              void createAutoPreActionBackup(store, 'vor_excel_import');
               addTable(table);
               if (newRelations && newRelations.length > 0) {
                 store.setRelationships([...store.relationships, ...newRelations]);
@@ -358,7 +356,6 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
       {showAccessWizard && (
           <AccessImportWizard 
             onSave={(table) => {
-              void createAutoPreActionBackup(store, 'vor_access_import');
               addTable(table);
             }} 
             onClose={() => setShowAccessWizard(false)} 
@@ -777,7 +774,6 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
         <AccessMdbMigrationModal
           initialFile={ui.pendingAccessFile}
           onSaveTables={(newTables, newRelations, newQueries, newForms, newReports) => {
-            void createAutoPreActionBackup(store, 'vor_accdb_import');
             newTables.forEach(t => addTable(t));
             if (newRelations && newRelations.length > 0) {
               store.setRelationships([...store.relationships, ...newRelations]);
@@ -804,7 +800,6 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
         <AstCodeSyncModal
           currentTables={tables}
           onApplyChanges={(updated) => {
-            void createAutoPreActionBackup(store, 'vor_ast_schema_sync');
             store.setTables(updated);
           }}
           onClose={() => ui.setShowAstCodeSyncModal(false)}

@@ -59,10 +59,10 @@ export function getBuiltInFallbackTemplates(
           relationships: [
             {
               id: 'rel_pat_term',
-              sourceTableId: 'tbl_patient',
-              sourceFieldId: 'pat_id',
-              targetTableId: 'tbl_termin',
-              targetFieldId: 'term_pat_id',
+              fromTableId: 'tbl_patient',
+              fromFieldId: 'pat_id',
+              toTableId: 'tbl_termin',
+              toFieldId: 'term_pat_id',
               type: '1:N'
             }
           ],
@@ -139,10 +139,10 @@ export function getBuiltInFallbackTemplates(
         relationships: [
           {
             id: 'rel_veh_tour',
-            sourceTableId: 'tbl_vehicle',
-            sourceFieldId: 'veh_id',
-            targetTableId: 'tbl_tour',
-            targetFieldId: 'tour_veh_id',
+            fromTableId: 'tbl_vehicle',
+            fromFieldId: 'veh_id',
+            toTableId: 'tbl_tour',
+            toFieldId: 'tour_veh_id',
             type: '1:N'
           }
         ],

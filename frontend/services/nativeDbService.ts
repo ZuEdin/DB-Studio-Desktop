@@ -62,24 +62,40 @@ export interface SqlitePageResult {
 }
 
 export async function sqliteSyncProjectTables(
+  projectId: string,
   projectName: string,
   tables: Array<{
     name: string;
     fields: Array<{ name: string; type: string; isPrimaryKey?: boolean }>;
     data?: Record<string, any>[];
   }>
-): Promise<string> {
-  return invokeIpc<string>('sqlite_sync_project_tables', { projectName, tables });
+): Promise<string | null> {
+  const sync = (copyLegacy: boolean | null) =>
+    invokeIpc<string>('sqlite_sync_project_tables', { projectId, projectName, tables, copyLegacy });
+  try {
+    return await sync(null);
+  } catch (error) {
+    const prefix = 'LEGACY_SQLITE:';
+    const reason = error instanceof Error ? error.message : String(error);
+    if (!reason.startsWith(prefix)) throw error;
+    const { message } = await import('@tauri-apps/plugin-dialog');
+    const choice = await message(
+      `Alte SQLite-Datei ohne Projekt-ID gefunden:\n${reason.slice(prefix.length)}\n\nGehört sie zu „${projectName}“ (ID ${projectId})?\nJa: Kopie übernehmen und Projekttabellen synchronisieren.\nNein: Neue Datenbank anlegen.\nDas Original bleibt erhalten.`,
+      { title: 'SQLite-Zuordnung', buttons: 'YesNoCancel' }
+    );
+    if (choice !== 'Yes' && choice !== 'No') return null;
+    return sync(choice === 'Yes');
+  }
 }
 
 export async function sqliteQueryProjectPage(
-  projectName: string,
+  projectId: string,
   tableName: string,
   limit = 100,
   offset = 0
 ): Promise<SqlitePageResult> {
   return invokeIpc<SqlitePageResult>('sqlite_query_project_page', {
-    projectName,
+    projectId,
     tableName,
     limit,
     offset,
@@ -93,19 +109,19 @@ export interface SqliteGlobalHit {
 }
 
 export async function sqliteGlobalSearch(
-  projectName: string,
+  projectId: string,
   query: string,
   limitPerTable = 5
 ): Promise<SqliteGlobalHit[]> {
   return invokeIpc<SqliteGlobalHit[]>('sqlite_global_search', {
-    projectName,
+    projectId,
     query,
     limitPerTable,
   });
 }
 
 export async function sqliteSearchProjectPage(
-  projectName: string,
+  projectId: string,
   tableName: string,
   options?: {
     searchQuery?: string;
@@ -116,7 +132,7 @@ export async function sqliteSearchProjectPage(
   }
 ): Promise<SqlitePageResult> {
   return invokeIpc<SqlitePageResult>('sqlite_search_project_page', {
-    projectName,
+    projectId,
     tableName,
     searchQuery: options?.searchQuery || null,
     sortColumn: options?.sortColumn || null,

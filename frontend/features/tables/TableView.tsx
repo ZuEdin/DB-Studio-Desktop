@@ -50,7 +50,7 @@ export const TableView: React.FC<TableViewProps> = ({
   }, {} as Record<string, string>);
   const rawData = table.data || [];
 
-  const { updateTable, backendConfig, projectName } = useProjectStore();
+  const { updateTable, backendConfig, projectId } = useProjectStore();
   const addToast = useUIStore((s) => s.addToast);
   const [liveProfile, setLiveProfile] = useState<DbConnectionProfile | null>(null);
   const [liveLoading, setLiveLoading] = useState(false);
@@ -60,22 +60,33 @@ export const TableView: React.FC<TableViewProps> = ({
   const [rustPageOffset, setRustPageOffset] = useState(0);
   const [rustBusy, setRustBusy] = useState(false);
 
+  const searchVersion = useRef(0);
+  useEffect(() => {
+    searchVersion.current++;
+    setRustPagedRows(null);
+    setRustTotalCount(null);
+    setRustPageOffset(0);
+    setRustBusy(false);
+  }, [projectId, table.id]);
+
   const runRustSqliteSearch = async (queryText: string, nextOffset = 0) => {
-    if (!isTauriRuntime() || !projectName) return;
+    if (!isTauriRuntime() || !projectId) return;
+    const version = ++searchVersion.current;
     setRustBusy(true);
     try {
-      const res = await sqliteSearchProjectPage(projectName, table.name, {
+      const res = await sqliteSearchProjectPage(projectId, table.name, {
         searchQuery: queryText,
         limit: 200,
         offset: nextOffset,
       });
+      if (version !== searchVersion.current) return;
       setRustPagedRows(res.rows);
       setRustTotalCount(res.totalCount);
       setRustPageOffset(nextOffset);
     } catch (err: any) {
       addToast(`Rust-SQLite Suche: ${err?.message || err}`, 'warning');
     } finally {
-      setRustBusy(false);
+      if (version === searchVersion.current) setRustBusy(false);
     }
   };
 

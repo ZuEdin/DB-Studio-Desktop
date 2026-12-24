@@ -20,6 +20,7 @@ export const SQLiteManager: React.FC<SQLiteManagerProps> = ({ activeProjectId, a
 
   // Generate real SQLite SQLite DDL Script based on active project tables
   const generateSQLiteScript = () => {
+    const quote = (name: string) => '"' + name.replace(/"/g, '""') + '"';
     let script = `-- =======================================================
 -- SQLite Database Migrations & Initial Schema
 -- Projekt: ${activeProjectName || t('projects.sqlite.unnamed')} (${activeProjectId || 'project'})
@@ -32,7 +33,7 @@ PRAGMA foreign_keys = ON;
 
     store.tables.forEach(table => {
       script += `-- Tabelle: ${table.name}\n`;
-      script += `CREATE TABLE IF NOT EXISTS "${table.name}" (\n`;
+      script += `CREATE TABLE IF NOT EXISTS ${quote(table.name)} (\n`;
       
       const columnsDef = (table.fields || []).map(col => {
         let typeStr = 'TEXT';
@@ -45,19 +46,21 @@ PRAGMA foreign_keys = ON;
         const nullableStr = col.allowNull ? '' : ' NOT NULL';
         const defaultStr = col.defaultValue ? ` DEFAULT ${col.defaultValue}` : '';
         
-        return `    "${col.name}" ${typeStr}${primaryStr}${nullableStr}${defaultStr}`;
+        return `    ${quote(col.name)} ${typeStr}${primaryStr}${nullableStr}${defaultStr}`;
       }).join(',\n');
 
       script += columnsDef;
 
-      // Check for foreign keys or relationships
-      const foreignKeys = store.relationships?.filter(rel => rel.fromTable === table.name) || [];
-      if (foreignKeys.length > 0) {
-        script += ',\n';
-        const fkDefs = foreignKeys.map(rel => {
-          return `    FOREIGN KEY ("${rel.fromColumn}") REFERENCES "${rel.toTable}" ("${rel.toColumn}") ON DELETE CASCADE`;
-        }).join(',\n');
-        script += fkDefs;
+      // Project relationships point from the parent key to the child column.
+      for (const rel of store.relationships ?? []) {
+        if (rel.toTableId !== table.id || rel.type === 'n:m' || rel.type === 'N:M') continue;
+        const parent = store.tables.find(t => t.id === rel.fromTableId);
+        const key = parent?.fields.find(f => f.id === rel.fromFieldId);
+        const child = table.fields.find(f => f.id === rel.toFieldId);
+        if (!parent || !key || !child) continue;
+        script += `,\n    FOREIGN KEY (${quote(child.name)}) REFERENCES ${quote(parent.name)} (${quote(key.name)})`;
+        if (rel.onDelete) script += ` ON DELETE ${rel.onDelete}`;
+        if (rel.onUpdate) script += ` ON UPDATE ${rel.onUpdate}`;
       }
 
       script += '\n);\n\n';

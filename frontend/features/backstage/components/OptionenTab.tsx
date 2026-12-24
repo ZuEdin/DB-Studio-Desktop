@@ -22,7 +22,7 @@ import { FtpDeployPanel } from './FtpDeployPanel';
 import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPanel';
 import { AddInsManagerPanel } from './AddInsManagerPanel';
 
-export const OptionenTab: React.FC = () => {
+export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onRestored }) => {
   const { t } = useTranslation();
   const ui = useUIStore();
   const { 
@@ -171,7 +171,7 @@ export const OptionenTab: React.FC = () => {
         <SharedRuntimesPanel />
 
         {/* Lokale Backups, Git & Packaging */}
-        <LocalGitBackupPanel />
+        <LocalGitBackupPanel onRestored={onRestored} />
 
         {/* System-Diagnose, Port-Killer & Windows-Autostart */}
         <SystemHealthPanel />

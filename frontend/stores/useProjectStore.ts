@@ -1,7 +1,7 @@
 
 import { create } from 'zustand';
-import { produce, produceWithPatches, applyPatches, Patch, enablePatches } from 'immer';
-import { Project, Table, Query, Report, Form, Relationship, BackendConfig, DbType, ProjectData, Chart, Field, Workflow, WorkflowNode, WorkflowEdge, TableNode, FormElement, FormField, TableGroup, CustomPage, CustomComponent } from '../types/index';
+import { produceWithPatches, applyPatches, type Patch, enablePatches } from 'immer';
+import { Project, Table, Query, Report, Form, Relationship, BackendConfig, DbType, ProjectData, Chart, Chat, Ticket, Workflow, WorkflowNode, WorkflowEdge, TableNode, FormElement, TableGroup, CustomPage, CustomComponent } from '../types/index';
 import { initSqlEngine, syncTablesToSql, executeRawSql } from '../services/sqlEngine';
 import { executeSelectQuery as executeJsQuery } from '../features/queries/utils/queryExecution';
 import { generateSqlSelect } from '../utils/sqlHelper';
@@ -12,7 +12,7 @@ import { sanitizeProjectName, getUniqueName } from '../utils/nameUtils';
 enablePatches();
 
 // Debounce helper for SQL Sync
-let syncTimeout: any = null;
+let syncTimeout: ReturnType<typeof setTimeout> | null = null;
 const debouncedSync = (tables: Table[]) => {
     if (syncTimeout) clearTimeout(syncTimeout);
     syncTimeout = setTimeout(() => {
@@ -20,7 +20,7 @@ const debouncedSync = (tables: Table[]) => {
     }, 500);
 };
 
-const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: Table[]) => {
+const performFieldAndTableCleanup = (draft: ProjectData, oldTables: readonly Table[], newTables: readonly Table[]) => {
     // 1. Find deleted tables
     const deletedTableIds = oldTables
         .filter(ot => !newTables.some(nt => nt.id === ot.id))
@@ -56,7 +56,7 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
 
     // A. Clean up Relationships
     if (draft.relationships) {
-        draft.relationships = draft.relationships.filter((rel: any) => {
+        draft.relationships = draft.relationships.filter((rel) => {
             // Remove if table was deleted
             if (deletedTableIds.includes(rel.fromTableId) || deletedTableIds.includes(rel.toTableId)) {
                 return false;
@@ -73,19 +73,19 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
 
     // B. Clean up table-level validationRules and mock data for modified tables in the draft
     if (hasDeletedFields && draft.tables) {
-        draft.tables = draft.tables.map((table: any) => {
+        draft.tables = draft.tables.map((table) => {
             const delFieldIds = deletedFieldsByTable[table.id];
             const delFieldNames = deletedFieldNamesByTable[table.id];
             
             if (delFieldIds || delFieldNames) {
-                let nextTable = { ...table };
+                const nextTable = { ...table };
                 if (delFieldIds && nextTable.validationRules) {
                     nextTable.validationRules = nextTable.validationRules.filter(
-                        (rule: any) => !delFieldIds.includes(rule.fieldId)
+                        (rule) => !delFieldIds.includes(rule.fieldId)
                     );
                 }
                 if (delFieldNames && Array.isArray(nextTable.data)) {
-                    nextTable.data = nextTable.data.map((row: any) => {
+                    nextTable.data = nextTable.data.map((row: Record<string, unknown>) => {
                         const newRow = { ...row };
                         delFieldNames.forEach(name => {
                             delete newRow[name];
@@ -101,9 +101,9 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
 
     // C. Clean up Queries
     if (draft.queries) {
-        draft.queries = draft.queries.map((q: any) => {
+        draft.queries = draft.queries.map((q) => {
             if (q.type === 'SELECT' && Array.isArray(q.columns)) {
-                const filteredColumns = q.columns.filter((col: any) => {
+                const filteredColumns = q.columns.filter((col) => {
                     if (deletedTableIds.includes(col.tableId)) {
                         return false;
                     }
@@ -121,13 +121,15 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
 
     // D. Clean up Forms
     if (draft.forms) {
-        const cleanFormElement = (el: any, sourceId: string, delFieldIds: string[]): any | null => {
-            if (!el) return null;
+        const cleanFormElement = (element: FormElement, delFieldIds: readonly string[]): FormElement | undefined => {
+            if (!element) return undefined;
+            const el = { ...element };
             if (el.type === 'field' && el.fieldId && delFieldIds.includes(el.fieldId)) {
-                return null;
+                return undefined;
             }
             
             if (el.lookup) {
+                el.lookup = { ...el.lookup };
                 if (delFieldIds.includes(el.lookup.valueFieldId)) {
                     el.lookup.valueFieldId = '';
                 }
@@ -135,7 +137,7 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
                     el.lookup.labelFields = el.lookup.labelFields.filter((id: string) => !delFieldIds.includes(id));
                 }
                 if (Array.isArray(el.lookup.displayFormat)) {
-                    el.lookup.displayFormat = el.lookup.displayFormat.filter((df: any) => !delFieldIds.includes(df.fieldId));
+                    el.lookup.displayFormat = el.lookup.displayFormat.filter((df) => !delFieldIds.includes(df.fieldId));
                 }
                 if (el.lookup.sort && delFieldIds.includes(el.lookup.sort.fieldId)) {
                     delete el.lookup.sort;
@@ -143,6 +145,7 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
             }
 
             if (el.subform) {
+                el.subform = { ...el.subform };
                 if (delFieldIds.includes(el.subform.masterLinkFieldId)) el.subform.masterLinkFieldId = '';
                 if (delFieldIds.includes(el.subform.childLinkFieldId)) el.subform.childLinkFieldId = '';
             }
@@ -153,15 +156,15 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
 
             if (Array.isArray(el.children)) {
                 el.children = el.children
-                    .map((child: any) => cleanFormElement(child, sourceId, delFieldIds))
-                    .filter((child: any) => child !== null);
+                    .map((child) => cleanFormElement(child, delFieldIds))
+                    .filter((child): child is FormElement => child !== undefined);
             }
 
             return el;
         };
 
-        draft.forms = draft.forms.map((form: any) => {
-            let nextForm = { ...form };
+        draft.forms = draft.forms.map((form) => {
+            const nextForm = { ...form };
             
             if (nextForm.sourceType === 'table' && deletedTableIds.includes(nextForm.sourceId)) {
                 nextForm.sourceId = '';
@@ -171,13 +174,13 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
                 const delFieldIds = deletedFieldsByTable[nextForm.sourceId];
                 if (delFieldIds && delFieldIds.length > 0) {
                     if (Array.isArray(nextForm.fields)) {
-                        nextForm.fields = nextForm.fields.filter((f: any) => !delFieldIds.includes(f.fieldId));
+                        nextForm.fields = nextForm.fields.filter((f) => !delFieldIds.includes(f.fieldId));
                     }
                     if (nextForm.layout) {
-                        nextForm.layout = cleanFormElement(JSON.parse(JSON.stringify(nextForm.layout)), nextForm.sourceId, delFieldIds);
+                        nextForm.layout = cleanFormElement(nextForm.layout, delFieldIds);
                     }
                     if (Array.isArray(nextForm.crossFieldValidations)) {
-                        nextForm.crossFieldValidations = nextForm.crossFieldValidations.filter((v: any) => 
+                        nextForm.crossFieldValidations = nextForm.crossFieldValidations.filter((v) =>
                             !delFieldIds.includes(v.triggerFieldId) && !delFieldIds.includes(v.targetFieldId)
                         );
                     }
@@ -189,7 +192,7 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
 
     // E. Clean up Reports
     if (draft.reports) {
-        draft.reports = draft.reports.map((r: any) => {
+        draft.reports = draft.reports.map((r) => {
             if (r.sourceType === 'table' && deletedTableIds.includes(r.sourceId)) {
                 return { ...r, sourceId: '', columns: [], summaries: [], groupingFieldId: undefined };
             } else if (r.sourceType === 'table') {
@@ -197,9 +200,9 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
                 if (delFieldIds && delFieldIds.length > 0) {
                     let columns = r.columns;
                     if (Array.isArray(columns)) {
-                        columns = columns.filter((col: any) => !delFieldIds.includes(col.fieldId));
+                        columns = columns.filter((col) => !delFieldIds.includes(col.fieldId));
                     }
-                    const summaries = (r.summaries || []).filter((sum: any) => !delFieldIds.includes(sum.fieldId));
+                    const summaries = (r.summaries || []).filter((sum) => !delFieldIds.includes(sum.fieldId));
                     const groupingFieldId = r.groupingFieldId && delFieldIds.includes(r.groupingFieldId) ? undefined : r.groupingFieldId;
                     return { ...r, columns, summaries, groupingFieldId };
                 }
@@ -210,32 +213,27 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
 
     // F. Clean up Workflows
     if (draft.workflows) {
-        draft.workflows = draft.workflows.map((wf: any) => {
+        draft.workflows = draft.workflows.map((wf) => {
             if (!Array.isArray(wf.nodes)) return wf;
-            const nextNodes = wf.nodes.map((node: any) => {
-                let changed = false;
-                let nextNode = { ...node };
+            const nextNodes = wf.nodes.map((node) => {
+                const nextNode = { ...node };
+                const tableId = node.data?.triggerConfig?.tableId;
                 
                 if (nextNode.data?.triggerConfig?.tableId && deletedTableIds.includes(nextNode.data.triggerConfig.tableId)) {
                     nextNode.data = {
                         ...nextNode.data,
                         triggerConfig: { ...nextNode.data.triggerConfig, tableId: undefined }
                     };
-                    changed = true;
                 }
                 
-                if (nextNode.data?.conditionConfig?.fieldId) {
-                    const tableId = nextNode.data?.triggerConfig?.tableId;
-                    if (tableId) {
-                        const delFieldIds = deletedFieldsByTable[tableId] || [];
-                        if (deletedTableIds.includes(tableId) || delFieldIds.includes(nextNode.data.conditionConfig.fieldId)) {
-                            nextNode.data = {
-                                ...nextNode.data,
-                                conditionConfig: { ...nextNode.data.conditionConfig, fieldId: undefined }
-                            };
-                            changed = true;
-                        }
-                    }
+                const condition = node.data?.conditionConfig;
+                const source = condition?.sourceTableId ?? tableId;
+                if (source && condition?.fieldId && (deletedTableIds.includes(source)
+                    || deletedFieldsByTable[source]?.includes(condition.fieldId))) {
+                    nextNode.data = {
+                        ...nextNode.data,
+                        conditionConfig: { ...condition, fieldId: undefined }
+                    };
                 }
                 return nextNode;
             });
@@ -244,9 +242,17 @@ const performFieldAndTableCleanup = (draft: any, oldTables: Table[], newTables: 
     }
 };
 
+// Actions can change project content, but not the project ID, history or store methods.
+type HistoryDraft = ProjectData & { projectName: string };
+
+interface HistoryEntry {
+    forward: Patch[];
+    inverse: Patch[];
+}
+
 interface HistoryState {
-    past: Patch[][];
-    future: Patch[][];
+    past: HistoryEntry[];
+    future: HistoryEntry[];
 }
 
 interface ProjectStore extends ProjectData {
@@ -259,7 +265,7 @@ interface ProjectStore extends ProjectData {
     closeProject: () => void;
     undo: () => void;
     redo: () => void;
-    executeAction: (recipe: (state: ProjectStore) => void) => void;
+    executeAction: (recipe: (state: HistoryDraft) => void) => void;
     setTables: (tables: Table[]) => void;
     addTable: (table: Table) => void; 
     updateTable: (table: Table) => void;
@@ -277,11 +283,11 @@ interface ProjectStore extends ProjectData {
     renameProject: (name: string) => Promise<void>;
     setLayout: (layout: TableNode[]) => void;
     setTableGroups: (groups: TableGroup[]) => void;
-    setTickets: (tickets: any[]) => void;
-    setChats: (chats: any[]) => void;
+    setTickets: (tickets: Ticket[]) => void;
+    setChats: (chats: Chat[]) => void;
     snapshot: () => void;
     saveProject: () => Promise<void>; 
-    executeQuery: (query: Query, context?: Record<string, any>) => Record<string, any>[];
+    executeQuery: (query: Query, context?: Record<string, unknown>) => Record<string, unknown>[];
 }
 
 const initialData: ProjectData = {
@@ -315,6 +321,8 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
             projectId: project.id,
             projectName: project.name,
             tables: project.data.tables || [],
+            tickets: project.data.tickets || [],
+            chats: project.data.chats || [],
             queries: project.data.queries || [],
             reports: project.data.reports || [],
             forms: project.data.forms || [],
@@ -357,13 +365,19 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
             tables,
             relationships,
             forms,
+            tickets: initialData?.tickets || [],
+            chats: initialData?.chats || [],
+            customComponents: initialData?.customComponents || [],
+            pages: initialData?.pages || [],
+            reports: initialData?.reports || [],
+            queries: initialData?.queries || [],
             charts: initialData?.charts || [],
             workflows: initialData?.workflows || [],
             layout: initialData?.layout || [],
             tableGroups: initialData?.tableGroups || [],
             lastSnapshot: [], 
             history: { past: [], future: [] }
-        } as any);
+        });
         
         syncTablesToSql(tables);
         await get().saveProject();
@@ -383,64 +397,34 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
         });
     },
 
-    // ENTERPRISE FIX 1: Patch-based State Management
-    executeAction: (recipe: (state: ProjectStore) => void) => {
-        const [nextState, patches, inversePatches] = produceWithPatches(get(), recipe);
-        const currentPast = get().history?.past || [];
+    executeAction: (recipe) => {
+        const [nextState, forward, inverse] = produceWithPatches(get(), draft => { recipe(draft); });
+        if (!forward.length) return;
         set({
             ...nextState,
             history: {
-                past: [...currentPast, inversePatches].slice(-50),
+                past: [...get().history.past, { forward, inverse }].slice(-50),
                 future: []
             }
         });
     },
 
     undo: () => {
-        const { history, ...state } = get();
-        if (!history || !history.past || history.past.length === 0) return;
-
-        const inversePatches = history.past[history.past.length - 1];
-        const newPast = history.past.slice(0, -1);
-        
-        // We need to record the patch for redo
-        const [, redoPatches] = produceWithPatches(state, (draft: any) => {
-            applyPatches(draft, inversePatches);
-        });
-
-        const nextState = applyPatches(state, inversePatches);
-        
-        set({
-            ...nextState,
-            history: {
-                past: newPast,
-                future: [...(history.future || []), redoPatches]
-            }
-        });
-        debouncedSync((nextState as any).tables);
+        const { past, future } = get().history;
+        const entry = past[past.length - 1];
+        if (!entry) return;
+        const next = applyPatches(get(), entry.inverse);
+        set({ ...next, history: { past: past.slice(0, -1), future: [...future, entry] } });
+        debouncedSync(next.tables);
     },
 
     redo: () => {
-        const { history, ...state } = get();
-        if (!history || !history.future || history.future.length === 0) return;
-
-        const patches = history.future[history.future.length - 1];
-        const newFuture = history.future.slice(0, -1);
-
-        const [, undoPatches] = produceWithPatches(state, (draft: any) => {
-            applyPatches(draft, patches);
-        });
-
-        const nextState = applyPatches(state, patches);
-
-        set({
-            ...nextState,
-            history: {
-                past: [...(history.past || []), undoPatches],
-                future: newFuture
-            }
-        });
-        debouncedSync((nextState as any).tables);
+        const { past, future } = get().history;
+        const entry = future[future.length - 1];
+        if (!entry) return;
+        const next = applyPatches(get(), entry.forward);
+        set({ ...next, history: { past: [...past, entry], future: future.slice(0, -1) } });
+        debouncedSync(next.tables);
     },
 
     setTables: (tables) => { 
@@ -449,7 +433,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
             s.tables = tables;
             performFieldAndTableCleanup(s, oldTables, tables);
         });
-        debouncedSync(tables); 
+        debouncedSync(get().tables);
     },
     addTable: (table) => { 
         if (get().tables.some(t => t.id === table.id)) return;
@@ -517,7 +501,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
 
     saveProject: async () => {
         const state = get();
-        if (!state.projectId) return;
+        if (!state.projectId) throw new Error("Kein Projekt geöffnet.");
         
         const project: Project = {
             id: state.projectId,
@@ -547,7 +531,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     executeQuery: (query, context) => {
         if (!query || (query.type !== 'SELECT' && query.type !== 'CROSSTAB')) return [];
         if (query.type === 'CROSSTAB' || query.columns?.some(c => c.crosstab)) {
-            return executeJsQuery(query as any, get().tables, get().relationships, context);
+            return executeJsQuery(query, get().tables, get().relationships, context);
         }
         try {
             const currentTables = get().tables || [];

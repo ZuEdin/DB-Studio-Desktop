@@ -127,6 +127,7 @@ pub fn run() {
       // ops
       ops::backups::create_local_backup,
       ops::backups::list_local_backups,
+      ops::backups::restore_local_backup,
       ops::git::local_git_status,
       ops::git::local_git_init,
       ops::git::local_git_commit,

@@ -1,3 +1,5 @@
+import type { Chat, Ticket } from './collaboration';
+import type { Relationship } from './relationships';
 import { Table, TableNode, TableGroup } from './database';
 import { Query } from './query';
 import { Report } from './report';
@@ -118,14 +120,14 @@ export interface ProjectData {
   workflows?: Workflow[];
   pages?: CustomPage[];
   customComponents?: CustomComponent[];
-  relationships: any[]; // Using any[] to avoid circular relationships if any
+  relationships: Relationship[];
   layout: TableNode[];
   tableGroups: TableGroup[];
   backendConfig: BackendConfig;
   lastSnapshot?: Table[];
-  tickets?: any[];
-  chats?: any[];
-  records?: Record<string, any[]>;
+  tickets?: Ticket[];
+  chats?: Chat[];
+  records?: Record<string, Record<string, unknown>[]>;
 }
 
 export interface GitConfig {

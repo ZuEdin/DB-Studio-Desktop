@@ -84,17 +84,10 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
         ui.addToast(msg, 'success');
       } else {
         const { SqliteWasmEngine } = await import('../../../services/sqliteWasmEngine');
-        await SqliteWasmEngine.createEmptyDatabase(`${safeBaseName}.db`);
-        for (const t of store.tables || []) {
-          if (!t.fields?.length) continue;
-          const cols = t.fields
-            .map((f) => `"${f.name.replace(/"/g, '""')}" TEXT${f.isPrimaryKey ? ' PRIMARY KEY' : ''}`)
-            .join(', ');
-          await SqliteWasmEngine.executeQuery(`CREATE TABLE IF NOT EXISTS "${t.name.replace(/"/g, '""')}" (${cols})`);
-        }
-        await SqliteWasmEngine.exportDatabase(`${safeBaseName}.db`);
-        setLastResult({ kind: 'sqlite', message: `${safeBaseName}.db heruntergeladen.`, ok: true });
-        ui.addToast(`${safeBaseName}.db exportiert.`, 'success');
+        const binary = await SqliteWasmEngine.buildProjectExport(store.tables);
+        SqliteWasmEngine.downloadDatabaseFile(`${safeBaseName}.db`, binary);
+        setLastResult({ kind: 'sqlite', message: `${safeBaseName}.db – Download gestartet.`, ok: true });
+        ui.addToast(`${safeBaseName}.db – Download gestartet.`, 'success');
       }
     } catch (err: any) {
       const msg = err?.message || String(err);
@@ -121,7 +114,8 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
       );
       const schemaFile = files.find((f) => f.path.endsWith('schema.sql'));
       const seedFile = files.find((f) => f.path.endsWith('seed.sql'));
-      let content = schemaFile?.content || '-- Kein Schema vorhanden\n';
+      if (!schemaFile?.content?.trim()) throw new Error('Kein SQL-Schema erzeugt.');
+      let content = schemaFile.content;
       if (includeSqlData && seedFile?.content) {
         content += `\n-- ==========================================\n-- INITIAL DATA (SEED)\n-- ==========================================\n${seedFile.content}`;
       }

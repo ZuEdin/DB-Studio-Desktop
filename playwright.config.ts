@@ -41,7 +41,7 @@ export default defineConfig({
   },
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
     acceptDownloads: true,
   },
@@ -58,7 +58,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:3000/api/health',
+    url: 'http://localhost:5173/',
     reuseExistingServer: true,
     timeout: 60_000,
   },

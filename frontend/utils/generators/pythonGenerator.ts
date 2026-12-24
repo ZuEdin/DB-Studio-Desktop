@@ -70,7 +70,7 @@ export const generatePython = (tables: Table[], relationships: Relationship[], q
   if (isNoSql) {
     reqPackages.push('motor>=3.2.0', 'pymongo>=4.4.0');
   } else {
-    reqPackages.push('SQLAlchemy>=2.0.0');
+    reqPackages.push('SQLAlchemy[asyncio]>=2.0.0');
     if (config.dbType === DbType.MySQL) {
       reqPackages.push('aiomysql>=0.2.0', 'cryptography>=41.0.0');
     } else if (config.dbType === DbType.SQL) {
@@ -496,7 +496,33 @@ app.add_middleware(
 @app.get("/api/health", tags=["System"])
 async def health_check():
     return {"status": "healthy", "service": "${config.projectName}"}
-${!isNoSql ? `
+${config.dbType === DbType.SQLite ? `
+@app.on_event("shutdown")
+async def shutdown_event():
+    from config.database import engine
+    await engine.dispose()
+
+@app.on_event("startup")
+async def startup_event():
+    import os
+    import sqlite3
+    from sqlalchemy import inspect
+    from config.database import engine, Base
+    async with engine.begin() as conn:
+        fresh = await conn.run_sync(lambda c: not inspect(c).get_table_names())
+        await conn.run_sync(Base.metadata.create_all)
+        seed_path = os.path.join(os.path.dirname(__file__), "seed.sql")
+        if fresh and os.path.exists(seed_path):
+            with open(seed_path, encoding="utf-8") as seed:
+                statement = ""
+                for line in seed:
+                    statement += line
+                    if sqlite3.complete_statement(statement):
+                        await conn.exec_driver_sql(statement)
+                        statement = ""
+                if any(line.strip() and not line.lstrip().startswith("--") for line in statement.splitlines()):
+                    raise ValueError("Incomplete SQL in seed.sql")
+` : !isNoSql ? `
 @app.on_event("startup")
 async def startup_event():
     try:
