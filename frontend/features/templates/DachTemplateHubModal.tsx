@@ -31,7 +31,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
   const ui = useUIStore();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('Alle');
-  const [selectedTemplate, setSelectedTemplate] = useState<DachBusinessTemplate>(DACH_BUSINESS_TEMPLATES[0]);
+  const [selectedId, setSelectedId] = useState(DACH_BUSINESS_TEMPLATES[0].id);
   const [searchTerm, setSearchTerm] = useState('');
   const [appliedTemplateId, setAppliedTemplateId] = useState<string | null>(null);
 
@@ -45,13 +45,21 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
     { key: 'Vertrieb & CRM', label: t('small_mod.templates.cat_crm') },
   ];
 
-  const filteredTemplates = DACH_BUSINESS_TEMPLATES.filter(t => {
-    const matchesCat = selectedCategory === 'Alle' || t.category === selectedCategory;
-    const matchesSearch = t.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          t.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          t.badge.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCat && matchesSearch;
-  });
+  const templates = DACH_BUSINESS_TEMPLATES.map(template => ({
+    ...template,
+    name: t(`catalog.${template.id}_name`),
+    description: t(`catalog.${template.id}_description`),
+    badge: t(`catalog.${template.id}_badge`),
+    categoryLabel: categories.find(cat => cat.key === template.category)?.label,
+    highlights: template.highlights.map((_, i) => t(`catalog.${template.id}_highlight${i}`)),
+  }));
+  const selectedTemplate = templates.find(template => template.id === selectedId) ?? templates[0];
+  const query = searchTerm.toLowerCase();
+  const filteredTemplates = templates.filter(template =>
+    (selectedCategory === 'Alle' || template.category === selectedCategory) &&
+    [template.name, template.description, template.badge, template.categoryLabel]
+      .some(value => value?.toLowerCase().includes(query))
+  );
 
   const handleApplyTemplate = (tpl: DachBusinessTemplate) => {
     // Merge tables (avoid duplicates by id or name)
@@ -151,7 +159,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
               return (
                 <div
                   key={tpl.id}
-                  onClick={() => setSelectedTemplate(tpl)}
+                  onClick={() => setSelectedId(tpl.id)}
                   className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-400 dark:border-amber-600 shadow-sm'
@@ -188,7 +196,7 @@ export const DachTemplateHubModal: React.FC<DachTemplateHubModalProps> = ({ isOp
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-                    {selectedTemplate.category}
+                    {selectedTemplate.categoryLabel}
                   </span>
                   <span className="text-[11px] bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded font-mono font-semibold">
                     {selectedTemplate.badge}

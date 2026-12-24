@@ -387,7 +387,7 @@ export const BUILTIN_TABLE_TEMPLATES: TableTemplate[] = [
     ]
   },
   {
-    id: 'tpl_steuersaetze',
+    id: 'tpl_steuersaetze_dach',
     name: 'Steuersaetze',
     category: 'fakturierung',
     categoryLabel: 'Fakturierung & Finanzen',

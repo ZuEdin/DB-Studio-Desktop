@@ -5,8 +5,8 @@ import {
   Truck, Globe, Tag, Hash, Settings, Check, FileText
 } from 'lucide-react';
 import { TableTemplate } from '../../types/tableTemplates';
-import { getAllTemplates, getBuiltinTemplates, getCustomTemplates } from '../../services/tableTemplateService';
-import { useUIStore } from '../../stores/useUIStore';
+import { getAllTemplates, templateText } from '../../services/tableTemplateService';
+import { useTranslation } from 'react-i18next';
 
 interface RibbonSplitButtonProps {
   label: string;
@@ -25,6 +25,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
   onSaveCurrentAsTemplate,
   disabled = false
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [withSampleData, setWithSampleData] = useState(true);
@@ -69,13 +70,13 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
     }
   };
 
-  const filtered = templates.filter(t => 
-    t.name.toLowerCase().includes(search.toLowerCase()) ||
-    t.description.toLowerCase().includes(search.toLowerCase()) ||
-    t.categoryLabel.toLowerCase().includes(search.toLowerCase())
+  const query = search.toLowerCase();
+  const filtered = templates.filter(tpl =>
+    Object.values(templateText(tpl, t)).some(value => value?.toLowerCase().includes(query)) ||
+    tpl.fields.some(field => field.name.toLowerCase().includes(query))
   );
 
-  const frequentTemplates = filtered.filter(t => !t.isCustom && ['crm', 'pm', 'finance'].includes(t.category));
+  const frequentTemplates = filtered.filter(t => !t.isCustom && ['crm', 'pm', 'finance', 'fakturierung'].includes(t.category));
   const lookupTemplates = filtered.filter(t => !t.isCustom && ['lookup', 'org'].includes(t.category));
   const customTemplates = filtered.filter(t => t.isCustom);
 
@@ -93,7 +94,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
           type="button"
           onClick={disabled ? undefined : onMainClick}
           disabled={disabled}
-          title="Neue leere Tabelle erstellen"
+          title={t('catalog.empty')}
           className="flex flex-col items-center justify-center pt-1.5 px-3 pb-0.5 w-20 text-slate-700 dark:text-slate-200 hover:text-sky-900 dark:hover:text-white transition-colors"
         >
           <div className="scale-125 mb-1 text-blue-600 dark:text-blue-400">
@@ -110,7 +111,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
             if (!disabled) setIsOpen(prev => !prev);
           }}
           disabled={disabled}
-          title="Beispieltabellen & Vorlagen anzeigen"
+          title={t('catalog.show')}
           className="w-full flex items-center justify-center py-0.5 hover:bg-sky-200/60 dark:hover:bg-slate-700 rounded-b text-slate-600 dark:text-slate-300 transition-colors"
         >
           <ChevronDown size={13} className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600' : ''}`} />
@@ -125,7 +126,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
           <div className="p-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Tabellen-Vorlagen
+                {t('catalog.templates')}
               </span>
               <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
                 <input 
@@ -134,7 +135,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
                   onChange={(e) => setWithSampleData(e.target.checked)}
                   className="rounded text-blue-600 focus:ring-blue-500 w-3 h-3"
                 />
-                <span>Mit Beispieldaten</span>
+                <span>{t('catalog.sample')}</span>
               </label>
             </div>
 
@@ -144,7 +145,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Vorlage suchen (z. B. Kontakte, Aufgaben, Staaten)..."
+                placeholder={t('tables.templates_modal.search_placeholder')}
                 className="w-full pl-8 pr-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 autoFocus
               />
@@ -158,12 +159,13 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
             {frequentTemplates.length > 0 && (
               <div>
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  Häufige Tabellen
+                  {t('catalog.common')}
                 </div>
                 <div className="grid grid-cols-2 gap-1 mt-0.5">
                   {frequentTemplates.map(tpl => (
                     <button
                       key={tpl.id}
+                      title={templateText(tpl, t).description}
                       onClick={() => {
                         onSelectTemplate(tpl, withSampleData);
                         setIsOpen(false);
@@ -175,10 +177,11 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                          {tpl.name}
+                          {templateText(tpl, t).name}
                         </div>
                         <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
-                          {tpl.fields.length} Felder
+                          {t('tables.templates_modal.fields_count', { count: tpl.fields.length })}
+                          {!!tpl.sampleData?.length && <> • {t('catalog.records', { count: tpl.sampleData.length })}</>}
                         </div>
                       </div>
                     </button>
@@ -191,12 +194,13 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
             {lookupTemplates.length > 0 && (
               <div>
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-slate-800/60 pt-2">
-                  Stammdaten & Nachschlagetabellen (Lookups)
+                  {t('catalog.lookup')}
                 </div>
                 <div className="grid grid-cols-2 gap-1 mt-0.5">
                   {lookupTemplates.map(tpl => (
                     <button
                       key={tpl.id}
+                      title={templateText(tpl, t).description}
                       onClick={() => {
                         onSelectTemplate(tpl, withSampleData);
                         setIsOpen(false);
@@ -208,10 +212,11 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                          {tpl.name}
+                          {templateText(tpl, t).name}
                         </div>
                         <div className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
-                          {tpl.fields.length} Felder {tpl.sampleData?.length ? `• ${tpl.sampleData.length} Einträge` : ''}
+                          {t('tables.templates_modal.fields_count', { count: tpl.fields.length })}
+                          {!!tpl.sampleData?.length && <> • {t('catalog.records', { count: tpl.sampleData.length })}</>}
                         </div>
                       </div>
                     </button>
@@ -224,13 +229,14 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
             {customTemplates.length > 0 && (
               <div>
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800/60 pt-2 flex items-center justify-between">
-                  <span>Eigene Vorlagen ({customTemplates.length})</span>
-                  <span className="text-[9px] bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 px-1 py-0.2 rounded font-bold">Benutzerdefiniert</span>
+                  <span>{t('tables.templates_modal.cat_custom')} ({customTemplates.length})</span>
+                  <span className="text-[9px] bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 px-1 py-0.2 rounded font-bold">{t('tables.templates_modal.custom_badge')}</span>
                 </div>
                 <div className="space-y-1 mt-0.5">
                   {customTemplates.map(tpl => (
                     <button
                       key={tpl.id}
+                      title={templateText(tpl, t).description}
                       onClick={() => {
                         onSelectTemplate(tpl, withSampleData);
                         setIsOpen(false);
@@ -243,15 +249,16 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
                         </div>
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate group-hover:text-purple-600">
-                            {tpl.name}
+                            {templateText(tpl, t).name}
                           </div>
                           <div className="text-[10px] text-slate-400 truncate">
-                            {tpl.fields.length} Felder {tpl.sampleData?.length ? `• ${tpl.sampleData.length} Daten` : ''}
+                            {t('tables.templates_modal.fields_count', { count: tpl.fields.length })}
+                            {!!tpl.sampleData?.length && <> • {t('catalog.records', { count: tpl.sampleData.length })}</>}
                           </div>
                         </div>
                       </div>
                       <span className="text-[11px] text-purple-600 font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                        Einfügen →
+                        {t('catalog.insert')} →
                       </span>
                     </button>
                   ))}
@@ -261,7 +268,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
 
             {filtered.length === 0 && (
               <div className="p-6 text-center text-xs text-slate-400">
-                Keine passenden Vorlagen gefunden.
+                {t('tables.templates_modal.no_templates_found')}
               </div>
             )}
           </div>
@@ -277,7 +284,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
                 }}
                 className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg transition-colors"
               >
-                <Bookmark size={13} /> Aktuelle Tabelle als Vorlage speichern...
+                <Bookmark size={13} /> {t('tables.templates_modal.tab_save_as')}
               </button>
             )}
 
@@ -289,7 +296,7 @@ export const RibbonSplitButton: React.FC<RibbonSplitButtonProps> = ({
               }}
               className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors"
             >
-              <Settings size={13} /> Vorlagenkatalog verwalten & importieren...
+              <Settings size={13} /> {t('catalog.manage')}
             </button>
           </div>
         </div>

@@ -67,7 +67,7 @@ import {
   BridgeRunnerModal,
   CodeGenDisclaimerModal
 } from './modals/lazyModals';
-import { createTableFromTemplate } from '../services/tableTemplateService';
+import { createTableFromTemplate, tableCreatedMessage } from '../services/tableTemplateService';
 import { useProjectStore } from '../stores/useProjectStore';
 import { useBridgeStore } from '../stores/useBridgeStore';
 import { useUIStore } from '../stores/useUIStore';
@@ -559,7 +559,7 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
               setCurrentView({ type: 'table_data', tableId: newTable.id });
             }
             ui.setIsDirty(true);
-            addToast(`Tabelle "${newTable.name}" aus Vorlage "${template.name}" erfolgreich erstellt.`, 'success');
+            addToast(tableCreatedMessage(newTable.name, template), 'success');
           }}
         />
       )}

@@ -7,7 +7,7 @@ import { getProjectById } from '../services/storageService';
 import { sanitizeProjectName, getUniqueName } from '../utils/nameUtils';
 import { isTauriRuntime } from '../services/tauriIpc';
 import { createLocalBackup } from '../services/localOpsService';
-import { createTableFromTemplate } from '../services/tableTemplateService';
+import { createTableFromTemplate, tableCreatedMessage } from '../services/tableTemplateService';
 import { eventBus } from '../services/eventBus';
 import { useChatState } from './useChatState';
 import { useAppLockingAndSync } from './controller/useAppLockingAndSync';
@@ -325,7 +325,7 @@ export const useAppController = () => {
             setActiveObject(newTable);
             handleSetView({ type: 'table_data', tableId: newTable.id });
             setIsDirty(true);
-            ui.addToast(`Tabelle "${newTable.name}" aus Vorlage "${payload.template.name}" erfolgreich erstellt.`, 'success');
+            ui.addToast(tableCreatedMessage(newTable.name, payload.template), 'success');
           }
           break;
 

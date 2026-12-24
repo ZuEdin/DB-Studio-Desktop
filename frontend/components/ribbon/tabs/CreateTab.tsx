@@ -32,7 +32,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({ onAction }) => {
         />
         <RibbonButton 
           icon={<Sparkles className="text-amber-500" />} 
-          label="DACH Vorlagen Hub" 
+          label={t('sidebar_extra.dach_hub')}
           onClick={() => onAction('open_dach_template_hub')} 
         />
         <RibbonButton 

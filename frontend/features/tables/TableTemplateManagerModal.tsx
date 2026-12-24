@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Table } from '../../types/database';
 import { TableTemplate, TemplateCategory } from '../../types/tableTemplates';
 import { 
-  getAllTemplates, 
+  getAllTemplates,
+  templateText,
   saveCustomTemplate, 
   deleteCustomTemplate, 
   exportCustomTemplatesJson, 
@@ -101,12 +102,12 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
     return templates.filter(tpl => {
       const matchCategory = selectedCategory === 'all' || (selectedCategory === 'custom' ? tpl.isCustom : tpl.category === selectedCategory);
       const matchSearch = !searchQuery.trim() || 
-        tpl.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tpl.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        templateText(tpl, t).name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        templateText(tpl, t).description.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tpl.fields.some(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()));
       return matchCategory && matchSearch;
     });
-  }, [templates, selectedCategory, searchQuery]);
+  }, [templates, selectedCategory, searchQuery, t]);
 
   const handleDeleteCustom = (templateId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -337,7 +338,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                         <div className="flex items-start justify-between gap-2">
                           <div className="font-medium text-xs flex items-center gap-1.5 text-white">
                             <TableIcon className="w-3.5 h-3.5 text-blue-400" />
-                            {tpl.name}
+                            {templateText(tpl, t).name}
                           </div>
                           <div className="flex items-center gap-1.5">
                             {tpl.isCustom && (
@@ -355,7 +356,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                           </div>
                         </div>
                         <p className="text-[11px] text-slate-400 line-clamp-2 mt-1">
-                          {tpl.description || t('tables.templates_modal.no_description')}
+                          {templateText(tpl, t).description || t('tables.templates_modal.no_description')}
                         </p>
                       </div>
                     );
@@ -371,9 +372,9 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                   <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-base font-semibold text-white">{selectedTemplate.name}</h3>
+                        <h3 className="text-base font-semibold text-white">{templateText(selectedTemplate, t).name}</h3>
                         <span className="text-xs px-2 py-0.5 bg-blue-900/40 text-blue-300 border border-blue-700/40 rounded-md">
-                          {selectedTemplate.categoryLabel || selectedTemplate.category}
+                          {templateText(selectedTemplate, t).categoryLabel}
                         </span>
                         {selectedTemplate.isCustom && (
                           <span className="text-xs px-2 py-0.5 bg-purple-900/40 text-purple-300 border border-purple-700/40 rounded-md">
@@ -381,7 +382,7 @@ export const TableTemplateManagerModal: React.FC<TableTemplateManagerModalProps>
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-400 mt-1">{selectedTemplate.description}</p>
+                      <p className="text-xs text-slate-400 mt-1">{templateText(selectedTemplate, t).description}</p>
                     </div>
 
                     <div className="flex items-center gap-4">

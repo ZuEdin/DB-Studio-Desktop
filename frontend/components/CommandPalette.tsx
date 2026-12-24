@@ -304,7 +304,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
       {
         id: 'cmd:dach_hub',
-        name: t('sidebar.dach_hub', 'DACH Vorlagen Hub'),
+        name: t('sidebar_extra.dach_hub'),
         subtitle: 'GAEB · DATANORM · ZUGFeRD',
         category: 'commands',
         keywords: 'dach vorlagen templates gaeb datanorm zugferd bau',

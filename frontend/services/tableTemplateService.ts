@@ -1,11 +1,36 @@
+import i18n from '../i18n';
+import type { TFunction } from 'i18next';
 import { Table, Field } from '../types/database';
-import { TableTemplate, TemplateCategory } from '../types/tableTemplates';
+import { TableTemplate } from '../types/tableTemplates';
 import { BUILTIN_TABLE_TEMPLATES } from '../data/tableTemplates';
+
+function customDescription(template: Pick<TableTemplate, 'description' | 'descriptionSourceTable'>, t: TFunction = i18n.t) {
+  return template.descriptionSourceTable
+    ? t('catalog.basedOn', { name: template.descriptionSourceTable })
+    : template.description || '';
+}
+
+// Translate only the UI. The source name is also the table identifier on creation.
+export function templateText(template: TableTemplate, t: TFunction = i18n.t) {
+  const category = template.isCustom ? 'custom' : template.category;
+  return {
+    name: template.isCustom ? template.name : t(`catalog.${template.id}_name`),
+    description: template.isCustom ? customDescription(template, t) : t(`catalog.${template.id}_description`),
+    categoryLabel: t(`tables.templates_modal.cat_${category}`),
+  };
+}
+
+export function tableCreatedMessage(name: string, template: TableTemplate) {
+  return i18n.t('catalog.created', { name, template: templateText(template).name });
+}
 
 const STORAGE_KEY = 'dbstudio_custom_table_templates';
 
 export const getBuiltinTemplates = (): TableTemplate[] => {
-  return BUILTIN_TABLE_TEMPLATES;
+  return BUILTIN_TABLE_TEMPLATES.map(template => {
+    const { categoryLabel, description } = templateText(template);
+    return { ...template, categoryLabel, description };
+  });
 };
 
 export const getCustomTemplates = (): TableTemplate[] => {
@@ -16,9 +41,10 @@ export const getCustomTemplates = (): TableTemplate[] => {
     if (Array.isArray(parsed)) {
       return parsed.map((item: any) => ({
         ...item,
+        description: customDescription(item),
         isCustom: true,
         category: item.category || 'custom',
-        categoryLabel: item.categoryLabel || 'Eigene Vorlagen',
+        categoryLabel: i18n.t('tables.templates_modal.cat_custom'),
         icon: item.icon || 'Bookmark'
       }));
     }
@@ -41,7 +67,7 @@ export const saveCustomTemplate = (template: TableTemplate): TableTemplate => {
     id: template.id || `custom_tpl_${Date.now()}`,
     isCustom: true,
     category: 'custom',
-    categoryLabel: 'Eigene Vorlagen',
+    categoryLabel: i18n.t('tables.templates_modal.cat_custom'),
     icon: template.icon || 'Bookmark',
     updatedAt: now,
     createdAt: template.createdAt || now
@@ -97,9 +123,10 @@ export const importCustomTemplatesJson = (jsonString: string): { success: boolea
           id,
           name: item.name,
           category: 'custom',
-          categoryLabel: 'Eigene Vorlagen',
+          categoryLabel: i18n.t('tables.templates_modal.cat_custom'),
           icon: item.icon || 'Bookmark',
-          description: item.description || '',
+          description: customDescription(item),
+          descriptionSourceTable: item.descriptionSourceTable,
           fields: item.fields,
           sampleData: item.sampleData || [],
           isCustom: true,
@@ -118,8 +145,8 @@ export const importCustomTemplatesJson = (jsonString: string): { success: boolea
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
     return { success: true, count: addedCount };
-  } catch (e: any) {
-    return { success: false, count: 0, error: e.message || 'Ungültiges JSON-Format' };
+  } catch (e) {
+    return { success: false, count: 0, error: i18n.t(e instanceof SyntaxError ? 'catalog.invalidJson' : 'tables.templates_modal.import_failed') };
   }
 };
 
@@ -132,13 +159,15 @@ export const saveTableAsTemplate = (
     ? table.data.slice(0, 10) 
     : undefined;
 
+  const description = options?.description || table.description;
   const newTemplate: TableTemplate = {
     id: `custom_tpl_${Date.now()}`,
     name: templateName,
     category: 'custom',
-    categoryLabel: 'Eigene Vorlagen',
+    categoryLabel: i18n.t('tables.templates_modal.cat_custom'),
     icon: options?.icon || 'Bookmark',
-    description: options?.description || table.description || `Benutzerdefinierte Vorlage basierend auf ${table.name}`,
+    descriptionSourceTable: description ? undefined : table.name,
+    description: description || i18n.t('catalog.basedOn', { name: table.name }),
     fields: JSON.parse(JSON.stringify(table.fields)),
     sampleData: sampleData ? JSON.parse(JSON.stringify(sampleData)) : [],
     isCustom: true
@@ -182,7 +211,7 @@ export const createTableFromTemplate = (
   return {
     id: tableId,
     name: targetName,
-    description: template.description,
+    description: templateText(template).description,
     fields,
     data: sampleData
   };

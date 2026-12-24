@@ -47,22 +47,14 @@ Vier Tests der früheren Server-Bridge werden nur bei vorhandenem Servercode aus
   - Beide npm-Abhängigkeitsbäume und Lockfiles geprüft. Frontend-Produktionsbuild und Tauri-Debug-Build ohne Installer erfolgreich. 48 Vitest-Tests und beide Playwright-Tests bestanden. Vier Tests der fehlenden Server-Bridge blieben übersprungen.
   - Die Zahl der TypeScript-Fehler sank von 82 auf 37. Alle verbleibenden Meldungen waren bereits vor dieser Bereinigung vorhanden.
 
-### Mehrsprachigkeit & i18n-Konsistenz (DE / EN / ...)
+### Mehrsprachigkeit und i18n-Konsistenz
 
-> **Hintergrund:** Bei umgestellter App-Sprache (z. B. Englisch) erscheinen noch einzelne fest einprogrammierte deutsche Texte in Ribbons, Vorlagen und Untermenüs.
+- [x] **Create → Table → Vorlagen.** Menü, Katalog, Branchenvorlagen und Suche verwenden übersetzte Texte. Auch Rechnungsvorlagen sind im Menü verfügbar. Die beiden Steuersatzvorlagen haben eindeutige IDs. Tabellen- und Feldnamen bleiben sprachunabhängig. Eigene Beschreibungen bleiben erhalten. Automatisch erzeugte Beschreibungen neuer Vorlagen, Importfehler und Erfolgsmeldungen folgen der App-Sprache.
+- [x] **DACH Vorlagen Hub.** Ribbon, Kategorien, Karten, Kennzeichnungen, Detailansicht und Suche verwenden die gewählte Sprache.
+- [x] **External Data.** Gruppen, Schaltflächen und Import-/Exportmenüs einschließlich Baustellen-Synchronisierung und Bauschnittstellen lokalisiert.
+- [x] **Deploy & Generator → Run Locally.** Menüüberschriften, Einträge, Beschreibungen und Statusanzeigen für Tauri, lokale Bridge und PHP-Relay sowie die übrigen Bereitstellungsmenüs lokalisiert.
 
-- [ ] **Create → Table → „Vorlagen“ (`CreateTab.tsx` / `tableTemplateService.ts` / `IndustryTemplatesModal.tsx`):**
-  - Alle Tabellen-Vorlagen und deren Kategorien/Beschreibungen über `i18next` (`t(...)`) mehrsprachig machen (aktuell sind alle Vorlagen auf Deutsch hinterlegt).
-- [ ] **DACH Vorlagen Hub (`DachTemplateHubModal.tsx` & `Ribbon`):**
-  - Titel, Kategorien, Beschreibungen und Template-Karten im DACH Vorlagen Hub an die gewählte App-Sprache anpassen (`t(...)`-Keys in `frontend/locales/` ergänzen).
-- [ ] **External Data (`ExternalDataTab.tsx`):**
-  - Gruppenbezeichnungen und Buttons überprüfen und über `t(...)` lokalisieren:
-    - *Baustelle Offline-Sync*
-    - *Baubranche & Schnittstellen* (`GAEB / DATANORM / ZUGFeRD`)
-    - *Multi-DB Sync & Replikation*
-    - *Lokaler Import & Export* / *Cloud & APIs* / *No-Code & Webhooks* / *Speichern & Sichern*
-- [ ] **Deploy & Generator → „Run Locally“ (`CloudBridgeGroups.tsx` / `EcosystemRibbonGroups.tsx` / `CoreOpsGroups.tsx`):**
-  - Alle Untermenüs (`RibbonDropdownButton`-Items: Titel, Beschreibungen, Badges & `menuHeader`) von festem Deutsch auf `t(...)`-Übersetzungen umstellen, damit bei *Run Locally* / *Bereitstellung* auch die Submenüs zur gewählten Sprache passen.
+[Vitest](frontend/tests/catalogTranslations.test.tsx) prüft Deutsch, Englisch, Französisch, Italienisch, Bosnisch und Norwegisch ohne deutschen Sprachfallback. [Playwright](e2e/catalog.spec.ts) prüft alle vier Bereiche auf Englisch. Insgesamt 56 Vitest-Tests bestanden, vier Server-Bridge-Tests übersprungen. Alle drei Playwright-Tests und der Frontend-Produktionsbuild waren erfolgreich. Die 37 TypeScript-Fehlermeldungen sind gegenüber dem vorherigen Stand unverändert.
 
 ## P3 – Generatoren und Open-Source-Veröffentlichung
 

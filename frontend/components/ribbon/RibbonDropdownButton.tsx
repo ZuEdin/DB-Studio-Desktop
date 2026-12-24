@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 
@@ -37,6 +38,7 @@ export const RibbonDropdownButton: React.FC<RibbonDropdownButtonProps> = ({
   menuWidth = 'w-72',
   menuHeader
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -96,7 +98,7 @@ export const RibbonDropdownButton: React.FC<RibbonDropdownButtonProps> = ({
             }}
             disabled={disabled}
             className="w-full flex items-center justify-center py-0.5 hover:bg-slate-300/60 dark:hover:bg-slate-700 rounded-b text-slate-500 dark:text-slate-400 transition-colors cursor-pointer"
-            title={`${label} Optionen anzeigen`}
+            title={t('catalog.options', { label })}
           >
             <ChevronDown size={12} className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600 dark:text-blue-400' : ''}`} />
           </button>

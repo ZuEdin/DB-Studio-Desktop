@@ -45,83 +45,83 @@ export const CloudBridgeGroups: React.FC<CloudBridgeGroupsProps> = ({
           items={[
             {
               id: 'docker_compose_deployer',
-              label: '1-Klick Docker & Cloud Deployer',
-              description: 'Schlüsselfertige Multi-Container Setups (PostgreSQL, Redis, Nginx & APIs)',
+              label: t('catalog.docker_compose_deployer_label'),
+              description: t('catalog.docker_compose_deployer_description'),
               icon: <Layers size={14} className="text-cyan-600" />,
               onClick: () => onAction('open_docker_deployer'),
-              badge: '1-Klick',
+              badge: t('catalog.docker_compose_deployer_badge'),
               badgeColor: 'teal',
             },
             {
               id: 'cicd_pipeline_generator',
-              label: 'CI/CD Pipeline Generator (GitHub & GitLab)',
-              description: 'Automatisierte Multi-Arch Docker Builds, Tests & Cloud Run Deployment',
+              label: t('catalog.cicd_pipeline_generator_label'),
+              description: t('catalog.cicd_pipeline_generator_description'),
               icon: <GitCommit size={14} className="text-blue-600" />,
               onClick: () => onAction('open_cicd_pipeline'),
-              badge: 'CI/CD',
+              badge: t('catalog.cicd_pipeline_generator_badge'),
               badgeColor: 'blue',
             },
             {
               id: 'automation_n8n_zapier',
-              label: 'n8n & Zapier Workflow Export',
-              description: 'No-Code Automation Flows & Event-Bridges exportieren',
+              label: t('catalog.automation_n8n_zapier_label'),
+              description: t('catalog.automation_n8n_zapier_description'),
               icon: <CloudLightning size={14} className="text-orange-600" />,
               onClick: () => onAction('open_automation_modal'),
-              badge: 'NoCode',
+              badge: t('catalog.automation_n8n_zapier_badge'),
               badgeColor: 'amber',
             },
             {
               id: 'webhook_ingestion_hub',
-              label: 'Webhook & Event Ingestion Hub',
-              description: 'Inbound Webhook-Listener & Schema-Validator für Drittanbieter',
+              label: t('catalog.webhook_ingestion_hub_label'),
+              description: t('catalog.webhook_ingestion_hub_description'),
               icon: <Radio size={14} className="text-cyan-600" />,
               onClick: () => onAction('open_webhook_hub'),
-              badge: 'Ingest',
+              badge: t('catalog.webhook_ingestion_hub_badge'),
               badgeColor: 'teal',
             },
             {
               id: 'cloud_deploy',
-              label: 'Cloud Deployment',
-              description: 'Vercel, AWS, Azure, GCP & Docker Container deployen',
+              label: t('catalog.cloud_deploy_label'),
+              description: t('catalog.cloud_deploy_description'),
               icon: <UploadCloud size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_deployment_modal'),
-              badge: 'Cloud',
+              badge: t('catalog.cloud_deploy_badge'),
               badgeColor: 'indigo',
             },
             {
               id: 'self_host',
-              label: 'Self-Host & On-Premise',
-              description: 'Lokales Backend & Container-Instanz bereitstellen',
+              label: t('catalog.self_host_label'),
+              description: t('catalog.self_host_description'),
               icon: <Server size={14} className="text-emerald-600" />,
               onClick: () => onAction('dbstudio_backend'),
-              badge: 'Server',
+              badge: t('catalog.self_host_badge'),
               badgeColor: 'emerald',
             },
             {
               id: 'multi_db_sync',
-              label: 'Multi-DB Sync & Hybrid-Replikation',
-              description: 'Heterogene Replikation zwischen SQLite (Lokal) und PostgreSQL (Cloud)',
+              label: t('catalog.multi_db_sync_label'),
+              description: t('catalog.multi_db_sync_description'),
               icon: <RefreshCw size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_sync_matrix'),
-              badge: 'Hybrid',
+              badge: t('catalog.multi_db_sync_badge'),
               badgeColor: 'indigo',
             },
             {
               id: 'offline_sync',
-              label: 'Offline Sync & PWA',
-              description: 'Offline-Replikation & IndexedDB Synchronisation',
+              label: t('catalog.offline_sync_label'),
+              description: t('catalog.offline_sync_description'),
               icon: <RefreshCw size={14} className="text-teal-600" />,
               onClick: () => onAction('open_offline_sync'),
-              badge: 'Sync',
+              badge: t('catalog.offline_sync_badge'),
               badgeColor: 'teal',
             },
             {
               id: 'environments',
-              label: 'Umgebungen & Staging',
-              description: 'Dev-, Staging- & Produktiv-Konfigurationen verwalten',
+              label: t('catalog.environments_label'),
+              description: t('catalog.environments_description'),
               icon: <Server size={14} className="text-blue-600" />,
               onClick: () => onAction('open_envs'),
-              badge: 'Stage',
+              badge: t('catalog.environments_badge'),
               badgeColor: 'blue',
             },
           ]}
@@ -133,105 +133,103 @@ export const CloudBridgeGroups: React.FC<CloudBridgeGroupsProps> = ({
           const isTauri = isTauriRuntime();
           const effectiveOnline = isTauri || isBridgeOnline;
           const effectiveSublabel = isTauri
-            ? 'Tauri Desktop'
+            ? t('catalog.tauriDesktop')
             : isBridgeOnline
-              ? `Online (${bridgeLabelText})`
-              : `Offline (${bridgeLabelText})`;
+              ? `${t('catalog.online')} (${bridgeLabelText})`
+              : `${t('catalog.offline')} (${bridgeLabelText})`;
           return (
             <RibbonDropdownButton
               icon={<Laptop className={effectiveOnline ? 'text-emerald-600' : 'text-slate-400'} />}
               label={t('deploy_ribbon.local_runner')}
               sublabel={effectiveSublabel}
-              menuHeader={isTauri ? 'Lokale Tauri-Ausführung & Zielordner' : isRelayBridge ? 'PHP Relay Gateway & Local Runner' : `Lokale Bridge & Runner (${bridgeLabelText})`}
+              menuHeader={isTauri ? t('catalog.tauri') : isRelayBridge ? t('catalog.relay') : t('catalog.bridge', { bridge: bridgeLabelText })}
               onMainClick={() => onAction('deploy_to_bridge')}
               size="large"
               className={effectiveOnline ? 'ring-2 ring-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20' : ''}
               items={[
                 {
                   id: 'bridge_run',
-                  label: 'Auf lokalem PC starten',
-                  description: isTauri
-                    ? 'In Projekt-Zielordner generieren, per Shared-Runtime verlinken & im Tauri-Fenster starten'
-                    : 'Vollständige App auf lokalem Rechner kompilieren & ausführen',
+                  label: t('catalog.bridge_run_label'),
+                  description: isTauri ? t('catalog.runTauri') : t('catalog.runLocal'),
                   icon: <Laptop size={14} className="text-emerald-600" />,
                   onClick: () => onAction('deploy_to_bridge'),
-                  badge: effectiveOnline ? (isTauri ? 'Tauri' : 'Online') : 'Offline',
+                  badge: effectiveOnline ? (isTauri ? t('catalog.tauriBadge') : t('catalog.online')) : t('catalog.offline'),
                   badgeColor: effectiveOnline ? 'emerald' : 'rose',
                 },
                 ...(isTauri
                   ? [
                       {
                         id: 'deploy_to_bridge_clean',
-                        label: 'Clean Rebuild & Start (Strg+F5)',
-                        description: 'Runner stoppen, Zielordner säubern, neu generieren & starten',
+                        label: t('catalog.deploy_to_bridge_clean_label'),
+                        description: t('catalog.deploy_to_bridge_clean_description'),
                         icon: <RotateCcw size={14} className="text-sky-500" />,
                         onClick: () => onAction('deploy_to_bridge_clean'),
-                        badge: 'Strg+F5',
+                        badge: t('catalog.deploy_to_bridge_clean_badge'),
                         badgeColor: 'blue' as const,
                       },
                       {
                         id: 'clean_local_deploy_dir',
-                        label: 'Projektordner säubern',
-                        description: 'Alte Build-Dateien entfernen (.git & .env bleiben erhalten)',
+                        label: t('catalog.clean_local_deploy_dir_label'),
+                        description: t('catalog.clean_local_deploy_dir_description'),
                         icon: <Trash2 size={14} className="text-rose-500" />,
                         onClick: () => onAction('clean_local_deploy_dir'),
-                        badge: 'Clean',
+                        badge: t('catalog.clean_local_deploy_dir_badge'),
                         badgeColor: 'rose' as const,
                       },
                       {
                         id: 'choose_local_deploy_dir',
-                        label: 'Zielordner wählen / ändern',
-                        description: 'Ordner für Bereitstellung & Ausführung dauerhaft in dieser .dbsp-Datei merken',
+                        label: t('catalog.choose_local_deploy_dir_label'),
+                        description: t('catalog.choose_local_deploy_dir_description'),
                         icon: <FolderOpen size={14} className="text-amber-500" />,
                         onClick: () => onAction('choose_local_deploy_dir'),
-                        badge: 'Ordner',
+                        badge: t('catalog.choose_local_deploy_dir_badge'),
                         badgeColor: 'amber' as const,
                       },
                       {
                         id: 'open_version_control',
-                        label: 'Git Sync (Commit, Push, Pull, Clone)',
-                        description: 'Lokales Git-Repository & Schema-Versionierung öffnen',
+                        label: t('catalog.open_version_control_label'),
+                        description: t('catalog.open_version_control_description'),
                         icon: <GitCommit size={14} className="text-emerald-500" />,
                         onClick: () => onAction('open_version_control'),
-                        badge: 'Git',
+                        badge: t('catalog.open_version_control_badge'),
                         badgeColor: 'emerald' as const,
                       },
                       {
                         id: 'reveal_deploy_dir',
-                        label: 'Zielordner im Explorer öffnen',
-                        description: 'Konfigurierten Bereitstellungsordner im Windows Explorer anzeigen',
+                        label: t('catalog.reveal_deploy_dir_label'),
+                        description: t('catalog.reveal_deploy_dir_description'),
                         icon: <FolderOpen size={14} className="text-indigo-400" />,
                         onClick: () => onAction('reveal_deploy_dir'),
-                        badge: 'Explorer',
+                        badge: t('catalog.reveal_deploy_dir_badge'),
                         badgeColor: 'indigo' as const,
                       },
                     ]
                   : []),
                 {
                   id: 'bridge_terminal',
-                  label: 'Live-Konsole & Terminal',
-                  description: 'Echtzeit-Terminalausgabe, Build-Logs & Prozess-Status',
+                  label: t('catalog.bridge_terminal_label'),
+                  description: t('catalog.bridge_terminal_description'),
                   icon: <Terminal size={14} className="text-indigo-600" />,
                   onClick: () => onAction('open_bridge_runner'),
-                  badge: 'Logs',
+                  badge: t('catalog.bridge_terminal_badge'),
                   badgeColor: 'indigo',
                 },
                 {
                   id: 'bridge_store',
-                  label: 'Shared Store (Aktiv)',
-                  description: 'Gemeinsamer npm/NuGet Cache & Offline-Abhängigkeiten',
+                  label: t('catalog.bridge_store_label'),
+                  description: t('catalog.bridge_store_description'),
                   icon: <Layers size={14} className="text-emerald-600" />,
                   onClick: () => onAction('open_bridge_options'),
-                  badge: 'Shared',
+                  badge: t('catalog.bridge_store_badge'),
                   badgeColor: 'emerald',
                 },
                 {
                   id: 'bridge_settings',
-                  label: 'Bridge- & Runtime-Einstellungen',
-                  description: 'Port, Shared Runtimes & Runner-Optionen konfigurieren',
+                  label: t('catalog.bridge_settings_label'),
+                  description: t('catalog.bridge_settings_description'),
                   icon: <Settings size={14} className="text-slate-600" />,
                   onClick: () => onAction('open_bridge_options'),
-                  badge: isTauri ? 'Desktop' : bridgeLabelText,
+                  badge: isTauri ? t('catalog.desktop') : bridgeLabelText,
                   badgeColor: 'blue',
                 },
               ]}

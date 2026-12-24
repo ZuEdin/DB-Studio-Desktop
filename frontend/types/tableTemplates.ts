@@ -9,6 +9,8 @@ export interface TableTemplate {
   categoryLabel: string;
   icon: string;
   description: string;
+  /** Present only for generated descriptions that follow the UI language. */
+  descriptionSourceTable?: string;
   fields: Field[];
   sampleData?: any[];
   isCustom?: boolean;

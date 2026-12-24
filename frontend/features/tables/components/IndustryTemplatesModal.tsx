@@ -56,9 +56,9 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
           {/* Left Column */}
           <div className="w-64 border-r border-slate-200 bg-slate-50 flex flex-col overflow-y-auto p-3 space-y-4 shrink-0">
             {INDUSTRY_TABLE_TEMPLATES.map((cat) => (
-              <div key={cat.id} className="space-y-1">
+              <div key={cat.id} title={t(`catalog.${cat.id}_description`)} className="space-y-1">
                 <span className="text-xs font-bold text-slate-600 px-2 uppercase tracking-wider block">
-                  {cat.name}
+                  {t(`catalog.${cat.id}_name`)}
                 </span>
                 <div className="space-y-1">
                   {cat.templates.map((tpl) => {
@@ -77,7 +77,7 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
                             : 'hover:bg-slate-200/70 text-slate-700'
                         }`}
                       >
-                        <span className="truncate">{tpl.name}</span>
+                        <span className="truncate">{t(`catalog.${tpl.id}_name`)}</span>
                         {isSelected && <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-1" />}
                       </button>
                     );
@@ -95,10 +95,10 @@ export const IndustryTemplatesModal: React.FC<IndustryTemplatesModalProps> = ({
                   <div className="flex items-center gap-2">
                     <TableIcon className="w-4 h-4 text-blue-600" />
                     <h4 className="font-bold text-slate-800 text-base font-mono">
-                      {selectedTemplate.name}
+                      {t(`catalog.${selectedTemplate.id}_name`)} <code>({selectedTemplate.name})</code>
                     </h4>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">{selectedTemplate.description}</p>
+                  <p className="text-xs text-slate-500 mt-1">{t(`catalog.${selectedTemplate.id}_description`)}</p>
                 </div>
 
                 <div className="flex-1 border border-slate-200 rounded-lg overflow-hidden flex flex-col">
