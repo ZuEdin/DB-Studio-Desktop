@@ -10,7 +10,7 @@ import { generateSqlSelect } from '../../utils/sqlHelper';
 import { AccessSqlConverterModal } from '../tools/AccessSqlConverterModal';
 import { useUIStore } from '../../stores/useUIStore';
 import { useProjectStore } from '../../stores/useProjectStore';
-import { areFieldTypesCompatibleForRelationship } from '../../utils/relationshipValidation';
+import { areFieldTypesCompatibleForRelationship, formatIncompatibleRelationshipModal } from '../../utils/relationshipValidation';
 import { JoinPropertiesModal } from './components/JoinPropertiesModal';
 import { QueryParametersModal } from './components/QueryParametersModal';
 import { ParameterPromptModal } from './components/ParameterPromptModal';
@@ -302,10 +302,13 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
     const toField = toTable.fields.find(f => f.id === f2);
     if (!fromField || !toField) return;
     if (!areFieldTypesCompatibleForRelationship(fromField.type, toField.type)) {
-      ui.addToast(
-        `Verknüpfung blockiert: Inkompatible Datentypen (${fromTable.name}.${fromField.name} [${fromField.type}] ↔ ${toTable.name}.${toField.name} [${toField.type}]).`,
-        'error'
+      const modal = formatIncompatibleRelationshipModal(
+        `${fromTable.name}.${fromField.name}`,
+        fromField.type,
+        `${toTable.name}.${toField.name}`,
+        toField.type
       );
+      ui.showMessage(modal.title, modal.message, 'error');
       return;
     }
     const type = fromField?.isPrimaryKey && !toField?.isPrimaryKey ? '1:n' : '1:1';

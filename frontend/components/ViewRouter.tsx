@@ -2,7 +2,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { ViewType, Table, Query, Report, Form, Relationship, SelectQuery, BackendConfig, TableNode, Chart, Workflow, EnvironmentConfig, CustomPage } from '../types/index';
 import { PluginPanelView } from './plugins/PluginPanelView';
-import { areFieldTypesCompatibleForRelationship } from '../utils/relationshipValidation';
+import { areFieldTypesCompatibleForRelationship, formatIncompatibleRelationshipModal } from '../utils/relationshipValidation';
 import { useUIStore } from '../stores/useUIStore';
 import {
   WelcomeView,
@@ -133,10 +133,13 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
         const toField = toTable.fields.find(f => f.id === f2);
         if (!fromField || !toField) return;
         if (!areFieldTypesCompatibleForRelationship(fromField.type, toField.type)) {
-          useUIStore.getState().addToast(
-            `Beziehung blockiert: Inkompatible Datentypen (${fromTable.name}.${fromField.name} [${fromField.type}] ↔ ${toTable.name}.${toField.name} [${toField.type}]).`,
-            'error'
+          const modal = formatIncompatibleRelationshipModal(
+            `${fromTable.name}.${fromField.name}`,
+            fromField.type,
+            `${toTable.name}.${toField.name}`,
+            toField.type
           );
+          useUIStore.getState().showMessage(modal.title, modal.message, 'error');
           return;
         }
         const type = fromField?.isPrimaryKey && !toField?.isPrimaryKey ? '1:n' : '1:1';

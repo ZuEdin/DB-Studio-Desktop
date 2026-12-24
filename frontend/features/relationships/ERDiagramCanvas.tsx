@@ -22,6 +22,7 @@ import {
   AlignLeft, 
 } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
+import { areFieldTypesCompatibleForRelationship } from '../../utils/relationshipValidation';
 import { useERDiagramStore } from './stores/useERDiagramStore';
 
 // Imported modular components
@@ -316,6 +317,11 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
 
         const fromTable = tables.find(t => t.id === rel.fromTableId);
         const toTable = tables.find(t => t.id === rel.toTableId);
+        const fromField = fromTable?.fields.find(f => f.id === rel.fromFieldId);
+        const toField = toTable?.fields.find(f => f.id === rel.toFieldId);
+        const isIncompatible = Boolean(
+          fromField && toField && !areFieldTypesCompatibleForRelationship(fromField.type, toField.type)
+        );
 
         return {
           id: rel.id,
@@ -324,9 +330,13 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
           sourceHandle,
           targetHandle,
           type: 'erCustomEdge',
+          style: isIncompatible
+            ? { stroke: '#ef4444', strokeWidth: 2.5, strokeDasharray: '6 4' }
+            : undefined,
           data: {
             relationship: rel,
             notationStyle,
+            isIncompatible,
             sourceTable: fromTable?.name,
             targetTable: toTable?.name,
             onEdit: (r: Relationship) => {

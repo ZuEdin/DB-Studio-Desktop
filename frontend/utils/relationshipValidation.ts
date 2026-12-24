@@ -87,3 +87,26 @@ export function areFieldTypesCompatibleForRelationship(
 
   return catA === catB;
 }
+
+export function formatIncompatibleRelationshipModal(
+  sourceLabel: string,
+  sourceType: FieldType | string | undefined,
+  targetLabel: string,
+  targetType: FieldType | string | undefined,
+  isFieldEdit = false
+): { title: string; message: string } {
+  const sType = sourceType || '?';
+  const tType = targetType || '?';
+  return {
+    title: isFieldEdit
+      ? 'Datentyp-Änderung blockiert (Bestehende Beziehung)'
+      : 'Beziehung nicht möglich (Inkompatible Datentypen)',
+    message:
+      `Die Verknüpfung zwischen "${sourceLabel}" [${sType}] und "${targetLabel}" [${tType}] ist nicht zulässig.\n\n` +
+      `Warum schlägt das fehl?\n` +
+      `Fremdschlüssel-Beziehungen und SQL-Joins erfordern kompatible Datentypen (z. B. INTEGER ↔ INTEGER oder VARCHAR ↔ VARCHAR). Unterschiedliche Typen wie INTEGER und VARCHAR führen in SQLite, SQL Server, PostgreSQL, MySQL sowie in EF Core / Blazor / MAUI zu Datenbank- und Compiler-Fehlern.\n\n` +
+      (isFieldEdit
+        ? `Lösung: Entfernen oder aktualisieren Sie zuerst die bestehende Beziehung im Beziehungs-Designer, bevor Sie den Datentyp dieser Spalte ändern.`
+        : `Lösung: Gleichen Sie beide Spalten im Tabellen-Designer auf denselben bzw. einen kompatiblen Datentyp an.`),
+  };
+}

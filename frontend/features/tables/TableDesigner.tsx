@@ -15,6 +15,9 @@ import { GaebDatanormImportModal } from './components/GaebDatanormImportModal';
 import { ValidationRulesModal } from './components/ValidationRulesModal';
 import { TableNormalizationWizardModal } from './components/TableNormalizationWizardModal';
 import { UserCheck } from 'lucide-react';
+import { useProjectStore } from '../../stores/useProjectStore';
+import { useUIStore } from '../../stores/useUIStore';
+import { areFieldTypesCompatibleForRelationship, formatIncompatibleRelationshipModal } from '../../utils/relationshipValidation';
 
 interface TableDesignerProps {
   table: Table;
@@ -126,6 +129,34 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
 
   const updateField = (id: string, updates: Partial<Field>) => {
     if (isReadOnly) return;
+
+    if (updates.type) {
+      const currentField = fields.find((f) => f.id === id);
+      if (currentField && updates.type !== currentField.type) {
+        const { relationships, tables } = useProjectStore.getState();
+        for (const rel of relationships || []) {
+          const isFrom = rel.fromTableId === table.id && rel.fromFieldId === id;
+          const isTo = rel.toTableId === table.id && rel.toFieldId === id;
+          if (!isFrom && !isTo) continue;
+
+          const partnerTableId = isFrom ? rel.toTableId : rel.fromTableId;
+          const partnerFieldId = isFrom ? rel.toFieldId : rel.fromFieldId;
+          const partnerTable = tables.find((t) => t.id === partnerTableId);
+          const partnerField = partnerTable?.fields.find((pf) => pf.id === partnerFieldId);
+          if (partnerTable && partnerField && !areFieldTypesCompatibleForRelationship(updates.type, partnerField.type)) {
+            const modal = formatIncompatibleRelationshipModal(
+              `${table.name}.${currentField.name}`,
+              updates.type,
+              `${partnerTable.name}.${partnerField.name}`,
+              partnerField.type,
+              true
+            );
+            useUIStore.getState().showMessage(modal.title, modal.message, 'error');
+            return;
+          }
+        }
+      }
+    }
 
     let updatedData = table.data;
     if (updates.name !== undefined) {
