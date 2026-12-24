@@ -6,7 +6,7 @@ export const generateDockerFiles = (config: BackendConfig, root: string, target:
         let dockerfileContent = '';
         
         if (config.language === 'dotnet') {
-            let version = config.backendVersion || '9.0';
+            let version = config.backendVersion || '10.0';
             if (parseFloat(version) > 9.0) {
                 version = '9.0';
             }

@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FolderOpen,
   Loader2,
+  Play,
   RefreshCw,
   RotateCcw,
   Square,
@@ -62,6 +63,8 @@ export const RunnerWindowView: React.FC = () => {
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [showLogs, setShowLogs] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
+  const [exited, setExited] = useState(false);
+  const [exitCode, setExitCode] = useState<number | null | undefined>(undefined);
   const logEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -80,10 +83,13 @@ export const RunnerWindowView: React.FC = () => {
 
     let unlistenProgress: (() => void) | undefined;
     let unlistenLog: (() => void) | undefined;
+    let unlistenExited: (() => void) | undefined;
     let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
     void listen<RunnerProgressPayload>('runner-progress', (ev) => {
       if (!ev.payload) return;
+      setExited(false);
+      setExitCode(undefined);
       setProgress(ev.payload);
       if (ev.payload.ready) {
         setIframeKey((k) => k + 1);
@@ -103,10 +109,28 @@ export const RunnerWindowView: React.FC = () => {
       unlistenLog = fn;
     });
 
+    void listen<{ runnerId: string; service: string; port: number; exitCode?: number | null }>('runner-exited', (ev) => {
+      if (!ev.payload) return;
+      if (ev.payload.port === initialPort || ev.payload.runnerId === `runner_${initialPort}`) {
+        setExited(true);
+        setExitCode(ev.payload.exitCode);
+        setProgress((prev) => ({
+          ...prev,
+          ready: false,
+          percent: 100,
+          phase: 'Beendet',
+          message: 'Fenster / Prozess wurde geschlossen.',
+        }));
+      }
+    }).then((fn) => {
+      unlistenExited = fn;
+    });
+
     return () => {
       if (hideTimer) clearTimeout(hideTimer);
       if (unlistenProgress) unlistenProgress();
       if (unlistenLog) unlistenLog();
+      if (unlistenExited) unlistenExited();
     };
   }, [initialPort]);
 
@@ -184,6 +208,8 @@ export const RunnerWindowView: React.FC = () => {
           <div className="flex items-center gap-2">
             {progress.ready ? (
               <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+            ) : exited ? (
+              <Square size={14} className="text-slate-400 shrink-0" />
             ) : progress.error ? (
               <AlertTriangle size={16} className="text-amber-400 shrink-0" />
             ) : (
@@ -249,18 +275,25 @@ export const RunnerWindowView: React.FC = () => {
             type="button"
             onClick={() => void handleRestart()}
             disabled={!progress.targetDir || restarting}
-            title={t('small_mod.runner.restart_title')}
-            className="px-2.5 py-1.5 rounded bg-indigo-600/90 hover:bg-indigo-500 disabled:opacity-40 text-white text-xs flex items-center gap-1.5 cursor-pointer"
+            title={exited ? 'Anwendung erneut starten' : t('small_mod.runner.restart_title')}
+            className={`px-2.5 py-1.5 rounded text-white text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${
+              exited ? 'bg-emerald-600 hover:bg-emerald-500 font-semibold' : 'bg-indigo-600/90 hover:bg-indigo-500'
+            }`}
           >
-            <RotateCcw size={12} className={restarting ? 'animate-spin' : ''} />
-            <span>{t('small_mod.runner.restart_btn')}</span>
+            {exited ? (
+              <Play size={12} />
+            ) : (
+              <RotateCcw size={12} className={restarting ? 'animate-spin' : ''} />
+            )}
+            <span>{exited ? 'Erneut starten' : t('small_mod.runner.restart_btn')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void handleStop()}
+            disabled={exited}
             title={t('small_mod.runner.stop_title')}
-            className="px-2.5 py-1.5 rounded bg-red-700/80 hover:bg-red-600 text-white text-xs flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1.5 rounded bg-red-700/80 hover:bg-red-600 disabled:opacity-40 text-white text-xs flex items-center gap-1 cursor-pointer"
           >
             <Square size={12} />
             <span>{t('small_mod.runner.stop_btn')}</span>
@@ -324,25 +357,48 @@ export const RunnerWindowView: React.FC = () => {
                   <Activity size={20} className="text-indigo-400" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white">{t('small_mod.runner.preparing_title', { name: progress.projectName })}</h2>
+                  <h2 className="text-base font-bold text-white">
+                    {exited
+                      ? `${progress.projectName} wurde geschlossen`
+                      : t('small_mod.runner.preparing_title', { name: progress.projectName })}
+                  </h2>
                   <p className="text-xs text-slate-400 font-mono truncate">{progress.targetDir}</p>
                 </div>
               </div>
 
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between text-slate-300">
-                  <span>{progress.message}</span>
-                  <span className="font-mono text-indigo-300">{progress.percent}%</span>
+              {exited ? (
+                <div className="space-y-3">
+                  <div className="p-3 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-300 flex items-center justify-between gap-2">
+                    <span>
+                      Der Prozess wurde beendet{exitCode !== undefined && exitCode !== null ? ` (Exit-Code: ${exitCode})` : ''}.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleRestart()}
+                    disabled={!progress.targetDir || restarting}
+                    className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <Play size={15} />
+                    <span>{restarting ? 'Starte...' : 'Erneut starten'}</span>
+                  </button>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-                  <div
-                    className={`h-full transition-all duration-300 ${
-                      progress.error ? 'bg-amber-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-500'
-                    }`}
-                    style={{ width: `${Math.max(5, progress.percent)}%` }}
-                  />
+              ) : (
+                <div className="space-y-2 text-xs">
+                  <div className="flex justify-between text-slate-300">
+                    <span>{progress.message}</span>
+                    <span className="font-mono text-indigo-300">{progress.percent}%</span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        progress.error ? 'bg-amber-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-500'
+                      }`}
+                      style={{ width: `${Math.max(5, progress.percent)}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {progress.error && (
                 <div className="p-3 rounded-lg bg-amber-950/50 border border-amber-700/50 text-xs text-amber-200">

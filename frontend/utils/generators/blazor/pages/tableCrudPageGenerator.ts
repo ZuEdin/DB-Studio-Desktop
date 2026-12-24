@@ -80,7 +80,7 @@ export const generateTableCrudPages = (
       if (f.isPrimaryKey) {
         formFields += `                    <div class="mb-3">
                         <label class="form-label text-secondary small fw-bold">${propName} (Primärschlüssel)</label>
-                        <input type="text" class="form-control bg-light" value="@(activeItem.${propName} == 0 ? "Wird automatisch generiert" : activeItem.${propName}.ToString())" disabled />
+                        <input type="text" class="form-control bg-light" value="@(string.IsNullOrEmpty(activeItem.${propName}?.ToString()) || activeItem.${propName}?.ToString() == "0" ? "Wird automatisch generiert" : activeItem.${propName}.ToString())" disabled />
                     </div>\n`;
       } else if (fkMatch) {
         const targetInfo = getFKTableInfo(fkMatch.targetTable);
@@ -102,10 +102,10 @@ export const generateTableCrudPages = (
       } else {
         if (f.type === 'BOOLEAN') {
           formFields += `                    <div class="mb-3 form-check form-switch">
-                        <InputCheckbox id="${f.name}" class="form-check-input" @bind-Value="activeItem.${propName}" />
+                        <input type="checkbox" id="${f.name}" class="form-check-input" @bind="activeItem.${propName}" />
                         <label for="${f.name}" class="form-check-label fw-medium">${propName}</label>
                     </div>\n`;
-        } else if (f.type === 'INTEGER' || f.type === 'DOUBLE' || f.type === 'DECIMAL' || f.type === 'FLOAT') {
+        } else if (f.type === 'INTEGER' || f.type === 'NUMBER' || f.type === 'AUTOINCREMENT' || f.type === 'DOUBLE' || f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'CURRENCY') {
           formFields += `                    <div class="mb-3">
                         <label class="form-label text-secondary small fw-bold">${propName}</label>
                         <InputNumber class="form-control" @bind-Value="activeItem.${propName}" placeholder="0" />

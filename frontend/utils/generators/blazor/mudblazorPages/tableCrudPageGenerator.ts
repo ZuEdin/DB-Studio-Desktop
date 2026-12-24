@@ -71,7 +71,7 @@ export const generateMudBlazorTableCrudPages = (
 
       if (f.isPrimaryKey) {
         formFields += `                        <div class="mb-3">
-                            <MudTextField Value="@(activeItem.${fieldPascal} == 0 ? "Wird automatisch generiert" : activeItem.${fieldPascal}.ToString())" Label="${f.name} (PK)" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
+                            <MudTextField Value="@(string.IsNullOrEmpty(activeItem.${fieldPascal}?.ToString()) || activeItem.${fieldPascal}?.ToString() == "0" ? "Wird automatisch generiert" : activeItem.${fieldPascal}.ToString())" Label="${f.name} (PK)" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="true" />
                         </div>\n`;
       } else if (fkMatch) {
         const targetInfo = getFKTableInfo(fkMatch.targetTable);

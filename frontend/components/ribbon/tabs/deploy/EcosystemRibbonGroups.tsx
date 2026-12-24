@@ -25,60 +25,31 @@ export const EcosystemRibbonGroups: React.FC<EcosystemRibbonGroupsProps> = ({ on
     <>
       <RibbonGroup label={t('deploy_ribbon.group_cms')}>
         <RibbonDropdownButton
-          icon={<Package className="text-blue-600" />}
-          label={t('deploy_ribbon.wp_suite')}
-          sublabel="CPT, ACF & Blocks"
-          menuHeader="WordPress Plugin, CPT & REST Generator"
+          icon={<Layers className="text-purple-600" />}
+          label={t('deploy_ribbon.group_cms')}
+          sublabel="WP, Strapi & NC"
+          menuHeader="CMS, Headless & Nextcloud Generatoren"
           onMainClick={() => onAction('open_wordpress_generator')}
           size="large"
           items={[
             {
               id: 'wp_studio',
-              label: 'WP Plugin Studio',
-              description: 'Visueller Generator für Custom Post Types, Tabellen & Admin-Menüs',
+              label: 'WP Plugin Studio (CPT, ACF & Blocks)',
+              description: 'Visueller Generator für Custom Post Types, acf-json Feldgruppen, Gutenberg-Blöcke & ZIP',
               icon: <Package size={14} className="text-blue-600" />,
               onClick: () => onAction('open_wordpress_generator'),
-              badge: 'Studio',
+              badge: 'WordPress',
               badgeColor: 'blue',
             },
             {
               id: 'wp_acf',
-              label: 'ACF Pro JSON Feldgruppen',
-              description: 'Automatische acf-json Felddefinitionen für nahtlosen WordPress-Import',
-              icon: <Layers size={14} className="text-amber-600" />,
+              label: 'WordPress ACF Pro & Gutenberg',
+              description: 'Automatische acf-json Felddefinitionen & Gutenberg-Scaffolding exportieren',
+              icon: <FileCode size={14} className="text-amber-600" />,
               onClick: () => onAction('open_wordpress_generator'),
-              badge: 'ACF Pro',
+              badge: 'ACF / Blocks',
               badgeColor: 'amber',
             },
-            {
-              id: 'wp_gutenberg',
-              label: 'Gutenberg Blocks Scaffolding',
-              description: 'Custom Gutenberg-Blöcke (React Editor & PHP Server-Side Rendering)',
-              icon: <FileCode size={14} className="text-emerald-600" />,
-              onClick: () => onAction('open_wordpress_generator'),
-              badge: 'Gutenberg',
-              badgeColor: 'emerald',
-            },
-            {
-              id: 'wp_zip',
-              label: 'Plugin ZIP herunterladen',
-              description: 'Installationsbereites .zip Archiv für WordPress 6.x erstellen',
-              icon: <Download size={14} className="text-indigo-600" />,
-              onClick: () => onAction('open_wordpress_generator'),
-              badge: 'ZIP',
-              badgeColor: 'indigo',
-            },
-          ]}
-        />
-
-        <RibbonDropdownButton
-          icon={<Layers className="text-purple-600" />}
-          label={t('deploy_ribbon.headless_cms')}
-          sublabel="Strapi & Directus"
-          menuHeader="Headless CMS Schema & API Engine"
-          onMainClick={() => onAction('backend_generate')}
-          size="large"
-          items={[
             {
               id: 'strapi_v5',
               label: 'Strapi v5 Schema Engine',
@@ -97,43 +68,23 @@ export const EcosystemRibbonGroups: React.FC<EcosystemRibbonGroupsProps> = ({ on
               badge: 'Directus',
               badgeColor: 'blue',
             },
-          ]}
-        />
-
-        <RibbonDropdownButton
-          icon={<Cloud className="text-sky-600" />}
-          label={t('deploy_ribbon.nextcloud_app')}
-          sublabel="OCP REST & Vue"
-          menuHeader="Nextcloud App & OCP REST Generator"
-          onMainClick={() => onAction('open_nextcloud_generator')}
-          size="large"
-          items={[
             {
               id: 'nc_studio',
-              label: 'Nextcloud App Studio',
-              description: 'Visueller Generator für OCP REST API, Migrations & @nextcloud/vue (NC 28-30)',
+              label: 'Nextcloud App Studio (OCP REST & Vue)',
+              description: 'Visueller Generator für OCP REST API, Migrations, @nextcloud/vue & App-ZIP (NC 28–30)',
               icon: <Cloud size={14} className="text-sky-600" />,
               onClick: () => onAction('open_nextcloud_generator'),
-              badge: 'Studio',
-              badgeColor: 'blue',
-            },
-            {
-              id: 'nc_zip',
-              label: 'Nextcloud App ZIP exportieren',
-              description: 'Installationsbereites .zip Archiv für Nextcloud apps/ Ordner erstellen',
-              icon: <Download size={14} className="text-indigo-600" />,
-              onClick: () => onAction('open_nextcloud_generator'),
-              badge: 'ZIP',
-              badgeColor: 'indigo',
+              badge: 'Nextcloud',
+              badgeColor: 'teal',
             },
             {
               id: 'nc_apidoc',
-              label: 'REST API & DI Spezifikation',
-              description: 'NEXTCLOUD_API.md Dokumentation für Controller, Routen & DBAL',
-              icon: <FileCode size={14} className="text-emerald-600" />,
+              label: 'Nextcloud API-Doku & ZIP Export',
+              description: 'NEXTCLOUD_API.md Spezifikation & installationsbereites apps/ ZIP-Archiv',
+              icon: <Download size={14} className="text-indigo-600" />,
               onClick: () => onAction('open_nextcloud_generator'),
-              badge: 'Doku',
-              badgeColor: 'emerald',
+              badge: 'NC ZIP',
+              badgeColor: 'indigo',
             },
           ]}
         />

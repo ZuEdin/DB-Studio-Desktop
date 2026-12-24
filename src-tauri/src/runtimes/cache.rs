@@ -87,9 +87,7 @@ pub fn prepare_shared_runtime(app: AppHandle, stack: String) -> Result<RuntimeAc
     "npm" | "tauri" => {
       if let Some(pkg_json) = stack_package_json(def.id) {
         let pkg_path = stack_dir.join("package.json");
-        if !pkg_path.exists() {
-          fs::write(&pkg_path, pkg_json).map_err(|e| format!("Konnte package.json nicht schreiben: {e}"))?;
-        }
+        fs::write(&pkg_path, pkg_json).map_err(|e| format!("Konnte package.json nicht schreiben: {e}"))?;
       }
       if def.id == "tauri-desktop" {
         let _ = fs::create_dir_all(stack_dir.join("cargo-target"));
@@ -149,20 +147,26 @@ pub fn update_shared_runtime(app: AppHandle, stack: String) -> Result<RuntimeAct
   }
 
   match def.kind {
-    "npm" | "tauri" => match run_npm_streaming_in_dir(&app, &stack_dir, &["update", "--no-audit", "--no-fund"], def.label) {
-      Ok(out) => Ok(RuntimeActionResult {
-        success: true,
-        stack,
-        message: format!("{} wurde inkrementell aktualisiert.", def.label),
-        output: out,
-      }),
-      Err(err) => Ok(RuntimeActionResult {
-        success: false,
-        stack,
-        message: format!("Update von {} fehlgeschlagen.", def.label),
-        output: err,
-      }),
-    },
+    "npm" | "tauri" => {
+      if let Some(pkg_json) = stack_package_json(def.id) {
+        let pkg_path = stack_dir.join("package.json");
+        let _ = fs::write(&pkg_path, pkg_json);
+      }
+      match run_npm_streaming_in_dir(&app, &stack_dir, &["install", "--no-audit", "--no-fund"], def.label) {
+        Ok(out) => Ok(RuntimeActionResult {
+          success: true,
+          stack,
+          message: format!("{} wurde inkrementell aktualisiert.", def.label),
+          output: out,
+        }),
+        Err(err) => Ok(RuntimeActionResult {
+          success: false,
+          stack,
+          message: format!("Update von {} fehlgeschlagen.", def.label),
+          output: err,
+        }),
+      }
+    }
     _ => Ok(RuntimeActionResult {
       success: true,
       stack,

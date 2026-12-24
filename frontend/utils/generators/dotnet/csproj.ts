@@ -3,15 +3,16 @@ import { BackendConfig, DbType, VirtualFile } from '../../../types/index';
 import { normalizeDbType } from '../common';
 
 export const generateCsproj = (config: BackendConfig, root: string): VirtualFile => {
-  let version = config.backendVersion || '9.0';
-  if (parseFloat(version) > 10.0) {
-    version = '10.0';
+  let version = config.backendVersion || '10.0';
+  if (parseFloat(version) > 11.0) {
+    version = '11.0';
   }
   const targetFramework = `net${version}`;
-  const packageVersion = `${version}.0`; 
-  
+  const packageVersion = version === '11.0' ? '10.0.0' : `${version}.0`;
+
   let openApiVersion = '8.0.0';
-  if (version === '10.0') openApiVersion = '10.0.0';
+  if (version === '11.0') openApiVersion = '10.0.0';
+  else if (version === '10.0') openApiVersion = '10.0.0';
   else if (version === '9.0') openApiVersion = '9.0.0';
   else if (version === '8.0') openApiVersion = '8.0.0';
   else if (version === '7.0') openApiVersion = '7.0.0';

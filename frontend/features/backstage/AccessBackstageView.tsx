@@ -16,7 +16,7 @@ import { KontoTab } from './components/KontoTab';
 import { OptionenTab } from './components/OptionenTab';
 import { ExportTab } from './components/ExportTab';
 import { FeedbackBugReportTab } from './components/FeedbackBugReportTab';
-import { NewDatabaseModal } from './components/NewDatabaseModal';
+import { NewDatabaseModal, NewDatabaseOptions } from './components/NewDatabaseModal';
 import { createTableFromTemplate, getAllTemplates } from '../../services/tableTemplateService';
 import { getTemplates } from '../../data/templates/index';
 import { externalTemplateService } from '../../services/externalTemplateService';
@@ -131,14 +131,15 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
     name: string,
     dbType: DbType,
     language: 'csharp' | 'typescript' | 'php' | 'python',
-    isCloud?: boolean
+    isCloud?: boolean,
+    options?: NewDatabaseOptions
   ) => {
     setIsNewModalOpen(false);
     try {
       const newId = crypto.randomUUID();
       const defaultTableId = crypto.randomUUID();
+      const mode = options?.initialMode || 'design_first';
 
-      // Create standard initial Table matching modern DB Studio standard ("Tabelle1" with AutoWert primary key)
       const initialTable = {
         id: defaultTableId,
         name: 'Tabelle1',
@@ -166,35 +167,77 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
         ],
       };
 
+      const settingsTableId = crypto.randomUUID();
+      const starterTables = [
+        {
+          id: defaultTableId,
+          name: 'Kunden',
+          description: 'Kundenstamm',
+          fields: [
+            { id: crypto.randomUUID(), name: 'ID', type: 'INTEGER' as const, isPrimaryKey: true, isAutoIncrement: true },
+            { id: crypto.randomUUID(), name: 'Name', type: 'VARCHAR' as const, length: 200, required: true },
+            { id: crypto.randomUUID(), name: 'Email', type: 'VARCHAR' as const, length: 255 },
+            { id: crypto.randomUUID(), name: 'Aktiv', type: 'BOOLEAN' as const },
+          ],
+          data: [{ ID: 1, Name: 'Muster GmbH', Email: 'kontakt@muster.de', Aktiv: true }],
+        },
+        {
+          id: settingsTableId,
+          name: 'Einstellungen',
+          description: 'Systemkonfiguration',
+          fields: [
+            { id: crypto.randomUUID(), name: 'ID', type: 'INTEGER' as const, isPrimaryKey: true, isAutoIncrement: true },
+            { id: crypto.randomUUID(), name: 'Schluessel', type: 'VARCHAR' as const, length: 120, required: true },
+            { id: crypto.randomUUID(), name: 'Wert', type: 'VARCHAR' as const, length: 500 },
+          ],
+          data: [{ ID: 1, Schluessel: 'AppName', Wert: name }],
+        },
+      ];
+
+      const tables =
+        mode === 'empty'
+          ? []
+          : mode === 'starter_schema'
+          ? starterTables
+          : [initialTable];
+
+      const records: Record<string, any[]> = {};
+      if (mode === 'starter_schema') {
+        records[defaultTableId] = starterTables[0].data;
+        records[settingsTableId] = starterTables[1].data;
+      } else if (mode !== 'empty') {
+        records[defaultTableId] = [
+          { ID: 1, Feld1: 'Beispieldatensatz 1' },
+          { ID: 2, Feld1: 'Beispieldatensatz 2' },
+        ];
+      }
+
       const newProject: Project = {
         id: newId,
         name,
         isCloud: Boolean(isCloud),
         lastModified: Date.now(),
         data: {
-          tables: [initialTable],
+          tables,
           relationships: [],
           queries: [],
           forms: [],
           reports: [],
           charts: [],
           workflows: [],
-          records: {
-            [defaultTableId]: [
-              { ID: 1, Feld1: 'Beispieldatensatz 1' },
-              { ID: 2, Feld1: 'Beispieldatensatz 2' },
-            ],
-          },
+          records,
           layout: [],
           tableGroups: [],
           backendConfig: {
             dbType,
             language: language === 'csharp' ? 'dotnet' : (language === 'typescript' ? 'nodejs' : (language as any)),
+            backendVersion: language === 'csharp' ? '10.0' : undefined,
             projectName: name,
             port: 5000,
             dbConnection: '',
-            useSwagger: true,
-            frontendFramework: 'react',
+            useSwagger: options?.useSwagger ?? true,
+            frontendFramework: options?.frontendFramework || 'react',
+            ...(options?.useAuth ? { authConfig: { useUserLogin: true, enableRegistration: true } as any } : {}),
           },
         },
       };
@@ -203,11 +246,17 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
       await saveProjectToStorage(newProject);
       // 2. Load into state
       store.loadProject(newProject);
-      
+
       ui.setIsBackstageOpen(false);
       ui.setActiveTab('home');
-      ui.setCurrentView({ type: 'table_data', tableId: defaultTableId });
-      ui.addToast(`Datenbank "${name}" (${isCloud ? 'Cloud Workspace' : 'Privat / IndexedDB'}) erstellt und geöffnet.`, 'success');
+      if (mode === 'empty') {
+        ui.setCurrentView({ type: 'welcome' } as any);
+      } else if (mode === 'design_first') {
+        ui.setCurrentView({ type: 'table_design', tableId: defaultTableId });
+      } else {
+        ui.setCurrentView({ type: 'table_data', tableId: defaultTableId });
+      }
+      ui.addToast(`Datenbank "${name}" (${dbType} · ${isCloud ? 'Cloud Workspace' : 'Lokal'}) erstellt und geöffnet.`, 'success');
       if (onCloseBackstage) onCloseBackstage();
       refreshProjects();
     } catch (e) {

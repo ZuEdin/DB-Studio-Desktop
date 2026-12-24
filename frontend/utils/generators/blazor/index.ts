@@ -24,9 +24,9 @@ export const generateBlazor = (
   const useAuth = Boolean(config.authConfig?.useUserLogin);
   const isMudBlazor = config.frontendFramework === 'mudblazor';
 
-  let version = config.backendVersion || '9.0';
-  if (parseFloat(version) > 10.0) {
-    version = '10.0';
+  let version = config.backendVersion || '10.0';
+  if (parseFloat(version) > 11.0) {
+    version = '11.0';
   }
   const targetFramework = `net${version}`;
 

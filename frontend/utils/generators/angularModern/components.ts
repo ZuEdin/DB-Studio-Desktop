@@ -267,11 +267,24 @@ export class ${componentName} implements OnInit {
     }
   }
 
-  exportToExcel() {
+  async exportToExcel() {
     const ws = XLSX.utils.json_to_sheet(this.filteredItems());
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, '${table.name}');
-    XLSX.writeFile(wb, '${table.name}_export.xlsx');
+    const filename = '${table.name}_export.xlsx';
+    const w = window as any;
+    const tauriInvoke = w.__TAURI__?.core?.invoke || w.__TAURI_INTERNALS__?.invoke;
+    if (tauriInvoke) {
+      try {
+        const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const savedPath = await tauriInvoke('save_export_file', { filename, bytes: Array.from(new Uint8Array(excelBuffer)) });
+        alert('Datei gespeichert unter:\\n' + savedPath);
+        return;
+      } catch (e) {
+        console.warn('[Tauri Save Fallback]', e);
+      }
+    }
+    XLSX.writeFile(wb, filename);
   }
 }
 `;
@@ -342,10 +355,24 @@ export class ${componentName} implements OnInit {
     ${sourceTable ? 'this.service.loadAll().subscribe();' : ''}
   }
 
-  exportPDF() {
+  async exportPDF() {
     const doc = new jsPDF();
     doc.text('${report.name}', 14, 15);
-    doc.save('${toKebabCase(report.name)}_report.pdf');
+    const filename = '${toKebabCase(report.name)}_report.pdf';
+    const w = window as any;
+    const tauriInvoke = w.__TAURI__?.core?.invoke || w.__TAURI_INTERNALS__?.invoke;
+    if (tauriInvoke) {
+      try {
+        const pdfBlob = doc.output('blob');
+        const buf = await pdfBlob.arrayBuffer();
+        const savedPath = await tauriInvoke('save_export_file', { filename, bytes: Array.from(new Uint8Array(buf)) });
+        alert('Datei gespeichert unter:\\n' + savedPath);
+        return;
+      } catch (e) {
+        console.warn('[Tauri Save Fallback]', e);
+      }
+    }
+    doc.save(filename);
   }
 }
 `;

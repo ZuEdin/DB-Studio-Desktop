@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Database, Settings, X } from 'lucide-react';
 import { BackendConfig, DbType, FrontendFramework } from '../../../../types/index';
 import { getDefaultPort } from './deployLabels';
+import { DotnetSdkSelector } from './DotnetSdkSelector';
 
 interface DeploySettingsModalProps {
   backendConfig: BackendConfig;
@@ -126,23 +127,11 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
               </div>
 
               {backendConfig.language === 'dotnet' && (
-                <div className="p-3 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 rounded-lg">
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">.NET SDK Version</label>
-                  <select
-                    className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-800 font-mono text-blue-700 dark:text-blue-300 focus:outline-none focus:border-blue-500"
-                    value={backendConfig.backendVersion || '9.0'}
-                    onChange={(e) => setBackendConfig({ ...backendConfig, backendVersion: e.target.value })}
-                  >
-                    <option value="9.0">9.0 (Empfohlen für Visual Studio 2022)</option>
-                    <option value="8.0">8.0 (LTS - Long Term Support)</option>
-                    <option value="10.0">10.0 (Preview / VS v18+)</option>
-                    <option value="7.0">7.0</option>
-                    <option value="6.0">6.0 (LTS)</option>
-                  </select>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                    Wählen Sie 9.0 oder 8.0 passend zu Ihrem lokal installierten .NET SDK in Visual Studio 2022.
-                  </p>
-                </div>
+                <DotnetSdkSelector
+                  value={backendConfig.backendVersion}
+                  onChange={(ver) => setBackendConfig({ ...backendConfig, backendVersion: ver })}
+                  contextLabel=".NET SDK Version (Backend)"
+                />
               )}
 
               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
@@ -243,6 +232,15 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                   </select>
                 </div>
               </div>
+
+              {backendConfig.language === 'dotnet' &&
+                ['blazor', 'mudblazor', 'maui', 'maui-native'].includes(backendConfig.frontendFramework) && (
+                  <DotnetSdkSelector
+                    value={backendConfig.backendVersion}
+                    onChange={(ver) => setBackendConfig({ ...backendConfig, backendVersion: ver })}
+                    contextLabel=".NET SDK Version (Frontend: Blazor / MAUI)"
+                  />
+                )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div>

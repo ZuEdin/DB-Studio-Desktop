@@ -148,7 +148,25 @@ pub fn sync_tauri_icons_to_project(
     }
   }
 
-  Err("Keine Quell-Icons im App-Bundle gefunden.".to_string())
+  // Fallback: direkt eingebettete Standard-Icons ins Zielverzeichnis schreiben (funktioniert auch im installierten Release-Bundle)
+  if !target_icons_dir.exists() {
+    fs::create_dir_all(&target_icons_dir)
+      .map_err(|e| format!("Konnte Icon-Ordner nicht anlegen: {e}"))?;
+  }
+  let embedded: [(&str, &[u8]); 5] = [
+    ("32x32.png", include_bytes!("../../icons/32x32.png")),
+    ("128x128.png", include_bytes!("../../icons/128x128.png")),
+    ("128x128@2x.png", include_bytes!("../../icons/128x128@2x.png")),
+    ("icon.icns", include_bytes!("../../icons/icon.icns")),
+    ("icon.ico", include_bytes!("../../icons/icon.ico")),
+  ];
+  for (name, bytes) in embedded {
+    let dst = target_icons_dir.join(name);
+    if !dst.exists() {
+      fs::write(&dst, bytes).map_err(|e| format!("Konnte {name} nicht schreiben: {e}"))?;
+    }
+  }
+  Ok(embedded.len())
 }
 
 #[tauri::command]
@@ -170,26 +188,57 @@ pub async fn build_local_tauri_app(app: AppHandle, target_dir: String) -> Result
     return Err(format!("Zielordner existiert nicht: {target_dir}"));
   }
 
+  fn resolve_tauri_project_dir(root: &Path) -> Option<PathBuf> {
+    if root.join("src-tauri").join("Cargo.toml").is_file() {
+      return Some(root.to_path_buf());
+    }
+    for sub_name in ["Frontend", "AngularFrontend", "frontend"] {
+      let candidate = root.join(sub_name);
+      if candidate.join("src-tauri").join("Cargo.toml").is_file() {
+        return Some(candidate);
+      }
+    }
+    let backend_dir = root.join("Backend");
+    if let Ok(entries) = fs::read_dir(&backend_dir) {
+      for entry in entries.flatten() {
+        let candidate = entry.path();
+        if candidate.is_dir() && candidate.join("src-tauri").join("Cargo.toml").is_file() {
+          return Some(candidate);
+        }
+      }
+    }
+    None
+  }
+
+  let tauri_dir = resolve_tauri_project_dir(&dir)
+    .ok_or_else(|| format!("Kein Tauri-Projekt (src-tauri/Cargo.toml) in '{target_dir}' gefunden."))?;
+  let pkg_json = fs::read_to_string(tauri_dir.join("package.json")).unwrap_or_default();
+  let use_tauri_build_script = pkg_json.contains("\"tauri:build\"");
+
   // Vorherigen Build ggf. stoppen
   let reg = app.state::<crate::ops::process_manager::ProcessRegistry>();
   let _ = crate::ops::process_manager::stop_local_runner(reg, "tauri_build".to_string());
 
   let app_clone = app.clone();
-  let dir_clone = dir.clone();
+  let dir_clone = tauri_dir;
 
   tauri::async_runtime::spawn_blocking(move || {
+    let npm_args: Vec<&str> = if use_tauri_build_script {
+      vec!["run", "tauri:build"]
+    } else {
+      vec!["run", "tauri", "build"]
+    };
     #[cfg(target_os = "windows")]
     let mut cmd = {
       use std::os::windows::process::CommandExt;
       let mut c = Command::new("cmd");
-      c.args(["/C", "npm", "run", "tauri", "build"])
-        .creation_flags(0x08000000);
+      c.arg("/C").arg("npm").args(&npm_args).creation_flags(0x08000000);
       c
     };
     #[cfg(not(target_os = "windows"))]
     let mut cmd = {
       let mut c = Command::new("npm");
-      c.args(["run", "tauri", "build"]);
+      c.args(&npm_args);
       c
     };
 

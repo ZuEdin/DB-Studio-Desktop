@@ -206,7 +206,8 @@ export function generateSqlSelect(
   forExecution: boolean = false,
   context?: Record<string, any>,
   distinct: boolean = false,
-  usePascalCaseTableNames: boolean = false
+  usePascalCaseTableNames: boolean = false,
+  omitOrderBy: boolean = false
 ): string {
   if (!nodes || nodes.length === 0) {
     return 'SELECT 1;';
@@ -455,7 +456,7 @@ export function generateSqlSelect(
     sql += `\nGROUP BY ${groupByItems.join(', ')}`;
   }
 
-  if (orderByItems.length > 0) {
+  if (!omitOrderBy && orderByItems.length > 0) {
     sql += `\nORDER BY ${orderByItems.join(', ')}`;
   }
 

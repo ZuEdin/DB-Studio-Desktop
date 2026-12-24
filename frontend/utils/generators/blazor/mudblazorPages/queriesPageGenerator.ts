@@ -22,7 +22,7 @@ ${useAuth ? '@attribute [Authorize]' : ''}
         <MudItem xs="12" md="4" Class="no-print">
             <MudPaper Elevation="2" Class="pa-4">
                 <MudText Typo="Typo.h6" Class="font-weight-bold mb-3">Verfügbare Abfragen</MudText>
-                <MudList T="string" Clickable="true" Dense="true">
+                <MudList T="string" Dense="true">
                     ${queries.length > 0 ? queries.map((q, idx) => `
                     <MudListItem Icon="@Icons.Material.Filled.ListAlt" OnClick='() => SelectQuery(${idx}, "${q.name.replace(/'/g, "\\'")}")'>
                         <MudText Typo="Typo.subtitle2">${q.name}</MudText>

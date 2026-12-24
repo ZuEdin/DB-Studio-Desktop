@@ -2,13 +2,17 @@ import {
   Table,
   Relationship,
   Query,
+  SelectQuery,
   BackendConfig,
   VirtualFile,
   Form,
   Report,
   CustomPage,
+  DbType,
 } from '../../types/index';
-import { toPascalCase } from './common';
+import { toCamelCase, toPascalCase } from './common';
+import { generateSqlSelect } from '../sqlHelper';
+import { executeSelectQuery } from '../../features/queries/utils/queryExecution';
 
 export const generateVue = (
   tables: Table[] = [],
@@ -25,6 +29,44 @@ export const generateVue = (
   const port = config.frontendPort || 3000;
   const backendPort = config.port || 5000;
   const files: VirtualFile[] = [];
+
+  const selectQueries = (queries || []).filter((q) => q.type === 'SELECT') as SelectQuery[];
+  const querySqlEntries: Record<string, string> = {};
+  const queryFallbackEntries: Record<string, any[]> = {};
+  selectQueries.forEach((selectQ) => {
+    const keyCamel = toCamelCase(selectQ.name);
+    const keyLower = selectQ.name.toLowerCase();
+    const sql = generateSqlSelect(
+      selectQ.nodes,
+      selectQ.columns,
+      tables,
+      relationships,
+      DbType.SQLite,
+      true,
+      undefined,
+      Boolean(selectQ.distinct),
+      true
+    );
+    let evaluated: any[] = [];
+    try {
+      evaluated = executeSelectQuery(selectQ, tables, relationships) || [];
+    } catch {
+      evaluated = [];
+    }
+    querySqlEntries[keyCamel] = sql;
+    querySqlEntries[keyLower] = sql;
+    querySqlEntries[selectQ.id] = sql;
+    queryFallbackEntries[keyCamel] = evaluated;
+    queryFallbackEntries[keyLower] = evaluated;
+    queryFallbackEntries[selectQ.id] = evaluated;
+  });
+
+  const tableSeedEntries: Record<string, any[]> = {};
+  tables.forEach((t) => {
+    const rows = Array.isArray(t.rows) ? t.rows : [];
+    tableSeedEntries[t.name.toLowerCase()] = rows;
+    tableSeedEntries[toCamelCase(t.name)] = rows;
+  });
 
   // 1. package.json
   files.push({
@@ -47,6 +89,9 @@ export const generateVue = (
           pinia: '^2.2.0',
           'lucide-vue-next': '^0.438.0',
           axios: '^1.7.0',
+          xlsx: '^0.18.5',
+          jspdf: '^2.5.1',
+          'jspdf-autotable': '^3.8.2',
         },
         devDependencies: {
           '@vitejs/plugin-vue': '^5.1.0',
@@ -143,6 +188,10 @@ app.mount('#app');
       (t) =>
         `{ path: '/tables/${t.name.toLowerCase()}', name: 'table-${t.name.toLowerCase()}', component: () => import('../views/TableView.vue'), props: { tableName: '${t.name}' } }`
     ),
+    ...selectQueries.map(
+      (q) =>
+        `{ path: '/queries/${toCamelCase(q.name)}', name: 'query-${toCamelCase(q.name)}', component: () => import('../views/QueryView.vue'), props: { queryName: '${q.name}', queryKey: '${toCamelCase(q.name)}' } }`
+    ),
   ];
 
   files.push({
@@ -167,13 +216,104 @@ export default router;
     name: 'apiService.ts',
     path: `${root}/src/services/apiService.ts`,
     content: `import axios from 'axios';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const api = axios.create({
   baseURL: '/api',
 });
 
+const QUERY_SQL_MAP: Record<string, string> = ${JSON.stringify(querySqlEntries, null, 2)};
+const QUERY_FALLBACK_DATA: Record<string, any[]> = ${JSON.stringify(queryFallbackEntries, null, 2)};
+const TABLE_SEED_DATA: Record<string, any[]> = ${JSON.stringify(tableSeedEntries, null, 2)};
+
+export const isLocalMode = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const w = window as any;
+  return Boolean(
+    w.electronAPI ||
+      w.__TAURI__ ||
+      w.__TAURI_INTERNALS__ ||
+      window.location.protocol === 'file:' ||
+      window.location.protocol === 'tauri:' ||
+      window.location.hostname === 'tauri.localhost' ||
+      localStorage.getItem('app_mode') === 'local'
+  );
+};
+
+const getTauriInvoke = () => {
+  const w = window as any;
+  return w.__TAURI__?.core?.invoke || w.__TAURI_INTERNALS__?.invoke || null;
+};
+
+export const saveExportBlob = async (blob: Blob, filename: string) => {
+  const tauriInvoke = getTauriInvoke();
+  if (tauriInvoke) {
+    try {
+      const buf = await blob.arrayBuffer();
+      const savedPath = await tauriInvoke('save_export_file', {
+        filename,
+        bytes: Array.from(new Uint8Array(buf)),
+      });
+      alert('Datei gespeichert unter:\\n' + savedPath);
+      return;
+    } catch (e) {
+      console.warn('[Tauri Save Fallback]', e);
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+export const exportRowsToExcel = async (rows: any[], title: string) => {
+  if (!rows || rows.length === 0) return;
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Daten');
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const safeName = (title || 'export').toLowerCase().replace(/[^a-z0-9]/g, '_');
+  await saveExportBlob(blob, \`\${safeName}.xlsx\`);
+};
+
+export const exportRowsToPdf = async (rows: any[], title: string) => {
+  if (!rows || rows.length === 0) return;
+  const cols = Object.keys(rows[0] || {});
+  const doc = new jsPDF({ orientation: cols.length > 5 ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+  doc.setFontSize(15);
+  doc.text(title || 'Bericht', 14, 15);
+  const body = rows.map((r) => cols.map((c) => (r[c] !== undefined && r[c] !== null ? String(r[c]) : '')));
+  const fnAutoTable = (autoTable as any).default || autoTable;
+  fnAutoTable(doc, { head: [cols], body, startY: 22, theme: 'grid', styles: { fontSize: 8 } });
+  const safeName = (title || 'export').toLowerCase().replace(/[^a-z0-9]/g, '_');
+  await saveExportBlob(doc.output('blob'), \`\${safeName}.pdf\`);
+};
+
 export const tableApi = {
   getAll: async (tableName: string) => {
+    if (isLocalMode()) {
+      const tauriInvoke = getTauriInvoke();
+      if (tauriInvoke) {
+        try {
+          const safe = tableName.replace(/[^a-zA-Z0-9_]/g, '');
+          const res: any = await tauriInvoke('execute_local_query', { sql: \`SELECT * FROM "\${safe}"\` });
+          if (res && res.success && typeof res.data === 'string') {
+            const parsed = JSON.parse(res.data);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          console.warn('[Tauri Table Fallback]', e);
+        }
+      }
+      return TABLE_SEED_DATA[tableName.toLowerCase()] || [];
+    }
     const res = await api.get(\`/tables/\${tableName.toLowerCase()}\`);
     return res.data;
   },
@@ -192,6 +332,29 @@ export const tableApi = {
   delete: async (tableName: string, id: string | number) => {
     const res = await api.delete(\`/tables/\${tableName.toLowerCase()}/\${id}\`);
     return res.data;
+  },
+};
+
+export const queryApi = {
+  getAll: async (queryKey: string) => {
+    if (isLocalMode()) {
+      const tauriInvoke = getTauriInvoke();
+      const sql = QUERY_SQL_MAP[queryKey] || QUERY_SQL_MAP[queryKey.toLowerCase()];
+      if (tauriInvoke && sql) {
+        try {
+          const res: any = await tauriInvoke('execute_local_query', { sql });
+          if (res && res.success && typeof res.data === 'string') {
+            const parsed = JSON.parse(res.data);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          console.warn('[Tauri Query Fallback]', e);
+        }
+      }
+      return QUERY_FALLBACK_DATA[queryKey] || QUERY_FALLBACK_DATA[queryKey.toLowerCase()] || [];
+    }
+    const res = await api.get(\`/queries/\${queryKey}\`);
+    return Array.isArray(res.data) ? res.data : (res.data?.data || []);
   },
 };
 
@@ -229,6 +392,19 @@ export default api;
           active-class="bg-blue-600 text-white"
         >
           ${t.name}
+        </router-link>`
+          )
+          .join('')}
+        ${selectQueries.length > 0 ? `<div class="pt-4 pb-1 text-xs font-semibold uppercase text-slate-400">Abfragen</div>` : ''}
+        ${selectQueries
+          .map(
+            (q) => `
+        <router-link
+          to="/queries/${toCamelCase(q.name)}"
+          class="block px-3 py-2 rounded-lg text-sm hover:bg-slate-800 transition-colors"
+          active-class="bg-blue-600 text-white"
+        >
+          ${q.name}
         </router-link>`
           )
           .join('')}
@@ -290,12 +466,28 @@ export default api;
   <div>
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-2xl font-bold text-slate-800">Tabelle: {{ tableName }}</h1>
-      <button
-        @click="loadData"
-        class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
-      >
-        Aktualisieren
-      </button>
+      <div class="flex items-center gap-2">
+        <button
+          @click="exportRowsToExcel(records, tableName)"
+          :disabled="records.length === 0"
+          class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
+        >
+          Excel
+        </button>
+        <button
+          @click="exportRowsToPdf(records, tableName)"
+          :disabled="records.length === 0"
+          class="px-3 py-2 bg-rose-600 text-white rounded-lg text-sm font-medium hover:bg-rose-700 disabled:opacity-50"
+        >
+          PDF
+        </button>
+        <button
+          @click="loadData"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
+        >
+          Aktualisieren
+        </button>
+      </div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -329,7 +521,7 @@ export default api;
 
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue';
-import { tableApi } from '../services/apiService';
+import { tableApi, exportRowsToExcel, exportRowsToPdf } from '../services/apiService';
 
 const props = defineProps<{ tableName: string }>();
 const records = ref<any[]>([]);
@@ -339,7 +531,7 @@ const loadData = async () => {
   loading.value = true;
   try {
     const data = await tableApi.getAll(props.tableName);
-    records.value = Array.isArray(data) ? data : [];
+    records.value = Array.isArray(data) ? data : (data?.data || []);
   } catch (err) {
     console.error('Failed to load table data', err);
     records.value = [];
@@ -350,6 +542,95 @@ const loadData = async () => {
 
 onMounted(loadData);
 watch(() => props.tableName, loadData);
+</script>
+`,
+    language: 'html',
+  });
+
+  // 10b. src/views/QueryView.vue
+  files.push({
+    name: 'QueryView.vue',
+    path: `${root}/src/views/QueryView.vue`,
+    content: `<template>
+  <div>
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold text-slate-800">Abfrage: {{ queryName }}</h1>
+      <div class="flex items-center gap-2">
+        <button
+          @click="exportRowsToExcel(records, queryName)"
+          :disabled="records.length === 0"
+          class="px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 disabled:opacity-50"
+        >
+          Excel
+        </button>
+        <button
+          @click="exportRowsToPdf(records, queryName)"
+          :disabled="records.length === 0"
+          class="px-3 py-2 bg-rose-600 text-white rounded-lg text-sm font-medium hover:bg-rose-700 disabled:opacity-50"
+        >
+          PDF
+        </button>
+        <button
+          @click="loadData"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700"
+        >
+          Aktualisieren
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div v-if="loading" class="p-8 text-center text-slate-500">Führe Abfrage aus...</div>
+      <div v-else-if="records.length === 0" class="p-8 text-center text-slate-500">
+        Keine Ergebnisse vorhanden.
+      </div>
+      <table v-else class="min-w-full divide-y divide-slate-200">
+        <thead class="bg-slate-50">
+          <tr>
+            <th
+              v-for="key in Object.keys(records[0])"
+              :key="key"
+              class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
+            >
+              {{ key }}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-slate-200">
+          <tr v-for="(row, idx) in records" :key="idx" class="hover:bg-slate-50">
+            <td v-for="(val, k) in row" :key="k" class="px-6 py-4 whitespace-nowrap text-sm text-slate-700">
+              {{ val }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, watch } from 'vue';
+import { queryApi, exportRowsToExcel, exportRowsToPdf } from '../services/apiService';
+
+const props = defineProps<{ queryName: string; queryKey: string }>();
+const records = ref<any[]>([]);
+const loading = ref(false);
+
+const loadData = async () => {
+  loading.value = true;
+  try {
+    const data = await queryApi.getAll(props.queryKey);
+    records.value = Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error('Failed to execute query', err);
+    records.value = [];
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(loadData);
+watch(() => props.queryKey, loadData);
 </script>
 `,
     language: 'html',

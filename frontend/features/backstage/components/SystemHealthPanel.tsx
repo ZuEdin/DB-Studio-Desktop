@@ -2,27 +2,34 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
+  AlertTriangle,
   CheckCircle2,
   Cpu,
   ExternalLink,
   FileText,
   FolderOpen,
+  Package,
   Power,
   RefreshCw,
+  Search,
   Skull,
   Terminal,
   XCircle,
 } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
+import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import {
   checkLatestToolVersions,
+  checkProjectDependencies,
   EnvironmentHealth,
   getAppLogsDir,
   getEnvironmentHealth,
   getWindowsAutostart,
   killPortProcess,
   LatestToolVersions,
+  launchNpmInstall,
   launchToolUpdate,
+  ProjectDependencyReport,
   readRecentAppLogs,
   revealInExplorer,
   setWindowsAutostart,
@@ -64,6 +71,16 @@ export const SystemHealthPanel: React.FC = () => {
   const [portBusy, setPortBusy] = useState(false);
   const [portMessage, setPortMessage] = useState<string | null>(null);
   const [appLogsPreview, setAppLogsPreview] = useState<string | null>(null);
+  const [depDir, setDepDir] = useState<string>(() => {
+    try {
+      return localStorage.getItem('dbstudio_dep_check_dir') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [depReport, setDepReport] = useState<ProjectDependencyReport | null>(null);
+  const [depLoading, setDepLoading] = useState(false);
+  const [depShowOnlyIssues, setDepShowOnlyIssues] = useState(false);
 
   const refreshAll = useCallback(async () => {
     if (!isTauriRuntime()) return;
@@ -160,6 +177,62 @@ export const SystemHealthPanel: React.FC = () => {
     }
   };
 
+  const handleBrowseDepDir = async () => {
+    try {
+      const selected = await openDialog({
+        directory: true,
+        multiple: false,
+        title: 'Generierten Projektordner auswählen (mit package.json)',
+      });
+      if (typeof selected === 'string' && selected.trim()) {
+        setDepDir(selected);
+        try {
+          localStorage.setItem('dbstudio_dep_check_dir', selected);
+        } catch {
+          // ignore storage errors
+        }
+        await handleCheckDeps(selected);
+      }
+    } catch (err: any) {
+      ui.addToast(err?.message || String(err), 'error');
+    }
+  };
+
+  const handleCheckDeps = async (overrideDir?: string) => {
+    const target = (overrideDir ?? depDir).trim();
+    if (!target) {
+      ui.addToast('Bitte einen Projektordner mit package.json angeben.', 'warning');
+      return;
+    }
+    setDepLoading(true);
+    try {
+      const report = await checkProjectDependencies(target);
+      setDepReport(report);
+      setDepDir(report.projectDir);
+      try {
+        localStorage.setItem('dbstudio_dep_check_dir', report.projectDir);
+      } catch {
+        // ignore storage errors
+      }
+    } catch (err: any) {
+      setDepReport(null);
+      ui.addToast(err?.message || String(err), 'error');
+    } finally {
+      setDepLoading(false);
+    }
+  };
+
+  const handleRunNpmInstall = async () => {
+    const target = depReport?.projectDir || depDir.trim();
+    if (!target) return;
+    try {
+      await launchNpmInstall(target);
+      ui.addToast(`Terminal für npm install in ${target} geöffnet.`, 'info');
+    } catch (err: any) {
+      ui.addToast(err?.message || String(err), 'error');
+    }
+  };
+
   if (!isTauriRuntime()) {
     return null;
   }
@@ -199,6 +272,14 @@ export const SystemHealthPanel: React.FC = () => {
             : null,
           latest: latestVersions?.dotnetSdk,
           downloadUrl: 'https://dotnet.microsoft.com/download',
+        },
+        {
+          id: 'mauiWorkload',
+          label: '.NET MAUI Workload',
+          installed: Boolean(health.mauiWorkload?.installed),
+          version: health.mauiWorkload?.version ?? null,
+          latest: null,
+          downloadUrl: 'https://learn.microsoft.com/dotnet/maui/get-started/installation',
         },
         {
           id: 'nodejs',
@@ -431,6 +512,150 @@ export const SystemHealthPanel: React.FC = () => {
             {autostart ? t('system_health.enabled') : t('system_health.disabled')}
           </button>
         </div>
+      </div>
+
+      {/* Projekt-Abhängigkeiten prüfen (package.json vs node_modules) */}
+      <div className="p-3.5 rounded-lg bg-[#2a2a2a] border border-[#404040] space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 text-xs font-semibold text-white">
+            <Package size={14} className="text-sky-400" />
+            <span>Projekt-Abhängigkeiten prüfen (package.json ↔ node_modules)</span>
+          </div>
+          {depReport && (
+            <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
+              <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-semibold">
+                {depReport.okCount} OK
+              </span>
+              {depReport.mismatchCount > 0 && (
+                <span className="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 font-semibold">
+                  {depReport.mismatchCount} Abweichung
+                </span>
+              )}
+              {depReport.missingCount > 0 && (
+                <span className="px-2 py-0.5 rounded bg-rose-950/60 border border-rose-500/40 text-rose-300 font-semibold">
+                  {depReport.missingCount} Fehlt
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <input
+            type="text"
+            value={depDir}
+            onChange={(e) => setDepDir(e.target.value)}
+            placeholder="z. B. C:\_DEV\test\Frontend"
+            className="flex-1 min-w-[220px] px-2.5 py-1.5 rounded bg-[#222222] border border-[#4a4a4a] text-xs font-mono text-neutral-100"
+          />
+          <button
+            type="button"
+            onClick={() => void handleBrowseDepDir()}
+            className="px-2.5 py-1.5 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+          >
+            <FolderOpen size={13} />
+            <span>Ordner...</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleCheckDeps()}
+            disabled={depLoading}
+            className="px-3 py-1.5 rounded bg-sky-700 hover:bg-sky-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+          >
+            <Search size={13} />
+            <span>{depLoading ? 'Prüfe...' : 'Prüfen'}</span>
+          </button>
+          {depReport && (depReport.missingCount > 0 || depReport.mismatchCount > 0 || !depReport.nodeModulesExists) && (
+            <button
+              type="button"
+              onClick={() => void handleRunNpmInstall()}
+              className="px-3 py-1.5 rounded bg-amber-700 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Terminal size={13} />
+              <span>{depReport.isLinked ? 'In Shared Runtime nachinstallieren' : 'npm install starten'}</span>
+            </button>
+          )}
+        </div>
+
+        {depReport && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-400 flex-wrap">
+              <span>
+                Projekt: <strong className="text-neutral-200">{depReport.projectName || depReport.projectDir}</strong>
+                {depReport.isLinked && (
+                  <span
+                    className="ml-2 px-1.5 py-0.5 rounded bg-indigo-950/60 border border-indigo-500/40 text-indigo-300 text-[10px]"
+                    title={depReport.linkedTarget || undefined}
+                  >
+                    Verknüpft (Shared Runtime)
+                  </span>
+                )}
+                {!depReport.nodeModulesExists && (
+                  <span className="ml-2 text-rose-400 font-semibold">(node_modules fehlt komplett)</span>
+                )}
+              </span>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-neutral-300">
+                <input
+                  type="checkbox"
+                  checked={depShowOnlyIssues}
+                  onChange={(e) => setDepShowOnlyIssues(e.target.checked)}
+                  className="rounded border-[#4a4a4a]"
+                />
+                <span>Nur fehlende / abweichende anzeigen</span>
+              </label>
+            </div>
+
+            <div className="max-h-56 overflow-y-auto rounded border border-[#3a3a3a] bg-[#1f1f1f]">
+              <table className="w-full text-left text-[11px]">
+                <thead className="sticky top-0 bg-[#262626] text-neutral-400 border-b border-[#3a3a3a]">
+                  <tr>
+                    <th className="px-2.5 py-1.5 font-semibold">Paket</th>
+                    <th className="px-2.5 py-1.5 font-semibold">Soll</th>
+                    <th className="px-2.5 py-1.5 font-semibold">Ist</th>
+                    <th className="px-2.5 py-1.5 font-semibold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#2c2c2c]">
+                  {depReport.packages
+                    .filter((p) => !depShowOnlyIssues || p.status !== 'ok')
+                    .map((pkg) => (
+                      <tr key={`${pkg.kind}-${pkg.name}`} className="hover:bg-[#272727]">
+                        <td className="px-2.5 py-1.5 font-mono text-neutral-200">
+                          {pkg.name}
+                          {pkg.kind === 'devDependencies' && (
+                            <span className="ml-1.5 text-[9px] px-1 py-0.2 rounded bg-[#333333] text-neutral-400">
+                              dev
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-2.5 py-1.5 font-mono text-neutral-400">{pkg.wanted}</td>
+                        <td className="px-2.5 py-1.5 font-mono text-neutral-300">
+                          {pkg.installed || '–'}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-right">
+                          {pkg.status === 'ok' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-500/30 font-semibold">
+                              <CheckCircle2 size={10} /> OK
+                            </span>
+                          )}
+                          {pkg.status === 'mismatch' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 font-semibold">
+                              <AlertTriangle size={10} /> Abweichung
+                            </span>
+                          )}
+                          {pkg.status === 'missing' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-500/40 font-semibold">
+                              <XCircle size={10} /> Fehlt
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

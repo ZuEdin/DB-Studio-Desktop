@@ -20,7 +20,7 @@ export const generateTauriConfigs = (
       "install-all": "npm install && cd Frontend && npm install"
     },
     devDependencies: {
-      "@tauri-apps/cli": "^1.5.0"
+      "@tauri-apps/cli": "^2.5.0"
     }
   };
 
@@ -31,26 +31,25 @@ export const generateTauriConfigs = (
     language: 'json'
   });
 
+  const safePkgName = config.projectName.toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^[-_]+|[-_]+$/g, '') || 'myproject';
+  const safeBundleId = config.projectName.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'app';
+
   // Cargo.toml
   const cargoToml = `[package]
-name = "${config.projectName.toLowerCase()}-app"
+name = "${safePkgName}-app"
 version = "0.1.0"
 description = "Native Tauri Desktop Client for ${config.projectName}"
 authors = ["DB Studio Pro Generator"]
 edition = "2021"
 
 [build-dependencies]
-tauri-build = { version = "1.5" }
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "1.5", features = ["api-all", "custom-protocol"] }
+tauri = { version = "2", features = [] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 rusqlite = { version = "0.31", features = ["bundled"] }
-
-[features]
-default = ["custom-protocol"]
-custom-protocol = ["tauri/custom-protocol"]
 `;
 
   files.push({
@@ -64,14 +63,14 @@ custom-protocol = ["tauri/custom-protocol"]
   const tauriConf = {
     productName: config.projectName,
     version: "1.0.0",
-    identifier: `com.${config.projectName.toLowerCase()}.desktop`,
-    v2: true,
+    identifier: `com.${safeBundleId}.desktop`,
     build: {
       beforeDevCommand: "npm run dev --prefix Frontend",
       beforeBuildCommand: "npm run build --prefix Frontend",
       frontendDist: "../dist"
     },
     app: {
+      withGlobalTauri: true,
       windows: [
         {
           title: `${config.projectName} Desktop Studio`,

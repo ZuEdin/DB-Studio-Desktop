@@ -15,72 +15,64 @@ export const generateTauriFiles = (
         const seedSqlFile = dbScripts.find(f => f.name === 'schema.sql');
         const seedSqlContent = seedSqlFile ? seedSqlFile.content : '';
 
+        const safePkgName = config.projectName.toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^[-_]+|[-_]+$/g, '') || 'myproject';
+        const safeBundleId = config.projectName.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'app';
+
         const cargoToml = `[package]
-name = "${config.projectName.toLowerCase()}-app"
+name = "${safePkgName}-app"
 version = "0.1.0"
 description = "High Performance Tauri Desktop Client for DB Studio Pro"
 authors = ["DB Studio Pro Generator"]
 edition = "2021"
 
 [build-dependencies]
-tauri-build = { version = "1.5" }
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "1.5", features = ["api-all", "custom-protocol"] }
+tauri = { version = "2", features = [] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tokio = { version = "1", features = ["full"] }
 rusqlite = { version = "0.31", features = ["bundled"] }
-
-[features]
-# this feature is used for production builds or when \`devPath\` points to the filesystem
-# DO NOT REMOVE!!
-default = ["custom-protocol"]
-custom-protocol = ["tauri/custom-protocol"]
 `;
 
-        const tauriConf = `{
-  "build": {
-    "beforeDevCommand": "",
-    "beforeBuildCommand": "",
-    "devPath": "../dist",
-    "distDir": "../dist"
-  },
-  "package": {
-    "productName": "${config.projectName}",
-    "version": "1.0.0"
-  },
-  "tauri": {
-    "allowlist": {
-      "all": true
-    },
-    "bundle": {
-      "active": true,
-      "targets": "all",
-      "identifier": "com.${config.projectName.toLowerCase()}.desktop",
-      "icon": [
-        "icons/32x32.png",
-        "icons/128x128.png",
-        "icons/128x128@2x.png",
-        "icons/icon.icns",
-        "icons/icon.ico"
-      ]
-    },
-    "security": {
-      "csp": null
-    },
-    "windows": [
-      {
-        "title": "${config.projectName} Desktop Studio (Tauri)",
-        "width": 1280,
-        "height": 850,
-        "resizable": true,
-        "fullscreen": false
-      }
-    ]
-  }
-}
-`;
+        const tauriConfObj = {
+          productName: config.projectName,
+          version: "1.0.0",
+          identifier: `com.${safeBundleId}.desktop`,
+          build: {
+            beforeDevCommand: "",
+            beforeBuildCommand: "",
+            frontendDist: "../dist"
+          },
+          app: {
+            withGlobalTauri: true,
+            windows: [
+              {
+                title: `${config.projectName} Desktop Studio (Tauri)`,
+                width: 1280,
+                height: 850,
+                resizable: true,
+                fullscreen: false
+              }
+            ],
+            security: {
+              csp: null
+            }
+          },
+          bundle: {
+            active: true,
+            targets: "all",
+            icon: [
+              "icons/32x32.png",
+              "icons/128x128.png",
+              "icons/128x128@2x.png",
+              "icons/icon.icns",
+              "icons/icon.ico"
+            ]
+          }
+        };
+        const tauriConf = `${JSON.stringify(tauriConfObj, null, 2)}\n`;
 
         const buildRs = `fn main() {
   tauri_build::build()
@@ -262,6 +254,24 @@ fn get_db_info() -> DbConfig {
     }
 }
 
+#[tauri::command]
+fn save_export_file(filename: String, bytes: Vec<u8>) -> Result<String, String> {
+    let safe_name = Path::new(&filename)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("export.bin")
+        .to_string();
+    let downloads_dir = std::env::var("USERPROFILE")
+        .or_else(|_| std::env::var("HOME"))
+        .map(|h| PathBuf::from(h).join("Downloads"))
+        .unwrap_or_else(|_| PathBuf::from("."));
+    let _ = fs::create_dir_all(&downloads_dir);
+    let target_path = downloads_dir.join(&safe_name);
+    fs::write(&target_path, &bytes)
+        .map_err(|e| format!("Datei konnte nicht gespeichert werden: {}", e))?;
+    Ok(target_path.to_string_lossy().to_string())
+}
+
 fn main() {
     // 1. Auto initialize & seed SQLite database on startup
     if let Err(e) = init_sqlite_database() {
@@ -273,7 +283,8 @@ fn main() {
             execute_local_query,
             check_database_latency,
             get_seed_sql,
-            get_db_info
+            get_db_info,
+            save_export_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -314,14 +325,14 @@ Die fertige, kompilierte Standalone Desktop-App (\`< 15MB\` Dateigröße, \`< 40
   "description": "Desktop version of ${config.projectName} with Tauri",
   "scripts": {
     "tauri": "tauri",
-    "dev": "npm run build && tauri dev",
+    "dev": "npm run build && npx tauri dev",
     "build": "node copy-dist.js",
-    "tauri:build": "npm run build && tauri build",
+    "tauri:build": "npm run build && npx tauri build",
     "frontend:install": "cd ../../Frontend && npm install",
     "frontend:build": "cd ../../Frontend && npm run build"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^1.5.0"
+    "@tauri-apps/cli": "^2.5.0"
   }
 }`;
 
@@ -353,7 +364,13 @@ try {
   }
   
   if (fs.existsSync(frontendDir)) {
-    const hasLocalModules = fs.existsSync(path.join(frontendDir, 'node_modules'));
+    let hasLocalModules = false;
+    try {
+      const nmPath = path.join(frontendDir, 'node_modules');
+      hasLocalModules = fs.existsSync(nmPath) || fs.lstatSync(nmPath).isSymbolicLink();
+    } catch (_) {
+      hasLocalModules = false;
+    }
     const hasParentModules = fs.existsSync(path.join(frontendDir, '..', 'node_modules')) || fs.existsSync(path.join(__dirname, '..', 'node_modules')) || fs.existsSync(path.join(__dirname, 'node_modules'));
     if (!hasLocalModules && !hasParentModules) {
       console.log('[Tauri Build] Running npm install in ' + frontendDir + '...');

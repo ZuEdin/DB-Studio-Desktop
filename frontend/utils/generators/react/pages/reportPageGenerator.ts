@@ -101,7 +101,30 @@ export const ${compName} = () => {
 
   const handlePrint = () => window.print();
 
-  const handleExportExcel = () => {
+  const saveExportBytes = async (bytes: Uint8Array, filename: string, mimeType: string) => {
+      const w = window as any;
+      const tauriInvoke = w.__TAURI__?.core?.invoke || w.__TAURI_INTERNALS__?.invoke;
+      if (tauriInvoke) {
+          try {
+              const savedPath = await tauriInvoke('save_export_file', { filename, bytes: Array.from(bytes) });
+              alert('Datei gespeichert unter:\\n' + savedPath);
+              return;
+          } catch (e) {
+              console.warn('[Tauri Save Fallback]', e);
+          }
+      }
+      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+  };
+
+  const handleExportExcel = async () => {
       const exportData = groupedData.flatMap(group => {
           return group.items.map(item => {
               const row: any = {};
@@ -121,10 +144,11 @@ export const ${compName} = () => {
       const ws = XLSX.utils.json_to_sheet(exportData);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Bericht");
-      XLSX.writeFile(wb, '${safeReportName}.xlsx');
+      const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      await saveExportBytes(new Uint8Array(out), '${safeReportName}.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   };
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
       const doc = new jsPDF({ orientation: '${orientation}' });
       
       doc.setFontSize(18);
@@ -158,7 +182,8 @@ export const ${compName} = () => {
               }).join(',\n              ')}
           ]);
           
-          autoTable(doc, {
+          const fnAutoTable = (autoTable as any).default || autoTable;
+          fnAutoTable(doc, {
               head: [tableHeaders],
               body: rows,
               startY: currentY,
@@ -181,7 +206,8 @@ export const ${compName} = () => {
           currentY += 4;
       });
       
-      doc.save('${safeReportName}.pdf');
+      const pdfBuf = doc.output('arraybuffer');
+      await saveExportBytes(new Uint8Array(pdfBuf), '${safeReportName}.pdf', 'application/pdf');
   };
 
   return (

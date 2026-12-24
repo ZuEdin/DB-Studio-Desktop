@@ -32,7 +32,7 @@ export const cloudService = {
                 dbType: DbType.SQL,
                 projectName: (tp.name || 'CloudProj').replace(/\s+/g, ''),
                 port: 5000,
-                backendVersion: '9.0',
+                backendVersion: '10.0',
                 dbConnection: '',
                 useSwagger: true,
                 frontendFramework: 'react',

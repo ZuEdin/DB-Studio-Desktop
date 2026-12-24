@@ -71,6 +71,23 @@ const getTailwindWidthClass = (width: string | undefined): string => {
 };
 
 // Returns JSX string AND potentially side-effect info (used by pages.ts to know which modals to create)
+const adaptDarkClassesForLightAndDark = (raw: string): string => {
+    if (!raw) return '';
+    return raw
+        .replace(/(?<!dark:)bg-slate-900\/60/g, 'bg-slate-50 dark:bg-slate-900/60')
+        .replace(/(?<!dark:)bg-slate-900\b/g, 'bg-slate-50 dark:bg-slate-900')
+        .replace(/(?<!dark:)bg-slate-800\/60/g, 'bg-white dark:bg-slate-800/60')
+        .replace(/(?<!dark:)bg-slate-800\b/g, 'bg-white dark:bg-slate-800')
+        .replace(/(?<!dark:)border-slate-700\b/g, 'border-slate-200 dark:border-slate-700')
+        .replace(/(?<!dark:)border-slate-800\b/g, 'border-slate-200 dark:border-slate-800')
+        .replace(/(?<!dark:)text-emerald-400\b/g, 'text-emerald-700 dark:text-emerald-400')
+        .replace(/(?<!dark:)text-blue-400\b/g, 'text-blue-700 dark:text-blue-400')
+        .replace(/(?<!dark:)text-indigo-400\b/g, 'text-indigo-700 dark:text-indigo-400')
+        .replace(/(?<!dark:)text-amber-400\b/g, 'text-amber-700 dark:text-amber-400')
+        .replace(/(?<!dark:)text-slate-300\b/g, 'text-slate-700 dark:text-slate-300')
+        .replace(/(?<!dark:)text-slate-200\b/g, 'text-slate-800 dark:text-slate-200');
+};
+
 export const generateJsxForLayout = (
     element: FormElement, 
     tables: Table[], 
@@ -86,7 +103,7 @@ export const generateJsxForLayout = (
 
     if (element.type === 'container') {
         const childrenJsx = element.children?.map(c => generateJsxForLayout(c, tables, forms, dataVar, modals, queries, visitedNodes, depth + 1)).join('\n') || '';
-        let className = element.className || '';
+        let className = adaptDarkClassesForLightAndDark(element.className || '');
         if (element.children && element.children.length > 1 && !className.includes('grid') && !className.includes('flex')) {
              className += ' space-y-4';
         }
@@ -115,7 +132,7 @@ export const generateJsxForLayout = (
             )}`;
         }).join('\n');
 
-        return `<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm my-4 ${element.className || ''} ${widthClass}">
+        return `<div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm my-4 ${adaptDarkClassesForLightAndDark(element.className || '')} ${widthClass}">
           <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-2 overflow-x-auto whitespace-nowrap">
             ${headerButtons}
           </div>
@@ -124,11 +141,11 @@ export const generateJsxForLayout = (
     }
     else if (element.type === 'tab_page') {
         const content = element.children?.map(c => generateJsxForLayout(c, tables, forms, dataVar, modals, queries, visitedNodes, depth + 1)).join('\n') || '';
-        return `<div className="${element.className || 'space-y-4'}">\n${content}\n</div>`;
+        return `<div className="${adaptDarkClassesForLightAndDark(element.className || '') || 'space-y-4'}">\n${content}\n</div>`;
     }
     else if (element.type === 'label') {
         const widthClass = getTailwindWidthClass(element.width);
-        const className = `${element.className || 'text-lg font-bold mb-3 text-slate-800 dark:text-white border-b border-slate-200 dark:border-slate-700 pb-2'} ${widthClass}`.trim();
+        const className = `${adaptDarkClassesForLightAndDark(element.className || '') || 'text-lg font-bold mb-3 text-slate-800 dark:text-white border-b border-slate-200 dark:border-slate-700 pb-2'} ${widthClass}`.trim();
         return `<div className="${className}">${element.label}</div>`;
     } 
     else if (element.type === 'button') {

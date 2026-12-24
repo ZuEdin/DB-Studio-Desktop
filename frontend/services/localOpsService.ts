@@ -199,6 +199,7 @@ export interface EnvironmentHealth {
   rust: ToolCheckResult;
   cargo: ToolCheckResult;
   tauriCli: ToolCheckResult;
+  mauiWorkload?: ToolCheckResult;
 }
 
 export interface LatestToolVersions {
@@ -229,6 +230,34 @@ export async function checkLatestToolVersions(): Promise<LatestToolVersions> {
 
 export async function launchToolUpdate(toolId: string): Promise<string> {
   return invokeIpc<string>('launch_tool_update', { toolId });
+}
+
+export interface PackageDependencyStatus {
+  name: string;
+  wanted: string;
+  installed: string | null;
+  kind: 'dependencies' | 'devDependencies' | string;
+  status: 'ok' | 'mismatch' | 'missing' | string;
+}
+
+export interface ProjectDependencyReport {
+  projectDir: string;
+  projectName: string | null;
+  nodeModulesExists: boolean;
+  isLinked: boolean;
+  linkedTarget: string | null;
+  okCount: number;
+  mismatchCount: number;
+  missingCount: number;
+  packages: PackageDependencyStatus[];
+}
+
+export async function checkProjectDependencies(projectDir: string): Promise<ProjectDependencyReport> {
+  return invokeIpc<ProjectDependencyReport>('check_project_dependencies', { projectDir });
+}
+
+export async function launchNpmInstall(projectDir: string): Promise<string> {
+  return invokeIpc<string>('launch_npm_install', { projectDir });
 }
 
 export async function killPortProcess(port: number): Promise<KillPortResult> {

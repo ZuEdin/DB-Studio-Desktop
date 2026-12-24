@@ -113,10 +113,10 @@ export const ${compName} = () => {
                 </table>
             </div>
             <div className="p-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-                <div className="text-sm text-slate-500">Seite {data.page} von {data.totalPages}</div>
+                <div className="text-sm text-slate-500 dark:text-slate-400">Seite {data.page} von {data.totalPages}</div>
                 <div className="flex gap-2">
-                    <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page<=1} className="p-2 border rounded bg-white hover:bg-slate-50 disabled:opacity-50"><ChevronLeft size={16}/></button>
-                    <button onClick={() => setPage(p => Math.min(data.totalPages, p+1))} disabled={page>=data.totalPages} className="p-2 border rounded bg-white hover:bg-slate-50 disabled:opacity-50"><ChevronRight size={16}/></button>
+                    <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page<=1} className="p-2 border border-slate-200 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors"><ChevronLeft size={16}/></button>
+                    <button onClick={() => setPage(p => Math.min(data.totalPages, p+1))} disabled={page>=data.totalPages} className="p-2 border border-slate-200 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors"><ChevronRight size={16}/></button>
                 </div>
             </div>
         </div>

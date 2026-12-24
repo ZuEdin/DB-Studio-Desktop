@@ -37,6 +37,18 @@ pub const STACK_DEFS: &[StackDef] = &[
     kind: "npm",
   },
   StackDef {
+    id: "angular-app",
+    label: "Angular 19 + CLI",
+    description: "Zentraler node_modules-Pool für generierte Angular-Frontends (per Windows-Junction verlinkt).",
+    kind: "npm",
+  },
+  StackDef {
+    id: "vue-vite",
+    label: "Vue 3 + Vite",
+    description: "Zentraler node_modules-Pool für generierte Vue-Frontends (per Windows-Junction verlinkt).",
+    kind: "npm",
+  },
+  StackDef {
     id: "node-express",
     label: "Node.js + Express + SQLite",
     description: "Zentraler node_modules-Pool für generierte Node/TypeScript-Backends & APIs.",
@@ -154,12 +166,21 @@ pub fn stack_package_json(stack_id: &str) -> Option<&'static str> {
     "zustand": "^4.5.0",
     "clsx": "^2.1.1",
     "tailwind-merge": "^2.3.0",
-    "axios": "^1.7.7",
-    "react-router-dom": "^6.26.2"
+    "axios": "^1.7.9",
+    "react-router-dom": "^6.28.0",
+    "react-joyride": "^2.8.2",
+    "react-big-calendar": "^1.13.0",
+    "date-fns": "^3.6.0",
+    "xlsx": "^0.18.5",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.1",
+    "react-markdown": "^9.0.1",
+    "remark-gfm": "^4.0.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.1",
+    "@types/react-big-calendar": "^1.8.9",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.19",
@@ -171,6 +192,64 @@ pub fn stack_package_json(stack_id: &str) -> Option<&'static str> {
 }
 "#,
     ),
+    "angular-app" => Some(
+      r#"{
+  "name": "dbstudio-shared-angular-app",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@angular/animations": "^19.0.0",
+    "@angular/common": "^19.0.0",
+    "@angular/compiler": "^19.0.0",
+    "@angular/core": "^19.0.0",
+    "@angular/forms": "^19.0.0",
+    "@angular/platform-browser": "^19.0.0",
+    "@angular/platform-browser-dynamic": "^19.0.0",
+    "@angular/router": "^19.0.0",
+    "rxjs": "~7.8.1",
+    "tslib": "^2.6.3",
+    "zone.js": "~0.15.0",
+    "xlsx": "^0.18.5",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
+    "lucide-angular": "^0.460.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^19.0.0",
+    "@angular/cli": "^19.0.0",
+    "@angular/compiler-cli": "^19.0.0",
+    "typescript": "~5.6.2",
+    "tailwindcss": "^3.4.15",
+    "postcss": "^8.4.49",
+    "autoprefixer": "^10.4.20"
+  }
+}
+"#,
+    ),
+    "vue-vite" => Some(r#"{
+  "name": "shared-vue-vite-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.7",
+    "lucide-vue-next": "^0.363.0",
+    "axios": "^1.6.8",
+    "xlsx": "^0.18.5",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "vue-tsc": "^2.0.11",
+    "vite": "^5.2.8",
+    "tailwindcss": "^3.4.3",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "typescript": "^5.4.5"
+  }
+}"#),
     "node-express" => Some(
       r#"{
   "name": "dbstudio-shared-node-express",

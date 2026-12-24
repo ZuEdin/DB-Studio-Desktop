@@ -11,7 +11,7 @@ export const generateMudBlazorProjectFiles = (
 ): VirtualFile[] => {
   const files: VirtualFile[] = [];
   const clientPort = config.port + 2;
-  const packageVersion = `${version}.0`;
+  const packageVersion = version === '11.0' ? '10.0.0' : `${version}.0`;
 
   // 1. CSPROJ
   const csprojContent = `<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">

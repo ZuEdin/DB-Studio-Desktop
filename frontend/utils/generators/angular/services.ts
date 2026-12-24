@@ -1,8 +1,10 @@
 
-import { Table, VirtualFile, BackendConfig, Query, SelectQuery } from '../../../types/index';
+import { Table, VirtualFile, BackendConfig, Query, SelectQuery, Relationship, DbType } from '../../../types/index';
 import { toCamelCase, toPascalCase, isNullable, resolveType } from '../common';
+import { generateSqlSelect } from '../../sqlHelper';
+import { executeSelectQuery } from '../../../features/queries/utils/queryExecution';
 
-export const generateAngularServices = (tables: Table[], queries: Query[], config: BackendConfig, appRoot: string, macros: any[] = []): VirtualFile[] => {
+export const generateAngularServices = (tables: Table[], queries: Query[], config: BackendConfig, appRoot: string, macros: any[] = [], relationships: Relationship[] = []): VirtualFile[] => {
   const files: VirtualFile[] = [];
   const useAuth = config.authConfig?.useUserLogin;
 
@@ -92,6 +94,27 @@ export const generateAngularServices = (tables: Table[], queries: Query[], confi
     });
   };
 
+  const querySqlEntries: Record<string, string> = {};
+  const queryFallbackEntries: Record<string, any[]> = {};
+  (queries || []).filter(q => q.type === 'SELECT').forEach(q => {
+    const selectQ = q as SelectQuery;
+    const keyCamel = toCamelCase(q.name);
+    const keyLower = q.name.toLowerCase();
+    const sql = generateSqlSelect(selectQ.nodes, selectQ.columns, tables, relationships, DbType.SQLite, true, undefined, Boolean(selectQ.distinct), true);
+    let evaluated: any[] = [];
+    try {
+      evaluated = executeSelectQuery(selectQ, tables, relationships) || [];
+    } catch {
+      evaluated = [];
+    }
+    querySqlEntries[keyCamel] = sql;
+    querySqlEntries[keyLower] = sql;
+    querySqlEntries[q.id] = sql;
+    queryFallbackEntries[keyCamel] = evaluated;
+    queryFallbackEntries[keyLower] = evaluated;
+    queryFallbackEntries[q.id] = evaluated;
+  });
+
   const STORES_DATA = tables.map(t => {
     const pkField = t.fields.find(f => f.isPrimaryKey)?.name || 'id';
     return {
@@ -113,6 +136,10 @@ import { environment } from '../../environments/environment';
 const DB_NAME = '${config.projectName.toLowerCase()}_db';
 const DB_VERSION = 1;
 const STORES: any[] = ${JSON.stringify(STORES_DATA, null, 2)};
+
+const QUERY_SQL_MAP: Record<string, string> = ${JSON.stringify(querySqlEntries, null, 2)};
+
+const QUERY_FALLBACK_DATA: Record<string, any[]> = ${JSON.stringify(queryFallbackEntries, null, 2)};
 
 const normalizeKeys = (row: any, storeConfig: any) => {
     if (!row) return row;
@@ -263,7 +290,7 @@ export class ApiService {
   public isLocalMode(): boolean {
     if (typeof window === 'undefined') return false;
     const w = window as any;
-    return Boolean(w.electronAPI || w.__TAURI__ || window.location.protocol === 'file:' || localStorage.getItem('app_mode') === 'local');
+    return Boolean(w.electronAPI || w.__TAURI__ || w.__TAURI_INTERNALS__ || window.location.protocol === 'file:' || window.location.protocol === 'tauri:' || window.location.hostname === 'tauri.localhost' || localStorage.getItem('app_mode') === 'local');
   }
 
   private getUrl(ep: string): string {
@@ -296,7 +323,38 @@ export class ApiService {
   }
 
   private async getDBData(endpoint: string, params?: any): Promise<any> {
-    const { target, id } = parseEndpoint(endpoint);
+    const { type, target, id } = parseEndpoint(endpoint);
+    if (type === 'query') {
+        const w = window as any;
+        const tauriInvoke = w.__TAURI__?.core?.invoke || w.__TAURI_INTERNALS__?.invoke;
+        const sql = QUERY_SQL_MAP[target] || QUERY_SQL_MAP[(target || '').toLowerCase()];
+        let rows: any[] | null = null;
+        if (tauriInvoke && sql) {
+            try {
+                const res: any = await tauriInvoke('execute_local_query', { sql });
+                if (res && res.success && typeof res.data === 'string') {
+                    const parsed = JSON.parse(res.data);
+                    if (Array.isArray(parsed)) rows = parsed;
+                }
+            } catch (e) {
+                console.warn('[Tauri Query Fallback]', e);
+            }
+        }
+        if (rows === null) {
+            const fallback = QUERY_FALLBACK_DATA[target] || QUERY_FALLBACK_DATA[(target || '').toLowerCase()];
+            rows = Array.isArray(fallback) ? [...fallback] : [];
+        }
+        if (params?.search) {
+            const term = String(params.search).toLowerCase();
+            rows = rows.filter(row => Object.values(row || {}).some(val => String(val ?? '').toLowerCase().includes(term)));
+        }
+        const page = Number(params?.page || 1);
+        const pageSize = Number(params?.pageSize || 20);
+        const total = rows.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        const startIdx = (page - 1) * pageSize;
+        return { data: rows.slice(startIdx, startIdx + pageSize), total, page, pageSize, totalPages };
+    }
     const storeConfig = findStoreConfig(target);
     const storeName = storeConfig ? storeConfig.name : target;
     const db = await openDB().catch(() => null);
@@ -749,7 +807,20 @@ export interface ExportOptions {
 
 @Injectable({ providedIn: 'root' })
 export class ExportService {
-  downloadBlob(blob: Blob, filename: string) {
+  async downloadBlob(blob: Blob, filename: string) {
+    const w = window as any;
+    const tauriInvoke = w.__TAURI__?.core?.invoke || w.__TAURI_INTERNALS__?.invoke;
+    if (tauriInvoke) {
+      try {
+        const buf = await blob.arrayBuffer();
+        const bytes = Array.from(new Uint8Array(buf));
+        const savedPath = await tauriInvoke('save_export_file', { filename, bytes });
+        alert('Datei gespeichert unter:\\n' + savedPath);
+        return;
+      } catch (e) {
+        console.warn('[Tauri Save Fallback]', e);
+      }
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

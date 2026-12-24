@@ -1,0 +1,448 @@
+use super::super::stacks::resolve_shared_runtimes_dir;
+use super::emit_progress;
+use super::fs_helpers::{find_all_csproj_dirs, find_all_dirs_with_file_recursive};
+use std::fs;
+use std::path::{Path, PathBuf};
+use tauri::AppHandle;
+
+fn read_csproj_content(dir: &Path) -> String {
+  if let Ok(entries) = fs::read_dir(dir) {
+    for entry in entries.flatten() {
+      let path = entry.path();
+      if path.is_file() && path.extension().and_then(|e| e.to_str()) == Some("csproj") {
+        if let Ok(content) = fs::read_to_string(&path) {
+          return content;
+        }
+      }
+    }
+  }
+  String::new()
+}
+
+fn extract_maui_windows_tfm(csproj_content: &str) -> String {
+  for token in csproj_content.split(|c: char| c == ';' || c == '<' || c == '>' || c.is_whitespace()) {
+    let trimmed = token.trim();
+    if trimmed.starts_with("net") && trimmed.contains("-windows") {
+      return trimmed.to_string();
+    }
+  }
+  "net10.0-windows10.0.19041.0".to_string()
+}
+
+fn ensure_port_free(port: u16) {
+  if crate::ops::process_manager::check_port_in_use(port) {
+    let _ = crate::ops::process_manager::kill_port_process(port);
+    std::thread::sleep(std::time::Duration::from_millis(250));
+  }
+}
+
+fn find_python_executable(dir: &Path, root: &Path) -> String {
+  for base in [dir, root] {
+    #[cfg(windows)]
+    let venv_py = base.join(".venv").join("Scripts").join("python.exe");
+    #[cfg(not(windows))]
+    let venv_py = base.join(".venv").join("bin").join("python");
+    if venv_py.is_file() {
+      return venv_py.to_string_lossy().to_string();
+    }
+  }
+  "python".to_string()
+}
+
+pub(super) fn spawn_project_runner_and_wait(
+  app: &AppHandle,
+  root: &Path,
+  target_dir: &str,
+  project_name: &str,
+  port: u16,
+  backend_port: u16,
+  open_window: bool,
+) -> Result<bool, String> {
+  let mut pkg_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(root, "package.json", 4, &mut pkg_dirs);
+
+  let mut frontend_dir: Option<PathBuf> = None;
+  let mut node_backend_dir: Option<PathBuf> = None;
+
+  for dir in &pkg_dirs {
+    let pkg_content = fs::read_to_string(dir.join("package.json")).unwrap_or_default();
+    let is_fe = pkg_content.contains("\"vite\"")
+      || pkg_content.contains("\"react\"")
+      || pkg_content.contains("\"vue\"")
+      || pkg_content.contains("\"@vitejs/plugin-vue\"")
+      || pkg_content.contains("\"@angular/core\"")
+      || pkg_content.contains("\"@angular/cli\"")
+      || pkg_content.contains("\"@tauri-apps")
+      || dir.to_string_lossy().to_lowercase().contains("frontend");
+    if is_fe && frontend_dir.is_none() {
+      frontend_dir = Some(dir.clone());
+    } else if node_backend_dir.is_none() {
+      node_backend_dir = Some(dir.clone());
+    }
+  }
+
+  let mut csproj_dirs = Vec::new();
+  find_all_csproj_dirs(root, 4, &mut csproj_dirs);
+  let mut dotnet_dir: Option<PathBuf> = None;
+  let mut blazor_client_dir: Option<PathBuf> = None;
+  let mut maui_app_dir: Option<(PathBuf, String)> = None;
+
+  for dir in &csproj_dirs {
+    let content = read_csproj_content(dir);
+    let dir_name = dir.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+    if content.contains("<UseMaui>true</UseMaui>") || dir_name.ends_with(".Maui") || dir_name.ends_with(".MauiNative") {
+      if maui_app_dir.is_none() {
+        maui_app_dir = Some((dir.clone(), extract_maui_windows_tfm(&content)));
+      }
+    } else if content.contains("Microsoft.NET.Sdk.BlazorWebAssembly") || dir_name.ends_with(".Client") {
+      if blazor_client_dir.is_none() {
+        blazor_client_dir = Some(dir.clone());
+      }
+    } else if dotnet_dir.is_none() || dir_name.ends_with(".Server") || dir_name.contains("Api") {
+      dotnet_dir = Some(dir.clone());
+    }
+  }
+
+  let has_separate_frontend = frontend_dir.is_some() || maui_app_dir.is_some();
+
+  let mut laravel_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(root, "artisan", 3, &mut laravel_dirs);
+  let mut php_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(root, "index.php", 3, &mut php_dirs);
+  let mut py_main_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(root, "main.py", 3, &mut py_main_dirs);
+  let mut py_app_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(root, "app.py", 3, &mut py_app_dirs);
+  let mut py_manage_dirs = Vec::new();
+  find_all_dirs_with_file_recursive(root, "manage.py", 3, &mut py_manage_dirs);
+
+  let mut runner_started = false;
+  let mut primary_wait_port = port;
+
+  // 1. Backend starten (.NET, Node, Laravel, PHP oder Python)
+  if let Some(ref csproj_dir) = dotnet_dir {
+    let be_port = if has_separate_frontend { backend_port } else { port };
+    ensure_port_free(be_port);
+    let be_runner_id = if has_separate_frontend {
+      format!("runner_be_{be_port}")
+    } else {
+      format!("runner_{port}")
+    };
+    let base_shared = resolve_shared_runtimes_dir(app)?;
+    let nuget_cache = base_shared.join("dotnet-ef").join("packages");
+    let _ = fs::create_dir_all(&nuget_cache);
+    let url_arg = format!("http://localhost:{be_port}");
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &be_runner_id,
+      &format!("{project_name} (Backend)"),
+      csproj_dir,
+      be_port,
+      "dotnet",
+      &["run", "--urls", &url_arg],
+      Some(("NUGET_PACKAGES", nuget_cache.to_string_lossy().to_string())),
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      if frontend_dir.is_none() {
+        primary_wait_port = be_port;
+      }
+    }
+  } else if let Some(ref be_dir) = node_backend_dir {
+    let be_port = if frontend_dir.is_some() { backend_port } else { port };
+    ensure_port_free(be_port);
+    let be_runner_id = if frontend_dir.is_some() {
+      format!("runner_be_{be_port}")
+    } else {
+      format!("runner_{port}")
+    };
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &be_runner_id,
+      &format!("{project_name} (Backend)"),
+      be_dir,
+      be_port,
+      "npm",
+      &["run", "dev"],
+      Some(("PORT", be_port.to_string())),
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      if frontend_dir.is_none() {
+        primary_wait_port = be_port;
+      }
+    }
+  } else if let Some(laravel_dir) = laravel_dirs.first() {
+    let be_port = if frontend_dir.is_some() { backend_port } else { port };
+    ensure_port_free(be_port);
+    let be_runner_id = if frontend_dir.is_some() {
+      format!("runner_be_{be_port}")
+    } else {
+      format!("runner_{port}")
+    };
+    let port_flag = format!("--port={be_port}");
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &be_runner_id,
+      &format!("{project_name} (Laravel)"),
+      laravel_dir,
+      be_port,
+      "php",
+      &["artisan", "serve", "--host=127.0.0.1", &port_flag],
+      None,
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      if frontend_dir.is_none() {
+        primary_wait_port = be_port;
+      }
+    }
+  } else if let Some(php_dir) = php_dirs
+    .iter()
+    .find(|d| d.file_name().and_then(|n| n.to_str()) == Some("public"))
+    .or_else(|| php_dirs.first())
+  {
+    let be_port = if frontend_dir.is_some() { backend_port } else { port };
+    ensure_port_free(be_port);
+    let be_runner_id = if frontend_dir.is_some() {
+      format!("runner_be_{be_port}")
+    } else {
+      format!("runner_{port}")
+    };
+    let bind_addr = format!("127.0.0.1:{be_port}");
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &be_runner_id,
+      &format!("{project_name} (PHP)"),
+      php_dir,
+      be_port,
+      "php",
+      &["-S", &bind_addr],
+      None,
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      if frontend_dir.is_none() {
+        primary_wait_port = be_port;
+      }
+    }
+  } else if let Some((py_dir, entry_file)) = py_main_dirs
+    .first()
+    .map(|d| (d, "main.py"))
+    .or_else(|| py_app_dirs.first().map(|d| (d, "app.py")))
+    .or_else(|| py_manage_dirs.first().map(|d| (d, "manage.py")))
+  {
+    let be_port = if frontend_dir.is_some() { backend_port } else { port };
+    ensure_port_free(be_port);
+    let be_runner_id = if frontend_dir.is_some() {
+      format!("runner_be_{be_port}")
+    } else {
+      format!("runner_{port}")
+    };
+    let py_exe = find_python_executable(py_dir, root);
+    let entry_src = fs::read_to_string(py_dir.join(entry_file)).unwrap_or_default();
+    let req_src = fs::read_to_string(py_dir.join("requirements.txt"))
+      .or_else(|_| fs::read_to_string(root.join("requirements.txt")))
+      .unwrap_or_default();
+    let is_uvicorn = entry_src.contains("FastAPI(")
+      || entry_src.contains("uvicorn")
+      || req_src.contains("uvicorn")
+      || req_src.contains("fastapi");
+    let be_port_str = be_port.to_string();
+    let app_target = if entry_file == "app.py" { "app:app" } else { "main:app" };
+    let runserver_bind = format!("127.0.0.1:{be_port}");
+    let py_args: Vec<&str> = if is_uvicorn {
+      vec!["-m", "uvicorn", app_target, "--host", "127.0.0.1", "--port", &be_port_str, "--reload"]
+    } else if entry_file == "manage.py" {
+      vec!["manage.py", "runserver", &runserver_bind]
+    } else {
+      vec![entry_file]
+    };
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &be_runner_id,
+      &format!("{project_name} (Python)"),
+      py_dir,
+      be_port,
+      &py_exe,
+      &py_args,
+      Some(("PORT", be_port_str.clone())),
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      if frontend_dir.is_none() {
+        primary_wait_port = be_port;
+      }
+    }
+  }
+
+  // 2. Frontend starten (React / Vue / Angular / Vite / Tauri, Blazor WASM oder .NET MAUI Desktop)
+  if let Some(ref fe_dir) = frontend_dir {
+    ensure_port_free(port);
+    let runner_id = format!("runner_{port}");
+    let port_str = port.to_string();
+    let pkg_content = fs::read_to_string(fe_dir.join("package.json")).unwrap_or_default();
+    let is_vite = pkg_content.contains("\"vite\"");
+    let is_angular = pkg_content.contains("\"@angular/cli\"") || pkg_content.contains("\"@angular/core\"");
+    let npm_args: Vec<&str> = if is_vite {
+      vec!["run", "dev", "--", "--port", &port_str]
+    } else if is_angular && !pkg_content.contains("\"dev\"") {
+      vec!["run", "start", "--", "--port", &port_str]
+    } else {
+      vec!["run", "dev"]
+    };
+    let is_tauri_proj = root.join("src-tauri").join("Cargo.toml").exists()
+      || fe_dir.join("src-tauri").join("Cargo.toml").exists();
+    let cargo_env = if is_tauri_proj {
+      resolve_shared_runtimes_dir(app).ok().map(|d| {
+        let ct = d.join("tauri-desktop").join("cargo-target");
+        let _ = fs::create_dir_all(&ct);
+        ("CARGO_TARGET_DIR", ct.to_string_lossy().to_string())
+      })
+    } else {
+      None
+    };
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &runner_id,
+      project_name,
+      fe_dir,
+      port,
+      "npm",
+      &npm_args,
+      cargo_env,
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      primary_wait_port = port;
+    }
+  } else if let Some(ref blazor_dir) = blazor_client_dir.filter(|_| dotnet_dir.is_none()) {
+    ensure_port_free(port);
+    let runner_id = format!("runner_{port}");
+    let base_shared = resolve_shared_runtimes_dir(app)?;
+    let nuget_cache = base_shared.join("dotnet-ef").join("packages");
+    let _ = fs::create_dir_all(&nuget_cache);
+    let url_arg = format!("http://localhost:{port}");
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &runner_id,
+      &format!("{project_name} (Blazor)"),
+      blazor_dir,
+      port,
+      "dotnet",
+      &["run", "--urls", &url_arg],
+      Some(("NUGET_PACKAGES", nuget_cache.to_string_lossy().to_string())),
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      primary_wait_port = port;
+    }
+  } else if let Some((ref maui_dir, ref windows_tfm)) = maui_app_dir {
+    let runner_id = format!("runner_maui_{port}");
+    let base_shared = resolve_shared_runtimes_dir(app)?;
+    let nuget_cache = base_shared.join("dotnet-ef").join("packages");
+    let _ = fs::create_dir_all(&nuget_cache);
+    if crate::ops::process_manager::spawn_managed_process(
+      app,
+      &runner_id,
+      &format!("{project_name} (MAUI Desktop)"),
+      maui_dir,
+      0,
+      "dotnet",
+      &["run", "-f", windows_tfm],
+      Some(("NUGET_PACKAGES", nuget_cache.to_string_lossy().to_string())),
+    )
+    .is_ok()
+    {
+      runner_started = true;
+      if dotnet_dir.is_none() {
+        emit_progress(
+          app,
+          project_name,
+          target_dir,
+          port,
+          100,
+          "Bereit",
+          ".NET MAUI Desktop-App wurde gestartet.",
+          true,
+          None,
+        );
+        return Ok(true);
+      }
+    }
+  }
+
+  let port = primary_wait_port;
+
+  if open_window && runner_started {
+    let app_wait = app.clone();
+    let name_wait = project_name.to_string();
+    let dir_wait = target_dir.to_string();
+    std::thread::spawn(move || {
+      let addr = format!("127.0.0.1:{port}");
+      for i in 0..120 {
+        let pct = 70 + ((i.min(25) as u8));
+        if std::net::TcpStream::connect(&addr).is_ok() {
+          emit_progress(
+            &app_wait,
+            &name_wait,
+            &dir_wait,
+            port,
+            100,
+            "Bereit",
+            &format!("Anwendung läuft auf http://localhost:{port}"),
+            true,
+            None,
+          );
+          return;
+        }
+        if i % 4 == 0 {
+          emit_progress(
+            &app_wait,
+            &name_wait,
+            &dir_wait,
+            port,
+            pct,
+            "Kompilierung",
+            &format!("Warte auf Dev-Server (Port {port})..."),
+            false,
+            None,
+          );
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
+      }
+      emit_progress(
+        &app_wait,
+        &name_wait,
+        &dir_wait,
+        port,
+        95,
+        "Timeout",
+        "Server hat innerhalb von 30s nicht auf dem Port geantwortet. Bitte Live-Logs prüfen.",
+        false,
+        Some("Port-Timeout".to_string()),
+      );
+    });
+  } else if !runner_started {
+    emit_progress(
+      app,
+      project_name,
+      target_dir,
+      port,
+      100,
+      "Nur Export",
+      "Dateien geschrieben (kein Dev-Server-Skript gefunden).",
+      false,
+      Some("Kein package.json oder .csproj gefunden".to_string()),
+    );
+  }
+
+  Ok(runner_started)
+}

@@ -289,7 +289,7 @@ export const generateDatabaseScripts = (tables: Table[], rawRelationships: Relat
         queries.forEach(q => {
             if (q.type === 'SELECT') {
                 const selectQ = q as SelectQuery;
-                const selectSql = generateSqlSelect(selectQ.nodes, selectQ.columns, processingTables, relationships, normalizedDb, true, undefined, Boolean(selectQ.distinct), true);
+                const selectSql = generateSqlSelect(selectQ.nodes, selectQ.columns, processingTables, relationships, normalizedDb, true, undefined, Boolean(selectQ.distinct), true, true);
                 if (selectSql) {
                     // Simple wrapper to avoid SQL errors if view logic is complex, 
                     // but for standard SQL generation we output it.
