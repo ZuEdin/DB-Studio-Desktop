@@ -76,6 +76,29 @@ Je Bereich Beschriftungen, Tooltips, Menüs und vorhandene ARIA-Texte in DE, EN,
 - [x] **Dynamische Beschriftungen und Symbolbuttons** prüfen und echte Textlücken schließen. AST-Prüfung über alle 753 UI-Dateien (ohne Generatoren) durchgeführt: 6 fehlende Sprachschlüssel in `resources.ts` (`app.description`, `ribbon.actions.query_update`), `ribbon.security`, `sidebar.multi_import`, `sidebar.schema_diff`, `mid_mod.schema_diff.title` sowie 182 fehlende `reports.*`-Schlüssel in `reportsTranslations.ts` für DE, EN, FR, IT, BS und NO ergänzt.
 - [x] **Automatisierte Prüfung** für fehlende Schlüssel, feste Texte und Platzhalter ergänzen und Regressionstests ausführen. [i18nConsistency.test.ts](frontend/tests/i18nConsistency.test.ts) prüft Vollständigkeit aller 6 Sprachen, identische `{{placeholder}}`-Variablen, alle statischen `t(...)`-Schlüssel sowie Button-Attribute und Symbolbuttons. 59 Vitest-Tests bestanden (4 Server-Bridge-Tests übersprungen), Frontend-Produktionsbuild erfolgreich.
 
+### P2 – Weitere Übersetzungssprachen (Roadmap)
+
+Bereits vorhanden (6 Sprachen): Deutsch (`de`), Englisch (`en`), Französisch (`fr`), Italienisch (`it`), **BKS – Bosnisch/Kroatisch/Serbisch** (`bs`, Umbenennung von „Bosnisch“) und Norwegisch (`no`).
+Arabisch (`ar`) und weitere RTL-Sprachen bleiben vorerst ausgeschlossen, bis ein separates RTL-Layout-Testing (Ribbon, Tabellen, Designer) erfolgt.
+
+- [x] **Sprachbezeichnung `bs` auf BKS umstellen.** „Bosnisch“ in der Sprachauswahl ([LanguageSelector.tsx](frontend/components/LanguageSelector.tsx)) und Dokumentation als **BKS** (Bosnisch / Kroatisch / Serbisch) umgestellt.
+- [x] **Batch 1 – Europäische & globale Kernmärkte:**
+  - [x] **Spanisch (`es`)** (Europa & Lateinamerika) — [es.ts](frontend/locales/generated/es.ts) (7.528 Schlüssel, in `resources.ts`, `i18n.ts` und `LanguageSelector.tsx` eingebunden; alle 60 Vitest-Tests bestanden)
+  - [x] **Niederländisch (`nl`)** (Benelux / DACH-Nachbarmarkt) — [nl.ts](frontend/locales/generated/nl.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Polnisch (`pl`)** (Mittel-/Osteuropa) — [pl.ts](frontend/locales/generated/pl.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Portugiesisch (`pt` / `pt-BR`)** (Portugal & Brasilien) — [pt.ts](frontend/locales/generated/pt.ts) (7.528 Schlüssel, eingebunden und geprüft)
+- [x] **Batch 2 – DACH-Nachbar- & Nordic-Abrundung:**
+  - [x] **Schwedisch (`sv`)** — [sv.ts](frontend/locales/generated/sv.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Dänisch (`da`)** — [da.ts](frontend/locales/generated/da.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Tschechisch (`cs`)** — [cs.ts](frontend/locales/generated/cs.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Ukrainisch (`uk`)** — [uk.ts](frontend/locales/generated/uk.ts) (7.528 Schlüssel, eingebunden und geprüft)
+- [x] **Batch 3 – Globale Reichweite & Open-Source-Community (P3):**
+  - [x] **Japanisch (`ja`)** — [ja.ts](frontend/locales/generated/ja.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Chinesisch vereinfacht (`zh-CN`)** — [zh-CN.ts](frontend/locales/generated/zh-CN.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Koreanisch (`ko`)** — [ko.ts](frontend/locales/generated/ko.ts) (7.528 Schlüssel, eingebunden und geprüft)
+  - [x] **Türkisch (`tr`)** — [tr.ts](frontend/locales/generated/tr.ts) (7.528 Schlüssel, eingebunden und geprüft)
+- [x] **i18n-Prüfung mitziehen.** Alle 7 neuen europäischen Sprachen (`es`, `nl`, `pl`, `pt`, `sv`, `da`, `cs`) werden in [i18nConsistency.test.ts](frontend/tests/i18nConsistency.test.ts) und [catalogTranslations.test.tsx](frontend/tests/catalogTranslations.test.tsx) ohne Fallback geprüft (alle 66 Vitest-Tests bestanden, Produktionsbuild erfolgreich).
+
 ## P3 – Generatoren und Open-Source-Veröffentlichung
 
 - [ ] **Generierung reproduzierbar machen.** JSON-Schema validieren, Layoutänderungen separat anwenden und bei erneuter Generierung individuelle Änderungen schützen. Identische Eingaben müssen identische Ausgaben liefern.

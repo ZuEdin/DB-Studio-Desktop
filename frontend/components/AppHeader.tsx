@@ -443,14 +443,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
 
             <div className="h-4 w-px bg-slate-600 mx-1"></div>
             <LanguageSelector />
-            <div className="h-4 w-px bg-slate-600 mx-2"></div>
-            <button 
-                onClick={onExport} 
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-slate-700/50 hover:bg-blue-600/20 text-blue-400 hover:text-blue-300 transition-all border border-blue-500/30 hover:border-blue-400/50 font-semibold"
-            >
-                <Download size={14} />
-                {t('app.save_backup')}
-            </button>
         </div>
     </header>
   );

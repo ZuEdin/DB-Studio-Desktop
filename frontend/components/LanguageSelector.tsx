@@ -7,21 +7,33 @@ export const LanguageSelector: React.FC = () => {
   const { i18n } = useTranslation();
 
   const languages = [
-    { code: 'de', label: 'DE' },
-    { code: 'en', label: 'EN' },
-    { code: 'fr', label: 'FR' },
-    { code: 'it', label: 'IT' },
-    { code: 'no', label: 'NO' },
-    { code: 'bs', label: 'BS' },
+    { code: 'de', label: 'DE · Deutsch' },
+    { code: 'en', label: 'EN · English' },
+    { code: 'fr', label: 'FR · Français' },
+    { code: 'it', label: 'IT · Italiano' },
+    { code: 'es', label: 'ES · Español' },
+    { code: 'nl', label: 'NL · Nederlands' },
+    { code: 'pl', label: 'PL · Polski' },
+    { code: 'pt', label: 'PT · Português' },
+    { code: 'sv', label: 'SV · Svenska' },
+    { code: 'da', label: 'DA · Dansk' },
+    { code: 'cs', label: 'CS · Čeština' },
+    { code: 'tr', label: 'TR · Türkçe' },
+    { code: 'ja', label: 'JA · 日本語' },
+    { code: 'ko', label: 'KO · 한국어' },
+    { code: 'zh-CN', label: 'ZH · 中文' },
+    { code: 'uk', label: 'UK · Українська' },
+    { code: 'no', label: 'NO · Norsk' },
+    { code: 'bs', label: 'BiH/HR/SR' },
   ];
 
   return (
-    <div className="flex items-center gap-1 bg-slate-700 rounded px-2 py-0.5 ml-2">
-      <Globe size={12} className="text-slate-400" />
+    <div className="flex items-center gap-1.5 bg-slate-700/80 hover:bg-slate-700 rounded px-2.5 py-1 ml-1 border border-slate-600/60">
+      <Globe size={13} className="text-slate-300 shrink-0" />
       <select 
         value={i18n.resolvedLanguage || i18n.language} 
         onChange={(e) => i18n.changeLanguage(e.target.value)}
-        className="bg-transparent text-white text-[10px] font-bold outline-none cursor-pointer border-none"
+        className="bg-transparent text-white text-xs font-semibold outline-none cursor-pointer border-none pr-1"
       >
         {languages.map(lang => (
           <option key={lang.code} value={lang.code} className="text-slate-800">

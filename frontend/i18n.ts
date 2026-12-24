@@ -9,7 +9,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    supportedLngs: ['de', 'en', 'fr', 'it', 'bs', 'no'],
+    supportedLngs: ['de', 'en', 'fr', 'it', 'bs', 'no', 'es', 'nl', 'pl', 'pt', 'sv', 'da', 'cs', 'tr', 'ja', 'ko', 'zh-CN', 'uk'],
     nonExplicitSupportedLngs: true,
     fallbackLng: "de", // Default to German if lang not found
     interpolation: {
