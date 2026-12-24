@@ -61,3 +61,14 @@ DB Studio Pro ist eine **Local-First Desktop-Engineering-Suite**, aufgebaut als 
 - **Web-Frontends:** `React + Vite`, `Angular 19` (Standalone & Signals), `Vue 3 + Vite + Pinia`, `Blazor (Bootstrap 5 WASM)`, `MudBlazor (Material Design WASM)`.
 - **Desktop & Mobile Apps:** `.NET MAUI (Blazor Hybrid)`, `.NET MAUI Native (XAML)` für Windows, `Tauri v2` Desktop-Apps, `Electron`.
 - **CMS, Cloud & DACH:** `WordPress` Plugin/ACF/Gutenberg, `Strapi v5`, `Directus 10`, `Nextcloud App`, Docker Compose, CI/CD-Pipelines sowie DACH E-Invoicing (`ZUGFeRD`, `XRechnung`, `Swiss QR`).
+
+---
+
+## 4. Unterstützte Betriebssysteme & Plattform-Hinweise
+
+- **DB Studio Pro Desktop-App (Installer):**
+  - Das bereitgestellte Installationspaket (`.msi` via WiX) ist für **Windows (x64)** gebaut und getestet.
+  - **Linux & macOS:** Da die Anwendung auf **Tauri v2**, **Rust** und **React** basiert, kann der Quellcode grundsätzlich auch auf **macOS** (`.dmg` / `.app`) und **Linux** (`.deb` / `.AppImage`) kompiliert werden. Einzelne Systemfunktionen der Desktop-App (z. B. `winget`-Tool-Updates, Windows-Junctions im `Shared_Runtimes`-Pool, Windows-AD-Benutzererkennung und `.msi`-Bundling) sind jedoch Windows-spezifisch und unter Linux/macOS eingeschränkt bzw. nicht nativ getestet.
+- **Generierte Ziel-Projekte (Code-Export):**
+  - `.NET 10 / 11` APIs, `Blazor`, `MudBlazor`, `Node.js / Express`, `PHP / Laravel`, `Python / FastAPI`, `React`, `Angular`, `Vue` und `Tauri` sind **plattformübergreifend** auf **Windows, macOS und Linux** lauffähig.
+  - `.NET MAUI` / `MAUI Native` nutzt in den generierten `.csproj`-Dateien plattformabhängige Target-Frameworks (Windows-Desktop unter Windows; macOS/iOS/Android auf entsprechenden Build-Hosts).
