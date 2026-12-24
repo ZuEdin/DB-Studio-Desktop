@@ -134,6 +134,11 @@ export const RunnerWindowView: React.FC = () => {
     };
   }, [initialPort]);
 
+  const isNativeDesktopApp = useMemo(
+    () => /MAUI/i.test(`${progress.phase || ''} ${progress.message || ''}`),
+    [progress.phase, progress.message]
+  );
+
   const portConflictDetected = useMemo(() => {
     const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
     return /EADDRINUSE|address already in use/i.test(joined);
@@ -340,9 +345,55 @@ export const RunnerWindowView: React.FC = () => {
         </div>
       )}
 
-      {/* Hauptbereich: Live-App im Iframe ODER Build-Status-Karte */}
+      {/* Hauptbereich: Live-App im Iframe ODER Native-Desktop-Status / Build-Status-Karte */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {progress.ready ? (
+        {progress.ready && isNativeDesktopApp ? (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="max-w-lg w-full p-6 rounded-2xl bg-slate-900 border border-emerald-500/30 shadow-2xl space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center">
+                  <CheckCircle2 size={22} className="text-emerald-400" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-white">
+                    {progress.projectName} – .NET MAUI Desktop gestartet
+                  </h2>
+                  <p className="text-xs text-slate-400 font-mono truncate">{progress.targetDir}</p>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-200 space-y-1.5 leading-relaxed">
+                <p>
+                  Das native Windows-Fenster der <strong>.NET MAUI</strong>-Anwendung wird separat gestartet und öffnet sich automatisch auf dem Desktop.
+                </p>
+                <p className="text-slate-400">
+                  {progress.message}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {progress.port > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void openUrl(`http://localhost:${progress.port}/swagger`)}
+                    className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <ExternalLink size={13} />
+                    <span>Swagger / API öffnen (Port {progress.port})</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowLogs((v) => !v)}
+                  className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Terminal size={13} />
+                  <span>{showLogs ? 'Live-Logs ausblenden' : 'Live-Logs anzeigen'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : progress.ready ? (
           <iframe
             key={iframeKey}
             src={progress.url}

@@ -373,8 +373,8 @@ pub(super) fn spawn_project_runner_and_wait(
           target_dir,
           port,
           100,
-          "Bereit",
-          ".NET MAUI Desktop-App wurde gestartet.",
+          "MAUI Desktop gestartet",
+          "Die native .NET MAUI Desktop-App wurde in einem eigenen Windows-Fenster gestartet.",
           true,
           None,
         );
@@ -384,6 +384,7 @@ pub(super) fn spawn_project_runner_and_wait(
   }
 
   let port = primary_wait_port;
+  let is_maui_desktop = maui_app_dir.is_some();
 
   if open_window && runner_started {
     let app_wait = app.clone();
@@ -394,14 +395,22 @@ pub(super) fn spawn_project_runner_and_wait(
       for i in 0..120 {
         let pct = 70 + ((i.min(25) as u8));
         if std::net::TcpStream::connect(&addr).is_ok() {
+          let (ready_phase, ready_msg) = if is_maui_desktop {
+            (
+              "MAUI Desktop gestartet",
+              format!("Die native .NET MAUI Desktop-App wurde in einem eigenen Windows-Fenster gestartet (API-Backend: http://localhost:{port})."),
+            )
+          } else {
+            ("Bereit", format!("Anwendung läuft auf http://localhost:{port}"))
+          };
           emit_progress(
             &app_wait,
             &name_wait,
             &dir_wait,
             port,
             100,
-            "Bereit",
-            &format!("Anwendung läuft auf http://localhost:{port}"),
+            ready_phase,
+            &ready_msg,
             true,
             None,
           );
