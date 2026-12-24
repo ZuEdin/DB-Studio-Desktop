@@ -143,7 +143,7 @@ export const RunnerWindowView: React.FC = () => {
     if (/EADDRINUSE|address already in use/i.test(joined)) {
       return t('small_mod.runner.hint_port_in_use', { port: progress.port });
     }
-    if (/ENOENT|nicht gefunden|not recognized as an internal or external command/i.test(joined)) {
+    if (/(?:ENOENT|not recognized as an internal or external command|konnte nicht gefunden werden|ist entweder falsch geschrieben)/i.test(joined)) {
       return t('small_mod.runner.hint_runtime_missing');
     }
     if (/ERR_MODULE_NOT_FOUND|Failed to resolve import|Cannot find module/i.test(joined)) {

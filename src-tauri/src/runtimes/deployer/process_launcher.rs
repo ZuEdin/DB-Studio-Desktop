@@ -103,6 +103,10 @@ pub(super) fn spawn_project_runner_and_wait(
     }
   }
 
+  if blazor_client_dir.is_some() || maui_app_dir.is_some() {
+    frontend_dir = None;
+  }
+
   let has_separate_frontend = frontend_dir.is_some() || maui_app_dir.is_some();
 
   let mut laravel_dirs = Vec::new();

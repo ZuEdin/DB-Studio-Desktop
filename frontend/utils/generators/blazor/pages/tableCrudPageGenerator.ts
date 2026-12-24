@@ -80,7 +80,7 @@ export const generateTableCrudPages = (
       if (f.isPrimaryKey) {
         formFields += `                    <div class="mb-3">
                         <label class="form-label text-secondary small fw-bold">${propName} (Primärschlüssel)</label>
-                        <input type="text" class="form-control bg-light" value="@(string.IsNullOrEmpty(activeItem.${propName}?.ToString()) || activeItem.${propName}?.ToString() == "0" ? "Wird automatisch generiert" : activeItem.${propName}.ToString())" disabled />
+                        <input type="text" class="form-control bg-light" value="@(string.IsNullOrEmpty(Convert.ToString(activeItem.${propName})) || Convert.ToString(activeItem.${propName}) == "0" ? "Wird automatisch generiert" : Convert.ToString(activeItem.${propName}))" disabled />
                     </div>\n`;
       } else if (fkMatch) {
         const targetInfo = getFKTableInfo(fkMatch.targetTable);
