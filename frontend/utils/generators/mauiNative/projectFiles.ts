@@ -14,8 +14,8 @@ export const generateMauiNativeProjectFiles = (
   // 1. CSPROJ
   const csprojContent = `<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>${targetFramework}-android;${targetFramework}-ios;${targetFramework}-maccatalyst</TargetFrameworks>
-    <TargetFrameworks Condition="'$(MSBuildProjectExtension)' == '.csproj'">$(TargetFrameworks);${targetFramework}-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">${targetFramework}-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('windows'))">${targetFramework}-android;${targetFramework}-ios;${targetFramework}-maccatalyst</TargetFrameworks>
     <!-- Platforms: Android, iOS, Mac Catalyst, Windows -->
     <OutputType>Exe</OutputType>
     <RootNamespace>${namespace}</RootNamespace>

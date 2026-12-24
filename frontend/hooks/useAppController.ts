@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useProjectStore } from '../stores/useProjectStore';
 import { useUIStore } from '../stores/useUIStore';
 import { useGlobalShortcuts } from './useGlobalShortcuts';
@@ -186,10 +186,14 @@ export const useAppController = () => {
 
     await store.saveProject();
     ui.addToast('Projekt gespeichert.', 'success');
-    return { success: true };
+    handleRibbonActionRef.current = handleRibbonAction;
+
+  return { success: true };
   };
 
   useGlobalShortcuts({ activeObject, handleSave, handleSetView });
+
+  const handleRibbonActionRef = useRef<(action: string, payload?: any) => Promise<void>>(async () => {});
 
   useEffect(() => {
     const handleNavigate = (e: Event) => {
@@ -199,7 +203,7 @@ export const useAppController = () => {
     const handleShortcutRibbon = (e: Event) => {
       const customEvent = e as CustomEvent<{ action?: string; payload?: any }>;
       if (customEvent.detail?.action) {
-        void handleRibbonAction(customEvent.detail.action, customEvent.detail.payload);
+        void handleRibbonActionRef.current(customEvent.detail.action, customEvent.detail.payload);
       }
     };
     window.addEventListener('navigate-app-view', handleNavigate);
@@ -208,7 +212,7 @@ export const useAppController = () => {
       window.removeEventListener('navigate-app-view', handleNavigate);
       window.removeEventListener('dbstudio-ribbon-action', handleShortcutRibbon);
     };
-  }, [isDirty, activeObject]);
+  }, []);
 
   const { handleContextMenuAction } = useAppContextMenu({
     store,
@@ -404,6 +408,8 @@ export const useAppController = () => {
       void store.saveProject().then(() => ui.addToast('Integrationen gespeichert.'));
     }
   };
+
+  handleRibbonActionRef.current = handleRibbonAction;
 
   return {
     db: {

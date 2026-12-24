@@ -266,20 +266,23 @@ pub fn run() {
       Ok(())
     })
     .on_window_event(|window, event| {
-      if matches!(event, tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed)
-        && window.label() == "main"
-      {
-        let app = window.app_handle();
-        ops::process_manager::stop_all_runners(app);
-        network::lan_server::stop_lan_server_internal(app);
-        system::sidecar::stop_sidecar_internal(app);
-        for (label, w) in app.webview_windows() {
-          if label != "main" {
-            let _ = w.destroy();
+      if matches!(event, tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed) {
+        let label = window.label();
+        if label == "dbstudio_local_runner" {
+          ops::process_manager::stop_all_runners(window.app_handle());
+        } else if label == "main" {
+          let app = window.app_handle();
+          ops::process_manager::stop_all_runners(app);
+          network::lan_server::stop_lan_server_internal(app);
+          system::sidecar::stop_sidecar_internal(app);
+          for (label, w) in app.webview_windows() {
+            if label != "main" {
+              let _ = w.destroy();
+            }
           }
-        }
-        if matches!(event, tauri::WindowEvent::Destroyed) {
-          app.exit(0);
+          if matches!(event, tauri::WindowEvent::Destroyed) {
+            app.exit(0);
+          }
         }
       }
     })

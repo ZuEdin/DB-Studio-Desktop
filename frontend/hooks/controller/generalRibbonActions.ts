@@ -14,6 +14,7 @@ import {
 } from '../../services/localOpsService';
 import { getApiUrl } from '../../stores/useConfigStore';
 import { getAuthHeaders } from '../../stores/useAuthStore';
+import { useProjectStore } from '../../stores/useProjectStore';
 
 export interface GeneralActionContext {
   action: string;
@@ -252,7 +253,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
 
     case 'reveal_deploy_dir': {
       if (!isTauriRuntime()) return true;
-      const dir = store.backendConfig.localDeployDir;
+      const dir = useProjectStore.getState().backendConfig.localDeployDir;
       if (!dir) {
         ui.addToast('Noch kein Zielordner konfiguriert.', 'info');
         return true;
@@ -266,14 +267,22 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
     }
 
     case 'deploy_to_bridge_clean': {
+      const liveStore = useProjectStore.getState();
       if (isTauriRuntime()) {
-        await createAutoPreActionBackup(store, 'vor_clean_rebuild');
+        await createAutoPreActionBackup(liveStore, 'vor_clean_rebuild');
       }
-      if (isTauriRuntime() && store.backendConfig.localDeployDir) {
+      if (isTauriRuntime() && liveStore.backendConfig.localDeployDir) {
         try {
-          const port = store.backendConfig.frontendPort || store.backendConfig.port || 5173;
-          await stopLocalRunner(`runner_${port}`).catch(() => false);
-          await cleanLocalDeployDir(store.backendConfig.localDeployDir);
+          const port = liveStore.backendConfig.frontendPort || liveStore.backendConfig.port || 5173;
+          const bePort = liveStore.backendConfig.port || 5000;
+          await Promise.all([
+            stopLocalRunner(`runner_${port}`).catch(() => false),
+            stopLocalRunner(`runner_${bePort}`).catch(() => false),
+            stopLocalRunner(`runner_be_${bePort}`).catch(() => false),
+            stopLocalRunner(`runner_maui_${port}`).catch(() => false),
+            stopLocalRunner(`runner_maui_${bePort}`).catch(() => false),
+          ]);
+          await cleanLocalDeployDir(liveStore.backendConfig.localDeployDir);
           ui.addToast('Vorher-Backup erstellt & Zielordner gesäubert – starte Clean Rebuild...', 'info');
         } catch (err: any) {
           ui.addToast(`Clean Rebuild Hinweis: ${err?.message || err}`, 'warning');
@@ -284,9 +293,10 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
 
     case 'deploy_to_bridge': {
       const bridgeStore = useBridgeStore.getState();
+      const liveStore = useProjectStore.getState();
 
       if (isTauriRuntime()) {
-        let targetDir = store.backendConfig.localDeployDir;
+        let targetDir = liveStore.backendConfig.localDeployDir;
         if (!targetDir) {
           try {
             const { open } = await import('@tauri-apps/plugin-dialog');
@@ -303,8 +313,8 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
               ui.addToast('Hinweis: Dieser Ordner liegt in OneDrive – ein rein lokaler Pfad (z. B. C:\\Projekte) verhindert File-Locking beim Build.', 'warning');
             }
             targetDir = selected;
-            store.setBackendConfig({ ...store.backendConfig, localDeployDir: targetDir });
-            await store.saveProject();
+            liveStore.setBackendConfig({ ...liveStore.backendConfig, localDeployDir: targetDir });
+            await liveStore.saveProject();
           } catch (err: any) {
             ui.addToast(`Ordnerauswahl fehlgeschlagen: ${err?.message || err}`, 'error');
             return true;
@@ -314,53 +324,59 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
         ui.addToast(`Generiere & starte in ${targetDir}...`, 'info');
         try {
           const macros = getSavedMacros();
-          const cleanProjectName = sanitizeProjectName(store.projectName || 'MyProject');
+          const latestStore = useProjectStore.getState();
+          const cleanProjectName = sanitizeProjectName(latestStore.projectName || 'MyProject');
           let files = generateBackendCode(
-            store.tables,
-            store.relationships,
-            store.queries,
-            store.backendConfig,
-            store.forms,
-            store.reports,
-            store.pages,
-            store.customComponents,
+            latestStore.tables,
+            latestStore.relationships,
+            latestStore.queries,
+            latestStore.backendConfig,
+            latestStore.forms,
+            latestStore.reports,
+            latestStore.pages,
+            latestStore.customComponents,
             macros
           );
-          if (store.backendConfig.deploymentConfig) {
+          if (latestStore.backendConfig.deploymentConfig) {
             const deployFiles = generateDeploymentScripts(
-              store.backendConfig,
+              latestStore.backendConfig,
               `Backend/${cleanProjectName}`,
-              store.tables,
-              store.relationships,
-              store.queries
+              latestStore.tables,
+              latestStore.relationships,
+              latestStore.queries
             );
             files = [...files, ...deployFiles];
           }
 
+          const fw = latestStore.backendConfig.frontendFramework;
           const isTauriStack =
-            store.backendConfig.frontendFramework === 'tauri' ||
-            (store.backendConfig.language as string) === 'tauri';
+            fw === 'tauri' ||
+            (latestStore.backendConfig.language as string) === 'tauri';
           const stack = isTauriStack
             ? 'tauri-desktop'
-            : store.backendConfig.frontendFramework === 'react'
+            : fw === 'react'
               ? 'react-vite'
-              : store.backendConfig.language === 'nodejs'
-                ? 'node-express'
-                : store.backendConfig.language === 'dotnet'
-                  ? 'dotnet-ef'
-                  : 'react-vite';
+              : fw === 'vue'
+                ? 'vue-vite'
+                : fw === 'angular' || fw === 'angular-modern'
+                  ? 'angular-app'
+                  : latestStore.backendConfig.language === 'dotnet' || ['blazor', 'mudblazor', 'maui', 'maui-native'].includes(fw)
+                    ? 'dotnet-ef'
+                    : latestStore.backendConfig.language === 'nodejs'
+                      ? 'node-express'
+                      : 'react-vite';
           const port =
-            stack === 'react-vite' || stack === 'tauri-desktop'
-              ? store.backendConfig.frontendPort || 5174
-              : store.backendConfig.port || 5000;
+            ['react-vite', 'vue-vite', 'angular-app', 'tauri-desktop'].includes(stack)
+              ? latestStore.backendConfig.frontendPort || 5174
+              : latestStore.backendConfig.port || 5000;
 
           const res = await deployAndRunLocalProject({
             targetDir,
-            projectName: store.projectName || cleanProjectName,
+            projectName: latestStore.projectName || cleanProjectName,
             files: files.map((f: any) => ({ path: f.path, content: f.content })),
             stack,
             port,
-            backendPort: store.backendConfig.port || 5000,
+            backendPort: latestStore.backendConfig.port || 5000,
             openWindow: true,
           });
 

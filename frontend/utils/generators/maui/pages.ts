@@ -122,10 +122,10 @@ export const generateMauiPages = (
               // Edit inputs based on type
               if (f.type === 'BOOLEAN') {
                   formFields += `                    <div class="mb-3 form-check">
-                        <InputCheckbox id="${f.name}" class="form-check-input" @bind-Value="activeItem.${propName}" />
+                        <input type="checkbox" id="${f.name}" class="form-check-input" @bind="activeItem.${propName}" />
                         <label for="${f.name}" class="form-check-label">${propName}</label>
                     </div>\n`;
-              } else if (f.type === 'INTEGER' || f.type === 'DOUBLE' || f.type === 'DECIMAL') {
+              } else if (f.type === 'INTEGER' || f.type === 'NUMBER' || f.type === 'AUTOINCREMENT' || f.type === 'DOUBLE' || f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'CURRENCY') {
                   formFields += `                    <div class="mb-3">
                         <label class="form-label">${propName}</label>
                         <InputNumber class="form-control" @bind-Value="activeItem.${propName}" />
