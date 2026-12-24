@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   HelpCircle,
   Cpu,
+  FileText,
 } from 'lucide-react';
 
 export type SectionView =
@@ -15,7 +16,8 @@ export type SectionView =
   | 'databases'
   | 'codegen'
   | 'dach_security'
-  | 'faq';
+  | 'faq'
+  | 'license';
 
 interface UeberDbStudioHeaderProps {
   activeSection: SectionView;
@@ -58,6 +60,12 @@ const TABS: Array<{
     icon: <HelpCircle size={14} />,
     activeClass: 'bg-purple-600 text-white shadow-xs',
   },
+  {
+    id: 'license',
+    label: 'Lizenz & Grundlage',
+    icon: <FileText size={14} />,
+    activeClass: 'bg-rose-600 text-white shadow-xs',
+  },
 ];
 
 export const UeberDbStudioHeader: React.FC<UeberDbStudioHeaderProps> = ({
@@ -72,6 +80,7 @@ export const UeberDbStudioHeader: React.FC<UeberDbStudioHeaderProps> = ({
     codegen: t('backstage.about_header.tab_codegen'),
     dach_security: t('backstage.about_header.tab_dach_security'),
     faq: t('backstage.about_header.tab_faq'),
+    license: 'Lizenz & Grundlage',
   };
 
   return (

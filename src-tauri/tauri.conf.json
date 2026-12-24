@@ -29,6 +29,10 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "licenseFile": "../LICENSE.md",
+    "resources": [
+      "../LICENSE.md"
+    ],
     "fileAssociations": [
       {
         "ext": ["dbsp"],

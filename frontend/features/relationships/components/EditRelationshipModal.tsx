@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Relationship, Table, Field, ReferentialAction } from '../../../types/index';
+import { areFieldTypesCompatibleForRelationship } from '../../../utils/relationshipValidation';
 import { X, ShieldAlert, AlertTriangle } from 'lucide-react';
 
 interface EditRelationshipModalProps {
@@ -35,10 +36,13 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
   const toField = toTable?.fields.find(f => f.id === toFieldId);
   const relationshipType = fromField?.isPrimaryKey && toField?.isPrimaryKey ? '1:1' : '1:n';
 
-  // VALIDATION: Types must match
-  const typesMatch = fromField && toField ? fromField.type === toField.type : true;
+  // VALIDATION: Types must be compatible (e.g. never INTEGER <-> VARCHAR)
+  const typesMatch = fromField && toField
+    ? areFieldTypesCompatibleForRelationship(fromField.type, toField.type)
+    : false;
 
   const handleSave = () => {
+    if (!typesMatch) return;
     onSave({
       ...relationship,
       fromTableId,
@@ -171,12 +175,21 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
         </div>
 
         <div className="flex justify-end gap-3 p-4 bg-slate-50 border-t border-slate-200">
+          {!typesMatch && (
+            <div className="flex-1 flex items-center gap-2 text-xs font-semibold text-rose-600">
+              <AlertTriangle size={14} className="shrink-0" />
+              <span>
+                Inkompatible Datentypen ({fromField?.type || '?'} ↔ {toField?.type || '?'}): Speichern gesperrt.
+              </span>
+            </div>
+          )}
           <button onClick={onClose} className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded text-sm">
             {t('relationships.edit_modal.cancel')}
           </button>
           <button 
-            onClick={handleSave} 
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-semibold"
+            onClick={handleSave}
+            disabled={!typesMatch}
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white px-4 py-2 rounded text-sm font-semibold"
           >
             {t('relationships.edit_modal.save')}
           </button>

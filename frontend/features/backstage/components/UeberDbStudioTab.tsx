@@ -8,6 +8,7 @@ import { DatabasesAndDriversSection } from './about/DatabasesAndDriversSection';
 import { CodegenAndDevopsSection } from './about/CodegenAndDevopsSection';
 import { DachAndSecuritySection } from './about/DachAndSecuritySection';
 import { FaqAndTechStackSection } from './about/FaqAndTechStackSection';
+import { LicenseAndArchitectureSection } from './about/LicenseAndArchitectureSection';
 
 interface UeberDbStudioTabProps {
   onOpenNewModal?: () => void;
@@ -58,6 +59,7 @@ export const UeberDbStudioTab: React.FC<UeberDbStudioTabProps> = ({ onOpenNewMod
         {activeSection === 'codegen' && <CodegenAndDevopsSection />}
         {activeSection === 'dach_security' && <DachAndSecuritySection />}
         {activeSection === 'faq' && <FaqAndTechStackSection />}
+        {activeSection === 'license' && <LicenseAndArchitectureSection />}
       </div>
     </div>
   );

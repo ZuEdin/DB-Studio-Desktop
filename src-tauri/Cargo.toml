@@ -2,8 +2,8 @@
 name = "app"
 version = "0.1.0"
 description = "A Tauri App"
-authors = ["you"]
-license = ""
+authors = ["EdinZubovic"]
+license-file = "../LICENSE.md"
 repository = ""
 edition = "2024"
 rust-version = "1.92"

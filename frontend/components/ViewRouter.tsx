@@ -2,6 +2,8 @@
 import React, { Suspense, useEffect } from 'react';
 import { ViewType, Table, Query, Report, Form, Relationship, SelectQuery, BackendConfig, TableNode, Chart, Workflow, EnvironmentConfig, CustomPage } from '../types/index';
 import { PluginPanelView } from './plugins/PluginPanelView';
+import { areFieldTypesCompatibleForRelationship } from '../utils/relationshipValidation';
+import { useUIStore } from '../stores/useUIStore';
 import {
   WelcomeView,
   AppInfoView,
@@ -129,6 +131,14 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
         if (!fromTable || !toTable) return;
         const fromField = fromTable.fields.find(f => f.id === f1);
         const toField = toTable.fields.find(f => f.id === f2);
+        if (!fromField || !toField) return;
+        if (!areFieldTypesCompatibleForRelationship(fromField.type, toField.type)) {
+          useUIStore.getState().addToast(
+            `Beziehung blockiert: Inkompatible Datentypen (${fromTable.name}.${fromField.name} [${fromField.type}] ↔ ${toTable.name}.${toField.name} [${toField.type}]).`,
+            'error'
+          );
+          return;
+        }
         const type = fromField?.isPrimaryKey && !toField?.isPrimaryKey ? '1:n' : '1:1';
         const newRel: Relationship = { id: crypto.randomUUID(), fromTableId: t1, fromFieldId: f1, toTableId: t2, toFieldId: f2, type: type, referentialIntegrity: true };
         const currentRels = Array.isArray(relationships) ? relationships : [];
