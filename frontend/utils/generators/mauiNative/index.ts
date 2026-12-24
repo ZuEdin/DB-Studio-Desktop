@@ -33,7 +33,7 @@ export const generateMauiNative = (
     ...generateMauiNativeModels(tables, namespace, root),
     
     // Views
-    ...generateMauiNativeViews(tables, config, namespace, root)
+    ...generateMauiNativeViews(tables, config, namespace, root, queries, reports, relationships)
   ];
 
   return files;

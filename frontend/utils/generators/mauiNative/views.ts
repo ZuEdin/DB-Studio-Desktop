@@ -1,13 +1,18 @@
-import { Table, BackendConfig, VirtualFile } from '../../../types/index';
+import { Table, BackendConfig, VirtualFile, Query, SelectQuery, Report, Relationship } from '../../../types/index';
 import { toPascalCase, toCamelCase, resolveType } from '../common';
+import { executeSelectQuery } from '../../../features/queries/utils/queryExecution';
 
 export const generateMauiNativeViews = (
   tables: Table[],
   config: BackendConfig,
   namespace: string,
-  root: string
+  root: string,
+  queries: Query[] = [],
+  reports: Report[] = [],
+  relationships: Relationship[] = []
 ): VirtualFile[] => {
   const files: VirtualFile[] = [];
+  const selectQueries = (queries || []).filter((q): q is SelectQuery => q.type === 'SELECT');
 
   // 1. AppShell.xaml & AppShell.xaml.cs
   const shellItems = tables.map(t => {
@@ -41,6 +46,14 @@ export const generateMauiNativeViews = (
         Route="dashboard" />
 
 ${shellItems}
+${selectQueries.length > 0 ? `    <ShellContent
+        Title="Abfragen"
+        ContentTemplate="{DataTemplate views:QueriesPage}"
+        Route="queries" />` : ''}
+${reports.length > 0 ? `    <ShellContent
+        Title="Berichte"
+        ContentTemplate="{DataTemplate views:ReportsPage}"
+        Route="reports" />` : ''}
 
 </Shell>`;
 
@@ -212,13 +225,18 @@ namespace ${namespace}.Views
                 <CheckBox x:Name="Chk${propName}" />
                 <Label Text="${propName}" VerticalOptions="Center" />
             </HorizontalStackLayout>\n`;
-                  loadFields += `            Chk${propName}.IsChecked = Item != null && Item.${propName};\n`;
+                  loadFields += `            Chk${propName}.IsChecked = Item != null && (Item.${propName} == true);\n`;
                   saveBindings += `            Item.${propName} = Chk${propName}.IsChecked;\n`;
-              } else if (f.type === 'INTEGER' || f.type === 'DOUBLE' || f.type === 'DECIMAL') {
+              } else if (f.type === 'INTEGER' || f.type === 'NUMBER' || f.type === 'AUTOINCREMENT' || f.type === 'DOUBLE' || f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'CURRENCY') {
+                  const csType = resolveType(f, 'csharp');
                   entryInputs += `            <Label Text="${propName}" FontSize="12" TextColor="Gray" />
             <Entry x:Name="Txt${propName}" Keyboard="Numeric" Margin="0,0,0,15" />\n`;
-                  loadFields += `            Txt${propName}.Text = Item != null ? Item.${propName}.ToString() : "0";\n`;
-                  saveBindings += `            Item.${propName} = ${resolveType(f, 'csharp')}.Parse(Txt${propName}.Text ?? "0");\n`;
+                  loadFields += `            Txt${propName}.Text = Item != null ? (Convert.ToString(Item.${propName}) ?? "0") : "0";\n`;
+                  if (csType === 'string') {
+                      saveBindings += `            Item.${propName} = Txt${propName}.Text ?? "";\n`;
+                  } else {
+                      saveBindings += `            Item.${propName} = ${csType}.TryParse(Txt${propName}.Text, out var parsed${propName}) ? parsed${propName} : 0;\n`;
+                  }
               } else if (f.type === 'DATE' || f.type === 'DATETIME') {
                   entryInputs += `            <Label Text="${propName}" FontSize="12" TextColor="Gray" />
             <DatePicker x:Name="Dp${propName}" Margin="0,0,0,15" />\n`;
@@ -447,6 +465,329 @@ ${saveBindings}
       files.push({ name: `${className}DetailPage.xaml`, path: `${root}/Views/${className}DetailPage.xaml`, content: detailXaml, language: 'xml' });
       files.push({ name: `${className}DetailPage.xaml.cs`, path: `${root}/Views/${className}DetailPage.xaml.cs`, content: detailCs, language: 'csharp' });
   });
+
+  // 4. QueriesPage (Abfragen)
+  if (selectQueries.length > 0) {
+    const queryEntries = selectQueries.map(q => {
+      const route = toCamelCase(q.name);
+      let rows: any[] = [];
+      try {
+        rows = executeSelectQuery(q, tables, relationships) || [];
+      } catch {
+        rows = [];
+      }
+      const jsonEscaped = JSON.stringify(rows).replace(/"/g, '""');
+      return `            { "${q.name.replace(/"/g, '\\"')}", ("${route}", @"${jsonEscaped}") }`;
+    }).join(',\n');
+
+    const queriesXaml = `<ContentPage
+    x:Class="${namespace}.Views.QueriesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Abfragen"
+    BackgroundColor="#F4F6F9">
+
+    <Grid RowDefinitions="Auto, *">
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15" StrokeThickness="0">
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                    <Label Grid.Column="0" Text="Abfragen (Queries)" FontSize="20" FontAttributes="Bold" TextColor="#512BD4" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="CSV Export" Clicked="OnExportCsvClicked" BackgroundColor="#059669" TextColor="White" HeightRequest="38" />
+                    <Button Grid.Column="2" Text="Aktualisieren" Clicked="OnRefreshClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="38" />
+                </Grid>
+                <Picker x:Name="QueryPicker" Title="Abfrage auswählen..." SelectedIndexChanged="OnQueryChanged" />
+                <Label x:Name="StatusLabel" Text="" FontSize="12" TextColor="Gray" />
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView Grid.Row="1" x:Name="ResultsView" Margin="15">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border StrokeShape="RoundRectangle 8" BackgroundColor="White" Padding="12" Margin="0,0,0,8" StrokeThickness="1" Stroke="#E2E8F0">
+                        <Label Text="{Binding Summary}" FontSize="13" TextColor="#1E293B" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>`;
+
+    const queriesCs = `using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Maui.Controls;
+using ${namespace}.Services;
+
+namespace ${namespace}.Views
+{
+    public class QueryRowDisplay
+    {
+        public string Summary { get; set; } = "";
+        public Dictionary<string, object?> Raw { get; set; } = new();
+    }
+
+    public partial class QueriesPage : ContentPage
+    {
+        private readonly StorageServiceManager _storageManager;
+        private readonly Dictionary<string, (string Route, string FallbackJson)> _queries = new()
+        {
+${queryEntries}
+        };
+        private ObservableCollection<QueryRowDisplay> _rows = new();
+
+        public QueriesPage()
+        {
+            InitializeComponent();
+            _storageManager = App.Current?.Handler?.MauiContext?.Services.GetService<StorageServiceManager>()!;
+            ResultsView.ItemsSource = _rows;
+            foreach (var name in _queries.Keys)
+            {
+                QueryPicker.Items.Add(name);
+            }
+            if (QueryPicker.Items.Count > 0)
+            {
+                QueryPicker.SelectedIndex = 0;
+            }
+        }
+
+        private async void OnQueryChanged(object? sender, EventArgs e) => await LoadSelectedQuery();
+        private async void OnRefreshClicked(object? sender, EventArgs e) => await LoadSelectedQuery();
+
+        private async System.Threading.Tasks.Task LoadSelectedQuery()
+        {
+            if (QueryPicker.SelectedItem is not string name || !_queries.TryGetValue(name, out var info)) return;
+            _rows.Clear();
+            List<Dictionary<string, object?>>? list = null;
+
+            if (_storageManager != null && _storageManager.CurrentService is ApiService)
+            {
+                try
+                {
+                    using var client = new HttpClient { BaseAddress = new Uri("http://localhost:${config.port || 5000}/api/") };
+                    var resp = await client.GetAsync($"queries/{info.Route}?page=1&pageSize=200");
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        var json = await resp.Content.ReadAsStringAsync();
+                        using var doc = JsonDocument.Parse(json);
+                        var arrEl = doc.RootElement.ValueKind == JsonValueKind.Array
+                            ? doc.RootElement
+                            : (doc.RootElement.TryGetProperty("data", out var d) ? d : default);
+                        if (arrEl.ValueKind == JsonValueKind.Array)
+                        {
+                            list = JsonSerializer.Deserialize<List<Dictionary<string, object?>>>(arrEl.GetRawText());
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            if (list == null)
+            {
+                try
+                {
+                    list = JsonSerializer.Deserialize<List<Dictionary<string, object?>>>(info.FallbackJson);
+                }
+                catch
+                {
+                    list = new();
+                }
+            }
+
+            foreach (var row in list ?? new())
+            {
+                var summary = string.Join("  |  ", row.Select(kv => $"{kv.Key}: {kv.Value}"));
+                _rows.Add(new QueryRowDisplay { Summary = summary, Raw = row });
+            }
+            StatusLabel.Text = $"{_rows.Count} Datensätze geladen";
+        }
+
+        private async void OnExportCsvClicked(object? sender, EventArgs e)
+        {
+            if (_rows.Count == 0) return;
+            var cols = _rows[0].Raw.Keys.ToList();
+            var sb = new StringBuilder();
+            sb.AppendLine(string.Join(";", cols));
+            foreach (var r in _rows)
+            {
+                sb.AppendLine(string.Join(";", cols.Select(c => $"\\"{Convert.ToString(r.Raw.GetValueOrDefault(c))?.Replace("\\"", "\\"\\"")}\\"")));
+            }
+            var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            Directory.CreateDirectory(downloads);
+            var filePath = Path.Combine(downloads, $"abfrage_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
+            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
+            await DisplayAlertAsync("CSV Export", $"Gespeichert unter:\\n{filePath}", "OK");
+        }
+    }
+}`;
+
+    files.push({ name: 'QueriesPage.xaml', path: `${root}/Views/QueriesPage.xaml`, content: queriesXaml, language: 'xml' });
+    files.push({ name: 'QueriesPage.xaml.cs', path: `${root}/Views/QueriesPage.xaml.cs`, content: queriesCs, language: 'csharp' });
+  }
+
+  // 5. ReportsPage (Berichte)
+  if (reports.length > 0) {
+    const reportEntries = reports.map(r => {
+      const srcTable = tables.find(t => t.id === r.sourceId);
+      const srcName = srcTable ? srcTable.name : (tables[0]?.name || 'Data');
+      const srcRoute = toCamelCase(srcName);
+      const seedRows = Array.isArray(srcTable?.rows) ? srcTable!.rows : (Array.isArray((srcTable as any)?.data) ? (srcTable as any).data : []);
+      const jsonEscaped = JSON.stringify(seedRows).replace(/"/g, '""');
+      return `            { "${r.name.replace(/"/g, '\\"')}", ("${srcName}", "${srcRoute}", @"${jsonEscaped}") }`;
+    }).join(',\n');
+
+    const reportsXaml = `<ContentPage
+    x:Class="${namespace}.Views.ReportsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Berichte"
+    BackgroundColor="#F4F6F9">
+
+    <Grid RowDefinitions="Auto, *">
+        <Border Grid.Row="0" BackgroundColor="White" Padding="15" StrokeThickness="0">
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
+                    <Label Grid.Column="0" Text="Berichte (Reports)" FontSize="20" FontAttributes="Bold" TextColor="#512BD4" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="CSV Export" Clicked="OnExportCsvClicked" BackgroundColor="#059669" TextColor="White" HeightRequest="38" />
+                    <Button Grid.Column="2" Text="Aktualisieren" Clicked="OnRefreshClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="38" />
+                </Grid>
+                <Picker x:Name="ReportPicker" Title="Bericht auswählen..." SelectedIndexChanged="OnReportChanged" />
+                <Label x:Name="SummaryLabel" Text="" FontSize="12" TextColor="Gray" />
+            </VerticalStackLayout>
+        </Border>
+
+        <CollectionView Grid.Row="1" x:Name="ReportRowsView" Margin="15">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border StrokeShape="RoundRectangle 8" BackgroundColor="White" Padding="12" Margin="0,0,0,8" StrokeThickness="1" Stroke="#E2E8F0">
+                        <Label Text="{Binding Summary}" FontSize="13" TextColor="#1E293B" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>`;
+
+    const reportsCs = `using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Maui.Controls;
+using ${namespace}.Services;
+
+namespace ${namespace}.Views
+{
+    public class ReportRowDisplay
+    {
+        public string Summary { get; set; } = "";
+        public Dictionary<string, object?> Raw { get; set; } = new();
+    }
+
+    public partial class ReportsPage : ContentPage
+    {
+        private readonly StorageServiceManager _storageManager;
+        private readonly Dictionary<string, (string TableName, string Route, string FallbackJson)> _reports = new()
+        {
+${reportEntries}
+        };
+        private ObservableCollection<ReportRowDisplay> _rows = new();
+
+        public ReportsPage()
+        {
+            InitializeComponent();
+            _storageManager = App.Current?.Handler?.MauiContext?.Services.GetService<StorageServiceManager>()!;
+            ReportRowsView.ItemsSource = _rows;
+            foreach (var name in _reports.Keys)
+            {
+                ReportPicker.Items.Add(name);
+            }
+            if (ReportPicker.Items.Count > 0)
+            {
+                ReportPicker.SelectedIndex = 0;
+            }
+        }
+
+        private async void OnReportChanged(object? sender, EventArgs e) => await LoadSelectedReport();
+        private async void OnRefreshClicked(object? sender, EventArgs e) => await LoadSelectedReport();
+
+        private async System.Threading.Tasks.Task LoadSelectedReport()
+        {
+            if (ReportPicker.SelectedItem is not string name || !_reports.TryGetValue(name, out var info)) return;
+            _rows.Clear();
+            List<Dictionary<string, object?>>? list = null;
+
+            if (_storageManager != null && _storageManager.CurrentService is ApiService)
+            {
+                try
+                {
+                    using var client = new HttpClient { BaseAddress = new Uri("http://localhost:${config.port || 5000}/api/") };
+                    var resp = await client.GetAsync($"{info.Route}?page=1&pageSize=200");
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        var json = await resp.Content.ReadAsStringAsync();
+                        using var doc = JsonDocument.Parse(json);
+                        var arrEl = doc.RootElement.ValueKind == JsonValueKind.Array
+                            ? doc.RootElement
+                            : (doc.RootElement.TryGetProperty("data", out var d) ? d : default);
+                        if (arrEl.ValueKind == JsonValueKind.Array)
+                        {
+                            list = JsonSerializer.Deserialize<List<Dictionary<string, object?>>>(arrEl.GetRawText());
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            if (list == null)
+            {
+                try
+                {
+                    list = JsonSerializer.Deserialize<List<Dictionary<string, object?>>>(info.FallbackJson);
+                }
+                catch
+                {
+                    list = new();
+                }
+            }
+
+            foreach (var row in list ?? new())
+            {
+                var summary = string.Join("  |  ", row.Select(kv => $"{kv.Key}: {kv.Value}"));
+                _rows.Add(new ReportRowDisplay { Summary = summary, Raw = row });
+            }
+            SummaryLabel.Text = $"Bericht '{name}' · {_rows.Count} Datensätze";
+        }
+
+        private async void OnExportCsvClicked(object? sender, EventArgs e)
+        {
+            if (_rows.Count == 0) return;
+            var cols = _rows[0].Raw.Keys.ToList();
+            var sb = new StringBuilder();
+            sb.AppendLine(string.Join(";", cols));
+            foreach (var r in _rows)
+            {
+                sb.AppendLine(string.Join(";", cols.Select(c => $"\\"{Convert.ToString(r.Raw.GetValueOrDefault(c))?.Replace("\\"", "\\"\\"")}\\"")));
+            }
+            var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            Directory.CreateDirectory(downloads);
+            var filePath = Path.Combine(downloads, $"bericht_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
+            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
+            await DisplayAlertAsync("CSV Export", $"Gespeichert unter:\\n{filePath}", "OK");
+        }
+    }
+}`;
+
+    files.push({ name: 'ReportsPage.xaml', path: `${root}/Views/ReportsPage.xaml`, content: reportsXaml, language: 'xml' });
+    files.push({ name: 'ReportsPage.xaml.cs', path: `${root}/Views/ReportsPage.xaml.cs`, content: reportsCs, language: 'csharp' });
+  }
 
   return files;
 };
