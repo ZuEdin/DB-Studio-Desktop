@@ -81,10 +81,10 @@ export const ERDiagramTab: React.FC<ERDiagramTabProps> = ({ onAction }) => {
           <button
             onClick={() => triggerAction('auto_layout_tb')}
             className="flex items-center gap-1.5 px-2 py-1 rounded text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors text-left font-medium cursor-pointer"
-            title="Hierarchische Top-Down Anordnung (Dagre DAG Layout)"
+            title="Hierarchische Oben-nach-Unten Anordnung (Dagre DAG Layout)"
           >
             <ArrowDown size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="truncate">Top-Down Layout</span>
+            <span className="truncate">Oben-Unten-Layout</span>
           </button>
           <button
             onClick={() => triggerAction('auto_layout_lr')}
@@ -92,7 +92,7 @@ export const ERDiagramTab: React.FC<ERDiagramTabProps> = ({ onAction }) => {
             title="Hierarchische Links-nach-Rechts Anordnung"
           >
             <ArrowRight size={13} className="text-cyan-600 dark:text-cyan-400 shrink-0" />
-            <span className="truncate">Left-Right Layout</span>
+            <span className="truncate">Links-Rechts-Layout</span>
           </button>
           <button
             onClick={() => triggerAction('layout_physics')}
@@ -148,7 +148,7 @@ export const ERDiagramTab: React.FC<ERDiagramTabProps> = ({ onAction }) => {
               }`}
               title="Krähenfuß-Notation (IE Crow's Foot)"
             >
-              Crow's Foot
+              Krähenfuß
             </button>
             <button
               onClick={() => setNotationStyle('uml')}
@@ -198,7 +198,7 @@ export const ERDiagramTab: React.FC<ERDiagramTabProps> = ({ onAction }) => {
             title="Minimap Übersichtskarte umschalten"
           >
             <MapPin size={13} className={showMinimap ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'} />
-            <span className="truncate">Minimap</span>
+            <span className="truncate">Übersichtskarte</span>
           </button>
         </div>
 
@@ -280,7 +280,7 @@ export const ERDiagramTab: React.FC<ERDiagramTabProps> = ({ onAction }) => {
             <Activity size={16} />
             <span className="font-extrabold text-sm">{linterScore}%</span>
           </div>
-          <span className="text-[11px] font-bold text-center leading-tight">Health Check</span>
+          <span className="text-[11px] font-bold text-center leading-tight">Schema-Prüfung</span>
           <span className="text-[9px] opacity-80 mt-0.5">{linterIssuesCount} {linterIssuesCount === 1 ? 'Meldung' : 'Meldungen'}</span>
         </button>
 
@@ -308,7 +308,7 @@ export const ERDiagramTab: React.FC<ERDiagramTabProps> = ({ onAction }) => {
       <RibbonGroup label="Synthese & Export" isLast>
         <RibbonButton
           icon={<Sparkles className="text-purple-600 dark:text-purple-400" />}
-          label="Mock-Daten"
+          label="Testdaten"
           onClick={() => setIsMockDataModalOpen(true)}
           size="large"
           title="Synthetische, graph-konsistente Testdaten generieren"
@@ -316,7 +316,7 @@ export const ERDiagramTab: React.FC<ERDiagramTabProps> = ({ onAction }) => {
 
         <RibbonButton
           icon={<BookOpen className="text-cyan-600 dark:text-cyan-400" />}
-          label="Data Dictionary"
+          label="Daten-Lexikon"
           onClick={() => setIsDataDictionaryModalOpen(true)}
           size="large"
           title="Technische Dokumentation (Markdown, Prisma, TypeSpec) generieren"

@@ -17,3 +17,22 @@
 - [x] **Angular- & Vue-Parität für Tauri-Offline-Modus & Exports:**
   - `save_export_file`-Anbindung (XLSX/PDF direkt in `Downloads` statt blockiertem WebView2-Blob-Download) auch in den Angular- und Vue-Generatoren ergänzen.
   - `execute_local_query` (Tauri SQLite) und IndexedDB-Offline-Fallback für Abfragen auch in `vueGenerator.ts` (und `angular/services.ts`) ergänzen.
+
+---
+
+## 🗓️ Nächste Woche – Mehrsprachigkeit & i18n-Konsistenz (DE / EN / ...)
+
+> **Hintergrund:** Bei umgestellter App-Sprache (z. B. Englisch) erscheinen noch einzelne fest einprogrammierte deutsche Texte in Ribbons, Vorlagen und Untermenüs.
+
+- [ ] **Create → Table → „Vorlagen“ (`CreateTab.tsx` / `tableTemplateService.ts` / `IndustryTemplatesModal.tsx`):**
+  - Alle Tabellen-Vorlagen und deren Kategorien/Beschreibungen über `i18next` (`t(...)`) mehrsprachig machen (aktuell sind alle Vorlagen auf Deutsch hinterlegt).
+- [ ] **DACH Vorlagen Hub (`DachTemplateHubModal.tsx` & `Ribbon`):**
+  - Titel, Kategorien, Beschreibungen und Template-Karten im DACH Vorlagen Hub an die gewählte App-Sprache anpassen (`t(...)`-Keys in `frontend/locales/` ergänzen).
+- [ ] **External Data (`ExternalDataTab.tsx`):**
+  - Gruppenbezeichnungen und Buttons überprüfen und über `t(...)` lokalisieren:
+    - *Baustelle Offline-Sync*
+    - *Baubranche & Schnittstellen* (`GAEB / DATANORM / ZUGFeRD`)
+    - *Multi-DB Sync & Replikation*
+    - *Lokaler Import & Export* / *Cloud & APIs* / *No-Code & Webhooks* / *Speichern & Sichern*
+- [ ] **Deploy & Generator → „Run Locally“ (`CloudBridgeGroups.tsx` / `EcosystemRibbonGroups.tsx` / `CoreOpsGroups.tsx`):**
+  - Alle Untermenüs (`RibbonDropdownButton`-Items: Titel, Beschreibungen, Badges & `menuHeader`) von festem Deutsch auf `t(...)`-Übersetzungen umstellen, damit bei *Run Locally* / *Bereitstellung* auch die Submenüs zur gewählten Sprache passen.

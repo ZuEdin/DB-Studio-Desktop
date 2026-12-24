@@ -194,8 +194,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({ onAction }) => {
 
   return (
     <div className="flex gap-4 h-full items-stretch">
-      <RibbonGroup label="Design">
-        <RibbonButton icon={<Network className="text-blue-600" />} label="Beziehungen" onClick={() => onAction('relationships')} size="large" />
+      <RibbonGroup label="Entwurf">
+        <RibbonButton icon={<Network className="text-blue-600" />} label={t('shell.relationships', 'Beziehungen')} onClick={() => onAction('relationships')} size="large" />
       </RibbonGroup>
 
       {/* Sortieren und Filtern */}
