@@ -64,7 +64,8 @@ export const generateVue = (
 
   const tableSeedEntries: Record<string, any[]> = {};
   tables.forEach((t) => {
-    const rows = Array.isArray(t.rows) ? t.rows : [];
+    // Only use explicit legacy seed rows. Never add all project data to the web bundle.
+    const rows = 'rows' in t && Array.isArray(t.rows) ? t.rows : [];
     tableSeedEntries[t.name.toLowerCase()] = rows;
     tableSeedEntries[toCamelCase(t.name)] = rows;
   });

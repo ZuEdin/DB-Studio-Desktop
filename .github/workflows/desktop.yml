@@ -23,6 +23,7 @@ jobs:
             frontend/package-lock.json
       - run: npm ci
       - run: npm --prefix frontend ci
+      - run: npm run lint
       - run: npm test
         env:
           CLUB_EXPORT: ${{ runner.temp }}/club

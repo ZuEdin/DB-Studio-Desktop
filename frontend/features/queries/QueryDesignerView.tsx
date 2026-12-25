@@ -246,27 +246,28 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         const allQueries = useProjectStore.getState().queries || [];
         const droppedQuery = allQueries.find((q) => q.id === data.id);
         if (!droppedQuery || droppedQuery.id === query.id) return;
+        if (droppedQuery.type !== 'SELECT' && droppedQuery.type !== 'CROSSTAB') {
+          ui.addToast('Nur Auswahl- und Kreuztabellenabfragen können übernommen werden.', 'warning');
+          return;
+        }
         const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
         const baseX = e.clientX - rect.left;
         const baseY = e.clientY - rect.top;
 
-        const existingTableIds = new Set(nodes.map((n) => n.tableId));
-        const addedNodes: QueryNode[] = [];
+        const targetNodes = new Map<string, TableNode>(nodes.map((n) => [n.tableId, n]));
+        const addedNodes: TableNode[] = [];
         (droppedQuery.nodes || []).forEach((qn, idx) => {
-          if (!existingTableIds.has(qn.tableId) && tables.some((t) => t.id === qn.tableId)) {
-            existingTableIds.add(qn.tableId);
-            addedNodes.push({
+          if (!targetNodes.has(qn.tableId) && tables.some((t) => t.id === qn.tableId)) {
+            const node = {
               id: `node_${Date.now()}_${idx}`,
               tableId: qn.tableId,
               x: Math.max(20, baseX + idx * 40),
               y: Math.max(20, baseY + idx * 30),
-            });
+            };
+            targetNodes.set(qn.tableId, node);
+            addedNodes.push(node);
           }
         });
-
-        if (addedNodes.length > 0) {
-          setNodes([...nodes, ...addedNodes]);
-        }
 
         const existingColKeys = new Set(
           queryColumns.map((c) => `${c.tableId}:${c.fieldId}`)
@@ -274,16 +275,23 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         const addedCols: QueryColumn[] = [];
         (droppedQuery.columns || []).forEach((qc, idx) => {
           const key = `${qc.tableId}:${qc.fieldId}`;
+          const target = targetNodes.get(qc.tableId);
+          if (!target && !qc.isCalculated) return;
           if (!existingColKeys.has(key)) {
             existingColKeys.add(key);
             addedCols.push({
               ...qc,
+              nodeId: target?.id,
               id: `col_${Date.now()}_${idx}`,
             });
           }
         });
-        if (addedCols.length > 0) {
-          setQueryColumns([...queryColumns, ...addedCols]);
+        if (addedNodes.length || addedCols.length) {
+          onQueryChange({
+            ...query,
+            nodes: [...nodes, ...addedNodes],
+            columns: autoResolveAliases([...queryColumns, ...addedCols]),
+          });
         }
         ui.addToast(`Abfrage „${droppedQuery.name}“ in Entwurf übernommen.`, 'success');
       }

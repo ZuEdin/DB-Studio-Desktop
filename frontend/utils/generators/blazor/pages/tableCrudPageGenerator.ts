@@ -1,5 +1,5 @@
 import { Table, VirtualFile, Relationship, Field, Form } from '../../../../types/index';
-import { toPascalCase, toCamelCase, findTargetTable, isNullable } from '../../common';
+import { isNumericInput, toPascalCase, toCamelCase, findTargetTable, isNullable } from '../../common';
 import { getFKTableInfo } from './fkHelper';
 
 export const generateTableCrudPages = (
@@ -105,7 +105,7 @@ export const generateTableCrudPages = (
                         <input type="checkbox" id="${f.name}" class="form-check-input" @bind="activeItem.${propName}" />
                         <label for="${f.name}" class="form-check-label fw-medium">${propName}</label>
                     </div>\n`;
-        } else if (f.type === 'INTEGER' || f.type === 'NUMBER' || f.type === 'AUTOINCREMENT' || f.type === 'DOUBLE' || f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'CURRENCY') {
+        } else if (isNumericInput(f.type)) {
           formFields += `                    <div class="mb-3">
                         <label class="form-label text-secondary small fw-bold">${propName}</label>
                         <InputNumber class="form-control" @bind-Value="activeItem.${propName}" placeholder="0" />

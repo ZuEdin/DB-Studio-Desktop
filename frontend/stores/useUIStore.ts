@@ -1,6 +1,6 @@
 
 import { create } from 'zustand';
-import { TableNode, MessageModalConfig, ViewType, Table, Query, Report, Form, Chart, Workflow, ToastInfo } from '../types/index';
+import { BackstageTabType, TableNode, MessageModalConfig, ViewType, Table, Query, Report, Form, Chart, Workflow, ToastInfo } from '../types/index';
 
 interface UIStore {
   // Appearance
@@ -18,8 +18,8 @@ interface UIStore {
   // MS Access Backstage State
   isBackstageOpen: boolean;
   setIsBackstageOpen: (open: boolean) => void;
-  backstageActiveTab: 'startseite' | 'neu' | 'oeffnen' | 'info' | 'ueber_db_studio' | 'feedback_bug' | 'speichern' | 'speichern_unter' | 'drucken' | 'konto' | 'optionen';
-  setBackstageActiveTab: (tab: 'startseite' | 'neu' | 'oeffnen' | 'info' | 'ueber_db_studio' | 'feedback_bug' | 'speichern' | 'speichern_unter' | 'drucken' | 'konto' | 'optionen') => void;
+  backstageActiveTab: BackstageTabType;
+  setBackstageActiveTab: (tab: BackstageTabType) => void;
   
   // Navigation State
   currentView: ViewType;

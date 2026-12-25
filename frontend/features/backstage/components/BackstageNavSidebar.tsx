@@ -19,19 +19,8 @@ import {
   Power
 } from 'lucide-react';
 
-export type BackstageTabType = 
-  | 'startseite' 
-  | 'neu' 
-  | 'oeffnen' 
-  | 'info' 
-  | 'ueber_db_studio'
-  | 'feedback_bug'
-  | 'speichern' 
-  | 'speichern_unter' 
-  | 'export'
-  | 'drucken' 
-  | 'konto' 
-  | 'optionen';
+import type { BackstageTabType } from '../../../types/ui';
+export type { BackstageTabType } from '../../../types/ui';
 
 interface BackstageNavSidebarProps {
   activeTab: BackstageTabType;

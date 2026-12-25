@@ -1,5 +1,5 @@
 import { Table, BackendConfig, VirtualFile } from '../../../types/index';
-import { toPascalCase, toCamelCase } from '../common';
+import { isNumericInput, toPascalCase, toCamelCase } from '../common';
 
 export const generateMauiPages = (
   tables: Table[],
@@ -125,7 +125,7 @@ export const generateMauiPages = (
                         <input type="checkbox" id="${f.name}" class="form-check-input" @bind="activeItem.${propName}" />
                         <label for="${f.name}" class="form-check-label">${propName}</label>
                     </div>\n`;
-              } else if (f.type === 'INTEGER' || f.type === 'NUMBER' || f.type === 'AUTOINCREMENT' || f.type === 'DOUBLE' || f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'CURRENCY') {
+              } else if (isNumericInput(f.type)) {
                   formFields += `                    <div class="mb-3">
                         <label class="form-label">${propName}</label>
                         <InputNumber class="form-control" @bind-Value="activeItem.${propName}" />

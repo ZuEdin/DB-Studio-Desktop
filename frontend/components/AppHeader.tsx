@@ -37,7 +37,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
       toggleDarkMode: s.toggleDarkMode,
       isChatOpen: s.isChatOpen,
       setIsChatOpen: s.setIsChatOpen,
-      setFormActionTrigger: s.setFormActionTrigger,
       setAiCopilotTab: s.setAiCopilotTab,
       setShowAiCopilotModal: s.setShowAiCopilotModal,
       isDirty: s.isDirty,
@@ -62,7 +61,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
   const totalUnread = (chatEnabled ? totalUnreadChatCount : 0) + todoTicketsCount;
   
   const { projectName, backendConfig } = store;
-  const { darkMode, toggleDarkMode, isChatOpen, setIsChatOpen, setFormActionTrigger, isDirty } = ui;
+  const { darkMode, toggleDarkMode, isChatOpen, setIsChatOpen, isDirty } = ui;
 
   const [isEditing, setIsEditing] = useState(false);
   const [tempName, setTempName] = useState(projectName);
@@ -114,14 +113,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
     collabSocketService.connect(store.projectId || 'main', user);
     return collabSocketService.subscribePeers(setCollaborators);
   }, [store.projectId, user?.id, user?.displayName, user?.name]);
-
-  const onExport = () => {
-      if (onAction) {
-          onAction('project_backup');
-      } else {
-          setFormActionTrigger({ action: 'backend_export', timestamp: Date.now() });
-      }
-  };
 
   const onOpenSettings = () => {
     setIsChatOpen(true);
@@ -185,6 +176,18 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
               {isDirty ? `${t('fileOptions.unsaved')} · ${saveShortcut}` : t('fileOptions.savedStatus')}
             </span>
             
+            {store.projectId && onAction && (
+              <button
+                type="button"
+                title={t('app.save_backup')}
+                aria-label={t('app.save_backup')}
+                className="rounded p-1.5 hover:bg-slate-700 focus-visible:outline cursor-pointer"
+                onClick={() => onAction('project_backup')}
+              >
+                <Download size={16} />
+              </button>
+            )}
+
             {/* Status Pills */}
             <div className="flex items-center gap-2">
                 <div className="bg-slate-700 rounded px-2 py-0.5 flex items-center gap-1 text-[9px] font-bold border border-slate-600/50">

@@ -17,5 +17,27 @@ test('Club project opens its member form and dues report', async ({ page }) => {
   await expect(workspace.locator('input[value="Müller"]').first()).toBeVisible();
   await sidebar.getByText('Bericht Dues', { exact: true }).click();
   await expect(workspace).toContainText('4200');
+
+  // Exercise the real report renderer, replacing only the native dialog and disk write.
+  await page.evaluate(() => {
+    Object.assign(window, {
+      __TAURI_INTERNALS__: {
+        async invoke(command: string, args: { bytes: number[]; filePath: string }) {
+          if (command === 'plugin:dialog|save') return 'Dues.pdf';
+          if (command === 'save_native_file_bytes') {
+            const pdf = new TextDecoder().decode(new Uint8Array(args.bytes));
+            document.body.dataset.savedReport = JSON.stringify({
+              path: args.filePath, pdf: pdf.startsWith('%PDF-'), hasDues: pdf.includes('4200'),
+            });
+            return args.filePath;
+          }
+          throw new Error('Unexpected IPC call: ' + command);
+        },
+      },
+    });
+  });
+  await workspace.getByRole('button', { name: 'PDF', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-saved-report',
+    JSON.stringify({ path: 'Dues.pdf', pdf: true, hasDues: true }));
   expect(errors).toEqual([]);
 });

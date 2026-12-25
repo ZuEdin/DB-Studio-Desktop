@@ -3,6 +3,12 @@
 import { Table, Relationship, Field, DbType } from '../../types/index';
 import { DATA_TYPES } from '../../config/dataTypes';
 
+// Older saved projects can still contain NUMBER or AUTOINCREMENT.
+export function isNumericInput(type: Field['type']): boolean {
+  return ['INTEGER', 'INT', 'BIGINT', 'TINYINT', 'REAL', 'DOUBLE', 'DECIMAL', 'FLOAT',
+    'CURRENCY', 'NUMBER', 'AUTOINCREMENT'].includes(type);
+}
+
 export const toSubformSuffix = (id: string) => {
     if (!id) return '';
     return id.replace(/^sub_field_/, '').replace(/^sub_/, '').replace(/^field_/, '').replace(/[^a-zA-Z0-9_]/g, '_');

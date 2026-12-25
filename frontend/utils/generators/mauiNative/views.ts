@@ -1,5 +1,5 @@
 import { Table, BackendConfig, VirtualFile, Query, SelectQuery, Report, Relationship } from '../../../types/index';
-import { toPascalCase, toCamelCase, resolveType } from '../common';
+import { isNumericInput, toPascalCase, toCamelCase, resolveType } from '../common';
 import { executeSelectQuery } from '../../../features/queries/utils/queryExecution';
 
 export const generateMauiNativeViews = (
@@ -227,7 +227,7 @@ namespace ${namespace}.Views
             </HorizontalStackLayout>\n`;
                   loadFields += `            Chk${propName}.IsChecked = Item != null && (Item.${propName} == true);\n`;
                   saveBindings += `            Item.${propName} = Chk${propName}.IsChecked;\n`;
-              } else if (f.type === 'INTEGER' || f.type === 'NUMBER' || f.type === 'AUTOINCREMENT' || f.type === 'DOUBLE' || f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'CURRENCY') {
+              } else if (isNumericInput(f.type)) {
                   const csType = resolveType(f, 'csharp');
                   entryInputs += `            <Label Text="${propName}" FontSize="12" TextColor="Gray" />
             <Entry x:Name="Txt${propName}" Keyboard="Numeric" Margin="0,0,0,15" />\n`;
@@ -635,7 +635,8 @@ ${queryEntries}
       const srcTable = tables.find(t => t.id === r.sourceId);
       const srcName = srcTable ? srcTable.name : (tables[0]?.name || 'Data');
       const srcRoute = toCamelCase(srcName);
-      const seedRows = Array.isArray(srcTable?.rows) ? srcTable!.rows : (Array.isArray((srcTable as any)?.data) ? (srcTable as any).data : []);
+      const seedRows = srcTable && 'rows' in srcTable && Array.isArray(srcTable.rows)
+        ? srcTable.rows : (Array.isArray(srcTable?.data) ? srcTable.data : []);
       const jsonEscaped = JSON.stringify(seedRows).replace(/"/g, '""');
       return `            { "${r.name.replace(/"/g, '\\"')}", ("${srcName}", "${srcRoute}", @"${jsonEscaped}") }`;
     }).join(',\n');

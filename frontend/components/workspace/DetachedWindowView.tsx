@@ -328,7 +328,7 @@ export const DetachedWindowView: React.FC = () => {
             currentTables={tables}
             lastSnapshot={useProjectStore.getState().lastSnapshot}
             dbType={backendConfig?.dbType || DbType.SQL}
-            onSnapshot={() => useProjectStore.getState().takeSnapshot()}
+            onSnapshot={() => useProjectStore.getState().snapshot()}
             onClose={closeThisWindow}
           />
         ) : (

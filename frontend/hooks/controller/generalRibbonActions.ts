@@ -12,8 +12,6 @@ import {
   revealInExplorer,
   stopLocalRunner,
 } from '../../services/localOpsService';
-import { getApiUrl } from '../../stores/useConfigStore';
-import { getAuthHeaders } from '../../stores/useAuthStore';
 import { useProjectStore } from '../../stores/useProjectStore';
 
 export interface GeneralActionContext {
@@ -467,85 +465,6 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
           service: 'GeneratorError',
           message: `Generierungsfehler: ${err.message}`
         });
-      }
-      return true;
-    }
-
-    case 'project_backup': {
-      const project = {
-        id: store.projectId,
-        name: store.projectName,
-        lastModified: Date.now(),
-        data: {
-          tables: store.tables,
-          relationships: store.relationships,
-          queries: store.queries,
-          forms: store.forms,
-          reports: store.reports,
-          pages: store.pages,
-          charts: store.charts,
-          workflows: store.workflows,
-          layout: store.layout,
-          tableGroups: store.tableGroups,
-          tickets: store.tickets,
-          chats: store.chats,
-          backendConfig: store.backendConfig
-        }
-      };
-      const dataStr = JSON.stringify(project, null, 2);
-      const now = new Date();
-      const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
-      const filename = `${sanitizeProjectName(store.projectName || 'DBStudioPro')}_Backup_${dateStr}_${timeStr}.dbsp`;
-
-      try {
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        document.body.appendChild(a);
-        a.style.display = 'none';
-        a.href = url;
-        a.download = filename;
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
-        try {
-          if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(dataStr);
-            ui.addToast('Backup wurde heruntergeladen und zur Sicherheit auch in Ihre Zwischenablage kopiert!', 'success');
-          } else {
-            ui.addToast('Backup heruntergeladen!', 'success');
-          }
-        } catch {
-          ui.addToast('Backup heruntergeladen!', 'success');
-        }
-      } catch {
-        try {
-          const res = await fetch(getApiUrl('/api/backup/download'), {
-            method: 'POST',
-            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify({ filename, content: dataStr })
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        } catch {
-          try {
-            if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-            await navigator.clipboard.writeText(dataStr);
-            ui.showMessage('Download fehlgeschlagen', 'Ihr Backup-Inhalt wurde zur Sicherheit in Ihre Zwischenablage kopiert.', 'warning');
-          } catch {
-            ui.showMessage('Fehler beim Sichern', 'Das Backup konnte nicht heruntergeladen werden.', 'error');
-          }
-        }
       }
       return true;
     }

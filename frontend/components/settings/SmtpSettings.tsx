@@ -108,7 +108,7 @@ export const SmtpSettings: React.FC = () => {
           from: form.from,
           to: form.from || form.user,
           subject: 'DB Studio Pro Desktop – SMTP-Verbindungstest',
-          body: 'Dieser Test wurde direkt über die native Rust-SMTP-Engine gesendet.',
+          text: 'Dieser Test wurde direkt über die native Rust-SMTP-Engine gesendet.',
         });
         setTestResult({ success: nativeRes.success, message: nativeRes.message });
         return;
@@ -123,27 +123,8 @@ export const SmtpSettings: React.FC = () => {
       } else {
         setTestResult({ success: true, message: data.message });
       }
-    } catch (err: any) {
-      if (isTauriRuntime() && host && user && from) {
-        try {
-          const nativeRes = await sendLocalSmtpEmail({
-            host,
-            port: Number(port) || 587,
-            username: user,
-            password: pass,
-            from,
-            to: from,
-            subject: 'DB Studio Pro – Nativer SMTP Test',
-            text: 'Dieser Test wurde direkt über die Rust-SMTP-Engine (lettre) versendet.',
-          });
-          setTestResult(nativeRes);
-          return;
-        } catch (nativeErr: any) {
-          setTestResult({ success: false, message: nativeErr?.message || String(nativeErr) });
-          return;
-        }
-      }
-      setTestResult({ success: false, message: err.message });
+    } catch (err) {
+      setTestResult({ success: false, message: err instanceof Error ? err.message : String(err) });
     } finally {
       setIsTesting(false);
     }

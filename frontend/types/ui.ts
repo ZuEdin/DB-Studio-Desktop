@@ -111,6 +111,20 @@ export interface PageComponent {
   children?: PageComponent[];
 }
 
+export type BackstageTabType =
+  | 'startseite'
+  | 'neu'
+  | 'oeffnen'
+  | 'info'
+  | 'ueber_db_studio'
+  | 'feedback_bug'
+  | 'speichern'
+  | 'speichern_unter'
+  | 'export'
+  | 'drucken'
+  | 'konto'
+  | 'optionen';
+
 export interface ProjectData {
   tables: Table[];
   queries: Query[];

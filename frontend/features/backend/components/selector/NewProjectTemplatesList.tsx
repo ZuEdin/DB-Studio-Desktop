@@ -18,7 +18,7 @@ import {
 interface NewProjectTemplatesListProps {
   templates: ProjectTemplate[];
   onSelectTemplate: (templateId: string) => void;
-  t: (key: string) => string;
+  t: (key: string, values?: Record<string, number>) => string;
 }
 
 export const NewProjectTemplatesList: React.FC<NewProjectTemplatesListProps> = ({

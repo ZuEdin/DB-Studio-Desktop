@@ -342,7 +342,7 @@ export default function App() {
     );
   }
 
-  const isRuntimeMode = (cliRuntimeFlag || Boolean(db.backendConfig?.runtimeMode)) && !forceDesignerMode;
+  const isRuntimeMode = (cliRuntimeFlag || Boolean(app.backendConfig?.runtimeMode)) && !forceDesignerMode;
 
   return (
     <div className="app-container flex flex-col h-screen overflow-hidden text-sm bg-slate-100 dark:bg-slate-900 font-sans transition-colors duration-300 relative print:h-auto print:overflow-visible print:bg-white print:block">
@@ -359,7 +359,7 @@ export default function App() {
             <span className="px-2 py-0.5 rounded bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-[10px]">
               Runtime-Modus
             </span>
-            <span>{db.projectName || 'DB Studio Pro'}</span>
+            <span>{db.currentProjectName || 'DB Studio Pro'}</span>
           </div>
           <button
             type="button"

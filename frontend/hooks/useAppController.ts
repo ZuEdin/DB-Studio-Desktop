@@ -241,6 +241,55 @@ export const useAppController = () => {
     if (target) handleSetView(target);
   };
 
+  const exportProject = async (conf: BackendConfig) => {
+    if (!store.projectId) return;
+    const project: Project = {
+      id: store.projectId,
+      name: store.projectName,
+      lastModified: Date.now(),
+      isCloud: false,
+      data: {
+        tables: store.tables,
+        queries: store.queries,
+        reports: store.reports,
+        forms: store.forms,
+        charts: store.charts,
+        workflows: store.workflows,
+        relationships: store.relationships,
+        layout: store.layout,
+        tableGroups: store.tableGroups,
+        backendConfig: conf || store.backendConfig,
+        lastSnapshot: store.lastSnapshot,
+        customComponents: store.customComponents,
+        tickets: store.tickets,
+        chats: store.chats,
+        pages: store.pages
+      }
+    };
+    const dataStr = JSON.stringify(project, null, 2);
+    if (isTauriRuntime()) {
+      await createLocalBackup(store.projectId, dataStr)
+        .then((res) => {
+          ui.addToast(
+            `Sicherung erstellt (${res.totalBackups} Stände gespeichert): ${res.filePath}`,
+            'success'
+          );
+        })
+        .catch((err) => {
+          ui.addToast(`Backup-Fehler: ${err?.message || err}`, 'error');
+        });
+      return;
+    }
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const linkElement = document.createElement('a');
+    linkElement.href = url;
+    linkElement.download = `${sanitizeProjectName(store.projectName)}.dbsp`;
+    linkElement.click();
+    URL.revokeObjectURL(url);
+    ui.addToast('Projekt als .dbsp exportiert.', 'success');
+  };
+
   const handleRibbonAction = async (action: string, payload?: any) => {
     try {
       if (action.startsWith('page_')) {
@@ -297,6 +346,9 @@ export const useAppController = () => {
 
       // Project & Creation Actions
       switch (action) {
+        case 'project_backup':
+          await exportProject(store.backendConfig);
+          return;
         case 'close_project':
         case 'new_db':
           ui.setConfirmationModal({
@@ -447,54 +499,7 @@ export const useAppController = () => {
       updateRelationship: (rel: any) => store.setRelationships(store.relationships.map((r) => (r.id === rel.id ? rel : r))),
       setRelationships: store.setRelationships,
       executeQuery: store.executeQuery,
-      exportProject: async (conf: BackendConfig) => {
-        if (!store.projectId) return;
-        const project: Project = {
-          id: store.projectId,
-          name: store.projectName,
-          lastModified: Date.now(),
-          isCloud: false,
-          data: {
-            tables: store.tables,
-            queries: store.queries,
-            reports: store.reports,
-            forms: store.forms,
-            charts: store.charts,
-            workflows: store.workflows,
-            relationships: store.relationships,
-            layout: store.layout,
-            tableGroups: store.tableGroups,
-            backendConfig: conf || store.backendConfig,
-            lastSnapshot: store.lastSnapshot,
-            customComponents: store.customComponents,
-            tickets: store.tickets,
-            chats: store.chats,
-            pages: store.pages
-          }
-        };
-        const dataStr = JSON.stringify(project, null, 2);
-        if (isTauriRuntime()) {
-          void createLocalBackup(store.projectId, dataStr)
-            .then((res) => {
-              ui.addToast(
-                `Sicherung erstellt (${res.totalBackups} Stände gespeichert): ${res.filePath}`,
-                'success'
-              );
-            })
-            .catch((err) => {
-              ui.addToast(`Backup-Fehler: ${err?.message || err}`, 'error');
-            });
-          return;
-        }
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const linkElement = document.createElement('a');
-        linkElement.href = url;
-        linkElement.download = `${sanitizeProjectName(store.projectName)}.dbsp`;
-        linkElement.click();
-        URL.revokeObjectURL(url);
-        ui.addToast('Projekt als .dbsp exportiert.', 'success');
-      }
+      exportProject,
     },
     currentView, activeTab, setActiveTab, activeObject, isDirty,
     backendConfig: store.backendConfig, setBackendConfig: store.setBackendConfig,

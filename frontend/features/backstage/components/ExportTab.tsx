@@ -286,7 +286,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
                 <option value={DbType.SQLite}>SQLite</option>
                 <option value={DbType.PostgreSQL}>PostgreSQL</option>
                 <option value={DbType.MySQL}>MySQL / MariaDB</option>
-                <option value={DbType.SQLServer}>SQL Server (T-SQL)</option>
+                <option value={DbType.SQL}>SQL Server (T-SQL)</option>
               </select>
 
               <label className="flex items-center gap-1.5 text-xs text-neutral-300 cursor-pointer">

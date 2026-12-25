@@ -55,8 +55,8 @@ import { isTauriRuntime } from '../../services/tauriIpc';
 import {
   excelExportTableToXlsx,
   exportNativeDocx,
-  exportNativeVectorPdf,
 } from '../../services/localOpsService';
+import { savePdfWithNativeDialog } from '../../services/nativeDesktopService';
 import { useUIStore } from '../../stores/useUIStore';
 
 interface ReportViewProps {
@@ -329,13 +329,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
     if (isTauriRuntime()) {
       try {
-        const { save } = await import('@tauri-apps/plugin-dialog');
-        const target = await save({
-          defaultPath: `${report.name.replace(/[^a-z0-9]/gi, '_')}.pdf`,
-          filters: [{ name: 'PDF', extensions: ['pdf'] }],
-        });
+        const target = await savePdfWithNativeDialog(
+          `${report.name.replace(/[^a-z0-9]/gi, '_')}.pdf`, doc.output('arraybuffer'), false
+        );
         if (!target) return;
-        await exportNativeVectorPdf(report.name, headers, body, target);
         addToast(`Bericht als Vektor-PDF gespeichert: ${target}`, 'success');
         return;
       } catch (err: any) {

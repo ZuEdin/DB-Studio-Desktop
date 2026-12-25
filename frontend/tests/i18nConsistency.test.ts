@@ -70,7 +70,12 @@ function isNonTechnicalButtonText(text: string): boolean {
   return /[a-zA-ZäöüÄÖÜß]{2,}/.test(trimmed);
 }
 
-describe('i18n consistency across all 6 languages and UI buttons', () => {
+const expectedLocales = [
+  'de', 'en', 'fr', 'it', 'bs', 'no', 'es', 'nl', 'pl', 'pt', 'sv', 'da', 'cs', 'tr', 'ja', 'ko', 'zh-CN', 'uk',
+];
+const missingLocales = (registered: string[]) => expectedLocales.filter(code => !registered.includes(code));
+
+describe('i18n consistency across supported languages and UI buttons', () => {
   const langs = Object.keys(resources) as (keyof typeof resources)[];
   const flatByLang: Record<string, FlatMap> = {};
   const allKeys = new Set<string>();
@@ -82,7 +87,15 @@ describe('i18n consistency across all 6 languages and UI buttons', () => {
     }
   }
 
-  it('has no missing keys or unintended empty strings across DE, EN, FR, IT, BS, NO', () => {
+  it('registers all 18 supported languages', () => {
+    expect(missingLocales(langs)).toEqual([]);
+  });
+
+  it('detects an omitted language even when the remaining translations match', () => {
+    expect(missingLocales(langs.filter(code => code !== 'zh-CN'))).toEqual(['zh-CN']);
+  });
+
+  it('has no missing keys or unintended empty strings', () => {
     const allowedEmpty = new Set(['small_mod.scheduler.oclock']);
     const missing: string[] = [];
     const empty: string[] = [];
@@ -109,7 +122,7 @@ describe('i18n consistency across all 6 languages and UI buttons', () => {
     expect(empty).toEqual([]);
   });
 
-  it('keeps {{placeholder}} variables identical across all 6 languages', () => {
+  it('keeps {{placeholder}} variables identical across all languages', () => {
     const mismatches: string[] = [];
 
     for (const key of allKeys) {

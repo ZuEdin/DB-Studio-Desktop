@@ -252,7 +252,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
       if (mode === 'empty') {
         ui.setCurrentView({ type: 'welcome' } as any);
       } else if (mode === 'design_first') {
-        ui.setCurrentView({ type: 'table_design', tableId: defaultTableId });
+        ui.setCurrentView({ type: 'table_edit', tableId: defaultTableId });
       } else {
         ui.setCurrentView({ type: 'table_data', tableId: defaultTableId });
       }

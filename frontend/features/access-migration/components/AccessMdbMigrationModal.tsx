@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CheckCircle2, Code2, Database, Download, ExternalLink, X } from 'lucide-react';
 import { openModalInDetachedWindow } from '../../../services/multiWindowSyncService';
-import { Table, Relationship } from '../../../types';
+import { DbType, Project, Table, Relationship } from '../../../types';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import { isTauriRuntime } from '../../../services/tauriIpc';
@@ -174,7 +174,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
 
     if (mode === 'new_project' || !store.projectId) {
       const projName = filteredMeta.fileName ? filteredMeta.fileName.replace(/\.[^/.]+$/, '') : 'Access_Datenbank';
-      const newProject = {
+      const newProject: Project = {
         id: crypto.randomUUID(),
         name: projName,
         lastModified: Date.now(),
@@ -190,7 +190,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
           layout: [],
           tableGroups: [],
           backendConfig: {
-            dbType: 'SQLITE' as any,
+            dbType: DbType.SQLite,
             language: 'dotnet',
             projectName: projName,
             port: 5000,

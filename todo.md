@@ -19,10 +19,11 @@ Grundlage ist das [eigene Review](review%20final.md). Die folgenden Punkte ergä
 
 ### P1 – vor der öffentlichen Beta
 
-- [ ] **SMTP-Test korrigieren.** In `SmtpSettings.tsx` den Request mit `SmtpEmailRequest` abgleichen und den fehlerhaften zweiten Versandversuch entfernen. Mit simuliertem IPC-Fehler prüfen, dass genau ein Aufruf erfolgt und die ursprüngliche Fehlermeldung sichtbar bleibt.
-- [ ] **Typprüfung verbindlich machen.** Speicherbedarf und Fehlerstand aus dem Finalreview berücksichtigen. Erst nach lokal erfolgreichem `npm run lint` den Schritt in `.github/workflows/desktop.yml` als Pflichtprüfung aufnehmen.
+- [x] **SMTP-Test korrigieren.** Der native Aufruf verwendet `text`. [Zwei simulierte Fehlerfälle](frontend/tests/smtpSettings.test.tsx) prüfen jeweils einen Versandaufruf und die sichtbare Originalmeldung. Keine echte E-Mail versendet.
+- [x] **Typprüfung verbindlich machen.** Die 35 Diagnosen aus dem Finalreview sind behoben. `npm run lint` läuft lokal mit einem Node-Speicherlimit von 6.144 MiB erfolgreich durch und ist im [Desktop-Workflow](.github/workflows/desktop.yml) vor Vitest eingetragen. Der externe Lauf steht aus.
+- [x] **Bericht und Projektsicherung prüfen.** Der [Vereinstest](e2e/club.spec.ts) prüft den erzeugten PDF-Inhalt einschließlich 4.200 Cent mit simuliertem Tauri-Dialog und Schreibzugriff. Der [Browser-Smoke-Test](e2e/smoke.spec.ts) prüft die heruntergeladene Projektdatei. Die Titelleiste verwendet denselben lokalen Sicherungsweg wie der Projektexport. Die automatische Kopie in die Zwischenablage und der Server-Fallback entfallen.
 - [ ] **Vereinsdemo durchgängig prüfen.** Excel → Mitglieder und Beiträge → SQLite → Sicherung → Wiederherstellung als Kopie → FastAPI. Anzahl, Beziehungen und Cent-Summe in jeder Stufe vergleichen. Den offenen Zweitrechner-Test unten mit Lauf-URL und Commit belegen.
-- [ ] **Sprachen absichern.** Testtitel in `i18nConsistency.test.ts` korrigieren, die 18 erwarteten Sprachcodes unabhängig von `resources` prüfen und einen fehlenden Code als Negativtest simulieren.
+- [x] **Sprachen absichern.** [Sprachtests](frontend/tests/i18nConsistency.test.ts) vergleichen das Register mit einer unabhängigen Liste aller 18 Sprachen. Ein Negativtest entfernt `zh-CN` aus der geprüften Liste.
 - [ ] **Veröffentlichung vorbereiten.** Hinweise für Studio, Vorlagen und generierten Code in beiden Lizenzfassungen abgleichen. Im gebauten Installer die mitgelieferten Drittanbieterhinweise prüfen. Beta-Grenzen und Anleitung für die Vereinsdemo veröffentlichen.
 
 ### P2 – nach erfolgreicher Demo
@@ -57,6 +58,7 @@ PowerShell im Projektverzeichnis mit installierten Abhängigkeiten und Playwrigh
 
 ```powershell
 $env:CLUB_EXPORT = Join-Path (Get-Location) 'club-export.local'
+npm run lint
 npm test
 npm run test:e2e
 cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
@@ -67,7 +69,7 @@ py -3.12 -m venv club-venv.local
 .\club-venv.local\Scripts\python.exe .\club-export.local\verify_club.py
 ```
 
-Vier Tests der früheren Server-Bridge werden nur bei vorhandenem Servercode ausgeführt. Die projektweite TypeScript-Prüfung ist weiterhin fehlerhaft.
+Lokaler Stand nach dem Finalreview vom 25.12.2026 — Typprüfung und Produktionsbuild erfolgreich, 93 Vitest-Tests und neun Playwright-Tests bestanden. Vier Tests der früheren Server-Bridge werden nur bei vorhandenem Servercode ausgeführt. Ältere Messwerte unten dokumentieren die jeweiligen Zwischenstände.
 
 ## P2 – Wartbarkeit und Mehrsprachigkeit
 
