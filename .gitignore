@@ -7,6 +7,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Local research, internal reviews and planning notes
+/_Privat/
+
 node_modules
 frontend/node_modules
 dist

@@ -1,5 +1,9 @@
 # 🚀 DB Studio Pro Desktop
 
+Copyright 2026 EdinZubovic · [Apache License 2.0](LICENSE.txt) · [Urheberhinweis](NOTICE.txt) · [Drittanbieter](THIRD-PARTY-NOTICES.txt)
+
+Die [deutschen](docs/PROJECT.de.md) und [englischen Projektinformationen](docs/PROJECT.en.md) erläutern die Lizenzierung generierter Anwendungen, die Architektur und die verwendeten Bibliotheken.
+
 **Von der klassischen Access-Datenbank zur modernen Multi-Stack-App – als eigenständige, native Windows-Desktop-Anwendung.**  
 DB Studio Pro Desktop ist eine modulare Rapid-Application-Development-Plattform (RAD) auf Basis von **React + TypeScript** und **Rust + Tauri v2**. Datenbanken, Formulare, Berichte, Abfragen und Workflows lassen sich visuell entwerfen, direkt lokal ausführen, an Online-Server anbinden oder als sauberer Quellcode exportieren – ohne separaten Bridge-Daemon und ohne Vendor Lock-in.
 
@@ -82,7 +86,10 @@ DB Studio Desktop/
 │       ├── runtimes/         # cache.rs, deployer.rs, stacks.rs
 │       ├── plugins.rs        # Add-Ins (%APPDATA%), Ed25519/SHA-256 Signatur, CLI-Sandbox
 │       └── system/           # autostart.rs, files_secrets.rs (DPAPI), fs_watcher.rs, logger.rs, tray.rs, window_control.rs
-└── todo.md                   # Zentrale Entwicklungs-TODOs & Status
+├── docs/                     # Handbücher, API-Referenzen und Projektinformationen
+├── LICENSE.txt               # Apache License 2.0
+├── NOTICE.txt                # Urheberhinweis
+└── THIRD-PARTY-NOTICES.txt   # Lizenztexte der Abhängigkeiten
 ```
 
 ---

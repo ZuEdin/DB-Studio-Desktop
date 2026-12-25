@@ -77,7 +77,7 @@ for (const [body, { id, sources }] of notices) {
 }
 writeFileSync('THIRD-PARTY-NOTICES.txt', output.join('\n') + '\n');
 
-for (const [file, de] of [['LICENSE.md', true], ['LICENSE.en.md', false]]) {
+for (const [file, de] of [['docs/PROJECT.de.md', true], ['docs/PROJECT.en.md', false]]) {
   const marker = de ? '### 5.1 Direkte Abhängigkeiten' : '### 5.1 Direct dependencies';
   const source = read(file);
   if (!source.includes(marker)) throw Error('Missing inventory marker in ' + file);

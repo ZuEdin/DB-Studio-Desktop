@@ -3,20 +3,21 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Copy, Check, Download, ShieldAlert, Award, FileText } from 'lucide-react';
-import licenseDe from '../../../../../LICENSE.md?raw';
-import licenseEn from '../../../../../LICENSE.en.md?raw';
+import licenseText from '../../../../../LICENSE.txt?raw';
+import noticeUrl from '../../../../../NOTICE.txt?url';
+import projectDe from '../../../../../docs/PROJECT.de.md?raw';
+import projectEn from '../../../../../docs/PROJECT.en.md?raw';
 import noticesUrl from '../../../../../THIRD-PARTY-NOTICES.txt?url';
 
 export const LicenseAndArchitectureSection: React.FC = () => {
   const { t, i18n } = useTranslation();
   const german = i18n.language.split('-')[0] === 'de';
-  const licenseMd = german ? licenseDe : licenseEn;
-  const fileName = german ? 'LICENSE.md' : 'LICENSE.en.md';
+  const fileName = 'LICENSE.txt';
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(licenseMd);
+      await navigator.clipboard.writeText(licenseText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -25,7 +26,7 @@ export const LicenseAndArchitectureSection: React.FC = () => {
   };
 
   const handleDownload = () => {
-    const blob = new Blob([licenseMd], { type: 'text/markdown;charset=utf-8' });
+    const blob = new Blob([licenseText], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -38,16 +39,15 @@ export const LicenseAndArchitectureSection: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Highlight-Karten: Urheber/Grundlage & Haftungsausschluss */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 rounded-xl bg-indigo-950/35 border border-indigo-500/40 flex items-start gap-3">
           <Award size={20} className="text-indigo-400 shrink-0 mt-0.5" />
           <div>
-            <h3 className="text-sm font-bold text-white">{german ? 'Offene Nutzung · Grundlage' : 'Original work by'} EdinZubovic</h3>
+            <h3 className="text-sm font-bold text-white">Apache License 2.0</h3>
             <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
               {german
-                ? 'Nutzung, Änderung und Weitergabe sind unter den folgenden Bedingungen gestattet. Namensnennung und Hinweise müssen erhalten bleiben. Änderungen sind kenntlich zu machen.'
-                : 'Use, modification and distribution are permitted under the terms below. Retain the attribution and notices and identify any changes.'}
+                ? 'Copyright 2026 EdinZubovic. Für die Weitergabe gilt Abschnitt 4 der Lizenz.'
+                : 'Copyright 2026 EdinZubovic. See section 4 of the license for redistribution terms.'}
             </p>
           </div>
         </div>
@@ -58,8 +58,8 @@ export const LicenseAndArchitectureSection: React.FC = () => {
             <h3 className="text-sm font-bold text-white">{german ? 'Haftungsausschluss' : 'Disclaimer'} (AS IS)</h3>
             <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
               {german
-                ? 'Bereitstellung ohne Gewährleistung. Nutzung auf eigene Verantwortung. Einzelheiten stehen in Abschnitt 2.'
-                : 'Provided without warranty. Use at your own risk. See section 2 for details.'}
+                ? 'Die Abschnitte 7 und 8 der Apache License regeln Gewährleistung und Haftung.'
+                : 'Sections 7 and 8 of the Apache License address warranty and liability.'}
             </p>
           </div>
         </div>
@@ -70,6 +70,7 @@ export const LicenseAndArchitectureSection: React.FC = () => {
         <div className="flex items-center gap-2 text-xs text-neutral-300">
           <FileText size={15} className="text-rose-400" />
           <span className="font-mono font-semibold text-white">{fileName}</span>
+          <a className="text-indigo-300 underline" href={noticeUrl} download="NOTICE.txt">NOTICE.txt</a>
           <a className="text-indigo-300 underline" href={noticesUrl} download="THIRD-PARTY-NOTICES.txt">
             {german ? 'Drittanbieter-Hinweise herunterladen' : 'Download third-party notices'}
           </a>
@@ -96,9 +97,9 @@ export const LicenseAndArchitectureSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Gerendertes LICENSE.md */}
+      <pre className="p-5 rounded-xl bg-[#161821] text-xs text-neutral-200 whitespace-pre-wrap select-text">{licenseText}</pre>
       <div className="p-6 rounded-2xl bg-[#161821] border border-[#2d3142] prose prose-invert prose-sm max-w-none select-text">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{licenseMd}</ReactMarkdown>
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{german ? projectDe : projectEn}</ReactMarkdown>
       </div>
     </div>
   );

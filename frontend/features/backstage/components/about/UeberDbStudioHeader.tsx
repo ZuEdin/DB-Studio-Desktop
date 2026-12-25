@@ -73,7 +73,7 @@ export const UeberDbStudioHeader: React.FC<UeberDbStudioHeaderProps> = ({
     codegen: t('backstage.about_header.tab_codegen'),
     dach_security: t('backstage.about_header.tab_dach_security'),
     faq: t('backstage.about_header.tab_faq'),
-    license: i18n.language.split('-')[0] === 'de' ? 'Lizenz & Grundlage' : 'License & attribution',
+    license: i18n.language.split('-')[0] === 'de' ? 'Lizenz & Urheberhinweise' : 'License & attribution',
   };
 
   return (

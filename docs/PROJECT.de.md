@@ -1,39 +1,16 @@
-# DB Studio Pro – Lizenz, Urheberrecht & System-Architektur
+# DB Studio Pro – Lizenz und Projektinformationen
 
-**Copyright (c) 2026 EdinZubovic (Grundlage & ursprünglicher Autor)**  
-Alle Rechte vorbehalten im Rahmen der nachfolgenden offenen Lizenzbedingungen.
+Copyright 2026 EdinZubovic
 
----
+## 1. Apache License 2.0
 
-## 1. Lizenzbedingungen & Namensnennung (Grundlage)
+DB Studio Pro steht unter der Apache License, Version 2.0 (SPDX `Apache-2.0`). Maßgeblich ist der englische Originaltext in `LICENSE.txt`. Die folgenden Projektinformationen ergänzen die Dokumentation und stellen keine zusätzlichen Lizenzbedingungen dar.
 
-Jede natürliche und juristische Person ist berechtigt, diese Software (**DB Studio Pro**) sowie den zugehörigen Quellcode, die generierten Projektvorlagen und die Installationspakete **kostenlos zu verwenden, zu kopieren, zu modifizieren, zusammenzuführen, zu veröffentlichen und weiterzugeben**, sofern folgende Bedingungen eingehalten werden:
+Die Lizenz erlaubt private und kommerzielle Nutzung, Änderungen und Weitergabe. Bei einer Weitergabe sind die Bedingungen in Abschnitt 4 der Lizenz zu beachten, darunter die Weitergabe des Lizenztexts, die Kennzeichnung geänderter Dateien und die Beibehaltung der einschlägigen Hinweise aus `NOTICE.txt`. Die Abschnitte 7 und 8 regeln Gewährleistung und Haftung.
 
-1. **Beibehaltung des Urheber- und Grundlagen-Hinweises:**  
-   Der Name **`EdinZubovic`** als ursprünglicher Autor und **Grundlage** dieser Software sowie dieser vollständige Lizenz- und Architektur-Hinweis müssen in allen Kopien, abgeleiteten Werken, Forks und wesentlichen Teilen der Software sowie in der Dokumentation sichtbar erhalten bleiben.
-2. **Transparenz bei Änderungen:**  
-   Werden Änderungen oder Erweiterungen vorgenommen, dürfen diese nicht als unverändertes Originalwerk von `EdinZubovic` ausgegeben werden; eigene Änderungen sind kenntlich zu machen, während der Hinweis auf die Grundlage (`EdinZubovic`) bestehen bleibt.
-3. **Nutzung generierter Projekte:**  
-   Mit DB Studio Pro erzeugter Quellcode (Backends, Frontends, SQL-Skripte, Desktop-Wrapper) darf frei für private und kommerzielle Projekte genutzt werden.
+## 2. Generierte Anwendungen
 
----
-
-## 2. Haftungsausschluss & Gewährleistung (Disclaimer of Liability)
-
-**DIE SOFTWARE WIRD „WIE BESEHEN“ (*AS IS*) UND OHNE JEGLICHE AUSDRÜCKLICHE ODER STILLSCHWEIGENDE GEWÄHRLEISTUNG BEREITGESTELLT.**
-
-Dies umfasst insbesondere, aber nicht abschließend, den Ausschluss jeglicher stillschweigender Garantien hinsichtlich Marktgängigkeit, Eignung für einen bestimmten Zweck, Fehlerfreiheit oder Nichtverletzung von Rechten Dritter.
-
-**KEINE HAFTUNG FÜR SCHÄDEN AM PC, DATENVERLUST ODER FOLGESCHÄDEN:**  
-In keinem Fall haftet der Autor (**EdinZubovic**) oder Mitwirkende für direkte, indirekte, zufällige, besondere oder exemplarische Schäden sowie Folgeschäden — einschließlich, aber nicht beschränkt auf:
-- **Schäden am PC, Betriebssystem oder installierten Entwicklungsumgebungen/SDKs**,
-- **Datenverlust, beschädigte Datenbanken oder fehlgeschlagene Migrationen**,
-- **Unterbrechungen durch laufende lokale Prozesse, Ports, Builds oder Installer**,
-- **entgangenen Gewinn, Geschäftsausfälle oder Sicherheitsvorfälle** bei selbst gehosteten bzw. generierten Systemen.
-
-Die Nutzung der Software, das Ausführen generierter Skripte/Apps sowie die Installation über die bereitgestellten Installer erfolgen **ausschließlich auf eigenes Risiko des Benutzers**.
-
----
+Eigene Daten und eigener Anwendungscode bleiben unter der von den jeweiligen Rechteinhabern gewählten Lizenz. Generierte Anwendungen dürfen privat und kommerziell genutzt werden. Für übernommene Bestandteile von DB Studio Pro gilt Apache-2.0. Bibliotheken und andere Bestandteile Dritter behalten ihre jeweiligen Lizenzen.
 
 ## 3. Technische Architektur – Wie DB Studio Pro gebaut wurde
 
@@ -77,7 +54,7 @@ DB Studio Pro ist eine **Local-First Desktop-Engineering-Suite**, aufgebaut als 
 
 ## 5. Drittsoftware und Lizenzverzeichnis
 
-Die Abschnitte 1 und 2 betreffen die eigenen Bestandteile von DB Studio Pro. Für eingebundene Drittsoftware gelten die jeweiligen Lizenzbedingungen ihrer Rechteinhaber. Auch generierte Projekte können separat lizenzierte Bibliotheken enthalten.
+Für eingebundene Drittsoftware gelten die jeweiligen Lizenzbedingungen ihrer Rechteinhaber. Auch generierte Projekte können separat lizenzierte Bibliotheken enthalten.
 
 Die Datei **THIRD-PARTY-NOTICES.txt** enthält das Verzeichnis mit Versionen, Bezugsquellen sowie den verfügbaren Originaltexten und Urheberrechtshinweisen. Die Einträge basieren auf den npm-Lockdateien und den für Windows x64 aufgelösten Cargo-Metadaten. Die Liste erfasst auch Entwicklungswerkzeuge und optionale npm-Plattformpakete. Sie ist kein Nachweis dafür, dass jedes Paket im ausgelieferten Programm enthalten ist.
 

@@ -29,10 +29,14 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "licenseFile": "../LICENSE.en.md",
+    "copyright": "Copyright 2026 EdinZubovic",
+    "license": "Apache-2.0",
+    "licenseFile": "../LICENSE.txt",
     "resources": {
-      "../LICENSE.md": "LICENSE.md",
-      "../LICENSE.en.md": "LICENSE.en.md",
+      "../LICENSE.txt": "LICENSE.txt",
+      "../NOTICE.txt": "NOTICE.txt",
+      "../docs/PROJECT.de.md": "PROJECT.de.md",
+      "../docs/PROJECT.en.md": "PROJECT.en.md",
       "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
     },
     "windows": {

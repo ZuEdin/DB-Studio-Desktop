@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
@@ -57,7 +58,16 @@ test('About displays the English license and links to the notice inventory', asy
   await page.getByText('About DB Studio', { exact: true }).click();
   await page.getByRole('button', { name: 'License & attribution' }).click();
   await expect(page.getByRole('heading', { name: '5.1 Direct dependencies' })).toBeVisible();
-  await expect(page.getByText('LICENSE.en.md', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Apache License 2.0', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy LICENSE.txt', exact: true })).toBeVisible();
+  await expect(page.locator('pre').filter({ hasText: 'Version 2.0, January 2004' })).toContainText('END OF TERMS AND CONDITIONS');
+  await expect(page.getByRole('link', { name: 'NOTICE.txt', exact: true })).toHaveAttribute('download', 'NOTICE.txt');
+  const [license] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save LICENSE.txt', exact: true }).click(),
+  ]);
+  expect(license.suggestedFilename()).toBe('LICENSE.txt');
+  expect(await readFile(await license.path())).toEqual(await readFile('LICENSE.txt'));
   const notices = page.getByRole('link', { name: 'Download third-party notices' });
   const response = await page.request.get(new URL((await notices.getAttribute('href'))!, page.url()).href);
   expect(response.ok()).toBe(true);

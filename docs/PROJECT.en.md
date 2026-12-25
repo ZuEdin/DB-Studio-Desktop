@@ -1,39 +1,16 @@
-# DB Studio Pro – License, copyright and system architecture
+# DB Studio Pro – License and project information
 
-**Copyright (c) 2026 EdinZubovic (original author and creator of the underlying work)**
+Copyright 2026 EdinZubovic
 
-All rights reserved subject to the open license terms below.
+## 1. Apache License 2.0
 
----
+DB Studio Pro is licensed under the Apache License, Version 2.0 (SPDX `Apache-2.0`). The original English text in `LICENSE.txt` governs. This documentation adds no license conditions.
 
-## 1. License terms and attribution
+The license permits personal and commercial use, modification and distribution. When redistributing the software, follow section 4 of the license, including providing a copy of the license, marking changed files and retaining applicable notices from `NOTICE.txt`. Sections 7 and 8 address warranty and liability.
 
-Any individual or legal entity may **use, copy, modify, merge, publish and distribute** DB Studio Pro, its source code, generated project templates and installation packages **free of charge**, subject to the following conditions.
+## 2. Generated applications
 
-1. **Preservation of copyright and attribution.** The name **EdinZubovic** as the original author and creator of the underlying work, together with this complete license and architecture notice, must remain visible in all copies, derivative works, forks and substantial portions of the software and in the documentation.
-2. **Disclosure of changes.** Modifications and extensions must not be presented as the unmodified original work of EdinZubovic. Identify your changes and retain attribution to EdinZubovic for the underlying work.
-3. **Use of generated projects.** Source code generated with DB Studio Pro, including backends, frontends, SQL scripts and desktop wrappers, may be used freely for private and commercial projects.
-
----
-
-## 2. Disclaimer of warranty and liability
-
-**THE SOFTWARE IS PROVIDED AS IS, WITHOUT ANY EXPRESS OR IMPLIED WARRANTY.**
-
-This includes, without limitation, any implied warranty of merchantability, fitness for a particular purpose, freedom from errors or non-infringement of third-party rights.
-
-**NO LIABILITY FOR COMPUTER DAMAGE, DATA LOSS OR CONSEQUENTIAL DAMAGES**
-
-In no event shall the author (EdinZubovic) or contributors be liable for direct, indirect, incidental, special, exemplary or consequential damages, including but not limited to the following.
-
-- Damage to computers, operating systems or installed development environments and SDKs.
-- Data loss, corrupted databases or failed migrations.
-- Interruptions caused by local processes, ports, builds or installers.
-- Lost profits, business interruptions or security incidents in self-hosted or generated systems.
-
-Use of the software, execution of generated scripts and applications and installation using the supplied installers are **entirely at the user's own risk**.
-
----
+Your own data and application code remain under the terms chosen by their respective rights holders. Generated applications may be used for personal and commercial purposes. Apache-2.0 applies to incorporated DB Studio Pro components. Third-party libraries and other third-party components retain their own licenses.
 
 ## 3. Technical architecture
 
@@ -76,7 +53,7 @@ DB Studio Pro is a local-first desktop engineering suite built with Rust, a web 
 
 ## 5. Third-party software and license inventory
 
-Sections 1 and 2 apply to DB Studio Pro's own components. Third-party software remains subject to its respective owners' license terms. Generated projects may also contain separately licensed libraries.
+Third-party software remains subject to its respective owners' license terms. Generated projects may also contain separately licensed libraries.
 
 **THIRD-PARTY-NOTICES.txt** lists versions, sources, available original license texts and copyright notices. The inventory uses the npm lockfiles and Cargo metadata resolved for Windows x64. It includes development tools and optional npm platform packages. Inclusion does not establish that a package is present in the distributed application.
 

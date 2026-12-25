@@ -55,8 +55,8 @@ function Get-MsiField($database, [string]$query) {
 }
 
 $licenseWhere = "WHERE Dialog_='LicenseAgreementDlg' AND Control='LicenseText'"
-$enRtf = ConvertTo-LicenseRtf "$root/LICENSE.en.md" 1033
-$deRtf = ConvertTo-LicenseRtf "$root/LICENSE.md" 1031
+$enRtf = ConvertTo-LicenseRtf "$root/LICENSE.txt" 1033
+$deRtf = ConvertTo-LicenseRtf "$root/LICENSE.txt" 1031
 $english = Join-Path $work 'english.msi'
 $german = Join-Path $work 'german.msi'
 Copy-Item -LiteralPath "$bundle/$($prefix)_en-US.msi" -Destination $english -Force
