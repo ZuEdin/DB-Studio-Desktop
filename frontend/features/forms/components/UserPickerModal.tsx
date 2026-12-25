@@ -53,8 +53,8 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
     const normalizeUser = (item: any): AdUser => {
         console.log("Processing User Item:", item); // DEBUG LOG
         return {
-            username: getPropCaseInsensitive(item, ['username', 'userName', 'samAccountName', 'id']) || 'Unbekannt',
-            displayName: getPropCaseInsensitive(item, ['displayName', 'name', 'fullName']) || 'Unbekannter Name',
+            username: getPropCaseInsensitive(item, ['username', 'userName', 'samAccountName', 'id']) || t('dialogText.userPicker.unknown'),
+            displayName: getPropCaseInsensitive(item, ['displayName', 'name', 'fullName']) || t('dialogText.userPicker.unknownName'),
             email: getPropCaseInsensitive(item, ['email', 'mail', 'emailAddress']) || '',
             department: getPropCaseInsensitive(item, ['department', 'dept']) || '',
             groups: item.groups || item.Groups || []
@@ -81,7 +81,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                 setMe(normalizeUser(data));
             } else {
                 console.warn("API Error:", res.status, res.statusText);
-                throw new Error(`Fehler: ${res.status}`);
+                throw new Error(t('dialogText.userPicker.error', { status: res.status }));
             }
         } catch (e) {
             const err = e as Error;
@@ -90,12 +90,12 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
             // Fallback for Preview if API fails
             setMe({
                 username: 'preview.user',
-                displayName: 'Vorschau User (API Fehler)',
+                displayName: t('dialogText.userPicker.previewUserApiError'),
                 email: 'debug@local',
                 department: 'Debug Mode',
                 groups: []
             });
-            setError(`Konnte Benutzer nicht laden: ${err.message}`);
+            setError(t('dialogText.userPicker.couldNotLoadUser', { error: err.message }));
         } finally {
             setLoading(false);
         }
@@ -135,7 +135,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
         } catch (e) {
             const err = e as Error;
             console.error("Search Exception:", err);
-            setError("Suche fehlgeschlagen. Prüfen Sie die Konsole (F12).");
+            setError(t('dialogText.userPicker.searchFailedCheckTheConsole'));
             
             // Fallback Mock data so UI isn't empty during dev
             setResults([
@@ -153,7 +153,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                 {/* Header */}
                 <div className="bg-slate-800 text-white p-4 flex justify-between items-center shrink-0">
                     <h3 className="font-bold flex items-center gap-2">
-                        <User className="text-blue-400" size={20}/> Benutzer auswählen
+                        <User className="text-blue-400" size={20}/> {t('dialogText.userPicker.selectUser')}
                     </h3>
                     <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white"><X size={20}/></button>
                 </div>
@@ -179,7 +179,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                     {loading && (
                         <div className="absolute inset-0 bg-white/80 flex flex-col items-center justify-center z-10">
                             <Loader2 className="animate-spin text-blue-600 mb-2" size={32}/>
-                            <span className="text-sm font-semibold text-slate-600">Lade Daten...</span>
+                            <span className="text-sm font-semibold text-slate-600">{t('dialogText.userPicker.loadingData')}</span>
                         </div>
                     )}
 
@@ -201,8 +201,8 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                                 <p className="text-slate-400 text-xs mt-1">{me.email}</p>
                             </div>
                             <div className="bg-white border p-3 rounded w-full text-left text-xs text-slate-600 space-y-1">
-                                <p><strong>Abteilung:</strong> {me.department || '-'}</p>
-                                <p><strong>Gruppen:</strong> {me.groups?.join(', ') || '-'}</p>
+                                <p><strong>{t('dialogText.userPicker.department')}</strong> {me.department || '-'}</p>
+                                <p><strong>{t('dialogText.userPicker.groups')}</strong> {me.groups?.join(', ') || '-'}</p>
                             </div>
                             <button 
                                 onClick={() => onSelect(me.username, me.displayName)}
@@ -219,7 +219,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                                 <input 
                                     type="text" 
                                     className="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                                    placeholder="Name oder Kürzel..."
+                                    placeholder={t('dialogText.userPicker.nameOrInitials')}
                                     value={query}
                                     onChange={e => setQuery(e.target.value)}
                                     onKeyDown={e => e.key === 'Enter' && handleSearch()}
@@ -244,7 +244,7 @@ export const UserPickerModal: React.FC<UserPickerModalProps> = ({ initialTab = '
                                     </div>
                                 )) : (
                                     <div className="p-8 text-center text-slate-400 text-sm">
-                                        {query ? 'Keine Treffer.' : 'Bitte Suchbegriff eingeben.'}
+                                        {query ? t('dialogText.userPicker.noResults') : t('dialogText.userPicker.enterASearchTerm')}
                                     </div>
                                 )}
                             </div>

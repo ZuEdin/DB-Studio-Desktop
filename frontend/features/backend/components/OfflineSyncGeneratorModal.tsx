@@ -72,9 +72,9 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
     onUpdateTables(updatedTables);
     
     if (addToast) {
-      addToast(`Sync-Spalten (${options.softDeleteField}, ${options.updatedAtField} etc.) zu ${tables.length} Tabellen hinzugefügt!`, 'success');
+      addToast(t('dialogText.offlineSyncGenerator.addedSyncColumnsEtcTo', { deleted: options.softDeleteField, updated: options.updatedAtField, total: tables.length }), 'success');
     } else {
-      showMessage('Erfolg', `Sync-Metadaten Spalten wurden erfolgreich zu allen ${tables.length} Tabellen hinzugefügt.`, 'success');
+      showMessage(t('dialogText.offlineSyncGenerator.success'), t('dialogText.offlineSyncGenerator.addedSyncMetadataToAll', { total: tables.length }), 'success');
     }
   };
 
@@ -100,9 +100,9 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
     };
     onSaveConfig(newConfig);
     if (addToast) {
-      addToast(`Offline-Sync gespeichert: ${targetLang.toUpperCase()} Server ➔ ${options.clientTarget === 'tauri' ? 'Tauri (SQLite)' : 'Client'}`, 'success');
+      addToast(t('dialogText.offlineSyncGenerator.offlineSyncSavedServer', { server: targetLang.toUpperCase(), client: options.clientTarget === 'tauri' ? 'Tauri (SQLite)' : 'Client' }), 'success');
     } else {
-      showMessage('Gespeichert', `Offline-First Synchronisations-Konfiguration (${targetLang.toUpperCase()} Server ➔ Tauri/SQLite) wurde übernommen.`, 'success');
+      showMessage(t('dialogText.offlineSyncGenerator.saved'), t('dialogText.offlineSyncGenerator.offlineSyncSettingsSavedServer', { server: targetLang.toUpperCase() }), 'success');
     }
   };
 
@@ -123,7 +123,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
     URL.revokeObjectURL(url);
 
     if (addToast) {
-      addToast('Offline-Sync Paket (.zip) heruntergeladen!', 'success');
+      addToast(t('dialogText.offlineSyncGenerator.offlineSyncPackageZipDownloaded'), 'success');
     }
   };
 
@@ -231,13 +231,13 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-500">Projekt-Tabellen mit Sync-Status:</span>
+            <span className="text-slate-500">{t('dialogText.offlineSyncGenerator.projectTablesWithSyncStatus')}</span>
             <span className={`px-2 py-0.5 rounded font-mono font-bold text-[11px] ${
               tablesWithSyncFieldsCount === tables.length
                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
             }`}>
-              {tablesWithSyncFieldsCount} / {tables.length} Tabellen
+              {tablesWithSyncFieldsCount} / {tables.length} {t('dialogText.offlineSyncGenerator.tables')}
             </span>
           </div>
         </div>
@@ -253,11 +253,11 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                   <div className="flex items-center gap-2">
                     <Sparkles className="text-emerald-500 w-5 h-5" />
                     <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">
-                      Automatische Metadaten-Injektion in alle Tabellen
+                      {t('dialogText.offlineSyncGenerator.addMetadataToAllTables')}
                     </h3>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
-                    Fügt automatisch die erforderlichen Synchronisationsspalten (<code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.softDeleteField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.updatedAtField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.createdAtField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.syncVersionField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.clientIdField}</code>) in alle bestehenden {tables.length} Tabellen des aktuellen Projekts ein.
+                    {t('dialogText.offlineSyncGenerator.addTheRequiredSyncColumns')}<code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.softDeleteField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.updatedAtField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.createdAtField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.syncVersionField}</code>, <code className="bg-slate-200 dark:bg-slate-800 px-1 py-0.5 rounded font-mono">{options.clientIdField}</code>{t('dialogText.offlineSyncGenerator.toAllExisting')} {tables.length} {t('dialogText.offlineSyncGenerator.tablesInTheCurrentProject')}
                   </p>
                 </div>
                 <button
@@ -275,13 +275,13 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                 {/* Column 1: Database Engines & Technologies */}
                 <div className="bg-slate-50 dark:bg-slate-950/40 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
                   <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider flex items-center gap-2">
-                    <Database size={15} className="text-blue-500" /> Remote Backend & Client-Plattform
+                    <Database size={15} className="text-blue-500" /> {t('dialogText.offlineSyncGenerator.remoteBackendAndClientPlatform')}
                   </h4>
 
                   {/* Remote Sync Backend API Selector */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Remote Sync-Server Backend (API Sprache)
+                      {t('dialogText.offlineSyncGenerator.remoteSyncBackendApiLanguage')}
                     </label>
                     <select
                       value={options.remoteBackendType || (backendConfig.language === 'php' ? 'php' : backendConfig.language === 'dotnet' ? 'dotnet' : 'dotnet')}
@@ -297,14 +297,14 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       <option value="laravel">PHP Laravel API (SyncController.php)</option>
                     </select>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Wählen Sie hier, ob der Remote-Server in <strong>.NET (C#)</strong> oder <strong>PHP</strong> läuft.
+                      {t('dialogText.offlineSyncGenerator.chooseWhetherTheRemoteServer')} <strong>.NET (C#)</strong> {t('dialogText.offlineSyncGenerator.or')} <strong>PHP</strong> {t('dialogText.offlineSyncGenerator.runs')}
                     </p>
                   </div>
 
                   {/* Client / Desktop Shell Selector */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Client-Plattform (Desktop / Native / Web)
+                      {t('dialogText.offlineSyncGenerator.clientPlatformDesktopNativeWeb')}
                     </label>
                     <select
                       value={options.clientTarget || (backendConfig.deploymentConfig?.target === 'tauri' ? 'tauri' : 'tauri')}
@@ -319,13 +319,13 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       <option value="browser">Web Browser / PWA (IndexedDB / SQLite WASM)</option>
                     </select>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Die Client-Anwendung läuft in Tauri mit SQLite und synchronisiert zur gewählten Remote-API.
+                      {t('dialogText.offlineSyncGenerator.theClientUsesTauriAnd')}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Lokale Client-Engine (Offline)
+                      {t('dialogText.offlineSyncGenerator.localClientEngineOffline')}
                     </label>
                     <select
                       value={options.localEngine}
@@ -333,37 +333,37 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     >
                       <option value="sqlite">SQLite 3 (Standard Desktop / Native / File)</option>
-                      <option value="sqlcipher">SQLCipher (AES-256 Verschlüsselte SQLite Datei)</option>
+                      <option value="sqlcipher">{t('dialogText.offlineSyncGenerator.sqlcipherAes256EncryptedSqlite')}</option>
                       <option value="indexeddb">IndexedDB / SQLite WASM (Browser Offline Storage)</option>
                       <option value="powersync">PowerSync Edge Engine</option>
                     </select>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Wird lokal auf dem Endgerät in Tauri/SQLite gespeichert und bleibt ohne Internet 100% bedienbar.
+                      {t('dialogText.offlineSyncGenerator.dataIsStoredLocallyIn')}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Remote Cloud/Server-Engine (Online)
+                      {t('dialogText.offlineSyncGenerator.remoteCloudServerEngineOnline')}
                     </label>
                     <select
                       value={options.remoteEngine}
                       onChange={e => setOptions({ ...options, remoteEngine: e.target.value as any })}
                       className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     >
-                      <option value="mysql">MySQL 8.0+ (InnoDB mit Delta-Indizes)</option>
+                      <option value="mysql">{t('dialogText.offlineSyncGenerator.mysql80InnodbWith')}</option>
                       <option value="mariadb">MariaDB 10.6+</option>
                       <option value="postgres">PostgreSQL 15+ (JSONB & Timestamps)</option>
                       <option value="mssql">Microsoft SQL Server</option>
                     </select>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Zentraler Cloud-Server, zu dem alle synchronisierten Endgeräte periodisch pushen und pullen.
+                      {t('dialogText.offlineSyncGenerator.centralCloudServerThatDevices')}
                     </p>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Hintergrund-Sync Intervall
+                      {t('dialogText.offlineSyncGenerator.backgroundSyncInterval')}
                     </label>
                     <div className="flex items-center gap-3">
                       <input
@@ -374,7 +374,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                         onChange={e => setOptions({ ...options, syncIntervalSeconds: parseInt(e.target.value) || 30 })}
                         className="w-24 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-xs font-mono text-center text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                       />
-                      <span className="text-xs text-slate-600 dark:text-slate-400">Sekunden (Automatisch bei Re-Connect)</span>
+                      <span className="text-xs text-slate-600 dark:text-slate-400">{t('dialogText.offlineSyncGenerator.secondsAutomaticallyOnReconnect')}</span>
                     </div>
                   </div>
                 </div>
@@ -382,28 +382,28 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                 {/* Column 2: Conflict & Field Names */}
                 <div className="bg-slate-50 dark:bg-slate-950/40 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
                   <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider flex items-center gap-2">
-                    <Shield size={15} className="text-emerald-500" /> Konfliktlösungs-Strategie & Spalten
+                    <Shield size={15} className="text-emerald-500" /> {t('dialogText.offlineSyncGenerator.conflictResolutionAndColumns')}
                   </h4>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Konflikt-Strategie (Conflict Resolution)
+                      {t('dialogText.offlineSyncGenerator.conflictResolutionStrategy')}
                     </label>
                     <select
                       value={options.conflictStrategy}
                       onChange={e => setOptions({ ...options, conflictStrategy: e.target.value as any })}
                       className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     >
-                      <option value="last_write_wins">Last-Write-Wins (LWW nach Zeitstempel _updated_at) [Empfohlen]</option>
-                      <option value="server_wins">Server hat Vorrang (Server-Authority)</option>
-                      <option value="client_wins">Lokaler Client hat Vorrang (Client-Wins)</option>
-                      <option value="manual_review">CRDT / Revisions-Konfliktflag zur manuellen Prüfung</option>
+                      <option value="last_write_wins">{t('dialogText.offlineSyncGenerator.lastWriteWinsLwwUsing')}</option>
+                      <option value="server_wins">{t('dialogText.offlineSyncGenerator.serverWins')}</option>
+                      <option value="client_wins">{t('dialogText.offlineSyncGenerator.localClientWins')}</option>
+                      <option value="manual_review">{t('dialogText.offlineSyncGenerator.crdtRevisionConflictFlagFor')}</option>
                     </select>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Soft-Delete Spalte</label>
+                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">{t('dialogText.offlineSyncGenerator.softDeleteColumn')}</label>
                       <input
                         type="text"
                         value={options.softDeleteField}
@@ -412,7 +412,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Update-Zeitstempel</label>
+                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">{t('dialogText.offlineSyncGenerator.updatedTimestamp')}</label>
                       <input
                         type="text"
                         value={options.updatedAtField}
@@ -421,7 +421,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Erstell-Zeitstempel</label>
+                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">{t('dialogText.offlineSyncGenerator.createdTimestamp')}</label>
                       <input
                         type="text"
                         value={options.createdAtField}
@@ -430,7 +430,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Revisionszähler</label>
+                      <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">{t('dialogText.offlineSyncGenerator.revisionCounter')}</label>
                       <input
                         type="text"
                         value={options.syncVersionField}
@@ -448,7 +448,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                         onChange={e => setOptions({ ...options, generateTriggers: e.target.checked })}
                         className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                       />
-                      Automatische SQLite Triggers für <code className="font-mono text-blue-600 dark:text-blue-400">{options.updatedAtField}</code> generieren
+                      {t('dialogText.offlineSyncGenerator.generateAutomaticSqliteTriggersFor')} <code className="font-mono text-blue-600 dark:text-blue-400">{options.updatedAtField}</code> {t('dialogText.offlineSyncGenerator.updates')}
                     </label>
                   </div>
                 </div>
@@ -458,7 +458,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
               {/* Table Sync Overview */}
               <div className="bg-slate-50 dark:bg-slate-950/40 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
                 <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs uppercase tracking-wider">
-                  Übersicht aller synchronisierten Tabellen im Projekt
+                  {t('dialogText.offlineSyncGenerator.allSynchronizedProjectTables')}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {tables.map(table => {
@@ -473,7 +473,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                       >
                         <div>
                           <div className="font-bold text-xs text-slate-800 dark:text-slate-100">{table.name}</div>
-                          <div className="text-[10px] text-slate-500">{table.fields.length} Spalten</div>
+                          <div className="text-[10px] text-slate-500">{table.fields.length} {t('dialogText.offlineSyncGenerator.columns')}</div>
                         </div>
                         <div>
                           {isSynced ? (
@@ -501,7 +501,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
               {/* File Selector Sidebar */}
               <div className="w-80 bg-slate-50 dark:bg-slate-950/60 border-r border-slate-200 dark:border-slate-800 p-3 overflow-y-auto space-y-1">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 mb-1">
-                  Generierte Sync-Dateien
+                  {t('dialogText.offlineSyncGenerator.generatedSyncFiles')}
                 </div>
                 {generatedFiles.map((file, idx) => {
                   const isSelected = idx === selectedFileIndex;
@@ -567,10 +567,10 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
               
               <div className="text-center max-w-2xl mx-auto space-y-2">
                 <h3 className="text-xl font-extrabold text-white">
-                  Zwei-Wege Synchronisations-Pipeline
+                  {t('dialogText.offlineSyncGenerator.twoWaySynchronization')}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Vollständig entkoppeltes, offline-fähiges Datenmodell mit Delta-Push, Delta-Pull und Last-Write-Wins Zeitstempel-Abgleich.
+                  {t('dialogText.offlineSyncGenerator.offlineDataModelWithDelta')}
                 </p>
               </div>
 
@@ -585,13 +585,13 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                   <div>
                     <h4 className="font-bold text-xs text-white">1. Client / Edge</h4>
                     <p className="text-[10px] text-slate-400 mt-1">
-                      Lokale <strong>SQLite</strong> Datenbank
+                      {t('dialogText.offlineSyncGenerator.local')} <strong>SQLite</strong> {t('dialogText.offlineSyncGenerator.database')}
                     </p>
                   </div>
                   <div className="bg-slate-900 border border-slate-800 p-2 rounded text-[9px] text-slate-400 text-left w-full font-mono space-y-0.5">
-                    <div>• 100% Offline fähig</div>
+                    <div>{t('dialogText.offlineSyncGenerator.worksOffline')}</div>
                     <div>• Soft-Delete (_is_deleted=1)</div>
-                    <div>• Lokale Mutationen Queue</div>
+                    <div>{t('dialogText.offlineSyncGenerator.localChangeQueue')}</div>
                   </div>
                 </div>
 
@@ -603,13 +603,13 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                   <div>
                     <h4 className="font-bold text-xs text-white">2. Sync Worker</h4>
                     <p className="text-[10px] text-slate-400 mt-1">
-                      Hintergrund Delta Engine
+                      {t('dialogText.offlineSyncGenerator.backgroundDeltaEngine')}
                     </p>
                   </div>
                   <div className="bg-slate-900 border border-slate-800 p-2 rounded text-[9px] text-slate-400 text-left w-full font-mono space-y-0.5">
-                    <div>• Intervall: {options.syncIntervalSeconds}s</div>
+                    <div>{t('dialogText.offlineSyncGenerator.interval')} {options.syncIntervalSeconds}s</div>
                     <div>• Online Event Listener</div>
-                    <div>• Client-ID Stempelung</div>
+                    <div>{t('dialogText.offlineSyncGenerator.clientIdStamping')}</div>
                   </div>
                 </div>
 
@@ -643,7 +643,7 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                     </p>
                   </div>
                   <div className="bg-slate-900 border border-slate-800 p-2 rounded text-[9px] text-slate-400 text-left w-full font-mono space-y-0.5">
-                    <div>• Delta Indizes</div>
+                    <div>{t('dialogText.offlineSyncGenerator.deltaIndexes')}</div>
                     <div>• ON UPDATE CURRENT_TIMESTAMP</div>
                     <div>• Multi-Device Master</div>
                   </div>
@@ -655,19 +655,19 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
               <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-2">
                   <h5 className="font-bold text-emerald-400 flex items-center gap-2">
-                    <CheckCircle2 size={15} /> Warum Soft-Deletes ({options.softDeleteField})?
+                    <CheckCircle2 size={15} /> {t('dialogText.offlineSyncGenerator.whyUseSoftDeletes')}{options.softDeleteField})?
                   </h5>
                   <p className="text-slate-300 leading-relaxed text-[11px]">
-                    Wenn ein Benutzer offline einen Datensatz löscht, darf dieser nicht sofort physisch mit <code>DELETE</code> entfernt werden. Stattdessen wird <code>{options.softDeleteField} = 1</code> und <code>{options.updatedAtField} = NOW()</code> gesetzt. Sobald die Verbindung wiederhergestellt ist, sendet der Sync Worker diese Löschung an den MySQL-Server, welcher die Löschung an alle anderen Clients propagiert.
+                    {t('dialogText.offlineSyncGenerator.whenAUserDeletesA')} <code>DELETE</code> {t('dialogText.offlineSyncGenerator.insteadItSets')} <code>{options.softDeleteField} = 1</code> {t('dialogText.offlineSyncGenerator.and')} <code>{options.updatedAtField} = NOW()</code> {t('dialogText.offlineSyncGenerator.whenTheConnectionReturnsThe')}
                   </p>
                 </div>
 
                 <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-2">
                   <h5 className="font-bold text-blue-400 flex items-center gap-2">
-                    <GitMerge size={15} /> Last-Write-Wins Konfliktlösung ({options.conflictStrategy})
+                    <GitMerge size={15} /> {t('dialogText.offlineSyncGenerator.lastWriteWinsConflictResolution')}{options.conflictStrategy})
                   </h5>
                   <p className="text-slate-300 leading-relaxed text-[11px]">
-                    Ändern zwei Mitarbeiter gleichzeitig denselben Kundendatensatz (einer im Büro online, einer auf der Baustelle offline), vergleicht der Server den Zeitstempel <code>{options.updatedAtField}</code> und den Revisionszähler <code>{options.syncVersionField}</code>. Die jüngste Änderung gewinnt deterministisch, ohne dass Daten verloren gehen.
+                    {t('dialogText.offlineSyncGenerator.whenTwoPeopleEditThe')} <code>{options.updatedAtField}</code> {t('dialogText.offlineSyncGenerator.andTheRevisionCounter')} <code>{options.syncVersionField}</code>{t('dialogText.offlineSyncGenerator.theMostRecentChangeWins')}
                   </p>
                 </div>
               </div>

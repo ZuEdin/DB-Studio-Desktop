@@ -82,7 +82,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Aktiv & Läuft lokal
+            {t('dialogText.bridgeRunner.runningLocally')}
           </span>
         );
       case 'deploying':
@@ -90,27 +90,27 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-300">
             <RotateCw size={12} className="animate-spin text-blue-600" />
-            Wird übertragen & gestartet...
+            {t('dialogText.bridgeRunner.transferringAndStarting')}
           </span>
         );
       case 'stopped':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700 border border-slate-300">
             <Square size={10} className="text-slate-600" />
-            Gestoppt
+            {t('dialogText.bridgeRunner.stopped')}
           </span>
         );
       case 'error':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
             <AlertTriangle size={12} className="text-rose-600" />
-            Fehler
+            {t('dialogText.bridgeRunner.error')}
           </span>
         );
       default:
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-            Bereit
+            {t('dialogText.bridgeRunner.ready')}
           </span>
         );
     }
@@ -129,7 +129,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-white text-base">
-                  {t('modals.bridge_runner.title_prefix')} {activeProject.projectName || 'DB Studio Projekt'}
+                  {t('modals.bridge_runner.title_prefix')} {activeProject.projectName || t('dialogText.bridgeRunner.dbStudioProject')}
                 </h3>
                 {getStatusBadge()}
               </div>
@@ -170,7 +170,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
                   {t('modals.bridge_runner.offline_title', { url: getBridgeDisplayUrl(config) })}
                 </p>
                 <p className="text-[11px] text-amber-200/80 mt-0.5">
-                  Um das Projekt direkt auf Ihrem PC auszuführen, starten Sie bitte den Bridge-Server lokal (z. B. über <code className="bg-black/40 px-1 py-0.5 rounded text-amber-300 font-mono">start-bridge.bat</code> oder <code className="bg-black/40 px-1 py-0.5 rounded text-amber-300 font-mono">node server.js</code>).
+                  {t('dialogText.bridgeRunner.toRunTheProjectOn')} <code className="bg-black/40 px-1 py-0.5 rounded text-amber-300 font-mono">start-bridge.bat</code> {t('dialogText.bridgeRunner.or')} <code className="bg-black/40 px-1 py-0.5 rounded text-amber-300 font-mono">node server.js</code>).
                 </p>
               </div>
             </div>
@@ -282,7 +282,7 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
             <div className="text-neutral-500 py-12 text-center">
               <p>{t('modals.bridge_runner.waiting_output')}</p>
               <p className="text-[11px] mt-1 text-neutral-600">
-                Verbindung: {getBridgeDisplayUrl(config)}
+                {t('dialogText.bridgeRunner.connection')} {getBridgeDisplayUrl(config)}
               </p>
             </div>
           ) : (
@@ -325,13 +325,13 @@ export const BridgeRunnerModal: React.FC<BridgeRunnerModalProps> = ({ isOpen, on
 
             {isOnline && latencyMs !== null && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[11px]">
-                <Activity size={11} /> {latencyMs} ms Latenz (5s Ping/Pong)
+                <Activity size={11} /> {latencyMs} {t('dialogText.bridgeRunner.msLatency5sPingPong')}
               </span>
             )}
 
             {!isOnline && reconnectAttempts > 0 && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-300 font-mono text-[11px]">
-                Auto-Reconnect Versuch #{reconnectAttempts} (Backoff)
+                {t('dialogText.bridgeRunner.automaticReconnectAttempt')}{reconnectAttempts} (Backoff)
               </span>
             )}
           </div>

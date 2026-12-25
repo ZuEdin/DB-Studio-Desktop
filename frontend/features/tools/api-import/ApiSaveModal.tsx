@@ -37,7 +37,7 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
         {/* Header */}
         <div className="bg-slate-50 border-b border-slate-100 px-6 py-4 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-            <TableIcon size={18} className="text-blue-600" /> Tabelle speichern
+            <TableIcon size={18} className="text-blue-600" /> {t('dialogText.apiSave.saveTable')}
           </h3>
           <button title={t('tables.common.close')}
             type="button"
@@ -51,7 +51,7 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
         {/* Body */}
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tabellenname</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">{t('dialogText.apiSave.tableName')}</label>
             <input 
               type="text" 
               value={saveTableName}
@@ -62,7 +62,7 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Primärschlüssel (PK)</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">{t('dialogText.apiSave.primaryKeyPk')}</label>
             <select 
               value={primaryKeyCol || '__auto_id__'}
               onChange={e => {
@@ -71,15 +71,15 @@ export const ApiSaveModal: React.FC<ApiSaveModalProps> = ({
               }}
               className="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-blue-500 outline-none"
             >
-              <option value="__auto_id__">✨ Automatisch generierte ID (id)</option>
+              <option value="__auto_id__">{t('dialogText.apiSave.automaticallyGeneratedIdId')}</option>
               {columns.map(col => (
-                <option key={col} value={col}>Eigener PK: {col} ({schemaOverrides[col] || (Array.isArray(data[0]?.[col]) ? 'TEXT' : inferFieldType(data[0]?.[col]))})</option>
+                <option key={col} value={col}>{t('dialogText.apiSave.customKey')} {col} ({schemaOverrides[col] || (Array.isArray(data[0]?.[col]) ? 'TEXT' : inferFieldType(data[0]?.[col]))})</option>
               ))}
             </select>
             <span className="text-[10px] text-slate-400 mt-1 block">
               {primaryKeyCol 
-                ? `Verwendet das vorhandene Feld "${primaryKeyCol}" als eindeutigen Primärschlüssel.`
-                : 'Erstellt automatisch eine neue fortlaufende ID-Spalte (id) am Anfang der Tabelle.'
+                ? t('dialogText.apiSave.useTheExistingFieldAs', { name: primaryKeyCol })
+                : t('dialogText.apiSave.addAnAutoIncrementingId')
               }
             </span>
           </div>

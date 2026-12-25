@@ -203,7 +203,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       try {
         await saveProjectToStorage(newProject);
       } catch (error) {
-        ui.addToast(`Speichern fehlgeschlagen: ${String(error)}`, 'error');
+        ui.addToast(t('dialogText.accessMdbMigration.saveFailed', { error: String(error) }), 'error');
         return;
       }
       store.loadProject(newProject);
@@ -296,7 +296,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
               {isTauriRuntime() && (
                 <div className="mb-4 p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between gap-3">
                   <div className="text-xs text-emerald-100">
-                    <strong>Rust OLEDB (.accdb / .mdb):</strong> Importiert Tabellen, Primärschlüssel, Beziehungen, Abfragen (inkl. SQL) sowie Formulare/Berichte direkt über Windows ACE/OLEDB.
+                    <strong>Rust OLEDB (.accdb / .mdb):</strong> {t('dialogText.accessMdbMigration.importsTablesPrimaryKeysRelationships')}
                   </div>
                   <button
                     type="button"

@@ -200,17 +200,17 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                     {target === 'docker' && (
                         <div className="space-y-5 animate-in slide-in-from-right-2">
                             <div className="bg-blue-50/70 border border-blue-100 p-3.5 rounded-lg text-blue-900 text-xs leading-relaxed">
-                                Erstellt ein multi-stage <code>Dockerfile</code> und ein lokales <code>docker-compose.yml</code>. Ideal für containerisierte Deployments oder Kubernetes Orchestrations.
+                                {t('dialogText.deployment.createsAMultiStage')} <code>Dockerfile</code> {t('dialogText.deployment.andALocal')} <code>docker-compose.yml</code>{t('dialogText.deployment.suitableForContainerDeploymentsAnd')}
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-slate-600 mb-1">Image Name</label>
                                 <input type="text" value={dockerImage} onChange={e => setDockerImage(e.target.value)} className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="mycompany/myapp:latest" />
-                                <span className="text-[10px] text-slate-400 mt-1 block">Repository-Name für Docker Hub oder Container Registry</span>
+                                <span className="text-[10px] text-slate-400 mt-1 block">{t('dialogText.deployment.repositoryNameForDockerHub')}</span>
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-slate-600 mb-1">Exposed Port (Host)</label>
                                 <input type="number" value={dockerPort} onChange={e => setDockerPort(parseInt(e.target.value))} className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-                                <span className="text-[10px] text-slate-400 mt-1 block">Der interne Port im Container (wird auf den Host gemappt)</span>
+                                <span className="text-[10px] text-slate-400 mt-1 block">{t('dialogText.deployment.internalContainerPortMappedTo')}</span>
                             </div>
                         </div>
                     )}
@@ -218,26 +218,26 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                     {target === 'azure' && (
                         <div className="space-y-4 animate-in slide-in-from-right-2">
                             <div className="bg-sky-50 border border-sky-100 p-3.5 rounded-lg text-sky-900 text-xs leading-relaxed">
-                                Generiert professionellen **Infrastructure as Code (IaC)** Code: AWS Terraform (<code>main.tf</code>, <code>variables.tf</code>) sowie ein Azure Bicep Template (<code>main.bicep</code>). 
+                                {t('dialogText.deployment.generatesInfrastructureAsCodeFor')}<code>main.tf</code>, <code>variables.tf</code>{t('dialogText.deployment.andAnAzureBicepTemplate')}<code>main.bicep</code>).
                             </div>
                             <div className="space-y-3 pt-2">
                               <div className="flex items-start gap-2 text-xs">
                                 <div className="p-1 bg-sky-100 text-sky-700 rounded mt-0.5"><Layers size={12} /></div>
                                 <div>
                                   <p className="font-bold text-slate-700">Terraform Standard (AWS)</p>
-                                  <p className="text-slate-500 text-[11px]">Erschafft VPC, Subnetze, AWS App Runner & PostgreSQL RDS Database.</p>
+                                  <p className="text-slate-500 text-[11px]">{t('dialogText.deployment.createsAVpcSubnetsAws')}</p>
                                 </div>
                               </div>
                               <div className="flex items-start gap-2 text-xs">
                                 <div className="p-1 bg-violet-100 text-violet-700 rounded mt-0.5"><Cloud size={12} /></div>
                                 <div>
                                   <p className="font-bold text-slate-700">Azure Web App & flexible DB</p>
-                                  <p className="text-slate-500 text-[11px]">Generiert Bicep Manifest für vollautomatisiertes Azure Resource Management.</p>
+                                  <p className="text-slate-500 text-[11px]">{t('dialogText.deployment.generatesABicepManifestFor')}</p>
                                 </div>
                               </div>
                             </div>
                             <div className="pt-3 border-t border-slate-100">
-                                <label className="block text-xs font-bold text-slate-600 mb-1">Projekt-ID (Cloud Suffix)</label>
+                                <label className="block text-xs font-bold text-slate-600 mb-1">{t('dialogText.deployment.projectIdCloudSuffix')}</label>
                                 <input type="text" readOnly className="w-full border border-slate-200 bg-slate-50 rounded p-2 text-xs font-mono text-slate-500" value={`cloud-${(config as any)?.projectName?.toLowerCase() || 'prod-instance'}`} />
                             </div>
                         </div>
@@ -246,16 +246,16 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                     {target === 'github' && (
                         <div className="space-y-4 animate-in slide-in-from-right-2">
                             <div className="bg-slate-100 border border-slate-200 p-3.5 rounded-lg text-slate-800 text-xs leading-relaxed">
-                                Generiert die komplette CI/CD GitHub Pipeline Workflow YAML. 
+                                {t('dialogText.deployment.generatesTheCompleteGithubCi')}
                             </div>
                             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-2">
-                              <p className="font-bold text-slate-700 flex items-center gap-1.5"><Terminal size={12} /> Automatisch integrierte Schritte:</p>
+                              <p className="font-bold text-slate-700 flex items-center gap-1.5"><Terminal size={12} /> {t('dialogText.deployment.includedSteps')}</p>
                               <ul className="list-disc pl-4 space-y-1 text-slate-600 text-[11px]">
                                 <li><strong>Repository Checkout</strong></li>
                                 <li><strong>Node.js Environment Setup (18.x / 20.x)</strong></li>
                                 <li><strong>Dependency caching & npm install</strong></li>
                                 <li><strong>Build Generation (static & server bundle)</strong></li>
-                                <li><strong>Automatisches Testing (Unit & End-to-End)</strong></li>
+                                <li><strong>{t('dialogText.deployment.automatedTestsUnitAndEnd')}</strong></li>
                               </ul>
                             </div>
                         </div>
@@ -265,22 +265,22 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                         <div className="space-y-4 animate-in slide-in-from-right-2">
                             <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-lg text-emerald-950 text-xs leading-relaxed">
                                 <p className="font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
-                                    <RefreshCw size={13} className="text-emerald-600 animate-spin-reverse" /> Offline-First Synchronisations-Architektur
+                                    <RefreshCw size={13} className="text-emerald-600 animate-spin-reverse" /> {t('dialogText.deployment.offlineFirstSynchronization')}
                                 </p>
-                                Ermöglicht unterbrechungsfreies Arbeiten in einer lokalen **SQLite**-Datenbank (Client/Desktop/Edge) und synchronisiert Änderungen im Hintergrund mit dem zentralen **MySQL / PostgreSQL** Online-Server.
+                                {t('dialogText.deployment.workInALocalSqlite')}
                             </div>
                             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs space-y-2.5">
                               <div>
-                                <p className="font-bold text-slate-700 text-[11px]">Automatische Features & Spalten:</p>
+                                <p className="font-bold text-slate-700 text-[11px]">{t('dialogText.deployment.automaticFeaturesAndColumns')}</p>
                                 <div className="grid grid-cols-2 gap-1.5 text-[10px] text-slate-600 mt-1">
                                   <div className="flex items-center gap-1"><span className="text-emerald-500 font-bold">✓</span> Soft-Delete (<code>_is_deleted</code>)</div>
-                                  <div className="flex items-center gap-1"><span className="text-emerald-500 font-bold">✓</span> Delta-Zeitstempel (<code>_updated_at</code>)</div>
-                                  <div className="flex items-center gap-1"><span className="text-emerald-500 font-bold">✓</span> Revisions-Locking (<code>_sync_version</code>)</div>
+                                  <div className="flex items-center gap-1"><span className="text-emerald-500 font-bold">✓</span> {t('dialogText.deployment.deltaTimestamp')}<code>_updated_at</code>)</div>
+                                  <div className="flex items-center gap-1"><span className="text-emerald-500 font-bold">✓</span> {t('dialogText.deployment.revisionLocking')}<code>_sync_version</code>)</div>
                                   <div className="flex items-center gap-1"><span className="text-emerald-500 font-bold">✓</span> Last-Write-Wins (LWW)</div>
                                 </div>
                               </div>
                               <div className="pt-2 border-t border-slate-200/60">
-                                <p className="font-bold text-slate-700 text-[11px] mb-1">Generierte Sync-Routen & Worker:</p>
+                                <p className="font-bold text-slate-700 text-[11px] mb-1">{t('dialogText.deployment.generatedSyncRoutesAndWorkers')}</p>
                                 <div className="space-y-1 font-mono text-[9px] text-slate-300 bg-slate-900 p-2 rounded">
                                   <div>- POST /api/sync/pull (Delta-Query since timestamp)</div>
                                   <div>- POST /api/sync/push (Batch Upsert & Soft-Delete)</div>
@@ -294,25 +294,25 @@ export const DeploymentModal: React.FC<DeploymentModalProps> = ({ config, onSave
                     {target === 'ftp' && (
                         <div className="space-y-4 animate-in slide-in-from-right-2">
                             <div className="bg-orange-50 border border-orange-100 p-3.5 rounded-lg text-orange-900 text-xs leading-relaxed">
-                                Generiert Deploy-Skripte für klassische Webhoster (z.B. All-Inkl, Host Europe, Strato, Hetzner). Die Bridge baut das Projekt lokal und überträgt nur die <code>dist/</code>-Dateien.
+                                {t('dialogText.deployment.generatesDeploymentScriptsForWeb')} <code>dist/</code>{t('dialogText.deployment.files')}
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-slate-600 mb-1">Server Hostname</label>
                                 <input type="text" value={ftpHost} onChange={e => setFtpHost(e.target.value)} className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="sftp.meine-domain.at" />
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-slate-600 mb-1">Benutzername</label>
+                                <label className="block text-xs font-bold text-slate-600 mb-1">{t('dialogText.deployment.username')}</label>
                                 <input type="text" value={ftpUser} onChange={e => setFtpUser(e.target.value)} className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="web_deploy_user" />
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-slate-600 mb-1">Zielpfad (Remote Path)</label>
+                                <label className="block text-xs font-bold text-slate-600 mb-1">{t('dialogText.deployment.remotePath')}</label>
                                 <input type="text" value={ftpPath} onChange={e => setFtpPath(e.target.value)} className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="/public_html" />
                             </div>
                             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-start gap-2.5 text-xs text-slate-600">
                               <Key size={16} className="text-amber-600 shrink-0 mt-0.5" />
                               <div>
-                                <p className="font-bold text-slate-800 text-[11px]">Sichere Passwort-Verwaltung</p>
-                                <p className="text-[10px] text-slate-500">Passwörter und SFTP-Keys werden nicht in der Cloud gespeichert, sondern ausschließlich lokal in der Bridge (<code>.env</code> / Vault) hinterlegt.</p>
+                                <p className="font-bold text-slate-800 text-[11px]">{t('dialogText.deployment.securePasswordManagement')}</p>
+                                <p className="text-[10px] text-slate-500">{t('dialogText.deployment.passwordsAndSftpKeysStay')}<code>.env</code> {t('dialogText.deployment.vault')}</p>
                               </div>
                             </div>
                         </div>

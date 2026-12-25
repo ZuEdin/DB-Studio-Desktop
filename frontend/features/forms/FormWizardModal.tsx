@@ -26,8 +26,8 @@ export const FormWizardModal: React.FC<FormWizardModalProps> = ({
   const [selectedSubforms, setSelectedSubforms] = useState<Record<string, boolean>>({});
 
   const dataSources = useMemo(() => [
-    ...tables.map(t => ({ id: `table:${t.id}`, name: t.name, type: 'Tabelle' })),
-    ...queries.map(q => ({ id: `query:${q.id}`, name: q.name, type: 'Abfrage' }))
+    ...tables.map(table => ({ id: `table:${table.id}`, name: table.name, type: t('dialogText.formWizard.table') })),
+    ...queries.map(q => ({ id: `query:${q.id}`, name: q.name, type: t('dialogText.formWizard.query') }))
   ], [tables, queries]);
 
   // Find relationships linked to the selected table
@@ -269,23 +269,23 @@ export const FormWizardModal: React.FC<FormWizardModalProps> = ({
         <div className="flex justify-between items-center p-4 bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <Layout className="text-indigo-600 dark:text-indigo-400" />
-            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Formular erstellen</h2>
+            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">{t('dialogText.formWizard.createForm')}</h2>
           </div>
           <button title={t('tables.common.close')} onClick={onClose} className="text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"><X size={20} /></button>
         </div>
         
         <div className="p-6 space-y-5 overflow-y-auto flex-1">
           <div>
-            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Datenquelle auswählen</label>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Wählen Sie eine Tabelle oder Abfrage, auf der das Formular basieren soll.</p>
+            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">{t('dialogText.formWizard.selectDataSource')}</label>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{t('dialogText.formWizard.chooseATableOrQuery')}</p>
             <select value={source} onChange={handleSourceChange} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded p-2 text-sm dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="">Bitte wählen...</option>
+              <option value="">{t('dialogText.formWizard.pleaseSelect')}</option>
               {dataSources.map(ds => <option key={ds.id} value={ds.id}>{ds.type}: {ds.name}</option>)}
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Formularname</label>
+            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">{t('dialogText.formWizard.formName')}</label>
             <input type="text" value={formName} onChange={e => setFormName(e.target.value)} className="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded p-2 text-sm dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
@@ -293,11 +293,11 @@ export const FormWizardModal: React.FC<FormWizardModalProps> = ({
           {subformOptions.length > 0 && (
             <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-slate-50 dark:bg-slate-950/40">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2 mb-1.5">
-                <Layers size={14} className="text-indigo-500" /> Unterformulare einbinden
+                <Layers size={14} className="text-indigo-500" /> {t('dialogText.formWizard.includeSubforms')}
               </span>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3 flex items-start gap-1">
                 <Info size={12} className="shrink-0 text-slate-400 mt-0.5" />
-                <span>Es wurden verknüpfte Tabellen gefunden. Aktivierte Unterformulare werden automatisch als eigene <strong>Registerkarten (Tabs)</strong> generiert!</span>
+                <span>{t('dialogText.formWizard.relatedTablesWereFoundEnabled')} <strong>{t('dialogText.formWizard.separateTabs')}</strong> {t('dialogText.formWizard.automatically')}</span>
               </p>
               <div className="space-y-2 max-h-32 overflow-y-auto">
                 {subformOptions.map(opt => (

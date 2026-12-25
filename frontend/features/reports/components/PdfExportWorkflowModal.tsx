@@ -142,8 +142,8 @@ export const PdfExportWorkflowModal: React.FC<PdfExportWorkflowModalProps> = ({
                   className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white font-medium"
                 >
                   <option value="COMFORT">ZUGFeRD COMFORT / Factur-X Standard (EN 16931)</option>
-                  <option value="XRECHNUNG">XRechnung (Behördenstandard Deutschland)</option>
-                  <option value="EXTENDED">ZUGFeRD EXTENDED (Erweiterte Branchenfelder)</option>
+                  <option value="XRECHNUNG">{t('dialogText.pdfExportWorkflow.xrechnungGermanPublicSectorStandard')}</option>
+                  <option value="EXTENDED">{t('dialogText.pdfExportWorkflow.zugferdExtendedAdditionalIndustryFields')}</option>
                 </select>
               </div>
             )}

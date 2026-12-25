@@ -7,7 +7,7 @@ interface BackendHeaderProps {
   onActivateBackend: () => void;
   selfHostLang: 'nodejs' | 'csharp' | 'php' | 'python';
   setSelfHostLang: (lang: 'nodejs' | 'csharp' | 'php' | 'python') => void;
-  onOpenTeamChat: () => void;
+  onOpenTeamChat?: () => void;
   onOpenSelfHostConfig: () => void;
   subfolderPath: string;
   onDownloadZip: () => void;
@@ -80,7 +80,7 @@ export const BackendHeader: React.FC<BackendHeaderProps> = ({
           </div>
 
           {/* Action Button: Team Chat Modal */}
-          <button
+          {onOpenTeamChat && <button
             id="btn_open_team_chat"
             onClick={onOpenTeamChat}
             className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition-all border border-indigo-500/30 cursor-pointer"
@@ -88,7 +88,7 @@ export const BackendHeader: React.FC<BackendHeaderProps> = ({
           >
             <MessageSquare size={14} />
             <span>{t('backend.dbstudio.teamChatBtn')}</span>
-          </button>
+          </button>}
 
           {/* Action Button: Self-Host Backend Config Modal */}
           <button

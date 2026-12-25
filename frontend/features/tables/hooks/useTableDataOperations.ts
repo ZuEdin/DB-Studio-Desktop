@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import React, { useState } from 'react';
 import { Field, Relationship, Table } from '../../../types/index';
 import { fetchApiData } from '../../../utils/apiImportHelper';
@@ -190,7 +191,7 @@ export const useTableDataOperations = ({
       return;
     }
 
-    showConfirmation('Zeile löschen', 'Möchten Sie diese Zeile wirklich löschen?', () => {
+    showConfirmation(i18n.t('dialogText.confirm.deleteRow'), i18n.t('dialogText.confirm.deleteRowPrompt'), () => {
       onTableChange({ ...table, data: rawData.filter((r) => r !== rowToDelete) });
     });
   };
@@ -212,17 +213,17 @@ export const useTableDataOperations = ({
     setRecordForDelete(null);
 
     if (res.blocked) {
-      alert('Löschen abgebrochen: Es existieren noch abhängige Datensätze in verknüpften Tabellen (RESTRICT / Sperre aktiv).');
+      alert(i18n.t('dialogText.confirm.restricted'));
       return;
     }
     if (res.childRowsAffected > 0) {
       alert(
-        `Löschaktion erfolgreich! ${res.childRowsAffected} abhängige Datensätze in ${res.childTablesUpdated} verknüpften Tabellen wurden (${
-          mode === 'cascade' ? 'kaskadierend gelöscht' : 'Fremdschlüssel geleert'
-        }).`
+        mode === 'cascade'
+          ? i18n.t('dialogText.confirm.cascade', { rows: res.childRowsAffected, tables: res.childTablesUpdated })
+          : i18n.t('dialogText.confirm.clearKeys', { rows: res.childRowsAffected, tables: res.childTablesUpdated })
       );
     } else {
-      alert('Hauptdatensatz erfolgreich gelöscht.');
+      alert(i18n.t('dialogText.confirm.recordDeleted'));
     }
   };
 

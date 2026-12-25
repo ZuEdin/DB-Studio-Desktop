@@ -33,16 +33,16 @@ export const LinkSubformModal: React.FC<LinkSubformModalProps> = ({ mainForm, su
         </div>
         
         <div className="p-6">
-          <p className="text-sm text-slate-600 mb-4">Wählen Sie die Felder aus, die das Hauptformular und das Unterformular miteinander verbinden.</p>
+          <p className="text-sm text-slate-600 mb-4">{t('dialogText.linkSubform.chooseTheFieldsThatLink')}</p>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Master-Feld von "{mainForm.name}"</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.linkSubform.masterFieldFrom')}{mainForm.name}"</label>
               <select value={masterField} onChange={e => setMasterField(e.target.value)} className="w-full border border-slate-300 rounded p-2 text-sm">
                 {mainForm.fields.map(f => <option key={f.fieldId} value={f.fieldId}>{f.label}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Child-Feld von "{subForm.name}"</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.linkSubform.childFieldFrom')}{subForm.name}"</label>
               <select value={childField} onChange={e => setChildField(e.target.value)} className="w-full border border-slate-300 rounded p-2 text-sm">
                 {subForm.fields.map(f => <option key={f.fieldId} value={f.fieldId}>{f.label}</option>)}
               </select>

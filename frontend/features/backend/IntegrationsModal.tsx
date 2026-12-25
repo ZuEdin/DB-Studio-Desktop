@@ -135,23 +135,23 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
 
                         {storage.provider === 's3' && (
                             <div className="space-y-4 border-t pt-4">
-                                <h4 className="font-bold text-slate-600">AWS Konfiguration</h4>
+                                <h4 className="font-bold text-slate-600">{t('dialogText.integrations.awsConfiguration')}</h4>
                                 <input 
                                     type="text" placeholder="Bucket Name" className="w-full border p-2 rounded"
                                     value={storage.bucketName || ''} onChange={e => setStorage({...storage, bucketName: e.target.value})}
                                 />
                                 <input 
-                                    type="text" placeholder="Region (z.B. eu-central-1)" className="w-full border p-2 rounded"
+                                    type="text" placeholder={t('dialogText.integrations.regionEGEuCentral')} className="w-full border p-2 rounded"
                                     value={storage.region || ''} onChange={e => setStorage({...storage, region: e.target.value})}
                                 />
                                 <div className="p-3 bg-yellow-50 text-yellow-800 text-xs rounded border border-yellow-200">
-                                    Hinweis: Access Key und Secret werden im generierten Code über <code>process.env</code> geladen.
+                                    {t('dialogText.integrations.theGeneratedCodeReadsThe')} <code>process.env</code> {t('dialogText.integrations.loaded')}
                                 </div>
                             </div>
                         )}
                         {storage.provider === 'azure' && (
                             <div className="space-y-4 border-t pt-4">
-                                <h4 className="font-bold text-slate-600">Azure Konfiguration</h4>
+                                <h4 className="font-bold text-slate-600">{t('dialogText.integrations.azureConfiguration')}</h4>
                                 <input 
                                     type="text" placeholder="Container Name" className="w-full border p-2 rounded"
                                     value={storage.bucketName || ''} onChange={e => setStorage({...storage, bucketName: e.target.value})}
@@ -169,7 +169,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                 {activeTab === 'sso' && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="bg-purple-50 border border-purple-200 p-4 rounded text-sm text-purple-800">
-                            Ermöglichen Sie Nutzern das Login über externe Anbieter (OAuth2).
+                            {t('dialogText.integrations.allowUsersToSignIn')}
                         </div>
                         
                         {sso.map((provider, idx) => (
@@ -177,7 +177,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                 <button title={t('backend.common.delete')} onClick={() => removeSso(idx)} className="absolute top-2 right-2 text-slate-300 hover:text-red-500"><Trash2 size={16}/></button>
                                 <div className="flex gap-4">
                                     <div className="w-1/3">
-                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Anbieter</label>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('dialogText.integrations.provider')}</label>
                                         <select 
                                             className="w-full border rounded p-2"
                                             value={provider.provider}
@@ -216,14 +216,14 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                 {activeTab === 'webhooks' && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="bg-orange-50 border border-orange-200 p-4 rounded text-sm text-orange-800">
-                            Senden Sie Datenänderungen (Events) an externe Systeme wie Zapier, Make.com oder Slack.
+                            {t('dialogText.integrations.sendDataChangesToExternal')}
                         </div>
 
                         {webhooks.map((hook, idx) => (
                             <div key={idx} className="border p-4 rounded-lg space-y-3 relative">
                                 <button title={t('backend.common.delete')} onClick={() => removeWebhook(idx)} className="absolute top-2 right-2 text-slate-300 hover:text-red-500"><Trash2 size={16}/></button>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Webhook URL (Ziel)</label>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('dialogText.integrations.webhookUrlDestination')}</label>
                                     <input 
                                         type="text" className="w-full border rounded p-2 font-mono text-sm"
                                         placeholder="https://hooks.zapier.com/..."
@@ -232,7 +232,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Auslöser</label>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('dialogText.integrations.triggers')}</label>
                                     <div className="flex gap-4">
                                         <label className="flex items-center gap-2 cursor-pointer">
                                             <input 
@@ -244,7 +244,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                                         : hook.events.filter(ev => ev !== 'create');
                                                     updateWebhook(idx, { events: events as any });
                                                 }}
-                                            /> Erstellen
+                                            /> {t('dialogText.integrations.create')}
                                         </label>
                                         <label className="flex items-center gap-2 cursor-pointer">
                                             <input 
@@ -256,7 +256,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                                         : hook.events.filter(ev => ev !== 'update');
                                                     updateWebhook(idx, { events: events as any });
                                                 }}
-                                            /> Ändern
+                                            /> {t('dialogText.integrations.update')}
                                         </label>
                                         <label className="flex items-center gap-2 cursor-pointer">
                                             <input 
@@ -268,7 +268,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                                         : hook.events.filter(ev => ev !== 'delete');
                                                     updateWebhook(idx, { events: events as any });
                                                 }}
-                                            /> Löschen
+                                            /> {t('dialogText.integrations.delete')}
                                         </label>
                                     </div>
                                 </div>
@@ -284,8 +284,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                         <div className="bg-purple-50 border border-purple-200 p-4 rounded text-sm text-purple-800 flex items-start gap-3">
                             <Bot size={24} className="shrink-0 mt-1"/>
                             <div>
-                                <strong>KI-Integration:</strong> Definieren Sie den Provider für KI-gestützte Funktionen in Ihrer App 
-                                (z.B. automatische Texterstellung, Analyse, Chatbots).
+                                <strong>{t('dialogText.integrations.aiIntegration')}</strong> {t('dialogText.integrations.chooseTheProviderForAi')}
                             </div>
                         </div>
 
@@ -296,9 +295,9 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                 onChange={e => setAiConfig({...aiConfig, provider: e.target.value as any})}
                                 className="w-full border border-slate-300 rounded p-2"
                             >
-                                <option value="gemini">Google Gemini (Empfohlen)</option>
+                                <option value="gemini">{t('dialogText.integrations.googleGeminiRecommended')}</option>
                                 <option value="openai">OpenAI (GPT-4 / GPT-3.5)</option>
-                                <option value="ollama">Ollama (Lokal / Self-Hosted)</option>
+                                <option value="ollama">{t('dialogText.integrations.ollamaLocalSelfHosted')}</option>
                                 <option value="azure_openai">Azure OpenAI</option>
                             </select>
                         </div>
@@ -316,10 +315,10 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                         onChange={e => setAiConfig({...aiConfig, apiKey: e.target.value})}
                                     />
                                 </div>
-                                <p className="text-[10px] text-slate-400 mt-1">Wird verschlüsselt oder via Env-Var injiziert.</p>
+                                <p className="text-[10px] text-slate-400 mt-1">{t('dialogText.integrations.encryptedOrSuppliedThroughAn')}</p>
                             </div>
                             <div>
-                                <label className="block text-sm font-bold text-slate-700 mb-1">Modell Name</label>
+                                <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.integrations.modelName')}</label>
                                 <input 
                                     type="text" 
                                     className="w-full border border-slate-300 rounded p-2 text-sm"
@@ -351,7 +350,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                         <div className="bg-green-50 border border-green-200 p-4 rounded text-sm text-green-800 flex items-start gap-3">
                             <Wifi size={24} className="shrink-0 mt-1"/>
                             <div>
-                                <strong>Echtzeit & Kollaboration:</strong> Wählen Sie den Dienst für Live-Updates (z.B. "Wer ist online") und Chat-Nachrichten.
+                                <strong>{t('dialogText.integrations.realTimeCollaboration')}</strong> {t('dialogText.integrations.chooseAServiceForLive')}
                             </div>
                         </div>
 
@@ -362,7 +361,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                 onChange={e => setChatConfig({...chatConfig, provider: e.target.value as any})}
                                 className="w-full border border-slate-300 rounded p-2"
                             >
-                                <option value="none">Keine (Deaktiviert)</option>
+                                <option value="none">{t('dialogText.integrations.noneDisabled')}</option>
                                 <option value="signalr">SignalR (Microsoft / Self-Hosted)</option>
                                 <option value="socketio">Socket.IO (Node.js / Self-Hosted)</option>
                                 <option value="pusher">Pusher (Managed Service)</option>
@@ -394,7 +393,7 @@ export const IntegrationsModal: React.FC<IntegrationsModalProps> = ({ config, on
                                 )}
                                 {chatConfig.provider === 'signalr' && (
                                     <div>
-                                        <label className="block text-sm font-bold text-slate-700 mb-1">Hub Pfad</label>
+                                        <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.integrations.hubPath')}</label>
                                         <input 
                                             type="text" 
                                             className="w-full border border-slate-300 rounded p-2 text-sm"

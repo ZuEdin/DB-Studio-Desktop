@@ -3,10 +3,13 @@ import { Chat, ChatMessage } from '../types/index';
 import { useUIStore } from '../stores/useUIStore';
 import { useAuthStore, getAuthHeaders } from '../stores/useAuthStore';
 import { getApiUrl } from '../stores/useConfigStore';
+import { useProjectStore } from '../stores/useProjectStore';
+import { hasChatServer } from '../services/chatAvailability';
 
 export const useChatState = () => {
   const ui = useUIStore();
   const { user } = useAuthStore();
+  const chatEnabled = useProjectStore(hasChatServer);
   
   const { isChatOpen, setIsChatOpen } = ui;
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
@@ -15,13 +18,18 @@ export const useChatState = () => {
 
   // Fetch registered team members from Backend (only when signed in)
   useEffect(() => {
-    if (!user) return;
+    if (!chatEnabled || !user) {
+      setActiveChatId(null);
+      setTeamMembers([]);
+      return;
+    }
+    let active = true;
     const fetchTeamMembers = async () => {
       try {
         const res = await fetch(getApiUrl('/api/team/members'), { headers: getAuthHeaders() });
         if (res.ok) {
           const data = await res.json();
-          setTeamMembers(data);
+          if (active) setTeamMembers(data);
         }
       } catch (e) {
         console.error("Failed to fetch team members for chat", e);
@@ -30,19 +38,21 @@ export const useChatState = () => {
     
     fetchTeamMembers();
 
-    if (isChatOpen) {
-      const interval = setInterval(fetchTeamMembers, 5000);
-      return () => clearInterval(interval);
-    }
-  }, [isChatOpen, user]);
+    const interval = isChatOpen ? setInterval(fetchTeamMembers, 5000) : undefined;
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [chatEnabled, isChatOpen, user]);
 
   // Synchronize chats with actual team members dynamically
   useEffect(() => {
-    if (!user) {
+    if (!chatEnabled || !user) {
       setChats([]);
       return;
     }
 
+    let active = true;
     const syncChatsWithTeam = async () => {
       let backendMessages: any[] = [];
       try {
@@ -100,24 +110,26 @@ export const useChatState = () => {
         };
         updatedPrivateChats.push(newPrivateChat);
       }
-      setChats([updatedGroupChat, ...updatedPrivateChats]);
+      if (active) setChats([updatedGroupChat, ...updatedPrivateChats]);
     };
 
     if (teamMembers.length > 0) {
       syncChatsWithTeam();
     }
     
-    if (isChatOpen) {
-       const interval = setInterval(syncChatsWithTeam, 3000);
-       return () => clearInterval(interval);
-    }
-  }, [teamMembers, user, isChatOpen]);
+    const interval = isChatOpen ? setInterval(syncChatsWithTeam, 3000) : undefined;
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [chatEnabled, teamMembers, user, isChatOpen]);
 
   const handleSelectChat = (id: string | null) => {
     setActiveChatId(id);
   };
 
   const handleSendMessage = async (chatId: string, text: string) => {
+    if (!hasChatServer(useProjectStore.getState())) return;
     const newMessage = {
        id: crypto.randomUUID(),
        chatId: chatId,
@@ -146,6 +158,7 @@ export const useChatState = () => {
   };
 
   const sendSystemMessage = async (chatId: string, text: string, senderId = 'system', senderName = 'System') => {
+    if (!hasChatServer(useProjectStore.getState())) return;
     const newMessage = {
        id: crypto.randomUUID(),
        chatId: chatId,
@@ -174,6 +187,7 @@ export const useChatState = () => {
   };
 
   return {
+    chatEnabled,
     isChatOpen,
     setIsChatOpen,
     activeChatId,

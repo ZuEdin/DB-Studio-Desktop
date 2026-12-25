@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { useEffect, useRef } from 'react';
 import { useProjectStore } from '../stores/useProjectStore';
 import { useUIStore } from '../stores/useUIStore';
@@ -84,7 +85,7 @@ export const useAppController = () => {
     } else if (view.type === 'table_create') {
       setActiveObject({
         id: 'new_table_' + Date.now(),
-        name: 'NeueTabelle',
+        name: i18n.t('dialogText.confirm.tableDefault'),
         fields: [{ id: crypto.randomUUID(), name: 'Id', type: 'INTEGER', isPrimaryKey: true, isAutoIncrement: true }],
         data: []
       });
@@ -299,17 +300,17 @@ export const useAppController = () => {
         case 'close_project':
         case 'new_db':
           ui.setConfirmationModal({
-            title: 'Projekt schließen',
-            confirmText: 'Änderungen verwerfen',
+            title: i18n.t('dialogText.confirm.closeProject'),
+            confirmText: i18n.t('dialogText.confirm.discard'),
             confirmClass: 'bg-red-600 hover:bg-red-700 text-white font-bold',
-            alternateText: 'Änderungen speichern',
+            alternateText: i18n.t('dialogText.confirm.save'),
             onAlternate: async () => {
               if (!(await handleSave())?.success) return;
               store.closeProject();
               setCurrentView({ type: 'welcome' });
             },
-            cancelText: 'Abbrechen',
-            message: 'Möchten Sie zum Startbildschirm zurückkehren? Sie können Ihre aktuellen Änderungen speichern oder verwerfen.',
+            cancelText: i18n.t('modals.common.cancel'),
+            message: i18n.t('dialogText.confirm.closePrompt'),
             onConfirm: () => {
               store.closeProject();
               setCurrentView({ type: 'welcome' });

@@ -86,10 +86,10 @@ export const FormLifecycleHooksConfigModal: React.FC<FormLifecycleHooksConfigMod
                     }}
                     className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-1.5 text-xs font-bold text-slate-800 dark:text-slate-200"
                   >
-                    <option value="OnCurrent">Beim Laden (OnCurrent / onLoad)</option>
-                    <option value="BeforeUpdate">Vor dem Speichern (beforeSave)</option>
-                    <option value="AfterUpdate">Nach dem Speichern (afterSave)</option>
-                    <option value="OnClick">Beim Auslösen / Klick (onChange/onClick)</option>
+                    <option value="OnCurrent">{t('dialogText.formLifecycleHooksConfig.onLoadOncurrentOnload')}</option>
+                    <option value="BeforeUpdate">{t('dialogText.formLifecycleHooksConfig.beforeSavingBeforesave')}</option>
+                    <option value="AfterUpdate">{t('dialogText.formLifecycleHooksConfig.afterSavingAftersave')}</option>
+                    <option value="OnClick">{t('dialogText.formLifecycleHooksConfig.onTriggerClickOnchangeOnclick')}</option>
                   </select>
 
                   <select
@@ -101,9 +101,9 @@ export const FormLifecycleHooksConfigModal: React.FC<FormLifecycleHooksConfigMod
                     }}
                     className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400"
                   >
-                    <option value="toast">Toast-Benachrichtigung</option>
-                    <option value="macro">Makro ausführen</option>
-                    <option value="js_script">Benutzerdefiniertes Skript</option>
+                    <option value="toast">{t('dialogText.formLifecycleHooksConfig.toastNotification')}</option>
+                    <option value="macro">{t('dialogText.formLifecycleHooksConfig.runMacro')}</option>
+                    <option value="js_script">{t('dialogText.formLifecycleHooksConfig.customScript')}</option>
                   </select>
 
                   <input
@@ -114,7 +114,7 @@ export const FormLifecycleHooksConfigModal: React.FC<FormLifecycleHooksConfigMod
                       next[idx].toastMessage = e.target.value;
                       setHandlers(next);
                     }}
-                    placeholder="Parameter / Nachricht / Skript"
+                    placeholder={t('dialogText.formLifecycleHooksConfig.parameterMessageScript')}
                     className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-1.5 text-xs"
                   />
 

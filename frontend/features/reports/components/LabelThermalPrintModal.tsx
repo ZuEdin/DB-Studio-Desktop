@@ -28,7 +28,7 @@ interface LabelThermalPrintModalProps {
 }
 
 export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ isOpen, onClose }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<'LABEL_SHEET' | 'THERMAL_RECEIPT'>('THERMAL_RECEIPT');
   const [labelTemplate, setLabelTemplate] = useState('AVERY_L7160');
   const [thermalWidth, setThermalWidth] = useState<'80mm' | '58mm'>('80mm');
@@ -64,19 +64,19 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
 
   const receiptData: EscPosReceiptData = {
     title: companyTitle,
-    subtitle: 'Baustoffhandel & Bauausführung',
+    subtitle: t('dialogText.labelThermalPrint.buildingMaterialsAndConstruction'),
     meta: [
-      { label: 'Datum', value: new Date().toLocaleString('de-DE') },
-      { label: 'Beleg-Nr', value: receiptNumber },
-      { label: 'Kassierer', value: 'Büro / Terminal 01' },
-      { label: 'Kunde', value: 'Barverkauf Baustelle' },
+      { label: t('dialogText.details.date'), value: new Date().toLocaleString(i18n.language) },
+      { label: t('dialogText.details.receipt'), value: receiptNumber },
+      { label: t('dialogText.details.cashier'), value: 'Büro / Terminal 01' },
+      { label: t('dialogText.details.customer'), value: 'Barverkauf Baustelle' },
     ],
     items: items,
     vatRates: [{ label: 'Standard 19%', rate: 19, net: netTotal, tax: taxTotal }],
     netTotal: netTotal,
     taxTotal: taxTotal,
     grossTotal: grossTotal,
-    paymentMethod: 'EC-Karte / Barzahlung',
+    paymentMethod: t('dialogText.details.cash'),
     qrCodeData: `TSE-VOB-SIG-${receiptNumber}-${grossTotal}`,
     barcodeData: barcodeVal,
     footerNotes: 'Steuerfreie innergem. Lieferungen nach §4 Nr. 1b UStG separat vermerkt.',
@@ -190,7 +190,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white font-bold text-slate-800"
                   >
                     <option value="80mm">80 mm Standard (Epson TM-T88 / Star TSP100)</option>
-                    <option value="58mm">58 mm Kompakt (Mobil / POS-58)</option>
+                    <option value="58mm">{t('dialogText.labelThermalPrint.58MmCompactMobilePos')}</option>
                   </select>
                 </div>
 
@@ -205,7 +205,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     <option value="webusb">WebUSB (Direct Driverless)</option>
                     <option value="webserial">Web Serial (COM / RS-232)</option>
                     <option value="webbluetooth">Web Bluetooth (BLE Mobile POS)</option>
-                    <option value="network_raw">Netzwerk Raw TCP (Port 9100)</option>
+                    <option value="network_raw">{t('dialogText.labelThermalPrint.rawTcpNetworkPort9100')}</option>
                   </select>
                 </div>
 
@@ -216,7 +216,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     onChange={(e) => setCharSet(e.target.value as any)}
                     className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white font-medium"
                   >
-                    <option value="CP850">CP850 (Westeuropa / Umlaute)</option>
+                    <option value="CP850">{t('dialogText.labelThermalPrint.cp850WesternEuropeUmlauts')}</option>
                     <option value="CP1252">CP1252 (Windows Latin-1)</option>
                     <option value="CP437">CP437 (Standard US)</option>
                   </select>
@@ -284,8 +284,8 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   >
                     <div className="text-center border-b pb-1.5">
                       <div className="font-extrabold text-xs">{companyTitle}</div>
-                      <div className="text-[10px] text-slate-500">Baustoffhandel &amp; Bauausführung</div>
-                      <div className="text-[10px] text-slate-500">{new Date().toLocaleString('de-DE')}</div>
+                      <div className="text-[10px] text-slate-500">{t('dialogText.labelThermalPrint.buildingMaterialsAndConstruction')}</div>
+                      <div className="text-[10px] text-slate-500">{new Date().toLocaleString(i18n.language)}</div>
                       <div className="text-[10px] text-slate-500 font-bold">{receiptNumber}</div>
                     </div>
 
@@ -305,11 +305,11 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
 
                     <div className="border-t border-dashed pt-1 space-y-0.5 text-[10px]">
                       <div className="flex justify-between text-slate-600">
-                        <span>Netto 19%:</span>
+                        <span>{t('dialogText.labelThermalPrint.net19')}</span>
                         <span>{netTotal.toFixed(2)} EUR</span>
                       </div>
                       <div className="flex justify-between text-slate-600">
-                        <span>MwSt. 19%:</span>
+                        <span>{t('dialogText.labelThermalPrint.vat19')}</span>
                         <span>{taxTotal.toFixed(2)} EUR</span>
                       </div>
                       <div className="flex justify-between font-extrabold text-xs text-slate-900 border-t pt-1">
@@ -319,7 +319,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     </div>
 
                     <div className="text-center pt-2 border-t border-dashed space-y-1">
-                      <div className="text-[9px] text-slate-400">TSE / Fiskal-Signatur QR</div>
+                      <div className="text-[9px] text-slate-400">{t('dialogText.labelThermalPrint.tseFiscalSignatureQr')}</div>
                       <div className="flex justify-center" dangerouslySetInnerHTML={{ __html: svgBarcode }} />
                       <div className="text-[9px] text-slate-500">{barcodeVal}</div>
                     </div>
@@ -328,11 +328,11 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
               ) : (
                 <div className="bg-slate-900 text-emerald-400 font-mono text-[11px] p-3.5 rounded-lg overflow-x-auto max-h-56 leading-relaxed">
                   <div className="text-slate-400 text-[10px] mb-1.5 border-b border-slate-800 pb-1">
-                    ESC/POS Steuersequenz (Hexadecimal Stream Dump):
+                    {t('dialogText.labelThermalPrint.escPosControlSequenceHex')}
                   </div>
                   <div>{hexPreview} ...</div>
                   <div className="text-slate-400 text-[10px] mt-2 border-t border-slate-800 pt-1">
-                    Gesamtgröße: {rawBytes.length} Bytes • ESC @, ESC t, GS !, ESC a, GS ( k, GS V
+                    {t('dialogText.labelThermalPrint.totalSize')} {rawBytes.length} Bytes • ESC @, ESC t, GS !, ESC a, GS ( k, GS V
                   </div>
                 </div>
               )}
@@ -366,9 +366,9 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     <option value="AVERY_L7161">Avery Zweckform L7161 (63.5 × 46.6 mm – 18/A4, 3×6)</option>
                     <option value="AVERY_L7159">Avery Zweckform L7159 (63.5 × 33.9 mm – 24/A4, 3×8)</option>
                     <option value="AVERY_L7163">Avery Zweckform L7163 (99.1 × 38.1 mm – 14/A4, 2×7)</option>
-                    <option value="AVERY_J8166">Avery Zweckform J8166 (99.1 × 93.1 mm – 6 Paket-Labels/A4, 2×3)</option>
+                    <option value="AVERY_J8166">{t('dialogText.labelThermalPrint.averyZweckformJ8166991')}</option>
                     <option value="HERMA_4428">Herma 4428 Universal (105 × 42.3 mm – 14/A4, 2×7)</option>
-                    <option value="ZEBRA_4x6">Zebra Versandetikett 4×6" (102 × 152 mm Einzelrolle)</option>
+                    <option value="ZEBRA_4x6">{t('dialogText.labelThermalPrint.zebraShippingLabel46')}</option>
                     <option value="DYMO_LARGE">Dymo Large Address (89 × 36 mm)</option>
                   </select>
                 </div>
@@ -381,8 +381,8 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                     className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white font-medium text-xs"
                   >
                     <option value="QR_CODE">2D QR-Code (GS1 Digital Link / TSE)</option>
-                    <option value="CODE128">Code-128 Industriestandard (Alpha+Num)</option>
-                    <option value="EAN13">EAN-13 / GTIN Einzelhandelsbarcode</option>
+                    <option value="CODE128">{t('dialogText.labelThermalPrint.code128IndustryStandardAlphanumeric')}</option>
+                    <option value="EAN13">{t('dialogText.labelThermalPrint.ean13GtinRetailBarcode')}</option>
                   </select>
                 </div>
 
@@ -412,7 +412,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                   <label className="block font-semibold text-slate-600 mb-0.5">{t('reports.labelThermal.itemTitleLabel', 'Artikelbezeichnung:')}</label>
                   <input
                     type="text"
-                    defaultValue="Portlandzement CEM II 25kg"
+                    defaultValue={t('dialogText.labelThermalPrint.portlandCementCemIi25kg')}
                     id="label-item-title"
                     className="w-full border border-slate-300 rounded px-2 py-1 text-xs font-medium"
                   />
@@ -475,7 +475,7 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
                         <span className="font-bold text-emerald-700 font-mono text-[9px]">8,50 €</span>
                       </div>
                       <div className="font-semibold text-slate-900 truncate my-0.5 text-[9.5px]">
-                        Portlandzement CEM II 25kg
+                        {t('dialogText.labelThermalPrint.portlandCementCemIi25kg')}
                       </div>
                       <div className="flex items-center justify-between pt-0.5">
                         <span className="font-mono text-[8px] text-slate-500">{barcodeVal}</span>
@@ -495,11 +495,11 @@ export const LabelThermalPrintModal: React.FC<LabelThermalPrintModalProps> = ({ 
         {/* Footer */}
         <div className="bg-slate-100 border-t border-slate-200 px-5 py-3 flex justify-between items-center shrink-0">
           <div className="text-[11px] text-slate-500">
-            {connectionType === 'webusb' && 'Verbindung: WebUSB (Direkt)'}
-            {connectionType === 'webserial' && 'Verbindung: Web Serial (COM-Port)'}
-            {connectionType === 'webbluetooth' && 'Verbindung: Web Bluetooth BLE'}
-            {connectionType === 'network_raw' && `Netzwerk: ${networkHost}:${networkPort}`}
-            {connectionType === 'browser_direct' && 'Verbindung: nativer Druckdialog & Binary Spool'}
+            {connectionType === 'webusb' && t('dialogText.details.usb')}
+            {connectionType === 'webserial' && t('dialogText.details.serial')}
+            {connectionType === 'webbluetooth' && t('dialogText.details.bluetooth')}
+            {connectionType === 'network_raw' && `TCP: ${networkHost}:${networkPort}`}
+            {connectionType === 'browser_direct' && t('dialogText.details.spool')}
           </div>
 
           <div className="flex gap-2">

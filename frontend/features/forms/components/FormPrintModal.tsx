@@ -25,14 +25,14 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
   allTables = [],
   allForms = [],
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [settings, setSettings] = useState<FormPrintSettings>({
     paperFormat: 'a4',
     orientation: 'portrait',
     showLetterhead: true,
     companyName: 'Musterbau Enterprise GmbH',
-    companySubtitle: 'Digitale Bauakte & Bauleitung • Berlin',
-    footerText: 'Vertraulich • Erstellt mit DB-Studio Pro Enterprise Form Engine',
+    companySubtitle: t('dialogText.formPrint.digitalConstructionRecordsAndSite'),
+    footerText: t('dialogText.formPrint.confidentialCreatedWithDbStudio'),
     showTimestamp: true,
     showUserStamp: true,
     includeSubformTables: true,
@@ -153,7 +153,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
 
         doc.setFontSize(9);
         doc.setTextColor(100, 116, 139);
-        doc.text(settings.companySubtitle || 'Formulardruck', 15, yPos + 6);
+        doc.text(settings.companySubtitle || t('dialogText.formPrint.formPrintout'), 15, yPos + 6);
 
         yPos += 16;
         doc.setDrawColor(226, 232, 240);
@@ -170,7 +170,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
       if (recordRef) {
         doc.setFontSize(10);
         doc.setTextColor(100, 116, 139);
-        doc.text(`Datensatz: ${recordRef}`, doc.internal.pageSize.width - 15, yPos, { align: 'right' });
+        doc.text(t('dialogText.formPrint.recordLabel', { record: recordRef }), doc.internal.pageSize.width - 15, yPos, { align: 'right' });
       }
 
       yPos += 8;
@@ -179,7 +179,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
       if (settings.showTimestamp) {
         doc.setFontSize(8);
         doc.setTextColor(148, 163, 184);
-        doc.text(`Gedruckt am: ${new Date().toLocaleString('de-DE')} von: admin`, 15, yPos);
+        doc.text(t('dialogText.formPrint.printedOnByAdmin', { date: new Date().toLocaleString(i18n.language) }), 15, yPos);
         yPos += 8;
       }
 
@@ -187,7 +187,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
       const fieldRows = printableFields.map((f) => [f.label, f.value]);
       autoTable(doc, {
         startY: yPos,
-        head: [['Feldbezeichnung', 'Wert']],
+        head: [[t('dialogText.formPrint.fieldLabel'), t('dialogText.formPrint.value')]],
         body: fieldRows,
         theme: 'striped',
         headStyles: { fillColor: [51, 65, 85], textColor: [255, 255, 255], fontStyle: 'bold' },
@@ -207,7 +207,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
 
         doc.setFontSize(11);
         doc.setTextColor(30, 41, 59);
-        doc.text(`Unterformular: ${sub.subformName}`, 15, nextY);
+        doc.text(t('dialogText.formPrint.subform', { name: sub.subformName }), 15, nextY);
         nextY += 4;
 
         autoTable(doc, {
@@ -231,7 +231,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
           doc.setFontSize(8);
           doc.setTextColor(148, 163, 184);
           doc.text(
-            `${settings.footerText} | Seite ${i} von ${pageCount}`,
+            t('dialogText.formPrint.pageOf', { footer: settings.footerText, page: i, pages: pageCount }),
             doc.internal.pageSize.width / 2,
             doc.internal.pageSize.height - 10,
             { align: 'center' }
@@ -243,7 +243,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
       doc.save(`${safeName}_${new Date().toISOString().split('T')[0]}.pdf`);
     } catch (err) {
       console.error('[FormPrintModal] Error generating PDF:', err);
-      alert('Fehler bei der PDF-Generierung.');
+      alert(t('dialogText.formPrint.pdfGenerationFailed'));
     } finally {
       setIsExportingPdf(false);
     }
@@ -265,8 +265,8 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
           <div className="flex items-center gap-2.5">
             <Printer className="text-indigo-400" size={20} />
             <div>
-              <h2 className="text-sm font-bold tracking-tight">Formular-Druck & PDF-Export</h2>
-              <p className="text-[11px] text-slate-300 font-medium">DIN A4 optimierte Belegansicht mit Druckvorschau</p>
+              <h2 className="text-sm font-bold tracking-tight">{t('dialogText.formPrint.formPrintingAndPdfExport')}</h2>
+              <p className="text-[11px] text-slate-300 font-medium">{t('dialogText.formPrint.a4DocumentLayoutWithPrint')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -311,12 +311,12 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
           <div className="w-72 bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 p-4 overflow-y-auto shrink-0 space-y-4 text-xs">
             <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider text-[11px]">
               <Settings2 size={14} />
-              <span>Druckoptionen</span>
+              <span>{t('dialogText.formPrint.printOptions')}</span>
             </div>
 
             {/* Layout Orientation */}
             <div className="space-y-1.5">
-              <label className="font-semibold text-slate-600 dark:text-slate-300">Ausrichtung</label>
+              <label className="font-semibold text-slate-600 dark:text-slate-300">{t('dialogText.formPrint.orientation')}</label>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -345,7 +345,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
 
             {/* Grid Columns */}
             <div className="space-y-1.5">
-              <label className="font-semibold text-slate-600 dark:text-slate-300">Feldspalten im Druck</label>
+              <label className="font-semibold text-slate-600 dark:text-slate-300">{t('dialogText.formPrint.printedFieldColumns')}</label>
               <div className="grid grid-cols-3 gap-1">
                 {[1, 2, 3].map((colNum) => (
                   <button
@@ -373,13 +373,13 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                   onChange={(e) => setSettings((s) => ({ ...s, showLetterhead: e.target.checked }))}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
-                <span>Briefkopf / Logo andrucken</span>
+                <span>{t('dialogText.formPrint.printLetterheadLogo')}</span>
               </label>
 
               {settings.showLetterhead && (
                 <div className="space-y-2 pl-6">
                   <div>
-                    <span className="text-[11px] text-slate-500 font-medium">Firmenname</span>
+                    <span className="text-[11px] text-slate-500 font-medium">{t('dialogText.formPrint.companyName')}</span>
                     <input
                       type="text"
                       value={settings.companyName || ''}
@@ -388,7 +388,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                     />
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-500 font-medium">Untertitel / Standort</span>
+                    <span className="text-[11px] text-slate-500 font-medium">{t('dialogText.formPrint.subtitleLocation')}</span>
                     <input
                       type="text"
                       value={settings.companySubtitle || ''}
@@ -409,7 +409,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                   onChange={(e) => setSettings((s) => ({ ...s, showTimestamp: e.target.checked }))}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
-                <span>Druckdatum & Zeitstempel</span>
+                <span>{t('dialogText.formPrint.printDateAndTime')}</span>
               </label>
 
               <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 dark:text-slate-300">
@@ -419,7 +419,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                   onChange={(e) => setSettings((s) => ({ ...s, includeSubformTables: e.target.checked }))}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
-                <span>Unterformulare andrucken</span>
+                <span>{t('dialogText.formPrint.printSubforms')}</span>
               </label>
 
               <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 dark:text-slate-300 pt-1">
@@ -429,13 +429,13 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                   onChange={(e) => setSettings((s) => ({ ...s, isAcroFormFillable: e.target.checked }))}
                   className="rounded text-indigo-600 focus:ring-indigo-500"
                 />
-                <span>Ausfüllbares PDF (AcroForm-Felder)</span>
+                <span>{t('dialogText.formPrint.fillablePdfAcroformFields')}</span>
               </label>
             </div>
 
             {/* Footer Text */}
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="font-semibold text-slate-600 dark:text-slate-300">Fußzeilentext</span>
+              <span className="font-semibold text-slate-600 dark:text-slate-300">{t('dialogText.formPrint.footerText')}</span>
               <input
                 type="text"
                 value={settings.footerText || ''}
@@ -465,8 +465,8 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                     <p className="text-xs text-slate-500 mt-0.5">{settings.companySubtitle}</p>
                   </div>
                   <div className="text-right text-xs text-slate-500 space-y-0.5">
-                    <p className="font-semibold text-slate-800">Formular-Beleg</p>
-                    <p>DIN 5008 konform</p>
+                    <p className="font-semibold text-slate-800">{t('dialogText.formPrint.formDocument')}</p>
+                    <p>{t('dialogText.formPrint.din5008Compliant')}</p>
                   </div>
                 </div>
               )}
@@ -476,16 +476,16 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">{form.name}</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Quelle: {sourceTable?.name || 'Tabelle'}
+                    {t('dialogText.formPrint.source')} {sourceTable?.name || t('dialogText.formPrint.table')}
                   </p>
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded border border-slate-200">
-                    ID: {currentRecord.id || currentRecord.ID || currentRecord.Belegnummer || 'DATENSATZ'}
+                    ID: {currentRecord.id || currentRecord.ID || currentRecord.Belegnummer || t('dialogText.formPrint.record')}
                   </span>
                   {settings.showTimestamp && (
                     <p className="text-[11px] text-slate-400 mt-1">
-                      {new Date().toLocaleDateString('de-DE')} • {new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date().toLocaleDateString(i18n.language)} • {new Date().toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   )}
                 </div>
@@ -518,7 +518,7 @@ export const FormPrintModal: React.FC<FormPrintModalProps> = ({
                   <h3 className="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
                     <FileText size={14} className="text-indigo-600" />
                     <span>{sub.subformName}</span>
-                    <span className="text-xs font-normal text-slate-400">({sub.rows.length} Positionen)</span>
+                    <span className="text-xs font-normal text-slate-400">({sub.rows.length} {t('dialogText.formPrint.items')}</span>
                   </h3>
                   <div className="border border-slate-200 rounded-lg overflow-hidden">
                     <table className="w-full text-xs text-left border-collapse">

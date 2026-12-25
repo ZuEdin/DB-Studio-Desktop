@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import React, { useState, useEffect, useRef } from 'react';
 import { Table, Query, Relationship } from '../../../../types/index';
 import { useConfigStore, getApiUrl } from '../../../../stores/useConfigStore';
@@ -594,7 +595,7 @@ module.exports = app;`;
   };
 
   const handleDeleteTeamMember = async (email: string) => {
-    if (!window.confirm(`Möchten Sie das Mitglied ${email} wirklich entfernen?`)) return;
+    if (!window.confirm(i18n.t('dialogText.confirm.removeMember', { email }))) return;
 
     if (backendDetected) {
       try {

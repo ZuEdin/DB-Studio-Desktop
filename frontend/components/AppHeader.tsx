@@ -5,7 +5,7 @@ import { LanguageSelector } from './LanguageSelector';
 import { useTranslation } from 'react-i18next';
 import { CollaborationBar } from './CollaborationBar';
 import { collabSocketService } from '../services/collabSocketService';
-import { Cloud, GitBranch, MessageSquare, Sun, Moon, Download, Edit2, User, Settings, Shield, ChevronDown, LogOut, Sparkles, Monitor, Maximize2, Minimize2 } from 'lucide-react';
+import { ClipboardList, Cloud, GitBranch, MessageSquare, Sun, Moon, Download, Edit2, User, Settings, Shield, ChevronDown, LogOut, Sparkles, Monitor, Maximize2, Minimize2 } from 'lucide-react';
 import { getMonitorInfo, toggleSpanAllMonitors } from '../services/windowControlService';
 import { useProjectStore } from '../stores/useProjectStore';
 import { useUIStore } from '../stores/useUIStore';
@@ -13,6 +13,7 @@ import { useAuthStore } from '../stores/useAuthStore';
 import { useConfigStore } from '../stores/useConfigStore';
 import { Chat } from '../types/index';
 import { useTicketState } from '../hooks/useTicketState';
+import { hasChatServer } from '../services/chatAvailability';
 
 interface AppHeaderProps {
   onAction?: (action: string, payload?: any) => void;
@@ -26,6 +27,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
       projectId: s.projectId,
       projectName: s.projectName,
       backendConfig: s.backendConfig,
+      setBackendConfig: s.setBackendConfig,
       renameProject: s.renameProject
     }))
   );
@@ -55,7 +57,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
   
   const totalUnreadChatCount = chats ? chats.reduce((sum, c) => sum + (c.unreadCount || 0), 0) : 0;
   const todoTicketsCount = ticketState.allTicketsRaw ? ticketState.allTicketsRaw.filter(t => t.status === 'todo').length : 0;
-  const totalUnread = totalUnreadChatCount + todoTicketsCount;
+  const chatEnabled = hasChatServer(store);
+  const totalUnread = (chatEnabled ? totalUnreadChatCount : 0) + todoTicketsCount;
   
   const { projectName, backendConfig } = store;
   const { darkMode, toggleDarkMode, isChatOpen, setIsChatOpen, setFormActionTrigger, isDirty } = ui;
@@ -368,17 +371,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
                     <button 
                         onClick={() => setIsChatOpen(!isChatOpen)}
                         className={`p-1.5 rounded transition-colors flex items-center gap-1.5 relative ${isChatOpen ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}
-                        title={t('header.chat_tickets_tooltip', 'Team Chat & Tickets / Aufgaben')}
+                        title={chatEnabled ? t('header.chat_tickets_tooltip') : t('sharedBtns.tickets')}
                     >
                         <div className="relative">
-                            <MessageSquare size={16} />
+                            {chatEnabled ? <MessageSquare size={16} /> : <ClipboardList size={16} />}
                             {totalUnread > 0 && (
                                 <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white ring-2 ring-slate-800">
                                     {totalUnread}
                                 </span>
                             )}
                         </div>
-                        <span className="text-[10px] font-bold">{t('header.chat_tickets', 'Chat & Tickets')}</span>
+                        <span className="text-[10px] font-bold">{chatEnabled ? t('header.chat_tickets') : t('sharedBtns.tickets')}</span>
                     </button>
                 </div>
             )}

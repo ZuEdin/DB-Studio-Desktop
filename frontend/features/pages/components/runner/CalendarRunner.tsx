@@ -198,7 +198,7 @@ export const CalendarRunner: React.FC<CalendarRunnerProps> = ({
   // Delete Record handler
   const handleDeleteRecord = () => {
     if (!linkedTable || !selectedEvent) return;
-    if (!confirm('Möchten Sie diesen Eintrag wirklich löschen?')) return;
+    if (!confirm(t('dialogText.confirm.deleteEntryPrompt'))) return;
 
     const primaryKeyField = linkedTable.fields.find((f: any) => f.isPrimaryKey) || { name: 'id' };
     const pKeyValue = selectedEvent.raw[primaryKeyField.name];

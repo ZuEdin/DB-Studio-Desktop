@@ -37,7 +37,7 @@ export const CalendarFormModal: React.FC<CalendarFormModalProps> = ({
               <Edit3 className="text-indigo-600" size={16} />
             )}
             <h3 className="font-bold text-sm text-slate-800 dark:text-white">
-              {isAdd ? `Neuer Eintrag in "${linkedTable.name}"` : 'Eintrag bearbeiten'}
+              {isAdd ? t('dialogText.calendarForm.newEntryIn', { name: linkedTable.name }) : 'Eintrag bearbeiten'}
             </h3>
           </div>
           <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-slate-600">
@@ -69,7 +69,7 @@ export const CalendarFormModal: React.FC<CalendarFormModalProps> = ({
                       onChange={(e) => setFormData({ ...formData, [field.name]: e.target.checked })}
                       className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
                     />
-                    <label htmlFor={inputId} className="text-xs text-slate-600 dark:text-slate-350">Aktivieren / Ja</label>
+                    <label htmlFor={inputId} className="text-xs text-slate-600 dark:text-slate-350">{t('dialogText.calendarForm.enableYes')}</label>
                   </div>
                 ) : isDate ? (
                   <input

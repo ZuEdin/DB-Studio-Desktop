@@ -474,8 +474,8 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
     const handleDeleteSubformRowLocal = (rowItem: Record<string, any>) => {
       if (!subTable) return;
       showConfirmation(
-        'Eintrag löschen',
-        'Möchten Sie diesen Positionseintrag wirklich löschen?',
+        t('dialogText.confirm.deleteEntry'),
+        t('dialogText.confirm.deleteEntryPrompt'),
         () => {
           const rowId = rowItem.id ?? rowItem.Id;
           const updatedData = (subTable.data || []).filter((r) => (r.id ?? r.Id) !== rowId);
@@ -484,7 +484,7 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
             data: updatedData,
           });
         },
-        'Löschen',
+        t('backstage.home.row_delete'),
         'bg-rose-600 hover:bg-rose-700'
       );
     };

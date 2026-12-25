@@ -39,29 +39,29 @@ import {
 } from '../../../types/plugins';
 
 const TARGET_TABS: Array<{ id: PluginRibbonTargetTab; label: string }> = [
-  { id: 'plugins', label: 'Add-Ins (Eigener Tab)' },
-  { id: 'home', label: 'Start' },
-  { id: 'create', label: 'Erstellen' },
-  { id: 'external', label: 'Externe Daten' },
-  { id: 'pages', label: 'Pages / Web-App' },
-  { id: 'projekte', label: 'Projekte' },
-  { id: 'security', label: 'Sicherheit' },
-  { id: 'deploy', label: 'Bereitstellung & Generator' },
-  { id: 'table_design', label: 'Tabellen-Entwurf' },
-  { id: 'query_design', label: 'Abfrage-Entwurf' },
-  { id: 'form_design', label: 'Formular-Entwurf' },
-  { id: 'report_design', label: 'Berichts-Entwurf' },
-  { id: 'workflow_design', label: 'Workflow-Entwurf' },
-  { id: 'er_diagram', label: 'Beziehungs-Tools' },
-  { id: 'page_design', label: 'Page-Entwurf' },
+  { id: 'plugins', label: 'fileOptions.ownTab' },
+  { id: 'home', label: 'fileOptions.home' },
+  { id: 'create', label: 'fileOptions.create' },
+  { id: 'external', label: 'fileOptions.external' },
+  { id: 'pages', label: 'fileOptions.pages' },
+  { id: 'projekte', label: 'fileOptions.projects' },
+  { id: 'security', label: 'fileOptions.security' },
+  { id: 'deploy', label: 'fileOptions.deploy' },
+  { id: 'table_design', label: 'fileOptions.tableDesign' },
+  { id: 'query_design', label: 'fileOptions.queryDesign' },
+  { id: 'form_design', label: 'fileOptions.formDesign' },
+  { id: 'report_design', label: 'fileOptions.reportDesign' },
+  { id: 'workflow_design', label: 'fileOptions.workflowDesign' },
+  { id: 'er_diagram', label: 'fileOptions.relationships' },
+  { id: 'page_design', label: 'fileOptions.pageDesign' },
 ];
 
 const EVENT_HOOK_TYPES: Array<{ id: PluginEventType; label: string }> = [
-  { id: 'FORM_BEFORE_SAVE', label: 'FORM_BEFORE_SAVE (Vor Formular-Speicherung)' },
-  { id: 'FORM_AFTER_SAVE', label: 'FORM_AFTER_SAVE (Nach Formular-Speicherung)' },
-  { id: 'FORM_FIELD_CHANGE', label: 'FORM_FIELD_CHANGE (Feldänderung im Formular)' },
-  { id: 'PRINT_REPORT', label: 'PRINT_REPORT (Bericht drucken)' },
-  { id: 'FORM_PRINT', label: 'FORM_PRINT (Formular drucken)' },
+  { id: 'FORM_BEFORE_SAVE', label: 'fileOptions.beforeSave' },
+  { id: 'FORM_AFTER_SAVE', label: 'fileOptions.afterSave' },
+  { id: 'FORM_FIELD_CHANGE', label: 'fileOptions.fieldChange' },
+  { id: 'PRINT_REPORT', label: 'fileOptions.printReport' },
+  { id: 'FORM_PRINT', label: 'fileOptions.printForm' },
 ];
 
 const ICON_OPTIONS = [
@@ -109,7 +109,7 @@ export const AddInsManagerPanel: React.FC = () => {
   >({});
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newAuthor, setNewAuthor] = useState('Benutzer');
+  const [newAuthor, setNewAuthor] = useState(t('fileOptions.user'));
   const [newVersion, setNewVersion] = useState('1.0.0');
   const [newDescription, setNewDescription] = useState('');
 
@@ -133,7 +133,7 @@ export const AddInsManagerPanel: React.FC = () => {
         id: String(parsed.id),
         name: String(parsed.name),
         version: String(parsed.version || '1.0.0'),
-        author: String(parsed.author || 'Extern'),
+        author: String(parsed.author || t('fileOptions.outside')),
         description: String(parsed.description || ''),
         enabled: parsed.enabled ?? true,
         source: 'file',
@@ -149,7 +149,7 @@ export const AddInsManagerPanel: React.FC = () => {
       );
     } catch (err) {
       ui.addToast(
-        `Fehler beim Lesen der Plugin-Datei: ${err instanceof Error ? err.message : String(err)}`,
+        t('fileOptions.pluginError', { error: err instanceof Error ? err.message : String(err) }),
         'error'
       );
     } finally {
@@ -178,7 +178,7 @@ export const AddInsManagerPanel: React.FC = () => {
       order: 10,
       size: 'large',
       actionType: 'toast',
-      actionPayload: `Add-In „${cleanName}“ wurde ausgeführt!`,
+      actionPayload: t('fileOptions.ran', { name: cleanName }),
       tooltip: cleanName,
     };
 
@@ -186,9 +186,9 @@ export const AddInsManagerPanel: React.FC = () => {
       id,
       name: cleanName,
       version: newVersion.trim() || '1.0.0',
-      author: newAuthor.trim() || 'Benutzer',
+      author: newAuthor.trim() || t('fileOptions.user'),
       description:
-        newDescription.trim() || 'Benutzerdefiniertes DB Studio Add-In.',
+        newDescription.trim() || t('fileOptions.custom'),
       enabled: true,
       source: 'custom',
       buttons: [defaultBtn],
@@ -199,7 +199,7 @@ export const AddInsManagerPanel: React.FC = () => {
     setNewDescription('');
     setShowCreateForm(false);
     setExpandedId(id);
-    ui.addToast(`Add-In „${cleanName}“ erstellt.`, 'success');
+    ui.addToast(t('fileOptions.created', { name: cleanName }), 'success');
   };
 
   const handleExportPlugin = (plugin: DbStudioPlugin) => {
@@ -216,14 +216,14 @@ export const AddInsManagerPanel: React.FC = () => {
   const handleAddButton = (plugin: DbStudioPlugin) => {
     const btn: PluginRibbonButton = {
       id: `btn-${Date.now().toString(36)}`,
-      label: 'Neuer Button',
+      label: t('fileOptions.newButton'),
       icon: 'Zap',
       targetTab: 'plugins',
       groupName: plugin.name,
       order: (plugin.buttons.length + 1) * 10,
       size: 'large',
       actionType: 'toast',
-      actionPayload: `Aktion aus „${plugin.name}“ ausgeführt.`,
+      actionPayload: t('fileOptions.actionRan', { name: plugin.name }),
       tooltip: '',
     };
     addButtonToPlugin(plugin.id, btn);
@@ -234,8 +234,8 @@ export const AddInsManagerPanel: React.FC = () => {
       id: `hook-${Date.now().toString(36)}`,
       event: 'FORM_AFTER_SAVE',
       enabled: true,
-      description: 'Neuer Event-Hook',
-      script: `ctx.toast('Hook aus ${plugin.name} ausgelöst!', 'info');`,
+      description: t('fileOptions.newHook'),
+      script: `ctx.toast(${JSON.stringify(t('fileOptions.hookRan', { name: plugin.name }))}, 'info');`,
     };
     addHookToPlugin(plugin.id, hook);
   };
@@ -266,7 +266,7 @@ export const AddInsManagerPanel: React.FC = () => {
                 void invokeIpc<string>('get_plugins_dir')
                   .then((dir) => revealInExplorer(dir))
                   .catch((err) =>
-                    ui.addToast(`Plugin-Ordner Fehler: ${err?.message || err}`, 'error')
+                    ui.addToast(t('fileOptions.folderError', { error: err?.message || err }), 'error')
                   );
               }}
               title={t('backstage.addins.open_folder_title')}
@@ -322,7 +322,7 @@ export const AddInsManagerPanel: React.FC = () => {
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="z. B. Mein Export-Helfer"
+                placeholder={t('fileOptions.addinExample')}
                 className="w-full px-2.5 py-1.5 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
               />
             </div>
@@ -357,7 +357,7 @@ export const AddInsManagerPanel: React.FC = () => {
               type="text"
               value={newDescription}
               onChange={(e) => setNewDescription(e.target.value)}
-              placeholder="Was macht dieses Add-In?"
+              placeholder={t('fileOptions.addinHelp')}
               className="w-full px-2.5 py-1.5 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
             />
           </div>
@@ -486,18 +486,18 @@ export const AddInsManagerPanel: React.FC = () => {
                         key: keyof typeof perms;
                         label: string;
                       }> = [
-                        { key: 'allowProjectRead', label: 'Projekt lesen' },
-                        { key: 'allowProjectWrite', label: 'Projekt schreiben' },
-                        { key: 'allowUiNavigation', label: 'UI-Navigation / Views' },
-                        { key: 'allowNetwork', label: 'Netzwerk / URLs' },
-                        { key: 'allowCliExecution', label: 'CLI-Befehle (Rust)' },
+                        { key: 'allowProjectRead', label: t('fileOptions.read') },
+                        { key: 'allowProjectWrite', label: t('fileOptions.write') },
+                        { key: 'allowUiNavigation', label: t('fileOptions.navigate') },
+                        { key: 'allowNetwork', label: t('fileOptions.network') },
+                        { key: 'allowCliExecution', label: t('fileOptions.cli') },
                       ];
                       return (
                         <div className="p-3 rounded bg-[#2c2c2c] border border-[#3f3f3f] space-y-2.5">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">
                               <ShieldCheck size={13} />
-                              Berechtigungen & Integrität (Sandbox)
+                              {t('fileOptions.permissions')}
                             </span>
                             <button
                               type="button"
@@ -510,14 +510,14 @@ export const AddInsManagerPanel: React.FC = () => {
                                     }));
                                     ui.addToast(
                                       res.valid
-                                        ? `Manifest gültig (${res.digest})`
-                                        : 'Manifest-Prüfung mit Warnungen.',
+                                        ? t('fileOptions.valid', { digest: res.digest })
+                                        : t('fileOptions.warnings'),
                                       res.valid ? 'success' : 'warning'
                                     );
                                   })
                                   .catch((err) =>
                                     ui.addToast(
-                                      `Prüfung fehlgeschlagen: ${err?.message || err}`,
+                                      t('fileOptions.checkFailed', { error: err?.message || err }),
                                       'error'
                                     )
                                   );
@@ -565,10 +565,10 @@ export const AddInsManagerPanel: React.FC = () => {
                                         : 'text-red-300 font-semibold'
                                     }
                                   >
-                                    Ed25519-Signatur:{' '}
+                                    {t('fileOptions.signature')}{' '}
                                     {verification.ed25519Verified
-                                      ? 'Verifiziert'
-                                      : 'Ungültig'}
+                                      ? t('fileOptions.verified')
+                                      : t('fileOptions.invalid')}
                                   </div>
                                 )}
                               {verification.warnings.map((w, i) => (
@@ -603,7 +603,7 @@ export const AddInsManagerPanel: React.FC = () => {
 
                       {plugin.buttons.length === 0 ? (
                         <div className="text-[11px] text-neutral-500 italic">
-                          Keine Menüband-Buttons konfiguriert.
+                          {t('fileOptions.noButtons')}
                         </div>
                       ) : (
                         plugin.buttons.map((btn) => (
@@ -614,7 +614,7 @@ export const AddInsManagerPanel: React.FC = () => {
                             <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
                               <div>
                                 <label className="block text-[10px] text-neutral-400 mb-0.5">
-                                  Button-Text
+                                  {t('fileOptions.buttonText')}
                                 </label>
                                 <input
                                   type="text"
@@ -630,7 +630,7 @@ export const AddInsManagerPanel: React.FC = () => {
 
                               <div>
                                 <label className="block text-[10px] text-neutral-400 mb-0.5">
-                                  Ziel-Tab im Menüband
+                                  {t('fileOptions.target')}
                                 </label>
                                 <select
                                   value={btn.targetTab}
@@ -643,7 +643,7 @@ export const AddInsManagerPanel: React.FC = () => {
                                 >
                                   {TARGET_TABS.map((tab) => (
                                     <option key={tab.id} value={tab.id}>
-                                      {tab.label}
+                                      {t(tab.label)}
                                     </option>
                                   ))}
                                 </select>
@@ -651,7 +651,7 @@ export const AddInsManagerPanel: React.FC = () => {
 
                               <div>
                                 <label className="block text-[10px] text-neutral-400 mb-0.5">
-                                  Gruppe
+                                  {t('fileOptions.group')}
                                 </label>
                                 <input
                                   type="text"
@@ -667,7 +667,7 @@ export const AddInsManagerPanel: React.FC = () => {
 
                               <div>
                                 <label className="block text-[10px] text-neutral-400 mb-0.5">
-                                  Icon & Größe
+                                  {t('fileOptions.icon')}
                                 </label>
                                 <div className="flex gap-1">
                                   <select
@@ -694,15 +694,15 @@ export const AddInsManagerPanel: React.FC = () => {
                                     }
                                     className="px-1.5 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
                                   >
-                                    <option value="large">Groß</option>
-                                    <option value="small">Klein</option>
+                                    <option value="large">{t('fileOptions.large')}</option>
+                                    <option value="small">{t('fileOptions.small')}</option>
                                   </select>
                                 </div>
                               </div>
 
                               <div>
                                 <label className="block text-[10px] text-neutral-400 mb-0.5">
-                                  Aktionstyp & Reihenfolge
+                                  {t('fileOptions.action')}
                                 </label>
                                 <div className="flex gap-1">
                                   <select
@@ -715,10 +715,10 @@ export const AddInsManagerPanel: React.FC = () => {
                                     className="w-full px-1.5 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
                                   >
                                     <option value="script">JavaScript</option>
-                                    <option value="toast">Toast-Hinweis</option>
-                                    <option value="open_view">Ansicht öffnen</option>
-                                    <option value="open_plugin_view">Eigenes Plugin-Panel (Iframe)</option>
-                                    <option value="open_url">URL öffnen</option>
+                                    <option value="toast">{t('fileOptions.toast')}</option>
+                                    <option value="open_view">{t('fileOptions.view')}</option>
+                                    <option value="open_plugin_view">{t('fileOptions.panel')}</option>
+                                    <option value="open_url">{t('fileOptions.url')}</option>
                                   </select>
                                   <input
                                     type="number"
@@ -728,7 +728,7 @@ export const AddInsManagerPanel: React.FC = () => {
                                         order: Number(e.target.value) || 0,
                                       })
                                     }
-                                    title="Reihenfolge"
+                                    title={t('fileOptions.order')}
                                     className="w-14 px-1.5 py-1 rounded bg-[#1f1f1f] border border-[#444] text-xs text-neutral-100"
                                   />
                                 </div>
@@ -746,12 +746,12 @@ export const AddInsManagerPanel: React.FC = () => {
                                 }
                                 placeholder={
                                   btn.actionType === 'script'
-                                    ? 'JS-Code mit ctx.project, ctx.toast(...), ctx.cancel(...), ctx.openPluginView(...)'
+                                    ? t('fileOptions.js')
                                     : btn.actionType === 'open_view'
-                                      ? 'z. B. welcome, relationships'
+                                      ? t('fileOptions.viewExample')
                                       : btn.actionType === 'open_plugin_view'
-                                        ? 'HTML-Snippet, https://-URL oder {"title":"...","html":"..."}'
-                                        : 'Text oder https://...'
+                                        ? t('fileOptions.html')
+                                        : t('fileOptions.text')
                                 }
                                 className="flex-1 px-2.5 py-1.5 rounded bg-[#1b1b1b] border border-[#444] text-[11px] font-mono text-neutral-200"
                               />
@@ -799,7 +799,7 @@ export const AddInsManagerPanel: React.FC = () => {
 
                       {plugin.hooks.length === 0 ? (
                         <div className="text-[11px] text-neutral-500 italic">
-                          Keine Event-Hooks definiert.
+                          {t('fileOptions.noHooks')}
                         </div>
                       ) : (
                         plugin.hooks.map((hook) => (
@@ -819,7 +819,7 @@ export const AddInsManagerPanel: React.FC = () => {
                               >
                                 {EVENT_HOOK_TYPES.map((ev) => (
                                   <option key={ev.id} value={ev.id}>
-                                    {ev.label}
+                                    {t(ev.label)}
                                   </option>
                                 ))}
                               </select>
@@ -834,7 +834,7 @@ export const AddInsManagerPanel: React.FC = () => {
                                     })
                                   }
                                 />
-                                <span>Aktiv</span>
+                                <span>{t('fileOptions.active')}</span>
                               </label>
 
                               <div className="flex-1" />
@@ -892,6 +892,8 @@ export const AddInsManagerPanel: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {PLUGIN_CATALOG.map((item) => {
+            const name = t(`fileOptions.${item.id}`, item.name);
+            const description = t(`fileOptions.${item.id}Desc`, item.description || '');
             const isInstalled = plugins.some((p) => p.id === item.id);
             return (
               <div
@@ -901,23 +903,23 @@ export const AddInsManagerPanel: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-neutral-100">
-                      {item.name}
+                      {name}
                     </span>
                     <span className="text-[10px] font-mono text-neutral-400">
                       v{item.version}
                     </span>
                   </div>
                   <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                    {item.description}
+                    {description}
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => {
-                    installPlugin(item);
+                    installPlugin({ ...item, name, description });
                     setExpandedId(item.id);
-                    ui.addToast(`Plugin „${item.name}“ installiert.`, 'success');
+                    ui.addToast(t('backstage.addins.installed_toast', { name }), 'success');
                   }}
                   className={`w-full py-1.5 px-3 rounded text-xs font-semibold transition-colors cursor-pointer ${
                     isInstalled

@@ -13,6 +13,7 @@ import { useAuthStore } from '../stores/useAuthStore';
 import { useConfigStore } from '../stores/useConfigStore';
 
 interface ChatPanelProps {
+  chatEnabled: boolean;
   isOpen: boolean;
   onClose: () => void;
   chats: Chat[];
@@ -22,8 +23,9 @@ interface ChatPanelProps {
 }
 
 export const ChatPanel: React.FC<ChatPanelProps> = ({ 
-  isOpen, onClose, chats, activeChatId, onSelectChat, onSendMessage 
+  isOpen, onClose, chats, chatEnabled, activeChatId: selectedId, onSelectChat, onSendMessage
 }) => {
+  const activeChatId = chatEnabled ? selectedId : null;
   const { t } = useTranslation();
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -32,7 +34,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   const { config } = useConfigStore();
 
   const ticketState = useTicketState();
-  const [activeTab, setActiveTab] = useState<'chat' | 'tickets' | 'ai_assistant' | 'settings'>('chat');
+  const [activeTab, setActiveTab] = useState<'chat' | 'tickets' | 'ai_assistant' | 'settings'>(chatEnabled ? 'chat' : 'tickets');
 
   useEffect(() => {
     if (activeChatId) {
@@ -96,7 +98,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                     activeTab === 'chat' ? <MessageSquare size={18}/> : activeTab === 'tickets' ? <ClipboardList size={18}/> : activeTab === 'settings' ? <Settings size={18}/> : <Sparkles size={18} className="text-indigo-400 animate-pulse"/>
                 )}
                 <span className="font-bold text-sm truncate">
-                    {activeChat ? activeChat.name : (activeTab === 'chat' ? 'Team Chat' : activeTab === 'tickets' ? 'Projekt-Tickets & Todos' : activeTab === 'settings' ? 'System Settings' : 'AI Schema Assistant')}
+                    {activeChat ? activeChat.name : (activeTab === 'chat' ? t('backend.teamChat.title') : activeTab === 'tickets' ? t('sharedBtns.tickets') : activeTab === 'settings' ? t('sharedBtns.settings') : 'AI Schema Assistant')}
                 </span>
             </div>
             <div className="flex items-center gap-1">
@@ -124,14 +126,14 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                 const todoTicketsCount = ticketState.allTicketsRaw ? ticketState.allTicketsRaw.filter(t => t.status === 'todo').length : 0;
                 return (
                     <div className="flex bg-slate-100 border-b border-slate-200 shrink-0 p-1">
-                        <button 
+                        {chatEnabled && <button
                             type="button"
                             onClick={() => setActiveTab('chat')}
                             className={`flex-1 flex items-center justify-center gap-1 py-1.5 rounded-md text-[10px] font-bold transition-all ${activeTab === 'chat' ? 'bg-white shadow-sm text-blue-600' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                             <MessageSquare size={12} />
                             <span>{t('sharedBtns.chat')}</span>
-                        </button>
+                        </button>}
                         <button 
                             type="button"
                             onClick={() => setActiveTab('ai_assistant')}

@@ -18,7 +18,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
   onEdit,
   onDelete
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!selectedEvent) return null;
 
   return (
@@ -29,7 +29,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
         <div className="p-4 text-white flex items-center justify-between" style={{ backgroundColor: selectedEvent.color }}>
           <div className="flex items-center gap-2">
             <CalendarIcon size={16} />
-            <span className="text-xs font-bold uppercase tracking-wider">Termindetails</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{t('dialogText.calendarEventDetail.eventDetails')}</span>
           </div>
           <button title={t('tables.common.close')}
             onClick={onClose}
@@ -42,7 +42,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
         {/* Content Body */}
         <div className="p-5 flex-1 overflow-y-auto space-y-4">
           <div>
-            <span className="text-[10px] text-slate-400 font-mono tracking-wider font-bold">TITEL / BEZEICHNUNG</span>
+            <span className="text-[10px] text-slate-400 font-mono tracking-wider font-bold">{t('dialogText.calendarEventDetail.titleLabel')}</span>
             <h3 className="text-lg font-extrabold text-slate-800 dark:text-white">{selectedEvent.title}</h3>
           </div>
 
@@ -50,13 +50,13 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
           <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-100 dark:border-slate-850 space-y-2">
             <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-350">
               <CalendarDays size={14} className="text-indigo-500" />
-              <span className="font-semibold">Datum:</span>
-              <span>{selectedEvent.start?.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <span className="font-semibold">{t('dialogText.calendarEventDetail.date')}</span>
+              <span>{selectedEvent.start?.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
             </div>
             {selectedEvent.hasSpecificTime && selectedEvent.start && (
               <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-350 font-semibold">
                 <Clock size={14} className="text-indigo-500" />
-                <span>Uhrzeit:</span>
+                <span>{t('dialogText.calendarEventDetail.time')}</span>
                 <span className="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                   {String(selectedEvent.start.getHours()).padStart(2, '0')}:{String(selectedEvent.start.getMinutes()).padStart(2, '0')} 
                   {selectedEvent.end ? ` - ${String(selectedEvent.end.getHours()).padStart(2, '0')}:${String(selectedEvent.end.getMinutes()).padStart(2, '0')}` : ''}
@@ -67,7 +67,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
 
           {/* List of other parameters inside row */}
           <div className="space-y-2.5">
-            <h4 className="text-[10px] text-slate-400 font-mono tracking-wider font-bold border-b dark:border-slate-800 pb-1 uppercase">Zusatzdatenfelder</h4>
+            <h4 className="text-[10px] text-slate-400 font-mono tracking-wider font-bold border-b dark:border-slate-800 pb-1 uppercase">{t('dialogText.calendarEventDetail.additionalFields')}</h4>
             <div className="grid grid-cols-1 gap-2">
               {Object.keys(selectedEvent.raw).map((key) => {
                 // Skip technical or already-rendered fields
@@ -79,7 +79,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
                   <div key={key} className="flex justify-between items-start text-xs border-b border-slate-50 dark:border-slate-850/50 pb-1.5">
                     <span className="text-slate-450 dark:text-slate-500 font-semibold">{key}:</span>
                     <span className="text-slate-800 dark:text-slate-200 font-mono break-all text-right max-w-[200px]">
-                      {typeof val === 'boolean' ? (val ? '✔️ Ja' : '❌ Nein') : String(val)}
+                      {typeof val === 'boolean' ? (val ? t('dialogText.calendarEventDetail.yes') : t('dialogText.calendarEventDetail.no')) : String(val)}
                     </span>
                   </div>
                 );
@@ -110,7 +110,7 @@ export const CalendarEventDetailModal: React.FC<CalendarEventDetailModalProps> =
             </>
           ) : (
             <div className="text-[11px] text-slate-400 italic flex items-center gap-1 w-full justify-center">
-              <Info size={12} /> Datenquellen im SQL Query-Modus sind schreibgeschützt
+              <Info size={12} /> {t('dialogText.calendarEventDetail.sqlQueryDataSourcesAre')}
             </div>
           )}
         </div>

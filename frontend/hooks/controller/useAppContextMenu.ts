@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import * as XLSX from 'xlsx';
 import { Table, Query, Form, Report, Chart, Workflow, ViewType } from '../../types/index';
 
@@ -31,29 +32,28 @@ export const useAppContextMenu = ({
 
       if (type === 'table') {
         const tableObj = store.tables.find((t: Table) => t.id === id);
-        objectName = tableObj?.name || 'Tabelle';
+        objectName = tableObj?.name || i18n.t('dialogText.modalLayer.table');
         isUsedInRelationship = store.relationships.some(
           (rel: any) => rel.fromTableId === id || rel.toTableId === id
         );
       } else if (type === 'query') {
-        objectName = store.queries.find((q: Query) => q.id === id)?.name || 'Abfrage';
+        objectName = store.queries.find((q: Query) => q.id === id)?.name || i18n.t('dialogText.modalLayer.query');
       } else if (type === 'form') {
-        objectName = store.forms.find((f: Form) => f.id === id)?.name || 'Formular';
+        objectName = store.forms.find((f: Form) => f.id === id)?.name || i18n.t('dialogText.modalLayer.form');
       } else if (type === 'report') {
-        objectName = store.reports.find((r: Report) => r.id === id)?.name || 'Bericht';
+        objectName = store.reports.find((r: Report) => r.id === id)?.name || i18n.t('dialogText.modalLayer.report');
       } else if (type === 'workflow') {
         objectName = store.workflows.find((w: Workflow) => w.id === id)?.name || 'Workflow';
       } else if (type === 'page') {
         objectName = store.pages?.find((p: any) => p.id === id)?.name || 'Page';
       }
 
-      const baseMessage = `Möchten Sie "${objectName}" wirklich löschen?`;
       const message = isUsedInRelationship
-        ? `Die Tabelle "${objectName}" wird in einer oder mehreren Beziehungen verwendet. Wenn Sie sie löschen, werden diese Beziehungen möglicherweise ungültig. Möchten Sie die Tabelle trotzdem löschen?`
-        : baseMessage;
+        ? i18n.t('dialogText.confirm.deleteRelated', { name: objectName })
+        : i18n.t('dialogText.confirm.deleteNamed', { name: objectName });
 
       ui.setConfirmationModal({
-        title: `${type === 'table' ? 'Tabelle' : 'Objekt'} löschen`,
+        title: type === 'table' ? i18n.t('dialogText.confirm.deleteTable') : i18n.t('dialogText.confirm.deleteObject'),
         message,
         onConfirm: () => {
           if (type === 'table') {
@@ -74,7 +74,7 @@ export const useAppContextMenu = ({
             setActiveObject(null);
             setCurrentView({ type: 'welcome' });
           }
-          ui.addToast('Gelöscht.', 'warning');
+          ui.addToast(i18n.t('dialogText.confirm.deleted'), 'warning');
         }
       });
     }
@@ -121,8 +121,8 @@ export const useAppContextMenu = ({
       if (type === 'workflow') currentName = store.workflows.find((w: Workflow) => w.id === id)?.name || '';
 
       ui.setNameInput({
-        title: 'Umbenennen',
-        label: 'Neuer Name',
+        title: i18n.t('backstage.home.row_rename'),
+        label: i18n.t('fileOptions.newName'),
         initialValue: currentName,
         onConfirm: (newName: string) => {
           const nameClean = newName.trim();

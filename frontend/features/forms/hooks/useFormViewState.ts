@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import React, { useState, useEffect } from 'react';
 import { Form, Table, Query, FormValidationRule, FormElement } from '../../../types/index';
 import { evaluateFormFormula } from '../utils/formCalculationEngine';
@@ -696,7 +697,7 @@ export const useFormViewState = ({
       return;
     }
 
-    showConfirmation('Datensatz löschen', 'Möchten Sie diesen Datensatz wirklich löschen?', () => {
+    showConfirmation(i18n.t('dialogText.confirm.deleteRecord'), i18n.t('dialogText.confirm.deleteRecordPrompt'), () => {
       let originalIndex = -1;
       if (isSubform && currentRecord) {
         const pkField = sourceTable.fields.find((f) => f.isPrimaryKey) || sourceTable.fields.find((f) => f.name.toLowerCase() === 'id');
@@ -750,7 +751,7 @@ export const useFormViewState = ({
 
       if (hasDeps) {
         alert(
-          'Löschen abgebrochen: Es existieren noch abhängige Datensätze in verknüpften Tabellen (RESTRICT / Sperre aktiv).'
+          i18n.t('dialogText.confirm.restricted')
         );
         setShowCascadeDeleteModal(false);
         return;
@@ -804,12 +805,12 @@ export const useFormViewState = ({
 
     if (childRowsAffectedCount > 0) {
       alert(
-        `Erfolgreich gelöscht! ${childRowsAffectedCount} abhängige Datensätze in ${childTablesUpdatedCount} verknüpften Tabellen wurden (${
-          mode === 'cascade' ? 'kaskadierend gelöscht' : 'Fremdschlüssel geleert'
-        }).`
+        mode === 'cascade'
+          ? i18n.t('dialogText.confirm.cascade', { rows: childRowsAffectedCount, tables: childTablesUpdatedCount })
+          : i18n.t('dialogText.confirm.clearKeys', { rows: childRowsAffectedCount, tables: childTablesUpdatedCount })
       );
     } else {
-      alert('Datensatz erfolgreich gelöscht.');
+      alert(i18n.t('dialogText.confirm.recordDeleted'));
     }
   };
 

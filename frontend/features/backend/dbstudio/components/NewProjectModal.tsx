@@ -38,7 +38,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               type="text"
               value={newProjName}
               onChange={(e) => setNewProjName(e.target.value)}
-              placeholder="z.B. Abrechnungssystem V3"
+              placeholder={t('dialogText.details.projectExample')}
               className="w-full bg-slate-950 border border-slate-850 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
               required
             />
@@ -49,7 +49,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             <textarea
               value={newProjDesc}
               onChange={(e) => setNewProjDesc(e.target.value)}
-              placeholder="Welches Schema soll hier entworfen werden?"
+              placeholder={t('dialogText.newProject.whatSchemaWouldYouLike')}
               rows={3}
               className="w-full bg-slate-950 border border-slate-850 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
             />

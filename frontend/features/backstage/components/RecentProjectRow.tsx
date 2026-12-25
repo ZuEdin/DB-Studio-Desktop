@@ -28,26 +28,25 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
   onExport,
   onToggleScope,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Format date in German standard
   const formatDate = (timestamp: number) => {
-    if (!timestamp) return 'Unbekannt';
+    if (!timestamp) return t('fileOptions.unknown');
     const date = new Date(timestamp);
     const now = new Date();
     const isToday = date.toDateString() === now.toDateString();
     
     if (isToday) {
-      return `Heute, ${date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+      return `${t('fileOptions.today')}, ${date.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}`;
     }
     
     const isThisYear = date.getFullYear() === now.getFullYear();
     if (isThisYear) {
-      return date.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+      return date.toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' });
     }
     
-    return date.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
   const displayName = project.name.replace(/\.(accdb|dbsp|json)$/i, '');
@@ -68,7 +67,7 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
               ? 'bg-sky-950/60 border-sky-500/40 text-sky-400 group-hover:border-sky-400 group-hover:bg-sky-950/80 group-hover:text-sky-300'
               : 'bg-indigo-950/60 border-indigo-500/40 text-indigo-400 group-hover:border-indigo-400 group-hover:bg-indigo-950/80 group-hover:text-indigo-300'
           }`}
-          title={isCloudProject ? 'Cloud Workspace Projekt' : 'Privates IndexedDB Projekt'}
+          title={isCloudProject ? t('fileOptions.cloud') : t('fileOptions.private')}
         >
           {isCloudProject ? <Cloud size={18} /> : <Lock size={16} />}
         </div>
@@ -88,14 +87,14 @@ export const RecentProjectRow: React.FC<RecentProjectRowProps> = ({
             ) : (
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-300 bg-indigo-950/80 border border-indigo-500/40 px-2 py-0.5 rounded-full shadow-xs">
                 <Lock size={10} className="text-indigo-400" />
-                <span>{isTauriRuntime() ? 'LOKAL (.DBSP)' : 'PRIVAT (INDEXEDDB)'}</span>
+                <span>{isTauriRuntime() ? t('fileOptions.local') : t('fileOptions.browser')}</span>
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-2 text-[11px] text-neutral-400 mt-0.5">
             <span className="truncate">
-              {isCloudProject ? 'Cloud Workspace • Geteilter Speicher' : 'Lokaler Browser-Speicher • 100% autark'}
+              {isCloudProject ? t('fileOptions.shared') : t('fileOptions.standalone')}
             </span>
             <span className="text-neutral-600">•</span>
             <span className="text-[10px] text-neutral-300 bg-[#282828] border border-[#484848] px-1.5 py-0.2 rounded font-mono">

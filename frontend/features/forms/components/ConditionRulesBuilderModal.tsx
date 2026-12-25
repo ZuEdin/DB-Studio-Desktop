@@ -152,13 +152,13 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                           }}
                           className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-1.5 font-medium"
                         >
-                          <option value="eq">Gleich (==)</option>
-                          <option value="neq">Ungleich (!=)</option>
-                          <option value="gt">Größer als (&gt;)</option>
-                          <option value="lt">Kleiner als (&lt;)</option>
-                          <option value="contains">Enthält</option>
-                          <option value="not_empty">Nicht leer</option>
-                          <option value="empty">Ist leer</option>
+                          <option value="eq">{t('dialogText.conditionRulesBuilder.equals')}</option>
+                          <option value="neq">{t('dialogText.conditionRulesBuilder.notEqual')}</option>
+                          <option value="gt">{t('dialogText.conditionRulesBuilder.greaterThan')}</option>
+                          <option value="lt">{t('dialogText.conditionRulesBuilder.lessThan')}</option>
+                          <option value="contains">{t('dialogText.conditionRulesBuilder.contains')}</option>
+                          <option value="not_empty">{t('dialogText.conditionRulesBuilder.isNotEmpty')}</option>
+                          <option value="empty">{t('dialogText.conditionRulesBuilder.isEmpty')}</option>
                         </select>
 
                         <input
@@ -169,7 +169,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                             next[ruleIdx].conditions[cIdx].value = e.target.value;
                             setRules(next);
                           }}
-                          placeholder="Wert"
+                          placeholder={t('dialogText.conditionRulesBuilder.value')}
                           className="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-1.5"
                         />
                       </div>
@@ -179,7 +179,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                   {/* Actions List */}
                   <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                     <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                      DANN (Aktionen):
+                      {t('dialogText.conditionRulesBuilder.thenActions')}
                     </span>
                     {rule.actions.map((act, aIdx) => (
                       <div key={aIdx} className="flex items-center gap-2 text-xs">
@@ -192,12 +192,12 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                           }}
                           className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded p-1.5 font-semibold text-blue-600 dark:text-blue-400"
                         >
-                          <option value="show">Einblenden</option>
-                          <option value="hide">Ausblenden</option>
-                          <option value="enable">Aktivieren (Schreibbar)</option>
-                          <option value="disable">Sperren (Read-Only)</option>
-                          <option value="require">Als Pflichtfeld markieren</option>
-                          <option value="optional">Gleich optional machen</option>
+                          <option value="show">{t('dialogText.conditionRulesBuilder.show')}</option>
+                          <option value="hide">{t('dialogText.conditionRulesBuilder.hide')}</option>
+                          <option value="enable">{t('dialogText.conditionRulesBuilder.enableEditing')}</option>
+                          <option value="disable">{t('dialogText.conditionRulesBuilder.lockReadOnly')}</option>
+                          <option value="require">{t('dialogText.conditionRulesBuilder.makeRequired')}</option>
+                          <option value="optional">{t('dialogText.conditionRulesBuilder.makeOptional')}</option>
                         </select>
 
                         <select
@@ -211,7 +211,7 @@ export const ConditionRulesBuilderModal: React.FC<ConditionRulesBuilderModalProp
                         >
                           {sourceTable?.fields.map((f) => (
                             <option key={f.id} value={f.id}>
-                              Feld: {f.name}
+                              {t('dialogText.conditionRulesBuilder.field')} {f.name}
                             </option>
                           ))}
                         </select>

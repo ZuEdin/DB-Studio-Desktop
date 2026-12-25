@@ -131,7 +131,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                 {activeTab === 'branding' && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="bg-indigo-50 border border-indigo-200 p-4 rounded text-sm text-indigo-800">
-                            Entfernen Sie jeglichen Bezug zu "DB Studio Pro" und verwenden Sie Ihr eigenes Corporate Identity.
+                            {t('dialogText.whitelabel.replaceAllReferencesToDb')}
                         </div>
                         
                         <div className="grid grid-cols-2 gap-6">
@@ -142,11 +142,11 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                     value={wlConfig.appName}
                                     onChange={e => setWlConfig({...wlConfig, appName: e.target.value})}
                                     className="w-full border p-2 rounded"
-                                    placeholder="Mein CRM"
+                                    placeholder={t('dialogText.whitelabel.myCrm')}
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-bold text-slate-700 mb-1">Firmenname (Footer)</label>
+                                <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.whitelabel.companyNameFooter')}</label>
                                 <input 
                                     type="text" 
                                     value={wlConfig.companyName}
@@ -159,7 +159,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
 
                         <div className="grid grid-cols-2 gap-6">
                             <div>
-                                <label className="block text-sm font-bold text-slate-700 mb-1">Primärfarbe (Header/Buttons)</label>
+                                <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.whitelabel.primaryColorHeaderButtons')}</label>
                                 <div className="flex gap-2">
                                     <input 
                                         type="color" 
@@ -176,7 +176,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-bold text-slate-700 mb-1">Sekundärfarbe (Sidebar/Menü)</label>
+                                <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.whitelabel.secondaryColorSidebarMenu')}</label>
                                 <div className="flex gap-2">
                                     <input 
                                         type="color" 
@@ -198,11 +198,11 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                         <div className="border-t border-slate-100 pt-4">
                             <h4 className="text-sm font-bold text-indigo-900 mb-3 flex items-center gap-1.5">
                                 <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                                Erweiterte Farben & System-Statusfarben
+                                {t('dialogText.whitelabel.additionalColorsAndStatusIndicators')}
                             </h4>
                             <div className="grid grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Akzentfarbe (Auswahl/Links)</label>
+                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">{t('dialogText.whitelabel.accentColorSelectionLinks')}</label>
                                     <div className="flex gap-2">
                                         <input 
                                             type="color" 
@@ -219,7 +219,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Erfolgsfarbe (Success/Aktiv)</label>
+                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">{t('dialogText.whitelabel.successActive')}</label>
                                     <div className="flex gap-2">
                                         <input 
                                             type="color" 
@@ -236,7 +236,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Warnfarbe (Hinweise/Ausstehend)</label>
+                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">{t('dialogText.whitelabel.warningPending')}</label>
                                     <div className="flex gap-2">
                                         <input 
                                             type="color" 
@@ -253,7 +253,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Fehlerfarbe (Error/Ungültig)</label>
+                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">{t('dialogText.whitelabel.errorInvalid')}</label>
                                     <div className="flex gap-2">
                                         <input 
                                             type="color" 
@@ -276,38 +276,38 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                         <div className="border-t border-slate-100 pt-4">
                             <h4 className="text-sm font-bold text-indigo-900 mb-3 flex items-center gap-1.5">
                                 <span className="inline-block w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                                Layout- & UI-Styling (Ecken, Schatten & Schriften)
+                                {t('dialogText.whitelabel.layoutAndStylingCornersShadows')}
                             </h4>
                             <div className="grid grid-cols-3 gap-4">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-600 mb-1">Eckenabrundung (Buttons/Cards)</label>
+                                    <label className="block text-xs font-bold text-slate-600 mb-1">{t('dialogText.whitelabel.cornerRadiusButtonsCards')}</label>
                                     <select 
                                         value={wlConfig.borderRadius || 'md'}
                                         onChange={e => setWlConfig({...wlConfig, borderRadius: e.target.value as any})}
                                         className="w-full border p-2 text-sm rounded bg-white"
                                     >
-                                        <option value="none">Scharfkantig (0px)</option>
-                                        <option value="sm">Subtil abgerundet (2px)</option>
-                                        <option value="md">Standard abgerundet (4px)</option>
-                                        <option value="lg">Stark abgerundet (8px)</option>
-                                        <option value="full">Kreisförmig / Kapsel (9999px)</option>
+                                        <option value="none">{t('dialogText.whitelabel.square0px')}</option>
+                                        <option value="sm">{t('dialogText.whitelabel.slightlyRounded2px')}</option>
+                                        <option value="md">{t('dialogText.whitelabel.standard4px')}</option>
+                                        <option value="lg">{t('dialogText.whitelabel.rounded8px')}</option>
+                                        <option value="full">{t('dialogText.whitelabel.circularPill9999px')}</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-600 mb-1">UI-Schattenstärke (Elevation)</label>
+                                    <label className="block text-xs font-bold text-slate-600 mb-1">{t('dialogText.whitelabel.shadowIntensity')}</label>
                                     <select 
                                         value={wlConfig.elevation || 'sm'}
                                         onChange={e => setWlConfig({...wlConfig, elevation: e.target.value as any})}
                                         className="w-full border p-2 text-sm rounded bg-white"
                                     >
-                                        <option value="none">Kein Schatten (Flat)</option>
-                                        <option value="sm">Subtil (sm)</option>
-                                        <option value="md">Mittel (md)</option>
-                                        <option value="lg">Hoch (lg)</option>
+                                        <option value="none">{t('dialogText.whitelabel.noneFlat')}</option>
+                                        <option value="sm">{t('dialogText.whitelabel.subtleSm')}</option>
+                                        <option value="md">{t('dialogText.whitelabel.mediumMd')}</option>
+                                        <option value="lg">{t('dialogText.whitelabel.strongLg')}</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-600 mb-1">Haupt-Schriftart (Font Family)</label>
+                                    <label className="block text-xs font-bold text-slate-600 mb-1">{t('dialogText.whitelabel.mainFontFamily')}</label>
                                     <select 
                                         value={wlConfig.fontFamily || 'Inter, system-ui, sans-serif'}
                                         onChange={e => setWlConfig({...wlConfig, fontFamily: e.target.value})}
@@ -317,7 +317,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                         <option value="Space Grotesk, sans-serif">Space Grotesk (Tech-Forward)</option>
                                         <option value="JetBrains Mono, monospace">JetBrains Mono (Technical)</option>
                                         <option value="Playfair Display, serif">Playfair Display (Elegant)</option>
-                                        <option value="system-ui, sans-serif">System Standard (Native)</option>
+                                        <option value="system-ui, sans-serif">{t('dialogText.whitelabel.systemDefaultNative')}</option>
                                     </select>
                                 </div>
                             </div>
@@ -327,11 +327,11 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                         <div className="border-t border-slate-100 pt-4">
                             <h4 className="text-sm font-bold text-indigo-900 mb-3 flex items-center gap-1.5">
                                 <span className="inline-block w-2.5 h-2.5 rounded-full bg-slate-900"></span>
-                                Dark-Mode Farbpalette (Vorschau & Prototyping)
+                                {t('dialogText.whitelabel.darkModePalettePreviewAnd')}
                             </h4>
                             <div className="grid grid-cols-3 gap-4 bg-slate-50 p-3 rounded-lg border border-slate-200">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Dark Primär</label>
+                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">{t('dialogText.whitelabel.darkPrimary')}</label>
                                     <div className="flex gap-1.5">
                                         <input 
                                             type="color" 
@@ -360,7 +360,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Dark Sekundär</label>
+                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">{t('dialogText.whitelabel.darkSecondary')}</label>
                                     <div className="flex gap-1.5">
                                         <input 
                                             type="color" 
@@ -389,7 +389,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Dark Hintergrund</label>
+                                    <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">{t('dialogText.whitelabel.darkBackground')}</label>
                                     <div className="flex gap-1.5">
                                         <input 
                                             type="color" 
@@ -447,7 +447,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                 {activeTab === 'tenancy' && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="bg-yellow-50 border border-yellow-200 p-4 rounded text-sm text-yellow-800">
-                            <strong>Multi-Tenancy (SaaS):</strong> Trennen Sie Kundendaten strikt voneinander.
+                            <strong>Multi-Tenancy (SaaS):</strong> {t('dialogText.whitelabel.keepEachCustomerSData')}
                         </div>
 
                         <label className="flex items-center gap-3 cursor-pointer">
@@ -466,26 +466,26 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                         {mtConfig.enabled && (
                             <div className="space-y-4 pl-4 border-l-4 border-indigo-200">
                                 <div>
-                                    <label className="block text-sm font-bold text-slate-700 mb-1">Strategie</label>
+                                    <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.whitelabel.strategy')}</label>
                                     <select 
                                         className="w-full border p-2 rounded bg-white"
                                         value={mtConfig.strategy}
                                         onChange={e => setMtConfig({...mtConfig, strategy: e.target.value as any})}
                                     >
-                                        <option value="discriminator">Discriminator Column (Gemeinsame DB)</option>
-                                        <option value="database">Database per Tenant (Isolierte DBs)</option>
+                                        <option value="discriminator">{t('dialogText.whitelabel.discriminatorColumnSharedDatabase')}</option>
+                                        <option value="database">{t('dialogText.whitelabel.databasePerTenantIsolatedDatabases')}</option>
                                     </select>
                                     
                                     {mtConfig.strategy === 'discriminator' ? (
                                         <div className="mt-2 p-2 bg-slate-100 rounded text-xs text-slate-600">
-                                            Jede Tabelle erhält eine Spalte <code>{mtConfig.tenantField}</code>. Alle Kunden teilen sich eine Datenbank. Günstig und einfach zu warten.
+                                            {t('dialogText.whitelabel.eachTableGetsAColumn')} <code>{mtConfig.tenantField}</code>{t('dialogText.whitelabel.allCustomersShareADatabase')}
                                         </div>
                                     ) : (
                                         <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-blue-800 flex gap-2">
                                             <Database size={16} className="shrink-0"/>
                                             <div>
-                                                <strong>Höchste Isolation:</strong> Jeder Kunde hat eine eigene Datenbank.
-                                                <br/>Das Backend wählt die Verbindung basierend auf der Tenant-ID dynamisch: 
+                                                <strong>{t('dialogText.whitelabel.maximumIsolation')}</strong> {t('dialogText.whitelabel.eachCustomerHasASeparate')}
+                                                <br/>{t('dialogText.whitelabel.theBackendSelectsAConnection')}
                                                 <br/><code>DB_Name</code> &rarr; <code>DB_Name_{"{TenantId}"}</code>
                                             </div>
                                         </div>
@@ -494,7 +494,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                 
                                 {mtConfig.strategy === 'discriminator' && (
                                     <div>
-                                        <label className="block text-sm font-bold text-slate-700 mb-1">Feldname</label>
+                                        <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.whitelabel.fieldName')}</label>
                                         <input 
                                             type="text" 
                                             value={mtConfig.tenantField || ''}
@@ -513,7 +513,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                 {activeTab === 'license' && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="bg-slate-50 border border-slate-200 p-4 rounded text-sm text-slate-600">
-                            Schützen Sie die generierte App vor unbefugter Nutzung (Kopierschutz).
+                            {t('dialogText.whitelabel.protectTheGeneratedAppAgainst')}
                         </div>
 
                         <label className="flex items-center gap-2 cursor-pointer">
@@ -529,7 +529,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                         {licConfig.enabled && (
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-bold text-slate-700 mb-1">Initialer Lizenzschlüssel</label>
+                                    <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.whitelabel.initialLicenseKey')}</label>
                                     <input 
                                         type="text" 
                                         value={licConfig.licenseKey || ''}
@@ -537,7 +537,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                         className="w-full border p-2 rounded font-mono text-sm"
                                         placeholder="XXXX-XXXX-XXXX-XXXX"
                                     />
-                                    <p className="text-xs text-slate-500 mt-1">Dieser Schlüssel wird in die <code>appsettings.json</code> oder <code>.env</code> geschrieben.</p>
+                                    <p className="text-xs text-slate-500 mt-1">{t('dialogText.whitelabel.theKeyIsSavedIn')} <code>appsettings.json</code> {t('dialogText.whitelabel.or')} <code>.env</code> {t('dialogText.whitelabel.written')}</p>
                                 </div>
                                 <label className="flex items-center gap-2 cursor-pointer">
                                     <input 
@@ -546,7 +546,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                                         onChange={e => setLicConfig({...licConfig, validateOnline: e.target.checked})}
                                         className="rounded text-indigo-600"
                                     />
-                                    <span className="text-sm text-slate-700">Online-Validierung (Call Home)</span>
+                                    <span className="text-sm text-slate-700">{t('dialogText.whitelabel.onlineValidationCallHome')}</span>
                                 </label>
                             </div>
                         )}
@@ -557,7 +557,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                 {activeTab === 'css' && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="bg-slate-50 border border-slate-200 p-4 rounded text-sm text-slate-600">
-                            Binden Sie Ihr eigenes Design-System (z. B. Bootstrap) oder eigene CSS-Regeln ein, damit das Prototyping mit Ihrem Corporate Design übereinstimmt.
+                            {t('dialogText.whitelabel.addYourOwnDesignSystem')}
                         </div>
 
                         <label className="flex items-center gap-2 cursor-pointer bg-slate-50 p-3 rounded border border-slate-200">
@@ -570,12 +570,12 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
                             <span className="font-bold text-slate-700">{t('backend.whitelabel.useBootstrap')}</span>
                         </label>
                         {wlConfig.useBootstrap && (
-                            <p className="text-xs text-slate-500 ml-8 -mt-4">Läd Bootstrap 5 via CDN, damit Sie Bootstrap-Klassen in den Custom-Views verwenden können.</p>
+                            <p className="text-xs text-slate-500 ml-8 -mt-4">{t('dialogText.whitelabel.loadBootstrap5FromA')}</p>
                         )}
 
                         <div>
                             <label className="block text-sm font-bold text-slate-700 mb-1">Custom NPM Packages</label>
-                            <p className="text-xs text-slate-500 mb-2">Kommagetrennte Liste von NPM-Paketen, die beim Start der generierten App automatisch mitinstalliert werden sollen (z.B. <code>@mycompany/design-system, lodash</code>).</p>
+                            <p className="text-xs text-slate-500 mb-2">{t('dialogText.whitelabel.commaSeparatedListOfNpm')} <code>@mycompany/design-system, lodash</code>).</p>
                             <input 
                                 type="text"
                                 value={wlConfig.customNpmPackages || ''}
@@ -587,7 +587,7 @@ export const WhitelabelModal: React.FC<WhitelabelModalProps> = ({ whitelabel, mu
 
                         <div>
                             <label className="block text-sm font-bold text-slate-700 mb-1">Custom CSS Injection</label>
-                            <p className="text-xs text-slate-500 mb-2">Dieses CSS wird dynamisch in das DB Studio und die generierte App injiziert. Sie können Tailwind-Klassen überschreiben oder eigene verwenden.</p>
+                            <p className="text-xs text-slate-500 mb-2">{t('dialogText.whitelabel.theseStylesApplyToDb')}</p>
                             <textarea 
                                 value={wlConfig.customCss || ''}
                                 onChange={e => setWlConfig({...wlConfig, customCss: e.target.value})}

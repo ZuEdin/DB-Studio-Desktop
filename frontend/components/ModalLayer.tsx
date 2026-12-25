@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 
 import React, { Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -85,6 +86,7 @@ interface ModalLayerProps {
 }
 
 export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
+  const { t } = useTranslation();
   const store = useProjectStore(
     useShallow((s) => ({
       projectName: s.projectName,
@@ -282,14 +284,14 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
       {savePrompt.show && (
         <SaveChangesModal 
           objectType={
-            activeObject && 'fields' in activeObject ? 'Tabelle' : 
-            activeObject && 'nodes' in activeObject && 'columns' in activeObject ? 'Abfrage' : 
-            activeObject && 'layout' in activeObject ? 'Formular' :
-            activeObject && 'summaries' in activeObject ? 'Bericht' :
-            activeObject && 'config' in activeObject ? 'Diagramm' :
-            activeObject && 'nodes' in activeObject ? 'Workflow' : 'Objekt'
+            activeObject && 'fields' in activeObject ? t('dialogText.modalLayer.table') :
+            activeObject && 'nodes' in activeObject && 'columns' in activeObject ? t('dialogText.modalLayer.query') :
+            activeObject && 'layout' in activeObject ? t('dialogText.modalLayer.form') :
+            activeObject && 'summaries' in activeObject ? t('dialogText.modalLayer.report') :
+            activeObject && 'config' in activeObject ? t('dialogText.modalLayer.chart') :
+            activeObject && 'nodes' in activeObject ? t('dialogText.modalLayer.workflow') : t('dialogText.modalLayer.object')
           }
-          objectName={activeObject?.name || 'Unbenannt'}
+          objectName={activeObject?.name || t('dialogText.modalLayer.untitled')}
           onYes={() => onCloseSavePrompt('yes')}
           onNo={() => onCloseSavePrompt('no')}
           onCancel={() => onCloseSavePrompt('cancel')}
@@ -318,7 +320,7 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
         />
       )}
 
-      <Suspense fallback={<LazyFallback variant="modal" label="Dialog wird geladen..." />}>
+      <Suspense fallback={<LazyFallback variant="modal" label={t('dialogText.modalLayer.loadingDialog')} />}>
       {showReportWizard && (
         <ReportWizardModal 
           tables={tables} 
@@ -344,9 +346,9 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
               addTable(table);
               if (newRelations && newRelations.length > 0) {
                 store.setRelationships([...store.relationships, ...newRelations]);
-                addToast(`${newRelations.length} SVERWEIS-Beziehung(en) automatisch erstellt!`, "success");
+                addToast(t('dialogText.modalLayer.automaticallyCreatedVlookupRelationships', { total: newRelations.length }), "success");
               } else {
-                addToast("Tabelle erfolgreich importiert!", "success");
+                addToast(t('dialogText.modalLayer.tableImportedSuccessfully'), "success");
               }
             }} 
             onClose={() => setShowExcelWizard(false)} 
@@ -599,7 +601,7 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
               ...backendConfig,
               securityRls: cfg
             } as any);
-            ui.addToast("RLS-Sicherheitsregeln erfolgreich im Projekt gespeichert.", "success");
+            ui.addToast(t('dialogText.modalLayer.rlsSecurityRulesSavedTo'), "success");
           }}
           onClose={() => ui.setShowSecurityRlsModal(false)}
         />
@@ -663,7 +665,7 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
               data: rows.map((r, i) => ({ id: i + 1, ...r })),
             };
             addTable(newTable as any);
-            ui.addToast(`Tabelle "${tableName}" mit ${rows.length} Positionen erfolgreich importiert.`, 'success');
+            ui.addToast(t('dialogText.modalLayer.importedTableWithItems', { name: tableName, total: rows.length }), 'success');
           }}
         />
       )}

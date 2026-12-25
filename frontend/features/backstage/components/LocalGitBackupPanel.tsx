@@ -211,7 +211,7 @@ export const LocalGitBackupPanel: React.FC<{ onRestored: () => Promise<void> }> 
                   try {
                     const name = await restoreLocalBackup(store.projectId, b);
                     await onRestored();
-                    ui.addToast(`Lokale Projektkopie erstellt: ${name}`, 'success');
+                    ui.addToast(t('fileOptions.copied', { name }), 'success');
                   } catch (error) {
                     ui.addToast(String(error), 'error');
                   } finally {
@@ -331,7 +331,7 @@ export const LocalGitBackupPanel: React.FC<{ onRestored: () => Promise<void> }> 
                 <option value="sqlite-fullstack">Docker: SQLite Fullstack</option>
                 <option value="postgres-fullstack">Docker: PostgreSQL + API + UI</option>
                 <option value="mysql-fullstack">Docker: MySQL + API + UI</option>
-                <option value="api-only">Docker: Nur API</option>
+                <option value="api-only">{t('fileOptions.apiOnly')}</option>
               </select>
               <button
                 onClick={() =>
@@ -528,7 +528,7 @@ export const LocalGitBackupPanel: React.FC<{ onRestored: () => Promise<void> }> 
                     type="text"
                     value={lanCertPath}
                     onChange={(e) => setLanCertPath(e.target.value)}
-                    placeholder="Optional: cert.pem (leer = Auto-Zertifikat)"
+                    placeholder={t('fileOptions.certificate')}
                     className="flex-1 px-2 py-1 rounded bg-[#222] border border-[#444] text-[11px] text-neutral-200"
                   />
                   <input

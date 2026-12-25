@@ -23,7 +23,7 @@ import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPa
 import { AddInsManagerPanel } from './AddInsManagerPanel';
 
 export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onRestored }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const ui = useUIStore();
   const { 
     status: disclaimerStatus, 
@@ -131,7 +131,7 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
             </p>
             {disclaimerAcceptedAt && (
               <p className="text-[11px] text-neutral-400">
-                {t('backstage.options.disclaimer_last')} <strong className="text-neutral-200">{new Date(disclaimerAcceptedAt).toLocaleString()}</strong>
+                {t('backstage.options.disclaimer_last')} <strong className="text-neutral-200">{new Date(disclaimerAcceptedAt).toLocaleString(i18n.language)}</strong>
               </p>
             )}
           </div>
@@ -139,7 +139,7 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
           <div className="flex items-center justify-between gap-3 pt-1 flex-wrap">
             <button
               type="button"
-              onClick={() => openDisclaimerModal('Einstellungs-Überprüfung')}
+              onClick={() => openDisclaimerModal(t('fileOptions.review'))}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 text-xs font-semibold transition-colors cursor-pointer"
             >
               <FileText size={13} />
@@ -196,11 +196,11 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
               <span className="text-neutral-400">{t('backstage.options.shortcut_save')}</span>
-              <span className="font-mono font-bold text-neutral-200">Strg + S</span>
+              <span className="font-mono font-bold text-neutral-200">{t('fileOptions.ctrl')} + S</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
               <span className="text-neutral-400">{t('backstage.options.shortcut_palette')}</span>
-              <span className="font-mono font-bold text-neutral-200">Strg + K</span>
+              <span className="font-mono font-bold text-neutral-200">{t('fileOptions.ctrl')} + K</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
               <span className="text-neutral-400">{t('backstage.options.shortcut_new_table')}</span>
@@ -208,7 +208,7 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
               <span className="text-neutral-400">{t('backstage.options.shortcut_search')}</span>
-              <span className="font-mono font-bold text-neutral-200">Strg + F</span>
+              <span className="font-mono font-bold text-neutral-200">{t('fileOptions.ctrl')} + F</span>
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
               <span className="text-neutral-400">{t('backstage.options.shortcut_backstage')}</span>
@@ -220,7 +220,7 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
             </div>
             <div className="flex justify-between p-2.5 rounded bg-[#2d2d2d]">
               <span className="text-neutral-400">{t('backstage.options.shortcut_rebuild')}</span>
-              <span className="font-mono font-bold text-neutral-200">Strg + F5</span>
+              <span className="font-mono font-bold text-neutral-200">{t('fileOptions.ctrl')} + F5</span>
             </div>
           </div>
         </div>

@@ -283,8 +283,15 @@ export const formsEn = {
       subformsTitle: 'Linked Subforms (1:N Relationships)',
       createFormBtn: 'Create Form',
     },
+    properties: {
+      ...formsDeBase.properties,
+      propertiesTitle: 'Properties',
+    },
     modals: {
       ...formsDeBase.modals,
+      codeGenFooter: 'Enterprise MFE Form Generator • Audit-ready and GDPR-compliant',
+      noHooksDesc: 'Run macros or scripts automatically when form events occur.',
+      formulaSubtitle: 'Math, date, text and subform calculations',
       rulesTitle: 'Visual No-Code Rule Builder',
       rulesSubtitle: 'Control conditional visibility, required fields & logic',
       noRules: 'No rules defined',

@@ -75,19 +75,19 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
   const handleRunSimulation = () => {
     setSimulationRunning(true);
     setSimulationLogs([
-      `[INIT] Starte 2-Wege Schema-Diff Simulation für Dialekt "${selectedDbType}"...`,
-      `[CHECK] Analysiere ${diffResult.changes.length} Schema-Änderungen...`,
+      `[INIT] ${t('dialogText.details.startDiff', { dialect: selectedDbType })}`,
+      `[CHECK] ${t('dialogText.details.analyzeDiff', { total: diffResult.changes.length })}`,
     ]);
 
     setTimeout(() => {
       setSimulationLogs(prev => [
         ...prev,
         `[PRE-FLIGHT] Risk-Score: ${diffResult.preFlight.riskScore}/100 (${diffResult.preFlight.overallRisk.toUpperCase()})`,
-        `[DDL ENGINE] Generiere Transaktions-Block für ${selectedDbType}...`,
+        `[DDL ENGINE] ${t('dialogText.details.createTransaction', { dialect: selectedDbType })}`,
         selectedDbType === DbType.SQLite && diffResult.migrations.sqliteRebuildApplied
-          ? `[SQLITE REBUILD] 3-Schritt Atomic Table-Rebuild aktiv (Daten-Preservation gesichert)`
-          : `[DDL VALIDATION] Alle SQL Constraints & Foreign Keys syntaktisch fehlerfrei!`,
-        `[SUCCESS] 2-Wege Schema-Diff Simulation erfolgreich abgeschlossen! 0 Fehler.`
+          ? `[SQLITE REBUILD] ${t('dialogText.details.rebuild')}`
+          : `[DDL VALIDATION] ${t('dialogText.details.validSql')}`,
+        `[SUCCESS] ${t('dialogText.details.diffDone')}`
       ]);
       setSimulationRunning(false);
     }, 900);

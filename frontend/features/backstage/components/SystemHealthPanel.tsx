@@ -154,12 +154,12 @@ export const SystemHealthPanel: React.FC = () => {
   const handleLaunchUpdate = async (toolId: string, label: string, downloadUrl?: string) => {
     try {
       const cmd = await launchToolUpdate(toolId);
-      ui.addToast(`Terminal für ${label} gestartet (${cmd}).`, 'info');
+      ui.addToast(t('fileOptions.terminal', { label, cmd }), 'info');
     } catch (err: any) {
       if (downloadUrl) {
         try {
           await openUrl(downloadUrl);
-          ui.addToast(`Download-Seite für ${label} im Browser geöffnet.`, 'info');
+          ui.addToast(t('fileOptions.download', { label }), 'info');
           return;
         } catch {
           // fall through to error toast
@@ -173,7 +173,7 @@ export const SystemHealthPanel: React.FC = () => {
     try {
       await openUrl(downloadUrl);
     } catch (err: any) {
-      ui.addToast(`Link für ${label} konnte nicht geöffnet werden: ${err?.message || err}`, 'error');
+      ui.addToast(t('fileOptions.linkError', { label, error: err?.message || err }), 'error');
     }
   };
 
@@ -182,7 +182,7 @@ export const SystemHealthPanel: React.FC = () => {
       const selected = await openDialog({
         directory: true,
         multiple: false,
-        title: 'Generierten Projektordner auswählen (mit package.json)',
+        title: t('fileOptions.selectFolder'),
       });
       if (typeof selected === 'string' && selected.trim()) {
         setDepDir(selected);
@@ -201,7 +201,7 @@ export const SystemHealthPanel: React.FC = () => {
   const handleCheckDeps = async (overrideDir?: string) => {
     const target = (overrideDir ?? depDir).trim();
     if (!target) {
-      ui.addToast('Bitte einen Projektordner mit package.json angeben.', 'warning');
+      ui.addToast(t('fileOptions.specifyFolder'), 'warning');
       return;
     }
     setDepLoading(true);
@@ -227,7 +227,7 @@ export const SystemHealthPanel: React.FC = () => {
     if (!target) return;
     try {
       await launchNpmInstall(target);
-      ui.addToast(`Terminal für npm install in ${target} geöffnet.`, 'info');
+      ui.addToast(t('fileOptions.npm', { target }), 'info');
     } catch (err: any) {
       ui.addToast(err?.message || String(err), 'error');
     }
@@ -422,7 +422,7 @@ export const SystemHealthPanel: React.FC = () => {
               {(tool.latest || loadingLatest) && (
                 <div className="flex items-center justify-between gap-2 text-[10px] pt-1 border-t border-[#363636]">
                   <span className="text-neutral-400 truncate">
-                    {tool.latest ? `Aktuell: ${tool.latest}` : 'Prüfe Online-Version...'}
+                    {tool.latest ? t('fileOptions.latest', { version: tool.latest }) : t('fileOptions.checking')}
                   </span>
                   {tool.latest && tool.installed && updateState === 'update_available' && (
                     <div className="inline-flex items-center gap-1 shrink-0">
@@ -449,7 +449,7 @@ export const SystemHealthPanel: React.FC = () => {
                   )}
                   {tool.latest && tool.installed && updateState === 'up_to_date' && (
                     <span className="px-1.5 py-0.5 rounded bg-emerald-950/50 text-emerald-300 border border-emerald-500/30 font-semibold shrink-0">
-                      Aktuell
+                      {t('fileOptions.current')}
                     </span>
                   )}
                 </div>
@@ -519,7 +519,7 @@ export const SystemHealthPanel: React.FC = () => {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-xs font-semibold text-white">
             <Package size={14} className="text-sky-400" />
-            <span>Projekt-Abhängigkeiten prüfen (package.json ↔ node_modules)</span>
+            <span>{t('fileOptions.dependencies')}</span>
           </div>
           {depReport && (
             <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
@@ -528,12 +528,12 @@ export const SystemHealthPanel: React.FC = () => {
               </span>
               {depReport.mismatchCount > 0 && (
                 <span className="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 font-semibold">
-                  {depReport.mismatchCount} Abweichung
+                  {depReport.mismatchCount} {t('fileOptions.mismatch')}
                 </span>
               )}
               {depReport.missingCount > 0 && (
                 <span className="px-2 py-0.5 rounded bg-rose-950/60 border border-rose-500/40 text-rose-300 font-semibold">
-                  {depReport.missingCount} Fehlt
+                  {depReport.missingCount} {t('fileOptions.missing')}
                 </span>
               )}
             </div>
@@ -545,7 +545,7 @@ export const SystemHealthPanel: React.FC = () => {
             type="text"
             value={depDir}
             onChange={(e) => setDepDir(e.target.value)}
-            placeholder="z. B. C:\_DEV\test\Frontend"
+            placeholder={t('fileOptions.folderExample')}
             className="flex-1 min-w-[220px] px-2.5 py-1.5 rounded bg-[#222222] border border-[#4a4a4a] text-xs font-mono text-neutral-100"
           />
           <button
@@ -581,17 +581,17 @@ export const SystemHealthPanel: React.FC = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-400 flex-wrap">
               <span>
-                Projekt: <strong className="text-neutral-200">{depReport.projectName || depReport.projectDir}</strong>
+                {t('fileOptions.project')} <strong className="text-neutral-200">{depReport.projectName || depReport.projectDir}</strong>
                 {depReport.isLinked && (
                   <span
                     className="ml-2 px-1.5 py-0.5 rounded bg-indigo-950/60 border border-indigo-500/40 text-indigo-300 text-[10px]"
                     title={depReport.linkedTarget || undefined}
                   >
-                    Verknüpft (Shared Runtime)
+                    {t('fileOptions.linked')}
                   </span>
                 )}
                 {!depReport.nodeModulesExists && (
-                  <span className="ml-2 text-rose-400 font-semibold">(node_modules fehlt komplett)</span>
+                  <span className="ml-2 text-rose-400 font-semibold">{t('fileOptions.modulesMissing')}</span>
                 )}
               </span>
               <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-neutral-300">
@@ -601,7 +601,7 @@ export const SystemHealthPanel: React.FC = () => {
                   onChange={(e) => setDepShowOnlyIssues(e.target.checked)}
                   className="rounded border-[#4a4a4a]"
                 />
-                <span>Nur fehlende / abweichende anzeigen</span>
+                <span>{t('fileOptions.onlyMissing')}</span>
               </label>
             </div>
 
@@ -609,9 +609,9 @@ export const SystemHealthPanel: React.FC = () => {
               <table className="w-full text-left text-[11px]">
                 <thead className="sticky top-0 bg-[#262626] text-neutral-400 border-b border-[#3a3a3a]">
                   <tr>
-                    <th className="px-2.5 py-1.5 font-semibold">Paket</th>
-                    <th className="px-2.5 py-1.5 font-semibold">Soll</th>
-                    <th className="px-2.5 py-1.5 font-semibold">Ist</th>
+                    <th className="px-2.5 py-1.5 font-semibold">{t('fileOptions.package')}</th>
+                    <th className="px-2.5 py-1.5 font-semibold">{t('fileOptions.expected')}</th>
+                    <th className="px-2.5 py-1.5 font-semibold">{t('fileOptions.installed')}</th>
                     <th className="px-2.5 py-1.5 font-semibold text-right">Status</th>
                   </tr>
                 </thead>
@@ -640,12 +640,12 @@ export const SystemHealthPanel: React.FC = () => {
                           )}
                           {pkg.status === 'mismatch' && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/40 font-semibold">
-                              <AlertTriangle size={10} /> Abweichung
+                              <AlertTriangle size={10} /> {t('fileOptions.mismatch')}
                             </span>
                           )}
                           {pkg.status === 'missing' && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-950/60 text-rose-300 border border-rose-500/40 font-semibold">
-                              <XCircle size={10} /> Fehlt
+                              <XCircle size={10} /> {t('fileOptions.missing')}
                             </span>
                           )}
                         </td>

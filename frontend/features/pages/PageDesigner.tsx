@@ -57,8 +57,8 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
       handleApplyPreset(payload);
     } else if (action === 'page_clear_layout') {
       ui.setConfirmationModal({
-        title: "Seitenlayout leeren",
-        message: "Möchten Sie das gesamte Seitenlayout wirklich zurücksetzen? Alle Elemente werden gelöscht.",
+        title: t('dialogText.confirm.reset'),
+        message: t('dialogText.confirm.resetPrompt'),
         onConfirm: () => {
           const emptyRoot: PageComponent = {
             id: 'root',
@@ -68,7 +68,7 @@ export const PageDesigner: React.FC<PageDesignerProps> = ({ page, onPageChange, 
           };
           onPageChange({ ...page, layout: emptyRoot });
           setSelectedNodeId(null);
-          addToast("Layout wurde geleert.", "info");
+          addToast(t('dialogText.confirm.resetDone'), "info");
         }
       });
     } else if (action === 'page_add_component' && payload?.type) {

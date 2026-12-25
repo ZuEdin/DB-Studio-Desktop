@@ -30,20 +30,18 @@ interface TeamChatModalProps {
   onClose: () => void;
 }
 
-const DEFAULT_CHANNELS: ChatChannel[] = [
-  { id: 'default_chat', name: 'Allgemein & Team', type: 'team', description: 'Öffentlicher Entwickler-Kanal für das gesamte Team' },
-  { id: 'schema_updates', name: 'Schema & Releases', type: 'team', description: 'Automatische Benachrichtigungen über Datenbank-Updates' },
-  { id: 'dm_sarah', name: 'Sarah Jenkins', type: 'direct', recipientName: 'Sarah Jenkins', avatarColor: 'bg-emerald-500' },
-  { id: 'dm_tom', name: 'Tom Miller', type: 'direct', recipientName: 'Tom Miller', avatarColor: 'bg-amber-500' },
-  { id: 'dm_weber', name: 'Dr. Weber', type: 'direct', recipientName: 'Dr. Weber', avatarColor: 'bg-blue-500' },
-];
-
 export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
   const { user } = useAuthStore();
   const { config } = useConfigStore();
   
-  const [channels, setChannels] = useState<ChatChannel[]>(DEFAULT_CHANNELS);
+  const [channels, setChannels] = useState<ChatChannel[]>(() => [
+    { id: 'default_chat', name: t('dialogText.teamChat.generalAndTeam'), type: 'team', description: t('dialogText.teamChat.publicDeveloperChannelForThe') },
+    { id: 'schema_updates', name: 'Schema & Releases', type: 'team', description: t('dialogText.teamChat.automaticDatabaseUpdateNotifications') },
+    { id: 'dm_sarah', name: 'Sarah Jenkins', type: 'direct', recipientName: 'Sarah Jenkins', avatarColor: 'bg-emerald-500' },
+    { id: 'dm_tom', name: 'Tom Miller', type: 'direct', recipientName: 'Tom Miller', avatarColor: 'bg-amber-500' },
+    { id: 'dm_weber', name: 'Dr. Weber', type: 'direct', recipientName: 'Dr. Weber', avatarColor: 'bg-blue-500' },
+  ]);
   const [activeChatId, setActiveChatId] = useState<string>('default_chat');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState('');
@@ -118,7 +116,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
       id: crypto.randomUUID().substring(0, 8),
       chatId: activeChatId,
       senderId: user?.id || 'u1',
-      senderName: senderName || 'Entwickler',
+      senderName: senderName || t('dialogText.teamChat.developer'),
       text: inputText.trim(),
       timestamp: Date.now()
     };
@@ -331,7 +329,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
             {/* Sidebar Footer Info */}
             <div className="p-3 bg-slate-950 border-t border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
               <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
-              <span>Team & 1:1 Chats werden per ID getrennt.</span>
+              <span>{t('dialogText.teamChat.teamChatsAndPrivateChats')}</span>
             </div>
 
           </div>
@@ -356,25 +354,25 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
                     <h4 className="font-bold text-sm text-slate-900">{activeChannel.name}</h4>
                     {activeChannel.type === 'team' ? (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200">
-                        👥 Team-Chat (Öffentlich)
+                        {t('dialogText.teamChat.teamChatPublic')}
                       </span>
                     ) : (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                        🔒 Einzelchat / Direktnachricht (1:1)
+                        {t('dialogText.teamChat.directMessage11')}
                       </span>
                     )}
                   </div>
                   <p className="text-[11px] text-slate-500">
                     {activeChannel.type === 'team' 
-                      ? (activeChannel.description || 'Sichtbar für alle Mitglieder der Entwickler-Gruppe') 
-                      : `Vertraulicher Chat-Verlauf direkt mit ${activeChannel.recipientName}`}
+                      ? (activeChannel.description || t('dialogText.teamChat.visibleToAllMembersOf'))
+                      : t('dialogText.teamChat.privateConversationWith', { name: activeChannel.recipientName })}
                   </p>
                 </div>
               </div>
 
               <div className="text-right text-xs text-slate-400">
                 <span className="font-mono bg-slate-100 px-2 py-1 rounded text-slate-600">
-                  Chat-ID: {activeChannel.id}
+                  {t('dialogText.teamChat.chatId')} {activeChannel.id}
                 </span>
               </div>
             </div>
@@ -384,11 +382,11 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
               {activeMessages.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-2">
                   <MessageSquare size={36} className="text-slate-300" />
-                  <p className="text-sm font-medium">Noch keine Nachrichten in "{activeChannel.name}".</p>
+                  <p className="text-sm font-medium">{t('dialogText.teamChat.noMessagesYetIn')}{activeChannel.name}".</p>
                   <p className="text-xs text-slate-400">
                     {activeChannel.type === 'team' 
-                      ? 'Starten Sie die Unterhaltung mit dem gesamten Team!' 
-                      : `Senden Sie eine vertrauliche Direktnachricht an ${activeChannel.recipientName}.`}
+                      ? t('dialogText.teamChat.startAConversationWithThe')
+                      : t('dialogText.teamChat.sendAPrivateMessageTo', { name: activeChannel.recipientName })}
                   </p>
                 </div>
               ) : (
@@ -402,7 +400,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
                       className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                     >
                       <div className="flex items-center gap-1.5 mb-1 px-1">
-                        <span className="text-[11px] font-bold text-slate-700">{msg.senderName || 'Mitglied'}</span>
+                        <span className="text-[11px] font-bold text-slate-700">{msg.senderName || t('dialogText.teamChat.member')}</span>
                         
                         {/* Distinct badge inside message header */}
                         {activeChannel.type === 'team' ? (
@@ -411,7 +409,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
                           </span>
                         ) : (
                           <span className="text-[9px] bg-amber-50 text-amber-700 font-semibold px-1.5 py-0.2 rounded border border-amber-200">
-                            Direkt
+                            {t('dialogText.teamChat.direct')}
                           </span>
                         )}
 
@@ -443,8 +441,8 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
                 value={inputText}
                 onChange={e => setInputText(e.target.value)}
                 placeholder={activeChannel.type === 'team' 
-                  ? `Nachricht an Team-Kanal #${activeChannel.name}...` 
-                  : `Direktnachricht an ${activeChannel.recipientName}...`}
+                  ? t('dialogText.teamChat.messageTeamChannel', { name: activeChannel.name })
+                  : t('dialogText.teamChat.directMessageTo', { name: activeChannel.recipientName })}
                 className="flex-1 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
               />
               <button
@@ -475,7 +473,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
               <User className="text-amber-600" size={18} />
               {t('backend.teamChat.newDmTitle')}
             </h4>
-            <p className="text-xs text-slate-500 mb-4">Geben Sie den Namen oder die E-Mail des gewünschten Teammitglieds ein.</p>
+            <p className="text-xs text-slate-500 mb-4">{t('dialogText.teamChat.enterTheTeamMemberS')}</p>
             
             <form onSubmit={handleCreateNewDm} className="space-y-4">
               <div>
@@ -484,7 +482,7 @@ export const TeamChatModal: React.FC<TeamChatModalProps> = ({ isOpen, onClose })
                   type="text"
                   value={newDmName}
                   onChange={e => setNewDmName(e.target.value)}
-                  placeholder="z.B. Alex Lindner"
+                  placeholder={t('dialogText.details.nameExample')}
                   className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                   autoFocus
                 />

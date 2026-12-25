@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { ProjectTemplate, DbType } from '../types';
 import { ExternalTemplateProvider } from '../types/config';
 import { useConfigStore, DEFAULT_TEMPLATE_PROVIDERS } from '../stores/useConfigStore';
@@ -124,7 +125,7 @@ async function fetchRemoteJson(url: string): Promise<any> {
       }
       throw new Error(`HTTP ${nativeRes.status}`);
     } catch (err: any) {
-      throw new Error(err?.message || 'Nativer Tauri-HTTP-Abruf fehlgeschlagen');
+      throw new Error(err?.message || i18n.t('fileOptions.connectionFailed'));
     }
   }
 
@@ -139,9 +140,9 @@ async function fetchRemoteJson(url: string): Promise<any> {
       return await proxyRes.json();
     }
     const errObj = await proxyRes.json().catch(() => ({}));
-    throw new Error(errObj.error || `Proxy-Server Fehler: HTTP ${proxyRes.status}`);
+    throw new Error(errObj.error || `Proxy: HTTP ${proxyRes.status}`);
   } catch (err: any) {
-    throw new Error(err.message || 'Verbindung zum Anbieter fehlgeschlagen');
+    throw new Error(err.message || i18n.t('fileOptions.connectionFailed'));
   }
 }
 
@@ -255,21 +256,21 @@ export const externalTemplateService = {
         return {
           success: false,
           count: 0,
-          message: 'Verbindung erfolgreich, aber keine kompatiblen Vorlagen gefunden'
+          message: i18n.t('fileOptions.noTemplates')
         };
       }
 
       return {
         success: true,
         count: templates.length,
-        message: `${templates.length} Schema-Vorlagen erfolgreich erkannt`,
+        message: i18n.t('fileOptions.connected'),
         sampleNames: templates.slice(0, 3).map(t => t.name)
       };
     } catch (err: any) {
       return {
         success: false,
         count: 0,
-        message: err.message || 'Verbindung konnte nicht aufgebaut werden'
+        message: err.message || i18n.t('fileOptions.connectionFailed')
       };
     }
   },

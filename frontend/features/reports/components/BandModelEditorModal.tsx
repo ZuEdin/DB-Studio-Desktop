@@ -24,7 +24,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
   const [bands, setBands] = useState<ReportBand[]>([
     {
       id: 'b_rep_hdr',
-      name: 'Berichtskopf (Report Header)',
+      name: t('dialogText.details.reportHeader'),
       type: 'REPORT_HEADER',
       heightMm: 35,
       keepTogether: true,
@@ -34,7 +34,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
     },
     {
       id: 'b_page_hdr',
-      name: 'Seitenkopf (Page Header / Folgeseiten)',
+      name: t('dialogText.details.pageHeader'),
       type: 'PAGE_HEADER',
       heightMm: 20,
       keepTogether: true,
@@ -44,7 +44,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
     },
     {
       id: 'b_grp_hdr_1',
-      name: 'Gruppenkopf 1: Kunde',
+      name: t('dialogText.details.groupHeader'),
       type: 'GROUP_HEADER',
       heightMm: 15,
       keepTogether: true,
@@ -54,7 +54,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
     },
     {
       id: 'b_detail',
-      name: 'Detailbereich (Positionszeilen)',
+      name: t('dialogText.details.detail'),
       type: 'DETAIL',
       heightMm: 12,
       keepTogether: false,
@@ -64,7 +64,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
     },
     {
       id: 'b_grp_ftr_1',
-      name: 'Gruppenfuß 1: Kunden-Zwischensumme',
+      name: t('dialogText.details.groupFooter'),
       type: 'GROUP_FOOTER',
       heightMm: 15,
       keepTogether: true,
@@ -74,7 +74,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
     },
     {
       id: 'b_page_ftr',
-      name: 'Seitenfuß (Übertrag & Seitenzahl)',
+      name: t('dialogText.details.pageFooter'),
       type: 'PAGE_FOOTER',
       heightMm: 18,
       keepTogether: true,
@@ -84,7 +84,7 @@ export const BandModelEditorModal: React.FC<BandModelEditorModalProps> = ({ isOp
     },
     {
       id: 'b_rep_ftr',
-      name: 'Berichtsfuß (Gesamtsumme & Unterschrift)',
+      name: t('dialogText.details.reportFooter'),
       type: 'REPORT_FOOTER',
       heightMm: 30,
       keepTogether: true,

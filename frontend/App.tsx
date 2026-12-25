@@ -28,7 +28,7 @@ import { DetachedWindowView } from './components/workspace/DetachedWindowView';
 import { initProjectMultiWindowSync } from './services/multiWindowSyncService';
 
 export default function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#/runner')) {
     return <RunnerWindowView />;
   }
@@ -238,8 +238,8 @@ export default function App() {
             try {
               const { confirm } = await import('@tauri-apps/plugin-dialog');
               const shouldSave = await confirm(
-                `Es gibt ungespeicherte Änderungen in „${projState.projectName || 'Datenbank'}“. Vor dem Beenden in der .dbsp-Datei speichern?`,
-                { title: 'DB Studio Pro', kind: 'warning', okLabel: 'Speichern & Beenden', cancelLabel: 'Ohne Speichern beenden' }
+                i18n.t('dialogText.confirm.exitPrompt', { name: projState.projectName || i18n.t('dialogText.modalLayer.untitled') }),
+                { title: 'DB Studio Pro', kind: 'warning', okLabel: i18n.t('dialogText.confirm.saveExit'), cancelLabel: i18n.t('dialogText.confirm.discardExit') }
               );
               if (shouldSave) {
                 await projState.saveProject();
@@ -384,12 +384,14 @@ export default function App() {
 
         <div className="app-chat-panel no-print print:hidden">
           <ErrorBoundary
-            scope="Team-Chat & Tickets"
+            scope={app.chatEnabled ? 'Team Chat & Tickets' : 'Tickets'}
             variant="panel"
             resetKey={app.isChatOpen ? 'open' : 'closed'}
             onReset={() => app.setIsChatOpen(false)}
           >
-            <ChatPanel 
+            <ChatPanel
+                key={app.chatEnabled ? 'chat' : 'tickets'}
+                chatEnabled={app.chatEnabled}
                 isOpen={app.isChatOpen} 
                 onClose={() => app.setIsChatOpen(false)}
                 chats={app.chats}

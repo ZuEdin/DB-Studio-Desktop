@@ -71,9 +71,9 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
             </div>
             <div>
               <h3 className="font-bold text-sm text-blue-400 flex items-center gap-1.5">
-                <Sparkles size={14} /> SQL Dialekt Konverter
+                <Sparkles size={14} /> {t('dialogText.accessSqlConverter.sqlDialectConverter')}
               </h3>
-              <p className="text-[11px] text-slate-400 font-mono">Wandelt spezielle Funktionen (IIF, Nz, Format, &amp;) automatisch in Standard ANSI SQL / PostgreSQL um</p>
+              <p className="text-[11px] text-slate-400 font-mono">{t('dialogText.accessSqlConverter.automaticallyConvertsSpecialFunctionsIif')}</p>
             </div>
           </div>
           <button title={t('tables.common.close')}
@@ -91,8 +91,8 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
             {/* Input Access SQL */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700 flex items-center justify-between">
-                <span>Quell SQL Dialekt:</span>
-                <span className="text-[10px] text-red-600 font-mono bg-red-50 px-1.5 py-0.5 rounded border border-red-200">Klassisch</span>
+                <span>{t('dialogText.accessSqlConverter.sourceSqlDialect')}</span>
+                <span className="text-[10px] text-red-600 font-mono bg-red-50 px-1.5 py-0.5 rounded border border-red-200">{t('dialogText.accessSqlConverter.classic')}</span>
               </label>
               <textarea
                 value={accessSql}
@@ -102,14 +102,14 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
                 }}
                 rows={8}
                 className="w-full text-xs font-mono p-3 border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500 shadow-inner"
-                placeholder="Geben Sie hier Ihre SQL Abfrage ein..."
+                placeholder={t('dialogText.accessSqlConverter.enterYourSqlQueryHere')}
               />
             </div>
 
             {/* Output Standard SQL */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700 flex items-center justify-between">
-                <span>Konvertiertes Standard SQL:</span>
+                <span>{t('dialogText.accessSqlConverter.convertedStandardSql')}</span>
                 <span className="text-[10px] text-emerald-600 font-mono bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Standard / PostgreSQL</span>
               </label>
               <textarea
@@ -123,7 +123,7 @@ export const AccessSqlConverterModal: React.FC<AccessSqlConverterModalProps> = (
           </div>
 
           <div className="bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-xs text-amber-800 space-y-1">
-            <span className="font-bold">Unterstützte Access-Funktionen:</span>
+            <span className="font-bold">{t('dialogText.accessSqlConverter.supportedAccessFunctions')}</span>
             <ul className="list-disc list-inside text-[11px] space-y-0.5 text-amber-900">
               <li><code className="font-mono font-bold">IIF(A, B, C)</code> &rarr; <code className="font-mono">CASE WHEN A THEN B ELSE C END</code></li>
               <li><code className="font-mono font-bold">Nz(field, alt)</code> &rarr; <code className="font-mono">COALESCE(field, alt)</code></li>

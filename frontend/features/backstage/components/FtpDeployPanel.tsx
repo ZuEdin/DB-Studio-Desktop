@@ -30,9 +30,9 @@ import { isTauriRuntime } from '../../../services/tauriIpc';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 
-const emptyProfile = (): DeployProfile => ({
+const emptyProfile = (name: string): DeployProfile => ({
   id: '',
-  name: 'Neues Server-Profil',
+  name,
   protocol: 'ftp',
   host: '',
   port: 21,
@@ -50,7 +50,7 @@ export const FtpDeployPanel: React.FC = () => {
   const deployDir = store.backendConfig?.localDeployDir || '';
 
   const [profiles, setProfiles] = useState<DeployProfile[]>([]);
-  const [form, setForm] = useState<DeployProfile>(emptyProfile);
+  const [form, setForm] = useState<DeployProfile>(() => emptyProfile(t('ftp_deploy.default_profile_name')));
   const [detected, setDetected] = useState<DetectDeployFilesResult | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [uploadProgress, setUploadProgress] = useState<{ percent: number; message: string } | null>(null);
@@ -120,7 +120,7 @@ export const FtpDeployPanel: React.FC = () => {
     try {
       const updated = await deleteDeployProfile(form.id);
       setProfiles(updated);
-      setForm(updated[0] || { ...emptyProfile(), name: t('ftp_deploy.default_profile_name') });
+      setForm(updated[0] || emptyProfile(t('ftp_deploy.default_profile_name')));
       setStatusMsg({ text: t('ftp_deploy.profile_deleted'), ok: true });
     } catch (err: any) {
       ui.addToast(err?.message || String(err), 'error');
@@ -235,7 +235,7 @@ export const FtpDeployPanel: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setForm({ ...emptyProfile(), name: t('ftp_deploy.default_profile_name') });
+              setForm(emptyProfile(t('ftp_deploy.default_profile_name')));
               setStatusMsg(null);
             }}
             className="px-2.5 py-1 rounded bg-[#3a3a3a] hover:bg-[#4a4a4a] text-neutral-200 text-xs flex items-center gap-1 cursor-pointer"

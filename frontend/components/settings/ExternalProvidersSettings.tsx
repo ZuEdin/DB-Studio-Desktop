@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export const ExternalProvidersSettings: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { config, updateConfig } = useConfigStore();
   const ui = useUIStore();
 
@@ -38,27 +38,27 @@ export const ExternalProvidersSettings: React.FC = () => {
   const handleToggleProvider = (id: string) => {
     const updated = providers.map(p => p.id === id ? { ...p, enabled: !p.enabled } : p);
     updateConfig({ externalTemplateProviders: updated });
-    ui.addToast('Anbieter-Status aktualisiert', 'info');
+    ui.addToast(t('fileOptions.providerUpdated'), 'info');
   };
 
   const handleDeleteProvider = (id: string) => {
     const updated = providers.filter(p => p.id !== id);
     updateConfig({ externalTemplateProviders: updated });
-    ui.addToast('Anbieter entfernt', 'info');
+    ui.addToast(t('fileOptions.providerRemoved'), 'info');
   };
 
   const handleTestUrl = async () => {
     if (!url.trim()) {
-      setTestResult({ success: false, message: 'Bitte geben Sie eine gültige URL ein.' });
+      setTestResult({ success: false, message: t('fileOptions.invalidUrl') });
       return;
     }
     setIsTesting(true);
     setTestResult(null);
     try {
-      const res = await externalTemplateService.testProviderConnection(url.trim(), 'test_id', name.trim() || 'Externer Anbieter');
+      const res = await externalTemplateService.testProviderConnection(url.trim(), 'test_id', name.trim() || t('fileOptions.provider'));
       setTestResult(res);
     } catch (e: any) {
-      setTestResult({ success: false, message: e.message || 'Verbindung fehlgeschlagen' });
+      setTestResult({ success: false, message: e.message || t('fileOptions.connectionFailed') });
     } finally {
       setIsTesting(false);
     }
@@ -66,7 +66,7 @@ export const ExternalProvidersSettings: React.FC = () => {
 
   const handleAddProvider = () => {
     if (!name.trim() || !url.trim()) {
-      ui.addToast('Name und URL sind erforderlich', 'error');
+      ui.addToast(t('fileOptions.required'), 'error');
       return;
     }
 
@@ -85,7 +85,7 @@ export const ExternalProvidersSettings: React.FC = () => {
     setUrl('');
     setDescription('');
     setTestResult(null);
-    ui.addToast(`Anbieter "${newProvider.name}" hinzugefügt`, 'success');
+    ui.addToast(t('fileOptions.added', { name: newProvider.name }), 'success');
   };
 
   const handleSyncAll = async () => {
@@ -93,11 +93,11 @@ export const ExternalProvidersSettings: React.FC = () => {
     try {
       const res = await externalTemplateService.syncAllProviders();
       ui.addToast(
-        `Synchronisierung abgeschlossen: ${res.totalCount} externe Vorlagen geladen.`, 
+        t('fileOptions.synced', { total: res.totalCount }),
         'success'
       );
     } catch (err: any) {
-      ui.addToast(`Fehler bei der Synchronisierung: ${err.message}`, 'error');
+      ui.addToast(t('fileOptions.syncError', { error: err.message }), 'error');
     } finally {
       setIsSyncing(false);
     }
@@ -106,7 +106,7 @@ export const ExternalProvidersSettings: React.FC = () => {
   const handleResetToDefaults = () => {
     updateConfig({ externalTemplateProviders: DEFAULT_TEMPLATE_PROVIDERS });
     externalTemplateService.clearCache();
-    ui.addToast('Vorlagen-Anbieter auf Werkseinstellungen zurückgesetzt', 'info');
+    ui.addToast(t('fileOptions.reset'), 'info');
   };
 
   const applyPreset = (presetName: string, presetUrl: string, presetDesc: string) => {
@@ -123,10 +123,10 @@ export const ExternalProvidersSettings: React.FC = () => {
         <div>
           <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <Globe size={18} className="text-blue-500 shrink-0" />
-            Externe Vorlagen- & Schema-Anbieter
+            {t('fileOptions.providers')}
           </h3>
           <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
-            Verbinden Sie Remote-URLs, Firmen-Repositories oder Open-Source-Registries zur Einbindung fremder Datenbankschemen.
+            {t('fileOptions.providerHelp')}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -154,13 +154,13 @@ export const ExternalProvidersSettings: React.FC = () => {
       {/* List of Configured Providers */}
       <div className="space-y-3">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-neutral-400">
-          Konfigurierte Anbieter ({providers.length})
+          {t('fileOptions.configured')} ({providers.length})
         </div>
 
         {providers.length === 0 ? (
           <div className="p-6 text-center bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
             <Database size={28} className="mx-auto text-slate-300 dark:text-slate-600 mb-2" />
-            <p className="text-xs text-slate-500">Keine externen Anbieter eingerichtet.</p>
+            <p className="text-xs text-slate-500">{t('fileOptions.noProviders')}</p>
           </div>
         ) : (
           providers.map((p) => {
@@ -185,25 +185,25 @@ export const ExternalProvidersSettings: React.FC = () => {
                       </span>
                       {p.enabled ? (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                          Aktiv
+                          {t('fileOptions.active')}
                         </span>
                       ) : (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                          Pausiert
+                          {t('fileOptions.paused')}
                         </span>
                       )}
 
                       {isSuccess && (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 flex items-center gap-1">
                           <CheckCircle2 size={11} />
-                          {p.templatesCount || 0} Schemen geladen
+                          {p.templatesCount || 0} {t('fileOptions.loaded')}
                         </span>
                       )}
 
                       {isError && (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 flex items-center gap-1">
                           <AlertCircle size={11} />
-                          Fehler
+                          {t('fileOptions.error')}
                         </span>
                       )}
                     </div>
@@ -214,14 +214,18 @@ export const ExternalProvidersSettings: React.FC = () => {
 
                     {p.description && (
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5">
-                        {p.description}
+                        {DEFAULT_TEMPLATE_PROVIDERS.some(d => d.id === p.id && d.description === p.description)
+                          ? p.id === 'provider_community_hub'
+                            ? t('fileOptions.communityDefault')
+                            : t('fileOptions.enterpriseDefault')
+                          : p.description}
                       </p>
                     )}
 
                     {p.lastSync && (
                       <div className="text-[10px] text-slate-400 dark:text-neutral-500 mt-2 flex items-center gap-1">
                         <Clock size={11} />
-                        Zuletzt synchronisiert: {new Date(p.lastSync).toLocaleString('de-DE')}
+                        {t('fileOptions.lastSync')} {new Date(p.lastSync).toLocaleString(i18n.language)}
                       </div>
                     )}
                   </div>
@@ -260,14 +264,14 @@ export const ExternalProvidersSettings: React.FC = () => {
         <div className="flex items-center gap-2">
           <Plus size={16} className="text-blue-500 font-bold" />
           <h4 className="font-bold text-sm text-slate-800 dark:text-white">
-            Neuen Vorlagen-Anbieter hinzufügen
+            {t('fileOptions.addProvider')}
           </h4>
         </div>
 
         {/* Quick Presets */}
         <div>
           <span className="text-[11px] font-semibold text-slate-500 dark:text-neutral-400 block mb-1.5">
-            Schnellauswahl / Standard-Registries:
+            {t('fileOptions.presets')}
           </span>
           <div className="flex flex-wrap gap-2">
             <button
@@ -275,7 +279,7 @@ export const ExternalProvidersSettings: React.FC = () => {
               onClick={() => applyPreset(
                 'DBStudio Community Hub',
                 'https://raw.githubusercontent.com/dbstudio-templates/registry/main/community-templates.json',
-                'Offizielle Community-Vorlagen für CRM, ERP, Fuhrpark & Logistik'
+                t('fileOptions.community')
               )}
               className="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors border border-slate-200 dark:border-slate-600 flex items-center gap-1"
             >
@@ -286,7 +290,7 @@ export const ExternalProvidersSettings: React.FC = () => {
               onClick={() => applyPreset(
                 'Enterprise Industry Standards',
                 'https://raw.githubusercontent.com/dbstudio-templates/registry/main/enterprise-standards.json',
-                'Standardisierte ISO/DIN Schemen für Gesundheitswesen und Industrie'
+                t('fileOptions.industry')
               )}
               className="text-[11px] px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors border border-slate-200 dark:border-slate-600 flex items-center gap-1"
             >
@@ -298,12 +302,12 @@ export const ExternalProvidersSettings: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Name des Anbieters
+              {t('fileOptions.providerName')}
             </label>
             <input
               id="input-provider-name"
               type="text"
-              placeholder="z.B. Mein Firmen-Schema-Hub"
+              placeholder={t('fileOptions.providerExample')}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
@@ -312,7 +316,7 @@ export const ExternalProvidersSettings: React.FC = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Vorlagen-URL (JSON Endpoint)
+              {t('fileOptions.templateUrl')}
             </label>
             <input
               id="input-provider-url"
@@ -327,12 +331,12 @@ export const ExternalProvidersSettings: React.FC = () => {
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-            Beschreibung (Optional)
+            {t('fileOptions.description')}
           </label>
           <input
             id="input-provider-desc"
             type="text"
-            placeholder="Interne Vorlagen für Projekt- und Ressourcenplanung"
+            placeholder={t('fileOptions.example')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
@@ -357,7 +361,7 @@ export const ExternalProvidersSettings: React.FC = () => {
             <div>
               <p className="font-semibold">{testResult.message}</p>
               {testResult.count !== undefined && (
-                <p className="text-[11px] opacity-90 mt-0.5">Erkannte Vorlagen: {testResult.count}</p>
+                <p className="text-[11px] opacity-90 mt-0.5">{t('fileOptions.detected')} {testResult.count}</p>
               )}
             </div>
           </div>

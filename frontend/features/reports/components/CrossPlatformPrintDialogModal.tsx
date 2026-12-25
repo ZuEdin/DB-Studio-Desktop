@@ -284,9 +284,9 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
                   className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                 >
                   <option value={15}>15 mm (DIN 5008 Standard)</option>
-                  <option value={10}>10 mm (Kompakt)</option>
+                  <option value={10}>{t('dialogText.crossPlatformPrintDialog.10MmCompact')}</option>
                   <option value={5}>5 mm (Minimal)</option>
-                  <option value={20}>20 mm (Heftrand)</option>
+                  <option value={20}>{t('dialogText.crossPlatformPrintDialog.20MmBindingMargin')}</option>
                 </select>
               </div>
 
@@ -297,8 +297,8 @@ export const CrossPlatformPrintDialogModal: React.FC<CrossPlatformPrintDialogMod
                   onChange={(e) => setPdfCompliance(e.target.value as any)}
                   className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                 >
-                  <option value="PDF/A-3b">PDF/A-3b (Revisionssicher + E-Rechnung)</option>
-                  <option value="PDF/A-1b">PDF/A-1b (Klassisches Langzeit-Archiv)</option>
+                  <option value="PDF/A-3b">{t('dialogText.crossPlatformPrintDialog.pdfA3bArchivingAnd')}</option>
+                  <option value="PDF/A-1b">{t('dialogText.crossPlatformPrintDialog.pdfA1bLongTerm')}</option>
                   <option value="STANDARD">Standard PDF</option>
                 </select>
               </div>

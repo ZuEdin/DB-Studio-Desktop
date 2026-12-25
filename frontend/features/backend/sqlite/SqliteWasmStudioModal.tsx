@@ -47,7 +47,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
 
   const handleFileUpload = async (file: File) => {
     setIsProcessing(true);
-    setStatusMessage(`Lade binäre SQLite-Datei "${file.name}" in WASM...`);
+    setStatusMessage(t('dialogText.sqliteWasmStudio.loadingSqliteFileInWasm', { name: file.name }));
     try {
       const buffer = await file.arrayBuffer();
       const res = await SqliteWasmEngine.loadBinary(buffer, file.name);
@@ -55,12 +55,12 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
       if (res.tables.length > 0) {
         setSelectedTable(res.tables[0].name);
       }
-      setStatusMessage(`Erfolgreich geladen: ${res.tableCount} Tabellen erkannt.`);
-      ui.addToast(`SQLite-Datei "${file.name}" erfolgreich geladen! ${res.tableCount} Tabellen gefunden.`, 'success');
+      setStatusMessage(t('dialogText.sqliteWasmStudio.loadedSuccessfullyTablesFound', { total: res.tableCount }));
+      ui.addToast(t('dialogText.sqliteWasmStudio.loadedSqliteFileTablesFound', { name: file.name, total: res.tableCount }), 'success');
     } catch (err: any) {
       console.error("SQLite file upload error:", err);
-      setStatusMessage(`Fehler beim Laden: ${err.message || String(err)}`);
-      ui.addToast(`Fehler beim Lesen der SQLite Datei: ${err.message || String(err)}`, 'error');
+      setStatusMessage(t('dialogText.sqliteWasmStudio.loadFailed', { error: err.message || String(err) }));
+      ui.addToast(t('dialogText.sqliteWasmStudio.couldNotReadTheSqlite', { error: err.message || String(err) }), 'error');
     } finally {
       setIsProcessing(false);
     }
@@ -136,7 +136,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
     }
 
     ui.setCurrentView({ type: 'table_data', tableId: inspection.transpiledTables[0].id });
-    ui.addToast(`${inspection.transpiledTables.length} SQLite-Tabellen mit allen Datensätzen erfolgreich importiert!`, 'success');
+    ui.addToast(t('dialogText.sqliteWasmStudio.importedSqliteTablesWithAll', { total: inspection.transpiledTables.length }), 'success');
     onClose();
   };
 
@@ -172,7 +172,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Direktes Öffnen, Abfragen und Abspeichern binärer .sqlite / .db Dateien ohne Server oder C#-Bridge.
+                {t('dialogText.sqliteWasmStudio.openQueryAndSaveBinary')}
               </p>
             </div>
           </div>
@@ -291,7 +291,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                         <h3 className="text-base font-bold text-white flex items-center gap-2">
                           {currentTableMeta.name}
                           <span className="text-xs font-normal text-slate-400 font-mono">
-                            ({currentTableMeta.rowCount} Datensätze)
+                            ({currentTableMeta.rowCount} {t('dialogText.sqliteWasmStudio.records')}
                           </span>
                         </h3>
                       </div>
@@ -300,7 +300,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                     {/* Columns Table */}
                     <div>
                       <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">
-                        Spalten-Struktur &amp; Typen (PRAGMA table_info)
+                        {t('dialogText.sqliteWasmStudio.columnStructureAndTypesPragma')}
                       </h4>
                       <div className="border border-slate-800 rounded-xl overflow-hidden">
                         <table className="w-full text-xs text-left">
@@ -320,7 +320,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                                 <td className="p-2.5 text-slate-500">{c.cid}</td>
                                 <td className="p-2.5 font-bold text-white">{c.name}</td>
                                 <td className="p-2.5 text-amber-400">{c.type || 'TEXT'}</td>
-                                <td className="p-2.5 text-slate-300">{c.notnull ? 'JA' : 'NEIN'}</td>
+                                <td className="p-2.5 text-slate-300">{c.notnull ? t('dialogText.sqliteWasmStudio.yes') : t('dialogText.sqliteWasmStudio.no')}</td>
                                 <td className="p-2.5">
                                   {c.pk > 0 ? (
                                     <span className="text-emerald-400 font-bold">PRIMARY KEY</span>
@@ -350,7 +350,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
                   </>
                 ) : (
                   <div className="text-center py-20 text-slate-500 text-xs">
-                    Wählen Sie links eine Tabelle aus.
+                    {t('dialogText.sqliteWasmStudio.selectATableOnThe')}
                   </div>
                 )}
               </div>
@@ -418,7 +418,7 @@ export const SqliteWasmStudioModal: React.FC<SqliteWasmStudioModalProps> = ({
         <div className="px-6 py-2.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
           <div className="flex items-center gap-2">
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400" />
-            <span>Datei: {inspection?.fileName || 'Keine'} ({((inspection?.fileSizeBytes || 0) / 1024).toFixed(1)} KB)</span>
+            <span>{t('dialogText.sqliteWasmStudio.file')} {inspection?.fileName || t('dialogText.sqliteWasmStudio.none')} ({((inspection?.fileSizeBytes || 0) / 1024).toFixed(1)} KB)</span>
           </div>
           <div>{statusMessage || t('backend.sqliteWasm.engineReady')}</div>
         </div>

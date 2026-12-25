@@ -39,7 +39,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
     e.preventDefault();
     if (!title.trim() || !sourceBranch || !targetBranch) return;
     if (sourceBranch === targetBranch) {
-      alert('Source und Target Branch müssen unterschiedlich sein.');
+      alert(t('dialogText.versionControlMergeRequest.sourceAndTargetBranchesMust'));
       return;
     }
 
@@ -59,7 +59,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
     const sourceTables = getBranchTables(mr.sourceBranch);
     const targetTables = getBranchTables(mr.targetBranch);
     const diff = Math.abs(sourceTables.length - targetTables.length);
-    return diff === 0 ? 'Feinabstimmung (0 Differenzen)' : `${diff} Tabelle(n) Abweichung`;
+    return diff === 0 ? t('dialogText.versionControlMergeRequest.noDifferences') : t('dialogText.versionControlMergeRequest.tableDifferences', { total: diff });
   };
 
   return (
@@ -116,8 +116,8 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
               {mergeRequests.length === 0 ? (
                 <div className="text-center py-10 text-slate-400">
                   <GitPullRequest size={36} className="mx-auto mb-2 text-slate-300" />
-                  <p className="text-sm font-semibold">Keine aktiven {mrLabel}s</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Erstellen Sie ein neues {mrLabel}, um Schemaänderungen abzugleichen.</p>
+                  <p className="text-sm font-semibold">{t('dialogText.versionControlMergeRequest.noActive')} {mrLabel}s</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{t('dialogText.versionControlMergeRequest.createANew')} {mrLabel}{t('dialogText.versionControlMergeRequest.toCompareSchemaChanges')}</p>
                 </div>
               ) : (
                 mergeRequests.map((mr) => (
@@ -137,7 +137,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                               ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
                               : 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400'
                           }`}>
-                            {mr.status === 'merged' ? 'Merged' : 'Offen'}
+                            {mr.status === 'merged' ? 'Merged' : t('dialogText.versionControlMergeRequest.open')}
                           </span>
                           <span className="font-bold text-xs text-slate-800 dark:text-slate-100">{mr.title}</span>
                         </div>
@@ -168,7 +168,7 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                     {/* Actions */}
                     <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
                       <div>
-                        <span>Erstellt von: <strong className="text-slate-700 dark:text-slate-300">{mr.author}</strong></span>
+                        <span>{t('dialogText.versionControlMergeRequest.createdBy')} <strong className="text-slate-700 dark:text-slate-300">{mr.author}</strong></span>
                         <span className="mx-2">•</span>
                         <span>{new Date(mr.createdAt).toLocaleDateString()}</span>
                       </div>
@@ -201,21 +201,21 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
               {/* Branch Config Row */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Source (Quelle)</label>
+                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">{t('dialogText.versionControlMergeRequest.source')}</label>
                   <select
                     value={sourceBranch}
                     onChange={(e) => setSourceBranch(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none"
                     required
                   >
-                    <option value="">-- Zweig wählen --</option>
+                    <option value="">{t('dialogText.versionControlMergeRequest.selectBranch')}</option>
                     {branches.map(b => (
                       <option key={b.name} value={b.name}>{b.name}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Target (Ziel)</label>
+                  <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">{t('dialogText.versionControlMergeRequest.target')}</label>
                   <select
                     value={targetBranch}
                     onChange={(e) => setTargetBranch(e.target.value)}
@@ -231,12 +231,12 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
 
               {/* Title input */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Titel</label>
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">{t('dialogText.versionControlMergeRequest.title')}</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="z.B. Feature: Tabellen-Abgleich und FK-Indizes"
+                  placeholder={t('dialogText.details.mergeExample')}
                   className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none"
                   required
                 />
@@ -244,11 +244,11 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Beschreibung / Review Notizen</label>
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">{t('dialogText.versionControlMergeRequest.descriptionReviewNotes')}</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Beschreiben Sie hier, welche SQL Schema-Änderungen in das Hauptsystem überführt werden sollen."
+                  placeholder={t('dialogText.versionControlMergeRequest.describeTheSqlSchemaChanges')}
                   rows={4}
                   className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none"
                 />
@@ -259,9 +259,9 @@ export const VersionControlMergeRequestModal: React.FC<VersionControlMergeReques
                 <div className="p-3 bg-indigo-50/40 dark:bg-slate-950/40 rounded-lg border border-indigo-100/40 dark:border-slate-800 text-xs flex gap-2">
                   <Code size={16} className="text-indigo-500 mt-0.5" />
                   <div>
-                    <span className="font-bold text-slate-700 dark:text-slate-300">Schema-Diff-Validierung:</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300">{t('dialogText.versionControlMergeRequest.schemaDiffValidation')}</span>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      DB Studio Pro wird die Quelltabelle von <code className="font-mono text-indigo-600 dark:text-indigo-400 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">{sourceBranch}</code> in <code className="font-mono text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">{targetBranch}</code> mergen und die referenzielle Integrität vor dem Zusammenführen validieren.
+                      {t('dialogText.versionControlMergeRequest.dbStudioProWillMerge')} <code className="font-mono text-indigo-600 dark:text-indigo-400 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">{sourceBranch}</code> in <code className="font-mono text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">{targetBranch}</code> {t('dialogText.versionControlMergeRequest.andValidateReferentialIntegrityBefore')}
                     </p>
                   </div>
                 </div>

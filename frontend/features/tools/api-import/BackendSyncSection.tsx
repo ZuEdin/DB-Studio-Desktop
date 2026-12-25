@@ -109,7 +109,7 @@ export const BackendSyncSection: React.FC<BackendSyncSectionProps> = ({ showMess
   };
 
   const handleDeleteBackendApiConfig = async (apiName: string) => {
-    if (!confirm(`Möchten Sie die Backend-Schnittstelle "${apiName}" wirklich löschen?`)) return;
+    if (!confirm(t('dialogText.confirm.deleteApi', { name: apiName }))) return;
     try {
       const response = await fetch(getApiUrl(`/api/backend-apis/${encodeURIComponent(apiName)}`), {
         method: 'DELETE',

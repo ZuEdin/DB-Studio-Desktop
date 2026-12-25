@@ -31,9 +31,9 @@ import { isTauriRuntime } from '../../../services/tauriIpc';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 
-const emptyConnection = (): DbConnectionProfile => ({
+const emptyConnection = (name: string): DbConnectionProfile => ({
   id: '',
-  name: 'Neuer Online-Server',
+  name,
   engine: 'postgres',
   host: 'localhost',
   port: 5432,
@@ -56,7 +56,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
   const ui = useUIStore();
 
   const [profiles, setProfiles] = useState<DbConnectionProfile[]>([]);
-  const [form, setForm] = useState<DbConnectionProfile>(emptyConnection);
+  const [form, setForm] = useState<DbConnectionProfile>(() => emptyConnection(t('fileOptions.server')));
   const [schema, setSchema] = useState<OnlineTableMeta[]>([]);
   const [selectedTables, setSelectedTables] = useState<string[]>([]);
   const [sqlText, setSqlText] = useState('SELECT 1 AS status;');
@@ -95,8 +95,8 @@ export const OnlineDbManagerPanel: React.FC = () => {
         updated.find((p) => p.host === form.host && p.name === form.name) ||
         updated[updated.length - 1];
       if (saved) setForm(saved);
-      setStatusMsg({ text: 'Verbindungsprofil (DPAPI-verschlüsselt) gespeichert.', ok: true });
-      ui.addToast('DB-Verbindungsprofil gespeichert.', 'success');
+      setStatusMsg({ text: t('fileOptions.saved'), ok: true });
+      ui.addToast(t('fileOptions.dbSaved'), 'success');
     } catch (err: any) {
       setStatusMsg({ text: err?.message || String(err), ok: false });
     } finally {
@@ -110,10 +110,10 @@ export const OnlineDbManagerPanel: React.FC = () => {
     try {
       const updated = await deleteDbConnection(form.id);
       setProfiles(updated);
-      setForm(updated[0] || emptyConnection());
+      setForm(updated[0] || emptyConnection(t('fileOptions.server')));
       setSchema([]);
       setQueryResult(null);
-      setStatusMsg({ text: 'Profil gelöscht.', ok: true });
+      setStatusMsg({ text: t('ftp_deploy.profile_deleted'), ok: true });
     } catch (err: any) {
       setStatusMsg({ text: err?.message || String(err), ok: false });
     } finally {
@@ -144,7 +144,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
       const tables = await onlineDbInspectSchema(form);
       setSchema(tables);
       setSelectedTables(tables.map((t) => t.name));
-      setStatusMsg({ text: `${tables.length} Tabelle(n) auf dem Server gefunden.`, ok: true });
+      setStatusMsg({ text: t('fileOptions.found', { total: tables.length }), ok: true });
     } catch (err: any) {
       setStatusMsg({ text: err?.message || String(err), ok: false });
     } finally {
@@ -159,14 +159,14 @@ export const OnlineDbManagerPanel: React.FC = () => {
       const res = await onlineDbQuery(form, sqlText, allowDestructive);
       setQueryResult(res);
       setStatusMsg({
-        text: `Query ausgeführt (${res.latencyMs} ms · ${res.rows.length} Zeilen / ${res.rowsAffected} betroffen).`,
+        text: t('fileOptions.executed', { ms: res.latencyMs, rows: res.rows.length, affected: res.rowsAffected }),
         ok: true,
       });
     } catch (err: any) {
       const msg = err?.message || String(err);
       if (msg.startsWith('CONFIRM_REQUIRED:')) {
         const reason = msg.replace('CONFIRM_REQUIRED:', '');
-        if (window.confirm(`Sicherheitswarnung:\n\n${reason}\n\nTrotzdem ausführen?`)) {
+        if (window.confirm(t('fileOptions.warning', { reason }))) {
           setBusy(null);
           await handleRunSql(true);
           return;
@@ -180,7 +180,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
 
   const handleImportToProject = async () => {
     if (!store.projectId) {
-      ui.addToast('Bitte zuerst ein .dbsp-Projekt öffnen, um Tabellen zu importieren.', 'warning');
+      ui.addToast(t('fileOptions.openFirst'), 'warning');
       return;
     }
     setBusy('import');
@@ -189,7 +189,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
       const tables = await onlineDbImportTables(form, selectedTables, 500);
       tables.forEach((t) => store.addTable(t));
       ui.setIsDirty(true);
-      const msg = `${tables.length} Online-Tabelle(n) direkt ins aktive .dbsp-Projekt importiert.`;
+      const msg = t('fileOptions.imported', { total: tables.length });
       setStatusMsg({ text: msg, ok: true });
       ui.addToast(msg, 'success');
     } catch (err: any) {
@@ -207,7 +207,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
         <div className="flex items-center gap-2">
           <Server size={16} className="text-indigo-400" />
           <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-            Native Online-Datenbanken (PostgreSQL, MySQL, MS SQL) + SSH-Tunnel
+            {t('fileOptions.online')}
           </h3>
         </div>
         <div className="flex items-center gap-2">
@@ -219,7 +219,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
             }}
             className="px-2.5 py-1 rounded bg-[#252525] border border-[#4a4a4a] text-xs text-neutral-100"
           >
-            <option value="">-- Profil wählen --</option>
+            <option value="">{t('fileOptions.selectProfile')}</option>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} ({p.engine.toUpperCase()} · {p.host})
@@ -229,7 +229,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setForm(emptyConnection());
+              setForm(emptyConnection(t('fileOptions.server')));
               setSchema([]);
               setQueryResult(null);
               setStatusMsg(null);
@@ -247,7 +247,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
           type="text"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          placeholder="Profilname"
+          placeholder={t('fileOptions.profile')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs"
         />
         <select
@@ -281,21 +281,21 @@ export const OnlineDbManagerPanel: React.FC = () => {
           type="text"
           value={form.database}
           onChange={(e) => setForm({ ...form, database: e.target.value })}
-          placeholder="Datenbankname"
+          placeholder={t('fileOptions.database')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs"
         />
         <input
           type="text"
           value={form.username}
           onChange={(e) => setForm({ ...form, username: e.target.value })}
-          placeholder="Benutzername"
+          placeholder={t('fileOptions.username')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs"
         />
         <input
           type="password"
           value={form.password}
           onChange={(e) => setForm({ ...form, password: e.target.value })}
-          placeholder="Passwort (DPAPI-geschützt)"
+          placeholder={t('fileOptions.password')}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs"
         />
         <select
@@ -303,9 +303,9 @@ export const OnlineDbManagerPanel: React.FC = () => {
           onChange={(e) => setForm({ ...form, sslMode: e.target.value as OnlineSslMode })}
           className="px-2.5 py-1.5 rounded bg-[#252525] border border-[#4a4a4a] text-xs"
         >
-          <option value="prefer">SSL: Prefer</option>
-          <option value="require">SSL: Require (TLS)</option>
-          <option value="disable">SSL: Deaktiviert</option>
+          <option value="prefer">{t('fileOptions.prefer')}</option>
+          <option value="require">{t('fileOptions.require')}</option>
+          <option value="disable">{t('fileOptions.disable')}</option>
         </select>
       </div>
 
@@ -319,7 +319,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
             className="accent-emerald-500"
           />
           <ShieldCheck size={14} />
-          <span>Read-Only-Schutz (blockiert INSERT/UPDATE/DELETE/DROP)</span>
+          <span>{t('fileOptions.readonly')}</span>
         </label>
 
         <label className="flex items-center gap-1.5 cursor-pointer text-sky-300 font-semibold">
@@ -330,7 +330,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
             className="accent-sky-500"
           />
           <Lock size={14} />
-          <span>Über SSH-Tunnel verbinden</span>
+          <span>{t('fileOptions.tunnel')}</span>
         </label>
       </div>
 
@@ -340,28 +340,28 @@ export const OnlineDbManagerPanel: React.FC = () => {
             type="text"
             value={form.sshHost || ''}
             onChange={(e) => setForm({ ...form, sshHost: e.target.value })}
-            placeholder="SSH-Host (z. B. meinserver.de)"
+            placeholder={t('fileOptions.sshHost')}
             className="px-2.5 py-1.5 rounded bg-[#202020] border border-[#4a4a4a] text-xs"
           />
           <input
             type="number"
             value={form.sshPort || 22}
             onChange={(e) => setForm({ ...form, sshPort: Number(e.target.value) || 22 })}
-            placeholder="SSH-Port (22)"
+            placeholder={t('fileOptions.sshPort')}
             className="px-2.5 py-1.5 rounded bg-[#202020] border border-[#4a4a4a] text-xs font-mono"
           />
           <input
             type="text"
             value={form.sshUser || ''}
             onChange={(e) => setForm({ ...form, sshUser: e.target.value })}
-            placeholder="SSH-Benutzer"
+            placeholder={t('fileOptions.sshUser')}
             className="px-2.5 py-1.5 rounded bg-[#202020] border border-[#4a4a4a] text-xs"
           />
           <input
             type="text"
             value={form.sshKeyPath || ''}
             onChange={(e) => setForm({ ...form, sshKeyPath: e.target.value })}
-            placeholder="SSH-Key-Pfad (optional, z. B. C:\Users\...\.ssh\id_ed25519)"
+            placeholder={t('fileOptions.sshKey')}
             className="px-2.5 py-1.5 rounded bg-[#202020] border border-[#4a4a4a] text-xs"
           />
         </div>
@@ -431,7 +431,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
       {schema.length > 0 && (
         <div className="p-3 rounded-lg bg-[#262626] border border-[#404040] space-y-2 max-h-40 overflow-y-auto">
           <div className="text-[11px] font-bold text-neutral-300">
-            Gefundene Tabellen ({schema.length}):
+            {t('fileOptions.tables')} ({schema.length}):
           </div>
           <div className="flex flex-wrap gap-2">
             {schema.map((t) => {
@@ -464,7 +464,7 @@ export const OnlineDbManagerPanel: React.FC = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-200">
             <Terminal size={13} className="text-amber-400" />
-            <span>Direkte Online-SQL-Abfrage</span>
+            <span>{t('fileOptions.query')}</span>
           </div>
           <button
             type="button"

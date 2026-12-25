@@ -99,14 +99,14 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                     type="text"
                     value={newFilterValue}
                     onChange={(e) => setNewFilterValue(e.target.value)}
-                    placeholder="Von..."
+                    placeholder={t('dialogText.advancedFilter.from')}
                     className="w-1/2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-1.5 text-xs text-slate-800 dark:text-slate-200"
                   />
                   <input
                     type="text"
                     value={newFilterValueMax}
                     onChange={(e) => setNewFilterValueMax(e.target.value)}
-                    placeholder="Bis..."
+                    placeholder={t('dialogText.advancedFilter.to')}
                     className="w-1/2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-1.5 text-xs text-slate-800 dark:text-slate-200"
                   />
                 </div>
@@ -115,7 +115,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                   type="text"
                   value={newFilterValue}
                   onChange={(e) => setNewFilterValue(e.target.value)}
-                  placeholder="Wert..."
+                  placeholder={t('dialogText.advancedFilter.value')}
                   className="col-span-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200"
                 />
               )}
@@ -164,18 +164,18 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
                           : f.operator === 'not_equals'
                           ? '≠'
                           : f.operator === 'contains'
-                          ? 'enthält'
+                          ? t('dialogText.details.contains')
                           : f.operator === 'starts_with'
-                          ? 'beginnt mit'
+                          ? t('dialogText.details.startsWith')
                           : f.operator === 'greater_than'
                           ? '>'
                           : f.operator === 'less_than'
                           ? '<'
-                          : 'zwischen'}
+                          : t('dialogText.details.between')}
                       </span>
                       <span className="font-mono text-emerald-700 dark:text-emerald-300 font-semibold">
                         {f.operator === 'between' && typeof f.value === 'object'
-                          ? `"${f.value.min}" und "${f.value.max}"`
+                          ? t('dialogText.advancedFilter.and', { min: f.value.min, max: f.value.max })
                           : `"${String(f.value)}"`}
                       </span>
                     </div>
@@ -200,7 +200,7 @@ export const AdvancedFilterModal: React.FC<AdvancedFilterModalProps> = ({
               onChange={(e) => setFilterEnabled(e.target.checked)}
               className="rounded text-indigo-600"
             />
-            Filter anwenden
+            {t('dialogText.advancedFilter.applyFilter')}
           </label>
           <button
             onClick={onClose}

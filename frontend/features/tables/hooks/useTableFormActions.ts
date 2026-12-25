@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { useEffect } from 'react';
 import { Relationship, Table } from '../../../types/index';
 
@@ -67,7 +68,7 @@ export const useTableFormActions = ({
             deleteRow(targetRow);
           }
         } else {
-          alert('Kein Datensatz zum Löschen vorhanden.');
+          alert(i18n.t('dialogText.confirm.noRecord'));
         }
         break;
       }
@@ -80,7 +81,7 @@ export const useTableFormActions = ({
           setRecordForDelete(targetRow);
           setShowCascadeDeleteModal(true);
         } else {
-          alert('Kein Datensatz zum erweiterten Löschen ausgewählt.');
+          alert(i18n.t('dialogText.confirm.noSelection'));
         }
         break;
       }

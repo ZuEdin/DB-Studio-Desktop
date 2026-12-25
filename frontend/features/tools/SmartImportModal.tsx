@@ -51,7 +51,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
           const rows = Array.isArray(json) ? json : [json];
           processParsedRows(rows);
         } catch (err) {
-          alert('Ungültiges JSON-Format.');
+          alert(t('dialogText.smartImport.invalidJsonFormat'));
         }
       };
       reader.readAsText(file);
@@ -165,7 +165,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
       const newMacro: Macro = {
         id: `macro_${Date.now()}`,
         name: macroName.trim(),
-        description: `Smart Import Profile für Tabelle '${targetTable.name}'`,
+        description: t('dialogText.smartImport.smartImportProfileForTable', { name: targetTable.name }),
         category: 'DATA_IMPORT',
         steps: [
           {
@@ -207,7 +207,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
                 <span>Smart Upload & Import Wizard</span>
                 <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full font-mono border border-indigo-500/30">Auto-Field Matcher</span>
               </h3>
-              <p className="text-xs text-slate-400">Importieren Sie Excel/CSV-Daten und verknüpfen Sie Spalten direkt mit Ihrer Datenbank.</p>
+              <p className="text-xs text-slate-400">{t('dialogText.smartImport.importExcelCsvDataAnd')}</p>
             </div>
           </div>
           <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
@@ -222,26 +222,26 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
           {step === 1 && (
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">1. Zieltabelle Auswählen</label>
+                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">{t('dialogText.smartImport.1SelectTheDestinationTable')}</label>
                 <select
                   value={selectedTableId}
                   onChange={(e) => setSelectedTableId(e.target.value)}
                   className="w-full bg-slate-950 text-white font-mono text-xs p-3 rounded-xl border border-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 >
-                  {tables.map(t => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} ({t.fields.length} Felder, {t.data?.length || 0} Datensätze)
+                  {tables.map(table => (
+                    <option key={table.id} value={table.id}>
+                      {table.name} ({table.fields.length} {t('dialogText.smartImport.fields')} {table.data?.length || 0} {t('dialogText.smartImport.records')}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">2. Datei Hochladen (CSV, Excel / XLSX, JSON)</label>
+                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">{t('dialogText.smartImport.2UploadAFileCsv')}</label>
                 <div className="border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-950/60 rounded-2xl p-8 text-center transition-colors">
                   <FileSpreadsheet size={36} className="mx-auto text-indigo-400 mb-2" />
-                  <p className="text-xs font-semibold text-slate-300">Ziehen Sie Ihre Datei hierher oder klicken Sie zum Auswählen</p>
-                  <p className="text-[11px] text-slate-500 mt-1">Unterstützte Formate: CSV, TSV, XLSX, JSON</p>
+                  <p className="text-xs font-semibold text-slate-300">{t('dialogText.smartImport.dropAFileHereOr')}</p>
+                  <p className="text-[11px] text-slate-500 mt-1">{t('dialogText.smartImport.supportedFormatsCsvTsvXlsx')}</p>
                   <input
                     type="file"
                     accept=".csv,.txt,.json,.xlsx"
@@ -252,12 +252,12 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">Oder CSV/JSON Text direkt einfügen</label>
+                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">{t('dialogText.smartImport.orPasteCsvJsonText')}</label>
                 <textarea
                   rows={4}
                   value={rawText}
                   onChange={(e) => setRawText(e.target.value)}
-                  placeholder="Vorname;Nachname;Email&#10;Max;Mustermann;max@test.de"
+                  placeholder={t('dialogText.smartImport.firstNameLastNameEmail')}
                   className="w-full bg-slate-950 text-slate-200 font-mono text-xs p-3 rounded-xl border border-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
                 <button
@@ -275,13 +275,13 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
           {step === 2 && (
             <div className="space-y-6">
               <div className="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs font-mono">
-                <span className="text-slate-400">Erkannte Zeilen: <strong className="text-emerald-400">{parsedRows.length}</strong></span>
-                <span className="text-slate-400">Erkannte Spalten: <strong className="text-indigo-400">{fileColumns.length}</strong></span>
+                <span className="text-slate-400">{t('dialogText.smartImport.rowsDetected')} <strong className="text-emerald-400">{parsedRows.length}</strong></span>
+                <span className="text-slate-400">{t('dialogText.smartImport.columnsDetected')} <strong className="text-indigo-400">{fileColumns.length}</strong></span>
                 <button onClick={() => setStep(1)} className="text-indigo-400 hover:underline">{t('toolButtons.changeFile')}</button>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Spalten-Mapping (Datei → Datenbank)</h4>
+                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">{t('dialogText.smartImport.columnMappingFileDatabase')}</h4>
                 <div className="bg-slate-950 rounded-xl border border-slate-800 p-4 space-y-3 max-h-56 overflow-y-auto">
                   {fileColumns.map(col => {
                     const currentMapping = fieldMappings.find(m => m.fileColumn === col);
@@ -298,7 +298,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
                           }}
                           className="col-span-6 bg-slate-900 text-white p-2 rounded-lg border border-slate-700 focus:outline-none"
                         >
-                          <option value="">-- Nicht importieren --</option>
+                          <option value="">{t('dialogText.smartImport.skipColumn')}</option>
                           {targetTable?.fields.map(f => (
                             <option key={f.id} value={f.id}>{f.name} ({f.type})</option>
                           ))}
@@ -311,7 +311,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
 
               {/* Import Strategy */}
               <div className="space-y-2 font-mono text-xs">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">Import-Strategie</label>
+                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">{t('dialogText.smartImport.importStrategy')}</label>
                 <div className="grid grid-cols-3 gap-3">
                   <button
                     onClick={() => setImportStrategy('append')}
@@ -346,7 +346,7 @@ export const SmartImportModal: React.FC<SmartImportModalProps> = ({
                     onChange={(e) => setSaveAsMacro(e.target.checked)}
                     className="rounded border-slate-700 text-indigo-600 focus:ring-indigo-500 bg-slate-900"
                   />
-                  <span>💾 Als wiederverwendbares Import-Makro speichern?</span>
+                  <span>{t('dialogText.smartImport.saveAsAReusableImport')}</span>
                 </label>
                 {saveAsMacro && (
                   <input

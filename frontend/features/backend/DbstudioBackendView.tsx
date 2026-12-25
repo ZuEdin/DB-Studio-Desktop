@@ -1,5 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useProjectStore } from '../../stores/useProjectStore';
+import { hasChatServer } from '../../services/chatAvailability';
 import { Table, Query, Relationship } from '../../types/index';
 
 // Subcomponents imports
@@ -40,6 +42,7 @@ export const DbstudioBackendView: React.FC<DbstudioBackendViewProps> = ({
   onSetView 
 }) => {
   const { t } = useTranslation();
+  const chatEnabled = useProjectStore(hasChatServer);
   const {
     config,
     updateConfig,
@@ -194,7 +197,7 @@ export const DbstudioBackendView: React.FC<DbstudioBackendViewProps> = ({
         }}
         selfHostLang={selfHostLang}
         setSelfHostLang={setSelfHostLang}
-        onOpenTeamChat={() => setShowTeamChatModal(true)}
+        onOpenTeamChat={chatEnabled ? () => setShowTeamChatModal(true) : undefined}
         onOpenSelfHostConfig={() => setShowSelfHostConfigModal(true)}
         subfolderPath={subfolderPath}
         onDownloadZip={executeDownloadZip}
@@ -434,10 +437,12 @@ export const DbstudioBackendView: React.FC<DbstudioBackendViewProps> = ({
         onDownloadZip={executeDownloadZip}
       />
 
-      <TeamChatModal 
-        isOpen={showTeamChatModal} 
-        onClose={() => setShowTeamChatModal(false)} 
-      />
+      {chatEnabled && (
+        <TeamChatModal
+          isOpen={showTeamChatModal}
+          onClose={() => setShowTeamChatModal(false)}
+        />
+      )}
     </div>
   );
 };

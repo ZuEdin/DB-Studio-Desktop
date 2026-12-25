@@ -47,8 +47,8 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
 
         <div className="p-6 space-y-5">
           <div className="bg-slate-950/60 p-3.5 rounded-lg border border-slate-800 text-xs text-slate-300 leading-relaxed">
-            <p className="font-semibold text-indigo-300 mb-1">Vermeidung von 404-Fehlern beim Server-Upload:</p>
-            Wenn Sie das Backend in einem Unterordner (z.B. <code>/api</code> oder <code>/dbstudio</code>) hosten, generieren wir automatisch passende <code>BASE_PATH</code> Routen, IIS <code>web.config</code> Rewrite-Regeln und Apache <code>.htaccess</code>.
+            <p className="font-semibold text-indigo-300 mb-1">{t('dialogText.selfHostConfig.preventing404ErrorsAfterDeployment')}</p>
+            {t('dialogText.selfHostConfig.ifTheBackendIsHosted')} <code>/api</code> {t('dialogText.selfHostConfig.or')} <code>/dbstudio</code>{t('dialogText.selfHostConfig.weGenerateAppropriate')} <code>BASE_PATH</code> {t('dialogText.selfHostConfig.routesIis')} <code>web.config</code> {t('dialogText.selfHostConfig.rewriteRulesAndApache')} <code>.htaccess</code>.
           </div>
 
           {/* Tech Stack Select */}
@@ -69,17 +69,17 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
           {/* Subfolder Path Input */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1">
-              Unterordner Pfad (z.B. <code>/subfolder</code> oder <code>/my-app</code>):
+              {t('dialogText.selfHostConfig.subfolderPathEG')} <code>/subfolder</code> {t('dialogText.selfHostConfig.or')} <code>/my-app</code>):
             </label>
             <input
               type="text"
               value={subfolderPath}
               onChange={(e) => setSubfolderPath(e.target.value)}
-              placeholder="/mein-unterordner"
+              placeholder={t('dialogText.details.subfolderExample')}
               className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-indigo-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              Leer lassen für Hauptverzeichnis (Root). Falls gesetzt, werden alle API-Endpunkte unter <code>{subfolderPath || '/'}/api/*</code> erreichbar sein.
+              {t('dialogText.selfHostConfig.leaveBlankForTheRoot')} <code>{subfolderPath || '/'}/api/*</code> {t('dialogText.selfHostConfig.reachable')}
             </p>
           </div>
 
@@ -93,16 +93,16 @@ export const SelfHostConfigModal: React.FC<SelfHostConfigModalProps> = ({
               className="mt-0.5 rounded border-slate-700 text-indigo-600 focus:ring-indigo-500 bg-slate-900 cursor-pointer"
             />
             <label htmlFor="chk_include_wwwroot" className="text-xs text-slate-300 cursor-pointer">
-              <span className="font-semibold text-white block"><code>wwwroot</code>-Ordner mit Webserver-Routing generieren</span>
-              Erstellt den <code>wwwroot/</code>-Ordner mit <code>index.html</code> Statusseite, <code>web.config</code> (IIS) and <code>.htaccess</code> (Apache) für nahtloses Subfolder-Routing.
+              <span className="font-semibold text-white block"><code>wwwroot</code>{t('dialogText.selfHostConfig.folderWithWebServerRouting')}</span>
+              {t('dialogText.selfHostConfig.createsThe')} <code>wwwroot/</code>{t('dialogText.selfHostConfig.folderWithAn')} <code>index.html</code> {t('dialogText.selfHostConfig.statusPage')} <code>web.config</code> (IIS) and <code>.htaccess</code> {t('dialogText.selfHostConfig.apacheForSubfolderRouting')}
             </label>
           </div>
 
           {/* Live Route Preview */}
           <div className="bg-slate-950 p-3 rounded-lg border border-indigo-500/20 text-xs font-mono">
-            <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">Routen-Vorschau:</div>
-            <div className="text-emerald-400">GET https://ihr-server.de{subfolderPath.startsWith('/') ? subfolderPath : subfolderPath ? '/' + subfolderPath : ''}/api/health</div>
-            <div className="text-indigo-300 mt-1">GET https://ihr-server.de{subfolderPath.startsWith('/') ? subfolderPath : subfolderPath ? '/' + subfolderPath : ''}/api/projects</div>
+            <div className="text-[10px] uppercase font-bold text-slate-500 mb-1">{t('dialogText.selfHostConfig.routePreview')}</div>
+            <div className="text-emerald-400">{t('dialogText.selfHostConfig.getHttpsExampleCom')}{subfolderPath.startsWith('/') ? subfolderPath : subfolderPath ? '/' + subfolderPath : ''}/api/health</div>
+            <div className="text-indigo-300 mt-1">{t('dialogText.selfHostConfig.getHttpsExampleCom')}{subfolderPath.startsWith('/') ? subfolderPath : subfolderPath ? '/' + subfolderPath : ''}/api/projects</div>
           </div>
 
           <div className="flex justify-end gap-2.5 pt-2 border-t border-slate-800">

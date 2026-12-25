@@ -365,7 +365,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
                     {reports.map((r) => (
                       <div key={r.id} className="p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex justify-between">
                         <div>
-                          <span className="font-bold">Datum: {r.reportDate}</span> – Wetter: {r.weatherTemp ?? 20}°C, {r.weatherCondition ?? 'Klar'} ({r.workerCount ?? 5} Arbeiter)
+                          <span className="font-bold">{t('dialogText.offlineSyncDashboard.date')} {r.reportDate}</span> {t('dialogText.offlineSyncDashboard.weather')} {r.weatherTemp ?? 20}°C, {r.weatherCondition ?? t('dialogText.offlineSyncDashboard.clear')} ({r.workerCount ?? 5} {t('dialogText.offlineSyncDashboard.workers')}
                         </div>
                         <span className="text-[10px] font-mono text-indigo-500">{r.syncStatus}</span>
                       </div>
@@ -385,7 +385,7 @@ export const OfflineSyncDashboardModal: React.FC<OfflineSyncDashboardModalProps>
                     {defects.map((d) => (
                       <div key={d.id} className="p-2 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex justify-between">
                         <div>
-                          <span className="font-bold">{d.title}</span> ({d.trade}) – Schwere: {d.severity}
+                          <span className="font-bold">{d.title}</span> ({d.trade}{t('dialogText.offlineSyncDashboard.severity')} {d.severity}
                         </div>
                         <span className="text-[10px] font-mono text-indigo-500">{d.syncStatus}</span>
                       </div>

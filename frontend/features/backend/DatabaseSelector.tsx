@@ -202,7 +202,7 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
     setDialog({
         isOpen: true,
         type: 'confirm',
-        title: 'Projekt löschen',
+        title: t('dialogText.confirm.deleteProject'),
         message: t('start.msg_delete'),
         onConfirm: async () => {
             await deleteProjectFromStorage(id);
@@ -266,8 +266,8 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
           setDialog({
             isOpen: true,
             type: 'alert',
-            title: 'Fehler beim Hinzufügen',
-            message: data.error || 'Mitglied konnte nicht hinzugefügt werden.'
+            title: t('dialogText.confirm.addFailed'),
+            message: data.error || t('dialogText.confirm.addError')
           });
         }
       } else {
@@ -275,8 +275,8 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
         setDialog({
           isOpen: true,
           type: 'alert',
-          title: 'Fehler beim Hinzufügen',
-          message: errorData.error || 'Der Server hat den Zugriff verweigert.'
+          title: t('dialogText.confirm.addFailed'),
+          message: errorData.error || t('dialogText.confirm.denied')
         });
       }
     } catch (err) {
@@ -301,8 +301,8 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
           setDialog({
             isOpen: true,
             type: 'alert',
-            title: 'Fehler beim Entfernen',
-            message: data.error || 'Mitglied konnte nicht entfernt werden.'
+            title: t('dialogText.confirm.removeFailed'),
+            message: data.error || t('dialogText.confirm.removeError')
           });
         }
       } else {
@@ -310,8 +310,8 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
         setDialog({
           isOpen: true,
           type: 'alert',
-          title: 'Fehler beim Entfernen',
-          message: errorData.error || 'Der Server hat den Zugriff verweigert.'
+          title: t('dialogText.confirm.removeFailed'),
+          message: errorData.error || t('dialogText.confirm.denied')
         });
       }
     } catch (err) {
@@ -399,7 +399,7 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
         const project = JSON.parse(json) as Project;
         
         if (!project.id || !project.data || !project.data.tables) {
-            throw new Error("Ungültiges Dateiformat");
+            throw new Error(t('dialogText.confirm.invalidFile'));
         }
 
         const finalizeImport = async (p: Project) => {
@@ -419,7 +419,7 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
              setDialog({
                 isOpen: true,
                 type: 'confirm',
-                title: 'Projekt existiert',
+                title: t('dialogText.confirm.projectExists'),
                 message: t('start.msg_overwrite', { name: project.name }),
                 onConfirm: async () => {
                     await finalizeImport(project);
@@ -434,7 +434,7 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
         setDialog({
             isOpen: true,
             type: 'alert',
-            title: 'Fehler',
+            title: t('fileOptions.error'),
             message: `${t('start.msg_import_error')}: ${err}`
         });
       }

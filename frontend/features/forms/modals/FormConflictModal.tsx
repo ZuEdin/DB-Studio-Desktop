@@ -88,7 +88,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
   };
 
   const formatValue = (val: any) => {
-    if (val === null || val === undefined) return <span className="italic text-slate-400">Leer</span>;
+    if (val === null || val === undefined) return <span className="italic text-slate-400">{t('dialogText.formConflict.empty')}</span>;
     if (typeof val === 'boolean') return val ? t('forms.common.yes') : t('forms.common.no');
     if (typeof val === 'object') return JSON.stringify(val);
     return String(val);
@@ -108,7 +108,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
                 {t('forms.modals.conflictTitle')}
               </h3>
               <p className="text-xs text-amber-800 dark:text-amber-300">
-                Datensatz <span className="font-mono font-bold">#{recordId}</span> im Formular "{formName}" wurde auf dem Server zwischenzeitlich geändert.
+                {t('dialogText.formConflict.record')} <span className="font-mono font-bold">#{recordId}</span> {t('dialogText.formConflict.inForm')}{formName}{t('dialogText.formConflict.hasChangedOnTheServer')}
               </p>
             </div>
           </div>
@@ -124,7 +124,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
         {/* Global Action Bar */}
         <div className="p-3 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
           <span className="font-medium text-slate-600 dark:text-slate-400">
-            {conflictFields.length} unterschiedliche Felder gefunden:
+            {conflictFields.length} {t('dialogText.formConflict.differentFieldsFound')}
           </span>
           <div className="flex gap-2">
             <button
@@ -160,7 +160,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
                     {field.fieldLabel} <span className="font-mono text-[10px] text-slate-400">({field.fieldName})</span>
                   </span>
                   <span className="text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-400">
-                    Ausgewählt: {isLocal ? 'Lokale Änderung' : 'Server-Version'}
+                    {t('dialogText.formConflict.selected')} {isLocal ? t('dialogText.formConflict.localChange') : t('dialogText.formConflict.serverVersion')}
                   </span>
                 </div>
 
@@ -175,7 +175,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      <span>Lokal (Ihre Eingabe)</span>
+                      <span>{t('dialogText.formConflict.localYourInput')}</span>
                       {isLocal && <Check size={14} className="text-blue-600" />}
                     </div>
                     <div className="text-xs font-mono text-slate-900 dark:text-white break-words">
@@ -193,7 +193,7 @@ export const FormConflictModal: React.FC<FormConflictModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      <span>Server (Aktuell in Datenbank)</span>
+                      <span>{t('dialogText.formConflict.serverCurrentDatabaseValue')}</span>
                       {isServer && <Check size={14} className="text-blue-600" />}
                     </div>
                     <div className="text-xs font-mono text-slate-900 dark:text-white break-words">

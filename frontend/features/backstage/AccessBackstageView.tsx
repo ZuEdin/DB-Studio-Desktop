@@ -115,14 +115,14 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
         } else {
           ui.setCurrentView({ type: 'welcome' });
         }
-        ui.addToast("Datenbank erfolgreich geladen.", 'success');
+        ui.addToast(t('fileOptions.opened'), 'success');
         if (onCloseBackstage) onCloseBackstage();
       } else {
-        ui.addToast("Datenbank konnte nicht gefunden werden.", 'error');
+        ui.addToast(t('fileOptions.notFound'), 'error');
       }
     } catch (e) {
       console.error("Failed to open project", e);
-      ui.addToast("Fehler beim Öffnen der Datenbank.", 'error');
+      ui.addToast(t('fileOptions.openError'), 'error');
     }
   };
 
@@ -270,14 +270,14 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
       await updateProjectScope(id, newIsCloud);
       ui.addToast(
         newIsCloud
-          ? 'Projekt als Cloud Workspace festgelegt.'
-          : 'Projekt als Privat (IndexedDB) festgelegt.',
+          ? t('fileOptions.cloudSet')
+          : t('fileOptions.privateSet'),
         'info'
       );
       refreshProjects();
     } catch (e) {
       console.error('Failed to update project scope', e);
-      ui.addToast('Fehler beim Ändern des Speicherorts.', 'error');
+      ui.addToast(t('fileOptions.storageError'), 'error');
     }
   };
 
@@ -391,17 +391,17 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   // Delete project
   const handleDeleteProject = async (id: string) => {
     ui.setConfirmationModal({
-      title: "Datenbank löschen",
-      message: "Möchten Sie diese Datenbank unwiderruflich aus dem lokalen Speicher (IndexedDB) entfernen?",
+      title: t('fileOptions.deleteTitle'),
+      message: t('fileOptions.deleteMessage'),
       confirmClass: "bg-red-600 hover:bg-red-700 text-white font-bold",
-      confirmText: "Löschen",
+      confirmText: t('backstage.home.row_delete'),
       onConfirm: async () => {
         try {
           await deleteProjectFromStorage(id);
-          ui.addToast("Datenbank gelöscht.", 'warning');
+          ui.addToast(t('fileOptions.deleted'), 'warning');
           refreshProjects();
         } catch (e) {
-          ui.addToast("Löschen fehlgeschlagen.", 'error');
+          ui.addToast(t('fileOptions.deleteFailed'), 'error');
         }
       },
     });
@@ -414,22 +414,22 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
       const duplicate: Project = {
         ...await requireFullProject(project.id),
         id: newId,
-        name: `${project.name} - Kopie`,
+        name: t('fileOptions.copy', { name: project.name }),
         lastModified: Date.now(),
       };
       await saveProjectToStorage(duplicate);
-      ui.addToast(`Kopie "${duplicate.name}" erstellt.`, 'success');
+      ui.addToast(t('fileOptions.duplicated', { name: duplicate.name }), 'success');
       refreshProjects();
     } catch (e) {
-      ui.addToast("Duplizieren fehlgeschlagen.", 'error');
+      ui.addToast(t('fileOptions.duplicateError'), 'error');
     }
   };
 
   // Rename project
   const handleRenameProject = (id: string, currentName: string) => {
     ui.setNameInput({
-      title: 'Datenbank umbenennen',
-      label: 'Neuer Name',
+      title: t('fileOptions.rename'),
+      label: t('fileOptions.newName'),
       initialValue: currentName,
       onConfirm: async (newName: string) => {
         const clean = newName.trim();
@@ -443,10 +443,10 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
             await saveProjectToStorage({ ...target, name: clean, lastModified: Date.now() });
           }
           ui.setNameInput(null);
-          ui.addToast("Datenbank umbenannt.", 'success');
+          ui.addToast(t('fileOptions.renamed'), 'success');
           refreshProjects();
         } catch (e) {
-          ui.addToast("Umbenennen fehlgeschlagen.", 'error');
+          ui.addToast(t('fileOptions.renameError'), 'error');
         }
       },
       onCancel: () => ui.setNameInput(null),
@@ -466,10 +466,10 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
         a.download = `${target.name}.dbsp`;
         a.click();
         URL.revokeObjectURL(url);
-        ui.addToast("Download der Projektdatei gestartet.", 'success');
+        ui.addToast(t('fileOptions.downloading'), 'success');
       }
     } catch (e) {
-      ui.addToast("Export fehlgeschlagen.", 'error');
+      ui.addToast(t('fileOptions.exportError'), 'error');
     }
   };
 
@@ -520,14 +520,14 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   // Close active project & stay on Backstage
   const handleCloseProject = () => {
     ui.setConfirmationModal({
-      title: "Datenbank schließen",
-      message: "Möchten Sie die aktive Datenbank schließen und zum Startbildschirm zurückkehren?",
-      confirmText: "Schließen",
+      title: t('dialogText.confirm.closeDatabase'),
+      message: t('dialogText.confirm.closeDatabasePrompt'),
+      confirmText: t('tables.common.close'),
       onConfirm: () => {
         store.closeProject();
         setActiveSubTab('startseite');
         ui.setBackstageActiveTab('startseite');
-        ui.addToast("Datenbank geschlossen.", 'info');
+        ui.addToast(t('dialogText.confirm.closed'), 'info');
       },
     });
   };

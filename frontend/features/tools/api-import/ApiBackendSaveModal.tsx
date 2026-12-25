@@ -47,7 +47,7 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
         {/* Header */}
         <div className="bg-slate-50 border-b border-slate-100 px-6 py-4 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-            <Server size={18} className="text-indigo-600" /> Backend-API registrieren
+            <Server size={18} className="text-indigo-600" /> {t('dialogText.apiBackendSave.registerBackendApi')}
           </h3>
           <button title={t('tables.common.close')}
             type="button"
@@ -61,19 +61,19 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
         {/* Body */}
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tabellen- / API-Name</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">{t('dialogText.apiBackendSave.tableApiName')}</label>
             <input 
               type="text" 
               value={backendApiName}
               onChange={e => setBackendApiName(e.target.value.replace(/[^a-zA-Z0-9_]/g, ''))}
-              placeholder="KundenAPI"
+              placeholder={t('dialogText.apiBackendSave.customersapi')}
               className="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none placeholder:text-slate-300 bg-white"
             />
-            <span className="text-[10px] text-slate-400 mt-1 block">Wird im Backend als Endpunkt <code>/api/backend-apis/{backendApiName || 'name'}/data</code> freigegeben.</span>
+            <span className="text-[10px] text-slate-400 mt-1 block">{t('dialogText.apiBackendSave.availableAtTheBackendEndpoint')} <code>/api/backend-apis/{backendApiName || 'name'}/data</code> {t('dialogText.apiBackendSave.available')}</span>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Primärschlüssel (PK)</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">{t('dialogText.apiBackendSave.primaryKeyPk')}</label>
             <select 
               value={primaryKeyCol || '__auto_id__'}
               onChange={e => {
@@ -82,22 +82,22 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
               }}
               className="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
             >
-              <option value="__auto_id__">✨ Automatisch generierte ID (id)</option>
+              <option value="__auto_id__">{t('dialogText.apiBackendSave.automaticallyGeneratedIdId')}</option>
               {columns.map(col => (
-                <option key={col} value={col}>Eigener PK: {col} ({schemaOverrides[col] || (Array.isArray(data[0]?.[col]) ? 'TEXT' : inferFieldType(data[0]?.[col]))})</option>
+                <option key={col} value={col}>{t('dialogText.apiBackendSave.customKey')} {col} ({schemaOverrides[col] || (Array.isArray(data[0]?.[col]) ? 'TEXT' : inferFieldType(data[0]?.[col]))})</option>
               ))}
             </select>
             <span className="text-[10px] text-slate-400 mt-1 block">
               {primaryKeyCol 
-                ? `Verwendet das vorhandene Feld "${primaryKeyCol}" als eindeutigen Primärschlüssel.`
-                : 'Erstellt automatisch eine neue fortlaufende ID-Spalte (id) am Anfang der Tabelle.'
+                ? t('dialogText.apiBackendSave.useTheExistingFieldAs', { name: primaryKeyCol })
+                : t('dialogText.apiBackendSave.addAnAutoIncrementingId')
               }
             </span>
           </div>
 
           {/* Options A & B Cards */}
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Backend-Ausführungsmodus</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t('dialogText.apiBackendSave.backendExecutionMode')}</label>
             <div className="grid grid-cols-1 gap-3">
               {/* Option A */}
               <div 
@@ -109,12 +109,12 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
                     <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${backendApiOption === 'A' ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'}`}>
                       {backendApiOption === 'A' && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </span>
-                    Option A: Echtzeit Backend-Proxy
+                    {t('dialogText.apiBackendSave.optionALiveBackendProxy')}
                   </span>
                   <span className="text-[9px] bg-sky-100 text-sky-800 font-extrabold px-1.5 py-0.5 rounded uppercase">Live</span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-normal pl-5">
-                  Der Server ruft die Daten live bei jedem Client-Request von der externen API ab. Verbirgt API-Keys/Auth-Header sicher vor dem Browser des Nutzers und umgeht CORS.
+                  {t('dialogText.apiBackendSave.theServerFetchesDataFrom')}
                 </p>
               </div>
 
@@ -128,12 +128,12 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
                     <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${backendApiOption === 'B' ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'}`}>
                       {backendApiOption === 'B' && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </span>
-                    Option B: Server-Datenbank & Cache
+                    {t('dialogText.apiBackendSave.optionBServerDatabaseAnd')}
                   </span>
                   <span className="text-[9px] bg-emerald-100 text-emerald-800 font-extrabold px-1.5 py-0.5 rounded uppercase">Fast & Offline</span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-normal pl-5">
-                  Der Server lädt die Daten einmalig herunter und speichert sie als lokale JSON-Tabelle. Erlaubt direktes Editieren/Manipulieren der Zeilen auf dem Server sowie vollen Offline-Betrieb.
+                  {t('dialogText.apiBackendSave.theServerDownloadsTheData')}
                 </p>
               </div>
             </div>
@@ -141,17 +141,17 @@ export const ApiBackendSaveModal: React.FC<ApiBackendSaveModalProps> = ({
 
           {/* Sync Interval */}
           <div>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Automatisches Synchronisierungs-Intervall</label>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">{t('dialogText.apiBackendSave.automaticSyncInterval')}</label>
             <select 
               value={backendRefreshInterval}
               onChange={e => setBackendRefreshInterval(Number(e.target.value))}
               className="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
             >
-              <option value={0}>Nur Manuell (über Aktualisieren-Button)</option>
-              <option value={10}>Alle 10 Minuten im Hintergrund synchronisieren</option>
-              <option value={30}>Alle 30 Minuten im Hintergrund synchronisieren</option>
-              <option value={60}>Stündlich im Hintergrund synchronisieren</option>
-              <option value={1440}>Täglich im Hintergrund synchronisieren</option>
+              <option value={0}>{t('dialogText.apiBackendSave.manualOnlyRefreshButton')}</option>
+              <option value={10}>{t('dialogText.apiBackendSave.syncEvery10MinutesIn')}</option>
+              <option value={30}>{t('dialogText.apiBackendSave.syncEvery30MinutesIn')}</option>
+              <option value={60}>{t('dialogText.apiBackendSave.syncHourlyInTheBackground')}</option>
+              <option value={1440}>{t('dialogText.apiBackendSave.syncDailyInTheBackground')}</option>
             </select>
           </div>
         </div>

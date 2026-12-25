@@ -242,7 +242,7 @@ export const IndustryInterfacesModal: React.FC<IndustryInterfacesModalProps> = (
                   <textarea
                     value={gaebText}
                     onChange={(e) => setGaebText(e.target.value)}
-                    placeholder="<GAEB xmlns=...> oder GAEB 90 Text..."
+                    placeholder={t('dialogText.industryInterfaces.gaebXmlnsOrGaeb90')}
                     rows={8}
                     className="w-full p-2.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-[11px]"
                   />
@@ -439,7 +439,7 @@ RAB;02;Heizung & Kessel;25;4;3;1.5;0;0;0;0;0;0`;
                   >
                     <option value="COMFORT">ZUGFeRD 2.2 COMFORT</option>
                     <option value="EXTENDED">ZUGFeRD 2.2 EXTENDED</option>
-                    <option value="XRECHNUNG">XRechnung 2.2 (B2G Mandat)</option>
+                    <option value="XRECHNUNG">{t('dialogText.industryInterfaces.xrechnung22B2gMandate')}</option>
                   </select>
                 </div>
               </div>

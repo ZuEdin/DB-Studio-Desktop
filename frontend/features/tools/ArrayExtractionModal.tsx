@@ -112,10 +112,10 @@ export const ArrayExtractionModal: React.FC<ArrayExtractionModalProps> = ({ pare
         <div className="flex justify-between items-center p-5 bg-indigo-900 text-white shrink-0">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-               <GitFork className="text-indigo-300"/> Array Extraktion
+               <GitFork className="text-indigo-300"/> {t('dialogText.arrayExtraction.extractArray')}
             </h2>
             <p className="text-indigo-200 text-sm mt-1">
-                Wandelt das Array <strong>"{arrayColumn}"</strong> in eine eigene relationale Tabelle um.
+                {t('dialogText.arrayExtraction.convertTheArray')} <strong>"{arrayColumn}"</strong> {t('dialogText.arrayExtraction.intoASeparateRelationalTable')}
             </p>
           </div>
           <button title={t('tables.common.close')} onClick={onClose} className="text-indigo-300 hover:text-white transition-colors">
@@ -128,16 +128,16 @@ export const ArrayExtractionModal: React.FC<ArrayExtractionModalProps> = ({ pare
             <div className="bg-blue-50 border border-blue-200 p-4 rounded text-sm text-blue-800 flex gap-3">
                 <TableIcon className="shrink-0" size={20}/>
                 <div>
-                    <strong>Relationale Verknüpfung:</strong><br/>
-                    Wir haben <strong>{extractedData.length}</strong> Einträge aus <strong>{parentData.length}</strong> Haupt-Datensätzen extrahiert.
+                    <strong>{t('dialogText.arrayExtraction.relationship')}</strong><br/>
+                    {t('dialogText.arrayExtraction.extracted')} <strong>{extractedData.length}</strong> {t('dialogText.arrayExtraction.entriesFrom')} <strong>{parentData.length}</strong> {t('dialogText.arrayExtraction.parentRecords')}
                     <br/>
-                    Die neue Spalte <code>_ParentId</code> verknüpft diese Einträge mit der Haupttabelle.
+                    {t('dialogText.arrayExtraction.theNewColumn')} <code>_ParentId</code> {t('dialogText.arrayExtraction.linksTheseEntriesToThe')}
                 </div>
             </div>
 
             <div className="flex gap-4 items-end">
                 <div className="flex-1">
-                    <label className="block text-sm font-bold text-slate-700 mb-1">Name der neuen Tabelle</label>
+                    <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.arrayExtraction.newTableName')}</label>
                     <input 
                         type="text" 
                         value={tableName}
@@ -146,13 +146,13 @@ export const ArrayExtractionModal: React.FC<ArrayExtractionModalProps> = ({ pare
                     />
                 </div>
                 <div className="text-sm text-slate-500 pb-2">
-                    Enthält {previewFields.length} Spalten
+                    {t('dialogText.arrayExtraction.contains')} {previewFields.length} {t('dialogText.arrayExtraction.columns')}
                 </div>
             </div>
 
             <div className="flex-1 border border-slate-300 rounded bg-white overflow-hidden shadow-sm">
                 <div className="bg-slate-100 p-2 border-b text-xs font-bold text-slate-500 uppercase">
-                    Vorschau Daten
+                    {t('dialogText.arrayExtraction.dataPreview')}
                 </div>
                 <div className="h-full overflow-hidden relative">
                     <VirtualTable 

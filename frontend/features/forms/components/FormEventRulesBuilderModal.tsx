@@ -59,14 +59,14 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
   const handleAddRule = () => {
     const newRule: FormEventHandler = {
       id: crypto.randomUUID(),
-      name: `Neue Regel ${rules.length + 1}`,
+      name: t('dialogText.formEventRulesBuilder.newRule', { number: rules.length + 1 }),
       enabled: true,
       event: 'BeforeUpdate',
       actionType: 'set_field_value',
       conditionExpr: '',
       targetFieldId: tableFields[0]?.id || '',
       valueExpr: '',
-      toastMessage: 'Aktion erfolgreich ausgeführt.',
+      toastMessage: t('dialogText.formEventRulesBuilder.actionCompletedSuccessfully'),
       toastType: 'success',
     };
     setRules([...rules, newRule]);
@@ -170,7 +170,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
           <div className="w-72 bg-slate-50 dark:bg-slate-950/70 border-r border-slate-200 dark:border-slate-800 flex flex-col p-3 gap-2">
             <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                Ereignis-Regeln ({rules.length})
+                {t('dialogText.formEventRulesBuilder.eventRules')}{rules.length})
               </span>
               <button
                 type="button"
@@ -184,7 +184,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
             <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
               {rules.length === 0 ? (
                 <div className="text-center py-8 text-xs text-slate-400">
-                  Keine Regeln vorhanden. Klicken Sie auf "+ Neu".
+                  {t('dialogText.formEventRulesBuilder.noRulesYetClickNew')}
                 </div>
               ) : (
                 rules.map((rule, idx) => (
@@ -204,7 +204,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                             rule.enabled !== false ? 'bg-emerald-500' : 'bg-slate-400'
                           }`}
                         />
-                        <span className="truncate text-xs">{rule.name || `Regel #${idx + 1}`}</span>
+                        <span className="truncate text-xs">{rule.name || t('dialogText.formEventRulesBuilder.rule', { number: idx + 1 })}</span>
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono truncate">
                         {rule.event} → {rule.actionType}
@@ -258,12 +258,12 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                 {/* Top Rule Bar */}
                 <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                   <div className="flex-1 max-w-md">
-                    <label className="block text-[11px] font-bold text-slate-500 mb-1">Regelname:</label>
+                    <label className="block text-[11px] font-bold text-slate-500 mb-1">{t('dialogText.formEventRulesBuilder.ruleName')}</label>
                     <input
                       type="text"
                       value={selectedRule.name || ''}
                       onChange={(e) => handleUpdateSelectedRule({ name: e.target.value })}
-                      placeholder="z.B. Brutto berechnen oder Status setzen"
+                      placeholder={t('dialogText.details.ruleExample')}
                       className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100"
                     />
                   </div>
@@ -276,7 +276,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                         onChange={(e) => handleUpdateSelectedRule({ enabled: e.target.checked })}
                         className="rounded text-amber-600"
                       />
-                      <span>Aktiviert</span>
+                      <span>{t('dialogText.formEventRulesBuilder.enabled')}</span>
                     </label>
 
                     <button
@@ -295,39 +295,39 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     <span className="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
                       1
                     </span>
-                    <span>Wann soll diese Regel ausgeführt werden? (Ereignis-Auslöser)</span>
+                    <span>{t('dialogText.formEventRulesBuilder.whenShouldThisRuleRun')}</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
                       <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                        Ereignis (Event):
+                        {t('dialogText.formEventRulesBuilder.event')}
                       </label>
                       <select
                         value={selectedRule.event}
                         onChange={(e) => handleUpdateSelectedRule({ event: e.target.value as any })}
                         className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold text-slate-800 dark:text-slate-100"
                       >
-                        <option value="OnCurrent">Beim Laden / Datensatzwechsel (OnCurrent)</option>
-                        <option value="BeforeUpdate">Vor dem Speichern (BeforeUpdate - validieren)</option>
-                        <option value="AfterUpdate">Nach dem Speichern (AfterUpdate)</option>
-                        <option value="OnChange">Bei Feldänderung (OnChange)</option>
-                        <option value="OnClick">Beim Klick auf Button / Makro (OnClick)</option>
-                        <option value="OnDelete">Beim Löschen des Datensatzes (OnDelete)</option>
+                        <option value="OnCurrent">{t('dialogText.formEventRulesBuilder.onLoadOrRecordChange')}</option>
+                        <option value="BeforeUpdate">{t('dialogText.formEventRulesBuilder.beforeSavingBeforeupdateValidation')}</option>
+                        <option value="AfterUpdate">{t('dialogText.formEventRulesBuilder.afterSavingAfterupdate')}</option>
+                        <option value="OnChange">{t('dialogText.formEventRulesBuilder.onFieldChangeOnchange')}</option>
+                        <option value="OnClick">{t('dialogText.formEventRulesBuilder.onButtonOrMacroClick')}</option>
+                        <option value="OnDelete">{t('dialogText.formEventRulesBuilder.onRecordDeletionOndelete')}</option>
                       </select>
                     </div>
 
                     {selectedRule.event === 'OnChange' && (
                       <div>
                         <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1">
-                          Bei Änderung des Feldes:
+                          {t('dialogText.formEventRulesBuilder.whenThisFieldChanges')}
                         </label>
                         <select
                           value={selectedRule.triggerFieldId || ''}
                           onChange={(e) => handleUpdateSelectedRule({ triggerFieldId: e.target.value })}
                           className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold text-slate-800 dark:text-slate-100"
                         >
-                          <option value="">(Beliebiges Feld)</option>
+                          <option value="">{t('dialogText.formEventRulesBuilder.anyField')}</option>
                           {tableFields.map((f) => (
                             <option key={f.id} value={f.id}>
                               {f.name} ({f.type})
@@ -345,7 +345,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     <span className="w-5 h-5 rounded-full bg-blue-500 text-white flex items-center justify-center text-[10px] font-bold">
                       2
                     </span>
-                    <span>Bedingung (Optional - nur ausführen wenn erfüllt)</span>
+                    <span>{t('dialogText.formEventRulesBuilder.conditionOptionalRunOnlyWhen')}</span>
                   </div>
 
                   <div>
@@ -353,14 +353,14 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                       type="text"
                       value={selectedRule.conditionExpr || ''}
                       onChange={(e) => handleUpdateSelectedRule({ conditionExpr: e.target.value })}
-                      placeholder="z.B. [Status] == 'Freigegeben' oder [Betrag] > 500"
+                      placeholder={t('dialogText.details.conditionExample')}
                       className="w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg font-mono text-xs bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100"
                     />
                     <div className="text-[10px] text-slate-400 mt-1 flex gap-2">
-                      <span>Syntax-Beispiele:</span>
-                      <code className="text-blue-500 font-mono">[Status] == 'Offen'</code>
-                      <code className="text-blue-500 font-mono">[Gesamtbetrag] &gt; 1000</code>
-                      <code className="text-blue-500 font-mono">[Kunde] != ''</code>
+                      <span>{t('dialogText.formEventRulesBuilder.syntaxExamples')}</span>
+                      <code className="text-blue-500 font-mono">{t('dialogText.formEventRulesBuilder.statusOpen')}</code>
+                      <code className="text-blue-500 font-mono">{t('dialogText.formEventRulesBuilder.total1000')}</code>
+                      <code className="text-blue-500 font-mono">{t('dialogText.formEventRulesBuilder.customer')}</code>
                     </div>
                   </div>
                 </div>
@@ -371,25 +371,25 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">
                       3
                     </span>
-                    <span>Welche Aktion soll ausgeführt werden?</span>
+                    <span>{t('dialogText.formEventRulesBuilder.whichActionShouldRun')}</span>
                   </div>
 
                   <div>
                     <label className="block text-slate-600 dark:text-slate-400 font-medium mb-1 text-xs">
-                      Aktionstyp:
+                      {t('dialogText.formEventRulesBuilder.actionType')}
                     </label>
                     <select
                       value={selectedRule.actionType}
                       onChange={(e) => handleUpdateSelectedRule({ actionType: e.target.value as any })}
                       className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-bold text-xs text-emerald-700 dark:text-emerald-400"
                     >
-                      <option value="set_field_value">Wert in Feld schreiben (SetFieldValue / Berechnung)</option>
-                      <option value="toast">Benachrichtigung anzeigen (ShowToast)</option>
-                      <option value="cancel_save">Speichervorgang abbrechen (Validierungsfehler)</option>
-                      <option value="open_form">Anderes Formular öffnen (OpenForm mit Filter)</option>
-                      <option value="open_report">Bericht aufrufen / PDF drucken (OpenReport)</option>
-                      <option value="webhook">Webhook auslösen (Dispatch Webhook Event)</option>
-                      <option value="js_script">Benutzerdefiniertes Skript / Makro (JS)</option>
+                      <option value="set_field_value">{t('dialogText.formEventRulesBuilder.setAFieldValueSetfieldvalue')}</option>
+                      <option value="toast">{t('dialogText.formEventRulesBuilder.showANotificationShowtoast')}</option>
+                      <option value="cancel_save">{t('dialogText.formEventRulesBuilder.cancelSaveValidationError')}</option>
+                      <option value="open_form">{t('dialogText.formEventRulesBuilder.openADifferentFormOpenform')}</option>
+                      <option value="open_report">{t('dialogText.formEventRulesBuilder.openReportPrintPdfOpenreport')}</option>
+                      <option value="webhook">{t('dialogText.formEventRulesBuilder.triggerWebhookDispatchWebhookEvent')}</option>
+                      <option value="js_script">{t('dialogText.formEventRulesBuilder.customScriptMacroJs')}</option>
                     </select>
                   </div>
 
@@ -398,7 +398,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     <div className="grid grid-cols-2 gap-3 text-xs pt-2">
                       <div>
                         <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Zielfeld:
+                          {t('dialogText.formEventRulesBuilder.targetField')}
                         </label>
                         <select
                           value={selectedRule.targetFieldId || ''}
@@ -415,13 +415,13 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
 
                       <div>
                         <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Neuer Wert / Formel:
+                          {t('dialogText.formEventRulesBuilder.newValueFormula')}
                         </label>
                         <input
                           type="text"
                           value={selectedRule.valueExpr || ''}
                           onChange={(e) => handleUpdateSelectedRule({ valueExpr: e.target.value })}
-                          placeholder="z.B. 'Freigegeben' oder [Nettopreis] * 1.19"
+                          placeholder={t('dialogText.details.valueExample')}
                           className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg font-mono bg-white dark:bg-slate-900"
                         />
                       </div>
@@ -432,27 +432,27 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     <div className="grid grid-cols-3 gap-3 text-xs pt-2">
                       <div className="col-span-2">
                         <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Meldungstext:
+                          {t('dialogText.formEventRulesBuilder.message')}
                         </label>
                         <input
                           type="text"
                           value={selectedRule.toastMessage || ''}
                           onChange={(e) => handleUpdateSelectedRule({ toastMessage: e.target.value })}
-                          placeholder="Datensatz erfolgreich aktualisiert."
+                          placeholder={t('dialogText.formEventRulesBuilder.recordUpdatedSuccessfully')}
                           className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">Typ:</label>
+                        <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">{t('dialogText.formEventRulesBuilder.type')}</label>
                         <select
                           value={selectedRule.toastType || 'success'}
                           onChange={(e) => handleUpdateSelectedRule({ toastType: e.target.value as any })}
                           className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold"
                         >
-                          <option value="success">Erfolg (Grün)</option>
-                          <option value="info">Info (Blau)</option>
-                          <option value="warning">Warnung (Gelb)</option>
-                          <option value="error">Fehler (Rot)</option>
+                          <option value="success">{t('dialogText.formEventRulesBuilder.successGreen')}</option>
+                          <option value="info">{t('dialogText.formEventRulesBuilder.infoBlue')}</option>
+                          <option value="warning">{t('dialogText.formEventRulesBuilder.warningYellow')}</option>
+                          <option value="error">{t('dialogText.formEventRulesBuilder.errorRed')}</option>
                         </select>
                       </div>
                     </div>
@@ -461,13 +461,13 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                   {selectedRule.actionType === 'cancel_save' && (
                     <div className="text-xs pt-2">
                       <label className="block font-medium text-rose-600 mb-1">
-                        Abbruch-Begründung / Fehlermeldung:
+                        {t('dialogText.formEventRulesBuilder.reasonForCancellationErrorMessage')}
                       </label>
                       <input
                         type="text"
                         value={selectedRule.cancelReason || ''}
                         onChange={(e) => handleUpdateSelectedRule({ cancelReason: e.target.value })}
-                        placeholder="Pflichtfeld fehlt oder Betrag überschreitet Freigabelimit."
+                        placeholder={t('dialogText.formEventRulesBuilder.missingRequiredFieldOrAmount')}
                         className="w-full p-2 border border-rose-300 rounded-lg bg-white dark:bg-slate-900 text-rose-700 font-medium"
                       />
                     </div>
@@ -477,14 +477,14 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     <div className="grid grid-cols-2 gap-3 text-xs pt-2">
                       <div>
                         <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Ziel-Formular:
+                          {t('dialogText.formEventRulesBuilder.targetForm')}
                         </label>
                         <select
                           value={selectedRule.targetId || ''}
                           onChange={(e) => handleUpdateSelectedRule({ targetId: e.target.value })}
                           className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold"
                         >
-                          <option value="">(Formular wählen)</option>
+                          <option value="">{t('dialogText.formEventRulesBuilder.selectForm')}</option>
                           {forms.map((f) => (
                             <option key={f.id} value={f.id}>
                               {f.name}
@@ -494,13 +494,13 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                       </div>
                       <div>
                         <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                          Filter-Ausdruck:
+                          {t('dialogText.formEventRulesBuilder.filterExpression')}
                         </label>
                         <input
                           type="text"
                           value={selectedRule.targetFilterValueExpr || ''}
                           onChange={(e) => handleUpdateSelectedRule({ targetFilterValueExpr: e.target.value })}
-                          placeholder="z.B. [KundenID]"
+                          placeholder={t('dialogText.details.customerExample')}
                           className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg font-mono bg-white dark:bg-slate-900"
                         />
                       </div>
@@ -510,14 +510,14 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                   {selectedRule.actionType === 'open_report' && (
                     <div className="text-xs pt-2">
                       <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Ziel-Bericht:
+                        {t('dialogText.formEventRulesBuilder.targetReport')}
                       </label>
                       <select
                         value={selectedRule.targetId || ''}
                         onChange={(e) => handleUpdateSelectedRule({ targetId: e.target.value })}
                         className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold"
                       >
-                        <option value="">(Bericht wählen)</option>
+                        <option value="">{t('dialogText.formEventRulesBuilder.selectReport')}</option>
                         {reports.map((r) => (
                           <option key={r.id} value={r.id}>
                             {r.name}
@@ -530,13 +530,13 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                   {selectedRule.actionType === 'webhook' && (
                     <div className="text-xs pt-2">
                       <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        Webhook-Ziel-URL:
+                        {t('dialogText.formEventRulesBuilder.webhookDestinationUrl')}
                       </label>
                       <input
                         type="url"
                         value={selectedRule.webhookUrl || ''}
                         onChange={(e) => handleUpdateSelectedRule({ webhookUrl: e.target.value })}
-                        placeholder="https://api.beispiel.de/webhooks/form-update"
+                        placeholder="https://api.example.com/webhooks/form-update"
                         className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg font-mono bg-white dark:bg-slate-900"
                       />
                     </div>
@@ -545,13 +545,13 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                   {selectedRule.actionType === 'js_script' && (
                     <div className="text-xs pt-2">
                       <label className="block font-medium text-slate-600 dark:text-slate-400 mb-1">
-                        JavaScript-Code:
+                        {t('dialogText.formEventRulesBuilder.javascriptCode')}
                       </label>
                       <textarea
                         rows={4}
                         value={selectedRule.jsCode || ''}
                         onChange={(e) => handleUpdateSelectedRule({ jsCode: e.target.value })}
-                        placeholder="// record.Status = 'Genehmigt';&#10;// toast('Erfolgreich ausgeführt');"
+                        placeholder={t('dialogText.details.scriptExample')}
                         className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg font-mono text-xs bg-slate-950 text-emerald-400"
                       />
                     </div>
@@ -564,10 +564,10 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
                     <div className="font-bold mb-1 flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
                         <Check size={14} className="text-emerald-600" />
-                        <span>Testergebnis der Regel:</span>
+                        <span>{t('dialogText.formEventRulesBuilder.ruleTestResult')}</span>
                       </div>
                       <span className="text-[10px] font-mono text-emerald-700">
-                        Status: {testResult.result.cancelSave ? 'ABGEBROCHEN' : 'ERFOLGREICH'}
+                        Status: {testResult.result.cancelSave ? t('dialogText.formEventRulesBuilder.cancelled') : t('dialogText.formEventRulesBuilder.success')}
                       </span>
                     </div>
 
@@ -584,7 +584,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
               </>
             ) : (
               <div className="text-center py-20 text-slate-400 text-xs">
-                Wählen Sie links eine Regel aus oder erstellen Sie eine neue.
+                {t('dialogText.formEventRulesBuilder.selectARuleOnThe')}
               </div>
             )}
           </div>
@@ -593,7 +593,7 @@ export const FormEventRulesBuilderModal: React.FC<FormEventRulesBuilderModalProp
         {/* Footer */}
         <div className="p-4 px-6 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center shrink-0">
           <div className="text-xs text-slate-500">
-            {rules.length} aktive Ereignisregeln für {form.name}
+            {rules.length} {t('dialogText.formEventRulesBuilder.activeEventRulesFor')} {form.name}
           </div>
           <div className="flex gap-2">
             <button

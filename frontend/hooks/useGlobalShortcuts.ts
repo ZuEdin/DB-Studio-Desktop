@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { useEffect } from 'react';
 import { Table, Query, Form, Report, Chart, Workflow, ViewType } from '../types/index';
 import { useProjectStore } from '../stores/useProjectStore';
@@ -165,11 +166,11 @@ export function useGlobalShortcuts({
             (rel) => rel.fromTableId === activeObject.id || rel.toTableId === activeObject.id
           );
         const message = isUsedInRelationship
-          ? `Die Tabelle "${activeObject.name}" wird in einer oder mehreren Beziehungen verwendet. Wenn Sie sie löschen, werden diese Beziehungen gelöscht. Fortfahren?`
-          : `Möchten Sie das aktive Objekt "${activeObject.name}" wirklich löschen?`;
+          ? i18n.t('dialogText.confirm.deleteRelated', { name: activeObject.name })
+          : i18n.t('dialogText.confirm.deleteNamed', { name: activeObject.name });
 
         ui.setConfirmationModal({
-          title: `${type === 'table' ? 'Tabelle' : 'Objekt'} löschen`,
+          title: type === 'table' ? i18n.t('dialogText.confirm.deleteTable') : i18n.t('dialogText.confirm.deleteObject'),
           message,
           onConfirm: () => {
             const latestStore = useProjectStore.getState();
@@ -193,7 +194,7 @@ export function useGlobalShortcuts({
               ui.setActiveObject(null);
               ui.setCurrentView({ type: 'welcome' });
             }
-            ui.addToast('Gelöscht.', 'warning');
+            ui.addToast(i18n.t('dialogText.confirm.deleted'), 'warning');
           }
         });
         return;
@@ -211,9 +212,9 @@ export function useGlobalShortcuts({
       if (e.altKey && key === 'n') {
         e.preventDefault();
         ui.setNameInput({
-          title: 'Neue Tabelle erstellen',
-          label: 'Tabellenname',
-          initialValue: 'NeueTabelle',
+          title: i18n.t('dialogText.confirm.newTable'),
+          label: i18n.t('dialogText.apiSave.tableName'),
+          initialValue: i18n.t('dialogText.confirm.tableDefault'),
           onConfirm: (tableName: string) => {
             const cleaned = tableName.trim();
             if (!cleaned) return;

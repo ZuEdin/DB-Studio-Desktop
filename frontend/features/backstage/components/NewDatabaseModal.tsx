@@ -48,7 +48,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
   onCreate,
 }) => {
   const { t } = useTranslation();
-  const [dbName, setDbName] = useState('Datenbank1');
+  const [dbName, setDbName] = useState(t('dialogText.newDatabase.database1'));
   const [storageScope, setStorageScope] = useState<'private' | 'cloud'>('private');
   const [selectedEngine, setSelectedEngine] = useState<DbType>(DbType.SQLite);
   const [selectedLang, setSelectedLang] = useState<'csharp' | 'typescript' | 'php' | 'python'>('csharp');
@@ -61,7 +61,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = dbName.trim() || 'Datenbank1';
+    const cleanName = dbName.trim() || t('dialogText.newDatabase.database1');
     onCreate(cleanName, selectedEngine, selectedLang, storageScope === 'cloud', {
       frontendFramework,
       initialMode,
@@ -174,7 +174,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
             <div>
               <h2 className="text-base font-semibold text-white">{t('backstage.new_modal.title')}</h2>
               <p className="text-xs text-neutral-400">
-                Datenbank-Engine, Start-Struktur und Ziel-Stack für das neue Projekt festlegen
+                {t('dialogText.newDatabase.chooseTheDatabaseEngineInitial')}
               </p>
             </div>
           </div>
@@ -264,7 +264,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
               {/* Datenbank-Engine */}
               <div>
                 <label className="block text-[11px] font-semibold text-neutral-300 uppercase tracking-wider mb-2">
-                  Datenbank-Engine (SQLite, SQL &amp; NoSQL)
+                  {t('dialogText.newDatabase.databaseEngineSqliteSqlNosql')}
                 </label>
                 <div className="space-y-1.5">
                   {engines.map((eng) => {
@@ -309,7 +309,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
               {/* Start-Modus */}
               <div>
                 <label className="block text-[11px] font-semibold text-neutral-300 uppercase tracking-wider mb-2">
-                  Start-Struktur für das Datenbank-Design
+                  {t('dialogText.newDatabase.initialDatabaseStructure')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {startModes.map((mode) => {
@@ -391,7 +391,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
               {/* Zusatzoptionen */}
               <div className="pt-1 space-y-2">
                 <label className="block text-[11px] font-semibold text-neutral-300 uppercase tracking-wider">
-                  API &amp; Sicherheits-Optionen
+                  {t('dialogText.newDatabase.apiAndSecurityOptions')}
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button

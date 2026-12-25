@@ -34,12 +34,12 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
   const { t } = useTranslation();
   // Map tables and queries into a unified data structure
   const dataSources = React.useMemo(() => {
-    const tableSources = allTables.map(t => ({
-      id: t.id,
-      name: t.name,
-      type: 'Tabelle',
-      fields: t.fields.map(f => ({ id: f.id, name: f.name, isPrimaryKey: f.isPrimaryKey })),
-      data: t.data
+    const tableSources = allTables.map(table => ({
+      id: table.id,
+      name: table.name,
+      type: t('dialogText.lookupConfig.table'),
+      fields: table.fields.map(f => ({ id: f.id, name: f.name, isPrimaryKey: f.isPrimaryKey })),
+      data: table.data
     }));
 
     const querySources = (queries || []).filter(q => q.type === 'SELECT').map(q => {
@@ -53,14 +53,14 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
       return {
         id: q.id,
         name: q.name,
-        type: 'Abfrage',
+        type: t('dialogText.lookupConfig.query'),
         fields: fields,
         data: [] // No preview data available for queries currently
       };
     });
 
     return [...tableSources, ...querySources];
-  }, [allTables, queries]);
+  }, [allTables, queries, t]);
 
   const [tableId, setTableId] = useState(initialConfig?.tableId || (dataSources[0]?.id || ''));
   const [valueFieldId, setValueFieldId] = useState(initialConfig?.valueFieldId || '');
@@ -163,7 +163,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
 
   // Preview Logic
   const getPreviewText = () => {
-      if (!selectedTable || !selectedTable.data || selectedTable.data.length === 0) return 'Keine Daten für Vorschau...';
+      if (!selectedTable || !selectedTable.data || selectedTable.data.length === 0) return t('dialogText.lookupConfig.noPreviewDataAvailable');
       const row = selectedTable.data[0];
       
       return selectedItems.map(item => {
@@ -181,9 +181,9 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
         <div className="flex justify-between items-center p-5 bg-slate-800 text-white rounded-t-xl shrink-0">
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2">
-               <Search size={24} className="text-blue-400"/> Lookup Konfiguration
+               <Search size={24} className="text-blue-400"/> {t('dialogText.lookupConfig.lookupSettings')}
             </h2>
-            <p className="text-slate-300 text-sm mt-1">Definieren Sie Quelle, Sortierung und Anzeigeformat.</p>
+            <p className="text-slate-300 text-sm mt-1">{t('dialogText.lookupConfig.chooseTheSourceSortOrder')}</p>
           </div>
           <button title={t('tables.common.close')} onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
             <X size={24} />
@@ -196,7 +196,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
             <div className="grid grid-cols-2 gap-6 bg-white p-4 rounded-lg border border-slate-200 shadow-sm shrink-0">
                 <div className="space-y-4">
                     <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-1">Quelle (Tabelle)</label>
+                        <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.lookupConfig.sourceTable')}</label>
                         <select 
                             className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                             value={tableId}
@@ -208,20 +208,20 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                     
                     <div className="flex gap-2">
                         <div className="flex-1">
-                            <label className="block text-sm font-bold text-slate-700 mb-1">Sortieren nach</label>
+                            <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.lookupConfig.sortBy')}</label>
                             <select 
                                 className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                 value={sortFieldId}
                                 onChange={(e) => setSortFieldId(e.target.value)}
                             >
-                                <option value="">(Keine Sortierung)</option>
+                                <option value="">{t('dialogText.lookupConfig.noSorting')}</option>
                                 {selectedTable?.fields.map(f => (
                                     <option key={f.id} value={f.id}>{f.name}</option>
                                 ))}
                             </select>
                         </div>
                         <div className="w-1/3">
-                            <label className="block text-sm font-bold text-slate-700 mb-1">Reihenfolge</label>
+                            <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.lookupConfig.order')}</label>
                             <div className="flex bg-slate-100 rounded p-1 border border-slate-300">
                                 <button 
                                     onClick={() => setSortDirection('ASC')}
@@ -243,7 +243,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                 </div>
 
                 <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-1">Gespeicherter Wert (Value / ID)</label>
+                    <label className="block text-sm font-bold text-slate-700 mb-1">{t('dialogText.lookupConfig.storedValueValueId')}</label>
                     <select 
                         className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                         value={valueFieldId}
@@ -253,7 +253,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                             <option key={f.id} value={f.id}>{f.name} {f.isPrimaryKey ? '(PK)' : ''}</option>
                         ))}
                     </select>
-                    <p className="text-[10px] text-slate-400 mt-2">Das ist der Wert, der tatsächlich in der Datenbank gespeichert wird (meistens die ID).</p>
+                    <p className="text-[10px] text-slate-400 mt-2">{t('dialogText.lookupConfig.thisValueIsStoredIn')}</p>
                 </div>
             </div>
 
@@ -263,7 +263,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                 {/* Left: Available */}
                 <div className="w-1/3 flex flex-col bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
                     <div className="p-3 bg-slate-100 border-b border-slate-200 font-bold text-slate-600 text-sm">
-                        Verfügbare Felder
+                        {t('dialogText.lookupConfig.availableFields')}
                     </div>
                     <div className="flex-1 overflow-y-auto p-2 space-y-1">
                         {availableFields.map(f => (
@@ -276,7 +276,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                                 <Plus size={16} className="text-blue-500 opacity-0 group-hover:opacity-100" />
                             </div>
                         ))}
-                        {availableFields.length === 0 && <div className="text-xs text-slate-400 text-center py-4">Alle Felder ausgewählt</div>}
+                        {availableFields.length === 0 && <div className="text-xs text-slate-400 text-center py-4">{t('dialogText.lookupConfig.allFieldsSelected')}</div>}
                     </div>
                 </div>
 
@@ -288,14 +288,14 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                 {/* Right: Selected (Sortable & Configurable) */}
                 <div className="flex-1 flex flex-col bg-white border border-blue-200 ring-1 ring-blue-100 rounded-lg shadow-sm overflow-hidden">
                     <div className="p-3 bg-blue-50 border-b border-blue-100 font-bold text-blue-800 text-sm flex justify-between items-center">
-                        <span>Anzeigereihenfolge & Formatierung</span>
-                        <span className="text-xs font-normal text-blue-600 bg-white px-2 py-0.5 rounded-full border border-blue-200">{selectedItems.length} Felder</span>
+                        <span>{t('dialogText.lookupConfig.displayOrderAndFormatting')}</span>
+                        <span className="text-xs font-normal text-blue-600 bg-white px-2 py-0.5 rounded-full border border-blue-200">{selectedItems.length} {t('dialogText.lookupConfig.fields')}</span>
                     </div>
                     <div className="grid grid-cols-[30px_80px_1fr_80px_30px] gap-2 px-3 py-2 bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
                         <div></div>
-                        <div>Davor</div>
-                        <div>Feld</div>
-                        <div>Danach</div>
+                        <div>{t('dialogText.lookupConfig.before')}</div>
+                        <div>{t('dialogText.lookupConfig.field')}</div>
+                        <div>{t('dialogText.lookupConfig.after')}</div>
                         <div></div>
                     </div>
                     <div className="flex-1 overflow-y-auto p-2 space-y-2 bg-slate-50/50">
@@ -344,7 +344,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
                         })}
                         {selectedItems.length === 0 && (
                             <div className="h-full flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 rounded m-2">
-                                <p className="text-xs">Fügen Sie Felder von links hinzu.</p>
+                                <p className="text-xs">{t('dialogText.lookupConfig.addFieldsFromTheLeft')}</p>
                             </div>
                         )}
                     </div>
@@ -353,7 +353,7 @@ export const LookupConfigModal: React.FC<LookupConfigModalProps> = ({
 
             {/* Preview Section */}
             <div className="bg-slate-100 p-4 rounded-lg border border-slate-200 shrink-0">
-                <label className="block text-xs font-bold uppercase text-slate-500 mb-2">Ergebnis Vorschau (Beispiel mit 1. Datensatz)</label>
+                <label className="block text-xs font-bold uppercase text-slate-500 mb-2">{t('dialogText.lookupConfig.previewUsingTheFirstRecord')}</label>
                 <div className="w-full max-w-md bg-white border border-slate-300 rounded p-2 text-sm text-slate-800 shadow-inner flex items-center justify-between">
                     <span className="font-mono text-blue-900">{getPreviewText()}</span>
                     <Search size={16} className="text-slate-400" />

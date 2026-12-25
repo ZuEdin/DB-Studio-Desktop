@@ -65,7 +65,7 @@ export const FormulaEditorModal: React.FC<FormulaEditorModalProps> = ({
               value={formula}
               onChange={(e) => setFormula(e.target.value)}
               rows={4}
-              placeholder="z. B. [Menge] * [Einzelpreis] oder SUM(positionen.Netto)"
+              placeholder={t('dialogText.details.formulaExample')}
               className="w-full font-mono text-xs p-3 bg-slate-950 text-emerald-400 rounded-xl border border-slate-800 focus:ring-2 focus:ring-blue-500 outline-none leading-relaxed shadow-inner"
             />
           </div>

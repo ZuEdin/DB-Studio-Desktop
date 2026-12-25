@@ -179,7 +179,7 @@ export const EditRelationshipModal: React.FC<EditRelationshipModalProps> = ({
             <div className="flex-1 flex items-center gap-2 text-xs font-semibold text-rose-600">
               <AlertTriangle size={14} className="shrink-0" />
               <span>
-                Inkompatible Datentypen ({fromField?.type || '?'} ↔ {toField?.type || '?'}): Speichern gesperrt.
+                {t('dialogText.editRelationship.incompatibleDataTypes')}{fromField?.type || '?'} ↔ {toField?.type || '?'}{t('dialogText.editRelationship.savingIsDisabled')}
               </span>
             </div>
           )}

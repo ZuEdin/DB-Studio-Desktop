@@ -110,10 +110,10 @@ export const ManageMembersModal: React.FC<ManageMembersModalProps> = ({
                 onChange={e => setAddingMemberRole(e.target.value)}
                 className="border border-slate-300 rounded-lg p-1.5 text-xs text-slate-700 font-semibold focus:ring-1 focus:ring-blue-500 outline-none bg-white"
               >
-                <option value="Entwickler">Entwickler</option>
-                <option value="Architekt">Architekt</option>
+                <option value="Entwickler">{t('dialogText.manageMembers.developer')}</option>
+                <option value="Architekt">{t('dialogText.manageMembers.architect')}</option>
                 <option value="Manager">Manager</option>
-                <option value="Gast">Gast</option>
+                <option value="Gast">{t('dialogText.manageMembers.guest')}</option>
               </select>
             </div>
 

@@ -31,10 +31,10 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">
-                Generator &amp; Backend-Konfiguration
+                {t('dialogText.deploySettings.generatorAndBackendConfiguration')}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Passen Sie die Ziel-Technologien und Netzwerk-Ports an
+                {t('dialogText.deploySettings.chooseTheTargetTechnologiesAnd')}
               </p>
             </div>
           </div>
@@ -68,7 +68,7 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
             <div className="space-y-4 animate-in fade-in">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Datenbanktyp</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">{t('dialogText.deploySettings.databaseType')}</label>
                   <select
                     className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     value={backendConfig.dbType}
@@ -83,7 +83,7 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Backend-Technologie</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">{t('dialogText.deploySettings.backendTechnology')}</label>
                   <select
                     className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     value={backendConfig.language}
@@ -139,7 +139,7 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
 
               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg space-y-2">
                 <label className="block font-bold text-slate-700 dark:text-slate-200">
-                  Entwicklungs-Protokolle &amp; Swagger
+                  {t('dialogText.deploySettings.developmentProtocolsAndSwagger')}
                 </label>
                 <div className="grid grid-cols-1 gap-2">
                   <select
@@ -147,9 +147,9 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                     value={backendConfig.protocolMode || 'both'}
                     onChange={(e) => setBackendConfig({ ...backendConfig, protocolMode: e.target.value as any })}
                   >
-                    <option value="both">HTTP &amp; HTTPS gleichzeitig zur Auswahl anbieten (Standard)</option>
-                    <option value="http">Nur HTTP einsetzen (z.B. http://localhost:5000)</option>
-                    <option value="https">Nur HTTPS einsetzen (z.B. https://localhost:5001)</option>
+                    <option value="both">{t('dialogText.deploySettings.offerHttpAndHttpsDefault')}</option>
+                    <option value="http">{t('dialogText.deploySettings.httpOnlyEGHttp')}</option>
+                    <option value="https">{t('dialogText.deploySettings.httpsOnlyEGHttps')}</option>
                   </select>
                 </div>
 
@@ -165,7 +165,7 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                     htmlFor="useSwaggerCheckbox"
                     className="font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none"
                   >
-                    Swagger / OpenAPI Dokumentation aktivieren und beim Starten anzeigen
+                    {t('dialogText.deploySettings.enableSwaggerOpenapiDocumentationAnd')}
                   </label>
                 </div>
               </div>
@@ -191,7 +191,7 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
             <div className="space-y-4 animate-in fade-in">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Frontend-Framework</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">{t('dialogText.deploySettings.frontendFramework')}</label>
                   <select
                     className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     value={backendConfig.frontendFramework}
@@ -216,8 +216,8 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                       <option value="react">React</option>
                       <option value="vue">Vue.js</option>
                       <option value="angular-modern">Angular 19 (Standalone &amp; Signals)</option>
-                      <option value="angular">Angular (Klassisch / NgModule)</option>
-                      <option value="none">Keins (Nur API)</option>
+                      <option value="angular">{t('dialogText.deploySettings.angularClassicNgmodule')}</option>
+                      <option value="none">{t('dialogText.deploySettings.noneApiOnly')}</option>
                     </optgroup>
                   </select>
                 </div>
@@ -231,7 +231,7 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                   >
                     <option value="tailwind">Tailwind CSS</option>
                     <option value="bootstrap">Bootstrap</option>
-                    <option value="none">Keins / Custom</option>
+                    <option value="none">{t('dialogText.deploySettings.noneCustom')}</option>
                   </select>
                 </div>
               </div>
@@ -267,10 +267,10 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
             <div className="space-y-4 animate-in fade-in">
               <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg p-4">
                 <h4 className="font-bold text-slate-800 dark:text-slate-200 mb-2">
-                  Verbindungszeichenfolge (Connection String)
+                  {t('dialogText.deploySettings.connectionString')}
                 </h4>
                 <p className="text-slate-500 dark:text-slate-400 text-[11px] mb-3">
-                  Geben Sie die Verbindungszeichenfolge für die Datenbank an. Diese wird im Backend konfiguriert.
+                  {t('dialogText.deploySettings.enterTheDatabaseConnectionString')}
                 </p>
 
                 <textarea
