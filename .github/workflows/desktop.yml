@@ -27,20 +27,28 @@ jobs:
       - run: npm test
         env:
           CLUB_EXPORT: ${{ runner.temp }}/club
+      - run: rustup default stable
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
+        env:
+          CLUB_EXPORT: ${{ runner.temp }}/club
+      - name: Check native Excel data and restore the SQLite round trip
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib club_excel_sqlite_restore -- --ignored
+        env:
+          CLUB_EXPORT: ${{ runner.temp }}/club
+      - name: Generate the API from the restored project
+        run: npm --prefix frontend run test -- tests/club.test.ts
+        env:
+          CLUB_RESTORED: ${{ runner.temp }}/club
       - uses: actions/upload-artifact@v4
         with:
           name: club
-          path: ${{ runner.temp }}/club
+          path: ${{ runner.temp }}/club/standalone
           if-no-files-found: error
           retention-days: 1
       - run: npx playwright install chromium
       - run: npm run test:e2e
         env:
-          CLUB_EXPORT: ${{ runner.temp }}/club
-      - run: rustup default stable
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
-        env:
-          CLUB_EXPORT: ${{ runner.temp }}/club
+          CLUB_EXPORT: ${{ runner.temp }}/club/standalone
       - run: npm run tauri -- build --no-bundle
 
   standalone:

@@ -225,27 +225,77 @@ mod tests {
     }
   }
 
-  #[test]
-  fn large_club_restore_preserves_all_rows_and_designs() {
+  fn restored_club(club: &Value) -> Value {
     let dir = tempfile::tempdir().unwrap();
     let projects = tempfile::tempdir().unwrap();
-    let mut club = if let Some(out) = std::env::var_os("CLUB_EXPORT") {
-      serde_json::from_slice(&fs::read(PathBuf::from(out).join("Club.dbsp")).unwrap()).unwrap()
-    } else {
-      project("club-reference", "Club")
-    };
-    let data = &mut club["data"];
-    let rows = data["tables"].as_array_mut().unwrap().last_mut().unwrap()["data"].as_array_mut().unwrap();
-    for i in 2..=50_000 {
-      rows.push(json!({"id":i, "member":1, "cents":4200}));
-    }
-    let bytes = serde_json::to_vec(&club).unwrap();
+    let bytes = serde_json::to_vec(club).unwrap();
     create_snapshot(dir.path(), "club-reference", &bytes, 10).unwrap();
     let entry = snapshots(dir.path(), "club-reference", true).unwrap().pop().unwrap();
     restore_copy(dir.path(), projects.path(), "club-reference", &entry.file_name, false).unwrap();
     let file = fs::read_dir(projects.path()).unwrap().next().unwrap().unwrap().path();
     let copy: Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+    assert_ne!(copy["id"], club["id"]);
     assert_eq!(copy["data"], club["data"]);
+    copy
+  }
+
+  #[test]
+  fn large_club_restore_preserves_all_rows_and_designs() {
+    let mut club = if let Some(out) = std::env::var_os("CLUB_EXPORT") {
+      serde_json::from_slice(&fs::read(PathBuf::from(out).join("Club.dbsp")).unwrap()).unwrap()
+    } else {
+      project("club-reference", "Club")
+    };
+    let rows = club["data"]["tables"].as_array_mut().unwrap().last_mut().unwrap()["data"].as_array_mut().unwrap();
+    for i in rows.len() + 1..=50_000 {
+      rows.push(json!({"id":i, "member":1, "cents":4200}));
+    }
+    assert_eq!(rows.len(), 50_000);
+    restored_club(&club);
+  }
+
+  #[test]
+  #[ignore = "requires CLUB_EXPORT from the frontend club test"]
+  fn club_excel_sqlite_restore() {
+    use crate::db::excel_native::excel_import_sheet_preview;
+    use crate::db::sqlite::{sqlite_execute_query, sqlite_export_to_file};
+
+    let out = PathBuf::from(std::env::var_os("CLUB_EXPORT").expect("missing CLUB_EXPORT"));
+    let workbook = out.join("Club.xlsx").to_string_lossy().into_owned();
+    let mut club: Value = serde_json::from_slice(&fs::read(out.join("Club.dbsp")).unwrap()).unwrap();
+    let db_dir = tempfile::tempdir().unwrap();
+    let path = db_dir.path().join("Club.sqlite").to_string_lossy().into_owned();
+    let tables = &mut club["data"]["tables"];
+    sqlite_export_to_file(path.clone(), serde_json::from_value(tables.clone()).unwrap()).unwrap();
+    let query = |sql: &str| sqlite_execute_query(path.clone(), sql.into(), None).unwrap().rows;
+    assert_eq!(query("SELECT count(*) AS members FROM Members"), [json!({"members":2})]);
+    assert_eq!(query("SELECT count(*) AS dues, sum(cents) AS cents, count(m.id) AS linked
+                      FROM Dues d LEFT JOIN Members m ON d.member=m.id"),
+               [json!({"dues":3,"cents":7075,"linked":3})]);
+
+    for (name, sql) in [("Members", "SELECT * FROM Members ORDER BY id"), ("Dues", "SELECT * FROM Dues ORDER BY id")] {
+      let sheet = excel_import_sheet_preview(workbook.clone(), name.into(), None).unwrap();
+      let rows = query(sql);
+      assert_eq!(sheet.total_rows, rows.len());
+      assert_eq!(sheet.rows.len(), rows.len());
+      for (cells, row) in sheet.rows.iter().zip(&rows) {
+        assert_eq!(sheet.headers.len(), row.as_object().unwrap().len());
+        for (key, cell) in sheet.headers.iter().zip(cells) {
+          let value = &row[key];
+          if cell.is_number() {
+            assert_eq!(cell.as_f64(), value.as_f64());
+          } else {
+            assert_eq!(cell, value);
+          }
+        }
+      }
+      let table = tables.as_array_mut().unwrap().iter_mut().find(|t| t["name"] == name).unwrap();
+      // The backup must contain the actual SQLite result, not a second copy of the input.
+      assert_eq!(table["data"].as_array().unwrap(), &rows);
+      table["data"] = Value::Array(rows);
+    }
+    let copy = restored_club(&club);
+    fs::write(out.join("Club.restored.dbsp"), serde_json::to_vec(&copy).unwrap()).unwrap();
   }
 
   #[test]

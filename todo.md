@@ -22,7 +22,8 @@ Grundlage ist das [eigene Review](review%20final.md). Die folgenden Punkte ergä
 - [x] **SMTP-Test korrigieren.** Der native Aufruf verwendet `text`. [Zwei simulierte Fehlerfälle](frontend/tests/smtpSettings.test.tsx) prüfen jeweils einen Versandaufruf und die sichtbare Originalmeldung. Keine echte E-Mail versendet.
 - [x] **Typprüfung verbindlich machen.** Die 35 Diagnosen aus dem Finalreview sind behoben. `npm run lint` läuft lokal mit einem Node-Speicherlimit von 6.144 MiB erfolgreich durch und ist im [Desktop-Workflow](.github/workflows/desktop.yml) vor Vitest eingetragen. Der externe Lauf steht aus.
 - [x] **Bericht und Projektsicherung prüfen.** Der [Vereinstest](e2e/club.spec.ts) prüft den erzeugten PDF-Inhalt einschließlich 4.200 Cent mit simuliertem Tauri-Dialog und Schreibzugriff. Der [Browser-Smoke-Test](e2e/smoke.spec.ts) prüft die heruntergeladene Projektdatei. Die Titelleiste verwendet denselben lokalen Sicherungsweg wie der Projektexport. Die automatische Kopie in die Zwischenablage und der Server-Fallback entfallen.
-- [ ] **Vereinsdemo durchgängig prüfen.** Excel → Mitglieder und Beiträge → SQLite → Sicherung → Wiederherstellung als Kopie → FastAPI. Anzahl, Beziehungen und Cent-Summe in jeder Stufe vergleichen. Den offenen Zweitrechner-Test unten mit Lauf-URL und Commit belegen.
+- [x] **Vereinsdemo lokal durchgängig prüfen.** Der [Excel-Assistent](frontend/tests/club.test.ts) liest beide Blätter. Das Vereinsschema ergänzt Formulare, Berichte und die Beziehung. Der [Rust-Test](src-tauri/src/ops/backups.rs) vergleicht den nativen Excel-Import mit SQLite, sichert die zurückgelesenen Zeilen und stellt das Projekt mit neuer ID wieder her. Die [API-Prüfung](scripts/verify_club.py) bestätigt für die Kopie zwei Mitglieder, drei Beiträge und 7.075 Cent, davon 4.575 für Müller und 2.500 für O'Neil. Das entpackte ZIP lief in einer frischen Python-3.12-Umgebung. [Startanleitung](docs/Vereinsdemo.md). Der externe Zweitrechner-Test bleibt unten offen.
+- [ ] **Neue Beitragszuordnungen validieren.** Die Demo prüft vorhandene Zuordnungen. Für neue Beiträge eine unbekannte Mitgliedsnummer bei POST und PUT ablehnen und das Verhalten beim Löschen eines Mitglieds mit Beiträgen festlegen.
 - [x] **Sprachen absichern.** [Sprachtests](frontend/tests/i18nConsistency.test.ts) vergleichen das Register mit einer unabhängigen Liste aller 18 Sprachen. Ein Negativtest entfernt `zh-CN` aus der geprüften Liste.
 - [ ] **Veröffentlichung vorbereiten.** Hinweise für Studio, Vorlagen und generierten Code in beiden Lizenzfassungen abgleichen. Im gebauten Installer die mitgelieferten Drittanbieterhinweise prüfen. Beta-Grenzen und Anleitung für die Vereinsdemo veröffentlichen.
 
@@ -60,16 +61,22 @@ PowerShell im Projektverzeichnis mit installierten Abhängigkeiten und Playwrigh
 $env:CLUB_EXPORT = Join-Path (Get-Location) 'club-export.local'
 npm run lint
 npm test
-npm run test:e2e
 cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
+cargo test --manifest-path src-tauri/Cargo.toml --locked --lib club_excel_sqlite_restore -- --ignored
+$env:CLUB_RESTORED = $env:CLUB_EXPORT
+npm --prefix frontend run test -- tests/club.test.ts
+$env:CLUB_EXPORT = Join-Path $env:CLUB_RESTORED 'standalone'
+Remove-Item Env:CLUB_RESTORED
+npm run test:e2e
 npm run tauri -- build --debug --no-bundle
 py -3.12 -m venv club-venv.local
-.\club-venv.local\Scripts\python.exe -m pip install -r .\club-export.local\requirements.txt httpx
-.\club-venv.local\Scripts\python.exe -m compileall -q .\club-export.local
-.\club-venv.local\Scripts\python.exe .\club-export.local\verify_club.py
+.\club-venv.local\Scripts\python.exe -m pip install -r "$env:CLUB_EXPORT/requirements.txt" httpx
+.\club-venv.local\Scripts\python.exe -m compileall -q $env:CLUB_EXPORT
+.\club-venv.local\Scripts\python.exe "$env:CLUB_EXPORT/verify_club.py"
+Remove-Item Env:CLUB_EXPORT
 ```
 
-Lokaler Stand nach dem Finalreview vom 25.12.2026 — Typprüfung und Produktionsbuild erfolgreich, 93 Vitest-Tests und neun Playwright-Tests bestanden. Vier Tests der früheren Server-Bridge werden nur bei vorhandenem Servercode ausgeführt. Ältere Messwerte unten dokumentieren die jeweiligen Zwischenstände.
+Lokaler Stand nach dem Finalreview vom 25.12.2026 — Typprüfung und Frontend-Produktionsbuild erfolgreich, 93 Vitest-Tests im ersten Lauf, ein separater Vitest-Test für die wiederhergestellte Kopie, 20 Rust-Tests und neun Playwright-Tests bestanden. Vier Tests der früheren Server-Bridge werden nur bei vorhandenem Servercode ausgeführt. Ältere Messwerte unten dokumentieren die jeweiligen Zwischenstände.
 
 ## P2 – Wartbarkeit und Mehrsprachigkeit
 

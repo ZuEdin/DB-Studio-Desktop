@@ -1,5 +1,5 @@
 import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '../../types/index';
-import { toPascalCase, toCamelCase, toSnakeCase } from './common';
+import { quoteIdentifier, toPascalCase, toCamelCase, toSnakeCase } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
 
 export const generatePython = (tables: Table[], relationships: Relationship[], queries: Query[], config: BackendConfig): VirtualFile[] => {
@@ -437,19 +437,19 @@ router = APIRouter(prefix="/api/queries", tags=["Queries"])
 `;
       selectQueries.forEach(q => {
           const camelName = toCamelCase(q.name);
-          const safeName = toPascalCase(q.name);
+          const view = quoteIdentifier(toPascalCase(q.name), config.dbType);
           queryRouterContent += `@router.get("/${camelName}")
 async def get_${camelName}(request: Request, page: int = 1, page_size: int = 20, db: AsyncSession = Depends(get_db)):
     # Handle MS Access style form references passed as query parameters (e.g. ?form_FormName_FieldName=Value)
     form_filters = {k: v for k, v in request.query_params.items() if k.startswith("form_")}
     
     offset = (page - 1) * page_size
-    query_sql = f'SELECT * FROM "{safeName}" WHERE 1=1 '
+    query_sql = ${JSON.stringify('SELECT * FROM ' + view)}
     
     result = await db.execute(text(query_sql + " LIMIT :limit OFFSET :offset"), {"limit": page_size, "offset": offset})
     items = [dict(row._mapping) for row in result.fetchall()]
     
-    count_result = await db.execute(text(f'SELECT COUNT(*) FROM "{safeName}"'))
+    count_result = await db.execute(text(${JSON.stringify('SELECT COUNT(*) FROM ' + view)}))
     total = count_result.scalar()
     
     return {
