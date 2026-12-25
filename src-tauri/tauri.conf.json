@@ -29,10 +29,17 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "licenseFile": "../LICENSE.md",
-    "resources": [
-      "../LICENSE.md"
-    ],
+    "licenseFile": "../LICENSE.en.md",
+    "resources": {
+      "../LICENSE.md": "LICENSE.md",
+      "../LICENSE.en.md": "LICENSE.en.md",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "windows": {
+      "wix": {
+        "language": ["en-US", "de-DE"]
+      }
+    },
     "fileAssociations": [
       {
         "ext": ["dbsp"],

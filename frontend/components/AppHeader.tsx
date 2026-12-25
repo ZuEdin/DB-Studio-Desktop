@@ -58,6 +58,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
   const totalUnreadChatCount = chats ? chats.reduce((sum, c) => sum + (c.unreadCount || 0), 0) : 0;
   const todoTicketsCount = ticketState.allTicketsRaw ? ticketState.allTicketsRaw.filter(t => t.status === 'todo').length : 0;
   const chatEnabled = hasChatServer(store);
+  const saveShortcut = `${t('fileOptions.ctrl')}+S`;
   const totalUnread = (chatEnabled ? totalUnreadChatCount : 0) + todoTicketsCount;
   
   const { projectName, backendConfig } = store;
@@ -179,9 +180,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onAction, chats }) => {
                   ? 'bg-amber-950/60 text-amber-300 border-amber-600/40'
                   : 'bg-emerald-950/50 text-emerald-300 border-emerald-600/30'
               }`}
-              title={isDirty ? 'Änderungen noch nicht gespeichert (Strg+S)' : 'Alle Änderungen gespeichert'}
+              title={isDirty ? `${t('fileOptions.unsavedHint')} (${saveShortcut})` : t('fileOptions.savedHint')}
             >
-              {isDirty ? 'Ungespeichert · Strg+S' : 'Gespeichert'}
+              {isDirty ? `${t('fileOptions.unsaved')} · ${saveShortcut}` : t('fileOptions.savedStatus')}
             </span>
             
             {/* Status Pills */}

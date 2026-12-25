@@ -34,6 +34,36 @@ test('Database creation, deletion and rename dialogs use English', async ({ page
   await expect(page.getByText('New name', { exact: true })).toBeVisible();
 });
 
+test('The title bar translates the save status and its tooltip on language changes', async ({ page }) => {
+  await page.getByRole('button', { name: /Blank Database/i }).click();
+  await page.getByRole('button', { name: 'Create Database', exact: true }).click();
+  const header = page.locator('header.app-header');
+  const language = header.getByRole('combobox');
+  await expect(header.getByTitle('All changes saved')).toHaveText('Saved');
+  await page.evaluate(async () => {
+    const { useUIStore } = await import('/stores/useUIStore.ts');
+    useUIStore.getState().setIsDirty(true);
+  });
+  await expect(header.getByTitle('Unsaved changes (Ctrl+S)')).toHaveText('Unsaved · Ctrl+S');
+  await language.selectOption('de');
+  await expect(header.getByTitle('Änderungen noch nicht gespeichert (Strg+S)')).toHaveText('Ungespeichert · Strg+S');
+  await page.keyboard.press('Control+s');
+  await expect(header.getByTitle('Alle Änderungen gespeichert')).toHaveText('Gespeichert');
+  await language.selectOption('fr');
+  await expect(header.getByTitle('Toutes les modifications sont enregistrées')).toHaveText('Enregistré');
+});
+
+test('About displays the English license and links to the notice inventory', async ({ page }) => {
+  await page.getByText('About DB Studio', { exact: true }).click();
+  await page.getByRole('button', { name: 'License & attribution' }).click();
+  await expect(page.getByRole('heading', { name: '5.1 Direct dependencies' })).toBeVisible();
+  await expect(page.getByText('LICENSE.en.md', { exact: true })).toBeVisible();
+  const notices = page.getByRole('link', { name: 'Download third-party notices' });
+  const response = await page.request.get(new URL((await notices.getAttribute('href'))!, page.url()).href);
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('npm frontend / react@18.3.1');
+});
+
 test('The keyboard shortcut opens the translated table dialog', async ({ page }) => {
   await page.getByRole('button', { name: /Blank Database/i }).click();
   await page.getByRole('button', { name: 'Create Database', exact: true }).click();

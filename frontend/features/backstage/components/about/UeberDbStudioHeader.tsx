@@ -26,43 +26,36 @@ interface UeberDbStudioHeaderProps {
 
 const TABS: Array<{
   id: SectionView;
-  label: string;
   icon: React.ReactNode;
   activeClass: string;
 }> = [
   {
     id: 'overview',
-    label: 'Überblick & Architektur',
     icon: <Compass size={14} />,
     activeClass: 'bg-indigo-600 text-white shadow-xs',
   },
   {
     id: 'databases',
-    label: 'Datenbanken & Treiber',
     icon: <Database size={14} />,
     activeClass: 'bg-emerald-600 text-white shadow-xs',
   },
   {
     id: 'codegen',
-    label: 'Code-Export & DevOps',
     icon: <Code2 size={14} />,
     activeClass: 'bg-sky-600 text-white shadow-xs',
   },
   {
     id: 'dach_security',
-    label: 'DACH & Sicherheit',
     icon: <ShieldCheck size={14} />,
     activeClass: 'bg-amber-600 text-white shadow-xs',
   },
   {
     id: 'faq',
-    label: 'FAQ & Tech-Stack',
     icon: <HelpCircle size={14} />,
     activeClass: 'bg-purple-600 text-white shadow-xs',
   },
   {
     id: 'license',
-    label: 'Lizenz & Grundlage',
     icon: <FileText size={14} />,
     activeClass: 'bg-rose-600 text-white shadow-xs',
   },
@@ -72,7 +65,7 @@ export const UeberDbStudioHeader: React.FC<UeberDbStudioHeaderProps> = ({
   activeSection,
   setActiveSection,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const tabLabels: Record<SectionView, string> = {
     overview: t('backstage.about_header.tab_overview'),
@@ -80,7 +73,7 @@ export const UeberDbStudioHeader: React.FC<UeberDbStudioHeaderProps> = ({
     codegen: t('backstage.about_header.tab_codegen'),
     dach_security: t('backstage.about_header.tab_dach_security'),
     faq: t('backstage.about_header.tab_faq'),
-    license: 'Lizenz & Grundlage',
+    license: i18n.language.split('-')[0] === 'de' ? 'Lizenz & Grundlage' : 'License & attribution',
   };
 
   return (
