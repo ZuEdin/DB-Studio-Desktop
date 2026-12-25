@@ -2,6 +2,33 @@
 
 Die Reihenfolge folgt dem Risiko für bestehende Daten und den technischen Abhängigkeiten. Grundlage ist das [Review zu Version 2.5.0](review.md) (Commit `e111aa4`). Die Befunde mit Tests am aktuellen Stand prüfen und jeden behobenen Fehler durch einen Regressionstest absichern.
 
+<a id="finalreview"></a>
+
+## Finalreview vom 25.12.2026 – nächste Schritte
+
+Grundlage ist das [eigene Review](review%20final.md). Die folgenden Punkte ergänzen den bisherigen Arbeitsstand. Die älteren Häkchen beziehen sich auf die damals geprüften Funktionen.
+
+### P0 – vor dem Import fremder Arbeitsmappen
+
+- [x] **Teilimporte sperren.** Bei Erstwahl und Blattwechsel prüft [sheetData.ts](frontend/features/tools/excel-import/sheetData.ts) die geladene, gemeldete und erwartete Zeilenzahl. Bei Abweichung zeigt der Assistent die Zahlen an und verwirft die Zuordnung.
+- [x] **Spalten eindeutig zuordnen.** [Rust](src-tauri/src/db/excel_native.rs) überträgt Zellen nach Position. Der Assistent vergibt eindeutige Zielnamen und blockiert manuell erzeugte Duplikate. Eine echte XLSX-Testdatei enthält „Betrag“, „ Betrag “ sowie einen leeren Kopf neben „Spalte_1“.
+- [x] **Vollständiges Blatt importieren.** Der Assistent fordert über denselben Rust-Befehl die gesamte ermittelte Datenmenge an. Nur die Anzeige ist auf fünf Beispielzeilen begrenzt. [React-Tests mit simulierten IPC-Antworten](frontend/tests/excelImport.test.tsx) prüfen 9.999, 10.000 und 10.001 Zeilen, letzte ID, Cent-Summe und Abbruch während der Sicherung. Das Blatt liegt vollständig im Arbeitsspeicher. Ein manueller Desktop-Test mit großer Mappe steht aus.
+- [ ] **Excel-Lesepfade absichern.** Desktop, Browser und API-Import einzeln erfassen. Betroffene Parser ersetzen oder den jeweiligen Import bis dahin deaktivieren. XLS und XLSX mit Datumswerten, Leerzellen und fehlerhaften Dateien testen.
+- [ ] **Generatoren mitprüfen.** React, Vue und beide Angular-Vorlagen aktualisieren. Frische Projekte installieren, auf betroffene xlsx-Versionen prüfen und vorhandene Import-/Exportfunktionen testen. Update-Anleitung für frühere Exporte beilegen.
+
+### P1 – vor der öffentlichen Beta
+
+- [ ] **SMTP-Test korrigieren.** In `SmtpSettings.tsx` den Request mit `SmtpEmailRequest` abgleichen und den fehlerhaften zweiten Versandversuch entfernen. Mit simuliertem IPC-Fehler prüfen, dass genau ein Aufruf erfolgt und die ursprüngliche Fehlermeldung sichtbar bleibt.
+- [ ] **Typprüfung verbindlich machen.** Speicherbedarf und Fehlerstand aus dem Finalreview berücksichtigen. Erst nach lokal erfolgreichem `npm run lint` den Schritt in `.github/workflows/desktop.yml` als Pflichtprüfung aufnehmen.
+- [ ] **Vereinsdemo durchgängig prüfen.** Excel → Mitglieder und Beiträge → SQLite → Sicherung → Wiederherstellung als Kopie → FastAPI. Anzahl, Beziehungen und Cent-Summe in jeder Stufe vergleichen. Den offenen Zweitrechner-Test unten mit Lauf-URL und Commit belegen.
+- [ ] **Sprachen absichern.** Testtitel in `i18nConsistency.test.ts` korrigieren, die 18 erwarteten Sprachcodes unabhängig von `resources` prüfen und einen fehlenden Code als Negativtest simulieren.
+- [ ] **Veröffentlichung vorbereiten.** Hinweise für Studio, Vorlagen und generierten Code in beiden Lizenzfassungen abgleichen. Im gebauten Installer die mitgelieferten Drittanbieterhinweise prüfen. Beta-Grenzen und Anleitung für die Vereinsdemo veröffentlichen.
+
+### P2 – nach erfolgreicher Demo
+
+- [ ] **Bedarf prüfen.** Drei betreute Versuche mit synthetischen Daten durchführen. Zeit bis zum unabhängigen Start, Hilfestellungen und fehlende Funktionen protokollieren. Entscheidungskriterium im Finalreview anwenden.
+- [ ] **Ersten Generatorvergleich aus P3 vorziehen.** Vereinsprojekt zweimal in leere Ordner exportieren und Dateilisten sowie Inhalte vergleichen. Danach ein Feld ergänzen und prüfen, ob eine eigene Erweiterung erhalten bleibt.
+
 ## P0 – Datenverlust verhindern und Wiederherstellung nachweisen
 
 - [x] **SQLite-Export absichern** (`src-tauri/src/db/sqlite.rs`). Temporäre Datenbank im Zielordner vollständig schreiben, Transaktion abschließen und Integrität prüfen. Erst dann das Ziel sicher ersetzen. Bei Schreibfehlern, Dateisperren oder aktiven SQLite-Journalen muss die bisherige Datenbank intakt bleiben.

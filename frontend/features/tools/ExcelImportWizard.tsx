@@ -1,12 +1,12 @@
 import { backupBeforeChange } from '../../services/backupBeforeChange';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type * as XLSX from 'xlsx';
 import md5 from 'md5';
 import { X, ArrowRight, Database, FileSpreadsheet, Zap } from 'lucide-react';
 import { isTauriRuntime } from '../../services/tauriIpc';
 import {
-  excelImportSheetPreview,
+  type ExcelSheetMeta,
   excelInspectWorkbook,
 } from '../../services/localOpsService';
 
@@ -19,6 +19,13 @@ import { ExcelImportStep1 } from './excel-import/ExcelImportStep1';
 import { ExcelImportStep2, ColumnMapping } from './excel-import/ExcelImportStep2';
 import { ExcelImportStep3 } from './excel-import/ExcelImportStep3';
 
+import { loadNativeSheet, uniqueColumnNames, validTargets } from './excel-import/sheetData';
+
+type Source = { name: string } & (
+  | { path: string; sheets: ExcelSheetMeta[] }
+  | { workbook: XLSX.WorkBook }
+);
+
 interface ExcelImportWizardProps {
   tables?: Table[];
   onSave: (table: Table, newRelations?: Relationship[]) => void;
@@ -28,54 +35,44 @@ interface ExcelImportWizardProps {
 export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, onSave, onClose }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [file, setFile] = useState<File | null>(null);
+  const [source, setSource] = useState<Source | null>(null);
   const [rawRows, setRawRows] = useState<any[][]>([]); // Array of Arrays
   const [mappings, setMappings] = useState<ColumnMapping[]>([]);
   const [tableName, setTableName] = useState('');
   const [loading, setLoading] = useState(false);
+  const cancelled = useRef(false);
 
   // Sheet states
   const [sheetNames, setSheetNames] = useState<string[]>([]);
   const [selectedSheet, setSelectedSheet] = useState<string>('');
-  const [workbook, setWorkbook] = useState<XLSX.WorkBook | null>(null);
-  const [nativeFilePath, setNativeFilePath] = useState<string | null>(null);
-
   // Suggested SVERWEIS relations: index -> { toTableId, toFieldId }
   const [suggestedRelations, setSuggestedRelations] = useState<Record<number, { toTableId: string, toFieldId: string }>>({});
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const uploadedFile = e.target.files?.[0];
-    if (!uploadedFile) return;
-    setFile(uploadedFile);
-    processFile(uploadedFile);
-  };
-
   const processSheetData = (data: any[][], sheetName: string, fileName: string) => {
-    if (data.length === 0) {
-      alert("Das ausgewählte Arbeitsblatt scheint leer zu sein.");
-      return;
-    }
-
-    const headers = data[0] || []; // First row as headers
+    if (!data[0]?.length) throw new Error('Das Arbeitsblatt ist leer.');
+    const headers = Array.from(data[0]);
+    const targets = uniqueColumnNames(headers);
     const samples = data.length > 1 ? data[1] : []; // Second row for type inference
 
     // Generate Initial Mappings and smart Enum detection
     const newMappings: ColumnMapping[] = headers.map((h, idx) => {
       const val = samples[idx];
       const originalName = String(h || `spalte ${idx + 1}`);
-      const targetName = String(h || `spalte${idx + 1}`).replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
-      
-      // Smart ENUM detection: extract non-empty values from all rows for this column
-      const colValues = data.slice(1).map(row => row[idx]).filter(v => v !== undefined && v !== null && String(v).trim() !== '');
-      const uniqueValues = Array.from(new Set(colValues)).map(v => String(v).trim());
+      const targetName = targets[idx];
+      // Stop once the column can no longer qualify for an ENUM.
+      const uniqueValues = new Set<string>();
+      for (let i = 1; i < data.length && uniqueValues.size <= 15; i++) {
+        const value = String(data[i][idx] ?? '').trim();
+        if (value) uniqueValues.add(value);
+      }
       
       let inferredType = inferFieldType(val);
       let enumValues: string[] | undefined = undefined;
       
       // If unique options are <= 15 and we have at least 3 rows, propose ENUM with options!
-      if (uniqueValues.length > 0 && uniqueValues.length <= 15 && data.length >= 4) {
+      if (uniqueValues.size > 0 && uniqueValues.size <= 15 && data.length >= 4) {
         inferredType = 'ENUM';
-        enumValues = uniqueValues;
+        enumValues = Array.from(uniqueValues);
       }
 
       return {
@@ -136,99 +133,66 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     setTableName(sanitizedSheetName || fileName.split('.')[0].replace(/[^a-zA-Z0-9]/g, ''));
   };
 
-  const processSheet = async (wb: XLSX.WorkBook | null, sheetName: string, fileName: string) => {
-    if (nativeFilePath) {
-      setLoading(true);
-      try {
-        const preview = await excelImportSheetPreview(nativeFilePath, sheetName, 10000);
-        const matrix: any[][] = [
-          preview.headers,
-          ...preview.rows.map((obj) => preview.headers.map((h) => obj[h])),
-        ];
-        processSheetData(matrix, sheetName, fileName);
-      } catch (err) {
-        console.error(err);
-        alert("Fehler beim nativen Excel-Lesen in Rust.");
-      } finally {
-        setLoading(false);
-      }
-      return;
+  const readSheet = async (input: Source, name: string) => {
+    if ('path' in input) {
+      const sheet = input.sheets.find(item => item.name === name);
+      if (!sheet) throw new Error('Arbeitsblatt nicht gefunden.');
+      processSheetData(await loadNativeSheet(input.path, sheet), name, input.name);
+    } else {
+      const xlsx = await import('xlsx');
+      const data = xlsx.utils.sheet_to_json<unknown[]>(input.workbook.Sheets[name], { header: 1 });
+      processSheetData(data, name, input.name);
     }
-    if (!wb) return;
-    const XLSXMod = await import('xlsx');
-    const ws = wb.Sheets[sheetName];
-    const data = XLSXMod.utils.sheet_to_json(ws, { header: 1 }) as any[][];
-    processSheetData(data, sheetName, fileName);
+    setSelectedSheet(name);
+    setStep(2);
   };
 
-  const handleNativeExcelOpen = async () => {
-    if (!isTauriRuntime()) return;
+  const load = async (action: () => Promise<void>) => {
+    setLoading(true);
     try {
-      const { open } = await import('@tauri-apps/plugin-dialog');
-      const selected = await open({
-        multiple: false,
-        filters: [{ name: 'Excel', extensions: ['xlsx', 'xls', 'ods', 'xlsm'] }],
-      });
-      if (!selected || typeof selected !== 'string') return;
-      setLoading(true);
-      setNativeFilePath(selected);
-      const fileName = selected.split(/[\\/]/).pop() || 'Excel.xlsx';
-      setFile({ name: fileName } as File);
-      const sheets = await excelInspectWorkbook(selected);
-      if (!sheets.length) {
-        alert('Keine Arbeitsblätter in der Excel-Datei gefunden.');
-        return;
-      }
-      const names = sheets.map((s) => s.name);
-      setSheetNames(names);
-      setSelectedSheet(names[0]);
-      setWorkbook(null);
-      const preview = await excelImportSheetPreview(selected, names[0], 10000);
-      const matrix: any[][] = [
-        preview.headers,
-        ...preview.rows.map((obj) => preview.headers.map((h) => obj[h])),
-      ];
-      processSheetData(matrix, names[0], fileName);
-      if (names.length === 1) {
-        setStep(2);
-      }
-    } catch (err) {
-      console.error(err);
-      alert('Fehler beim nativen Öffnen der Excel-Datei.');
+      await action();
+    } catch (error) {
+      setStep(1);
+      setRawRows([]);
+      setMappings([]);
+      setSelectedSheet('');
+      if (!cancelled.current) alert(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
     }
   };
 
-  const processFile = (f: File) => {
-    setNativeFilePath(null);
-    setLoading(true);
-    const reader = new FileReader();
-    reader.onload = async (evt) => {
-      try {
-        const bstr = evt.target?.result;
-        const XLSXMod = await import('xlsx');
-        // Use cellDates: true to let xlsx automatically read Excel date formatting as JS Date objects
-        const wb = XLSXMod.read(bstr, { type: 'binary', cellDates: true });
-        setWorkbook(wb);
-        setSheetNames(wb.SheetNames);
-        
-        const firstSheet = wb.SheetNames[0];
-        setSelectedSheet(firstSheet);
-        
-        await processSheet(wb, firstSheet, f.name);
+  const openSource = async (input: Source) => {
+    const names = 'path' in input ? input.sheets.map(sheet => sheet.name) : input.workbook.SheetNames;
+    if (!names.length) throw new Error('Keine Arbeitsblätter in der Excel-Datei gefunden.');
+    setSource(input);
+    setSheetNames(names);
+    if (names.length === 1) await readSheet(input, names[0]);
+  };
 
-        if (wb.SheetNames.length === 1) {
-          setStep(2);
-        }
-      } catch (err) {
-        console.error(err);
-        alert("Fehler beim Lesen der Datei.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    reader.readAsBinaryString(f);
+  const selectSheet = (name: string) => {
+    if (source) void load(() => readSheet(source, name));
+  };
+
+  const handleNativeExcelOpen = () => load(async () => {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const path = await open({
+      multiple: false,
+      filters: [{ name: 'Excel', extensions: ['xlsx', 'xls', 'ods', 'xlsm'] }],
+    });
+    if (typeof path !== 'string') return;
+    await openSource({ path, name: path.split(/[\\/]/).pop() || 'Excel.xlsx', sheets: await excelInspectWorkbook(path) });
+  });
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    event.target.value = '';
+    void load(async () => {
+      const xlsx = await import('xlsx');
+      const workbook = xlsx.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      await openSource({ name: file.name, workbook });
+    });
   };
 
   const updateMapping = (index: number, updates: Partial<ColumnMapping>) => {
@@ -261,10 +225,10 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
   };
 
   const handleFinish = async () => {
+    if (loading || !validTargets(mappings)) return;
     if (!tableName) return alert("Bitte Tabellennamen angeben.");
     
-    const selectedMappings = mappings.filter(m => m.selected);
-    if (selectedMappings.length === 0) return alert("Bitte mindestens eine Spalte auswählen.");
+    const selectedMappings = mappings.filter(m => m.selected).map(m => ({ ...m, targetName: m.targetName.trim() }));
 
     const newTableId = crypto.randomUUID();
 
@@ -301,7 +265,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
 
     // 2. Map Data
     const importedData = rawRows.map(row => {
-      const rowObj: any = {};
+      const rowObj: Record<string, unknown> = Object.create(null);
       
       selectedMappings.forEach(m => {
         let val = row[m.index];
@@ -349,7 +313,10 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
       }
     });
 
-    if (!await backupBeforeChange('vor_excel_import')) return;
+    setLoading(true);
+    const ready = await backupBeforeChange('vor_excel_import');
+    setLoading(false);
+    if (!ready || cancelled.current) return;
     onSave(newTable, newRelations);
     onClose();
   };
@@ -368,7 +335,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
               Schritt {step} von 3: {step === 1 ? 'Datei & Arbeitsblatt wählen' : step === 2 ? 'Spalten zuweisen' : 'Abschließen'}
             </p>
           </div>
-          <button title={t('tables.common.close')} onClick={onClose} className="text-green-200 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={() => { cancelled.current = true; onClose(); }} className="text-green-200 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -380,7 +347,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
               {isTauriRuntime() && (
                 <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
                   <div className="text-xs text-emerald-900">
-                    <strong>Desktop Rust-Excel (calamine):</strong> Große `.xlsx`/`.xls`-Mappen direkt nativ ohne Browser-RAM-Limit einlesen.
+                    <strong>Desktop Rust-Excel (calamine):</strong> Arbeitsblatt vollständig mit Rust einlesen.
                   </div>
                   <button
                     type="button"
@@ -394,18 +361,13 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
                 </div>
               )}
               <ExcelImportStep1
-              workbook={workbook}
-              sheetNames={sheetNames}
-              file={file}
-              loading={loading}
-              handleFileUpload={handleFileUpload}
-              setSelectedSheet={setSelectedSheet}
-              processSheet={processSheet}
-              setStep={setStep}
-              setWorkbook={setWorkbook}
-              setSheetNames={setSheetNames}
-              setFile={setFile}
-            />
+                sheetNames={sheetNames}
+                fileName={source?.name}
+                loading={loading}
+                handleFileUpload={handleFileUpload}
+                selectSheet={selectSheet}
+                reset={() => { setSource(null); setSheetNames([]); }}
+              />
             </>
           )}
 
@@ -413,10 +375,8 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
             <ExcelImportStep2
               sheetNames={sheetNames}
               selectedSheet={selectedSheet}
-              setSelectedSheet={setSelectedSheet}
-              workbook={workbook}
-              processSheet={processSheet}
-              file={file}
+              selectSheet={selectSheet}
+              loading={loading}
               mappings={mappings}
               updateMapping={updateMapping}
               handleTypeChange={handleTypeChange}
@@ -441,7 +401,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
         {/* Footer */}
         <div className="p-5 bg-white border-t border-slate-200 flex justify-between shrink-0">
           {step > 1 ? (
-            <button onClick={() => setStep(prev => (prev - 1) as any)} className="px-6 py-2 text-slate-600 hover:bg-slate-100 rounded font-medium border border-slate-300">
+            <button disabled={loading} onClick={() => setStep(prev => (prev - 1) as any)} className="px-6 py-2 text-slate-600 hover:bg-slate-100 rounded font-medium border border-slate-300">
               {t('sharedBtns.back')}
             </button>
           ) : (
@@ -449,13 +409,20 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
           )}
 
           {step === 2 && (
-            <button onClick={() => setStep(3)} className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold shadow-md flex items-center gap-2">
+            <>
+            <span role="status" className="text-sm">
+              {loading ? t('toolButtons.readingFile') : validTargets(mappings)
+                ? rawRows.length + ' Datenzeilen'
+                : 'Bitte eindeutige, nicht leere Zielnamen für die gewählten Spalten angeben.'}
+            </span>
+            <button disabled={loading || !validTargets(mappings)} onClick={() => setStep(3)} className="disabled:opacity-50 bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-bold shadow-md flex items-center gap-2">
               {t('sharedBtns.next')} <ArrowRight size={18}/>
             </button>
+            </>
           )}
           
           {step === 3 && (
-            <button onClick={handleFinish} className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2">
+            <button disabled={loading} onClick={handleFinish} className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2">
               <Database size={18}/> {t('toolButtons.finishImport')}
             </button>
           )}

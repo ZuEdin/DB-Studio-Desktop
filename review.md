@@ -1,3 +1,14 @@
+aktiviere BE HONEST Methode
+DB Studio Pro soll ein Open Source Projekt werden, Peräsentation auf GitHub daher beurteile:
+- @Read review.md einlesen und nachfolgendes vergleichen
+- den Entwicklungsstand
+- die Technik
+- die möglichen Zielgruppen
+- was ist noch möglich
+- was ist zu viel des Guten
+- erselle neue Review.md
+- offene ToDos vormerken
+
 [@GitHub]\(plugin://github\@openai-curated-remote) PRs prüfen, Issues triagieren, fehlgeschlagene Checks debuggen und Codeänderungen zur Überprüfung vorbereiten
 
 2 Min. 9 Sek. gearbeitet

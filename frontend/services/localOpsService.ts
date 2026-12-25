@@ -524,7 +524,7 @@ export interface ExcelSheetMeta {
 export interface ExcelPreviewResult {
   sheetName: string;
   headers: string[];
-  rows: Record<string, unknown>[];
+  rows: unknown[][];
   totalRows: number;
 }
 

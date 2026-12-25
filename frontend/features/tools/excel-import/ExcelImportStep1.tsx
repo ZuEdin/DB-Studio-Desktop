@@ -1,39 +1,28 @@
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, FileSpreadsheet } from 'lucide-react';
-import * as XLSX from 'xlsx';
 
 interface ExcelImportStep1Props {
-  workbook: XLSX.WorkBook | null;
+  fileName?: string;
   sheetNames: string[];
-  file: File | null;
   loading: boolean;
   handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  setSelectedSheet: (sheetName: string) => void;
-  processSheet: (wb: XLSX.WorkBook, sheetName: string, fileName: string) => void;
-  setStep: (step: 1 | 2 | 3) => void;
-  setWorkbook: (wb: XLSX.WorkBook | null) => void;
-  setSheetNames: (names: string[]) => void;
-  setFile: (file: File | null) => void;
+  selectSheet: (name: string) => void;
+  reset: () => void;
 }
 
 export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
-  workbook,
   sheetNames,
-  file,
+  fileName,
   loading,
   handleFileUpload,
-  setSelectedSheet,
-  processSheet,
-  setStep,
-  setWorkbook,
-  setSheetNames,
-  setFile,
+  selectSheet,
+  reset,
 }) => {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (!workbook) {
+  if (sheetNames.length <= 1) {
     return (
       <div className="flex flex-col items-center justify-center h-full border-2 border-dashed border-slate-300 rounded-xl bg-slate-100 hover:bg-white transition-colors gap-4">
         <div className="p-6 bg-green-100 rounded-full text-green-600">
@@ -71,7 +60,7 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
           </div>
           <h3 className="text-xl font-bold text-slate-800">Mehrere Arbeitsblätter gefunden</h3>
           <p className="text-slate-500 text-sm mt-1">
-            Die Datei <strong>{file?.name}</strong> enthält mehrere Mappenblätter. Welches Arbeitsblatt möchten Sie importieren?
+            Die Datei <strong>{fileName}</strong> enthält mehrere Mappenblätter. Welches Arbeitsblatt möchten Sie importieren?
           </p>
         </div>
         
@@ -80,11 +69,8 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
             <button
               type="button"
               key={sIdx}
-              onClick={() => {
-                setSelectedSheet(sheetName);
-                processSheet(workbook, sheetName, file?.name || '');
-                setStep(2);
-              }}
+              disabled={loading}
+              onClick={() => selectSheet(sheetName)}
               className="flex items-center gap-3 p-4 bg-white border border-slate-200 hover:border-green-500 hover:bg-green-50/50 rounded-xl transition-all shadow-sm text-left group"
             >
               <div className="p-2 bg-slate-100 group-hover:bg-green-100 text-slate-500 group-hover:text-green-600 rounded-lg shrink-0">
@@ -100,11 +86,8 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
         
         <button
           type="button"
-          onClick={() => { 
-            setWorkbook(null); 
-            setSheetNames([]); 
-            setFile(null); 
-          }}
+          disabled={loading}
+          onClick={reset}
           className="text-xs text-slate-400 hover:text-slate-600 text-center underline"
         >
           {t('toolButtons.chooseAnotherFile')}

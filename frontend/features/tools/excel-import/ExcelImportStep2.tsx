@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Database, FileSpreadsheet } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import { Table, FieldType } from '../../../types/index';
 
 export interface ColumnMapping {
@@ -19,10 +18,8 @@ export interface ColumnMapping {
 interface ExcelImportStep2Props {
   sheetNames: string[];
   selectedSheet: string;
-  setSelectedSheet: (sheet: string) => void;
-  workbook: XLSX.WorkBook | null;
-  processSheet: (wb: XLSX.WorkBook, sheetName: string, fileName: string) => void;
-  file: File | null;
+  selectSheet: (name: string) => void;
+  loading: boolean;
   mappings: ColumnMapping[];
   updateMapping: (index: number, updates: Partial<ColumnMapping>) => void;
   handleTypeChange: (index: number, type: FieldType) => void;
@@ -37,10 +34,8 @@ interface ExcelImportStep2Props {
 export const ExcelImportStep2: React.FC<ExcelImportStep2Props> = ({
   sheetNames,
   selectedSheet,
-  setSelectedSheet,
-  workbook,
-  processSheet,
-  file,
+  selectSheet,
+  loading,
   mappings,
   updateMapping,
   handleTypeChange,
@@ -69,13 +64,8 @@ export const ExcelImportStep2: React.FC<ExcelImportStep2Props> = ({
             </span>
             <select
               value={selectedSheet}
-              onChange={(e) => {
-                const sheetName = e.target.value;
-                setSelectedSheet(sheetName);
-                if (workbook) {
-                  processSheet(workbook, sheetName, file?.name || '');
-                }
-              }}
+              disabled={loading}
+              onChange={e => selectSheet(e.target.value)}
               className="text-xs font-bold bg-slate-50 border border-slate-300 rounded px-2 py-1 text-slate-700 cursor-pointer hover:bg-slate-100 outline-none"
             >
               {sheetNames.map((n, i) => (

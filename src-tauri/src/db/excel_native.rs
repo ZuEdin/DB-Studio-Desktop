@@ -3,7 +3,7 @@ use rusqlite::types::ValueRef;
 use rusqlite::{Connection, OpenFlags};
 use rust_xlsxwriter::{Format, Workbook};
 use serde::Serialize;
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 use std::fs;
 use std::path::PathBuf;
 
@@ -21,7 +21,7 @@ pub struct ExcelSheetMeta {
 pub struct ExcelPreviewResult {
   pub sheet_name: String,
   pub headers: Vec<String>,
-  pub rows: Vec<Value>,
+  pub rows: Vec<Vec<Value>>,
   pub total_rows: usize,
 }
 
@@ -134,20 +134,11 @@ pub fn excel_import_sheet_preview(
     .collect();
 
   let limit = max_rows.unwrap_or(200);
-  let mut preview_rows = Vec::new();
-  let mut total_rows = 0usize;
-
-  for row in iter {
-    total_rows += 1;
-    if preview_rows.len() < limit {
-      let mut obj = Map::new();
-      for (idx, h) in headers.iter().enumerate() {
-        let val = row.get(idx).map(calamine_cell_to_json).unwrap_or(Value::Null);
-        obj.insert(h.clone(), val);
-      }
-      preview_rows.push(Value::Object(obj));
-    }
-  }
+  // Keep column positions even when labels repeat or a generated label collides.
+  let total_rows = range.height() - 1;
+  let preview_rows = iter.take(limit)
+    .map(|row| row.iter().map(calamine_cell_to_json).collect())
+    .collect();
 
   Ok(ExcelPreviewResult {
     sheet_name,
@@ -155,6 +146,43 @@ pub fn excel_import_sheet_preview(
     rows: preview_rows,
     total_rows,
   })
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn sheet_preserves_positions_and_reports_all_data_rows() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("import.xlsx");
+    let mut book = Workbook::new();
+    let sheet = book.add_worksheet();
+    sheet.set_name("Daten").unwrap();
+    for (col, label) in ["", "Spalte_1", "Betrag", " Betrag "].iter().enumerate() {
+      sheet.write_string(0, col as u16, *label).unwrap();
+    }
+    for id in 1..=10_001 {
+      sheet.write_number(id, 0, id as f64).unwrap();
+      sheet.write_number(id, 3, 42.0).unwrap();
+    }
+    sheet.write_number(1, 1, 2.0).unwrap();
+    sheet.write_number(1, 2, 3.0).unwrap();
+    book.save(&path).unwrap();
+    let read = |limit| excel_import_sheet_preview(
+      path.to_string_lossy().into_owned(), "Daten".into(), Some(limit)
+    ).unwrap();
+    let preview = read(10_000);
+    assert_eq!(preview.total_rows, 10_001);
+    assert_eq!(preview.rows.len(), 10_000);
+    assert_eq!(preview.headers, ["Spalte_1", "Spalte_1", "Betrag", "Betrag"]);
+    assert_eq!(preview.rows[0].iter().map(Value::as_f64).collect::<Vec<_>>(),
+      [Some(1.0), Some(2.0), Some(3.0), Some(42.0)]);
+    let full = read(preview.total_rows);
+    assert_eq!(full.rows.len(), 10_001);
+    assert_eq!(full.rows.last().unwrap()[0].as_f64(), Some(10_001.0));
+    assert_eq!(full.rows.iter().map(|row| row[3].as_f64().unwrap()).sum::<f64>(), 420_042.0);
+  }
 }
 
 #[tauri::command]
