@@ -25,7 +25,8 @@ for (const base of ['frontend', '.']) {
     const name = p.name || path.split('node_modules/').pop();
     const dir = join(base, path);
     const group = base === '.' ? 'npm CLI' : p.dev || lock[''].devDependencies?.[name] ? 'npm dev' : 'npm frontend';
-    const url = 'https://www.npmjs.com/package/' + name + '/v/' + p.version;
+    const url = p.resolved?.startsWith('https://cdn.sheetjs.com/')
+      ? p.resolved : 'https://www.npmjs.com/package/' + name + '/v/' + p.version;
     packages.push({ group, name, version: p.version, license: p.license, dir, url,
       direct: Boolean(top[name]) && path === 'node_modules/' + name });
   }

@@ -1,5 +1,5 @@
 use super::super::cache::{link_project_to_shared_runtime, prepare_shared_runtime};
-use super::super::stacks::resolve_shared_runtimes_dir;
+use super::super::stacks::{resolve_shared_runtimes_dir, sheetjs_ready};
 use super::{emit_progress, GeneratedFileEntry};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -140,7 +140,7 @@ pub(super) async fn link_shared_runtimes_and_icons(
     let dir_stack = detect_stack_for_package_json(pkg_dir, stack);
     let shared_stack_dir = resolve_shared_runtimes_dir(app)?.join(&dir_stack);
     let shared_nm = shared_stack_dir.join("node_modules");
-    let pool_missing = !shared_nm.exists();
+    let pool_missing = !shared_nm.exists() || !sheetjs_ready(&shared_stack_dir, &dir_stack);
 
     let mut project_deps: Vec<(String, String)> = Vec::new();
     if let Ok(raw) = fs::read_to_string(pkg_dir.join("package.json")) {
@@ -199,7 +199,11 @@ pub(super) async fn link_shared_runtimes_and_icons(
       if pool_missing {
         let app_prep = app.clone();
         let stack_prep = dir_stack.clone();
-        let _ = tauri::async_runtime::spawn_blocking(move || prepare_shared_runtime(app_prep, stack_prep)).await;
+        let result = tauri::async_runtime::spawn_blocking(move || prepare_shared_runtime(app_prep, stack_prep))
+          .await.map_err(|e| e.to_string())??;
+        if !result.success {
+          return Err(format!("{} {}", result.message, result.output));
+        }
       }
 
       let extra_specs = missing_in_pool(&project_deps, &shared_nm);
@@ -222,9 +226,11 @@ pub(super) async fn link_shared_runtimes_and_icons(
       }
     }
 
-    if link_project_to_shared_runtime(app.clone(), pkg_dir.to_string_lossy().to_string(), dir_stack).is_ok() {
-      junction_linked = true;
+    let link = link_project_to_shared_runtime(app.clone(), pkg_dir.to_string_lossy().to_string(), dir_stack)?;
+    if !link.success {
+      return Err(link.message);
     }
+    junction_linked = true;
 
     if pkg_dir.join("src-tauri").join("Cargo.toml").is_file() {
       let _ = crate::ops::packaging::sync_tauri_icons_to_project(

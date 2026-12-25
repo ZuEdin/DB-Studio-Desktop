@@ -116,7 +116,7 @@ Sections 1 and 2 apply to DB Studio Pro's own components. Third-party software r
 - `recharts@2.12.7` — MIT
 - `remark-gfm@4.0.1` — MIT
 - `sql.js@1.10.2` — MIT
-- `xlsx@0.18.5` — Apache-2.0
+- `xlsx@0.20.3` — Apache-2.0
 - `zustand@4.5.0` — MIT
 
 **Cargo**

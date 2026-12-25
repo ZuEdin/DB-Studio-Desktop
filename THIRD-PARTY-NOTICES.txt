@@ -679,142 +679,137 @@ npm frontend / @ungap/structured-clone@1.4.0 | ISC | 370 | https://www.npmjs.com
 npm frontend / @vscode/diff@0.0.2-145 | MIT | 284 | https://www.npmjs.com/package/@vscode/diff/v/0.0.2-145
 npm frontend / @xyflow/react@12.3.6 | MIT | 371 | https://www.npmjs.com/package/@xyflow/react/v/12.3.6
 npm frontend / @xyflow/system@0.0.47 | MIT | 371 | https://www.npmjs.com/package/@xyflow/system/v/0.0.47
-npm frontend / adler-32@1.3.1 | Apache-2.0 | 372 | https://www.npmjs.com/package/adler-32/v/1.3.1
-npm frontend / ansi-regex@5.0.1 | MIT | 373 | https://www.npmjs.com/package/ansi-regex/v/5.0.1
-npm frontend / ansi-styles@4.3.0 | MIT | 373 | https://www.npmjs.com/package/ansi-styles/v/4.3.0
-npm frontend / anynum@1.0.1 | MIT | 374 | https://www.npmjs.com/package/anynum/v/1.0.1
-npm frontend / atob@2.1.2 | (MIT OR Apache-2.0) | 375, 376 | https://www.npmjs.com/package/atob/v/2.1.2
-npm frontend / available-typed-arrays@1.0.7 | MIT | 377 | https://www.npmjs.com/package/available-typed-arrays/v/1.0.7
-npm frontend / bail@2.0.2 | MIT | 378 | https://www.npmjs.com/package/bail/v/2.0.2
-npm frontend / base64-arraybuffer@1.0.2 | MIT | 379 | https://www.npmjs.com/package/base64-arraybuffer/v/1.0.2
-npm frontend / base64-js@1.5.1 | MIT | 380 | https://www.npmjs.com/package/base64-js/v/1.5.1
-npm frontend / browserify-aes@1.2.0 | MIT | 381 | https://www.npmjs.com/package/browserify-aes/v/1.2.0
-npm frontend / btoa@1.2.1 | (MIT OR Apache-2.0) | 382, 376 | https://www.npmjs.com/package/btoa/v/1.2.1
-npm frontend / buffer-xor@1.0.3 | MIT | 383 | https://www.npmjs.com/package/buffer-xor/v/1.0.3
-npm frontend / buffer@6.0.3 | MIT | 384, 385 | https://www.npmjs.com/package/buffer/v/6.0.3
-npm frontend / call-bind-apply-helpers@1.0.2 | MIT | 386 | https://www.npmjs.com/package/call-bind-apply-helpers/v/1.0.2
-npm frontend / call-bind@1.0.9 | MIT | 387 | https://www.npmjs.com/package/call-bind/v/1.0.9
-npm frontend / call-bound@1.0.4 | MIT | 386 | https://www.npmjs.com/package/call-bound/v/1.0.4
-npm frontend / camelcase@5.3.1 | MIT | 373 | https://www.npmjs.com/package/camelcase/v/5.3.1
-npm frontend / canvg@3.0.11 | MIT | 388 | https://www.npmjs.com/package/canvg/v/3.0.11
-npm frontend / ccount@2.0.1 | MIT | 378 | https://www.npmjs.com/package/ccount/v/2.0.1
-npm frontend / cfb@1.2.2 | Apache-2.0 | 389 | https://www.npmjs.com/package/cfb/v/1.2.2
-npm frontend / character-entities-html4@2.1.0 | MIT | 378 | https://www.npmjs.com/package/character-entities-html4/v/2.1.0
-npm frontend / character-entities-legacy@3.0.0 | MIT | 378 | https://www.npmjs.com/package/character-entities-legacy/v/3.0.0
-npm frontend / character-entities@2.0.2 | MIT | 378 | https://www.npmjs.com/package/character-entities/v/2.0.2
-npm frontend / character-reference-invalid@2.0.1 | MIT | 378 | https://www.npmjs.com/package/character-reference-invalid/v/2.0.1
-npm frontend / charenc@0.0.2 | BSD-3-Clause | 390 | https://www.npmjs.com/package/charenc/v/0.0.2
-npm frontend / cipher-base@1.0.7 | MIT | 391 | https://www.npmjs.com/package/cipher-base/v/1.0.7
-npm frontend / classcat@5.0.5 | MIT | 392 | https://www.npmjs.com/package/classcat/v/5.0.5
-npm frontend / cliui@6.0.0 | ISC | 393 | https://www.npmjs.com/package/cliui/v/6.0.0
+npm frontend / ansi-regex@5.0.1 | MIT | 372 | https://www.npmjs.com/package/ansi-regex/v/5.0.1
+npm frontend / ansi-styles@4.3.0 | MIT | 372 | https://www.npmjs.com/package/ansi-styles/v/4.3.0
+npm frontend / anynum@1.0.1 | MIT | 373 | https://www.npmjs.com/package/anynum/v/1.0.1
+npm frontend / atob@2.1.2 | (MIT OR Apache-2.0) | 374, 375 | https://www.npmjs.com/package/atob/v/2.1.2
+npm frontend / available-typed-arrays@1.0.7 | MIT | 376 | https://www.npmjs.com/package/available-typed-arrays/v/1.0.7
+npm frontend / bail@2.0.2 | MIT | 377 | https://www.npmjs.com/package/bail/v/2.0.2
+npm frontend / base64-arraybuffer@1.0.2 | MIT | 378 | https://www.npmjs.com/package/base64-arraybuffer/v/1.0.2
+npm frontend / base64-js@1.5.1 | MIT | 379 | https://www.npmjs.com/package/base64-js/v/1.5.1
+npm frontend / browserify-aes@1.2.0 | MIT | 380 | https://www.npmjs.com/package/browserify-aes/v/1.2.0
+npm frontend / btoa@1.2.1 | (MIT OR Apache-2.0) | 381, 375 | https://www.npmjs.com/package/btoa/v/1.2.1
+npm frontend / buffer-xor@1.0.3 | MIT | 382 | https://www.npmjs.com/package/buffer-xor/v/1.0.3
+npm frontend / buffer@6.0.3 | MIT | 383, 384 | https://www.npmjs.com/package/buffer/v/6.0.3
+npm frontend / call-bind-apply-helpers@1.0.2 | MIT | 385 | https://www.npmjs.com/package/call-bind-apply-helpers/v/1.0.2
+npm frontend / call-bind@1.0.9 | MIT | 386 | https://www.npmjs.com/package/call-bind/v/1.0.9
+npm frontend / call-bound@1.0.4 | MIT | 385 | https://www.npmjs.com/package/call-bound/v/1.0.4
+npm frontend / camelcase@5.3.1 | MIT | 372 | https://www.npmjs.com/package/camelcase/v/5.3.1
+npm frontend / canvg@3.0.11 | MIT | 387 | https://www.npmjs.com/package/canvg/v/3.0.11
+npm frontend / ccount@2.0.1 | MIT | 377 | https://www.npmjs.com/package/ccount/v/2.0.1
+npm frontend / character-entities-html4@2.1.0 | MIT | 377 | https://www.npmjs.com/package/character-entities-html4/v/2.1.0
+npm frontend / character-entities-legacy@3.0.0 | MIT | 377 | https://www.npmjs.com/package/character-entities-legacy/v/3.0.0
+npm frontend / character-entities@2.0.2 | MIT | 377 | https://www.npmjs.com/package/character-entities/v/2.0.2
+npm frontend / character-reference-invalid@2.0.1 | MIT | 377 | https://www.npmjs.com/package/character-reference-invalid/v/2.0.1
+npm frontend / charenc@0.0.2 | BSD-3-Clause | 388 | https://www.npmjs.com/package/charenc/v/0.0.2
+npm frontend / cipher-base@1.0.7 | MIT | 389 | https://www.npmjs.com/package/cipher-base/v/1.0.7
+npm frontend / classcat@5.0.5 | MIT | 390 | https://www.npmjs.com/package/classcat/v/5.0.5
+npm frontend / cliui@6.0.0 | ISC | 391 | https://www.npmjs.com/package/cliui/v/6.0.0
 npm frontend / clsx@2.1.1 | MIT | 326 | https://www.npmjs.com/package/clsx/v/2.1.1
-npm frontend / codepage@1.15.0 | Apache-2.0 | 389 | https://www.npmjs.com/package/codepage/v/1.15.0
-npm frontend / color-convert@2.0.1 | MIT | 394 | https://www.npmjs.com/package/color-convert/v/2.0.1
-npm frontend / color-name@1.1.4 | MIT | 395 | https://www.npmjs.com/package/color-name/v/1.1.4
-npm frontend / comma-separated-tokens@2.0.3 | MIT | 396 | https://www.npmjs.com/package/comma-separated-tokens/v/2.0.3
-npm frontend / core-js@3.52.0 | MIT | 397 | https://www.npmjs.com/package/core-js/v/3.52.0
-npm frontend / core-util-is@1.0.3 | MIT | 398 | https://www.npmjs.com/package/core-util-is/v/1.0.3
-npm frontend / crc-32@1.2.2 | Apache-2.0 | 372 | https://www.npmjs.com/package/crc-32/v/1.2.2
-npm frontend / create-hash@1.2.0 | MIT | 391 | https://www.npmjs.com/package/create-hash/v/1.2.0
-npm frontend / crypt@0.0.2 | BSD-3-Clause | 390 | https://www.npmjs.com/package/crypt/v/0.0.2
-npm frontend / css-line-break@2.1.0 | MIT | 399 | https://www.npmjs.com/package/css-line-break/v/2.1.0
-npm frontend / csstype@3.2.4 | MIT | 400 | https://www.npmjs.com/package/csstype/v/3.2.4
-npm frontend / d3-array@3.2.5 | ISC | 401 | https://www.npmjs.com/package/d3-array/v/3.2.5
-npm frontend / d3-color@3.1.1 | ISC | 401 | https://www.npmjs.com/package/d3-color/v/3.1.1
-npm frontend / d3-dispatch@3.0.2 | ISC | 401 | https://www.npmjs.com/package/d3-dispatch/v/3.0.2
-npm frontend / d3-drag@3.0.1 | ISC | 401 | https://www.npmjs.com/package/d3-drag/v/3.0.1
-npm frontend / d3-ease@3.0.2 | BSD-3-Clause | 402 | https://www.npmjs.com/package/d3-ease/v/3.0.2
-npm frontend / d3-format@3.1.3 | ISC | 401 | https://www.npmjs.com/package/d3-format/v/3.1.3
-npm frontend / d3-interpolate@3.0.2 | ISC | 401 | https://www.npmjs.com/package/d3-interpolate/v/3.0.2
-npm frontend / d3-path@3.1.1 | ISC | 403 | https://www.npmjs.com/package/d3-path/v/3.1.1
-npm frontend / d3-scale@4.0.3 | ISC | 401 | https://www.npmjs.com/package/d3-scale/v/4.0.3
-npm frontend / d3-selection@3.0.1 | ISC | 401 | https://www.npmjs.com/package/d3-selection/v/3.0.1
-npm frontend / d3-shape@3.2.1 | ISC | 401 | https://www.npmjs.com/package/d3-shape/v/3.2.1
-npm frontend / d3-time-format@4.1.1 | ISC | 401 | https://www.npmjs.com/package/d3-time-format/v/4.1.1
-npm frontend / d3-time@3.1.1 | ISC | 401 | https://www.npmjs.com/package/d3-time/v/3.1.1
-npm frontend / d3-timer@3.0.2 | ISC | 401 | https://www.npmjs.com/package/d3-timer/v/3.0.2
-npm frontend / d3-transition@3.0.2 | ISC | 401 | https://www.npmjs.com/package/d3-transition/v/3.0.2
-npm frontend / d3-zoom@3.0.1 | ISC | 401 | https://www.npmjs.com/package/d3-zoom/v/3.0.1
-npm frontend / debug@4.4.3 | MIT | 404 | https://www.npmjs.com/package/debug/v/4.4.3
-npm frontend / decamelize@1.2.0 | MIT | 405 | https://www.npmjs.com/package/decamelize/v/1.2.0
-npm frontend / decimal.js-light@2.5.1 | MIT | 406 | https://www.npmjs.com/package/decimal.js-light/v/2.5.1
+npm frontend / color-convert@2.0.1 | MIT | 392 | https://www.npmjs.com/package/color-convert/v/2.0.1
+npm frontend / color-name@1.1.4 | MIT | 393 | https://www.npmjs.com/package/color-name/v/1.1.4
+npm frontend / comma-separated-tokens@2.0.3 | MIT | 394 | https://www.npmjs.com/package/comma-separated-tokens/v/2.0.3
+npm frontend / core-js@3.52.0 | MIT | 395 | https://www.npmjs.com/package/core-js/v/3.52.0
+npm frontend / core-util-is@1.0.3 | MIT | 396 | https://www.npmjs.com/package/core-util-is/v/1.0.3
+npm frontend / create-hash@1.2.0 | MIT | 389 | https://www.npmjs.com/package/create-hash/v/1.2.0
+npm frontend / crypt@0.0.2 | BSD-3-Clause | 388 | https://www.npmjs.com/package/crypt/v/0.0.2
+npm frontend / css-line-break@2.1.0 | MIT | 397 | https://www.npmjs.com/package/css-line-break/v/2.1.0
+npm frontend / csstype@3.2.4 | MIT | 398 | https://www.npmjs.com/package/csstype/v/3.2.4
+npm frontend / d3-array@3.2.5 | ISC | 399 | https://www.npmjs.com/package/d3-array/v/3.2.5
+npm frontend / d3-color@3.1.1 | ISC | 399 | https://www.npmjs.com/package/d3-color/v/3.1.1
+npm frontend / d3-dispatch@3.0.2 | ISC | 399 | https://www.npmjs.com/package/d3-dispatch/v/3.0.2
+npm frontend / d3-drag@3.0.1 | ISC | 399 | https://www.npmjs.com/package/d3-drag/v/3.0.1
+npm frontend / d3-ease@3.0.2 | BSD-3-Clause | 400 | https://www.npmjs.com/package/d3-ease/v/3.0.2
+npm frontend / d3-format@3.1.3 | ISC | 399 | https://www.npmjs.com/package/d3-format/v/3.1.3
+npm frontend / d3-interpolate@3.0.2 | ISC | 399 | https://www.npmjs.com/package/d3-interpolate/v/3.0.2
+npm frontend / d3-path@3.1.1 | ISC | 401 | https://www.npmjs.com/package/d3-path/v/3.1.1
+npm frontend / d3-scale@4.0.3 | ISC | 399 | https://www.npmjs.com/package/d3-scale/v/4.0.3
+npm frontend / d3-selection@3.0.1 | ISC | 399 | https://www.npmjs.com/package/d3-selection/v/3.0.1
+npm frontend / d3-shape@3.2.1 | ISC | 399 | https://www.npmjs.com/package/d3-shape/v/3.2.1
+npm frontend / d3-time-format@4.1.1 | ISC | 399 | https://www.npmjs.com/package/d3-time-format/v/4.1.1
+npm frontend / d3-time@3.1.1 | ISC | 399 | https://www.npmjs.com/package/d3-time/v/3.1.1
+npm frontend / d3-timer@3.0.2 | ISC | 399 | https://www.npmjs.com/package/d3-timer/v/3.0.2
+npm frontend / d3-transition@3.0.2 | ISC | 399 | https://www.npmjs.com/package/d3-transition/v/3.0.2
+npm frontend / d3-zoom@3.0.1 | ISC | 399 | https://www.npmjs.com/package/d3-zoom/v/3.0.1
+npm frontend / debug@4.4.3 | MIT | 402 | https://www.npmjs.com/package/debug/v/4.4.3
+npm frontend / decamelize@1.2.0 | MIT | 403 | https://www.npmjs.com/package/decamelize/v/1.2.0
+npm frontend / decimal.js-light@2.5.1 | MIT | 404 | https://www.npmjs.com/package/decimal.js-light/v/2.5.1
 npm frontend / decode-named-character-reference@1.3.0 | MIT | 314 | https://www.npmjs.com/package/decode-named-character-reference/v/1.3.0
-npm frontend / define-data-property@1.1.4 | MIT | 407 | https://www.npmjs.com/package/define-data-property/v/1.1.4
-npm frontend / dequal@2.0.3 | MIT | 408 | https://www.npmjs.com/package/dequal/v/2.0.3
-npm frontend / devlop@1.1.0 | MIT | 409 | https://www.npmjs.com/package/devlop/v/1.1.0
-npm frontend / dijkstrajs@1.0.3 | MIT | 410 | https://www.npmjs.com/package/dijkstrajs/v/1.0.3
-npm frontend / dom-helpers@5.2.1 | MIT | 411 | https://www.npmjs.com/package/dom-helpers/v/5.2.1
-npm frontend / dompurify@2.5.9 | (MPL-2.0 OR Apache-2.0) | 412 | https://www.npmjs.com/package/dompurify/v/2.5.9
-npm frontend / dompurify@3.4.17 | (MPL-2.0 OR Apache-2.0) | 41, 59, 413 | https://www.npmjs.com/package/dompurify/v/3.4.17
-npm frontend / dunder-proto@1.0.1 | MIT | 414 | https://www.npmjs.com/package/dunder-proto/v/1.0.1
+npm frontend / define-data-property@1.1.4 | MIT | 405 | https://www.npmjs.com/package/define-data-property/v/1.1.4
+npm frontend / dequal@2.0.3 | MIT | 406 | https://www.npmjs.com/package/dequal/v/2.0.3
+npm frontend / devlop@1.1.0 | MIT | 407 | https://www.npmjs.com/package/devlop/v/1.1.0
+npm frontend / dijkstrajs@1.0.3 | MIT | 408 | https://www.npmjs.com/package/dijkstrajs/v/1.0.3
+npm frontend / dom-helpers@5.2.1 | MIT | 409 | https://www.npmjs.com/package/dom-helpers/v/5.2.1
+npm frontend / dompurify@2.5.9 | (MPL-2.0 OR Apache-2.0) | 410 | https://www.npmjs.com/package/dompurify/v/2.5.9
+npm frontend / dompurify@3.4.17 | (MPL-2.0 OR Apache-2.0) | 41, 59, 411 | https://www.npmjs.com/package/dompurify/v/3.4.17
+npm frontend / dunder-proto@1.0.1 | MIT | 412 | https://www.npmjs.com/package/dunder-proto/v/1.0.1
 npm frontend / emoji-regex@8.0.0 | MIT | 332 | https://www.npmjs.com/package/emoji-regex/v/8.0.0
-npm frontend / es-define-property@1.0.1 | MIT | 386 | https://www.npmjs.com/package/es-define-property/v/1.0.1
-npm frontend / es-errors@1.3.0 | MIT | 386 | https://www.npmjs.com/package/es-errors/v/1.3.0
-npm frontend / es-object-atoms@1.1.2 | MIT | 386 | https://www.npmjs.com/package/es-object-atoms/v/1.1.2
-npm frontend / escape-string-regexp@5.0.0 | MIT | 415 | https://www.npmjs.com/package/escape-string-regexp/v/5.0.0
-npm frontend / estree-util-is-identifier-name@3.0.0 | MIT | 416 | https://www.npmjs.com/package/estree-util-is-identifier-name/v/3.0.0
-npm frontend / eventemitter3@4.0.7 | MIT | 417 | https://www.npmjs.com/package/eventemitter3/v/4.0.7
-npm frontend / events@3.3.0 | MIT | 418 | https://www.npmjs.com/package/events/v/3.3.0
-npm frontend / evp_bytestokey@1.0.3 | MIT | 391 | https://www.npmjs.com/package/evp_bytestokey/v/1.0.3
-npm frontend / extend@3.0.2 | MIT | 419 | https://www.npmjs.com/package/extend/v/3.0.2
-npm frontend / fast-equals@5.4.8 | MIT | 420 | https://www.npmjs.com/package/fast-equals/v/5.4.8
-npm frontend / fast-xml-builder@1.3.2 | MIT | 374 | https://www.npmjs.com/package/fast-xml-builder/v/1.3.2
-npm frontend / fast-xml-parser@5.12.1 | MIT | 421 | https://www.npmjs.com/package/fast-xml-parser/v/5.12.1
-npm frontend / fflate@0.4.9 | MIT | 422 | https://www.npmjs.com/package/fflate/v/0.4.9
-npm frontend / find-up@4.1.0 | MIT | 373 | https://www.npmjs.com/package/find-up/v/4.1.0
-npm frontend / for-each@0.3.5 | MIT | 423 | https://www.npmjs.com/package/for-each/v/0.3.5
-npm frontend / frac@1.1.2 | Apache-2.0 | 424 | https://www.npmjs.com/package/frac/v/1.1.2
-npm frontend / function-bind@1.1.2 | MIT | 425 | https://www.npmjs.com/package/function-bind/v/1.1.2
-npm frontend / get-caller-file@2.0.5 | ISC | 426 | https://www.npmjs.com/package/get-caller-file/v/2.0.5
-npm frontend / get-intrinsic@1.3.0 | MIT | 387 | https://www.npmjs.com/package/get-intrinsic/v/1.3.0
-npm frontend / get-proto@1.0.1 | MIT | 427 | https://www.npmjs.com/package/get-proto/v/1.0.1
-npm frontend / gopd@1.2.0 | MIT | 428 | https://www.npmjs.com/package/gopd/v/1.2.0
-npm frontend / has-property-descriptors@1.0.2 | MIT | 429 | https://www.npmjs.com/package/has-property-descriptors/v/1.0.2
-npm frontend / has-symbols@1.1.0 | MIT | 430 | https://www.npmjs.com/package/has-symbols/v/1.1.0
-npm frontend / has-tostringtag@1.0.2 | MIT | 431 | https://www.npmjs.com/package/has-tostringtag/v/1.0.2
-npm frontend / hash-base@3.1.2 | MIT | 432 | https://www.npmjs.com/package/hash-base/v/3.1.2
-npm frontend / hasown@2.0.4 | MIT | 433 | https://www.npmjs.com/package/hasown/v/2.0.4
+npm frontend / es-define-property@1.0.1 | MIT | 385 | https://www.npmjs.com/package/es-define-property/v/1.0.1
+npm frontend / es-errors@1.3.0 | MIT | 385 | https://www.npmjs.com/package/es-errors/v/1.3.0
+npm frontend / es-object-atoms@1.1.2 | MIT | 385 | https://www.npmjs.com/package/es-object-atoms/v/1.1.2
+npm frontend / escape-string-regexp@5.0.0 | MIT | 413 | https://www.npmjs.com/package/escape-string-regexp/v/5.0.0
+npm frontend / estree-util-is-identifier-name@3.0.0 | MIT | 414 | https://www.npmjs.com/package/estree-util-is-identifier-name/v/3.0.0
+npm frontend / eventemitter3@4.0.7 | MIT | 415 | https://www.npmjs.com/package/eventemitter3/v/4.0.7
+npm frontend / events@3.3.0 | MIT | 416 | https://www.npmjs.com/package/events/v/3.3.0
+npm frontend / evp_bytestokey@1.0.3 | MIT | 389 | https://www.npmjs.com/package/evp_bytestokey/v/1.0.3
+npm frontend / extend@3.0.2 | MIT | 417 | https://www.npmjs.com/package/extend/v/3.0.2
+npm frontend / fast-equals@5.4.8 | MIT | 418 | https://www.npmjs.com/package/fast-equals/v/5.4.8
+npm frontend / fast-xml-builder@1.3.2 | MIT | 373 | https://www.npmjs.com/package/fast-xml-builder/v/1.3.2
+npm frontend / fast-xml-parser@5.12.1 | MIT | 419 | https://www.npmjs.com/package/fast-xml-parser/v/5.12.1
+npm frontend / fflate@0.4.9 | MIT | 420 | https://www.npmjs.com/package/fflate/v/0.4.9
+npm frontend / find-up@4.1.0 | MIT | 372 | https://www.npmjs.com/package/find-up/v/4.1.0
+npm frontend / for-each@0.3.5 | MIT | 421 | https://www.npmjs.com/package/for-each/v/0.3.5
+npm frontend / function-bind@1.1.2 | MIT | 422 | https://www.npmjs.com/package/function-bind/v/1.1.2
+npm frontend / get-caller-file@2.0.5 | ISC | 423 | https://www.npmjs.com/package/get-caller-file/v/2.0.5
+npm frontend / get-intrinsic@1.3.0 | MIT | 386 | https://www.npmjs.com/package/get-intrinsic/v/1.3.0
+npm frontend / get-proto@1.0.1 | MIT | 424 | https://www.npmjs.com/package/get-proto/v/1.0.1
+npm frontend / gopd@1.2.0 | MIT | 425 | https://www.npmjs.com/package/gopd/v/1.2.0
+npm frontend / has-property-descriptors@1.0.2 | MIT | 426 | https://www.npmjs.com/package/has-property-descriptors/v/1.0.2
+npm frontend / has-symbols@1.1.0 | MIT | 427 | https://www.npmjs.com/package/has-symbols/v/1.1.0
+npm frontend / has-tostringtag@1.0.2 | MIT | 428 | https://www.npmjs.com/package/has-tostringtag/v/1.0.2
+npm frontend / hash-base@3.1.2 | MIT | 429 | https://www.npmjs.com/package/hash-base/v/3.1.2
+npm frontend / hasown@2.0.4 | MIT | 430 | https://www.npmjs.com/package/hasown/v/2.0.4
 npm frontend / hast-util-to-jsx-runtime@2.3.7 | MIT | 314 | https://www.npmjs.com/package/hast-util-to-jsx-runtime/v/2.3.7
-npm frontend / hast-util-whitespace@3.0.0 | MIT | 396 | https://www.npmjs.com/package/hast-util-whitespace/v/3.0.0
-npm frontend / html-parse-stringify@3.1.0 | MIT | 434 | https://www.npmjs.com/package/html-parse-stringify/v/3.1.0
-npm frontend / html-url-attributes@3.0.1 | MIT | 435 | https://www.npmjs.com/package/html-url-attributes/v/3.0.1
-npm frontend / html2canvas@1.4.1 | MIT | 379 | https://www.npmjs.com/package/html2canvas/v/1.4.1
-npm frontend / i18next-browser-languagedetector@7.2.0 | MIT | 436 | https://www.npmjs.com/package/i18next-browser-languagedetector/v/7.2.0
-npm frontend / i18next@23.10.0 | MIT | 437 | https://www.npmjs.com/package/i18next/v/23.10.0
-npm frontend / ieee754@1.2.1 | BSD-3-Clause | 438 | https://www.npmjs.com/package/ieee754/v/1.2.1
-npm frontend / immediate@3.0.6 | MIT | 439 | https://www.npmjs.com/package/immediate/v/3.0.6
-npm frontend / immer@10.0.3 | MIT | 440 | https://www.npmjs.com/package/immer/v/10.0.3
-npm frontend / inherits@2.0.4 | ISC | 441 | https://www.npmjs.com/package/inherits/v/2.0.4
-npm frontend / inline-style-parser@0.2.9 | MIT | 442 | https://www.npmjs.com/package/inline-style-parser/v/0.2.9
-npm frontend / internmap@2.0.3 | ISC | 443 | https://www.npmjs.com/package/internmap/v/2.0.3
-npm frontend / is-alphabetical@2.0.1 | MIT | 396 | https://www.npmjs.com/package/is-alphabetical/v/2.0.1
-npm frontend / is-alphanumerical@2.0.1 | MIT | 396 | https://www.npmjs.com/package/is-alphanumerical/v/2.0.1
-npm frontend / is-buffer@1.1.6 | MIT | 444 | https://www.npmjs.com/package/is-buffer/v/1.1.6
-npm frontend / is-callable@1.2.7 | MIT | 445 | https://www.npmjs.com/package/is-callable/v/1.2.7
-npm frontend / is-decimal@2.0.1 | MIT | 396 | https://www.npmjs.com/package/is-decimal/v/2.0.1
-npm frontend / is-fullwidth-code-point@3.0.0 | MIT | 373 | https://www.npmjs.com/package/is-fullwidth-code-point/v/3.0.0
-npm frontend / is-hexadecimal@2.0.1 | MIT | 396 | https://www.npmjs.com/package/is-hexadecimal/v/2.0.1
-npm frontend / is-plain-obj@4.1.0 | MIT | 415 | https://www.npmjs.com/package/is-plain-obj/v/4.1.0
-npm frontend / is-typed-array@1.1.15 | MIT | 445 | https://www.npmjs.com/package/is-typed-array/v/1.1.15
-npm frontend / is-unsafe@2.0.3 | MIT | 374 | https://www.npmjs.com/package/is-unsafe/v/2.0.3
-npm frontend / isarray@1.0.0 | MIT | 446 | https://www.npmjs.com/package/isarray/v/1.0.0
-npm frontend / isarray@2.0.5 | MIT | 447 | https://www.npmjs.com/package/isarray/v/2.0.5
-npm frontend / js-tokens@4.0.0 | MIT | 448 | https://www.npmjs.com/package/js-tokens/v/4.0.0
-npm frontend / jsbarcode@3.12.3 | MIT | 449 | https://www.npmjs.com/package/jsbarcode/v/3.12.3
-npm frontend / jspdf-autotable@3.8.1 | MIT | 450 | https://www.npmjs.com/package/jspdf-autotable/v/3.8.1
-npm frontend / jspdf@2.5.1 | MIT | 451 | https://www.npmjs.com/package/jspdf/v/2.5.1
-npm frontend / jszip@3.10.2 | (MIT OR GPL-3.0-or-later) | 452 | https://www.npmjs.com/package/jszip/v/3.10.2
-npm frontend / lie@3.3.0 | MIT | 453 | https://www.npmjs.com/package/lie/v/3.3.0
-npm frontend / locate-path@5.0.0 | MIT | 373 | https://www.npmjs.com/package/locate-path/v/5.0.0
-npm frontend / lodash@4.18.1 | MIT | 454 | https://www.npmjs.com/package/lodash/v/4.18.1
-npm frontend / longest-streak@3.1.0 | MIT | 455 | https://www.npmjs.com/package/longest-streak/v/3.1.0
-npm frontend / loose-envify@1.4.0 | MIT | 456 | https://www.npmjs.com/package/loose-envify/v/1.4.0
-npm frontend / lucide-react@0.294.0 | ISC | 457 | https://www.npmjs.com/package/lucide-react/v/0.294.0
+npm frontend / hast-util-whitespace@3.0.0 | MIT | 394 | https://www.npmjs.com/package/hast-util-whitespace/v/3.0.0
+npm frontend / html-parse-stringify@3.1.0 | MIT | 431 | https://www.npmjs.com/package/html-parse-stringify/v/3.1.0
+npm frontend / html-url-attributes@3.0.1 | MIT | 432 | https://www.npmjs.com/package/html-url-attributes/v/3.0.1
+npm frontend / html2canvas@1.4.1 | MIT | 378 | https://www.npmjs.com/package/html2canvas/v/1.4.1
+npm frontend / i18next-browser-languagedetector@7.2.0 | MIT | 433 | https://www.npmjs.com/package/i18next-browser-languagedetector/v/7.2.0
+npm frontend / i18next@23.10.0 | MIT | 434 | https://www.npmjs.com/package/i18next/v/23.10.0
+npm frontend / ieee754@1.2.1 | BSD-3-Clause | 435 | https://www.npmjs.com/package/ieee754/v/1.2.1
+npm frontend / immediate@3.0.6 | MIT | 436 | https://www.npmjs.com/package/immediate/v/3.0.6
+npm frontend / immer@10.0.3 | MIT | 437 | https://www.npmjs.com/package/immer/v/10.0.3
+npm frontend / inherits@2.0.4 | ISC | 438 | https://www.npmjs.com/package/inherits/v/2.0.4
+npm frontend / inline-style-parser@0.2.9 | MIT | 439 | https://www.npmjs.com/package/inline-style-parser/v/0.2.9
+npm frontend / internmap@2.0.3 | ISC | 440 | https://www.npmjs.com/package/internmap/v/2.0.3
+npm frontend / is-alphabetical@2.0.1 | MIT | 394 | https://www.npmjs.com/package/is-alphabetical/v/2.0.1
+npm frontend / is-alphanumerical@2.0.1 | MIT | 394 | https://www.npmjs.com/package/is-alphanumerical/v/2.0.1
+npm frontend / is-buffer@1.1.6 | MIT | 441 | https://www.npmjs.com/package/is-buffer/v/1.1.6
+npm frontend / is-callable@1.2.7 | MIT | 442 | https://www.npmjs.com/package/is-callable/v/1.2.7
+npm frontend / is-decimal@2.0.1 | MIT | 394 | https://www.npmjs.com/package/is-decimal/v/2.0.1
+npm frontend / is-fullwidth-code-point@3.0.0 | MIT | 372 | https://www.npmjs.com/package/is-fullwidth-code-point/v/3.0.0
+npm frontend / is-hexadecimal@2.0.1 | MIT | 394 | https://www.npmjs.com/package/is-hexadecimal/v/2.0.1
+npm frontend / is-plain-obj@4.1.0 | MIT | 413 | https://www.npmjs.com/package/is-plain-obj/v/4.1.0
+npm frontend / is-typed-array@1.1.15 | MIT | 442 | https://www.npmjs.com/package/is-typed-array/v/1.1.15
+npm frontend / is-unsafe@2.0.3 | MIT | 373 | https://www.npmjs.com/package/is-unsafe/v/2.0.3
+npm frontend / isarray@1.0.0 | MIT | 443 | https://www.npmjs.com/package/isarray/v/1.0.0
+npm frontend / isarray@2.0.5 | MIT | 444 | https://www.npmjs.com/package/isarray/v/2.0.5
+npm frontend / js-tokens@4.0.0 | MIT | 445 | https://www.npmjs.com/package/js-tokens/v/4.0.0
+npm frontend / jsbarcode@3.12.3 | MIT | 446 | https://www.npmjs.com/package/jsbarcode/v/3.12.3
+npm frontend / jspdf-autotable@3.8.1 | MIT | 447 | https://www.npmjs.com/package/jspdf-autotable/v/3.8.1
+npm frontend / jspdf@2.5.1 | MIT | 448 | https://www.npmjs.com/package/jspdf/v/2.5.1
+npm frontend / jszip@3.10.2 | (MIT OR GPL-3.0-or-later) | 449 | https://www.npmjs.com/package/jszip/v/3.10.2
+npm frontend / lie@3.3.0 | MIT | 450 | https://www.npmjs.com/package/lie/v/3.3.0
+npm frontend / locate-path@5.0.0 | MIT | 372 | https://www.npmjs.com/package/locate-path/v/5.0.0
+npm frontend / lodash@4.18.1 | MIT | 451 | https://www.npmjs.com/package/lodash/v/4.18.1
+npm frontend / longest-streak@3.1.0 | MIT | 452 | https://www.npmjs.com/package/longest-streak/v/3.1.0
+npm frontend / loose-envify@1.4.0 | MIT | 453 | https://www.npmjs.com/package/loose-envify/v/1.4.0
+npm frontend / lucide-react@0.294.0 | ISC | 454 | https://www.npmjs.com/package/lucide-react/v/0.294.0
 npm frontend / markdown-table@3.1.0 | MIT | 314 | https://www.npmjs.com/package/markdown-table/v/3.1.0
-npm frontend / marked@14.0.0 | MIT | 458 | https://www.npmjs.com/package/marked/v/14.0.0
-npm frontend / math-intrinsics@1.1.0 | MIT | 414 | https://www.npmjs.com/package/math-intrinsics/v/1.1.0
-npm frontend / md5.js@1.3.5 | MIT | 432 | https://www.npmjs.com/package/md5.js/v/1.3.5
-npm frontend / md5@2.3.0 | BSD-3-Clause | 459 | https://www.npmjs.com/package/md5/v/2.3.0
+npm frontend / marked@14.0.0 | MIT | 455 | https://www.npmjs.com/package/marked/v/14.0.0
+npm frontend / math-intrinsics@1.1.0 | MIT | 412 | https://www.npmjs.com/package/math-intrinsics/v/1.1.0
+npm frontend / md5.js@1.3.5 | MIT | 429 | https://www.npmjs.com/package/md5.js/v/1.3.5
+npm frontend / md5@2.3.0 | BSD-3-Clause | 456 | https://www.npmjs.com/package/md5/v/2.3.0
 npm frontend / mdast-util-find-and-replace@3.0.5 | MIT | 314 | https://www.npmjs.com/package/mdast-util-find-and-replace/v/3.0.5
 npm frontend / mdast-util-from-markdown@2.1.0 | MIT | 314 | https://www.npmjs.com/package/mdast-util-from-markdown/v/2.1.0
 npm frontend / mdast-util-gfm-autolink-literal@2.1.2 | MIT | 314 | https://www.npmjs.com/package/mdast-util-gfm-autolink-literal/v/2.1.2
@@ -823,22 +818,22 @@ npm frontend / mdast-util-gfm-strikethrough@2.0.1 | MIT | 314 | https://www.npmj
 npm frontend / mdast-util-gfm-table@2.0.1 | MIT | 314 | https://www.npmjs.com/package/mdast-util-gfm-table/v/2.0.1
 npm frontend / mdast-util-gfm-task-list-item@2.0.1 | MIT | 314 | https://www.npmjs.com/package/mdast-util-gfm-task-list-item/v/2.0.1
 npm frontend / mdast-util-gfm@3.1.0 | MIT | 314 | https://www.npmjs.com/package/mdast-util-gfm/v/3.1.0
-npm frontend / mdast-util-mdx-expression@2.0.1 | MIT | 416 | https://www.npmjs.com/package/mdast-util-mdx-expression/v/2.0.1
+npm frontend / mdast-util-mdx-expression@2.0.1 | MIT | 414 | https://www.npmjs.com/package/mdast-util-mdx-expression/v/2.0.1
 npm frontend / mdast-util-mdx-jsx@3.2.2 | MIT | 314 | https://www.npmjs.com/package/mdast-util-mdx-jsx/v/3.2.2
-npm frontend / mdast-util-mdxjs-esm@2.0.1 | MIT | 416 | https://www.npmjs.com/package/mdast-util-mdxjs-esm/v/2.0.1
-npm frontend / mdast-util-phrasing@4.1.0 | MIT | 460 | https://www.npmjs.com/package/mdast-util-phrasing/v/4.1.0
+npm frontend / mdast-util-mdxjs-esm@2.0.1 | MIT | 414 | https://www.npmjs.com/package/mdast-util-mdxjs-esm/v/2.0.1
+npm frontend / mdast-util-phrasing@4.1.0 | MIT | 457 | https://www.npmjs.com/package/mdast-util-phrasing/v/4.1.0
 npm frontend / mdast-util-to-hast@13.2.2 | MIT | 314 | https://www.npmjs.com/package/mdast-util-to-hast/v/13.2.2
 npm frontend / mdast-util-to-markdown@2.2.6 | MIT | 314 | https://www.npmjs.com/package/mdast-util-to-markdown/v/2.2.6
-npm frontend / mdast-util-to-string@4.0.0 | MIT | 378 | https://www.npmjs.com/package/mdast-util-to-string/v/4.0.0
-npm frontend / mdb-reader@3.2.2 | MIT | 461 | https://www.npmjs.com/package/mdb-reader/v/3.2.2
+npm frontend / mdast-util-to-string@4.0.0 | MIT | 377 | https://www.npmjs.com/package/mdast-util-to-string/v/4.0.0
+npm frontend / mdb-reader@3.2.2 | MIT | 458 | https://www.npmjs.com/package/mdb-reader/v/3.2.2
 npm frontend / micromark-core-commonmark@2.0.4 | MIT | 314 | https://www.npmjs.com/package/micromark-core-commonmark/v/2.0.4
-npm frontend / micromark-extension-gfm-autolink-literal@2.1.0 | MIT | 416 | https://www.npmjs.com/package/micromark-extension-gfm-autolink-literal/v/2.1.0
-npm frontend / micromark-extension-gfm-footnote@2.1.0 | MIT | 462 | https://www.npmjs.com/package/micromark-extension-gfm-footnote/v/2.1.0
-npm frontend / micromark-extension-gfm-strikethrough@2.1.0 | MIT | 416 | https://www.npmjs.com/package/micromark-extension-gfm-strikethrough/v/2.1.0
+npm frontend / micromark-extension-gfm-autolink-literal@2.1.0 | MIT | 414 | https://www.npmjs.com/package/micromark-extension-gfm-autolink-literal/v/2.1.0
+npm frontend / micromark-extension-gfm-footnote@2.1.0 | MIT | 459 | https://www.npmjs.com/package/micromark-extension-gfm-footnote/v/2.1.0
+npm frontend / micromark-extension-gfm-strikethrough@2.1.0 | MIT | 414 | https://www.npmjs.com/package/micromark-extension-gfm-strikethrough/v/2.1.0
 npm frontend / micromark-extension-gfm-table@2.1.2 | MIT | 314 | https://www.npmjs.com/package/micromark-extension-gfm-table/v/2.1.2
-npm frontend / micromark-extension-gfm-tagfilter@2.0.0 | MIT | 416 | https://www.npmjs.com/package/micromark-extension-gfm-tagfilter/v/2.0.0
-npm frontend / micromark-extension-gfm-task-list-item@2.1.0 | MIT | 416 | https://www.npmjs.com/package/micromark-extension-gfm-task-list-item/v/2.1.0
-npm frontend / micromark-extension-gfm@3.0.0 | MIT | 416 | https://www.npmjs.com/package/micromark-extension-gfm/v/3.0.0
+npm frontend / micromark-extension-gfm-tagfilter@2.0.0 | MIT | 414 | https://www.npmjs.com/package/micromark-extension-gfm-tagfilter/v/2.0.0
+npm frontend / micromark-extension-gfm-task-list-item@2.1.0 | MIT | 414 | https://www.npmjs.com/package/micromark-extension-gfm-task-list-item/v/2.1.0
+npm frontend / micromark-extension-gfm@3.0.0 | MIT | 414 | https://www.npmjs.com/package/micromark-extension-gfm/v/3.0.0
 npm frontend / micromark-factory-destination@2.0.1 | MIT | 314 | https://www.npmjs.com/package/micromark-factory-destination/v/2.0.1
 npm frontend / micromark-factory-label@2.0.1 | MIT | 314 | https://www.npmjs.com/package/micromark-factory-label/v/2.0.1
 npm frontend / micromark-factory-space@2.1.0 | MIT | 314 | https://www.npmjs.com/package/micromark-factory-space/v/2.1.0
@@ -860,94 +855,91 @@ npm frontend / micromark-util-subtokenize@2.1.0 | MIT | 314 | https://www.npmjs.
 npm frontend / micromark-util-symbol@2.0.1 | MIT | 314 | https://www.npmjs.com/package/micromark-util-symbol/v/2.0.1
 npm frontend / micromark-util-types@2.0.3 | MIT | 314 | https://www.npmjs.com/package/micromark-util-types/v/2.0.3
 npm frontend / micromark@4.0.3 | MIT | 314 | https://www.npmjs.com/package/micromark/v/4.0.3
-npm frontend / monaco-editor@0.58.0 | MIT | 463, 464 | https://www.npmjs.com/package/monaco-editor/v/0.58.0
-npm frontend / ms@2.1.3 | MIT | 465 | https://www.npmjs.com/package/ms/v/2.1.3
-npm frontend / object-assign@4.1.1 | MIT | 405 | https://www.npmjs.com/package/object-assign/v/4.1.1
-npm frontend / p-limit@2.3.0 | MIT | 373 | https://www.npmjs.com/package/p-limit/v/2.3.0
-npm frontend / p-locate@4.1.0 | MIT | 373 | https://www.npmjs.com/package/p-locate/v/4.1.0
-npm frontend / p-try@2.2.0 | MIT | 373 | https://www.npmjs.com/package/p-try/v/2.2.0
-npm frontend / pako@1.0.11 | (MIT AND Zlib) | 466 | https://www.npmjs.com/package/pako/v/1.0.11
-npm frontend / pako@2.2.0 | (MIT AND Zlib) | 466 | https://www.npmjs.com/package/pako/v/2.2.0
-npm frontend / parse-entities@4.0.2 | MIT | 467 | https://www.npmjs.com/package/parse-entities/v/4.0.2
-npm frontend / path-exists@4.0.0 | MIT | 373 | https://www.npmjs.com/package/path-exists/v/4.0.0
-npm frontend / path-expression-matcher@1.6.2 | MIT | 468 | https://www.npmjs.com/package/path-expression-matcher/v/1.6.2
-npm frontend / performance-now@2.1.0 | MIT | 469 | https://www.npmjs.com/package/performance-now/v/2.1.0
-npm frontend / pngjs@5.0.0 | MIT | 470 | https://www.npmjs.com/package/pngjs/v/5.0.0
-npm frontend / possible-typed-array-names@1.1.0 | MIT | 386 | https://www.npmjs.com/package/possible-typed-array-names/v/1.1.0
-npm frontend / process-nextick-args@2.0.1 | MIT | 471 | https://www.npmjs.com/package/process-nextick-args/v/2.0.1
-npm frontend / prop-types@15.8.1 | MIT | 472 | https://www.npmjs.com/package/prop-types/v/15.8.1
-npm frontend / property-information@7.2.0 | MIT | 467 | https://www.npmjs.com/package/property-information/v/7.2.0
-npm frontend / qrcode@1.5.4 | MIT | 473 | https://www.npmjs.com/package/qrcode/v/1.5.4
-npm frontend / raf@3.4.1 | MIT | 474 | https://www.npmjs.com/package/raf/v/3.4.1
-npm frontend / react-dom@18.3.1 | MIT | 475 | https://www.npmjs.com/package/react-dom/v/18.3.1
-npm frontend / react-i18next@14.0.5 | MIT | 437 | https://www.npmjs.com/package/react-i18next/v/14.0.5
-npm frontend / react-is@16.13.1 | MIT | 475 | https://www.npmjs.com/package/react-is/v/16.13.1
-npm frontend / react-markdown@10.1.0 | MIT | 476 | https://www.npmjs.com/package/react-markdown/v/10.1.0
-npm frontend / react-smooth@4.0.4 | MIT | 477 | https://www.npmjs.com/package/react-smooth/v/4.0.4
-npm frontend / react-transition-group@4.4.5 | BSD-3-Clause | 478 | https://www.npmjs.com/package/react-transition-group/v/4.4.5
-npm frontend / react@18.3.1 | MIT | 475 | https://www.npmjs.com/package/react/v/18.3.1
-npm frontend / readable-stream@2.3.8 | MIT | 479 | https://www.npmjs.com/package/readable-stream/v/2.3.8
-npm frontend / recharts-scale@0.4.5 | MIT | 480 | https://www.npmjs.com/package/recharts-scale/v/0.4.5
-npm frontend / recharts@2.12.7 | MIT | 481 | https://www.npmjs.com/package/recharts/v/2.12.7
-npm frontend / regenerator-runtime@0.13.11 | MIT | 482 | https://www.npmjs.com/package/regenerator-runtime/v/0.13.11
+npm frontend / monaco-editor@0.58.0 | MIT | 460, 461 | https://www.npmjs.com/package/monaco-editor/v/0.58.0
+npm frontend / ms@2.1.3 | MIT | 462 | https://www.npmjs.com/package/ms/v/2.1.3
+npm frontend / object-assign@4.1.1 | MIT | 403 | https://www.npmjs.com/package/object-assign/v/4.1.1
+npm frontend / p-limit@2.3.0 | MIT | 372 | https://www.npmjs.com/package/p-limit/v/2.3.0
+npm frontend / p-locate@4.1.0 | MIT | 372 | https://www.npmjs.com/package/p-locate/v/4.1.0
+npm frontend / p-try@2.2.0 | MIT | 372 | https://www.npmjs.com/package/p-try/v/2.2.0
+npm frontend / pako@1.0.11 | (MIT AND Zlib) | 463 | https://www.npmjs.com/package/pako/v/1.0.11
+npm frontend / pako@2.2.0 | (MIT AND Zlib) | 463 | https://www.npmjs.com/package/pako/v/2.2.0
+npm frontend / parse-entities@4.0.2 | MIT | 464 | https://www.npmjs.com/package/parse-entities/v/4.0.2
+npm frontend / path-exists@4.0.0 | MIT | 372 | https://www.npmjs.com/package/path-exists/v/4.0.0
+npm frontend / path-expression-matcher@1.6.2 | MIT | 465 | https://www.npmjs.com/package/path-expression-matcher/v/1.6.2
+npm frontend / performance-now@2.1.0 | MIT | 466 | https://www.npmjs.com/package/performance-now/v/2.1.0
+npm frontend / pngjs@5.0.0 | MIT | 467 | https://www.npmjs.com/package/pngjs/v/5.0.0
+npm frontend / possible-typed-array-names@1.1.0 | MIT | 385 | https://www.npmjs.com/package/possible-typed-array-names/v/1.1.0
+npm frontend / process-nextick-args@2.0.1 | MIT | 468 | https://www.npmjs.com/package/process-nextick-args/v/2.0.1
+npm frontend / prop-types@15.8.1 | MIT | 469 | https://www.npmjs.com/package/prop-types/v/15.8.1
+npm frontend / property-information@7.2.0 | MIT | 464 | https://www.npmjs.com/package/property-information/v/7.2.0
+npm frontend / qrcode@1.5.4 | MIT | 470 | https://www.npmjs.com/package/qrcode/v/1.5.4
+npm frontend / raf@3.4.1 | MIT | 471 | https://www.npmjs.com/package/raf/v/3.4.1
+npm frontend / react-dom@18.3.1 | MIT | 472 | https://www.npmjs.com/package/react-dom/v/18.3.1
+npm frontend / react-i18next@14.0.5 | MIT | 434 | https://www.npmjs.com/package/react-i18next/v/14.0.5
+npm frontend / react-is@16.13.1 | MIT | 472 | https://www.npmjs.com/package/react-is/v/16.13.1
+npm frontend / react-markdown@10.1.0 | MIT | 473 | https://www.npmjs.com/package/react-markdown/v/10.1.0
+npm frontend / react-smooth@4.0.4 | MIT | 474 | https://www.npmjs.com/package/react-smooth/v/4.0.4
+npm frontend / react-transition-group@4.4.5 | BSD-3-Clause | 475 | https://www.npmjs.com/package/react-transition-group/v/4.4.5
+npm frontend / react@18.3.1 | MIT | 472 | https://www.npmjs.com/package/react/v/18.3.1
+npm frontend / readable-stream@2.3.8 | MIT | 476 | https://www.npmjs.com/package/readable-stream/v/2.3.8
+npm frontend / recharts-scale@0.4.5 | MIT | 477 | https://www.npmjs.com/package/recharts-scale/v/0.4.5
+npm frontend / recharts@2.12.7 | MIT | 478 | https://www.npmjs.com/package/recharts/v/2.12.7
+npm frontend / regenerator-runtime@0.13.11 | MIT | 479 | https://www.npmjs.com/package/regenerator-runtime/v/0.13.11
 npm frontend / remark-gfm@4.0.1 | MIT | 314 | https://www.npmjs.com/package/remark-gfm/v/4.0.1
-npm frontend / remark-parse@11.0.0 | MIT | 483 | https://www.npmjs.com/package/remark-parse/v/11.0.0
+npm frontend / remark-parse@11.0.0 | MIT | 480 | https://www.npmjs.com/package/remark-parse/v/11.0.0
 npm frontend / remark-rehype@11.1.2 | MIT | 314 | https://www.npmjs.com/package/remark-rehype/v/11.1.2
-npm frontend / remark-stringify@11.0.0 | MIT | 483 | https://www.npmjs.com/package/remark-stringify/v/11.0.0
-npm frontend / require-directory@2.1.1 | MIT | 484 | https://www.npmjs.com/package/require-directory/v/2.1.1
-npm frontend / require-main-filename@2.0.0 | ISC | 485 | https://www.npmjs.com/package/require-main-filename/v/2.0.0
-npm frontend / rgbcolor@1.0.1 | MIT OR SEE LICENSE IN FEEL-FREE.md | 486, 487 | https://www.npmjs.com/package/rgbcolor/v/1.0.1
-npm frontend / ripemd160@2.0.3 | MIT | 488 | https://www.npmjs.com/package/ripemd160/v/2.0.3
-npm frontend / safe-buffer@5.1.2 | MIT | 444 | https://www.npmjs.com/package/safe-buffer/v/5.1.2
-npm frontend / safe-buffer@5.2.1 | MIT | 444 | https://www.npmjs.com/package/safe-buffer/v/5.2.1
-npm frontend / scheduler@0.23.2 | MIT | 475 | https://www.npmjs.com/package/scheduler/v/0.23.2
-npm frontend / set-blocking@2.0.0 | ISC | 485 | https://www.npmjs.com/package/set-blocking/v/2.0.0
-npm frontend / set-function-length@1.2.2 | MIT | 433 | https://www.npmjs.com/package/set-function-length/v/1.2.2
-npm frontend / setimmediate@1.0.5 | MIT | 489 | https://www.npmjs.com/package/setimmediate/v/1.0.5
-npm frontend / sha.js@2.4.12 | (MIT AND BSD-3-Clause) | 490 | https://www.npmjs.com/package/sha.js/v/2.4.12
-npm frontend / space-separated-tokens@2.0.2 | MIT | 396 | https://www.npmjs.com/package/space-separated-tokens/v/2.0.2
-npm frontend / sql.js@1.10.2 | MIT | 491, 492 | https://www.npmjs.com/package/sql.js/v/1.10.2
-npm frontend / ssf@0.11.2 | Apache-2.0 | 389 | https://www.npmjs.com/package/ssf/v/0.11.2
-npm frontend / stackblur-canvas@2.7.0 | MIT | 493 | https://www.npmjs.com/package/stackblur-canvas/v/2.7.0
-npm frontend / state-local@1.0.7 | MIT | 494 | https://www.npmjs.com/package/state-local/v/1.0.7
-npm frontend / string-width@4.2.3 | MIT | 373 | https://www.npmjs.com/package/string-width/v/4.2.3
-npm frontend / string_decoder@1.1.1 | MIT | 479 | https://www.npmjs.com/package/string_decoder/v/1.1.1
-npm frontend / stringify-entities@4.0.5 | MIT | 467 | https://www.npmjs.com/package/stringify-entities/v/4.0.5
-npm frontend / strip-ansi@6.0.1 | MIT | 373 | https://www.npmjs.com/package/strip-ansi/v/6.0.1
-npm frontend / strnum@2.5.1 | MIT | 495 | https://www.npmjs.com/package/strnum/v/2.5.1
-npm frontend / style-to-object@2.0.2 | MIT | 496 | https://www.npmjs.com/package/style-to-object/v/2.0.2
-npm frontend / svg-pathdata@6.0.3 | MIT | 497 | https://www.npmjs.com/package/svg-pathdata/v/6.0.3
-npm frontend / text-segmentation@1.0.3 | MIT | 498 | https://www.npmjs.com/package/text-segmentation/v/1.0.3
-npm frontend / tiny-invariant@1.3.3 | MIT | 499 | https://www.npmjs.com/package/tiny-invariant/v/1.3.3
+npm frontend / remark-stringify@11.0.0 | MIT | 480 | https://www.npmjs.com/package/remark-stringify/v/11.0.0
+npm frontend / require-directory@2.1.1 | MIT | 481 | https://www.npmjs.com/package/require-directory/v/2.1.1
+npm frontend / require-main-filename@2.0.0 | ISC | 482 | https://www.npmjs.com/package/require-main-filename/v/2.0.0
+npm frontend / rgbcolor@1.0.1 | MIT OR SEE LICENSE IN FEEL-FREE.md | 483, 484 | https://www.npmjs.com/package/rgbcolor/v/1.0.1
+npm frontend / ripemd160@2.0.3 | MIT | 485 | https://www.npmjs.com/package/ripemd160/v/2.0.3
+npm frontend / safe-buffer@5.1.2 | MIT | 441 | https://www.npmjs.com/package/safe-buffer/v/5.1.2
+npm frontend / safe-buffer@5.2.1 | MIT | 441 | https://www.npmjs.com/package/safe-buffer/v/5.2.1
+npm frontend / scheduler@0.23.2 | MIT | 472 | https://www.npmjs.com/package/scheduler/v/0.23.2
+npm frontend / set-blocking@2.0.0 | ISC | 482 | https://www.npmjs.com/package/set-blocking/v/2.0.0
+npm frontend / set-function-length@1.2.2 | MIT | 430 | https://www.npmjs.com/package/set-function-length/v/1.2.2
+npm frontend / setimmediate@1.0.5 | MIT | 486 | https://www.npmjs.com/package/setimmediate/v/1.0.5
+npm frontend / sha.js@2.4.12 | (MIT AND BSD-3-Clause) | 487 | https://www.npmjs.com/package/sha.js/v/2.4.12
+npm frontend / space-separated-tokens@2.0.2 | MIT | 394 | https://www.npmjs.com/package/space-separated-tokens/v/2.0.2
+npm frontend / sql.js@1.10.2 | MIT | 488, 489 | https://www.npmjs.com/package/sql.js/v/1.10.2
+npm frontend / stackblur-canvas@2.7.0 | MIT | 490 | https://www.npmjs.com/package/stackblur-canvas/v/2.7.0
+npm frontend / state-local@1.0.7 | MIT | 491 | https://www.npmjs.com/package/state-local/v/1.0.7
+npm frontend / string-width@4.2.3 | MIT | 372 | https://www.npmjs.com/package/string-width/v/4.2.3
+npm frontend / string_decoder@1.1.1 | MIT | 476 | https://www.npmjs.com/package/string_decoder/v/1.1.1
+npm frontend / stringify-entities@4.0.5 | MIT | 464 | https://www.npmjs.com/package/stringify-entities/v/4.0.5
+npm frontend / strip-ansi@6.0.1 | MIT | 372 | https://www.npmjs.com/package/strip-ansi/v/6.0.1
+npm frontend / strnum@2.5.1 | MIT | 492 | https://www.npmjs.com/package/strnum/v/2.5.1
+npm frontend / style-to-object@2.0.2 | MIT | 493 | https://www.npmjs.com/package/style-to-object/v/2.0.2
+npm frontend / svg-pathdata@6.0.3 | MIT | 494 | https://www.npmjs.com/package/svg-pathdata/v/6.0.3
+npm frontend / text-segmentation@1.0.3 | MIT | 495 | https://www.npmjs.com/package/text-segmentation/v/1.0.3
+npm frontend / tiny-invariant@1.3.3 | MIT | 496 | https://www.npmjs.com/package/tiny-invariant/v/1.3.3
 npm frontend / to-buffer@1.2.2 | MIT | 365 | https://www.npmjs.com/package/to-buffer/v/1.2.2
-npm frontend / trim-lines@3.0.1 | MIT | 455 | https://www.npmjs.com/package/trim-lines/v/3.0.1
-npm frontend / trough@2.2.0 | MIT | 500 | https://www.npmjs.com/package/trough/v/2.2.0
-npm frontend / typed-array-buffer@1.0.3 | MIT | 407 | https://www.npmjs.com/package/typed-array-buffer/v/1.0.3
-npm frontend / unified@11.0.5 | MIT | 501 | https://www.npmjs.com/package/unified/v/11.0.5
-npm frontend / unist-util-is@6.0.1 | MIT | 502 | https://www.npmjs.com/package/unist-util-is/v/6.0.1
-npm frontend / unist-util-position@5.0.0 | MIT | 378 | https://www.npmjs.com/package/unist-util-position/v/5.0.0
-npm frontend / unist-util-stringify-position@4.0.0 | MIT | 396 | https://www.npmjs.com/package/unist-util-stringify-position/v/4.0.0
+npm frontend / trim-lines@3.0.1 | MIT | 452 | https://www.npmjs.com/package/trim-lines/v/3.0.1
+npm frontend / trough@2.2.0 | MIT | 497 | https://www.npmjs.com/package/trough/v/2.2.0
+npm frontend / typed-array-buffer@1.0.3 | MIT | 405 | https://www.npmjs.com/package/typed-array-buffer/v/1.0.3
+npm frontend / unified@11.0.5 | MIT | 498 | https://www.npmjs.com/package/unified/v/11.0.5
+npm frontend / unist-util-is@6.0.1 | MIT | 499 | https://www.npmjs.com/package/unist-util-is/v/6.0.1
+npm frontend / unist-util-position@5.0.0 | MIT | 377 | https://www.npmjs.com/package/unist-util-position/v/5.0.0
+npm frontend / unist-util-stringify-position@4.0.0 | MIT | 394 | https://www.npmjs.com/package/unist-util-stringify-position/v/4.0.0
 npm frontend / unist-util-visit-parents@6.1.0 | MIT | 314 | https://www.npmjs.com/package/unist-util-visit-parents/v/6.1.0
 npm frontend / unist-util-visit@5.2.0 | MIT | 314 | https://www.npmjs.com/package/unist-util-visit/v/5.2.0
-npm frontend / use-sync-external-store@1.2.0 | MIT | 475 | https://www.npmjs.com/package/use-sync-external-store/v/1.2.0
-npm frontend / util-deprecate@1.0.2 | MIT | 503 | https://www.npmjs.com/package/util-deprecate/v/1.0.2
-npm frontend / utrie@1.0.2 | MIT | 498 | https://www.npmjs.com/package/utrie/v/1.0.2
+npm frontend / use-sync-external-store@1.2.0 | MIT | 472 | https://www.npmjs.com/package/use-sync-external-store/v/1.2.0
+npm frontend / util-deprecate@1.0.2 | MIT | 500 | https://www.npmjs.com/package/util-deprecate/v/1.0.2
+npm frontend / utrie@1.0.2 | MIT | 495 | https://www.npmjs.com/package/utrie/v/1.0.2
 npm frontend / vfile-message@4.0.4 | MIT | 314 | https://www.npmjs.com/package/vfile-message/v/4.0.4
-npm frontend / vfile@6.0.3 | MIT | 501 | https://www.npmjs.com/package/vfile/v/6.0.3
-npm frontend / victory-vendor@36.9.2 | MIT AND ISC | 504, 505, 506, 507, 508, 443 | https://www.npmjs.com/package/victory-vendor/v/36.9.2
-npm frontend / void-elements@3.1.0 | MIT | 509 | https://www.npmjs.com/package/void-elements/v/3.1.0
-npm frontend / which-module@2.0.1 | ISC | 510 | https://www.npmjs.com/package/which-module/v/2.0.1
-npm frontend / which-typed-array@1.1.24 | MIT | 445 | https://www.npmjs.com/package/which-typed-array/v/1.1.24
-npm frontend / wmf@1.0.2 | Apache-2.0 | 511 | https://www.npmjs.com/package/wmf/v/1.0.2
-npm frontend / word@0.3.0 | Apache-2.0 | 511 | https://www.npmjs.com/package/word/v/0.3.0
-npm frontend / wrap-ansi@6.2.0 | MIT | 373 | https://www.npmjs.com/package/wrap-ansi/v/6.2.0
-npm frontend / xlsx@0.18.5 | Apache-2.0 | 512 | https://www.npmjs.com/package/xlsx/v/0.18.5
-npm frontend / xml-naming@0.3.1 | MIT | 374 | https://www.npmjs.com/package/xml-naming/v/0.3.1
-npm frontend / y18n@4.0.3 | ISC | 513 | https://www.npmjs.com/package/y18n/v/4.0.3
-npm frontend / yargs-parser@18.1.3 | ISC | 485 | https://www.npmjs.com/package/yargs-parser/v/18.1.3
-npm frontend / yargs@15.4.1 | MIT | 514 | https://www.npmjs.com/package/yargs/v/15.4.1
-npm frontend / zustand@4.5.0 | MIT | 515 | https://www.npmjs.com/package/zustand/v/4.5.0
-npm frontend / zwitch@2.0.4 | MIT | 396 | https://www.npmjs.com/package/zwitch/v/2.0.4
+npm frontend / vfile@6.0.3 | MIT | 498 | https://www.npmjs.com/package/vfile/v/6.0.3
+npm frontend / victory-vendor@36.9.2 | MIT AND ISC | 501, 502, 503, 504, 505, 440 | https://www.npmjs.com/package/victory-vendor/v/36.9.2
+npm frontend / void-elements@3.1.0 | MIT | 506 | https://www.npmjs.com/package/void-elements/v/3.1.0
+npm frontend / which-module@2.0.1 | ISC | 507 | https://www.npmjs.com/package/which-module/v/2.0.1
+npm frontend / which-typed-array@1.1.24 | MIT | 442 | https://www.npmjs.com/package/which-typed-array/v/1.1.24
+npm frontend / wrap-ansi@6.2.0 | MIT | 372 | https://www.npmjs.com/package/wrap-ansi/v/6.2.0
+npm frontend / xlsx@0.20.3 | Apache-2.0 | 508 | https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+npm frontend / xml-naming@0.3.1 | MIT | 373 | https://www.npmjs.com/package/xml-naming/v/0.3.1
+npm frontend / y18n@4.0.3 | ISC | 509 | https://www.npmjs.com/package/y18n/v/4.0.3
+npm frontend / yargs-parser@18.1.3 | ISC | 482 | https://www.npmjs.com/package/yargs-parser/v/18.1.3
+npm frontend / yargs@15.4.1 | MIT | 510 | https://www.npmjs.com/package/yargs/v/15.4.1
+npm frontend / zustand@4.5.0 | MIT | 511 | https://www.npmjs.com/package/zustand/v/4.5.0
+npm frontend / zwitch@2.0.4 | MIT | 394 | https://www.npmjs.com/package/zwitch/v/2.0.4
 
 ========== 1 ==========
 Cargo / adler2@2.0.1 / LICENSE-0BSD
@@ -27683,212 +27675,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========== 372 ==========
-npm frontend / adler-32@1.3.1 / LICENSE
-npm frontend / crc-32@1.2.2 / LICENSE
-
-Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
-
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
-   1. Definitions.
-
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
-
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
-
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
-
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
-
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
-
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
-
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
-
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
-
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "{}"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright (C) 2014-present   SheetJS LLC
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-
-========== 373 ==========
 npm frontend / ansi-regex@5.0.1 / license
 npm frontend / ansi-styles@4.3.0 / license
 npm frontend / camelcase@5.3.1 / license
@@ -27913,7 +27699,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 374 ==========
+========== 373 ==========
 npm frontend / anynum@1.0.1 / LICENSE
 npm frontend / fast-xml-builder@1.3.2 / LICENSE
 npm frontend / is-unsafe@2.0.3 / LICENSE
@@ -27941,7 +27727,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 375 ==========
+========== 374 ==========
 npm frontend / atob@2.1.2 / LICENSE
 
 At your option you may choose either of the following licenses:
@@ -28175,7 +27961,7 @@ SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-========== 376 ==========
+========== 375 ==========
 npm frontend / atob@2.1.2 / LICENSE.DOCS
 npm frontend / btoa@1.2.1 / LICENSE.DOCS
 
@@ -28499,7 +28285,7 @@ Creative Commons Notice
 
     Creative Commons may be contacted at http://creativecommons.org/.
 
-========== 377 ==========
+========== 376 ==========
 npm frontend / available-typed-arrays@1.0.7 / LICENSE
 
 MIT License
@@ -28524,7 +28310,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 378 ==========
+========== 377 ==========
 npm frontend / bail@2.0.2 / license
 npm frontend / ccount@2.0.1 / license
 npm frontend / character-entities-html4@2.1.0 / license
@@ -28557,7 +28343,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 379 ==========
+========== 378 ==========
 npm frontend / base64-arraybuffer@1.0.2 / LICENSE
 npm frontend / html2canvas@1.4.1 / LICENSE
 
@@ -28584,7 +28370,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
-========== 380 ==========
+========== 379 ==========
 npm frontend / base64-js@1.5.1 / LICENSE
 
 The MIT License (MIT)
@@ -28609,7 +28395,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 381 ==========
+========== 380 ==========
 npm frontend / browserify-aes@1.2.0 / LICENSE
 
 The MIT License (MIT)
@@ -28634,7 +28420,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 382 ==========
+========== 381 ==========
 npm frontend / btoa@1.2.1 / LICENSE
 
 Apache License
@@ -28829,7 +28615,7 @@ third-party archives.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-========== 383 ==========
+========== 382 ==========
 npm frontend / buffer-xor@1.0.3 / LICENSE
 
 The MIT License (MIT)
@@ -28854,7 +28640,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 384 ==========
+========== 383 ==========
 npm frontend / buffer@6.0.3 / AUTHORS.md
 
 # Authors
@@ -28931,7 +28717,7 @@ npm frontend / buffer@6.0.3 / AUTHORS.md
 
 #### Generated by bin/update-authors.sh.
 
-========== 385 ==========
+========== 384 ==========
 npm frontend / buffer@6.0.3 / LICENSE
 
 The MIT License (MIT)
@@ -28956,7 +28742,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 386 ==========
+========== 385 ==========
 npm frontend / call-bind-apply-helpers@1.0.2 / LICENSE
 npm frontend / call-bound@1.0.4 / LICENSE
 npm frontend / es-define-property@1.0.1 / LICENSE
@@ -28986,7 +28772,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 387 ==========
+========== 386 ==========
 npm frontend / call-bind@1.0.9 / LICENSE
 npm frontend / get-intrinsic@1.3.0 / LICENSE
 
@@ -29012,7 +28798,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 388 ==========
+========== 387 ==========
 npm frontend / canvg@3.0.11 / LICENSE
 
 The MIT License (MIT)
@@ -29037,215 +28823,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 389 ==========
-npm frontend / cfb@1.2.2 / LICENSE
-npm frontend / cfb@1.2.2 / dist/LICENSE
-npm frontend / codepage@1.15.0 / LICENSE
-npm frontend / ssf@0.11.2 / LICENSE
-
-Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
-
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
-   1. Definitions.
-
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
-
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
-
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
-
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
-
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
-
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
-
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
-
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
-
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "{}"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright (C) 2013-present   SheetJS LLC
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-
-========== 390 ==========
+========== 388 ==========
 npm frontend / charenc@0.0.2 / LICENSE.mkd
 npm frontend / crypt@0.0.2 / LICENSE.mkd
 
@@ -29277,7 +28855,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== 391 ==========
+========== 389 ==========
 npm frontend / cipher-base@1.0.7 / LICENSE
 npm frontend / create-hash@1.2.0 / LICENSE
 npm frontend / evp_bytestokey@1.0.3 / LICENSE
@@ -29304,7 +28882,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 392 ==========
+========== 390 ==========
 npm frontend / classcat@5.0.5 / LICENSE.md
 
 Copyright © Jorge Bucaran <<https://jorgebucaran.com>>
@@ -29315,7 +28893,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 393 ==========
+========== 391 ==========
 npm frontend / cliui@6.0.0 / LICENSE.txt
 
 Copyright (c) 2015, Contributors
@@ -29333,7 +28911,7 @@ OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
 WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
 ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-========== 394 ==========
+========== 392 ==========
 npm frontend / color-convert@2.0.1 / LICENSE
 
 Copyright (c) 2011-2016 Heather Arthur <fayearthur@gmail.com>
@@ -29357,7 +28935,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 395 ==========
+========== 393 ==========
 npm frontend / color-name@1.1.4 / LICENSE
 
 The MIT License (MIT)
@@ -29369,7 +28947,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 396 ==========
+========== 394 ==========
 npm frontend / comma-separated-tokens@2.0.3 / license
 npm frontend / hast-util-whitespace@3.0.0 / license
 npm frontend / is-alphabetical@2.0.1 / license
@@ -29403,7 +28981,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 397 ==========
+========== 395 ==========
 npm frontend / core-js@3.52.0 / LICENSE
 
 Copyright (c) 2013–2025 Denis Pushkarev (zloirock.ru)
@@ -29427,7 +29005,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 398 ==========
+========== 396 ==========
 npm frontend / core-util-is@1.0.3 / LICENSE
 
 Copyright Node.js contributors. All rights reserved.
@@ -29450,7 +29028,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 
-========== 399 ==========
+========== 397 ==========
 npm frontend / css-line-break@2.1.0 / LICENSE
 
 Copyright (c) 2017 Niklas von Hertzen
@@ -29476,7 +29054,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
-========== 400 ==========
+========== 398 ==========
 npm frontend / csstype@3.2.4 / LICENSE
 
 Copyright (c) 2017-2018 Fredrik Nicol
@@ -29499,7 +29077,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 401 ==========
+========== 399 ==========
 npm frontend / d3-array@3.2.5 / LICENSE
 npm frontend / d3-color@3.1.1 / LICENSE
 npm frontend / d3-dispatch@3.0.2 / LICENSE
@@ -29529,7 +29107,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 402 ==========
+========== 400 ==========
 npm frontend / d3-ease@3.0.2 / LICENSE
 
 Copyright 2010-2026 Mike Bostock
@@ -29561,7 +29139,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== 403 ==========
+========== 401 ==========
 npm frontend / d3-path@3.1.1 / LICENSE
 
 Copyright 2015-2026 Mike Bostock
@@ -29578,7 +29156,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 404 ==========
+========== 402 ==========
 npm frontend / debug@4.4.3 / LICENSE
 
 (The MIT License)
@@ -29601,7 +29179,7 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMA
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 405 ==========
+========== 403 ==========
 npm frontend / decamelize@1.2.0 / license
 npm frontend / object-assign@4.1.1 / license
 
@@ -29627,7 +29205,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 406 ==========
+========== 404 ==========
 npm frontend / decimal.js-light@2.5.1 / LICENCE.md
 
 The MIT Expat Licence.
@@ -29653,7 +29231,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 407 ==========
+========== 405 ==========
 npm frontend / define-data-property@1.1.4 / LICENSE
 npm frontend / typed-array-buffer@1.0.3 / LICENSE
 
@@ -29679,7 +29257,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 408 ==========
+========== 406 ==========
 npm frontend / dequal@2.0.3 / license
 
 The MIT License (MIT)
@@ -29704,7 +29282,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 409 ==========
+========== 407 ==========
 npm frontend / devlop@1.1.0 / license
 
 (The MIT License)
@@ -29730,7 +29308,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 410 ==========
+========== 408 ==========
 npm frontend / dijkstrajs@1.0.3 / LICENSE.md
 
 ```
@@ -29753,7 +29331,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-========== 411 ==========
+========== 409 ==========
 npm frontend / dom-helpers@5.2.1 / LICENSE
 
 The MIT License (MIT)
@@ -29778,7 +29356,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 412 ==========
+========== 410 ==========
 npm frontend / dompurify@2.5.9 / LICENSE
 
 DOMPurify
@@ -30349,12 +29927,12 @@ Exhibit B - “Incompatible With Secondary Licenses” Notice
       With Secondary Licenses”, as defined by
       the Mozilla Public License, v. 2.0.
 
-========== 413 ==========
+========== 411 ==========
 npm frontend / dompurify@3.4.17 / src/license_header
 
 /*! @license DOMPurify VERSION | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/VERSION/LICENSE */
 
-========== 414 ==========
+========== 412 ==========
 npm frontend / dunder-proto@1.0.1 / LICENSE
 npm frontend / math-intrinsics@1.1.0 / LICENSE
 
@@ -30380,7 +29958,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 415 ==========
+========== 413 ==========
 npm frontend / escape-string-regexp@5.0.0 / license
 npm frontend / is-plain-obj@4.1.0 / license
 
@@ -30394,7 +29972,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 416 ==========
+========== 414 ==========
 npm frontend / estree-util-is-identifier-name@3.0.0 / license
 npm frontend / mdast-util-mdx-expression@2.0.1 / license
 npm frontend / mdast-util-mdxjs-esm@2.0.1 / license
@@ -30427,7 +30005,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 417 ==========
+========== 415 ==========
 npm frontend / eventemitter3@4.0.7 / LICENSE
 
 The MIT License (MIT)
@@ -30452,7 +30030,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 418 ==========
+========== 416 ==========
 npm frontend / events@3.3.0 / LICENSE
 
 MIT
@@ -30478,7 +30056,7 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 419 ==========
+========== 417 ==========
 npm frontend / extend@3.0.2 / LICENSE
 
 The MIT License (MIT)
@@ -30504,7 +30082,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 420 ==========
+========== 418 ==========
 npm frontend / fast-equals@5.4.8 / LICENSE
 
 MIT License
@@ -30529,7 +30107,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 421 ==========
+========== 419 ==========
 npm frontend / fast-xml-parser@5.12.1 / LICENSE
 
 MIT License
@@ -30554,7 +30132,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 422 ==========
+========== 420 ==========
 npm frontend / fflate@0.4.9 / LICENSE
 
 MIT License
@@ -30579,7 +30157,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 423 ==========
+========== 421 ==========
 npm frontend / for-each@0.3.5 / LICENSE
 
 The MIT License (MIT)
@@ -30604,25 +30182,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 424 ==========
-npm frontend / frac@1.1.2 / LICENSE
-npm frontend / frac@1.1.2 / dist/LICENSE
-
-Copyright (C) 2012-present   SheetJS
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-
-========== 425 ==========
+========== 422 ==========
 npm frontend / function-bind@1.1.2 / LICENSE
 
 Copyright (c) 2013 Raynos.
@@ -30645,7 +30205,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 426 ==========
+========== 423 ==========
 npm frontend / get-caller-file@2.0.5 / LICENSE.md
 
 ISC License (ISC)
@@ -30655,7 +30215,7 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-========== 427 ==========
+========== 424 ==========
 npm frontend / get-proto@1.0.1 / LICENSE
 
 MIT License
@@ -30680,7 +30240,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 428 ==========
+========== 425 ==========
 npm frontend / gopd@1.2.0 / LICENSE
 
 MIT License
@@ -30705,7 +30265,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 429 ==========
+========== 426 ==========
 npm frontend / has-property-descriptors@1.0.2 / LICENSE
 
 MIT License
@@ -30730,7 +30290,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 430 ==========
+========== 427 ==========
 npm frontend / has-symbols@1.1.0 / LICENSE
 
 MIT License
@@ -30755,7 +30315,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 431 ==========
+========== 428 ==========
 npm frontend / has-tostringtag@1.0.2 / LICENSE
 
 MIT License
@@ -30780,7 +30340,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 432 ==========
+========== 429 ==========
 npm frontend / hash-base@3.1.2 / LICENSE
 npm frontend / md5.js@1.3.5 / LICENSE
 
@@ -30806,7 +30366,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 433 ==========
+========== 430 ==========
 npm frontend / hasown@2.0.4 / LICENSE
 npm frontend / set-function-length@1.2.2 / LICENSE
 
@@ -30832,7 +30392,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 434 ==========
+========== 431 ==========
 npm frontend / html-parse-stringify@3.1.0 / LICENSE
 
 MIT License
@@ -30857,7 +30417,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 435 ==========
+========== 432 ==========
 npm frontend / html-url-attributes@3.0.1 / license
 
 (The MIT License)
@@ -30882,7 +30442,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 436 ==========
+========== 433 ==========
 npm frontend / i18next-browser-languagedetector@7.2.0 / LICENSE
 
 The MIT License (MIT)
@@ -30907,7 +30467,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 437 ==========
+========== 434 ==========
 npm frontend / i18next@23.10.0 / LICENSE
 npm frontend / react-i18next@14.0.5 / LICENSE
 
@@ -30933,7 +30493,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 438 ==========
+========== 435 ==========
 npm frontend / ieee754@1.2.1 / LICENSE
 
 Copyright 2008 Fair Oaks Labs, Inc.
@@ -30948,7 +30508,7 @@ Redistribution and use in source and binary forms, with or without modification,
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== 439 ==========
+========== 436 ==========
 npm frontend / immediate@3.0.6 / LICENSE.txt
 
 Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier
@@ -30972,7 +30532,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 440 ==========
+========== 437 ==========
 npm frontend / immer@10.0.3 / LICENSE
 
 MIT License
@@ -30997,7 +30557,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 441 ==========
+========== 438 ==========
 npm frontend / inherits@2.0.4 / LICENSE
 
 The ISC License
@@ -31016,7 +30576,7 @@ LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
 OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
-========== 442 ==========
+========== 439 ==========
 npm frontend / inline-style-parser@0.2.9 / LICENSE
 
 (The MIT License)
@@ -31029,7 +30589,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 443 ==========
+========== 440 ==========
 npm frontend / internmap@2.0.3 / LICENSE
 npm frontend / victory-vendor@36.9.2 / lib-vendor/internmap/LICENSE
 
@@ -31047,7 +30607,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 444 ==========
+========== 441 ==========
 npm frontend / is-buffer@1.1.6 / LICENSE
 npm frontend / safe-buffer@5.1.2 / LICENSE
 npm frontend / safe-buffer@5.2.1 / LICENSE
@@ -31074,7 +30634,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 445 ==========
+========== 442 ==========
 npm frontend / is-callable@1.2.7 / LICENSE
 npm frontend / is-typed-array@1.1.15 / LICENSE
 npm frontend / which-typed-array@1.1.24 / LICENSE
@@ -31101,7 +30661,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 446 ==========
+========== 443 ==========
 npm frontend / isarray@1.0.0 / README.md
 
 (MIT)
@@ -31126,7 +30686,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 447 ==========
+========== 444 ==========
 npm frontend / isarray@2.0.5 / LICENSE
 
 MIT License
@@ -31151,7 +30711,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 448 ==========
+========== 445 ==========
 npm frontend / js-tokens@4.0.0 / LICENSE
 
 The MIT License (MIT)
@@ -31176,7 +30736,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 449 ==========
+========== 446 ==========
 npm frontend / jsbarcode@3.12.3 / MIT-LICENSE.txt
 
 Copyright (c) 2016 Johan Lindell (johan@lindell.me)
@@ -31187,7 +30747,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 450 ==========
+========== 447 ==========
 npm frontend / jspdf-autotable@3.8.1 / LICENSE.txt
 
 The MIT License (MIT)
@@ -31213,7 +30773,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 451 ==========
+========== 448 ==========
 npm frontend / jspdf@2.5.1 / LICENSE
 
 Copyright
@@ -31239,7 +30799,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 452 ==========
+========== 449 ==========
 npm frontend / jszip@3.10.2 / LICENSE.markdown
 
 JSZip is dual licensed. At your choice you may use it under the MIT license *or* the GPLv3
@@ -31894,7 +31454,7 @@ copy of the Program in return for a fee.
 
                      END OF TERMS AND CONDITIONS
 
-========== 453 ==========
+========== 450 ==========
 npm frontend / lie@3.3.0 / license.md
 
 #Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
@@ -31905,7 +31465,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 **THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
 
-========== 454 ==========
+========== 451 ==========
 npm frontend / lodash@4.18.1 / LICENSE
 
 Copyright OpenJS Foundation and other contributors <https://openjsf.org/>
@@ -31956,7 +31516,7 @@ maintained libraries used by this software which have their own
 licenses; we recommend you read them, as their terms may differ from the
 terms above.
 
-========== 455 ==========
+========== 452 ==========
 npm frontend / longest-streak@3.1.0 / license
 npm frontend / trim-lines@3.0.1 / license
 
@@ -31983,7 +31543,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 456 ==========
+========== 453 ==========
 npm frontend / loose-envify@1.4.0 / LICENSE
 
 The MIT License (MIT)
@@ -32008,7 +31568,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 457 ==========
+========== 454 ==========
 npm frontend / lucide-react@0.294.0 / LICENSE
 
 ISC License
@@ -32027,7 +31587,7 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-========== 458 ==========
+========== 455 ==========
 npm frontend / marked@14.0.0 / LICENSE.md
 
 # License information
@@ -32075,7 +31635,7 @@ Redistribution and use in source and binary forms, with or without modification,
 
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 
-========== 459 ==========
+========== 456 ==========
 npm frontend / md5@2.3.0 / LICENSE
 
 Copyright © 2011-2012, Paul Vorbach.
@@ -32106,7 +31666,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== 460 ==========
+========== 457 ==========
 npm frontend / mdast-util-phrasing@4.1.0 / license
 
 (The MIT License)
@@ -32133,7 +31693,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 461 ==========
+========== 458 ==========
 npm frontend / mdb-reader@3.2.2 / LICENSE
 
 MIT License
@@ -32158,7 +31718,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 462 ==========
+========== 459 ==========
 npm frontend / micromark-extension-gfm-footnote@2.1.0 / license
 
 (The MIT License)
@@ -32184,7 +31744,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 463 ==========
+========== 460 ==========
 npm frontend / monaco-editor@0.58.0 / LICENSE
 
 The MIT License (MIT)
@@ -32209,7 +31769,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 464 ==========
+========== 461 ==========
 npm frontend / monaco-editor@0.58.0 / ThirdPartyNotices.txt
 
 THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
@@ -32660,7 +32220,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 =========================================
 END OF vscode-swift NOTICES AND INFORMATION
 
-========== 465 ==========
+========== 462 ==========
 npm frontend / ms@2.1.3 / license.md
 
 The MIT License (MIT)
@@ -32685,7 +32245,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 466 ==========
+========== 463 ==========
 npm frontend / pako@1.0.11 / LICENSE
 npm frontend / pako@2.2.0 / LICENSE
 
@@ -32711,7 +32271,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 467 ==========
+========== 464 ==========
 npm frontend / parse-entities@4.0.2 / license
 npm frontend / property-information@7.2.0 / license
 npm frontend / stringify-entities@4.0.5 / license
@@ -32739,7 +32299,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 468 ==========
+========== 465 ==========
 npm frontend / path-expression-matcher@1.6.2 / LICENSE
 
 MIT License
@@ -32764,7 +32324,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 469 ==========
+========== 466 ==========
 npm frontend / performance-now@2.1.0 / license.txt
 
 Copyright (c) 2013 Braveg1rl
@@ -32775,7 +32335,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 470 ==========
+========== 467 ==========
 npm frontend / pngjs@5.0.0 / LICENSE
 
 pngjs2 original work Copyright (c) 2015 Luke Page & Original Contributors
@@ -32799,7 +32359,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 471 ==========
+========== 468 ==========
 npm frontend / process-nextick-args@2.0.1 / license.md
 
 # Copyright (c) 2015 Calvin Metcalf
@@ -32822,7 +32382,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.**
 
-========== 472 ==========
+========== 469 ==========
 npm frontend / prop-types@15.8.1 / LICENSE
 
 MIT License
@@ -32847,7 +32407,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 473 ==========
+========== 470 ==========
 npm frontend / qrcode@1.5.4 / license
 
 The MIT License (MIT)
@@ -32860,7 +32420,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 474 ==========
+========== 471 ==========
 npm frontend / raf@3.4.1 / LICENSE
 
 Copyright 2013 Chris Dickinson <chris@neversaw.us>
@@ -32871,7 +32431,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 475 ==========
+========== 472 ==========
 npm frontend / react-dom@18.3.1 / LICENSE
 npm frontend / react-is@16.13.1 / LICENSE
 npm frontend / react@18.3.1 / LICENSE
@@ -32900,7 +32460,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 476 ==========
+========== 473 ==========
 npm frontend / react-markdown@10.1.0 / license
 
 The MIT License (MIT)
@@ -32925,7 +32485,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 477 ==========
+========== 474 ==========
 npm frontend / react-smooth@4.0.4 / LICENSE
 
 The MIT License (MIT)
@@ -32950,7 +32510,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 478 ==========
+========== 475 ==========
 npm frontend / react-transition-group@4.4.5 / LICENSE
 
 BSD 3-Clause License
@@ -32984,7 +32544,7 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== 479 ==========
+========== 476 ==========
 npm frontend / readable-stream@2.3.8 / LICENSE
 npm frontend / string_decoder@1.1.1 / LICENSE
 
@@ -33036,7 +32596,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 """
 
-========== 480 ==========
+========== 477 ==========
 npm frontend / recharts-scale@0.4.5 / LICENSE
 
 The MIT License (MIT)
@@ -33061,7 +32621,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 481 ==========
+========== 478 ==========
 npm frontend / recharts@2.12.7 / LICENSE
 
 The MIT License (MIT)
@@ -33086,7 +32646,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 482 ==========
+========== 479 ==========
 npm frontend / regenerator-runtime@0.13.11 / LICENSE
 
 MIT License
@@ -33111,7 +32671,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 483 ==========
+========== 480 ==========
 npm frontend / remark-parse@11.0.0 / license
 npm frontend / remark-stringify@11.0.0 / license
 
@@ -33137,7 +32697,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 484 ==========
+========== 481 ==========
 npm frontend / require-directory@2.1.1 / LICENSE
 
 The MIT License (MIT)
@@ -33163,7 +32723,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 485 ==========
+========== 482 ==========
 npm frontend / require-main-filename@2.0.0 / LICENSE.txt
 npm frontend / set-blocking@2.0.0 / LICENSE.txt
 npm frontend / yargs-parser@18.1.3 / LICENSE.txt
@@ -33183,7 +32743,7 @@ OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
 WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
 ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-========== 486 ==========
+========== 483 ==========
 npm frontend / rgbcolor@1.0.1 / FEEL-FREE.md
 
 http://www.phpied.com/rgb-color-parser-in-javascript/
@@ -33192,7 +32752,7 @@ Feel free to use the code for your own color picker tool or whatever you feel
 like. If you let me know how you use it, that would be even greater. Meanwhile
 any other comments are highly appreciated.
 
-========== 487 ==========
+========== 484 ==========
 npm frontend / rgbcolor@1.0.1 / LICENSE.md
 
 Copyright (c) 2016 Stoyan Stefanov, http://phpied.com/
@@ -33222,7 +32782,7 @@ Exemptions
 
 Please either apply this, the MIT license, or the license in './FEEL-FREE.md'
 
-========== 488 ==========
+========== 485 ==========
 npm frontend / ripemd160@2.0.3 / LICENSE
 
 The MIT License (MIT)
@@ -33247,7 +32807,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 489 ==========
+========== 486 ==========
 npm frontend / setimmediate@1.0.5 / LICENSE.txt
 
 Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, and Domenic Denicola
@@ -33271,7 +32831,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 490 ==========
+========== 487 ==========
 npm frontend / sha.js@2.4.12 / LICENSE
 
 Copyright (c) 2013-2018 sha.js contributors
@@ -33323,7 +32883,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== 491 ==========
+========== 488 ==========
 npm frontend / sql.js@1.10.2 / AUTHORS
 
 Ophir LOJKINE <pere.jobs@gmail.com> (https://github.com/lovasoa)
@@ -33335,7 +32895,7 @@ Ophir LOJKINE <pere.jobs@gmail.com> (https://github.com/lovasoa)
 @kaizhu256
 @brodybits
 
-========== 492 ==========
+========== 489 ==========
 npm frontend / sql.js@1.10.2 / LICENSE
 
 MIT license
@@ -33383,7 +32943,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 493 ==========
+========== 490 ==========
 npm frontend / stackblur-canvas@2.7.0 / LICENSE-MIT.txt
 
 Copyright (c) 2010 Mario Klingemann
@@ -33409,7 +32969,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
-========== 494 ==========
+========== 491 ==========
 npm frontend / state-local@1.0.7 / LICENSE
 
 MIT License
@@ -33434,7 +32994,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 495 ==========
+========== 492 ==========
 npm frontend / strnum@2.5.1 / LICENSE
 
 MIT License
@@ -33459,7 +33019,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 496 ==========
+========== 493 ==========
 npm frontend / style-to-object@2.0.2 / LICENSE
 
 The MIT License (MIT)
@@ -33485,7 +33045,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 497 ==========
+========== 494 ==========
 npm frontend / svg-pathdata@6.0.3 / LICENSE
 
 The MIT License (MIT)
@@ -33509,7 +33069,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 498 ==========
+========== 495 ==========
 npm frontend / text-segmentation@1.0.3 / LICENSE
 npm frontend / utrie@1.0.2 / LICENSE
 
@@ -33536,7 +33096,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
-========== 499 ==========
+========== 496 ==========
 npm frontend / tiny-invariant@1.3.3 / LICENSE
 
 MIT License
@@ -33561,7 +33121,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== 500 ==========
+========== 497 ==========
 npm frontend / trough@2.2.0 / license
 
 (The MIT License)
@@ -33586,7 +33146,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 501 ==========
+========== 498 ==========
 npm frontend / unified@11.0.5 / license
 npm frontend / vfile@6.0.3 / license
 
@@ -33612,7 +33172,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 502 ==========
+========== 499 ==========
 npm frontend / unist-util-is@6.0.1 / license
 
 (The MIT license)
@@ -33638,7 +33198,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 503 ==========
+========== 500 ==========
 npm frontend / util-deprecate@1.0.2 / LICENSE
 
 (The MIT License)
@@ -33666,7 +33226,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
-========== 504 ==========
+========== 501 ==========
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-array/LICENSE
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-color/LICENSE
 
@@ -33684,7 +33244,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 505 ==========
+========== 502 ==========
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-ease/LICENSE
 
 Copyright 2010-2021 Mike Bostock
@@ -33716,7 +33276,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== 506 ==========
+========== 503 ==========
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-format/LICENSE
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-interpolate/LICENSE
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-scale/LICENSE
@@ -33739,7 +33299,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 507 ==========
+========== 504 ==========
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-path/LICENSE
 
 Copyright 2015-2021 Mike Bostock
@@ -33756,7 +33316,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 508 ==========
+========== 505 ==========
 npm frontend / victory-vendor@36.9.2 / lib-vendor/d3-voronoi/LICENSE
 
 Copyright 2010-2016 Mike Bostock
@@ -33810,7 +33370,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 509 ==========
+========== 506 ==========
 npm frontend / void-elements@3.1.0 / LICENSE
 
 (The MIT License)
@@ -33836,7 +33396,7 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-========== 510 ==========
+========== 507 ==========
 npm frontend / which-module@2.0.1 / LICENSE
 
 Copyright (c) 2016, Contributors
@@ -33853,215 +33413,9 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 511 ==========
-npm frontend / wmf@1.0.2 / LICENSE
-npm frontend / word@0.3.0 / LICENSE
-
-Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
-
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
-   1. Definitions.
-
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
-
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
-
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
-
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
-
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
-
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
-
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
-
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
-
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "{}"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright (C) 2020-present   SheetJS LLC
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-
-========== 512 ==========
-npm frontend / xlsx@0.18.5 / LICENSE
-npm frontend / xlsx@0.18.5 / dist/LICENSE
+========== 508 ==========
+npm frontend / xlsx@0.20.3 / LICENSE
+npm frontend / xlsx@0.20.3 / dist/LICENSE
 
 Apache License
                            Version 2.0, January 2004
@@ -34265,7 +33619,7 @@ Apache License
    See the License for the specific language governing permissions and
    limitations under the License.
 
-========== 513 ==========
+========== 509 ==========
 npm frontend / y18n@4.0.3 / LICENSE
 
 Copyright (c) 2015, Contributors
@@ -34282,7 +33636,7 @@ OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-========== 514 ==========
+========== 510 ==========
 npm frontend / yargs@15.4.1 / LICENSE
 
 MIT License
@@ -34307,7 +33661,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== 515 ==========
+========== 511 ==========
 npm frontend / zustand@4.5.0 / LICENSE
 
 MIT License

@@ -189,8 +189,8 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     if (!file) return;
     event.target.value = '';
     void load(async () => {
-      const xlsx = await import('xlsx');
-      const workbook = xlsx.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      const { readWorkbook } = await import('./excel-import/readWorkbook');
+      const workbook = readWorkbook(await file.arrayBuffer(), file.name);
       await openSource({ name: file.name, workbook });
     });
   };

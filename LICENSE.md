@@ -117,7 +117,7 @@ Die Datei **THIRD-PARTY-NOTICES.txt** enthält das Verzeichnis mit Versionen, Be
 - `recharts@2.12.7` — MIT
 - `remark-gfm@4.0.1` — MIT
 - `sql.js@1.10.2` — MIT
-- `xlsx@0.18.5` — Apache-2.0
+- `xlsx@0.20.3` — Apache-2.0
 - `zustand@4.5.0` — MIT
 
 **Cargo**

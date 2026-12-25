@@ -149,10 +149,12 @@ export const ${compName} = () => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
       setFile(selectedFile);
+      setParsedData([]);
       setError(null);
       setResult(null);
 
       const reader = new FileReader();
+      reader.onerror = () => setError('Datei konnte nicht gelesen werden.');
       reader.onload = (evt) => {
         try {
           const content = evt.target?.result;
@@ -165,7 +167,9 @@ export const ${compName} = () => {
             const parsed = JSON.parse(content as string);
             items = Array.isArray(parsed) ? parsed : [parsed];
           } else if (name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) {
-            const workbook = XLSX.read(content, { type: name.endsWith('.xlsx') || name.endsWith('.xls') ? 'binary' : 'string' });
+            const csv = name.endsWith('.csv');
+            const workbook = XLSX.read(content, { type: csv ? 'string' : 'array' });
+            if (!csv && !workbook.Workbook) throw new Error('Keine gültige Excel-Arbeitsmappe gefunden.');
             const sheet = workbook.Sheets[workbook.SheetNames[0]];
             items = XLSX.utils.sheet_to_json(sheet);
           } else if (name.endsWith('.xml')) {
@@ -191,8 +195,8 @@ export const ${compName} = () => {
         }
       };
 
-      if (selectedFile.name.endsWith('.xlsx') || selectedFile.name.endsWith('.xls')) {
-        reader.readAsBinaryString(selectedFile);
+      if (selectedFile.name.toLowerCase().endsWith('.xlsx') || selectedFile.name.toLowerCase().endsWith('.xls')) {
+        reader.readAsArrayBuffer(selectedFile);
       } else {
         reader.readAsText(selectedFile);
       }

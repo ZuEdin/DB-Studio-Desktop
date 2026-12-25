@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { readWorkbook } from '../excel-import/readWorkbook';
+import { uniqueColumnNames } from '../excel-import/sheetData';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import { Table, Field } from '../../../types/index';
@@ -21,10 +23,12 @@ export const ExcelImportSection: React.FC = () => {
     setExcelProgress('Datei wird geladen...');
 
     const reader = new FileReader();
+    reader.onerror = () => setExcelProgress('Datei konnte nicht gelesen werden.');
     reader.onload = (evt) => {
       try {
-        const bstr = evt.target?.result;
-        const wb = XLSX.read(bstr, { type: 'binary', cellDates: true });
+        const data = evt.target?.result;
+        if (!(data instanceof ArrayBuffer)) throw new Error('Datei konnte nicht gelesen werden.');
+        const wb = readWorkbook(data, file.name);
         
         let importedCount = 0;
         wb.SheetNames.forEach((sheetName) => {
@@ -32,11 +36,10 @@ export const ExcelImportSection: React.FC = () => {
           const rawData = XLSX.utils.sheet_to_json(ws, { header: 1 }) as any[][];
           
           if (rawData.length > 0) {
-            const headers = rawData[0] || [];
+            const headers = uniqueColumnNames(Array.from(rawData[0] || []));
             const rows = rawData.slice(1);
             
-            const fields: Field[] = headers.map((h, idx) => {
-              const colName = String(h || `spalte${idx + 1}`).replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+            const fields: Field[] = headers.map(colName => {
               return {
                 id: crypto.randomUUID(),
                 name: colName,
@@ -57,12 +60,11 @@ export const ExcelImportSection: React.FC = () => {
             }
 
             const cleanData = rows.map((row, rIdx) => {
-              const rowObj: any = {};
-              if (!headers.some(h => String(h).toLowerCase() === 'id')) {
+              const rowObj: Record<string, unknown> = Object.create(null);
+              if (!headers.includes('id')) {
                 rowObj['id'] = rIdx + 1;
               }
-              headers.forEach((h, cIdx) => {
-                const colName = String(h).replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+              headers.forEach((colName, cIdx) => {
                 rowObj[colName] = row[cIdx] ?? '';
               });
               return rowObj;
@@ -87,7 +89,7 @@ export const ExcelImportSection: React.FC = () => {
         setExcelProgress('Import fehlgeschlagen.');
       }
     };
-    reader.readAsBinaryString(file);
+    reader.readAsArrayBuffer(file);
   };
 
   return (

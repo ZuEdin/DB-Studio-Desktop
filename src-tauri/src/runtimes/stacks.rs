@@ -171,7 +171,7 @@ pub fn stack_package_json(stack_id: &str) -> Option<&'static str> {
     "react-joyride": "^2.8.2",
     "react-big-calendar": "^1.13.0",
     "date-fns": "^3.6.0",
-    "xlsx": "^0.18.5",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.1",
     "react-markdown": "^9.0.1",
@@ -209,10 +209,10 @@ pub fn stack_package_json(stack_id: &str) -> Option<&'static str> {
     "rxjs": "~7.8.1",
     "tslib": "^2.6.3",
     "zone.js": "~0.15.0",
-    "xlsx": "^0.18.5",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
-    "lucide-angular": "^0.460.0"
+    "lucide-angular": "0.487.0"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^19.0.0",
@@ -236,7 +236,7 @@ pub fn stack_package_json(stack_id: &str) -> Option<&'static str> {
     "pinia": "^2.1.7",
     "lucide-vue-next": "^0.363.0",
     "axios": "^1.6.8",
-    "xlsx": "^0.18.5",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2"
   },
@@ -279,7 +279,8 @@ pub fn stack_package_json(stack_id: &str) -> Option<&'static str> {
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
-    "@tauri-apps/api": "^2.5.0"
+    "@tauri-apps/api": "^2.5.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.5.0"
@@ -291,9 +292,42 @@ pub fn stack_package_json(stack_id: &str) -> Option<&'static str> {
   }
 }
 
+// A pre-upgrade pool can already contain xlsx, so presence alone is insufficient.
+pub fn sheetjs_ready(stack_dir: &Path, stack: &str) -> bool {
+  if !matches!(stack, "react-vite" | "angular-app" | "vue-vite" | "tauri-desktop") {
+    return true;
+  }
+  fs::read_to_string(stack_dir.join("node_modules/xlsx/package.json"))
+    .ok()
+    .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+    .is_some_and(|pkg| pkg["name"] == "xlsx" && pkg["version"] == "0.20.3")
+}
+
+#[cfg(test)]
+#[test]
+fn shared_frontends_require_current_sheetjs() {
+  let dir = tempfile::tempdir().unwrap();
+  let file = dir.path().join("node_modules/xlsx/package.json");
+  fs::create_dir_all(file.parent().unwrap()).unwrap();
+  let studio: serde_json::Value = serde_json::from_str(include_str!("../../../frontend/package.json")).unwrap();
+  for stack in ["react-vite", "angular-app", "vue-vite", "tauri-desktop"] {
+    let manifest: serde_json::Value = serde_json::from_str(stack_package_json(stack).unwrap()).unwrap();
+    assert_eq!(manifest["dependencies"]["xlsx"], studio["dependencies"]["xlsx"]);
+    for (contents, expected) in [
+      ("{}", false),
+      (r#"{"name":"xlsx","version":"0.18.5"}"#, false),
+      (r#"{"name":"xlsx","version":"0.20.3"}"#, true),
+    ] {
+      fs::write(&file, contents).unwrap();
+      assert_eq!(sheetjs_ready(dir.path(), stack), expected);
+    }
+  }
+  assert!(sheetjs_ready(dir.path(), "node-express"));
+}
+
 pub fn is_stack_installed(stack_dir: &Path, def: &StackDef) -> bool {
   match def.kind {
-    "npm" | "tauri" => stack_dir.join("node_modules").exists(),
+    "npm" | "tauri" => stack_dir.join("node_modules").exists() && sheetjs_ready(stack_dir, def.id),
     "dotnet" => {
       stack_dir.join("packages").exists()
         && fs::read_dir(stack_dir.join("packages"))

@@ -1,3 +1,4 @@
+import { dependencies as studioDependencies } from '../../../package.json';
 
 import { VirtualFile, BackendConfig } from '../../../types/index';
 
@@ -41,7 +42,7 @@ export const generateAngularConfigs = (config: BackendConfig, root: string): Vir
       "@fullcalendar/list":"^6.1.11",
       "tslib":"^2.3.0",
       "zone.js":"~0.14.0",
-      "xlsx":"^0.18.5",
+      "xlsx":studioDependencies.xlsx,
       "jspdf":"^2.5.1",
       "jspdf-autotable":"^3.8.1"
   };

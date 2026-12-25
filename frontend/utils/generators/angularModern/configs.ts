@@ -1,3 +1,4 @@
+import { dependencies as studioDependencies } from '../../../package.json';
 import { VirtualFile, BackendConfig } from '../../../types/index';
 
 export const generateAngularModernConfigs = (config: BackendConfig, root: string): VirtualFile[] => {
@@ -29,10 +30,10 @@ export const generateAngularModernConfigs = (config: BackendConfig, root: string
     "rxjs": "~7.8.1",
     "tslib": "^2.6.3",
     "zone.js": "~0.15.0",
-    "xlsx": "^0.18.5",
+    "xlsx": studioDependencies.xlsx,
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
-    "lucide-angular": "^0.460.0"
+    "lucide-angular": "0.487.0"
   };
 
   const devDependencies: Record<string, string> = {

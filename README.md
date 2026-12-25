@@ -5,6 +5,8 @@ DB Studio Pro Desktop ist eine modulare Rapid-Application-Development-Plattform 
 
 ---
 
+**Excel-Update für bestehende Exporte** — [SheetJS aktualisieren und die Installation prüfen](docs/EXCEL_UPDATE.md). Bereits ausgelieferte Anwendungen benötigen einen neuen Build.
+
 ## 🏗️ Architektur (100 % Native Tauri v2 Desktop-App)
 
 Die frühere externe `bridge-app` wurde vollständig durch native Rust-Module in `src-tauri` abgelöst:

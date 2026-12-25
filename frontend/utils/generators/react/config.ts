@@ -1,3 +1,4 @@
+import { dependencies as studioDependencies } from '../../../package.json';
 
 import { VirtualFile, BackendConfig } from '../../../types/index';
 
@@ -35,7 +36,7 @@ export const generateReactConfigs = (config: BackendConfig, root: string): Virtu
       "react-joyride": "^2.8.2",
       "react-big-calendar": "^1.13.0",
       "date-fns": "^3.6.0",
-      "xlsx": "^0.18.5",
+      "xlsx": studioDependencies.xlsx,
       "jspdf": "^2.5.1",
       "jspdf-autotable": "^3.8.1",
       "react-markdown": "^9.0.1",

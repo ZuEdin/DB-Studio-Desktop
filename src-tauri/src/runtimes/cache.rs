@@ -184,9 +184,9 @@ pub fn link_project_to_shared_runtime(
 ) -> Result<RuntimeActionResult, String> {
   let base_dir = resolve_shared_runtimes_dir(&app)?;
   let shared_node_modules = base_dir.join(&stack).join("node_modules");
-  if !shared_node_modules.exists() {
+  if !shared_node_modules.exists() || !super::stacks::sheetjs_ready(&base_dir.join(&stack), &stack) {
     return Err(format!(
-      "Zentraler Stack '{stack}' ist noch nicht installiert. Bitte zuerst vorbereiten."
+      "Zentraler Stack '{stack}' fehlt oder ist veraltet. Bitte zuerst aktualisieren."
     ));
   }
 

@@ -1,3 +1,4 @@
+import { dependencies as studioDependencies } from '../../package.json';
 import {
   Table,
   Relationship,
@@ -89,7 +90,7 @@ export const generateVue = (
           pinia: '^2.2.0',
           'lucide-vue-next': '^0.438.0',
           axios: '^1.7.0',
-          xlsx: '^0.18.5',
+          xlsx: studioDependencies.xlsx,
           jspdf: '^2.5.1',
           'jspdf-autotable': '^3.8.2',
         },
