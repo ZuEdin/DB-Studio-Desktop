@@ -92,4 +92,4 @@ These are **proposed development priorities**. The time frames suggest an order 
 
 When filing a bug, include the operating system, Studio version, selected generator, steps to reproduce and expected result. Please use anonymized sample data.
 
-Copyright 2026 EdinZubovic · [Apache License 2.0](LICENSE.txt) · [Notice](NOTICE.txt) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Generated applications](docs/PROJECT.en.md#2-generated-applications)
+Copyright 2026 Edin Zubovic · [Apache License 2.0](LICENSE.txt) · [Notice](NOTICE.txt) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Generated applications](docs/PROJECT.en.md#2-generated-applications)

@@ -92,4 +92,4 @@ Die folgenden Punkte sind **Vorschläge für die weitere Entwicklung**. Die Zeit
 
 Für einen Fehlerbericht helfen Betriebssystem, Studio-Version, gewählter Generator, Schritte zum Reproduzieren und das erwartete Ergebnis. Bitte nur anonymisierte Beispieldaten verwenden.
 
-Copyright 2026 EdinZubovic · [Apache License 2.0](LICENSE.txt) · [Urheberhinweis](NOTICE.txt) · [Drittanbieter](THIRD-PARTY-NOTICES.txt) · [Hinweise zu generierten Anwendungen](docs/PROJECT.de.md#2-generierte-anwendungen)
+Copyright 2026 Edin Zubovic · [Apache License 2.0](LICENSE.txt) · [Urheberhinweis](NOTICE.txt) · [Drittanbieter](THIRD-PARTY-NOTICES.txt) · [Hinweise zu generierten Anwendungen](docs/PROJECT.de.md#2-generierte-anwendungen)

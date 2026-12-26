@@ -29,7 +29,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "copyright": "Copyright 2026 EdinZubovic",
+    "copyright": "Copyright 2026 Edin Zubovic",
     "license": "Apache-2.0",
     "licenseFile": "../LICENSE.txt",
     "resources": {
@@ -41,18 +41,26 @@
     },
     "windows": {
       "wix": {
-        "language": ["en-US", "de-DE"]
+        "language": [
+          "en-US",
+          "de-DE"
+        ]
       }
     },
     "fileAssociations": [
       {
-        "ext": ["dbsp"],
+        "ext": [
+          "dbsp"
+        ],
         "name": "DB Studio Pro Projekt",
         "description": "DB Studio Pro Datenbank-Projekt",
         "mimeType": "application/x-dbsp"
       },
       {
-        "ext": ["accdb", "mdb"],
+        "ext": [
+          "accdb",
+          "mdb"
+        ],
         "name": "MS Access Datenbank",
         "description": "Microsoft Access Datenbank in DB Studio Pro importieren",
         "mimeType": "application/x-msaccess"

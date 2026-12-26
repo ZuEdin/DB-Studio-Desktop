@@ -46,8 +46,8 @@ export const LicenseAndArchitectureSection: React.FC = () => {
             <h3 className="text-sm font-bold text-white">Apache License 2.0</h3>
             <p className="text-xs text-neutral-300 mt-1 leading-relaxed">
               {german
-                ? 'Copyright 2026 EdinZubovic. Für die Weitergabe gilt Abschnitt 4 der Lizenz.'
-                : 'Copyright 2026 EdinZubovic. See section 4 of the license for redistribution terms.'}
+                ? 'Copyright 2026 Edin Zubovic. Für die Weitergabe gilt Abschnitt 4 der Lizenz.'
+                : 'Copyright 2026 Edin Zubovic. See section 4 of the license for redistribution terms.'}
             </p>
           </div>
         </div>
