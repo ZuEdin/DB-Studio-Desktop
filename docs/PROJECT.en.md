@@ -32,9 +32,11 @@ DB Studio Pro is a local-first desktop engineering suite built with Rust, a web 
 - Form designer with Access form migration, master/detail views and validation.
 - Report designer with Excel, PDF and CSV export using xlsx, jspdf and jspdf-autotable and native Tauri storage.
 - Page and workflow designers with custom pages, logic flows and Monaco Editor.
-- Microsoft Access migration using the mdb-reader binary parser for .mdb and .accdb files, including tables, relationships, queries, forms and reports.
+- **Access import.** The file importer uses `mdb-reader` for MDB and ACCDB. Queries may contain placeholder SQL. Check relationships, forms, reports and application logic separately.
 
 ### 3.3 Integrated code generators
+
+These are template targets. Coverage varies and each combination needs its own build and functional tests.
 
 - **Backends.** .NET 10 / 11 ASP.NET Core Web API (EF Core, Swagger/OpenAPI, Quartz Scheduler, RBAC and Windows authentication), Node.js / Express, PHP 8 / Laravel and Python / FastAPI.
 - **Web frontends.** React with Vite, Angular 19 standalone with signals, Vue 3 with Vite and Pinia, Blazor with Bootstrap 5 WASM and MudBlazor with Material Design WASM.
@@ -45,9 +47,9 @@ DB Studio Pro is a local-first desktop engineering suite built with Rust, a web 
 
 ## 4. Operating systems and platform notes
 
-- The supplied WiX MSI package targets Windows x64. Tauri, Rust and React also support building the source for macOS (.dmg / .app) and Linux (.deb / .AppImage). Windows-specific functions include winget updates, shared runtime junctions, Windows Active Directory user detection and MSI packaging. Support on Linux and macOS is limited or has not been tested natively.
-- Generated .NET 10 / 11 APIs, Blazor, MudBlazor, Node.js / Express, PHP / Laravel, Python / FastAPI, React, Angular, Vue and Tauri projects can run on Windows, macOS and Linux.
-- .NET MAUI and MAUI Native use platform-specific target frameworks in generated .csproj files for Windows desktop on Windows and macOS, iOS and Android on appropriate build hosts.
+DB Studio Pro uses React, Rust and Tauri 2 for a cross-platform desktop architecture. The local desktop check covers a Windows x64 debug build. Linux and macOS are additional targets. Native builds on those two systems have not been verified here.
+
+The Access browser importer uses JavaScript. Native ACE/Jet access, Windows junctions and MSI packaging are Windows-specific. Exported applications depend on their target frameworks. The CI workflow includes a separate Ubuntu check for the generated Python API.
 
 ---
 

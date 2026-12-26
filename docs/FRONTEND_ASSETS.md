@@ -1,5 +1,7 @@
 # Frontend-Farben und Offline-Dateien
 
+**Deutsch** · [English](FRONTEND_ASSETS.en.md)
+
 ## Farben festlegen
 
 Beim Anlegen der Datenbank oder unter **Deployment → Frontend** eine der vier Paletten anklicken. Die beiden Farbfelder ändern Primärfarbe und Akzent einzeln. Das Beispiel zeigt die automatisch gewählte Schriftfarbe und den Fokusrahmen. **Zurücksetzen** entfernt die projektspezifische Auswahl. Dann gelten wieder die Branding-Farben oder die Standardpalette. Im separaten Full-Stack-Dialog gilt die Auswahl für die aktuelle Vorschau und den Export.
@@ -48,5 +50,5 @@ Diese Dateien brauchen beim Start keinen CDN-Zugriff. Zum erstmaligen Kompiliere
    ```
 
    Der erste Befehl bevorzugt den npm-Cache, aktualisiert die Lockdatei, prüft die Exporte und baut die Studio-Weboberfläche neu. Für neue Pakete ist einmalig Zugriff auf die Quelle nötig. Die Paketdatei und die Lockdatei gemeinsam übernehmen.
-3. Für die installierte Desktop-App das [Desktop-Paket neu bauen](../README.md) und aktualisieren. Die Rust-Laufzeiten lesen beim Kompilieren Quelle und Version von SheetJS und Tailwind aus der Lockdatei. Vorschauen schließen und betroffene gemeinsame Laufzeiten über **Aktualisieren** erneuern.
+3. Für die installierte Desktop-App das [Desktop-Paket neu bauen](INSTALLATION.md#4-desktop-app-starten-oder-bauen) und aktualisieren. Die Rust-Laufzeiten lesen beim Kompilieren Quelle und Version von SheetJS und Tailwind aus der Lockdatei. Vorschauen schließen und betroffene gemeinsame Laufzeiten über **Aktualisieren** erneuern.
 4. Bestehende Exporte separat aktualisieren. Bei eigenen Änderungen die neuen Dateien zuerst vergleichen. Für Excel siehe [bestehende Exporte aktualisieren](EXCEL_UPDATE.md).

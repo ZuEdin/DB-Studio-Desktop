@@ -4,7 +4,7 @@ Das Paket enthält eine kleine Vereinsverwaltung mit synthetischen Testdaten. Di
 
 ## Start unter Windows
 
-Das ZIP in einen leeren Ordner entpacken. PowerShell dort öffnen und mit Python 3.12 die Abhängigkeiten installieren. Die Erstinstallation benötigt Internetzugang.
+PowerShell im erzeugten Ordner `standalone` öffnen oder das ZIP in einen leeren Ordner entpacken und dort starten. Für die Erstinstallation werden Python 3.12 und Zugriff auf die Paketquellen benötigt. Wer die Installationsanleitung bereits ausgeführt hat, kann bei `DATABASE_URL` einsteigen.
 
 ```powershell
 py -3.12 -m venv .venv

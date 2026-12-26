@@ -1,123 +1,95 @@
-# 🚀 DB Studio Pro Desktop
+# DB Studio Pro Desktop
 
-Copyright 2026 EdinZubovic · [Apache License 2.0](LICENSE.txt) · [Urheberhinweis](NOTICE.txt) · [Drittanbieter](THIRD-PARTY-NOTICES.txt)
+**English** · [Deutsch](README.de.md)
 
-Die [deutschen](docs/PROJECT.de.md) und [englischen Projektinformationen](docs/PROJECT.en.md) erläutern die Lizenzierung generierter Anwendungen, die Architektur und die verwendeten Bibliotheken.
+**An open-source, cross-platform alternative to Microsoft Access** for visual database development. Import an existing **ACCDB or MDB database**, bring in Excel worksheets, or design a relational database from scratch. Use the model to build queries, forms and reports, then generate source code for web applications and APIs.
 
-**Von der klassischen Access-Datenbank zur modernen Multi-Stack-App – als eigenständige, native Windows-Desktop-Anwendung.**  
-DB Studio Pro Desktop ist eine modulare Rapid-Application-Development-Plattform (RAD) auf Basis von **React + TypeScript** und **Rust + Tauri v2**. Datenbanken, Formulare, Berichte, Abfragen und Workflows lassen sich visuell entwerfen, direkt lokal ausführen, an Online-Server anbinden oder als sauberer Quellcode exportieren – ohne separaten Bridge-Daemon und ohne Vendor Lock-in.
+[Installation and builds](docs/INSTALLATION.en.md) · [Club demo](docs/Vereinsdemo.en.md) · [Architecture](docs/Architecture.en.drawio) · [Enterprise roadmap](#enterprise-roadmap) · [Apache 2.0](LICENSE.txt)
 
----
+## What can you use it for?
 
-**Frontend-Farben und Offline-Dateien** — [Farben wählen, CSS anpassen und Paketquellen aktualisieren](docs/FRONTEND_ASSETS.md).
+| Starting point | What to try |
+| --- | --- |
+| An existing Access application | Import tables and records from an `.accdb` or `.mdb` file, map field types and export a SQLite database |
+| Excel worksheets | Connect members to payments, calculate each member’s total and generate an API |
+| Inventory management | Model items, storage locations and quantities, then design entry forms and stock reports |
+| Project and order tracking | Link customers, orders and tasks using keys and query outstanding work |
+| Software development | Use a relational schema as a starting point for a React, Angular or Vue frontend and a separate backend |
 
-**Excel-Update für bestehende Exporte** — [SheetJS aktualisieren und die Installation prüfen](docs/EXCEL_UPDATE.md). Bereits ausgelieferte Anwendungen benötigen einen neuen Build.
+## Import an existing Access database
 
-## 🏗️ Architektur (100 % Native Tauri v2 Desktop-App)
+1. **Choose a file.** Open a copy of the `.accdb` or `.mdb` database. Files ending in `.laccdb` or `.ldb` are lock files.
+2. **Review the tables.** Select the tables you need from the list in the import wizard.
+3. **Map the types.** Compare primary keys, dates, currency fields and relationships with the source database.
+4. **Choose a destination.** Create a Studio project, add the data to an existing project or generate a SQLite file. Check row counts and a sample of records afterwards.
 
-Die frühere externe `bridge-app` wurde vollständig durch native Rust-Module in `src-tauri` abgelöst:
+The [browser importer](frontend/features/access-migration/services/accessMdbParser.ts) uses `mdb-reader`. Windows also offers a native OLEDB path. In a local browser test, the importer read two inventory records, including a German umlaut, from each of an ACCDB and an MDB file.
 
-```
-┌───────────────────────────────────────────┐
-│        Frontend (frontend/ – React)       │
-│  ER-Canvas · Formulare · QBE · Reports    │
-│  Runner-Fenster · Export · Live-Sync UI   │
-└─────────────────────┬─────────────────────┘
-                      │ Tauri IPC (invoke / events)
-┌─────────────────────▼─────────────────────┐
-│       Rust Core (src-tauri/ – Tauri v2)   │
-│  • projects/  Atomares .dbsp & Drag&Drop  │
-│  • db/        SQLite, Access, PG/MySQL/MS │
-│  • runtimes/  Shared_Runtimes & Runner    │
-│  • ops/       Git, Docker, FTP/SFTP, Build│
-│  • network/   HTTP/AI, SMTP, LAN-Server   │
-│  • system/    DPAPI-Secrets, Tray, Logger │
-└───────────────────────────────────────────┘
-```
+**Migration limits.** The browser importer may retain a saved query’s name while substituting a basic SQL statement. Verify the original query logic separately. Forms, reports, macros and VBA also need individual review. The inventory test covered table data only.
 
----
+## Platforms and verification
 
-## ✨ Zentrale Funktionen
+DB Studio Pro 2.5.0 uses React, Rust and Tauri 2 for its cross-platform desktop architecture. Feature availability depends on the operating system and export target.
 
-### 1. 🗄️ Datenbank- & Schema-Studio + Multi-Format-Export
-* **Visueller Schema-Designer:** Tabellen, Primär-/Fremdschlüssel, 1:1 / 1:n / n:m-Beziehungen, Indizes und Mock-Data-Generator.
-* **Lokale `.dbsp`-Projektdateien:** Atomares Speichern (`*.tmp` + `fs::rename`), automatische Vorher-Backups vor `Strg + F5` und Schema-Importen, Single-Instance-Handling sowie direktes Öffnen per Doppelklick oder globalem Drag & Drop (`.dbsp`, `.accdb`, `.mdb`, `.sqlite` / `.db`).
-* **Export über `Datei → Export`:**
-  * **`.dbsp`** – komplettes DB-Studio-Projekt
-  * **`.db` / `.sqlite`** – native binäre SQLite-Datenbank (typsicher über `rusqlite`)
-  * **`schema.sql`** – SQL DDL + optionale `INSERT`-Daten (SQLite, PostgreSQL, MySQL, SQL Server)
-  * **`.accdb` & `.mdb`** – Microsoft Access Export unter Windows (via ACE/Jet OLEDB & ADOX)
+| Environment | Status |
+| --- | --- |
+| Windows x64 | The frontend and native desktop debug build were verified locally. The repository also includes an MSI packaging script. |
+| Linux and macOS | Desktop targets with documented [system dependencies and build steps](docs/INSTALLATION.en.md#linux-and-macos). Native builds on these systems were not tested in this run. |
+| Browser | Vite UI and file-based Access import. Desktop commands require the Tauri runtime. |
+| Generated applications | Separate source trees with their own dependencies. The [CI workflow](.github/workflows/desktop.yml) includes an Ubuntu check for the Python demo. Validate other combinations on their target systems. |
 
-### 2. 🌐 Native Online-Datenbanken & Live-Modus
-* **Integrierte Rust-Treiber:** Direkte Unterstützung für **PostgreSQL** & **MySQL/MariaDB** (`sqlx` mit `rustls`) sowie **MS SQL Server** (`tiberius`) – ohne externe ODBC-Treiber.
-* **SSH-Tunnel & Sicherheit:** Optionaler SSH-Port-Forwarding-Tunnel, `Read-Only`-Modus, Bestätigungs-Guard vor destruktiven SQL-Befehlen (`DROP`, `TRUNCATE`, `ALTER`, `DELETE/UPDATE` ohne `WHERE`) und **Windows-DPAPI-Verschlüsselung** für gespeicherte Passwörter.
-* **Direkt-Online-Umschalter:** In `ConnectionSettingsModal` und der Titelleiste lässt sich pro Projekt jederzeit zwischen **`LOKAL (.DBSP)`** und **`LIVE ONLINE`** umschalten (`TableView` lädt die Tabellen dann live vom Server).
+## From first launch to your own application
 
-### 3. ⚡ Shared Runtimes & Lokales Runner-Fenster (`F5` / `Strg + F5`)
-* **Shared-Runtime-Pool (`Shared_Runtimes`):** Abhängigkeiten für React/Node/.NET werden einmalig zentral installiert und per Junction/Symlink in Zielprojekte eingebunden – kein erneutes Herunterladen bei jedem Build (inkl. OneDrive-Warnung & wählbarem Speicherort).
-* **Eigenes Vorschau- & Runner-Fenster:** Progressbar, Live-Logs (klappen nach Start automatisch ein), Klartext-Fehlerbanner (z. B. bei `EADDRINUSE` mit direktem **„Port freigeben & neu starten“**), sowie **Stopp**- und **Neu starten**-Button.
+1. **Set up Studio.** The [installation guide](docs/INSTALLATION.en.md) takes you from a checkout through the React frontend and Rust backend to the desktop executable.
+2. **Create a project.** Start with SQLite. Add a table or import a workbook containing sample data.
+3. **Model the data.** Define primary keys and link tables. In the club example, `Dues.member` refers to `Members.id`, so a single member can have several payments.
+4. **Check the results.** Design a query that sums payments by member. Create a form and a report, then save the project as a `.dbsp` file.
+5. **Choose an output.** Export SQLite for a local database, or select a backend and an optional frontend to generate application code. Set [colors and fonts](docs/FRONTEND_ASSETS.en.md) before generating the files.
+6. **Test the export.** Build it in a separate folder and compare the results with known data. The [club demo](docs/Vereinsdemo.en.md) includes sample queries and expected values.
 
-### 4. 🛠️ DevOps, Git, Docker & FTP/SFTP-Deployment
-* **Lokales Git & CI/CD:** `git init`, `clone`, `remote add/set-url origin`, `commit`, `pull`, `push`, GitHub/GitLab-Repository-Erstellung per API (PAT per Windows DPAPI gesichert) sowie CI/CD-Pipeline-Generator (`.github/workflows/ci-cd.yml` / `.gitlab-ci.yml`).
-* **Docker & Packaging:** Docker-Compose-Presets (`sqlite-fullstack`, `postgres-fullstack`, `mysql-fullstack`, `api-only`), Tauri-Icon-Sync und Tauri-Build mit Live-Logs & Abbruch-Button.
-* **FTP / FTPS / SFTP-Upload:** Gespeicherte Server-Profile (Passwörter DPAPI-verschlüsselt), automatische Build-Dateierkennung, Live-Upload-Fortschritt mit Abbruch und HTTP-Health-Check.
+### A result you can reproduce
 
-### 5. 🛡️ Diagnose, Stabilität & System-Integration
-* **System-Diagnose (`Optionen`):** SDK-Scanner (`.NET SDK`, `Node.js`, `npm`, `PHP`, `Docker`, `Git`, `Rust`, `Cargo`, `Tauri CLI`) inkl. Online-Versionsabgleich & Update-Hinweis, Port-Blocker-Killer und Windows-Autostart-Toggle.
-* **Crash- & Release-Diagnose:** Rust-Panic-Hook + rotierendes Logfile (`DB Studio Pro/logs/app.log`) mit direktem „Log-Ordner öffnen“ und „App-Log anzeigen“.
-* **Plugin- / Add-In-System (`Datei → Optionen → Add-Ins & Plugins`):** Flexible Menüband-Buttons, abbrechbare Event-Hooks (`cancelable`), gesandboxter `plugin_view`, `%APPDATA%`-Persistenz sowie SHA-256/Ed25519-Manifest-Prüfung.
-* **Native Rust-Performance-Engines & Hintergrundbetrieb:** Streaming-CSV/SQL-Import & -Export, natives Excel (`.xlsx`/`.xls` via `calamine` & `rust_xlsxwriter`), Vektor-PDF (`export_native_vector_pdf`), direktes ZIP-Bundling (`write_zip_bundle`), Schema-Diff/3-Wege-Merge, Tokio-Hintergrund-Scheduler, System-Tray (`minimize_to_tray`) sowie pixelgetreue HTML-Übernahme von MS-Access-Formularen.
+The [example test](frontend/tests/club.test.ts) creates an Excel workbook with two members and three payments. The [native test](src-tauri/src/ops/backups.rs) processes the data with SQLite and restores a project copy. The [API test](scripts/verify_club.py) checks queries, updates and persistence across a restart of the generated FastAPI application.
 
----
+| Member | Payments in cents | Total |
+| --- | ---: | ---: |
+| Müller | 4,200 + 375 | €45.75 |
+| O’Neil | 2,500 | €25.00 |
+| **Total** | **3 payments** | **€70.75** |
 
-## 📁 Verzeichnisstruktur
+[Generate the demo from source](docs/INSTALLATION.en.md#generate-the-club-demo) · [Run and check the API](docs/Vereinsdemo.en.md)
 
-```text
-DB Studio Desktop/
-├── frontend/                 # React + TypeScript + Tailwind + Vite UI
-│   ├── components/           # AppHeader, Ribbon, Modals, Settings
-│   ├── features/             # Backstage, Tables, Forms, Queries, Reports, Runner, Sync
-│   ├── services/             # Tauri IPC Wrapper (nativeDbService, localOpsService, ...)
-│   └── stores/               # Zustand Stores (Project, UI, Config, Bridge)
-├── src-tauri/                # Rust / Tauri v2 Backend
-│   └── src/
-│       ├── db/               # sqlite.rs, access_oledb.rs, excel_native.rs, streaming.rs, connections.rs, online_drivers.rs
-│       ├── network/          # http_ai.rs, lan_server.rs, smtp.rs
-│       ├── ops/              # backups.rs, ftp_deploy.rs, git.rs, packaging.rs, pdf_native.rs, process_manager.rs, scheduler.rs, zip_native.rs
-│       ├── projects/         # commands.rs (atomares .dbsp), diff_merge.rs, paths.rs
-│       ├── runtimes/         # cache.rs, deployer.rs, stacks.rs
-│       ├── plugins.rs        # Add-Ins (%APPDATA%), Ed25519/SHA-256 Signatur, CLI-Sandbox
-│       └── system/           # autostart.rs, files_secrets.rs (DPAPI), fs_watcher.rs, logger.rs, tray.rs, window_control.rs
-├── docs/                     # Handbücher, API-Referenzen und Projektinformationen
-├── LICENSE.txt               # Apache License 2.0
-├── NOTICE.txt                # Urheberhinweis
-└── THIRD-PARTY-NOTICES.txt   # Lizenztexte der Abhängigkeiten
-```
+## Repository guide
 
----
+| Area | Contents |
+| --- | --- |
+| [Visual designers](frontend/features/) | Tables, relationships, queries, forms and reports |
+| [Access migration](frontend/features/access-migration/) | MDB and ACCDB import tools. Review the [migration limits](#import-an-existing-access-database) before switching applications. |
+| [Projects](src-tauri/src/projects/) and [data access](src-tauri/src/db/) | Local project files, SQLite and drivers for PostgreSQL, MySQL and SQL Server |
+| [Code generators](frontend/utils/generators/) | Templates for React, Angular, Vue, Blazor, Python/FastAPI, Node.js, PHP and .NET, among others. Coverage varies by template. |
+| [Tests and builds](.github/workflows/desktop.yml) | Windows checks for Studio and a separate Linux check for the generated Python demo |
 
-## 💻 Lokale Entwicklung & Installer-Build
+## Architecture
 
-### Voraussetzungen
-* **Node.js** >= 18.x & **npm**
-* **Rust** (stable, MSVC-Toolchain auf Windows)
-* **Visual Studio Build Tools** (Desktopentwicklung mit C++ für `link.exe`)
+![React UI, Rust core and a standalone code export](docs/Architecture.en.svg)
 
-### Befehle
-```bash
-# 1. Tauri-CLI und Playwright im Stammverzeichnis installieren, danach das Frontend
-npm ci
-npm --prefix frontend ci
+[Edit the diagram in Draw.io](docs/Architecture.en.drawio) · [English project notes](docs/PROJECT.en.md) · [Deutsche Projektinformationen](docs/PROJECT.de.md)
 
-# 2. Frontend Produktions-Build erstellen
-npm --prefix frontend run build
+The desktop UI in [`frontend/`](frontend/) calls the native Rust core in [`src-tauri/`](src-tauri/) through Tauri. A generated API is a separate project with its own packages and launch command.
 
-# 3. Rust-Backend prüfen
-cargo check --manifest-path src-tauri/Cargo.toml
+## Enterprise roadmap
 
-# 4. Desktop-App im Entwicklungsmodus starten
-npm run tauri -- dev
+These are **proposed development priorities**. The time frames suggest an order of work. They do not commit the project to release dates or certify it for enterprise use.
 
-# 5. Windows-Installer (.exe / .msi) bauen
-npm run tauri -- build
-```
+| Horizon | Goal | How to measure progress |
+| --- | --- | --- |
+| Coming weeks | Reproducible builds and documented Access migration | Build examples on a fresh Windows system and publish known import differences |
+| Coming months | Evaluate roles, access controls and audit logs for generated APIs | Test which records each account can read and modify |
+| Later | Explore team editing, version conflicts and recovery | Test concurrent changes and restoration to a known state |
+| Longer term, over several years | Expand cross-platform testing and evaluate larger deployments | Set up builds and tests per platform, document limitations and publish reproducible load tests |
+
+## Contributing and licensing
+
+When filing a bug, include the operating system, Studio version, selected generator, steps to reproduce and expected result. Please use anonymized sample data.
+
+Copyright 2026 EdinZubovic · [Apache License 2.0](LICENSE.txt) · [Notice](NOTICE.txt) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Generated applications](docs/PROJECT.en.md#2-generated-applications)

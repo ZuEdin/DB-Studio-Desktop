@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="418" viewBox="0 0 1040 418" role="img" aria-labelledby="title desc">
+<title id="title">DB Studio Pro Desktop – Architecture</title>
+<desc id="desc">The React UI calls Rust through Tauri. A generated API runs as a separate project.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#64748B"/></marker></defs>
+<rect width="1040" height="418" fill="white" rx="14"/>
+<g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+<rect x="28" y="94" width="236" height="104" rx="12" stroke="#94A3B8" stroke-width="1.5" fill="#F1F5F9"/>
+<text x="146" y="124" font-weight="700" font-size="17" fill="#334155">01   Data sources</text><text x="146" y="152" font-size="16" fill="#334155">ACCDB · MDB<tspan x="146" dy="22">Excel · SQLite</tspan></text>
+<rect x="28" y="278" width="236" height="104" rx="12" stroke="#94A3B8" stroke-width="1.5" fill="#F1F5F9"/>
+<text x="146" y="308" font-weight="700" font-size="17" fill="#334155">Project file</text><text x="146" y="336" font-size="16" fill="#334155">Model and data<tspan x="146" dy="22">in a .dbsp file</tspan></text>
+<rect x="350" y="94" width="340" height="104" rx="12" stroke="#60A5FA" stroke-width="1.5" fill="#EFF6FF"/>
+<text x="520" y="124" font-weight="700" font-size="17" fill="#1E40AF">02   Visual design</text><text x="520" y="152" font-size="16" fill="#334155">React · TypeScript · Vite<tspan x="520" dy="22">Tables, queries and forms</tspan></text>
+<rect x="350" y="278" width="340" height="104" rx="12" stroke="#60A5FA" stroke-width="1.5" fill="#EFF6FF"/>
+<text x="520" y="308" font-weight="700" font-size="17" fill="#1E40AF">03   Native core</text><text x="520" y="336" font-size="16" fill="#334155">Rust · Tauri 2<tspan x="520" dy="22">Files, databases and backups</tspan></text>
+<rect x="776" y="94" width="236" height="104" rx="12" stroke="#34B999" stroke-width="1.5" fill="#ECFDF5"/>
+<text x="894" y="124" font-weight="700" font-size="17" fill="#065F46">04   Code export</text><text x="894" y="152" font-size="16" fill="#334155">Templates for web UIs<tspan x="894" dy="22">and backend APIs</tspan></text>
+<rect x="776" y="278" width="236" height="104" rx="12" stroke="#34B999" stroke-width="1.5" fill="#ECFDF5"/>
+<text x="894" y="308" font-weight="700" font-size="17" fill="#065F46">Sample export</text><text x="894" y="336" font-size="16" fill="#334155">Python · FastAPI<tspan x="894" dy="22">with its own SQLite file</tspan></text>
+<path d="M264 146L350 146" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M264 330L350 330" stroke="#64748B" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<path d="M520 198L520 278" stroke="#64748B" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<path d="M690 146L776 146" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M894 198L894 278" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="146" y="54" font-size="20" font-weight="700" fill="#334155">Data and project</text>
+<text x="520" y="54" font-size="20" font-weight="700" fill="#1E40AF">DB Studio · Tauri Desktop</text>
+<text x="894" y="54" font-size="20" font-weight="700" fill="#065F46">Exported project</text>
+<text x="591" y="244" font-size="15" font-weight="700" fill="#475569">Tauri IPC</text>
+</g></svg>

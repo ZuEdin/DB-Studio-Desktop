@@ -31,9 +31,11 @@ DB Studio Pro ist eine **Local-First Desktop-Engineering-Suite**, aufgebaut als 
   - **Formular- & Subform-Designer** (inkl. MS-Access-Formularübernahme, Master-Detail, Validierung).
   - **Berichts-Designer** (Excel-, PDF- und CSV-Export über `xlsx`, `jspdf`, `jspdf-autotable` sowie native Tauri-Speicherung).
   - **Pages- & Workflow-Designer** (Custom Pages, Logik-Flows, Monaco Code-Editor).
-- **MS-Access-Migration:** Integrierter binärer `.mdb`/`.accdb`-Parser (`mdb-reader`) zur Übernahme von Tabellen, Beziehungen, Abfragen, Formularen und Berichten.
+- **Access-Import:** Der dateibasierte Import liest MDB und ACCDB über `mdb-reader`. Abfragen können Ersatz-SQL enthalten. Beziehungen, Formulare, Berichte und Anwendungslogik beim Umstieg gesondert prüfen.
 
 ### 3.3 Integrierte Code-Generatoren (Ziel-Stacks)
+
+Die Liste beschreibt die Zieltechnologien der Vorlagen. Der Umfang variiert. Für jede Kombination sind eigene Build- und Funktionstests erforderlich.
 - **Backends:** `.NET 10 / 11` ASP.NET Core Web-API (EF Core, Swagger/OpenAPI, Quartz Scheduler, RBAC & Windows Auth), `Node.js / Express`, `PHP 8 / Laravel`, `Python / FastAPI`.
 - **Web-Frontends:** `React + Vite`, `Angular 19` (Standalone & Signals), `Vue 3 + Vite + Pinia`, `Blazor (Bootstrap 5 WASM)`, `MudBlazor (Material Design WASM)`.
 - **Desktop & Mobile Apps:** `.NET MAUI (Blazor Hybrid)`, `.NET MAUI Native (XAML)` für Windows, `Tauri v2` Desktop-Apps, `Electron`.
@@ -43,12 +45,9 @@ DB Studio Pro ist eine **Local-First Desktop-Engineering-Suite**, aufgebaut als 
 
 ## 4. Unterstützte Betriebssysteme & Plattform-Hinweise
 
-- **DB Studio Pro Desktop-App (Installer):**
-  - Das bereitgestellte Installationspaket (`.msi` via WiX) ist für **Windows (x64)** gebaut und getestet.
-  - **Linux & macOS:** Da die Anwendung auf **Tauri v2**, **Rust** und **React** basiert, kann der Quellcode grundsätzlich auch auf **macOS** (`.dmg` / `.app`) und **Linux** (`.deb` / `.AppImage`) kompiliert werden. Einzelne Systemfunktionen der Desktop-App (z. B. `winget`-Tool-Updates, Windows-Junctions im `Shared_Runtimes`-Pool, Windows-AD-Benutzererkennung und `.msi`-Bundling) sind jedoch Windows-spezifisch und unter Linux/macOS eingeschränkt bzw. nicht nativ getestet.
-- **Generierte Ziel-Projekte (Code-Export):**
-  - `.NET 10 / 11` APIs, `Blazor`, `MudBlazor`, `Node.js / Express`, `PHP / Laravel`, `Python / FastAPI`, `React`, `Angular`, `Vue` und `Tauri` sind **plattformübergreifend** auf **Windows, macOS und Linux** lauffähig.
-  - `.NET MAUI` / `MAUI Native` nutzt in den generierten `.csproj`-Dateien plattformabhängige Target-Frameworks (Windows-Desktop unter Windows; macOS/iOS/Android auf entsprechenden Build-Hosts).
+DB Studio Pro ist mit React, Rust und Tauri 2 für mehrere Plattformen ausgelegt. Der lokale Desktop-Prüflauf umfasst Windows x64 im Debug-Modus. Linux und macOS sind weitere Zielplattformen. Für diese beiden Systeme liegt hier kein nativer Build-Nachweis vor.
+
+Der Browser-Importer für Access verwendet JavaScript. Der native ACE-/Jet-Zugriff, Windows-Junctions und MSI-Paketierung sind Windows-spezifisch. Für exportierte Projekte gelten die Voraussetzungen des jeweiligen Frameworks. Der CI-Workflow enthält einen separaten Ubuntu-Prüfschritt für die erzeugte Python-API.
 
 ---
 
