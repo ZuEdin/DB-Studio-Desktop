@@ -1,9 +1,10 @@
+import { offlineAssets } from './offlineAssets';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [offlineAssets(), react(), tailwindcss()],
   clearScreen: false,
   envPrefix: ['VITE_', 'TAURI_ENV_*'],
   server: {
@@ -31,6 +32,7 @@ export default defineConfig({
       },
       output: {
         manualChunks(id) {
+          if (id === '\0virtual:offline-assets') return 'offline-assets';
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('@monaco-editor') || id.includes('monaco-editor')) {
             return 'vendor-monaco';

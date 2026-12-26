@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { dependencies } from '../package.json';
 import * as XLSX from 'xlsx';
 import type { BackendConfig } from '../types';
 import { generateReactConfigs } from '../utils/generators/react/config';
@@ -11,7 +12,7 @@ import { generateVue } from '../utils/generators/vueGenerator';
 import { readWorkbook } from '../features/tools/excel-import/readWorkbook';
 
 const config = { projectName: 'ExcelTest', port: 5000 } as BackendConfig;
-const pinned = 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz';
+const pinned = dependencies.xlsx;
 
 it.each([
   ['react', () => generateReactConfigs(config, 'Frontend')],

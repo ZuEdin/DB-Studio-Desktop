@@ -1,3 +1,5 @@
+import { styleFiles, styleImports, rebuildStyles, tailwindSource } from '../offlineStyles';
+import { frontendTheme } from '../frontendTheme';
 import { dependencies as studioDependencies } from '../../../package.json';
 
 import { VirtualFile, BackendConfig } from '../../../types/index';
@@ -7,7 +9,8 @@ export const generateReactConfigs = (config: BackendConfig, root: string): Virtu
   const fePort = config.frontendPort || 5173;
   
   // Build Scripts based on Environments
-  const scripts: Record<string, string> = { 
+  const scripts: Record<string, string> = {
+      "styles:build": rebuildStyles,
       "dev": "vite", 
       "build": "tsc && vite build", 
       "preview": "vite preview" 
@@ -53,15 +56,10 @@ export const generateReactConfigs = (config: BackendConfig, root: string): Virtu
       "vite": "^5.4.14" 
   };
 
-  if (isBootstrap) {
-      dependencies["bootstrap"] = "^5.3.3";
-      dependencies["react-bootstrap"] = "^2.10.2";
-  }
-
   // Always include Tailwind CSS devDependencies for utility classes used in templates
   devDependencies["autoprefixer"] = "^10.4.19";
   devDependencies["postcss"] = "^8.4.38";
-  devDependencies["tailwindcss"] = "^3.4.4";
+  devDependencies["tailwindcss"] = tailwindSource;
 
   if (config.whitelabel?.customNpmPackages) {
       const pkgs = config.whitelabel.customNpmPackages.split(',').map(s => s.trim()).filter(s => s.length > 0);
@@ -172,35 +170,27 @@ export const generateReactConfigs = (config: BackendConfig, root: string): Virtu
 }`;
 
   if (isTailwind) {
-      files.push({ name: 'index.css', path: `${root}/src/index.css`, content: `@tailwind base;
-@tailwind components;
-@tailwind utilities;
+      files.push({ name: 'index.css', path: `${root}/src/index.css`, content: `${styleImports(isBootstrap)}
 
-@layer base {
-  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
-    @apply bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700;
-  }
-}
-
-body {
-  @apply bg-gray-50 text-slate-900 dark:bg-gray-900 dark:text-slate-100;
-}
+body { background: #f9fafb; color: #0f172a; }
+.dark body { background: #111827; color: #f1f5f9; }
+.dark input, .dark select, .dark textarea { background-color: #1e293b; color: #f1f5f9; border-color: #334155; }
+${frontendTheme(config)}
 ${printStyles}`, language: 'css' });
   } else if (isBootstrap) {
-      files.push({ name: 'index.css', path: `${root}/src/index.css`, content: `@import 'bootstrap/dist/css/bootstrap.min.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+      files.push({ name: 'index.css', path: `${root}/src/index.css`, content: `${styleImports(isBootstrap)}
 
 body {
   background-color: #f8f9fa;
 }
+${frontendTheme(config)}
 ${printStyles}`, language: 'css' });
   } else {
-      files.push({ name: 'index.css', path: `${root}/src/index.css`, content: `/* Custom CSS here */
+      files.push({ name: 'index.css', path: `${root}/src/index.css`, content: `${styleImports(false)}
 body {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--app-font);
 }
+${frontendTheme(config)}
 ${printStyles}`, language: 'css' });
   }
 
@@ -255,44 +245,40 @@ export default defineConfig({
     language: 'typescript' 
   });
   
-  const wl: any = config.whitelabel || { primaryColor: '#3b82f6', secondaryColor: '#1e293b' };
+  const wl = config.whitelabel;
   
-  if (isTailwind || isBootstrap) {
-      files.push({ name: 'tailwind.config.js', path: `${root}/tailwind.config.js`, content: `export default { 
+  files.push({ name: 'tailwind.config.js', path: `${root}/tailwind.config.js`, content: `export default {
   darkMode: 'class',
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"], 
   theme: { 
     extend: {
       fontFamily: {
-        sans: ['${wl.fontFamily || 'Inter'}', 'sans-serif'],
+        sans: ['var(--app-font)'],
       },
       colors: {
         primary: { 
-          DEFAULT: '${wl.primaryColor || '#3b82f6'}',
-          dark: '${wl.darkModeColors?.primary || wl.primaryColor || '#3b82f6'}'
+          DEFAULT: 'var(--app-primary)',
+          dark: '${wl?.darkModeColors?.primary || 'var(--app-primary)'}'
         },
-        secondary: '${wl.secondaryColor || '#1e293b'}',
-        accent: '${wl.accentColor || '#8b5cf6'}',
-        success: '${wl.successColor || '#10b981'}',
-        warning: '${wl.warningColor || '#f59e0b'}',
-        danger: '${wl.errorColor || '#ef4444'}',
-        dark: { background: '${wl.darkModeColors?.background || '#0f172a'}' }
+        secondary: 'var(--app-sidebar)',
+        accent: 'var(--app-accent)',
+        success: '${wl?.successColor || '#10b981'}',
+        warning: '${wl?.warningColor || '#f59e0b'}',
+        danger: '${wl?.errorColor || '#ef4444'}',
+        dark: { background: '${wl?.darkModeColors?.background || '#0f172a'}' }
       },
       boxShadow: {
-        'theme-sm': '${wl.elevation === 'none' ? 'none' : '0 1px 2px 0 rgb(0 0 0 / 0.05)'}',
-        'theme-md': '${wl.elevation === 'none' ? 'none' : '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)'}',
-        'theme-lg': '${wl.elevation === 'none' ? 'none' : '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)'}'
+        'theme-sm': '${wl?.elevation === 'none' ? 'none' : '0 1px 2px 0 rgb(0 0 0 / 0.05)'}',
+        'theme-md': '${wl?.elevation === 'none' ? 'none' : '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)'}',
+        'theme-lg': '${wl?.elevation === 'none' ? 'none' : '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)'}'
       },
       borderRadius: {
-        'theme': '${wl.borderRadius === 'none' ? '0' : wl.borderRadius === 'sm' ? '0.25rem' : wl.borderRadius === 'lg' ? '0.75rem' : wl.borderRadius === 'full' ? '9999px' : '0.5rem'}'
+        'theme': '${wl?.borderRadius === 'none' ? '0' : wl?.borderRadius === 'sm' ? '0.25rem' : wl?.borderRadius === 'lg' ? '0.75rem' : wl?.borderRadius === 'full' ? '9999px' : '0.5rem'}'
       }
     } 
   }, 
   plugins: [] 
 }`, language: 'javascript' });
-      
-      files.push({ name: 'postcss.config.js', path: `${root}/postcss.config.js`, content: `export default { plugins: { tailwindcss: {}, autoprefixer: {} } }`, language: 'javascript' });
-  }
 
   // Generate .env files for Vite
   const normalizeApiUrl = (url: string) => {
@@ -333,5 +319,5 @@ export default defineConfig({
       });
   }
   
-  return files;
+  return [...files, ...styleFiles(root, config, isBootstrap)];
 };

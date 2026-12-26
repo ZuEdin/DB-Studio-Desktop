@@ -1,3 +1,5 @@
+import { styleFiles } from '../offlineStyles';
+import { frontendTheme } from '../frontendTheme';
 import { Table, BackendConfig, VirtualFile } from '../../../types/index';
 import { toCamelCase } from '../common';
 
@@ -9,7 +11,7 @@ export const generateMauiProjectFiles = (
   targetFramework: string,
   version: string
 ): VirtualFile[] => {
-  const files: VirtualFile[] = [];
+  const files: VirtualFile[] = styleFiles(root, config, true, true);
 
   // 1. CSPROJ
   const csprojContent = `<Project Sdk="Microsoft.NET.Sdk.Razor">
@@ -88,12 +90,7 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder
-            .UseMauiApp<App>()
-            .ConfigureFonts(fonts =>
-            {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-            });
+        builder.UseMauiApp<App>();
 
         builder.Services.AddMauiBlazorWebView();
 
@@ -240,9 +237,9 @@ public partial class MainPage : ContentPage
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no" />
     <title>${config.projectName}</title>
     <base href="/" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/bootstrap.css" rel="stylesheet" />
     <link href="css/app.css" rel="stylesheet" />
+    <link href="css/fonts.css" rel="stylesheet" />
 </head>
 <body>
     <div id="app" class="loading-wrapper">
@@ -250,6 +247,7 @@ public partial class MainPage : ContentPage
         <span class="mt-2 text-secondary">Lade MAUI Blazor Hybrid App...</span>
     </div>
 
+    <script src="js/bootstrap.bundle.min.js"></script>
     <script src="_framework/blazor.webview.js"></script>
     <script src="js/indexeddb.js"></script>
 </body>
@@ -328,10 +326,10 @@ main {
 
 .nav-link:hover, .nav-link.active {
     background-color: #34495e;
-    color: #3498db;
-    border-left: 4px solid #3498db;
+    color: var(--app-accent);
+    border-left: 4px solid var(--app-accent);
 }
-`,
+${frontendTheme(config)}`,
       language: 'css'
   });
 

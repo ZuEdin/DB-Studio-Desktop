@@ -1,3 +1,4 @@
+import bootstrapUrl from 'bootstrap/dist/css/bootstrap.min.css?url';
 import React, { useEffect } from 'react';
 import { useProjectStore } from '../stores/useProjectStore';
 
@@ -6,7 +7,11 @@ export const ThemeInjector: React.FC = () => {
     const wl = store.backendConfig?.whitelabel;
 
     useEffect(() => {
-        if (!wl) return;
+        if (!wl) {
+            document.getElementById('db-studio-bootstrap')?.remove();
+            document.getElementById('db-studio-custom-css')?.remove();
+            return;
+        }
 
         // Custom CSS
         const styleId = 'db-studio-custom-css';
@@ -34,7 +39,7 @@ export const ThemeInjector: React.FC = () => {
                 bsTag = document.createElement('link');
                 bsTag.id = bsId;
                 bsTag.rel = 'stylesheet';
-                bsTag.href = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css';
+                bsTag.href = bootstrapUrl;
                 document.head.appendChild(bsTag);
             }
         } else {

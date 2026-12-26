@@ -1,3 +1,5 @@
+import { styleFiles, styleImports, rebuildStyles, tailwindSource } from '../offlineStyles';
+import { frontendTheme } from '../frontendTheme';
 import { dependencies as studioDependencies } from '../../../package.json';
 
 import { VirtualFile, BackendConfig } from '../../../types/index';
@@ -23,7 +25,6 @@ export const generateAngularConfigs = (config: BackendConfig, root: string): Vir
   const isBootstrap = config.stylingFramework?.toLowerCase() === 'bootstrap' || 
                       (config as any).frontendStyling?.toLowerCase() === 'bootstrap' || 
                       (config as any).styling?.toLowerCase() === 'bootstrap';
-  const isTailwind = !isBootstrap;
 
   // Build package.json dependencies
   const dependencies: any = {
@@ -54,12 +55,8 @@ export const generateAngularConfigs = (config: BackendConfig, root: string): Vir
       "typescript":"~5.4.2"
   };
 
-  if (isBootstrap) {
-      dependencies["bootstrap"] = "^5.3.3";
-  }
-
   // Always include Tailwind CSS dependencies for layout utility classes
-  devDependencies["tailwindcss"] = "^3.4.4";
+  devDependencies["tailwindcss"] = tailwindSource;
   devDependencies["postcss"] = "^8.4.38";
   devDependencies["autoprefixer"] = "^10.4.19";
 
@@ -74,6 +71,7 @@ export const generateAngularConfigs = (config: BackendConfig, root: string): Vir
     "name":"angular-client",
     "version":"0.0.0",
     "scripts":{
+      "styles:build": rebuildStyles,
       "start":"ng serve",
       "build":"ng build",
       "build:staging":"ng build --configuration staging",
@@ -88,10 +86,7 @@ export const generateAngularConfigs = (config: BackendConfig, root: string): Vir
   const styles = ["src/styles.css"];
   const scripts: string[] = [];
 
-  if (isBootstrap) {
-    styles.unshift("node_modules/bootstrap/dist/css/bootstrap.min.css");
-    scripts.push("node_modules/bootstrap/dist/js/bootstrap.bundle.min.js");
-  }
+  if (isBootstrap) scripts.push("src/bootstrap.bundle.min.js");
 
   const angularJson = {
     "version": 1,
@@ -215,14 +210,13 @@ export const generateAngularConfigs = (config: BackendConfig, root: string): Vir
   files.push({ name: 'tsconfig.json', path: `${root}/tsconfig.json`, content: JSON.stringify({ "compileOnSave": false, "compilerOptions": { "baseUrl": "./", "outDir": "./dist/out-tsc", "forceConsistentCasingInFileNames": true, "strict": true, "noImplicitOverride": true, "noPropertyAccessFromIndexSignature": true, "noImplicitReturns": true, "noFallthroughCasesInSwitch": true, "sourceMap": true, "declaration": false, "downlevelIteration": true, "experimentalDecorators": true, "moduleResolution": "node", "importHelpers": true, "target": "ES2022", "module": "ES2022", "useDefineForClassFields": false, "lib": ["ES2022", "dom"] }, "angularCompilerOptions": { "enableI18nLegacyMessageIdFormat": false, "strictInjectionParameters": true, "strictInputAccessModifiers": true, "strictTemplates": true } }, null, 2), language: 'json' });
   files.push({ name: 'tsconfig.app.json', path: `${root}/tsconfig.app.json`, content: JSON.stringify({ "extends": "./tsconfig.json", "compilerOptions": { "outDir": "./dist/out-tsc/app", "types": [] }, "files": ["src/main.ts", "src/polyfills.ts"], "include": ["src/**/*.d.ts"] }, null, 2), language: 'json' });
   
-  // Always generate Tailwind config and postcss config to compile the layout classes
+  // Keep the Tailwind configuration for rebuilding after template changes
   files.push({ name: 'tailwind.config.js', path: `${root}/tailwind.config.js`, content: `/** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./src/**/*.{html,ts}"],
   theme: { extend: {} },
   plugins: [],
 }`, language: 'javascript' });
-  files.push({ name: 'postcss.config.js', path: `${root}/postcss.config.js`, content: `module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } }`, language: 'javascript' });
 
   const printStyles = `
 /* Global Print Optimization */
@@ -276,35 +270,14 @@ module.exports = {
   }
 }`;
 
-  if (isTailwind) {
-      files.push({ name: 'styles.css', path: `${root}/src/styles.css`, content: `@tailwind base;
-@tailwind components;
-@tailwind utilities;
+  files.push({ name: 'styles.css', path: `${root}/src/styles.css`, content: `${styleImports(isBootstrap)}
 
 body {
-  background-color: #f8fafc;
+  background-color: ${isBootstrap ? '#f8f9fa' : '#f8fafc'};
   color: #0f172a;
 }
+${frontendTheme(config)}
 ${printStyles}`, language: 'css' });
-  } else if (isBootstrap) {
-      files.push({ name: 'styles.css', path: `${root}/src/styles.css`, content: `@import 'bootstrap/dist/css/bootstrap.min.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-body {
-  background-color: #f8f9fa;
-}
-${printStyles}`, language: 'css' });
-  } else {
-      files.push({ name: 'styles.css', path: `${root}/src/styles.css`, content: `/* Custom CSS here */
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
-}
-${printStyles}`, language: 'css' });
-  }
 
   files.push({ name: 'polyfills.ts', path: `${root}/src/polyfills.ts`, content: `import 'zone.js';`, language: 'typescript' });
   
@@ -342,5 +315,5 @@ export class AppComponent {
 
   files.push({ name: 'index.html', path: `${root}/src/index.html`, content: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${config.projectName}</title><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><app-root></app-root></body></html>`, language: 'html' });
 
-  return files;
+  return [...files, ...styleFiles(root, config, isBootstrap)];
 };

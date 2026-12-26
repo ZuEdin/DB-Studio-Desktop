@@ -32,10 +32,10 @@ export const generateMauiNativeViews = (
     Title="${config.projectName} MAUI Native">
 
     <Shell.FlyoutHeader>
-        <Grid BackgroundColor="#512BD4" HeightRequest="150" Padding="20">
+        <Grid BackgroundColor="{StaticResource AppPrimary}" HeightRequest="150" Padding="20">
             <VerticalStackLayout VerticalOptions="End">
-                <Label Text="${config.projectName}" FontSize="24" TextColor="White" FontAttributes="Bold" />
-                <Label Text="Native .NET MAUI App" FontSize="14" TextColor="#D1C4E9" />
+                <Label Text="${config.projectName}" FontSize="24" TextColor="{StaticResource AppOnPrimary}" FontAttributes="Bold" />
+                <Label Text="Native .NET MAUI App" FontSize="14" TextColor="{StaticResource AppOnPrimary}" />
             </VerticalStackLayout>
         </Grid>
     </Shell.FlyoutHeader>
@@ -83,7 +83,7 @@ namespace ${namespace}
                             <Label Text="${t.name}" FontSize="18" FontAttributes="Bold" TextColor="#2C3E50" />
                             <Label Text="Tabellen-Einträge verwalten" FontSize="12" TextColor="Gray" />
                         </VerticalStackLayout>
-                        <Button Grid.Column="1" Text="Öffnen" Clicked="NavigateTo${className}Command" BackgroundColor="#512BD4" TextColor="White" HeightRequest="40" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Öffnen" Clicked="NavigateTo${className}Command" BackgroundColor="{StaticResource AppPrimary}" TextColor="{StaticResource AppOnPrimary}" HeightRequest="40" VerticalOptions="Center" />
                     </Grid>
                 </Border>`;
   });
@@ -99,7 +99,7 @@ namespace ${namespace}
         <VerticalStackLayout Padding="20" Spacing="15">
             <Border StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="20" StrokeThickness="0">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Willkommen bei ${config.projectName}" FontSize="26" FontAttributes="Bold" TextColor="#512BD4" />
+                    <Label Text="Willkommen bei ${config.projectName}" FontSize="26" FontAttributes="Bold" TextColor="{StaticResource AppAccent}" />
                     <Label Text="Diese cross-platform Client-App läuft vollkommen nativ auf Ihrem Gerät unter Verwendung von .NET MAUI XAML Steuerelementen." FontSize="14" TextColor="#555" />
                     
                     <BoxView HeightRequest="1" BackgroundColor="#E0E0E0" Margin="0,10" />
@@ -269,10 +269,10 @@ namespace ${namespace}.Views
         <Border Grid.Row="0" StrokeShape="RoundRectangle 0" BackgroundColor="White" Padding="15" StrokeThickness="0">
             <Grid ColumnDefinitions="*, Auto">
                 <VerticalStackLayout Grid.Column="0">
-                    <Label Text="${table.name} Einträge" FontSize="20" FontAttributes="Bold" TextColor="#512BD4" />
+                    <Label Text="${table.name} Einträge" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource AppAccent}" />
                     <Label x:Name="SourceLabel" Text="Schnittstelle: Offline" FontSize="11" TextColor="Gray" />
                 </VerticalStackLayout>
-                <Button Grid.Column="1" Text="+ Neu" Clicked="OnAddClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="40" />
+                <Button Grid.Column="1" Text="+ Neu" Clicked="OnAddClicked" BackgroundColor="{StaticResource AppPrimary}" TextColor="{StaticResource AppOnPrimary}" HeightRequest="40" />
             </Grid>
         </Border>
 
@@ -374,7 +374,7 @@ namespace ${namespace}.Views
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="15">
-            <Label x:Name="TitleLabel" Text="Details" FontSize="22" FontAttributes="Bold" TextColor="#512BD4" />
+            <Label x:Name="TitleLabel" Text="Details" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource AppAccent}" />
 
             <Border StrokeShape="RoundRectangle 8" BackgroundColor="White" Padding="20" StrokeThickness="0">
                 <VerticalStackLayout>
@@ -491,9 +491,9 @@ ${saveBindings}
         <Border Grid.Row="0" BackgroundColor="White" Padding="15" StrokeThickness="0">
             <VerticalStackLayout Spacing="10">
                 <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
-                    <Label Grid.Column="0" Text="Abfragen (Queries)" FontSize="20" FontAttributes="Bold" TextColor="#512BD4" VerticalOptions="Center" />
+                    <Label Grid.Column="0" Text="Abfragen (Queries)" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource AppAccent}" VerticalOptions="Center" />
                     <Button Grid.Column="1" Text="CSV Export" Clicked="OnExportCsvClicked" BackgroundColor="#059669" TextColor="White" HeightRequest="38" />
-                    <Button Grid.Column="2" Text="Aktualisieren" Clicked="OnRefreshClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="38" />
+                    <Button Grid.Column="2" Text="Aktualisieren" Clicked="OnRefreshClicked" BackgroundColor="{StaticResource AppPrimary}" TextColor="{StaticResource AppOnPrimary}" HeightRequest="38" />
                 </Grid>
                 <Picker x:Name="QueryPicker" Title="Abfrage auswählen..." SelectedIndexChanged="OnQueryChanged" />
                 <Label x:Name="StatusLabel" Text="" FontSize="12" TextColor="Gray" />
@@ -652,9 +652,9 @@ ${queryEntries}
         <Border Grid.Row="0" BackgroundColor="White" Padding="15" StrokeThickness="0">
             <VerticalStackLayout Spacing="10">
                 <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="10">
-                    <Label Grid.Column="0" Text="Berichte (Reports)" FontSize="20" FontAttributes="Bold" TextColor="#512BD4" VerticalOptions="Center" />
+                    <Label Grid.Column="0" Text="Berichte (Reports)" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource AppAccent}" VerticalOptions="Center" />
                     <Button Grid.Column="1" Text="CSV Export" Clicked="OnExportCsvClicked" BackgroundColor="#059669" TextColor="White" HeightRequest="38" />
-                    <Button Grid.Column="2" Text="Aktualisieren" Clicked="OnRefreshClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="38" />
+                    <Button Grid.Column="2" Text="Aktualisieren" Clicked="OnRefreshClicked" BackgroundColor="{StaticResource AppPrimary}" TextColor="{StaticResource AppOnPrimary}" HeightRequest="38" />
                 </Grid>
                 <Picker x:Name="ReportPicker" Title="Bericht auswählen..." SelectedIndexChanged="OnReportChanged" />
                 <Label x:Name="SummaryLabel" Text="" FontSize="12" TextColor="Gray" />

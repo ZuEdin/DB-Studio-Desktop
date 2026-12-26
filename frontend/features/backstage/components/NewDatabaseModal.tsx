@@ -1,3 +1,5 @@
+import { FrontendPalette } from '../../../components/FrontendPalette';
+import type { FrontendColors } from '../../../utils/generators/frontendTheme';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DbType, FrontendFramework } from '../../../types/index';
@@ -25,6 +27,7 @@ export type InitialSchemaMode = 'default_table' | 'design_first' | 'starter_sche
 
 export interface NewDatabaseOptions {
   frontendFramework: FrontendFramework;
+  frontendColors?: FrontendColors;
   initialMode: InitialSchemaMode;
   useSwagger: boolean;
   useAuth: boolean;
@@ -53,6 +56,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
   const [selectedEngine, setSelectedEngine] = useState<DbType>(DbType.SQLite);
   const [selectedLang, setSelectedLang] = useState<'csharp' | 'typescript' | 'php' | 'python'>('csharp');
   const [frontendFramework, setFrontendFramework] = useState<FrontendFramework>('react');
+  const [frontendColors, setFrontendColors] = useState<FrontendColors>();
   const [initialMode, setInitialMode] = useState<InitialSchemaMode>('design_first');
   const [useSwagger, setUseSwagger] = useState(true);
   const [useAuth, setUseAuth] = useState(false);
@@ -64,6 +68,7 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
     const cleanName = dbName.trim() || t('dialogText.newDatabase.database1');
     onCreate(cleanName, selectedEngine, selectedLang, storageScope === 'cloud', {
       frontendFramework,
+      frontendColors,
       initialMode,
       useSwagger,
       useAuth,
@@ -387,6 +392,12 @@ export const NewDatabaseModal: React.FC<NewDatabaseModalProps> = ({
                   ))}
                 </div>
               </div>
+
+              {frontendFramework !== 'none' && (
+                <div className="text-neutral-200">
+                  <FrontendPalette config={{ frontendColors }} onChange={setFrontendColors} />
+                </div>
+              )}
 
               {/* Zusatzoptionen */}
               <div className="pt-1 space-y-2">

@@ -1,3 +1,5 @@
+import { FrontendPalette } from '../../components/FrontendPalette';
+import type { FrontendColors } from '../../utils/generators/frontendTheme';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Code2, Download, Copy, Check, Terminal, Cpu, Layers, Server, Globe, FileCode, ShieldCheck, Database, Box } from 'lucide-react';
@@ -51,6 +53,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
   relationships,
 }) => {
   const { t } = useTranslation();
+  const [frontendColors, setFrontendColors] = useState<FrontendColors>();
   const [activeStack, setActiveStack] = useState<CodeGenStack>('DOTNET_10');
   const [selectedFilePath, setSelectedFilePath] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -100,16 +103,16 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
       });
       break;
     case 'REACT_19':
-      generatedFiles = generateModernFrontendProject(tables, { framework: 'REACT_19' });
+      generatedFiles = generateModernFrontendProject(tables, { frontendColors, framework: 'REACT_19' });
       break;
     case 'ANGULAR_19':
-      generatedFiles = generateModernFrontendProject(tables, { framework: 'ANGULAR_19' });
+      generatedFiles = generateModernFrontendProject(tables, { frontendColors, framework: 'ANGULAR_19' });
       break;
     case 'VUE_35':
-      generatedFiles = generateModernFrontendProject(tables, { framework: 'VUE_35' });
+      generatedFiles = generateModernFrontendProject(tables, { frontendColors, framework: 'VUE_35' });
       break;
     case 'SVELTE_5':
-      generatedFiles = generateModernFrontendProject(tables, { framework: 'SVELTE_5' });
+      generatedFiles = generateModernFrontendProject(tables, { frontendColors, framework: 'SVELTE_5' });
       break;
     case 'WORDPRESS_PLUGIN': {
       const vFiles = generateWordPressPlugin(tables);
@@ -232,6 +235,12 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
             );
           })}
         </div>
+
+        {['REACT_19', 'ANGULAR_19', 'VUE_35', 'SVELTE_5'].includes(activeStack) && (
+          <div className="p-3 bg-white text-slate-700">
+            <FrontendPalette config={{ frontendColors }} onChange={setFrontendColors} />
+          </div>
+        )}
 
         {/* Main Split Layout: Explorer (Left) & Code Editor Preview (Right) */}
         <div className="flex-1 flex overflow-hidden">

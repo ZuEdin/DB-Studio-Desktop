@@ -217,6 +217,7 @@ export interface BackendConfig {
   onlineLiveMode?: boolean;
   runtimeMode?: boolean;
   startFormId?: string;
+  frontendColors?: { primary: string; accent: string };
   whitelabel?: WhitelabelConfig;
   multiTenancy?: MultiTenancyConfig;
   licensing?: LicensingConfig;

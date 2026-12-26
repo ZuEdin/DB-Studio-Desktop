@@ -89,6 +89,7 @@ export const ThemeDesigner: React.FC<ThemeDesignerProps> = ({ config, onUpdateCo
                                         value={whitelabel.fontFamily || 'Inter'}
                                         onChange={e => handleChange('fontFamily', e.target.value)}
                                     >
+                                        <option value="Plus Jakarta Sans">Plus Jakarta Sans (Sans-Serif)</option>
                                         <option value="Inter">Inter (Sans-Serif)</option>
                                         <option value="Roboto">Roboto (Sans-Serif)</option>
                                         <option value="Open Sans">Open Sans (Sans-Serif)</option>

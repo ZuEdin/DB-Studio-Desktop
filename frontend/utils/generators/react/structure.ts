@@ -188,7 +188,7 @@ export const generateReactStructure = (
 
   // App.tsx, main.tsx, index.html, manifest.json
   files.push(generateAppTsx(imports, routes, config, root, !!useAuth, wl));
-  files.push(generateMainTsx(root));
+  files.push(generateMainTsx(root, config));
   files.push(generateIndexHtml(root, wl));
 
   if (wl.pwaConfiguration?.enabled) {

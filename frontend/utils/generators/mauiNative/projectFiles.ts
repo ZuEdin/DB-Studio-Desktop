@@ -1,3 +1,4 @@
+import { frontendColors, foreground } from '../frontendTheme';
 import { Table, BackendConfig, VirtualFile } from '../../../types/index';
 import { toPascalCase, toCamelCase } from '../common';
 
@@ -9,6 +10,7 @@ export const generateMauiNativeProjectFiles = (
   targetFramework: string,
   version: string
 ): VirtualFile[] => {
+  const { primary, accent } = frontendColors(config);
   const files: VirtualFile[] = [];
 
   // 1. CSPROJ
@@ -88,12 +90,7 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder
-            .UseMauiApp<App>()
-            .ConfigureFonts(fonts =>
-            {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-            });
+        builder.UseMauiApp<App>();
 
 #if DEBUG
         builder.Logging.AddDebug();
@@ -131,6 +128,9 @@ public static class MauiProgram
              x:Class="${namespace}.App">
     <Application.Resources>
         <ResourceDictionary>
+            <Color x:Key="AppPrimary">${primary}</Color>
+            <Color x:Key="AppOnPrimary">${foreground(primary)}</Color>
+            <Color x:Key="AppAccent">${accent}</Color>
         </ResourceDictionary>
     </Application.Resources>
 </Application>`,

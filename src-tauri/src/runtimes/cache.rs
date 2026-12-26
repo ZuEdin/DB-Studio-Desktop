@@ -92,7 +92,7 @@ pub fn prepare_shared_runtime(app: AppHandle, stack: String) -> Result<RuntimeAc
       if def.id == "tauri-desktop" {
         let _ = fs::create_dir_all(stack_dir.join("cargo-target"));
       }
-      match run_npm_streaming_in_dir(&app, &stack_dir, &["install", "--no-audit", "--no-fund"], def.label) {
+      match run_npm_streaming_in_dir(&app, &stack_dir, &["install", "--prefer-offline", "--no-audit", "--no-fund"], def.label) {
         Ok(out) => Ok(RuntimeActionResult {
           success: true,
           stack,
@@ -152,7 +152,7 @@ pub fn update_shared_runtime(app: AppHandle, stack: String) -> Result<RuntimeAct
         let pkg_path = stack_dir.join("package.json");
         let _ = fs::write(&pkg_path, pkg_json);
       }
-      match run_npm_streaming_in_dir(&app, &stack_dir, &["install", "--no-audit", "--no-fund"], def.label) {
+      match run_npm_streaming_in_dir(&app, &stack_dir, &["install", "--prefer-offline", "--no-audit", "--no-fund"], def.label) {
         Ok(out) => Ok(RuntimeActionResult {
           success: true,
           stack,
@@ -184,7 +184,7 @@ pub fn link_project_to_shared_runtime(
 ) -> Result<RuntimeActionResult, String> {
   let base_dir = resolve_shared_runtimes_dir(&app)?;
   let shared_node_modules = base_dir.join(&stack).join("node_modules");
-  if !shared_node_modules.exists() || !super::stacks::sheetjs_ready(&base_dir.join(&stack), &stack) {
+  if !shared_node_modules.exists() || !super::stacks::frontend_packages_ready(&base_dir.join(&stack), &stack) {
     return Err(format!(
       "Zentraler Stack '{stack}' fehlt oder ist veraltet. Bitte zuerst aktualisieren."
     ));

@@ -1,5 +1,5 @@
 use super::super::cache::{link_project_to_shared_runtime, prepare_shared_runtime};
-use super::super::stacks::{resolve_shared_runtimes_dir, sheetjs_ready};
+use super::super::stacks::{resolve_shared_runtimes_dir, frontend_packages_ready};
 use super::{emit_progress, GeneratedFileEntry};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -140,7 +140,7 @@ pub(super) async fn link_shared_runtimes_and_icons(
     let dir_stack = detect_stack_for_package_json(pkg_dir, stack);
     let shared_stack_dir = resolve_shared_runtimes_dir(app)?.join(&dir_stack);
     let shared_nm = shared_stack_dir.join("node_modules");
-    let pool_missing = !shared_nm.exists() || !sheetjs_ready(&shared_stack_dir, &dir_stack);
+    let pool_missing = !shared_nm.exists() || !frontend_packages_ready(&shared_stack_dir, &dir_stack);
 
     let mut project_deps: Vec<(String, String)> = Vec::new();
     if let Ok(raw) = fs::read_to_string(pkg_dir.join("package.json")) {

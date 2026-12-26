@@ -63,11 +63,11 @@ export default App;`;
   return { name: 'App.tsx', path: `${root}/src/App.tsx`, content: appTsx, language: 'typescript' };
 };
 
-export const generateMainTsx = (root: string): VirtualFile => {
+export const generateMainTsx = (root: string, config: BackendConfig): VirtualFile => {
   return {
     name: 'main.tsx',
     path: `${root}/src/main.tsx`,
-    content: `import React from 'react'; import ReactDOM from 'react-dom/client'; import App from './App'; import './index.css'; ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);`,
+    content: `import React from 'react'; import ReactDOM from 'react-dom/client'; import App from './App'; import './index.css'; ${config.stylingFramework === 'bootstrap' ? "import './bootstrap.bundle.min.js';" : ''} ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);`,
     language: 'typescript'
   };
 };

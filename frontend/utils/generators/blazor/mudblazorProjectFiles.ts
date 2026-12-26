@@ -1,3 +1,5 @@
+import { styleFiles } from '../offlineStyles';
+import { frontendTheme } from '../frontendTheme';
 import { Table, BackendConfig, VirtualFile } from '../../../types/index';
 
 export const generateMudBlazorProjectFiles = (
@@ -9,7 +11,7 @@ export const generateMudBlazorProjectFiles = (
   version: string,
   useAuth: boolean = false
 ): VirtualFile[] => {
-  const files: VirtualFile[] = [];
+  const files: VirtualFile[] = styleFiles(root, config, false, true);
   const clientPort = config.port + 2;
   const packageVersion = version === '11.0' ? '10.0.0' : `${version}.0`;
 
@@ -121,9 +123,9 @@ await builder.Build().RunAsync();
     <title>${config.projectName} - MudBlazor WebAssembly</title>
     <base href="/" />
     <!-- MudBlazor Fonts & Material Styles -->
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
     <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
     <link href="css/app.css" rel="stylesheet" />
+    <link href="css/fonts.css" rel="stylesheet" />
     <link href="${namespace}.styles.css" rel="stylesheet" />
 </head>
 <body>
@@ -216,7 +218,7 @@ await builder.Build().RunAsync();
     }
 }
 `;
-  files.push({ name: 'app.css', path: `${root}/wwwroot/css/app.css`, content: appCss, language: 'css' });
+  files.push({ name: 'app.css', path: `${root}/wwwroot/css/app.css`, content: appCss + frontendTheme(config), language: 'css' });
 
   // 7. App.razor
   const appRazor = useAuth ? `<CascadingAuthenticationState>

@@ -1,6 +1,10 @@
+import assets from 'virtual:offline-assets';
+import { offlineStyles, rebuildStyles, styleImports, tailwindInput, tailwindSource } from './offlineStyles';
+import { frontendTheme, type FrontendColors } from './frontendTheme';
 import { Table } from '../../types';
 
 export interface FrontendOptions {
+  frontendColors?: FrontendColors;
   framework: 'REACT_19' | 'ANGULAR_19' | 'VUE_35' | 'SVELTE_5';
 }
 
@@ -18,6 +22,7 @@ export const generateModernFrontendProject = (
         version: '1.0.0',
         type: 'module',
         scripts: { 
+          'styles:build': rebuildStyles,
           dev: 'vite', 
           build: 'tsc && vite build',
           preview: 'vite preview'
@@ -38,7 +43,7 @@ export const generateModernFrontendProject = (
           '@vitejs/plugin-react': '^4.3.4',
           autoprefixer: '^10.4.19',
           postcss: '^8.4.38',
-          tailwindcss: '^3.4.4',
+          tailwindcss: tailwindSource,
           typescript: '^5.4.5',
           vite: '^5.4.14',
         },
@@ -98,13 +103,6 @@ export default defineConfig({
   plugins: [],
 };`;
 
-    files['postcss.config.js'] = `export default {
-  plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
-  },
-};`;
-
     files['tsconfig.json'] = JSON.stringify(
       {
         compilerOptions: {
@@ -144,13 +142,9 @@ export default defineConfig({
   </body>
 </html>`;
 
-    files['src/index.css'] = `@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-body {
+    files['src/index.css'] = `body {
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: var(--app-font);
   background-color: #f8fafc;
 }`;
 
@@ -181,16 +175,17 @@ export default function App() {
   );
 }`;
   } else if (options.framework === 'ANGULAR_19') {
-    files['src/app/app.component.ts'] = `import { Component, signal, computed } from '@angular/core';
+    files['src/app/app.component.ts'] = `import '../index.css';
+import { Component, signal, computed } from '@angular/core';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   template: \`
     <div className="p-6">
-      <h1 className="text-xl font-bold">Angular 19 Standalone Signals</h1>
+      <h1 class="text-xl font-bold">Angular 19 Standalone Signals</h1>
       <p>Count: {{ count() }}</p>
-      <button (click)="increment()" className="px-3 py-1 bg-blue-600 text-white rounded">Increment</button>
+      <button (click)="increment()" class="px-3 py-1 bg-blue-600 text-white rounded">Increment</button>
     </div>
   \`
 })
@@ -204,6 +199,7 @@ export class AppComponent {
 }`;
   } else if (options.framework === 'VUE_35') {
     files['src/App.vue'] = `<script setup lang="ts">
+import './index.css';
 import { ref } from 'vue';
 import { useMainStore } from './stores/main';
 
@@ -217,6 +213,7 @@ const store = useMainStore();
 </template>`;
   } else if (options.framework === 'SVELTE_5') {
     files['src/App.svelte'] = `<script>
+  import './index.css';
   // Svelte 5 Runes ($state, $derived, $props)
   let count = $state(0);
   let double = $derived(count * 2);
@@ -229,11 +226,16 @@ const store = useMainStore();
 <div class="p-6 font-sans">
   <h1 class="text-xl font-bold text-slate-900">Svelte 5 Runes Reaktivität</h1>
   <p class="mt-2 text-slate-600">Count: {count} (Double: {double})</p>
-  <button onclick={increment} class="mt-4 px-4 py-2 bg-emerald-600 text-white rounded font-bold">
+  <button onclick={increment} class="mt-4 px-4 py-2 app-primary text-white rounded font-bold">
     Erhöhen
   </button>
 </div>`;
   }
 
+  files['src/tailwind.css'] = assets.css;
+  files['tailwind.input.css'] = tailwindInput;
+  files['src/fonts.css'] = offlineStyles({});
+  files['src/index.css'] = styleImports(false) + '\n' + (files['src/index.css'] ?? '') + frontendTheme(options)
+    + '\nh1 { border-inline-start: 4px solid var(--app-accent); padding-inline-start: 0.6em; color: var(--app-primary); }\n';
   return files;
 };

@@ -1,3 +1,5 @@
+import { styleFiles } from '../offlineStyles';
+import { frontendTheme } from '../frontendTheme';
 import { Table, BackendConfig, VirtualFile } from '../../../types/index';
 
 export const generateBlazorProjectFiles = (
@@ -9,7 +11,7 @@ export const generateBlazorProjectFiles = (
   version: string,
   useAuth: boolean = false
 ): VirtualFile[] => {
-  const files: VirtualFile[] = [];
+  const files: VirtualFile[] = styleFiles(root, config, true, true);
   const clientPort = config.port + 2;
   const packageVersion = version === '11.0' ? '10.0.0' : `${version}.0`;
 
@@ -115,9 +117,9 @@ await builder.Build().RunAsync();
     <title>${config.projectName} - Blazor WebAssembly</title>
     <base href="/" />
     <!-- Bootstrap 5 CSS & Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/bootstrap.css" rel="stylesheet" />
     <link href="css/app.css" rel="stylesheet" />
+    <link href="css/fonts.css" rel="stylesheet" />
     <link href="${namespace}.styles.css" rel="stylesheet" />
 </head>
 <body>
@@ -146,16 +148,14 @@ await builder.Build().RunAsync();
       };
     </script>
     <script src="js/indexedDb.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
     <script src="_framework/blazor.webassembly.js"></script>
 </body>
 </html>`;
   files.push({ name: 'index.html', path: `${root}/wwwroot/index.html`, content: indexHtml, language: 'html' });
 
   // 6. app.css
-  const appCss = `@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
-html, body {
+  const appCss = `html, body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     background-color: #f8fafc;
     color: #1e293b;
@@ -271,7 +271,7 @@ main {
     }
 }
 `;
-  files.push({ name: 'app.css', path: `${root}/wwwroot/css/app.css`, content: appCss, language: 'css' });
+  files.push({ name: 'app.css', path: `${root}/wwwroot/css/app.css`, content: appCss + frontendTheme(config), language: 'css' });
 
   // 7. App.razor
   const appRazor = useAuth ? `<CascadingAuthenticationState>

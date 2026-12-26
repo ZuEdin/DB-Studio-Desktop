@@ -249,7 +249,7 @@ export const Sidebar = ({ isOpen, onClose, isTopNav }: { isOpen: boolean; onClos
   const [queriesOpen, setQueriesOpen] = useState(false);
   ${useAuth ? "const { logout, user } = useAuth();" : ""}
   
-  const isActive = (path: string) => location.pathname.startsWith(path) ? 'bg-[${wl.primaryColor}] text-white shadow-lg font-bold' : 'text-slate-300 hover:bg-slate-800 hover:text-white';
+  const isActive = (path: string) => location.pathname.startsWith(path) ? 'app-primary text-white shadow-lg font-bold' : 'text-slate-300 hover:bg-slate-800 hover:text-white';
 
   const getLabel = (item: any) => {
     return item.translations?.[lang] || item.title;
@@ -267,7 +267,7 @@ export const Sidebar = ({ isOpen, onClose, isTopNav }: { isOpen: boolean; onClos
     <>
       {isOpen && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden print:hidden no-print" onClick={onClose} />}
       
-      <aside className={\`fixed inset-y-0 left-0 z-50 \${isDoubleRail ? 'w-72' : 'w-64'} bg-[${wl.secondaryColor}] text-slate-100 flex flex-col transition-transform duration-300 print:hidden no-print \${isOpen ? 'translate-x-0' : (isTopNav ? '-translate-x-full' : '-translate-x-full lg:translate-x-0 lg:static')}\`}>
+      <aside className={\`fixed inset-y-0 left-0 z-50 \${isDoubleRail ? 'w-72' : 'w-64'} app-sidebar text-slate-100 flex flex-col transition-transform duration-300 print:hidden no-print \${isOpen ? 'translate-x-0' : (isTopNav ? '-translate-x-full' : '-translate-x-full lg:translate-x-0 lg:static')}\`}>
         
         {/* Simple visual Double Rail ribbon effect decoration */}
         {isDoubleRail && (
@@ -284,7 +284,7 @@ export const Sidebar = ({ isOpen, onClose, isTopNav }: { isOpen: boolean; onClos
         <div className={\`p-6 font-bold text-xl border-b border-white/10 flex items-center justify-between \${isDoubleRail ? 'pl-20' : ''}\`}>
             <div className="flex items-center gap-2">
                 ${wl.logoUrl ? `<img src="${wl.logoUrl}" alt="Logo" className="w-8 h-8 object-contain" />` : 
-                `<div className="w-8 h-8 bg-[${wl.primaryColor}] rounded-lg flex items-center justify-center shadow-lg"><Database size={18} className="text-white"/></div>`}
+                `<div className="w-8 h-8 app-primary rounded-lg flex items-center justify-center shadow-lg"><Database size={18} /></div>`}
                 <span>${wl.appName}</span>
             </div>
             <button onClick={onClose} className="lg:hidden text-slate-400"><X size={20}/></button>

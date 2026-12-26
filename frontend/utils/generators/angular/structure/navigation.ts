@@ -336,7 +336,7 @@ export const generateNavigationComponents = (
                         }
 
                         return `
-        <a routerLink="${route}" routerLinkActive="bg-slate-700 text-white font-medium shadow-sm" ${rolesCheckAttr} class="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700/70 hover:text-white transition-colors">
+        <a routerLink="${route}" routerLinkActive="app-primary text-white font-medium shadow-sm" ${rolesCheckAttr} class="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700/70 hover:text-white transition-colors">
             <span class="truncate">${item.title}</span>
             ${item.badgeCountQuery ? `<span class="ml-2 px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full animate-pulse">${(item.badgeCountQuery.length % 5) + 3}</span>` : ''}
         </a>`;
@@ -383,14 +383,14 @@ export const generateNavigationComponents = (
     <nav class="flex-1 p-2 space-y-1">
         <div class="text-[10px] font-bold text-slate-500 px-3 uppercase tracking-wider mb-2">Tabellen</div>
         ${tables.map(t => `
-        <a routerLink="/${toCamelCase(t.name)}" routerLinkActive="bg-slate-700 text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+        <a routerLink="/${toCamelCase(t.name)}" routerLinkActive="app-primary text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
             ${t.name}
         </a>`).join('')}
 
         ${forms && forms.length > 0 ? `
         <div class="text-[10px] font-bold text-slate-500 px-3 uppercase tracking-wider mt-4 mb-2">Formulare</div>
         ${forms.map(f => `
-        <a routerLink="${getFormRoute(f)}" routerLinkActive="bg-slate-700 text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+        <a routerLink="${getFormRoute(f)}" routerLinkActive="app-primary text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
             ${f.name}
         </a>`).join('')}
         ` : ''}
@@ -398,7 +398,7 @@ export const generateNavigationComponents = (
         ${queries && queries.length > 0 ? `
         <div class="text-[10px] font-bold text-slate-500 px-3 uppercase tracking-wider mt-4 mb-2">Abfragen</div>
         ${queries.map(q => `
-        <a routerLink="/queries/${toKebabCase(q.name)}" routerLinkActive="bg-slate-700 text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+        <a routerLink="/queries/${toKebabCase(q.name)}" routerLinkActive="app-primary text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
             ${q.name}
         </a>`).join('')}
         ` : ''}
@@ -406,7 +406,7 @@ export const generateNavigationComponents = (
         ${reports && reports.length > 0 ? `
         <div class="text-[10px] font-bold text-slate-500 px-3 uppercase tracking-wider mt-4 mb-2">Berichte</div>
         ${reports.map(r => `
-        <a routerLink="/reports/${toKebabCase(r.name)}" routerLinkActive="bg-slate-700 text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+        <a routerLink="/reports/${toKebabCase(r.name)}" routerLinkActive="app-primary text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
             ${r.name}
         </a>`).join('')}
         ` : ''}
@@ -414,7 +414,7 @@ export const generateNavigationComponents = (
         ${pages && pages.length > 0 ? `
         <div class="text-[10px] font-bold text-slate-500 px-3 uppercase tracking-wider mt-4 mb-2">Seiten</div>
         ${pages.map(p => `
-        <a routerLink="/custom/${toKebabCase(p.name)}" routerLinkActive="bg-slate-700 text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+        <a routerLink="/custom/${toKebabCase(p.name)}" routerLinkActive="app-primary text-white font-medium" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
             ${p.name}
         </a>`).join('')}
         ` : ''}
@@ -450,7 +450,7 @@ export const generateNavigationComponents = (
             <div class="flex items-center gap-8">
                 <a routerLink="/" class="font-bold text-xl tracking-wider text-white hover:text-slate-200">${config.projectName}</a>
                 <div class="flex space-x-4 items-center">
-                    <a routerLink="/" routerLinkActive="bg-slate-900 text-white" [routerLinkActiveOptions]="{exact: true}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition">Dashboard</a>
+                    <a routerLink="/" routerLinkActive="app-primary text-white" [routerLinkActiveOptions]="{exact: true}" class="px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition">Dashboard</a>
                     
                     <!-- Tabellen Dropdown -->
                     <div class="relative group">

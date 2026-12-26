@@ -1,3 +1,4 @@
+import { FrontendPalette } from '../../../FrontendPalette';
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Check, Database, Settings, X } from 'lucide-react';
@@ -235,6 +236,13 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                   </select>
                 </div>
               </div>
+
+              {backendConfig.frontendFramework !== 'none' && (
+                <div className="text-slate-700 dark:text-slate-200">
+                  <FrontendPalette config={backendConfig}
+                    onChange={frontendColors => setBackendConfig({ ...backendConfig, frontendColors })} />
+                </div>
+              )}
 
               {backendConfig.language === 'dotnet' &&
                 ['blazor', 'mudblazor', 'maui', 'maui-native'].includes(backendConfig.frontendFramework) && (

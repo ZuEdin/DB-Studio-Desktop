@@ -1,3 +1,5 @@
+import { styleFiles, styleImports, rebuildStyles, tailwindSource } from './offlineStyles';
+import { frontendTheme } from './frontendTheme';
 import { dependencies as studioDependencies } from '../../package.json';
 import {
   Table,
@@ -29,7 +31,10 @@ export const generateVue = (
   const projectName = config.projectName || 'VueClient';
   const port = config.frontendPort || 3000;
   const backendPort = config.port || 5000;
-  const files: VirtualFile[] = [];
+  const isBootstrap = config.stylingFramework === 'bootstrap';
+  const files = styleFiles(root, config, isBootstrap);
+  files.push({ name: 'tailwind.config.cjs', path: root + '/tailwind.config.cjs', language: 'javascript',
+    content: "module.exports = { darkMode: 'class', content: ['./index.html', './src/**/*.{vue,ts}'] };" });
 
   const selectQueries = (queries || []).filter((q) => q.type === 'SELECT') as SelectQuery[];
   const querySqlEntries: Record<string, string> = {};
@@ -81,6 +86,7 @@ export const generateVue = (
         version: '1.0.0',
         type: 'module',
         scripts: {
+          "styles:build": rebuildStyles,
           dev: 'vite',
           build: 'vue-tsc && vite build',
           preview: 'vite preview',
@@ -100,7 +106,7 @@ export const generateVue = (
           typescript: '~5.5.3',
           'vue-tsc': '^2.0.29',
           vite: '^5.4.0',
-          tailwindcss: '^3.4.0',
+          tailwindcss: tailwindSource,
           autoprefixer: '^10.4.0',
           postcss: '^8.4.0',
         },
@@ -163,6 +169,7 @@ import { createPinia } from 'pinia';
 import App from './App.vue';
 import router from './router';
 import './style.css';
+${isBootstrap ? "import './bootstrap.bundle.min.js';" : ''}
 
 const app = createApp(App);
 app.use(createPinia());
@@ -176,9 +183,8 @@ app.mount('#app');
   files.push({
     name: 'style.css',
     path: `${root}/src/style.css`,
-    content: `@tailwind base;
-@tailwind components;
-@tailwind utilities;
+    content: `${styleImports(isBootstrap)}
+${frontendTheme(config)}
 `,
     language: 'css',
   });

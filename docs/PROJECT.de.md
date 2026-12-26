@@ -131,6 +131,12 @@ Die Datei **THIRD-PARTY-NOTICES.txt** enthält das Verzeichnis mit Versionen, Be
 
 **npm dev**
 
+- `@fontsource-variable/inter@6.0.0` — OFL-1.1
+- `@fontsource-variable/jetbrains-mono@6.0.0` — OFL-1.1
+- `@fontsource-variable/merriweather@6.0.0` — OFL-1.1
+- `@fontsource-variable/open-sans@6.0.0` — OFL-1.1
+- `@fontsource-variable/plus-jakarta-sans@6.0.0` — OFL-1.1
+- `@fontsource-variable/roboto@6.0.0` — OFL-1.1
 - `@tailwindcss/vite@4.3.5` — MIT
 - `@types/md5@2.3.6` — MIT
 - `@types/node@22.20.8` — MIT
@@ -138,7 +144,11 @@ Die Datei **THIRD-PARTY-NOTICES.txt** enthält das Verzeichnis mit Versionen, Be
 - `@types/react-dom@18.3.7` — MIT
 - `@types/react@18.3.33` — MIT
 - `@vitejs/plugin-react@5.2.0` — MIT
+- `bootstrap-icons@1.13.1` — MIT
+- `bootstrap@5.3.8` — MIT
 - `jsdom@31.3.0` — MIT
+- `postcss@8.5.35` — MIT
+- `tailwindcss@3.4.19` — MIT
 - `tailwindcss@4.3.5` — MIT
 - `typescript@5.8.3` — Apache-2.0
 - `vite@6.4.6` — MIT
@@ -190,6 +200,7 @@ Die Datei **THIRD-PARTY-NOTICES.txt** enthält das Verzeichnis mit Versionen, Be
 - `MIT OR Zlib OR Apache-2.0`
 - `MIT/Apache-2.0`
 - `MPL-2.0`
+- `OFL-1.1`
 - `Unicode-3.0`
 - `Unlicense OR MIT`
 - `Unlicense/MIT`

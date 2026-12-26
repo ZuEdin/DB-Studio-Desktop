@@ -1,3 +1,5 @@
+import { styleFiles, styleImports, rebuildStyles, tailwindSource } from '../offlineStyles';
+import { frontendTheme } from '../frontendTheme';
 import { dependencies as studioDependencies } from '../../../package.json';
 import { VirtualFile, BackendConfig } from '../../../types/index';
 
@@ -41,20 +43,17 @@ export const generateAngularModernConfigs = (config: BackendConfig, root: string
     "@angular/cli": "^19.0.0",
     "@angular/compiler-cli": "^19.0.0",
     "typescript": "~5.6.2",
-    "tailwindcss": "^3.4.15",
+    "tailwindcss": tailwindSource,
     "postcss": "^8.4.49",
     "autoprefixer": "^10.4.20"
   };
-
-  if (isBootstrap) {
-    dependencies["bootstrap"] = "^5.3.3";
-  }
 
   const packageJsonContent = {
     name: `${(config.projectName || 'app').toLowerCase()}-angular-modern`,
     version: "1.0.0",
     private: true,
     scripts: {
+      "styles:build": rebuildStyles,
       "ng": "ng",
       "start": "ng serve",
       "build": "ng build",
@@ -109,7 +108,7 @@ export const generateAngularModernConfigs = (config: BackendConfig, root: string
               "styles": [
                 "src/styles.css"
               ],
-              "scripts": [],
+              "scripts": isBootstrap ? ["src/bootstrap.bundle.min.js"] : [],
               "allowedCommonJsDependencies": [
                 "jspdf-autotable",
                 "canvg",
@@ -237,8 +236,8 @@ module.exports = {
           50: '#eff6ff',
           100: '#dbeafe',
           500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
+          600: 'var(--app-primary)',
+          700: 'var(--app-primary-hover)',
           900: '#1e3a8a',
         }
       }
@@ -255,30 +254,9 @@ module.exports = {
     language: 'javascript'
   });
 
-  const postcssConfig = `module.exports = {
-  plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
-  },
-}
-`;
+  const stylesCss = `${styleImports(isBootstrap)}
 
-  files.push({
-    name: 'postcss.config.js',
-    path: `${root}/postcss.config.js`,
-    content: postcssConfig,
-    language: 'javascript'
-  });
-
-  const stylesCss = `@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@layer base {
-  body {
-    @apply bg-slate-50 text-slate-900 antialiased font-sans;
-  }
-}
+body { background: #f8fafc; color: #0f172a; -webkit-font-smoothing: antialiased; }
 
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
@@ -300,7 +278,7 @@ module.exports = {
   files.push({
     name: 'styles.css',
     path: `${root}/src/styles.css`,
-    content: stylesCss,
+    content: stylesCss + frontendTheme(config),
     language: 'css'
   });
 
@@ -312,9 +290,6 @@ module.exports = {
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="bg-slate-50 overflow-hidden font-sans">
   <app-root></app-root>
@@ -358,5 +333,5 @@ module.exports = {
     language: 'typescript'
   });
 
-  return files;
+  return [...files, ...styleFiles(root, config, isBootstrap)];
 };

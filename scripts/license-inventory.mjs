@@ -28,7 +28,7 @@ for (const base of ['frontend', '.']) {
     const url = p.resolved?.startsWith('https://cdn.sheetjs.com/')
       ? p.resolved : 'https://www.npmjs.com/package/' + name + '/v/' + p.version;
     packages.push({ group, name, version: p.version, license: p.license, dir, url,
-      direct: Boolean(top[name]) && path === 'node_modules/' + name });
+      direct: path.startsWith('node_modules/') && Object.hasOwn(top, path.slice('node_modules/'.length)) });
   }
 }
 
@@ -73,7 +73,7 @@ const header = [
 ];
 const output = [...header, ...new Set(index)];
 for (const [body, { id, sources }] of notices) {
-  output.push('', '========== ' + id + ' ==========', ...sources, '', body);
+  output.push('', '========== ' + id + ' ==========', ...sources, '', body.replace(/[ \t]+$/gm, ''));
 }
 writeFileSync('THIRD-PARTY-NOTICES.txt', output.join('\n') + '\n');
 

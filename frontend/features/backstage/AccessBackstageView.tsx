@@ -237,6 +237,7 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
             dbConnection: '',
             useSwagger: options?.useSwagger ?? true,
             frontendFramework: options?.frontendFramework || 'react',
+            frontendColors: options?.frontendColors,
             ...(options?.useAuth ? { authConfig: { useUserLogin: true, enableRegistration: true } as any } : {}),
           },
         },
