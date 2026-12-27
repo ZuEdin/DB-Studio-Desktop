@@ -1,0 +1,40 @@
+{
+  "id": "example-hello-audit",
+  "name": "Hello Audit Helper",
+  "version": "1.0.0",
+  "author": "DB Studio Pro Community",
+  "description": "Minimales Beispiel-Plugin: fügt einen Ribbon-Button hinzu und zeigt beim Speichern eines Formulars eine Hinweis-Meldung.",
+  "enabled": true,
+  "installedAt": "2026-12-27T12:00:00.000Z",
+  "source": "file",
+  "permissions": {
+    "allowProjectRead": true,
+    "allowProjectWrite": false,
+    "allowUiNavigation": true,
+    "allowNetwork": false,
+    "allowCliExecution": false
+  },
+  "buttons": [
+    {
+      "id": "btn-hello-audit",
+      "label": "Audit-Info",
+      "icon": "ShieldCheck",
+      "targetTab": "plugins",
+      "groupName": "Beispiele",
+      "order": 1,
+      "size": "large",
+      "actionType": "toast",
+      "actionPayload": "Beispiel-Plugin 'Hello Audit Helper' ist aktiv.",
+      "tooltip": "Zeigt eine Statusmeldung des Beispiel-Plugins an"
+    }
+  ],
+  "hooks": [
+    {
+      "id": "hook-form-after-save",
+      "event": "FORM_AFTER_SAVE",
+      "enabled": true,
+      "description": "Zeigt nach dem Speichern eines Formulars einen kurzen Hinweis an",
+      "script": "ctx.toast('Formular gespeichert (' + (ctx.payload?.tableName || 'Tabelle') + ')', 'info');"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 DB Studio Pro ist eine **plattformübergreifende Open-Source-Alternative zu Microsoft Access** für die visuelle Datenbankentwicklung. Importiere eine vorhandene **ACCDB- oder MDB-Datei**, übernimm Excel-Tabellen oder entwirf eine neue Datenbank. Gestalte Abfragen, Formulare und Berichte und erzeuge aus deinem Datenmodell Quellcode für Webanwendungen und APIs.
 
-[Installation und Build](docs/INSTALLATION.md) · [Vereinsdemo](docs/Vereinsdemo.md) · [Architektur](docs/Architektur.drawio) · [Enterprise-Roadmap](#enterprise-roadmap) · [Apache 2.0](LICENSE.txt)
+[Installation und Build](docs/INSTALLATION.md) · [Vereinsdemo](docs/Vereinsdemo.md) · [Entwicklerdoku](docs/DEVELOPER_GUIDE.md) · [Plugin-API](docs/PLUGIN_API.md) · [Roadmap](docs/ROADMAP.md) · [Mitwirken](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
 
 ## Wofür eignet sich DB Studio?
 

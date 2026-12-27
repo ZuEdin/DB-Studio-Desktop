@@ -4,7 +4,7 @@
 
 **An open-source, cross-platform alternative to Microsoft Access** for visual database development. Import an existing **ACCDB or MDB database**, bring in Excel worksheets, or design a relational database from scratch. Use the model to build queries, forms and reports, then generate source code for web applications and APIs.
 
-[Installation and builds](docs/INSTALLATION.en.md) · [Club demo](docs/Vereinsdemo.en.md) · [Architecture](docs/Architecture.en.drawio) · [Enterprise roadmap](#enterprise-roadmap) · [Apache 2.0](LICENSE.txt)
+[Installation and builds](docs/INSTALLATION.en.md) · [Club demo](docs/Vereinsdemo.en.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Plugin API](docs/PLUGIN_API.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
 
 ## What can you use it for?
 
