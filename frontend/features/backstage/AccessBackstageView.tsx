@@ -649,8 +649,8 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
             }}
           />
         )}
-        {activeSubTab === 'konto' && <KontoTab />}
-        {activeSubTab === 'optionen' && <OptionenTab onRestored={refreshProjects} />}
+        {activeSubTab === 'konto' && <KontoTab onRestored={refreshProjects} />}
+        {activeSubTab === 'optionen' && <OptionenTab />}
 
         {activeSubTab === 'speichern_unter' && (
           <div className="p-10 max-w-xl">

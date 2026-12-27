@@ -13,29 +13,16 @@ import {
   Bug,
   ArrowRight,
   SlidersHorizontal,
-  Database,
-  HardDrive,
-  Globe,
   Puzzle,
   Cpu,
   type LucideIcon,
 } from 'lucide-react';
 import { useDisclaimerStore } from '../../../stores/useDisclaimerStore';
-import { ExternalProvidersSettings } from '../../../components/settings/ExternalProvidersSettings';
 import { SharedRuntimesPanel } from './SharedRuntimesPanel';
-import { LocalGitBackupPanel } from './LocalGitBackupPanel';
 import { SystemHealthPanel } from './SystemHealthPanel';
-import { FtpDeployPanel } from './FtpDeployPanel';
-import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPanel';
 import { AddInsManagerPanel } from './AddInsManagerPanel';
 
-type OptionSectionId =
-  | 'general'
-  | 'databases'
-  | 'backup_deploy'
-  | 'providers'
-  | 'plugins'
-  | 'system_updates';
+type OptionSectionId = 'general' | 'plugins' | 'system_updates';
 
 interface OptionNavItem {
   id: OptionSectionId;
@@ -54,27 +41,6 @@ const OPTION_SECTIONS: OptionNavItem[] = [
     group: 'app',
   },
   {
-    id: 'databases',
-    label: 'Datenbanken',
-    subtitle: 'PostgreSQL, MySQL & SQL Server',
-    icon: Database,
-    group: 'app',
-  },
-  {
-    id: 'backup_deploy',
-    label: 'Backup, Git & FTP',
-    subtitle: 'Sicherungen & Upload-Profile',
-    icon: HardDrive,
-    group: 'app',
-  },
-  {
-    id: 'providers',
-    label: 'Vorlagen & Provider',
-    subtitle: 'Externe Schema-Quellen',
-    icon: Globe,
-    group: 'app',
-  },
-  {
     id: 'plugins',
     label: 'Add-Ins & Plugins',
     subtitle: 'Lokale Erweiterungen verwalten',
@@ -90,7 +56,7 @@ const OPTION_SECTIONS: OptionNavItem[] = [
   },
 ];
 
-export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onRestored }) => {
+export const OptionenTab: React.FC = () => {
   const { t, i18n } = useTranslation();
   const ui = useUIStore();
   const [activeSection, setActiveSection] = useState<OptionSectionId>('general');
@@ -139,7 +105,7 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
 
   return (
     <div className="flex-1 flex h-full bg-[#2b2b2b] text-neutral-100 overflow-hidden select-none">
-      {/* Zweite Menü-Ebene (Kategorien innerhalb Datei > Optionen) */}
+      {/* Zweite Menü-Ebene innerhalb Datei > Optionen */}
       <aside className="w-64 shrink-0 bg-[#242424] border-r border-[#383838] flex flex-col justify-between p-4 overflow-y-auto">
         <div className="space-y-4">
           <div className="px-1">
@@ -153,7 +119,7 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
 
           <div className="space-y-1">
             <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-              Anwendung & Projekt
+              Anwendung
             </div>
             {appItems.map(renderNavButton)}
           </div>
@@ -162,7 +128,7 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
 
           <div className="space-y-1">
             <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-amber-400/80">
-              System & Wartung
+              System &amp; Wartung
             </div>
             {systemItems.map(renderNavButton)}
           </div>
@@ -334,21 +300,6 @@ export const OptionenTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onR
                 </button>
               </div>
             </>
-          )}
-
-          {activeSection === 'databases' && <OnlineDbManagerPanel />}
-
-          {activeSection === 'backup_deploy' && (
-            <>
-              <LocalGitBackupPanel onRestored={onRestored} />
-              <FtpDeployPanel />
-            </>
-          )}
-
-          {activeSection === 'providers' && (
-            <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">
-              <ExternalProvidersSettings />
-            </div>
           )}
 
           {activeSection === 'plugins' && <AddInsManagerPanel />}
