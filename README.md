@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-**An open-source, cross-platform alternative to Microsoft Access** for visual database development. Import an existing **ACCDB or MDB database**, bring in Excel worksheets, or design a relational database from scratch. Use the model to build queries, forms and reports, then generate source code for web applications and APIs.
+DB Studio Pro is a **free, local-first, open-source visual full-stack development studio** that turns relational data models into standalone software projects. Design tables, relationships, queries, forms and reports visually — or import existing **Excel workbooks** and **Access databases (`.accdb` / `.mdb`)** — and generate deterministic source code you can extend in your IDE or with your favorite AI coding assistant.
 
 [Installation and builds](docs/INSTALLATION.en.md) · [Club demo](docs/Vereinsdemo.en.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Plugin API](docs/PLUGIN_API.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
 
@@ -33,10 +33,10 @@ DB Studio Pro 2.5.0 uses React, Rust and Tauri 2 for its cross-platform desktop 
 
 | Environment | Status |
 | --- | --- |
-| Windows x64 | The frontend and native desktop debug build were verified locally. The repository also includes an MSI packaging script. |
-| Linux and macOS | Desktop targets with documented [system dependencies and build steps](docs/INSTALLATION.en.md#linux-and-macos). Native builds on these systems were not tested in this run. |
-| Browser | Vite UI and file-based Access import. Desktop commands require the Tauri runtime. |
-| Generated applications | Separate source trees with their own dependencies. The [CI workflow](.github/workflows/desktop.yml) includes an Ubuntu check for the Python demo. Validate other combinations on their target systems. |
+| Windows x64 | Frontend, Rust unit tests, restrictive Tauri CSP and Windows release installers (`.msi` DE/EN & `.exe`) were built and verified locally. Clean-machine installer testing remains a manual step. |
+| Linux and macOS | Desktop targets with documented [system dependencies and build steps](docs/INSTALLATION.en.md#linux-and-macos) and a [cross-platform CI workflow](.github/workflows/cross-platform.yml). Native builds on these systems were not executed in this run. |
+| Browser | Vite UI and file-based Access/Excel import. Desktop commands require the Tauri runtime. |
+| Generated applications | Standalone source trees with their own dependencies and SHA-256 protection for manually edited files on re-generation ([generator architecture](docs/GENERATOR_ARCHITEKTUR.md)). **Python/FastAPI** (including FK & delete guards) is checked in [CI](.github/workflows/desktop.yml) on Ubuntu; **Laravel 12** was verified locally end-to-end ([export specification](docs/Export-Spezifikation.md)). Generated demo auth stubs are disabled by default outside local development (`HTTP 503`) and must be replaced with production authentication before deployment. |
 
 ## From first launch to your own application
 

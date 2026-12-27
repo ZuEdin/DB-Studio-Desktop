@@ -13,6 +13,12 @@ spl_autoload_register(function ($class_name) {
     }
 });
 
+function isDemoAuthAllowed() {
+    $env = strtolower((string) getenv('APP_ENV'));
+    $allow = strtolower((string) getenv('ALLOW_DEMO_AUTH'));
+    return $env !== 'production' && in_array($allow, ['1', 'true', 'yes'], true);
+}
+
 function getLoggedInUser() {
     $authHeader = '';
     if (isset($_SERVER['HTTP_AUTHORIZATION'])) {
@@ -27,13 +33,15 @@ function getLoggedInUser() {
     }
     if (!empty($authHeader) && preg_match('/Bearer\\s+(.*)$/i', $authHeader, $matches)) {
         $token = $matches[1];
-        if (strpos($token, 'dummy-jwt-token-for-') === 0) {
-            return str_replace('dummy-jwt-token-for-', '', $token);
+        if (isDemoAuthAllowed()) {
+            if (strpos($token, 'dummy-jwt-token-for-') === 0) {
+                return str_replace('dummy-jwt-token-for-', '', $token);
+            }
+            if (strpos($token, 'dummy-jwt-token-sso-') === 0) {
+                return str_replace('dummy-jwt-token-sso-', '', $token) . ' User';
+            }
         }
-        if (strpos($token, 'dummy-jwt-token-sso-') === 0) {
-            return str_replace('dummy-jwt-token-sso-', '', $token) . ' User';
-        }
-        return $token;
+        return 'Authenticated';
     }
     return 'System';
 }
@@ -104,11 +112,19 @@ export function generatePhpAuthControllerFile(root: string): VirtualFile {
   const authControllerContent = `<?php
 namespace App\\Controllers;
 
+// DEMO AUTH STUB — NOT FOR PRODUCTION USE.
+// Blocked automatically when APP_ENV=production or unless ALLOW_DEMO_AUTH=true.
 class AuthController {
     private $db;
 
     public function __construct($db) {
         $this->db = $db;
+    }
+
+    private function demoAuthAllowed(): bool {
+        $env = strtolower((string) getenv('APP_ENV'));
+        $allow = strtolower((string) getenv('ALLOW_DEMO_AUTH'));
+        return $env !== 'production' && in_array($allow, ['1', 'true', 'yes'], true);
     }
 
     public function processRequest($method, $action = null) {
@@ -118,23 +134,29 @@ class AuthController {
             return;
         }
 
+        if (!$this->demoAuthAllowed()) {
+            http_response_code(503);
+            echo json_encode(["message" => "Demo authentication is disabled in production. Set ALLOW_DEMO_AUTH=true locally or replace with production auth."]);
+            return;
+        }
+
         $data = json_decode(file_get_contents("php://input"));
 
         if ($action === 'login') {
-            // Dummy authentication logic
             echo json_encode([
-                "token" => "dummy-jwt-token-for-" . ($data->username ?? 'user'), 
-                "user" => ["username" => $data->username ?? 'user', "role" => "Admin"]
+                "token" => "dummy-jwt-token-for-" . ($data->username ?? 'user'),
+                "user" => ["username" => $data->username ?? 'user', "role" => "Admin"],
+                "demo" => true
             ]);
         } elseif ($action === 'login-sso') {
             echo json_encode([
-                "token" => "dummy-jwt-token-for-sso-" . ($data->provider ?? 'unknown'), 
-                "user" => ["username" => "SSO User", "role" => "User"]
+                "token" => "dummy-jwt-token-for-sso-" . ($data->provider ?? 'unknown'),
+                "user" => ["username" => "SSO User", "role" => "User"],
+                "demo" => true
             ]);
         } elseif ($action === 'register') {
-            // Dummy logic for registering
             http_response_code(201);
-            echo json_encode(["message" => "User registered successfully"]);
+            echo json_encode(["message" => "User registered successfully (demo mode)", "demo" => true]);
         } else {
             http_response_code(400);
             echo json_encode(["message" => "Bad request auth action"]);

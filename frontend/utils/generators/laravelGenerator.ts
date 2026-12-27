@@ -506,18 +506,36 @@ namespace App\\Http\\Controllers;
 
 use Illuminate\\Http\\Request;
 
+// DEMO AUTH STUB — NOT FOR PRODUCTION USE.
+// Blocked automatically when APP_ENV=production or unless ALLOW_DEMO_AUTH=true.
+// Replace with Laravel Sanctum / Passport before deploying to production.
 class AuthController extends Controller
 {
+    private function demoAuthGuard()
+    {
+        $isProd = strtolower((string) env('APP_ENV', 'production')) === 'production';
+        $allowed = filter_var(env('ALLOW_DEMO_AUTH', false), FILTER_VALIDATE_BOOLEAN);
+        if ($isProd || !$allowed) {
+            return response()->json([
+                'detail' => 'Demo authentication is disabled. Set ALLOW_DEMO_AUTH=true only in local development or replace with production auth.',
+            ], 503);
+        }
+        return null;
+    }
+
     public function login(Request $request) {
+        if ($blocked = $this->demoAuthGuard()) return $blocked;
         $username = $request->input('username', 'user');
-        return response()->json(['token' => 'dummy-jwt-token-for-'.$username, 'user' => ['username' => $username, 'role' => 'Admin']]);
+        return response()->json(['token' => 'dummy-jwt-token-for-'.$username, 'user' => ['username' => $username, 'role' => 'Admin'], 'demo' => true]);
     }
     public function register(Request $request) {
-        return response()->json(['message' => 'User registered successfully'], 201);
+        if ($blocked = $this->demoAuthGuard()) return $blocked;
+        return response()->json(['message' => 'User registered successfully (demo mode)', 'demo' => true], 201);
     }
     public function loginSso(Request $request) {
+        if ($blocked = $this->demoAuthGuard()) return $blocked;
         $provider = $request->input('provider', 'unknown');
-        return response()->json(['token' => 'dummy-jwt-token-sso-'.$provider, 'user' => ['username' => $provider.' User', 'role' => 'User']]);
+        return response()->json(['token' => 'dummy-jwt-token-sso-'.$provider, 'user' => ['username' => $provider.' User', 'role' => 'User'], 'demo' => true]);
     }
 }
 `;

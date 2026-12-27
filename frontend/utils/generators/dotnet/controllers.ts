@@ -68,32 +68,52 @@ namespace ${safeNamespace}.Controllers
 
   if (useAuth) {
       const authControllerContent = `using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
 
 namespace ${safeNamespace}.Controllers
 {
+    // DEMO AUTH STUB — NOT FOR PRODUCTION USE.
+    // Blocked automatically outside Development or unless ALLOW_DEMO_AUTH=true.
+    // Replace with ASP.NET Core Identity / JWT Bearer authentication before production deployment.
     [Route("api/auth")]
     [ApiController]
     public class AuthController : ControllerBase
     {
+        private readonly IHostEnvironment _env;
+        public AuthController(IHostEnvironment env) { _env = env; }
+
         public class LoginDto { public string? Username { get; set; } public string? Password { get; set; } }
         public class SsoLoginDto { public string? Provider { get; set; } }
+
+        private IActionResult? DemoAuthGuard()
+        {
+            var allowDemo = string.Equals(Environment.GetEnvironmentVariable("ALLOW_DEMO_AUTH"), "true", StringComparison.OrdinalIgnoreCase);
+            if (!_env.IsDevelopment() || !allowDemo)
+            {
+                return StatusCode(503, new { detail = "Demo authentication is disabled outside local development. Set ALLOW_DEMO_AUTH=true locally or configure production auth." });
+            }
+            return null;
+        }
 
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginDto dto)
         {
-            return Ok(new { token = "dummy-jwt-token-for-" + (dto.Username ?? "user"), user = new { username = dto.Username ?? "user", role = "Admin" } });
+            if (DemoAuthGuard() is IActionResult blocked) return blocked;
+            return Ok(new { token = "dummy-jwt-token-for-" + (dto.Username ?? "user"), user = new { username = dto.Username ?? "user", role = "Admin" }, demo = true });
         }
 
         [HttpPost("register")]
         public IActionResult Register([FromBody] LoginDto dto)
         {
-            return StatusCode(201, new { message = "User registered successfully" });
+            if (DemoAuthGuard() is IActionResult blocked) return blocked;
+            return StatusCode(201, new { message = "User registered successfully (demo mode)", demo = true });
         }
 
         [HttpPost("login-sso")]
         public IActionResult LoginSso([FromBody] SsoLoginDto dto)
         {
-            return Ok(new { token = "dummy-jwt-token-sso-" + (dto.Provider ?? "unknown"), user = new { username = dto.Provider + " User", role = "User" } });
+            if (DemoAuthGuard() is IActionResult blocked) return blocked;
+            return Ok(new { token = "dummy-jwt-token-sso-" + (dto.Provider ?? "unknown"), user = new { username = dto.Provider + " User", role = "User" }, demo = true });
         }
     }
 }`;

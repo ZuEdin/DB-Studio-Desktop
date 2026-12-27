@@ -570,17 +570,22 @@ ${integrations.sso.length > 0 ? "const passport = require('passport');" : ""}
 
 const app = express();
 
+const isDemoAuthAllowed = () =>
+    process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEMO_AUTH === 'true';
+
 const getLoggedInUser = (req) => {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.substring(7);
-        if (token.startsWith('dummy-jwt-token-for-')) {
-            return token.replace('dummy-jwt-token-for-', '');
+        if (isDemoAuthAllowed()) {
+            if (token.startsWith('dummy-jwt-token-for-')) {
+                return token.replace('dummy-jwt-token-for-', '');
+            }
+            if (token.startsWith('dummy-jwt-token-sso-')) {
+                return token.replace('dummy-jwt-token-sso-', '') + ' User';
+            }
         }
-        if (token.startsWith('dummy-jwt-token-sso-')) {
-            return token.replace('dummy-jwt-token-sso-', '') + ' User';
-        }
-        return token;
+        return 'Authenticated';
     }
     return 'System';
 };
@@ -616,34 +621,43 @@ ${integrations.sso.length > 0 ? `
 app.use(passport.initialize());
 ` : ""}
 
-// Auth Routes
+// DEMO AUTH STUB — NOT FOR PRODUCTION USE.
+// Blocked automatically when NODE_ENV=production or unless ALLOW_DEMO_AUTH=true.
 if (${config.authConfig?.useUserLogin !== undefined ? config.authConfig?.useUserLogin : false}) {
-app.post('/api/auth/login', (req, res) => {
-    res.json({ token: "dummy-jwt-token-for-" + (req.body.username || 'user'), user: { username: req.body.username || 'user', role: 'Admin' } });
+const requireDemoAuth = (_req, res, next) => {
+    if (!isDemoAuthAllowed()) {
+        return res.status(503).json({
+            error: 'Demo authentication is disabled in production. Set ALLOW_DEMO_AUTH=true for local development only or replace with production auth.'
+        });
+    }
+    return next();
+};
+
+app.post('/api/auth/login', requireDemoAuth, (req, res) => {
+    res.json({ token: "dummy-jwt-token-for-" + (req.body.username || 'user'), user: { username: req.body.username || 'user', role: 'Admin' }, demo: true });
 });
 
-app.get('/api/auth/me', (req, res) => {
+app.get('/api/auth/me', requireDemoAuth, (req, res) => {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.substring(7);
         if (token.startsWith('dummy-jwt-token-for-')) {
             const username = token.replace('dummy-jwt-token-for-', '');
-            return res.json({ user: { username, role: 'Admin' } });
+            return res.json({ user: { username, role: 'Admin' }, demo: true });
         }
         if (token.startsWith('dummy-jwt-token-sso-')) {
             const username = token.replace('dummy-jwt-token-sso-', '') + ' User';
-            return res.json({ user: { username, role: 'User' } });
+            return res.json({ user: { username, role: 'User' }, demo: true });
         }
-        return res.json({ user: { username: 'System', role: 'Admin' } });
     }
     return res.status(401).json({ error: 'Unauthorized' });
 });
-app.post('/api/auth/register', (req, res) => {
-    res.status(201).json({ message: "User registered successfully" });
+app.post('/api/auth/register', requireDemoAuth, (req, res) => {
+    res.status(201).json({ message: "User registered successfully (demo mode)", demo: true });
 });
-app.post('/api/auth/login-sso', (req, res) => {
+app.post('/api/auth/login-sso', requireDemoAuth, (req, res) => {
     const provider = req.body.provider || 'unknown';
-    res.json({ token: "dummy-jwt-token-sso-" + provider, user: { username: provider + ' User', role: 'User' } });
+    res.json({ token: "dummy-jwt-token-sso-" + provider, user: { username: provider + ' User', role: 'User' }, demo: true });
 });
 }
 

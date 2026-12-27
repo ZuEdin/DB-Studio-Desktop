@@ -2,7 +2,7 @@
 
 [English](README.md) · **Deutsch**
 
-DB Studio Pro ist eine **plattformübergreifende Open-Source-Alternative zu Microsoft Access** für die visuelle Datenbankentwicklung. Importiere eine vorhandene **ACCDB- oder MDB-Datei**, übernimm Excel-Tabellen oder entwirf eine neue Datenbank. Gestalte Abfragen, Formulare und Berichte und erzeuge aus deinem Datenmodell Quellcode für Webanwendungen und APIs.
+DB Studio Pro ist ein **kostenloses, lokal laufendes Open-Source Visual Full-Stack Development Studio**, das relationale Datenmodelle in eigenständige Softwareprojekte übersetzt. Entwirf Datenbanken, Beziehungen, Abfragen, Formulare und Berichte visuell — oder importiere bestehende **Excel-Tabellen** und **Access-Dateien (`.accdb` / `.mdb`)** — und erzeuge deterministischen Quellcode, den du in deiner IDE oder mit deinem KI-Assistenten weiterentwickeln kannst.
 
 [Installation und Build](docs/INSTALLATION.md) · [Vereinsdemo](docs/Vereinsdemo.md) · [Entwicklerdoku](docs/DEVELOPER_GUIDE.md) · [Plugin-API](docs/PLUGIN_API.md) · [Roadmap](docs/ROADMAP.md) · [Mitwirken](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
 
@@ -33,10 +33,10 @@ DB Studio Pro 2.5.0 nutzt React, Rust und Tauri 2 für eine plattformübergreife
 
 | Umgebung | Stand |
 | --- | --- |
-| Windows x64 | Frontend und nativer Desktop-Debug-Build lokal geprüft. Das Repository enthält außerdem ein Skript für MSI-Pakete. |
-| Linux und macOS | Zielplattformen der Desktop-Architektur. [Systempakete und Build-Schritte](docs/INSTALLATION.md#linux-und-macos) sind dokumentiert. Native Builds wurden hier auf diesen Systemen nicht geprüft. |
-| Browser | Oberfläche über Vite und dateibasierter Access-Import. Desktop-Befehle benötigen die Tauri-Laufzeit. |
-| Exportierte Anwendungen | Eigener Quellcode mit eigenen Abhängigkeiten. Die [CI](.github/workflows/desktop.yml) sieht einen separaten Ubuntu-Test der Python-Demo vor. Die übrigen Kombinationen müssen je Zielsystem geprüft werden. |
+| Windows x64 | Frontend, Rust-Unit-Tests, restriktive Tauri-CSP und Windows-Release-Installer (`.msi` DE/EN & `.exe`) lokal gebaut und geprüft. Installation auf einem separaten, sauberen Windows-System bleibt manuell zu testen. |
+| Linux und macOS | Zielplattformen der Desktop-Architektur. [Systempakete und Build-Schritte](docs/INSTALLATION.md#linux-und-macos) sowie ein [Cross-Platform-CI-Workflow](.github/workflows/cross-platform.yml) sind vorhanden; native Builds wurden hier nicht ausgeführt. |
+| Browser | Oberfläche über Vite und dateibasierter Access-/Excel-Import. Desktop-Befehle benötigen die Tauri-Laufzeit. |
+| Exportierte Anwendungen | Eigenständiger Quellcode mit eigenen Abhängigkeiten und SHA-256-Schutz für manuell geänderte Dateien bei Neugenerierung ([Generator-Architektur](docs/GENERATOR_ARCHITEKTUR.md)). **Python/FastAPI** (inkl. FK- & Löschschutz) wird in der [CI](.github/workflows/desktop.yml) auf Ubuntu geprüft, **Laravel 12** wurde lokal end-to-end geprüft ([Export-Spezifikation](docs/Export-Spezifikation.md)). Generierte Demo-Auth-Stubs sind außerhalb lokaler Entwicklung standardmäßig gesperrt (`HTTP 503`) und müssen für Produktion durch echte Authentifizierung ersetzt werden. |
 
 ## Vom ersten Start zur eigenen Anwendung
 
