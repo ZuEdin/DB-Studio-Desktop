@@ -30,10 +30,11 @@ impl Default for SidecarState {
 pub fn stop_sidecar_internal(app: &AppHandle) {
   let state = app.state::<SidecarState>();
   if let Ok(mut guard) = state.0.lock() {
-    if let Some(proc_info) = guard.take() {
-      let pid = proc_info.child.id();
+    #[allow(unused_mut)]
+    if let Some(mut proc_info) = guard.take() {
       #[cfg(target_os = "windows")]
       {
+        let pid = proc_info.child.id();
         let _ = Command::new("taskkill")
           .args(["/PID", &pid.to_string(), "/T", "/F"])
           .output();
