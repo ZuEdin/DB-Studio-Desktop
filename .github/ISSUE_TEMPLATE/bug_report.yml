@@ -1,0 +1,54 @@
+name: Fehlerbericht (Bug Report)
+description: Einen reproduzierbaren Fehler in DB Studio Pro melden
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Vielen Dank für deine Fehlermeldung! Bitte teile **keine sensiblen Daten, Passwörter oder echten Kundendaten**.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Betroffener Bereich
+      options:
+        - Benutzeroberfläche / Ribbon / Navigation
+        - Tabellen, Relationen & Schema
+        - Access-Import (.accdb / .mdb)
+        - Code-Export (.NET, PHP/Laravel, Python, Node, React/Vue/Angular/Blazor/MAUI)
+        - Abfragen, Formulare & Berichte
+        - E-Invoicing / Externe Daten
+        - Leistung / Installer / System
+        - Sonstiges
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App-Version & Betriebssystem
+      placeholder: "z. B. DB Studio Pro 2.6.0, Windows 11 x64"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Beschreibung
+      description: Was ist passiert und was wäre das erwartete Verhalten gewesen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zur Reproduktion
+      placeholder: |
+        1. Projekt öffnen ...
+        2. Klick auf ...
+        3. Fehler erscheint ...
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Anonymisierte Diagnose / Fehlermeldung (optional)
+      description: Aus DB Studio Pro unter Datei > Feedback & Bug oder Konsolenausgabe.
+      render: text

@@ -19,11 +19,25 @@ import {
   Sparkles,
   ClipboardList
 } from 'lucide-react';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import { useBridgeStore } from '../../../stores/useBridgeStore';
 import { saveLocalTicket } from '../../../services/ticketStorageService';
 import { Ticket } from '../../../types';
+
+const GITHUB_REPO_URL = 'https://github.com/ZuEdin/DB-Studio-Desktop';
+const GITHUB_ISSUES_NEW_URL = `${GITHUB_REPO_URL}/issues/new`;
+const GITHUB_DISCUSSIONS_URL = `${GITHUB_REPO_URL}/discussions`;
+const MAX_GITHUB_URL_LENGTH = 6500;
+
+async function openExternalBrowserUrl(url: string): Promise<void> {
+  if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) {
+    await openUrl(url);
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
 
 interface FeedbackBugReportTabProps {
   onGoToTickets?: () => void;
@@ -36,6 +50,7 @@ export const FeedbackBugReportTab: React.FC<FeedbackBugReportTabProps> = ({ onGo
   const bridge = useBridgeStore();
 
   // Form State
+  const [reportKind, setReportKind] = useState<'bug' | 'feature'>('bug');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [stepsToReproduce, setStepsToReproduce] = useState('');
@@ -136,6 +151,103 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
 \`\`\`
 </details>
 ` : ''}`;
+  };
+
+  const buildPublicDiagnostics = () => {
+    const diag = diagnostics || gatherDiagnostics();
+    return {
+      app: {
+        name: diag.app.name,
+        version: diag.app.version,
+        theme: diag.app.theme,
+      },
+      currentView: {
+        type: diag.currentView.type,
+        activeTab: diag.currentView.activeTab,
+      },
+      projectSummary: {
+        tablesCount: diag.project.tablesCount,
+        fieldsCount: diag.project.fieldsCount,
+        queriesCount: diag.project.queriesCount,
+        formsCount: diag.project.formsCount,
+        reportsCount: diag.project.reportsCount,
+      },
+      environment: {
+        platform: diag.environment.platform,
+        language: diag.environment.language,
+        screenResolution: diag.environment.screenResolution,
+      },
+    };
+  };
+
+  const generateGitHubIssueMarkdown = () => {
+    const publicDiag = includeSystemDiagnostics ? buildPublicDiagnostics() : null;
+    const isFeature = reportKind === 'feature';
+    const header = isFeature
+      ? `### Feature / Feedback\n**Kategorie:** \`${category}\``
+      : `### Bug Report\n**Dringlichkeit:** \`${severity}\` | **Kategorie:** \`${category}\``;
+
+    const stepsSection = !isFeature
+      ? `\n#### Schritte zur Reproduktion\n${stepsToReproduce.trim() || '1. \n2. \n3. '}\n`
+      : (stepsToReproduce.trim() ? `\n#### Kontext / Anwendungsfall\n${stepsToReproduce.trim()}\n` : '');
+
+    const diagSection = publicDiag
+      ? `\n<details>\n<summary>System-Diagnose (anonymisiert)</summary>\n\n\`\`\`json\n${JSON.stringify(publicDiag, null, 2)}\n\`\`\`\n</details>`
+      : '';
+
+    return `${header}\n\n#### Beschreibung\n${description.trim() || '_Bitte beschreiben._'}\n${stepsSection}${diagSection}`;
+  };
+
+  const handleOpenGitHubIssue = async () => {
+    const prefix = reportKind === 'feature' ? '[Feature]' : '[Bug]';
+    const cleanTitle = title.trim() ? `${prefix} ${title.trim()}` : `${prefix} ${t('bug_report.unnamed_report')}`;
+    const body = generateGitHubIssueMarkdown();
+    const labels = [
+      reportKind === 'feature' ? 'enhancement' : 'bug',
+      ...(reportKind === 'bug' && (severity === 'high' || severity === 'critical') ? [severity] : []),
+    ].join(',');
+
+    const params = new URLSearchParams({
+      title: cleanTitle,
+      body,
+      labels,
+    });
+    const fullUrl = `${GITHUB_ISSUES_NEW_URL}?${params.toString()}`;
+
+    try {
+      if (fullUrl.length > MAX_GITHUB_URL_LENGTH) {
+        await navigator.clipboard.writeText(body);
+        const shortParams = new URLSearchParams({
+          title: cleanTitle,
+          body: '<!-- Der vollständige Bericht wurde in die Zwischenablage kopiert. Bitte mit Strg+V hier einfügen. -->',
+          labels,
+        });
+        await openExternalBrowserUrl(`${GITHUB_ISSUES_NEW_URL}?${shortParams.toString()}`);
+        ui.addToast(t('dialogText.githubFeedback.openedIssueClipboardToast'), 'info');
+        return;
+      }
+
+      await openExternalBrowserUrl(fullUrl);
+      ui.addToast(t('dialogText.githubFeedback.openedIssueToast'), 'success');
+    } catch (e) {
+      console.error(e);
+      try {
+        await navigator.clipboard.writeText(body);
+      } catch {
+        // ignore clipboard fallback error
+      }
+      ui.addToast(t('dialogText.githubFeedback.openUrlError'), 'error');
+    }
+  };
+
+  const handleOpenGitHubDiscussions = async () => {
+    try {
+      await openExternalBrowserUrl(GITHUB_DISCUSSIONS_URL);
+      ui.addToast(t('dialogText.githubFeedback.openedDiscussionsToast'), 'info');
+    } catch (e) {
+      console.error(e);
+      ui.addToast(t('dialogText.githubFeedback.openUrlError'), 'error');
+    }
   };
 
   const handleCopyReport = () => {
@@ -242,6 +354,39 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
               {t('bug_report.section_details')}
             </h2>
 
+            {/* Report Kind Toggle */}
+            <div>
+              <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                {t('dialogText.githubFeedback.reportKindLabel')}
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReportKind('bug')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    reportKind === 'bug'
+                      ? 'bg-rose-950/60 border-rose-500/70 text-rose-200'
+                      : 'bg-[#242424] border-[#444444] text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  <Bug size={14} />
+                  <span>{t('dialogText.githubFeedback.kindBug')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReportKind('feature')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                    reportKind === 'feature'
+                      ? 'bg-indigo-950/60 border-indigo-500/70 text-indigo-200'
+                      : 'bg-[#242424] border-[#444444] text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  <Sparkles size={14} />
+                  <span>{t('dialogText.githubFeedback.kindFeature')}</span>
+                </button>
+              </div>
+            </div>
+
             {/* Title */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
@@ -322,23 +467,44 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
             </div>
 
             {/* Checkbox for Diagnostics */}
-            <div className="pt-2 flex items-center gap-2.5">
-              <input
-                type="checkbox"
-                id="check-diagnostics"
-                checked={includeSystemDiagnostics}
-                onChange={(e) => setIncludeSystemDiagnostics(e.target.checked)}
-                className="rounded accent-indigo-500 cursor-pointer size-4"
-              />
-              <label htmlFor="check-diagnostics" className="text-xs text-neutral-300 cursor-pointer select-none">
-                {t('bug_report.attach_diag')}
-              </label>
+            <div className="pt-2 space-y-1.5">
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  id="check-diagnostics"
+                  checked={includeSystemDiagnostics}
+                  onChange={(e) => setIncludeSystemDiagnostics(e.target.checked)}
+                  className="rounded accent-indigo-500 cursor-pointer size-4"
+                />
+                <label htmlFor="check-diagnostics" className="text-xs text-neutral-300 cursor-pointer select-none">
+                  {t('bug_report.attach_diag')}
+                </label>
+              </div>
+              <p className="text-[11px] text-neutral-400 pl-6">
+                {t('dialogText.githubFeedback.privacyHint')}
+              </p>
             </div>
           </div>
 
           {/* Action Buttons Toolbar */}
           <div className="bg-[#333333] border border-[#444444] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={handleOpenGitHubIssue}
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+              >
+                <ExternalLink size={15} />
+                <span>{t('dialogText.githubFeedback.openIssueBtn')}</span>
+              </button>
+
+              <button
+                onClick={handleOpenGitHubDiscussions}
+                className="px-4 py-2.5 rounded-xl bg-[#2b2b2b] hover:bg-[#383838] border border-emerald-700/60 text-emerald-300 hover:text-emerald-200 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <MessageSquare size={15} />
+                <span>{t('dialogText.githubFeedback.openDiscussionsBtn')}</span>
+              </button>
+
               <button
                 onClick={handleSaveToTicketBoard}
                 disabled={isSubmitting}
@@ -440,6 +606,7 @@ ${JSON.stringify(payload.systemDiagnostics, null, 2)}
               {t('bug_report.where_desc')}
             </p>
             <ul className="text-[11px] text-neutral-400 space-y-1 list-disc list-inside">
+              <li>{t('dialogText.githubFeedback.whereGithub')}</li>
               <li>{t('bug_report.where_1')}</li>
               <li>{t('bug_report.where_2')}</li>
               <li>{t('bug_report.where_3')}</li>

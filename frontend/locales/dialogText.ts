@@ -713,6 +713,19 @@ export const dialogTextEn = {
     "recordDeleted": "Record deleted.",
     "noRecord": "No record to delete.",
     "noSelection": "Select a record for advanced deletion."
+  },
+  "githubFeedback": {
+    "openIssueBtn": "Open as GitHub Issue",
+    "openDiscussionsBtn": "GitHub Discussions (Ideas & Q&A)",
+    "reportKindLabel": "Report Type",
+    "kindBug": "Bug Report",
+    "kindFeature": "Feature Request / Idea",
+    "privacyHint": "For GitHub Issues, local project names, IDs, and personal paths are automatically omitted.",
+    "openedIssueToast": "GitHub Issue form opened in browser.",
+    "openedIssueClipboardToast": "Report was too long for the URL and was copied to the clipboard. Paste it with Ctrl+V on GitHub.",
+    "openedDiscussionsToast": "GitHub Discussions opened in browser.",
+    "openUrlError": "Could not open GitHub in the browser. The report was copied to the clipboard instead.",
+    "whereGithub": "Open directly as a pre-filled GitHub Issue or Discussion (anonymized diagnostics)"
   }
 };
 
@@ -1431,5 +1444,18 @@ export const dialogTextDe: typeof dialogTextEn = {
     "recordDeleted": "Datensatz erfolgreich gelöscht.",
     "noRecord": "Kein Datensatz zum Löschen vorhanden.",
     "noSelection": "Kein Datensatz zum erweiterten Löschen ausgewählt."
+  },
+  "githubFeedback": {
+    "openIssueBtn": "Auf GitHub als Issue öffnen",
+    "openDiscussionsBtn": "GitHub Discussions (Ideen & Fragen)",
+    "reportKindLabel": "Art der Meldung",
+    "kindBug": "Fehlerbericht (Bug)",
+    "kindFeature": "Funktionswunsch / Idee",
+    "privacyHint": "Für GitHub-Issues werden lokale Projektnamen, IDs und persönliche Pfade automatisch entfernt.",
+    "openedIssueToast": "GitHub-Issue-Formular wurde im Browser geöffnet.",
+    "openedIssueClipboardToast": "Der Bericht war zu lang für die URL und wurde in die Zwischenablage kopiert. Einfach mit Strg+V auf GitHub einfügen.",
+    "openedDiscussionsToast": "GitHub Discussions wurden im Browser geöffnet.",
+    "openUrlError": "GitHub konnte nicht im Browser geöffnet werden. Der Bericht wurde stattdessen in die Zwischenablage kopiert.",
+    "whereGithub": "Direkt als vorausgefülltes GitHub-Issue oder in den GitHub Discussions melden (anonymisierte Diagnose)"
   }
 };
