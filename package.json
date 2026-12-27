@@ -11,6 +11,8 @@
     "build:frontend": "npm --prefix frontend run build",
     "licenses": "node scripts/license-inventory.mjs",
     "build:msi": "npm run licenses && tauri build --bundles msi && pwsh -NoProfile -File scripts/package-msi.ps1",
+    "build:mac": "tauri build --bundles app,dmg && bash scripts/package-mac.sh",
+    "build:mac:universal": "tauri build --target universal-apple-darwin --bundles app,dmg && bash scripts/package-mac.sh --target universal-apple-darwin",
     "lint": "npm --prefix frontend run lint",
     "test": "npm --prefix frontend run test",
     "test:watch": "npm --prefix frontend run test:watch",

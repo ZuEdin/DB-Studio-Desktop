@@ -29,6 +29,11 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Edin Zubovic",
+    "homepage": "https://github.com/ZuEdin/DB-Studio-Desktop",
+    "category": "DeveloperTool",
+    "shortDescription": "Visual Full-Stack Database & Application Studio",
+    "longDescription": "DB Studio Pro is a local open-source visual full-stack development studio for relational databases, forms, reports, Access/Excel migration, and deterministic code generation.",
     "copyright": "Copyright 2026 Edin Zubovic",
     "license": "Apache-2.0",
     "licenseFile": "../LICENSE.txt",
@@ -38,6 +43,26 @@
       "../docs/PROJECT.de.md": "PROJECT.de.md",
       "../docs/PROJECT.en.md": "PROJECT.en.md",
       "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
+    "macOS": {
+      "bundleName": "DB Studio Pro",
+      "minimumSystemVersion": "11.0",
+      "hardenedRuntime": true,
+      "infoPlist": "Info.plist",
+      "dmg": {
+        "appPosition": {
+          "x": 180,
+          "y": 170
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 170
+        },
+        "windowSize": {
+          "width": 660,
+          "height": 400
+        }
+      }
     },
     "windows": {
       "wix": {
@@ -54,7 +79,16 @@
         ],
         "name": "DB Studio Pro Projekt",
         "description": "DB Studio Pro Datenbank-Projekt",
-        "mimeType": "application/x-dbsp"
+        "mimeType": "application/x-dbsp",
+        "role": "Editor",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "de.dbstudiopro.project",
+          "conformsTo": [
+            "public.json",
+            "public.data"
+          ]
+        }
       },
       {
         "ext": [
@@ -63,7 +97,9 @@
         ],
         "name": "MS Access Datenbank",
         "description": "Microsoft Access Datenbank in DB Studio Pro importieren",
-        "mimeType": "application/x-msaccess"
+        "mimeType": "application/x-msaccess",
+        "role": "Viewer",
+        "rank": "Alternate"
       }
     ],
     "icon": [

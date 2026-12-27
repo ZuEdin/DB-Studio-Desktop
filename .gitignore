@@ -25,6 +25,8 @@ src-tauri/gen/
 Shared_Runtimes/
 *.exe
 *.msi
+*.dmg
+*.pkg
 
 # Editor directories and files
 .vscode/*

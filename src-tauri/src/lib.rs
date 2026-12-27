@@ -291,10 +291,52 @@ pub fn run() {
     .build(tauri::generate_context!())
     .expect("error while building tauri application")
     .run(|app_handle, event| {
-      if let tauri::RunEvent::Exit = event {
-        ops::process_manager::stop_all_runners(app_handle);
-        network::lan_server::stop_lan_server_internal(app_handle);
-        system::sidecar::stop_sidecar_internal(app_handle);
+      match event {
+        tauri::RunEvent::Exit => {
+          ops::process_manager::stop_all_runners(app_handle);
+          network::lan_server::stop_lan_server_internal(app_handle);
+          system::sidecar::stop_sidecar_internal(app_handle);
+        }
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Reopen {
+          has_visible_windows,
+          ..
+        } => {
+          if !has_visible_windows {
+            if let Some(win) = app_handle.get_webview_window("main") {
+              let _ = win.show();
+              let _ = win.unminimize();
+              let _ = win.set_focus();
+            }
+          }
+        }
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Opened { urls } => {
+          for url in urls {
+            if let Ok(path) = url.to_file_path() {
+              if let Some(path_str) = path.to_str() {
+                if is_project_extension(path_str) && path.is_file() {
+                  if let Ok(mut pending) = app_handle.state::<PendingOpenFile>().0.lock() {
+                    *pending = Some(path_str.to_string());
+                  }
+                  if let Ok(content) = fs::read_to_string(&path) {
+                    if let Ok(parsed) = serde_json::from_str::<Value>(&content) {
+                      let _ = app_handle.emit("open-dbsp-project", parsed);
+                    }
+                  }
+                } else if is_access_extension(path_str) && path.is_file() {
+                  if let Ok(mut pending) = app_handle.state::<PendingAccessFile>().0.lock() {
+                    *pending = Some(path_str.to_string());
+                  }
+                  if let Ok(payload) = build_access_payload(path_str) {
+                    let _ = app_handle.emit("open-access-file", payload);
+                  }
+                }
+              }
+            }
+          }
+        }
+        _ => {}
       }
     });
 }
