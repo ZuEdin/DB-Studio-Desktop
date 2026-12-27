@@ -2,8 +2,8 @@ import { useProjectStore } from '../../../../stores/useProjectStore';
 import { typeWarnings } from '../../../../config/sqlTypes';
 import { FrontendPalette } from '../../../FrontendPalette';
 import { useTranslation } from 'react-i18next';
-import React, { useState } from 'react';
-import { Check, Database, Settings, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, Check, Database, Settings, X } from 'lucide-react';
 import { BackendConfig, DbType, FrontendFramework } from '../../../../types/index';
 import { getDefaultPort } from './deployLabels';
 import { DotnetSdkSelector } from './DotnetSdkSelector';
@@ -23,6 +23,20 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'backend' | 'frontend' | 'connection'>('backend');
+  const [pendingDbSwitch, setPendingDbSwitch] = useState<{ dbType: DbType; notes: string[] } | null>(null);
+  const tables = useProjectStore((s) => s.tables);
+  const currentDbWarnings = useMemo(() => typeWarnings(tables, backendConfig.dbType), [tables, backendConfig.dbType]);
+
+  const dbLabel = (db: DbType): string => {
+    switch (db) {
+      case DbType.SQL: return 'SQL Server';
+      case DbType.MySQL: return 'MySQL';
+      case DbType.SQLite: return 'SQLite';
+      case DbType.PostgreSQL: return 'PostgreSQL';
+      case DbType.NoSQL: return 'NoSQL (Mongo)';
+      default: return String(db);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 animate-in fade-in duration-150">
@@ -74,14 +88,19 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">{t('dialogText.deploySettings.databaseType')}</label>
                   <select
                     className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                    value={backendConfig.dbType}
+                    value={pendingDbSwitch?.dbType ?? backendConfig.dbType}
                     onChange={e => {
                       const dbType = e.target.value as DbType;
+                      if (dbType === backendConfig.dbType) {
+                        setPendingDbSwitch(null);
+                        return;
+                      }
                       const notes = typeWarnings(useProjectStore.getState().tables, dbType);
-                      if (notes.length && !window.confirm([
-                        'Datentypen vor dem Wechsel prüfen (' + notes.length + ')',
-                        ...notes.slice(0,8), 'Die Felddefinitionen bleiben erhalten. Trotzdem wechseln?',
-                      ].join('\n'))) return;
+                      if (notes.length > 0) {
+                        setPendingDbSwitch({ dbType, notes });
+                        return;
+                      }
+                      setPendingDbSwitch(null);
                       setBackendConfig({ ...backendConfig, dbType });
                     }}
                   >
@@ -139,6 +158,65 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                   </select>
                 </div>
               </div>
+
+              {pendingDbSwitch && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 space-y-2 animate-in fade-in"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-xs">
+                        Datentypen vor dem Wechsel auf {dbLabel(pendingDbSwitch.dbType)} prüfen ({pendingDbSwitch.notes.length})
+                      </div>
+                      <p className="text-[11px] text-amber-800 dark:text-amber-200/90 mt-0.5">
+                        Die bestehenden Felddefinitionen bleiben erhalten. Folgende Felder weichen im Ziel-Dialekt ab:
+                      </p>
+                    </div>
+                  </div>
+                  <ul className="max-h-32 overflow-y-auto space-y-1 pl-4 list-disc text-[11px] font-mono bg-white/70 dark:bg-slate-950/60 border border-amber-200 dark:border-amber-800/60 rounded p-2 text-amber-900 dark:text-amber-200">
+                    {pendingDbSwitch.notes.map((note, idx) => (
+                      <li key={idx}>{note}</li>
+                    ))}
+                  </ul>
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setPendingDbSwitch(null)}
+                      className="px-2.5 py-1 rounded border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 hover:bg-amber-100 dark:hover:bg-slate-800 text-amber-900 dark:text-amber-100 text-[11px] font-semibold cursor-pointer"
+                    >
+                      Abbrechen
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBackendConfig({ ...backendConfig, dbType: pendingDbSwitch.dbType });
+                        setPendingDbSwitch(null);
+                      }}
+                      className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Trotzdem zu {dbLabel(pendingDbSwitch.dbType)} wechseln
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!pendingDbSwitch && currentDbWarnings.length > 0 && (
+                <details className="p-2.5 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/25 text-amber-900 dark:text-amber-200 text-[11px]">
+                  <summary className="cursor-pointer font-semibold flex items-center gap-1.5 select-none">
+                    <AlertTriangle size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                    <span>
+                      {currentDbWarnings.length} Datentyp-Hinweis(e) für {dbLabel(backendConfig.dbType)} anzeigen
+                    </span>
+                  </summary>
+                  <ul className="mt-2 max-h-28 overflow-y-auto space-y-1 pl-4 list-disc font-mono text-[10.5px]">
+                    {currentDbWarnings.map((note, idx) => (
+                      <li key={idx}>{note}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
 
               {backendConfig.language === 'dotnet' && (
                 <DotnetSdkSelector
