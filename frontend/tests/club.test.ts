@@ -162,3 +162,62 @@ function exportClub(project: Project, out?: string) {
   writeFileSync(join(out, 'Club.dbsp'), JSON.stringify(project));
   copyFileSync('../scripts/verify_club.py', join(out, 'verify_club.py'));
 }
+
+it('E3: produces byte-identical files across repeated exports and isolates model field changes', () => {
+  const clubTables: Table[] = [
+    {
+      id: 't_members',
+      name: 'Members',
+      fields: [
+        { id: 'f_m_id', name: 'id', type: 'INTEGER' as any, isPrimaryKey: true },
+        { id: 'f_m_name', name: 'surname', type: 'VARCHAR' as any },
+      ],
+      data: members,
+    },
+    {
+      id: 't_dues',
+      name: 'Dues',
+      fields: [
+        { id: 'f_d_id', name: 'id', type: 'INTEGER' as any, isPrimaryKey: true },
+        { id: 'f_d_member', name: 'member', type: 'INTEGER' as any },
+        { id: 'f_d_cents', name: 'cents', type: 'INTEGER' as any },
+      ],
+      data: dues,
+    },
+  ];
+  const clubRels = [{
+    id: 'rel_1',
+    fromTableId: 't_members',
+    fromFieldId: 'f_m_id',
+    toTableId: 't_dues',
+    toFieldId: 'f_d_member',
+    type: '1:N' as any,
+    referentialIntegrity: true,
+  }];
+  const cfg: BackendConfig = {
+    projectName: 'Club', dbType: DbType.SQLite, language: 'python', port: 5050,
+    dbConnection: '', useSwagger: true, frontendFramework: 'react',
+  };
+
+  const run1 = generatePython(clubTables, clubRels, [], cfg);
+  const run2 = generatePython(clubTables, clubRels, [], cfg);
+
+  expect(run1.map(f => f.path)).toEqual(run2.map(f => f.path));
+  for (let i = 0; i < run1.length; i++) {
+    expect(run1[i].content, run1[i].path).toBe(run2[i].content);
+  }
+
+  // Add a model field to Members and verify only Members model/schema/seed change
+  const updatedTables = structuredClone(clubTables);
+  updatedTables[0].fields.push({ id: 'f_m_email', name: 'email', type: 'VARCHAR' as any, allowNull: true });
+  const run3 = generatePython(updatedTables, clubRels, [], cfg);
+  const changedPaths = run3
+    .filter((f, idx) => f.content !== run1[idx]?.content)
+    .map(f => f.path)
+    .sort();
+  expect(changedPaths).toEqual([
+    'Backend/Club/models/members.py',
+    'Backend/Club/schemas/members.py',
+    'Backend/Club/seed.sql',
+  ]);
+});

@@ -28,4 +28,4 @@ Unter [localhost:5050/docs](http://127.0.0.1:5050/docs) lassen sich die Abfragen
 2. Über `GET /api/dues/` die drei Beiträge prüfen. Das Feld `member` verweist auf die Mitgliedsnummer `id`.
 3. Die Abfragen `GET /api/queries/abfrageMembers` und `GET /api/queries/abfrageDues` müssen dieselben Datensätze zurückgeben. Die Ergebnisse stehen unter `data`, die Anzahl unter `total`.
 
-Die Demo verwendet das vorhandene Vereinsschema für Formulare, Berichte und Beziehungen. Der Prüflauf vergleicht die Zuordnungen anhand der Daten. Die API erzwingt keine Fremdschlüsselprüfung für neue Beiträge. Sie hat keine Anmeldung und ist für lokale Tests mit Beispieldaten vorgesehen.
+Die Demo verwendet das vorhandene Vereinsschema für Formulare, Berichte und Beziehungen. Der Prüflauf vergleicht die Zuordnungen anhand der Daten, prüft die Fremdschlüssel-Validierung (`PRAGMA foreign_keys=ON`, HTTP `400` bei unbekannter Mitgliedsnummer in `POST`/`PUT`) sowie den Löschschutz (HTTP `409 Conflict` beim Löschen eines Mitglieds mit Beiträgen, HTTP `204` ohne Beiträge). Die API hat keine Anmeldung und ist für lokale Tests mit Beispieldaten vorgesehen.
