@@ -376,4 +376,40 @@ mod save_tests {
     assert_eq!(entries, vec!["Club.dbsp".to_string()]);
     assert_eq!(fs::read(&target).unwrap(), before_bytes);
   }
+
+  #[test]
+  fn concurrent_saves_remain_valid_json_without_corruption() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().to_path_buf();
+    let mut handles = Vec::new();
+    for worker in 0..8 {
+      let d = dir.clone();
+      handles.push(std::thread::spawn(move || {
+        for rev in 0..5 {
+          let proj = json!({
+            "id": "parallel-proj",
+            "name": "ParallelClub",
+            "lastModified": worker * 100 + rev,
+            "data": {
+              "tables": [{"id": "t1", "name": "Orders", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": worker * 10 + rev}]}]
+            }
+          });
+          save_in_dir(&d, &proj).unwrap();
+        }
+      }));
+    }
+    for h in handles {
+      h.join().unwrap();
+    }
+    let final_path = dir.join("ParallelClub.dbsp");
+    let parsed: Value = serde_json::from_str(&fs::read_to_string(&final_path).unwrap()).unwrap();
+    assert_eq!(parsed["id"], "parallel-proj");
+    assert!(parsed["data"]["tables"].as_array().unwrap().len() == 1);
+    let leftovers: Vec<String> = fs::read_dir(&dir)
+      .unwrap()
+      .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+      .filter(|n| n.contains(".tmp."))
+      .collect();
+    assert!(leftovers.is_empty(), "Unexpected temp files: {leftovers:?}");
+  }
 }
