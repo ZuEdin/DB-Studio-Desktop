@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ZuEdin/DB-Studio-Desktop/docs/schemas/dbsp-project.schema.json",
   "title": "DB Studio Pro Project (.dbsp)",
-  "description": "Kanonisches Datenmodell- und Layout-Schema für DB Studio Pro 2.5.0 Projektdateien.",
+  "description": "Kanonisches Datenmodell- und Layout-Schema für DB Studio Pro 2.6.0 Projektdateien.",
   "type": "object",
   "required": ["id", "name", "data"],
   "properties": {

@@ -29,7 +29,7 @@ The [browser importer](frontend/features/access-migration/services/accessMdbPars
 
 ## Platforms and verification
 
-DB Studio Pro 2.5.0 uses React, Rust and Tauri 2 for its cross-platform desktop architecture. Feature availability depends on the operating system and export target.
+DB Studio Pro 2.6.0 uses React, Rust and Tauri 2 for its cross-platform desktop architecture. Feature availability depends on the operating system and export target.
 
 | Environment | Status |
 | --- | --- |

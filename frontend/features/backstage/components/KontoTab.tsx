@@ -259,7 +259,7 @@ export const KontoTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onRest
                   </div>
 
                   <div className="space-y-2 text-xs border-t border-[#444444] pt-3 text-neutral-300">
-                    <p><strong>Version:</strong> 2.5.0 (Tauri 2 Desktop)</p>
+                    <p><strong>Version:</strong> 2.6.0 (Tauri 2 Desktop)</p>
                     <p><strong>Architektur:</strong> 64-Bit Rust Backend + React UI</p>
                     <p><strong>Engines:</strong> .dbsp (SQLite), Access (.accdb/.mdb), MySQL, PostgreSQL, MSSQL</p>
                     <p className="text-neutral-400 text-[11px] pt-2">

@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "DB Studio Pro",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "identifier": "de.dbstudiopro.desktop",
   "build": {
     "frontendDist": "../frontend/dist",

@@ -1,12 +1,12 @@
 # Öffentliche Roadmap – DB Studio Pro Desktop
 
-Stand: 27.12.2026 · Version 2.5.0
+Stand: 27.12.2026 · Version 2.6.0
 
 Diese Roadmap zeigt transparent, welche Meilensteine bereits abgeschlossen und getestet sind und welche Schwerpunkte für die nächsten Ausbaustufen geplant sind. Es handelt sich um eine priorisierte Reihenfolge ohne verbindliche Liefertermine.
 
 ---
 
-## Bereits erreicht (Stand 2.5.0)
+## Bereits erreicht (Stand 2.6.0)
 
 - **Datenintegrität & Access-Migration (P0 komplett):** Vollständiges Lesen ohne 500er-Limit (Browser `mdb-reader` & Windows-OLEDB bis 10.001 Zeilen/Tabelle), explizite Lesefehler-Meldungen, nativer Prozessabbruch (`access_cancel_native_oledb`), exakte Zahlen/Datum/Uhrzeit-Übernahme, Primärschlüssel-/Beziehungsprüfung, JSON-Prüfbericht sowie atomares Speichern mit SHA-256-Backups ([Access-Prüfung](Access-Pruefung.md)).
 - **Excel-Import & Export:** Web-Worker-Verarbeitung, getestete Belastungsgrenze bis 100.000 Zeilen, gepinntes SheetJS `0.20.3` in React, Vue, Angular Classic & Angular Modern inkl. State-Reset bei beschädigten Dateien.

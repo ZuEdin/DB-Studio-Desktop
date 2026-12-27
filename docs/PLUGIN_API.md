@@ -1,6 +1,6 @@
 # Plugin-Schnittstelle & Entwickler-Beispiele (Plugin API)
 
-Stand: DB Studio Pro 2.5.0 · Quellen: `frontend/types/plugins.ts`, `frontend/services/pluginRuntimeService.ts`, `src-tauri/src/plugins.rs`
+Stand: DB Studio Pro 2.6.0 · Quellen: `frontend/types/plugins.ts`, `frontend/services/pluginRuntimeService.ts`, `src-tauri/src/plugins.rs`
 
 DB Studio Pro unterstützt lokale Erweiterungen im Format **`.dbplugin.json`**. Plugins können eigene Ribbon-Buttons, Event-Hooks und dedizierte Berechtigungen deklarieren und optional per **Ed25519** kryptografisch signiert werden.
 

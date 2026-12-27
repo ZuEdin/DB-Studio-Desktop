@@ -1,6 +1,6 @@
 # Export-Spezifikation & Testabdeckung (E1 / E3 / E4)
 
-Stand: 27.12.2026 · DB Studio Pro 2.5.0
+Stand: 27.12.2026 · DB Studio Pro 2.6.0
 
 Dieses Dokument legt den getesteten Export-Umfang für die ersten Feedback-Kontakte fest (**E1**), beschreibt das Verhalten bei wiederholter Code-Generierung (**E3**) und dokumentiert ehrlich die aktuelle Testabdeckung pro Stack (**E4**).
 

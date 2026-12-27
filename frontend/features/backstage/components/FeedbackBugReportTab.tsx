@@ -62,7 +62,7 @@ export const FeedbackBugReportTab: React.FC<FeedbackBugReportTabProps> = ({ onGo
       timestamp: new Date().toISOString(),
       app: {
         name: 'DB Studio Pro',
-        version: '2.5.0 (Tauri 2 Desktop)',
+        version: '2.6.0 (Tauri 2 Desktop)',
         mode: 'Tauri 2 + Rust Backend',
         theme: ui.darkMode ? 'Dark Mode' : 'Light Mode'
       },

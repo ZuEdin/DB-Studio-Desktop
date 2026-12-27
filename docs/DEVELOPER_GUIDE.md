@@ -1,6 +1,6 @@
 # Entwicklerdokumentation (Developer Guide)
 
-Stand: DB Studio Pro 2.5.0 · Tauri 2 · Rust · React 18 · TypeScript
+Stand: DB Studio Pro 2.6.0 · Tauri 2 · Rust · React 18 · TypeScript
 
 Dieses Dokument erklärt den technischen Aufbau von **DB Studio Pro Desktop**, die Trennung zwischen React-Frontend und Rust-Backend sowie die wichtigsten Einstiegspunkte für eigene Erweiterungen.
 
