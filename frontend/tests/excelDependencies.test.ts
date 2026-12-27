@@ -7,9 +7,14 @@ import * as XLSX from 'xlsx';
 import type { BackendConfig } from '../types';
 import { generateReactConfigs } from '../utils/generators/react/config';
 import { generateAngularConfigs } from '../utils/generators/angular/configs';
+import { generateAngularServices } from '../utils/generators/angular/services';
 import { generateAngularModernConfigs } from '../utils/generators/angularModern/configs';
+import { generateAngularModernComponents } from '../utils/generators/angularModern/components';
+import { generateReactApi } from '../utils/generators/react/api';
+import { generateQueryPage } from '../utils/generators/react/pages/queryPageGenerator';
 import { generateVue } from '../utils/generators/vueGenerator';
 import { readWorkbook } from '../features/tools/excel-import/readWorkbook';
+import type { Query, Table } from '../types';
 
 const config = { projectName: 'ExcelTest', port: 5000 } as BackendConfig;
 const pinned = dependencies.xlsx;
@@ -47,4 +52,57 @@ it('rejects plain text disguised as Excel while retaining CSV import', () => {
   expect(() => readWorkbook(bytes, 'text.xlsx')).toThrow();
   expect(() => readWorkbook(bytes, 'text.xls')).toThrow();
   expect(readWorkbook(bytes, 'text.csv').SheetNames).toHaveLength(1);
+});
+
+it('D3: generates valid Excel export helpers in React, Vue, Angular Classic and Angular Modern and resets React import state on corrupt files', () => {
+  const sampleTables: Table[] = [{
+    id: 't_members',
+    name: 'Members',
+    fields: [
+      { id: 'f_id', name: 'id', type: 'INTEGER' as any, isPrimaryKey: true },
+      { id: 'f_name', name: 'surname', type: 'VARCHAR' as any },
+    ],
+    data: [{ id: 1, surname: 'Müller' }],
+  }];
+  const updateQuery: Query = {
+    id: 'q_upd',
+    name: 'ImportMembers',
+    type: 'UPDATE_FROM_FILE' as any,
+    targetTableId: 't_members',
+    matchFieldId: 'f_id',
+    mapping: { id: 'id', surname: 'surname' },
+    nodes: [],
+    columns: [],
+  } as any;
+
+  // React exportHelper + UPDATE_FROM_FILE reset guard
+  const reactApi = generateReactApi(sampleTables, [], config, 'Frontend');
+  const reactExport = reactApi.find(f => f.name === 'exportHelper.ts')!.content;
+  expect(reactExport).toContain("import * as XLSX from 'xlsx'");
+  expect(reactExport).toContain("XLSX.write(workbook, { bookType: 'xlsx', type: 'array' })");
+
+  const importPage = generateQueryPage(updateQuery, sampleTables, 'Frontend').content;
+  expect(importPage).toContain('readSeqRef');
+  expect(importPage).toContain('setParsedData([]);');
+  expect(importPage).toContain('setFile(null);');
+  expect(importPage).toContain("if (!csv && !workbook.Workbook) throw new Error('Keine gültige Excel-Arbeitsmappe gefunden.');");
+
+  // Vue exportRowsToExcel
+  const vueFiles = generateVue(sampleTables, [], [], config);
+  const vueApi = vueFiles.find(f => f.name === 'apiService.ts')!.content;
+  expect(vueApi).toContain("import * as XLSX from 'xlsx'");
+  expect(vueApi).toContain('exportRowsToExcel');
+  expect(vueApi).toContain("XLSX.write(wb, { bookType: 'xlsx', type: 'array' })");
+
+  // Angular Classic export service
+  const ngServices = generateAngularServices(sampleTables, [], config, 'Frontend/src/app');
+  const ngExport = ngServices.find(f => f.content.includes('XLSX.write'))!.content;
+  expect(ngExport).toContain("import * as XLSX from 'xlsx'");
+  expect(ngExport).toContain("XLSX.write(workbook, { bookType: 'xlsx', type: 'array' })");
+
+  // Angular Modern exportToExcel
+  const ngMod = generateAngularModernComponents(sampleTables, [], [], [], config, 'Frontend/src/app');
+  const ngModComp = ngMod.files.find(f => f.content.includes('exportToExcel'))!.content;
+  expect(ngModComp).toContain("import * as XLSX from 'xlsx'");
+  expect(ngModComp).toContain("XLSX.write(wb, { bookType: 'xlsx', type: 'array' })");
 });

@@ -135,12 +135,20 @@ async def get_db():
     }
 
     dbContent = `import os
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
 
 DATABASE_URL = os.getenv("DATABASE_URL", "${defaultUrl}")
 
 engine = create_async_engine(DATABASE_URL, echo=True)
+if DATABASE_URL.startswith("sqlite"):
+    @event.listens_for(engine.sync_engine, "connect")
+    def _enable_sqlite_foreign_keys(dbapi_connection, _connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
 AsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 Base = declarative_base()
 
@@ -173,6 +181,7 @@ async def get_db():
 
       const imports = new Set<string>();
       imports.add('Column');
+      const outgoingRels = relationships.filter(r => r.toTableId === table.id);
       
       const fieldsStr = table.fields.map(f => {
         const sqlClass = pythonTypes(f.type)[1];
@@ -181,6 +190,18 @@ async def get_db():
           ? `Numeric(${f.precision ?? (f.type === 'PERCENTAGE' ? 5 : 18)}, ${f.scale ?? (f.type.endsWith('MONEY') ? 4 : 2)})`
           : sqlClass === 'String' ? `String(${f.length ?? 255})`
           : f.type === 'DATETIMEOFFSET' ? 'DateTime(timezone=True)' : sqlClass;
+
+        const fkRel = outgoingRels.find(r => r.toFieldId === f.id);
+        let fkArg = '';
+        if (fkRel) {
+          const parentTable = tables.find(t => t.id === fkRel.fromTableId);
+          const parentField = parentTable?.fields.find(pf => pf.id === fkRel.fromFieldId);
+          if (parentTable && parentField) {
+            imports.add('ForeignKey');
+            const onDeleteClause = fkRel.onDelete === 'CASCADE' ? ', ondelete="CASCADE"' : ', ondelete="RESTRICT"';
+            fkArg = `, ForeignKey("${toSnakeCase(parentTable.name)}.${toSnakeCase(parentField.name)}"${onDeleteClause})`;
+          }
+        }
 
         const params: string[] = [];
         if (f.isPrimaryKey) {
@@ -203,7 +224,7 @@ async def get_db():
         }
 
         const paramStr = params.length > 0 ? `, ${params.join(', ')}` : '';
-        return `    ${toSnakeCase(f.name)} = Column(${typeStr}${paramStr})`;
+        return `    ${toSnakeCase(f.name)} = Column(${typeStr}${fkArg}${paramStr})`;
       }).join('\n');
 
       const modelContent = `from sqlalchemy import ${Array.from(imports).sort().join(', ')}
@@ -337,21 +358,94 @@ async def delete_item(id: str, db = Depends(get_db)):
     return None
 `;
     } else {
+      const outgoingRels = relationships
+        .filter(r => r.toTableId === table.id)
+        .map(r => {
+          const parentTable = tables.find(t => t.id === r.fromTableId);
+          const parentField = parentTable?.fields.find(pf => pf.id === r.fromFieldId);
+          const childField = table.fields.find(cf => cf.id === r.toFieldId);
+          if (!parentTable || !parentField || !childField) return null;
+          return {
+            parentClass: toPascalCase(parentTable.name),
+            parentSnake: toSnakeCase(parentTable.name),
+            parentCol: toSnakeCase(parentField.name),
+            childCol: toSnakeCase(childField.name),
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+
+      const incomingRels = relationships
+        .filter(r => r.fromTableId === table.id)
+        .map(r => {
+          const childTable = tables.find(t => t.id === r.toTableId);
+          const childField = childTable?.fields.find(cf => cf.id === r.toFieldId);
+          const parentField = table.fields.find(pf => pf.id === r.fromFieldId);
+          if (!childTable || !childField || !parentField) return null;
+          return {
+            childClass: toPascalCase(childTable.name),
+            childSnake: toSnakeCase(childTable.name),
+            childCol: toSnakeCase(childField.name),
+            parentCol: toSnakeCase(parentField.name),
+            cascadeDelete: r.onDelete === 'CASCADE',
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+
+      const relatedModelImports = new Set<string>();
+      outgoingRels.forEach(r => {
+        if (r.parentSnake !== snakeName) {
+          relatedModelImports.add(`from models.${r.parentSnake} import ${r.parentClass} as Model${r.parentClass}`);
+        }
+      });
+      incomingRels.forEach(r => {
+        if (r.childSnake !== snakeName) {
+          relatedModelImports.add(`from models.${r.childSnake} import ${r.childClass} as Model${r.childClass}`);
+        }
+      });
+      const extraImportsStr = relatedModelImports.size > 0 ? `\n${Array.from(relatedModelImports).sort().join('\n')}` : '';
+
+      const fkValidationFn = outgoingRels.length > 0
+        ? `\nasync def _validate_foreign_keys(data: dict, db: AsyncSession):\n` +
+          outgoingRels.map(r =>
+            `    if "${r.childCol}" in data and data["${r.childCol}"] is not None:\n` +
+            `        ref = await db.execute(select(Model${r.parentClass}).where(Model${r.parentClass}.${r.parentCol} == data["${r.childCol}"]))\n` +
+            `        if ref.scalar_one_or_none() is None:\n` +
+            `            raise HTTPException(status_code=400, detail="Referenced ${r.parentClass}.${r.parentCol} not found")`
+          ).join('\n') + `\n`
+        : '';
+
+      const deleteChecksStr = incomingRels.length > 0
+        ? incomingRels.map(r => r.cascadeDelete
+            ? `    dep_${r.childSnake} = await db.execute(select(Model${r.childClass}).where(Model${r.childClass}.${r.childCol} == getattr(db_item, "${r.parentCol}")))\n` +
+              `    for child_row in dep_${r.childSnake}.scalars().all():\n` +
+              `        await db.delete(child_row)`
+            : `    dep_${r.childSnake} = await db.execute(select(Model${r.childClass}).where(Model${r.childClass}.${r.childCol} == getattr(db_item, "${r.parentCol}")).limit(1))\n` +
+              `    if dep_${r.childSnake}.scalar_one_or_none() is not None:\n` +
+              `        raise HTTPException(status_code=409, detail="Cannot delete ${className} while referenced by ${r.childClass}")`
+          ).join('\n') + '\n'
+        : '';
+
       routerContent = `from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from config.database import get_db
-from models.${snakeName} import ${className} as Model${className}
+from models.${snakeName} import ${className} as Model${className}${extraImportsStr}
 from schemas.${snakeName} import ${className}, ${className}Create, ${className}Update
 
 router = APIRouter(prefix="/api/${toSnakeCase(table.name)}", tags=["${className}"])
-
+${fkValidationFn}
 @router.post("/", response_model=${className}, status_code=status.HTTP_201_CREATED)
 async def create_item(payload: ${className}Create, db: AsyncSession = Depends(get_db)):
-    db_item = Model${className}(**payload.model_dump())
+    data = payload.model_dump()
+${outgoingRels.length > 0 ? '    await _validate_foreign_keys(data, db)\n' : ''}    db_item = Model${className}(**data)
     db.add(db_item)
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="Integrity constraint violated") from exc
     return db_item
 
 @router.get("/", response_model=List[${className}])
@@ -373,8 +467,14 @@ async def update_item(id: ${pkType}, payload: ${className}Update, db: AsyncSessi
     db_item = result.scalar_one_or_none()
     if not db_item:
         raise HTTPException(status_code=404, detail="Item not found")
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+${outgoingRels.length > 0 ? '    await _validate_foreign_keys(updates, db)\n' : ''}    for key, value in updates.items():
         setattr(db_item, key, value)
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="Integrity constraint violated") from exc
     return db_item
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -383,7 +483,12 @@ async def delete_item(id: ${pkType}, db: AsyncSession = Depends(get_db)):
     db_item = result.scalar_one_or_none()
     if not db_item:
         raise HTTPException(status_code=404, detail="Item not found")
-    await db.delete(db_item)
+${deleteChecksStr}    try:
+        await db.delete(db_item)
+        await db.flush()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="Cannot delete record due to active references") from exc
     return None
 `;
     }

@@ -140,6 +140,17 @@ function exportClub(project: Project, out?: string) {
   expect(router).toContain('AbfrageDues');
   expect(router).not.toContain('{safeName}');
   expect(files.map(f => f.name)).toEqual(expect.arrayContaining(['main.py', 'requirements.txt', 'members.py', 'dues.py']));
+  // D4: Verify SQLite FK pragma, FK validation on POST/PUT, and 409 delete guard
+  const dbPy = files.find(f => f.path.endsWith('/config/database.py'))!.content;
+  expect(dbPy).toContain('PRAGMA foreign_keys=ON');
+  const duesModel = files.find(f => f.path.endsWith('/models/dues.py'))!.content;
+  expect(duesModel).toContain('ForeignKey("members.id", ondelete="RESTRICT")');
+  const duesRouter = files.find(f => f.path.endsWith('/routers/dues.py'))!.content;
+  expect(duesRouter).toContain('_validate_foreign_keys');
+  expect(duesRouter).toContain('status_code=400');
+  const membersRouter = files.find(f => f.path.endsWith('/routers/members.py'))!.content;
+  expect(membersRouter).toContain('status_code=409');
+  expect(membersRouter).toContain('Cannot delete Members while referenced by Dues');
   if (!out) return;
   mkdirSync(out, { recursive: true });
   for (const file of files) {

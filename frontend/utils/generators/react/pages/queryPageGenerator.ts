@@ -132,7 +132,7 @@ export const ${compName} = () => {
       const targetTableCamel = targetTable ? toCamelCase(targetTable.name) : 'targetTable';
       const matchFieldName = q.matchField || 'id';
       
-      const content = `import React, { useState } from 'react';
+      const content = `import React, { useRef, useState } from 'react';
 import { get, put } from '../../services/api';
 import { Upload, RefreshCw, CheckCircle, AlertTriangle, ArrowLeft, Loader2, HelpCircle } from 'lucide-react';
 import * as XLSX from 'xlsx';
@@ -144,18 +144,27 @@ export const ${compName} = () => {
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const [result, setResult] = useState<{ success: number, failed: number } | null>(null);
+  const readSeqRef = useRef(0);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const seq = ++readSeqRef.current;
+    setParsedData([]);
+    setError(null);
+    setResult(null);
+
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
       setFile(selectedFile);
-      setParsedData([]);
-      setError(null);
-      setResult(null);
 
       const reader = new FileReader();
-      reader.onerror = () => setError('Datei konnte nicht gelesen werden.');
+      reader.onerror = () => {
+        if (seq !== readSeqRef.current) return;
+        setParsedData([]);
+        setFile(null);
+        setError('Datei konnte nicht gelesen werden.');
+      };
       reader.onload = (evt) => {
+        if (seq !== readSeqRef.current) return;
         try {
           const content = evt.target?.result;
           if (!content) throw new Error('Datei konnte nicht gelesen werden.');
@@ -170,6 +179,9 @@ export const ${compName} = () => {
             const csv = name.endsWith('.csv');
             const workbook = XLSX.read(content, { type: csv ? 'string' : 'array' });
             if (!csv && !workbook.Workbook) throw new Error('Keine gültige Excel-Arbeitsmappe gefunden.');
+            if (!workbook.SheetNames?.length || !workbook.Sheets[workbook.SheetNames[0]]) {
+              throw new Error('Kein gültiges Tabellenblatt gefunden.');
+            }
             const sheet = workbook.Sheets[workbook.SheetNames[0]];
             items = XLSX.utils.sheet_to_json(sheet);
           } else if (name.endsWith('.xml')) {
@@ -191,6 +203,8 @@ export const ${compName} = () => {
           if (items.length === 0) throw new Error('Keine Datensätze gefunden.');
           setParsedData(items);
         } catch (err: any) {
+          setParsedData([]);
+          setFile(null);
           setError('Fehler beim Lesen der Datei: ' + (err.message || err));
         }
       };
@@ -200,6 +214,9 @@ export const ${compName} = () => {
       } else {
         reader.readAsText(selectedFile);
       }
+      e.target.value = '';
+    } else {
+      setFile(null);
     }
   };
 

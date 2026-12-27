@@ -41,6 +41,27 @@ with tempfile.TemporaryDirectory() as work:
             assert sum(row[2] for row in totals) == 7075
         assert client.get("/api/members/1").json()["surname"] == "Müller"
         assert client.get("/api/dues/1").json()["cents"] == 4200
+
+        # D4: Reject unknown member IDs on POST and PUT
+        bad_post = client.post("/api/dues/", json={"id": 999, "member": 9999, "cents": 100})
+        assert bad_post.status_code == 400, bad_post.text
+        assert client.get("/api/dues/999").status_code == 404
+
+        bad_put = client.put("/api/dues/1", json={"id": 1, "member": 9999, "cents": 9999})
+        assert bad_put.status_code == 400, bad_put.text
+        assert client.get("/api/dues/1").json() == {"id": 1, "member": 1, "cents": 4200}
+
+        # D4: Reject deleting a member who still has dues (409 Conflict)
+        blocked_del = client.delete("/api/members/1")
+        assert blocked_del.status_code == 409, blocked_del.text
+        assert client.get("/api/members/1").json()["surname"] == "Müller"
+
+        # D4: Allow deleting a member without dues (204 No Content)
+        temp_member = {"id": 103, "surname": "Temp"}
+        assert client.post("/api/members/", json=temp_member).status_code == 201
+        assert client.delete("/api/members/103").status_code == 204
+        assert client.get("/api/members/103").status_code == 404
+
         for table, row in [
             ("members", {"id": 101, "surname": "Müller"}),
             ("dues", {"id": 102, "member": 101, "cents": 4200}),
@@ -58,4 +79,4 @@ with tempfile.TemporaryDirectory() as work:
         dues[0] = changed
         verify_rows(client, "members", members)
         verify_rows(client, "dues", dues)
-    print("Club API OK: 2 members, 3 dues, 7075 cents. Views and restart verified.")
+    print("Club API OK: 2 members, 3 dues, 7075 cents. FK checks, delete protection, views and restart verified.")
