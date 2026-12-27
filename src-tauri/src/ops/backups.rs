@@ -255,6 +255,20 @@ mod tests {
   }
 
   #[test]
+  #[ignore = "requires ACCESS_FIXTURES from accessMigration.test.ts"]
+  fn access_fixture_restore() {
+    let folder = PathBuf::from(std::env::var_os("ACCESS_FIXTURES").unwrap());
+    for ext in ["mdb", "accdb"] {
+      for engine in ["native", "browser"] {
+        let file = folder.join(format!("Members.{ext}.{engine}.dbsp"));
+        let project: Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+        let copy = restored_club(&project);
+        assert_eq!(copy["data"]["tables"].as_array().unwrap().len(), 7);
+      }
+    }
+  }
+
+  #[test]
   #[ignore = "requires CLUB_EXPORT from the frontend club test"]
   fn club_excel_sqlite_restore() {
     use crate::db::excel_native::excel_import_sheet_preview;

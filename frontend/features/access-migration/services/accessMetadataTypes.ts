@@ -75,6 +75,7 @@ export interface AccessDatabaseMetadata {
   formatName: string;
   pageSize: number;
   engineUsed?: string;
+  warnings?: string[];
   tableCount: number;
   relationshipCount: number;
   queryCount: number;

@@ -169,7 +169,7 @@ export const AccessStepTwoCatalog: React.FC<{
         <span className="text-xs font-bold text-slate-300">
           {t('small_mod.access_migration.found_tables', { count: meta.tables.filter((t) => !t.isSystem).length })}
         </span>
-        <label className="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
+        {meta.tables.some(table => table.isSystem) && <label className="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
           <input
             type="checkbox"
             checked={showSystemTables}
@@ -177,7 +177,7 @@ export const AccessStepTwoCatalog: React.FC<{
             className="rounded bg-slate-800 border-slate-700 text-red-500"
           />
           <span>{t('small_mod.access_migration.system_tables')}</span>
-        </label>
+        </label>}
       </div>
       <div className="text-xs text-slate-400">
         {t('small_mod.access_migration.selected_label')} <strong className="text-red-400">{selectedTableNames.length}</strong>
@@ -189,16 +189,18 @@ export const AccessStepTwoCatalog: React.FC<{
         .filter((t) => showSystemTables || !t.isSystem)
         .map((tbl) => {
           const isSelected = selectedTableNames.includes(tbl.name);
+          const suggestion = !tbl.primaryKey && !tbl.columns.some(c => c.isPrimaryKey)
+            ? tbl.columns.find(c => c.isAutoNumber || /^id$/i.test(c.name)) : undefined;
           return (
             <div
               key={tbl.name}
-              onClick={() => onToggleTable(tbl.name)}
+              onClick={() => !tbl.isSystem && onToggleTable(tbl.name)}
               className={`p-4 rounded-xl border cursor-pointer transition-all ${
                 isSelected ? 'bg-slate-950 border-red-500/50' : 'bg-slate-950/40 border-slate-800 opacity-60'
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <input type="checkbox" checked={isSelected} onChange={() => {}} className="rounded bg-slate-800 border-slate-700" />
+                <input type="checkbox" disabled={tbl.isSystem} checked={isSelected} onChange={() => {}} className="rounded bg-slate-800 border-slate-700" />
                 <div>
                   <div className="text-xs font-bold text-white flex items-center gap-2">
                     <TableIcon size={14} className="text-red-400" />
@@ -206,6 +208,7 @@ export const AccessStepTwoCatalog: React.FC<{
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
                     {t('small_mod.access_migration.table_meta', { rows: tbl.rowCount, cols: tbl.columns.length })} {tbl.primaryKey ? `• PK: ${tbl.primaryKey}` : ''}
+                    {suggestion && <span className="text-amber-300"> · Schlüsselvorschlag {suggestion.name} (ungeprüft)</span>}
                   </div>
                 </div>
               </div>

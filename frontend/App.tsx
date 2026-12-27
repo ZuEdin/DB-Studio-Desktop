@@ -317,6 +317,23 @@ export default function App() {
     </div>
   ) : null;
 
+  // Keep the import dialog mounted when opening the first project.
+  const modals = (
+    <div key="modals" className="app-modal-layer no-print print:hidden">
+      <ErrorBoundary scope="Dialog / Assistent" variant="modal">
+        <ModalLayer
+          onCloseSavePrompt={app.closeSavePrompt}
+          onContextMenuAction={app.handleContextMenuAction}
+          onSaveWizardQuery={app.onSaveWizardQuery}
+          onExecuteAppend={app.onExecuteAppend}
+          onExecuteDelete={app.onExecuteDelete}
+          onSaveElectronSettings={app.onSaveElectronSettings}
+          onSetView={app.handleSetView}
+        />
+      </ErrorBoundary>
+    </div>
+  );
+
   // If no project is currently open, show MS Access Start / Backstage View directly
   if (!db.projectId) {
     return (
@@ -326,17 +343,7 @@ export default function App() {
         <ErrorBoundary scope="Startseite / Backstage" variant="view">
           <AccessBackstageView />
         </ErrorBoundary>
-        <ErrorBoundary scope="Dialog" variant="modal">
-          <ModalLayer 
-            onCloseSavePrompt={app.closeSavePrompt}
-            onContextMenuAction={app.handleContextMenuAction}
-            onSaveWizardQuery={app.onSaveWizardQuery}
-            onExecuteAppend={app.onExecuteAppend}
-            onExecuteDelete={app.onExecuteDelete}
-            onSaveElectronSettings={app.onSaveElectronSettings}
-            onSetView={app.handleSetView}
-          />
-        </ErrorBoundary>
+        {modals}
         <ToastContainer toasts={app.toasts} onDismiss={app.removeToast} />
       </div>
     );
@@ -432,19 +439,7 @@ export default function App() {
       )}
 
       {/* ModalLayer rendered AFTER BackstageView so all modals (Close, Save, Wizards) sit cleanly above Backstage */}
-      <div className="app-modal-layer no-print print:hidden">
-        <ErrorBoundary scope="Dialog / Assistent" variant="modal">
-          <ModalLayer 
-            onCloseSavePrompt={app.closeSavePrompt}
-            onContextMenuAction={app.handleContextMenuAction}
-            onSaveWizardQuery={app.onSaveWizardQuery}
-            onExecuteAppend={app.onExecuteAppend}
-            onExecuteDelete={app.onExecuteDelete}
-            onSaveElectronSettings={app.onSaveElectronSettings}
-            onSetView={app.handleSetView}
-          />
-        </ErrorBoundary>
-      </div>
+      {modals}
 
       <div className="toast-container no-print print:hidden">
         <ToastContainer toasts={app.toasts} onDismiss={app.removeToast} />

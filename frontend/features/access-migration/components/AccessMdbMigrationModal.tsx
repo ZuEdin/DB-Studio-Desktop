@@ -1,13 +1,14 @@
-import { backupBeforeChange } from '../../../services/backupBeforeChange';
+import { saveAccessProject } from '../services/accessProject';
+import { accessReview, type Verification } from '../services/accessReview';
+import { exportAccessToSqliteWasm } from '../services/accessDbspConverter';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CheckCircle2, Code2, Database, Download, ExternalLink, X } from 'lucide-react';
 import { openModalInDetachedWindow } from '../../../services/multiWindowSyncService';
-import { DbType, Project, Table, Relationship } from '../../../types';
+import { DbType, Project } from '../../../types';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import { isTauriRuntime } from '../../../services/tauriIpc';
-import { saveProjectToStorage } from '../../../services/storageService';
 import { AccessMdbParser } from '../services/accessMdbParser';
 import {
   AccessCapabilitiesInfo,
@@ -25,7 +26,6 @@ import { VbaConverterModal } from './VbaConverterModal';
 interface AccessMdbMigrationModalProps {
   initialFile?: File | null;
   isDetachedWindow?: boolean;
-  onSaveTables: (tables: Table[], relationships?: Relationship[], queries?: any[], forms?: any[], reports?: any[]) => void;
   onClose: () => void;
   onShowToast?: (msg: string, type: 'success' | 'info' | 'warning' | 'error') => void;
 }
@@ -33,7 +33,6 @@ interface AccessMdbMigrationModalProps {
 export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = ({
   initialFile,
   isDetachedWindow = false,
-  onSaveTables,
   onClose,
   onShowToast,
 }) => {
@@ -47,6 +46,21 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [exportingSqlite, setExportingSqlite] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const stage = useRef<'Einlesen' | 'SQLite' | 'Projekt'>('Einlesen');
+  const [failure, setFailure] = useState('');
+  const [verified, setVerified] = useState<Verification>();
+  const operation = useRef<AbortController | null>(null);
+  const begin = (target: typeof stage.current = 'Einlesen') => {
+    stage.current = target;
+    operation.current?.abort();
+    operation.current = new AbortController();
+    setFailure('');
+    setVerified(undefined);
+    return operation.current.signal;
+  };
+  const cancel = () => { operation.current?.abort(); onClose(); };
+  useEffect(() => () => operation.current?.abort(), []);
   const [meta, setMeta] = useState<AccessDatabaseMetadata | null>(null);
   const [selectedTableIndex, setSelectedTableIndex] = useState(0);
   const [selectedTableNames, setSelectedTableNames] = useState<string[]>([]);
@@ -60,6 +74,8 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
   }, []);
 
   const handleFileUpload = async (file: File) => {
+    const signal = begin();
+    setMeta(null);
     const lowerName = file.name.toLowerCase();
     if (lowerName.endsWith('.ldb') || lowerName.endsWith('.laccdb')) {
       setLockConflict({ fileName: file.name, isLockFile: true });
@@ -71,11 +87,14 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
     setLockConflict(null);
     try {
       const buffer = await file.arrayBuffer();
+      if (signal.aborted) return;
       const result =
         executionPath === 'server'
-          ? await AccessMdbParser.inspectViaServer(buffer, file.name, password || undefined)
-          : await AccessMdbParser.parseAccessBuffer(buffer, file.name, password || undefined);
+          ? await AccessMdbParser.inspectViaServer(buffer, file.name, password || undefined, signal)
+          : await AccessMdbParser.parseAccessBuffer(buffer, file.name, password || undefined, signal);
 
+      if (signal.aborted) return;
+      setPassword('');
       setMeta(result);
       setSelectedTableNames(result.tables.filter((t) => !t.isSystem).map((t) => t.name));
       setSelectedTableIndex(0);
@@ -89,28 +108,34 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
         'success'
       );
     } catch (err: any) {
+      if (signal.aborted) return;
+      setFailure(err?.message || String(err));
       const msg = err?.message || String(err);
       if (msg.toLowerCase().includes('lock') || msg.toLowerCase().includes('exclusive')) {
         setLockConflict({ fileName: file.name, isLockFile: false });
       }
       onShowToast?.(t('small_mod.access_migration.read_error_toast', { message: msg }), 'error');
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   };
 
   const handleNativeOledbPick = async () => {
     if (!isTauriRuntime()) return;
+    const signal = begin();
+    setMeta(null);
+    setLoading(true);
     try {
       const { open } = await import('@tauri-apps/plugin-dialog');
       const selected = await open({
         multiple: false,
         filters: [{ name: 'Microsoft Access', extensions: ['accdb', 'mdb'] }],
       });
-      if (!selected || typeof selected !== 'string') return;
-      setLoading(true);
+      if (signal.aborted || !selected || typeof selected !== 'string') return;
       setLockConflict(null);
       const result = await AccessMdbParser.inspectViaNativeOledb(selected, password || undefined);
+      if (signal.aborted) return;
+      setPassword('');
       setMeta(result);
       setSelectedTableNames(result.tables.filter((t) => !t.isSystem).map((t) => t.name));
       setSelectedTableIndex(0);
@@ -124,34 +149,44 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
         'success'
       );
     } catch (err: any) {
+      if (signal.aborted) return;
+      setFailure(err?.message || String(err));
       onShowToast?.(
         t('small_mod.access_migration.read_error_toast', { message: err?.message || String(err) }),
         'error'
       );
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (initialFile) void handleFileUpload(initialFile);
+    if (!initialFile) return;
+    // Defer one task so React's development mount probe cannot read a large file twice.
+    const timer = setTimeout(() => void handleFileUpload(initialFile), 0);
+    return () => clearTimeout(timer);
   }, [initialFile]);
 
   const handleToggleTable = (name: string) => {
+    setVerified(undefined);
+    setFailure('');
     setSelectedTableNames((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
   };
 
   const getFilteredMeta = (): AccessDatabaseMetadata | null => {
-    if (!meta) return null;
-    return { ...meta, tables: meta.tables.filter((t) => selectedTableNames.includes(t.name)) };
+    if (!meta || !selectedTables.length) return null;
+    return { ...meta, tables: selectedTables, tableCount: selectedTables.length };
   };
 
   const handleExportSqlite = async () => {
     const filtered = getFilteredMeta();
     if (!filtered) return;
+    const signal = begin('SQLite');
     setExportingSqlite(true);
     try {
-      const sqliteBytes = await AccessMdbParser.exportToSqliteWasm(filtered);
+      const sqliteBytes = await exportAccessToSqliteWasm(filtered,
+        counts => setVerified({ target: 'SQLite', counts }), signal);
+      if (signal.aborted) return;
       const blob = new Blob([sqliteBytes], { type: 'application/x-sqlite3' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -161,6 +196,9 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       URL.revokeObjectURL(url);
       onShowToast?.(t('small_mod.access_migration.sqlite_success_toast'), 'success');
     } catch (err: any) {
+      if (signal.aborted) return;
+      setVerified(undefined);
+      setFailure(err?.message || String(err));
       onShowToast?.(t('small_mod.access_migration.sqlite_error_toast', { message: err?.message || String(err) }), 'error');
     } finally {
       setExportingSqlite(false);
@@ -170,66 +208,92 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
   const handleExecuteImport = async (mode: 'new_project' | 'import_into_current' = store.projectId ? 'import_into_current' : 'new_project') => {
     const filteredMeta = getFilteredMeta();
     if (!filteredMeta) return;
-    const { tables, relationships, queries, forms, reports } = AccessMdbParser.convertToDBSP(filteredMeta);
+    if (saving || exportingSqlite) return;
+    setSaving(true);
+    begin('Projekt');
+    try {
+      const batch = AccessMdbParser.convertToDBSP(filteredMeta);
+      const { tables, relationships, queries, forms, reports } = batch;
+      let counts: Verification['counts'];
 
-    if (mode === 'new_project' || !store.projectId) {
-      const projName = filteredMeta.fileName ? filteredMeta.fileName.replace(/\.[^/.]+$/, '') : 'Access_Datenbank';
-      const newProject: Project = {
-        id: crypto.randomUUID(),
-        name: projName,
-        lastModified: Date.now(),
-        data: {
-          tables,
-          relationships,
-          queries: queries || [],
-          forms: forms || [],
-          reports: reports || [],
-          charts: [],
-          workflows: [],
-          records: tables.reduce((acc, t) => ({ ...acc, [t.id]: t.data || [] }), {} as Record<string, any[]>),
-          layout: [],
-          tableGroups: [],
-          backendConfig: {
-            dbType: DbType.SQLite,
-            language: 'dotnet',
-            projectName: projName,
-            port: 5000,
-            dbConnection: '',
-            useSwagger: true,
-            frontendFramework: 'react',
+      if (mode === 'new_project' || !store.projectId) {
+        const projName = filteredMeta.fileName ? filteredMeta.fileName.replace(/\.[^/.]+$/, '') : 'Access_Datenbank';
+        const newProject: Project = {
+          id: crypto.randomUUID(),
+          name: projName,
+          lastModified: Date.now(),
+          data: {
+            tables,
+            relationships,
+            queries: queries || [],
+            forms: forms || [],
+            reports: reports || [],
+            charts: [],
+            workflows: [],
+            layout: [],
+            tableGroups: [],
+            backendConfig: {
+              dbType: DbType.SQLite,
+              language: 'dotnet',
+              projectName: projName,
+              port: 5000,
+              dbConnection: '',
+              useSwagger: true,
+              frontendFramework: 'react',
+            },
           },
-        },
-      };
-      try {
-        await saveProjectToStorage(newProject);
-      } catch (error) {
-        ui.addToast(t('dialogText.accessMdbMigration.saveFailed', { error: String(error) }), 'error');
-        return;
+        };
+        counts = await saveAccessProject(batch, newProject);
+        ui.setIsBackstageOpen(false);
+        ui.setActiveTab('home');
+        onShowToast?.(t('small_mod.access_migration.new_db_toast', { name: projName, count: tables.length }), 'success');
+      } else {
+        counts = await saveAccessProject(batch);
+        ui.setIsBackstageOpen(false);
+        ui.setActiveTab('home');
+        onShowToast?.(
+          t('small_mod.access_migration.imported_toast', {
+            count: tables.length,
+            name: store.projectName || t('small_mod.access_migration.current_db_fallback'),
+          }),
+          'success'
+        );
       }
-      store.loadProject(newProject);
-      ui.setIsBackstageOpen(false);
-      ui.setActiveTab('home');
-      onShowToast?.(t('small_mod.access_migration.new_db_toast', { name: projName, count: tables.length }), 'success');
-    } else {
-      if (!await backupBeforeChange('vor_accdb_import')) return;
-      onSaveTables(tables, relationships, queries, forms, reports);
-      ui.setIsBackstageOpen(false);
-      ui.setActiveTab('home');
-      onShowToast?.(
-        t('small_mod.access_migration.imported_toast', {
-          count: tables.length,
-          name: store.projectName || t('small_mod.access_migration.current_db_fallback'),
-        }),
-        'success'
-      );
-    }
 
-    if (tables.length > 0) ui.setCurrentView({ type: 'table_data', tableId: tables[0].id });
-    onClose();
+      setVerified({ target: 'Projekt', counts });
+      if (tables.length > 0) ui.setCurrentView({ type: 'table_data', tableId: tables[0].id });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setFailure(message);
+      ui.addToast(message, 'error');
+    } finally { setSaving(false); }
   };
 
+  const completed = verified?.target === 'Projekt';
+  const review = React.useMemo(() => meta && accessReview(meta, selectedTableNames, verified, !!failure),
+    [meta, selectedTableNames, verified, failure]);
+  const downloadReport = () => {
+    // Do not export raw provider errors. They may include paths, connection details or values.
+    const report = {
+      ...(review ?? { status: 'Lesefehler', tables: [] }),
+      failure: failure ? {
+        stage: stage.current,
+        reason: /Passwort|password/i.test(failure) ? 'Anmeldung oder Treiber prüfen'
+          : /Soll|unvollständig/i.test(failure) ? 'Zeilenzahl oder Vollständigkeit prüfen'
+          : /Schlüssel|Bezug/i.test(failure) ? 'Schlüssel oder Beziehungen prüfen'
+          : /Sicherung/i.test(failure) ? 'Sicherung fehlgeschlagen'
+          : 'Vorgang fehlgeschlagen',
+      } : undefined,
+    };
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+    link.download = 'Access-Pruefbericht.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
   const visibleTables = meta ? meta.tables.filter((t) => showSystemTables || !t.isSystem) : [];
-  const selectedTables = meta ? meta.tables.filter((t) => selectedTableNames.includes(t.name)) : [];
+  const selectedNames = new Set(selectedTableNames);
+  const selectedTables = meta ? meta.tables.filter(t => !t.isSystem && selectedNames.has(t.name)) : [];
 
   return (
     <div className="fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -247,11 +311,11 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {!isDetachedWindow && (
+            {!isDetachedWindow && !saving && !completed && (
               <button
                 type="button"
                 onClick={() => {
-                  onClose();
+                  cancel();
                   void openModalInDetachedWindow('access_mdb_import', t('small_mod.access_migration.title'));
                 }}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold cursor-pointer"
@@ -268,7 +332,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
               <Code2 size={14} />
               <span>{t('small_mod.access_migration.vba_btn')}</span>
             </button>
-            <button title={t('tables.common.close')} onClick={onClose} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+            <button title={t('tables.common.close')} disabled={saving} onClick={cancel} className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
               <X size={18} />
             </button>
           </div>
@@ -291,6 +355,18 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
         </div>
 
         <div className="p-6 overflow-y-auto flex-1">
+          {failure && <p role="alert" className="mb-3 text-sm text-red-300">{failure}</p>}
+          {(review || failure) && <div className="mb-3 text-xs text-slate-200 space-y-1">
+            <button type="button" className="underline text-sky-300" onClick={downloadReport}>Prüfbericht als JSON speichern</button>
+            {verified && <p role="status">{verified.target} erneut geöffnet und geprüft. {Object.values(verified.counts).reduce((n,c) => n+c.reopened,0)} Zeilen.</p>}
+            {review?.warnings.map((w,i) => <p key={i} className="text-amber-300">{w}</p>)}
+            {review?.relationships.filter(r => !r.selected).map((r,i) =>
+              <p key={i} className="text-amber-300">{r.name} entfällt wegen der Tabellenauswahl.</p>)}
+            {!!meta?.queries.length && <details>
+              <summary className="cursor-pointer text-amber-300">{meta.queries.length} Access-Abfragen manuell prüfen. Sie werden nicht automatisch übernommen.</summary>
+              {meta.queries.map(q => <div key={q.name}><strong>{q.name}</strong><pre className="whitespace-pre-wrap">{q.sql || 'Original-SQL nicht verfügbar'}</pre></div>)}
+            </details>}
+          </div>}
           {step === 1 && (
             <>
               {isTauriRuntime() && (
@@ -351,9 +427,9 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
 
         <div className="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs">
           <div>
-            {step > 1 && (
+            {step > 1 && !completed && !saving && !exportingSqlite && (
               <button
-                onClick={() => setStep((prev) => Math.max(1, prev - 1) as any)}
+                onClick={() => { if (step === 2) setMeta(null); setSelectedTableIndex(0); setStep((prev) => Math.max(1, prev - 1) as any); }}
                 className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
               >
                 {t('small_mod.access_migration.back_btn')}
@@ -361,20 +437,20 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
             )}
           </div>
           <div className="flex items-center gap-3">
-            {step === 4 && (
+            {step === 4 && !completed && (
               <button
                 onClick={() => void handleExportSqlite()}
-                disabled={exportingSqlite || selectedTableNames.length === 0}
+                disabled={saving || exportingSqlite || selectedTableNames.length === 0}
                 className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold flex items-center gap-2"
               >
                 <Download size={14} />
                 <span>{exportingSqlite ? t('small_mod.access_migration.exporting_sqlite') : t('small_mod.access_migration.export_sqlite_btn')}</span>
               </button>
             )}
-            {step < 4 ? (
+            {completed ? <button className="px-4 py-2 bg-emerald-700 text-white rounded-xl" onClick={cancel}>Schließen</button> : step < 4 ? (
               <button
-                onClick={() => setStep((prev) => Math.min(4, prev + 1) as any)}
-                disabled={!meta}
+                onClick={() => { setSelectedTableIndex(0); setStep((prev) => Math.min(4, prev + 1) as any); }}
+                disabled={!meta || !selectedTableNames.length || loading}
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-bold flex items-center gap-2"
               >
                 <span>{t('small_mod.access_migration.next_btn')}</span>
@@ -385,7 +461,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                 {store.projectId && (
                   <button
                     onClick={() => handleExecuteImport('import_into_current')}
-                    disabled={selectedTableNames.length === 0}
+                    disabled={saving || exportingSqlite || selectedTableNames.length === 0}
                     className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold flex items-center gap-2"
                   >
                     <CheckCircle2 size={15} />
@@ -394,7 +470,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                 )}
                 <button
                   onClick={() => handleExecuteImport('new_project')}
-                  disabled={selectedTableNames.length === 0}
+                  disabled={saving || exportingSqlite || selectedTableNames.length === 0}
                   className={`px-4 py-2 rounded-xl disabled:opacity-50 text-white font-bold flex items-center gap-2 ${
                     store.projectId
                       ? 'bg-sky-600 hover:bg-sky-500'

@@ -304,21 +304,6 @@ export const DetachedWindowView: React.FC = () => {
         {modalType === 'access_mdb_import' ? (
           <AccessMdbMigrationModal
             isDetachedWindow={true}
-            onSaveTables={(newTables, newRelations, newQueries, newForms, newReports) => {
-              newTables.forEach((tbl) => addTable(tbl));
-              if (newRelations && newRelations.length > 0) {
-                setRelationships([...relationships, ...newRelations]);
-              }
-              if (newQueries && newQueries.length > 0) {
-                setQueries([...queries, ...newQueries]);
-              }
-              if (newForms && newForms.length > 0) {
-                setForms([...forms, ...newForms]);
-              }
-              if (newReports && newReports.length > 0) {
-                setReports([...reports, ...newReports]);
-              }
-            }}
             onClose={closeThisWindow}
             onShowToast={(msg, type) => useUIStore.getState().addToast(msg, type || 'info')}
           />

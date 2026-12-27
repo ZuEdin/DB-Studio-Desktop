@@ -299,6 +299,33 @@ const initialData: ProjectData = {
     lastSnapshot: []
 };
 
+export function projectSnapshot(state: ProjectStore): Project {
+    if (!state.projectId) throw new Error("Kein Projekt geöffnet.");
+
+    return {
+        id: state.projectId,
+        name: state.projectName,
+        lastModified: Date.now(),
+        data: {
+            tables: state.tables,
+            queries: state.queries,
+            reports: state.reports,
+            forms: state.forms,
+            charts: state.charts,
+            pages: state.pages,
+            customComponents: state.customComponents,
+            workflows: state.workflows,
+            relationships: state.relationships,
+            layout: state.layout,
+            tableGroups: state.tableGroups,
+            backendConfig: state.backendConfig,
+            lastSnapshot: state.lastSnapshot,
+            tickets: state.tickets,
+            chats: state.chats
+        }
+    };
+}
+
 export const useProjectStore = create<ProjectStore>((set, get) => ({
     ...initialData,
     projectId: null,
@@ -500,32 +527,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     },
 
     saveProject: async () => {
-        const state = get();
-        if (!state.projectId) throw new Error("Kein Projekt geöffnet.");
-        
-        const project: Project = {
-            id: state.projectId,
-            name: state.projectName,
-            lastModified: Date.now(),
-            data: {
-                tables: state.tables,
-                queries: state.queries,
-                reports: state.reports,
-                forms: state.forms,
-                charts: state.charts,
-                pages: state.pages,
-                customComponents: state.customComponents,
-                workflows: state.workflows,
-                relationships: state.relationships,
-                layout: state.layout, 
-                tableGroups: state.tableGroups,
-                backendConfig: state.backendConfig,
-                lastSnapshot: state.lastSnapshot,
-                tickets: state.tickets,
-                chats: state.chats
-            }
-        };
-        await saveProjectToStorage(project);
+        await saveProjectToStorage(projectSnapshot(get()));
     },
 
     executeQuery: (query, context) => {

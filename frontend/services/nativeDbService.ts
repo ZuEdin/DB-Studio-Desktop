@@ -48,10 +48,11 @@ export async function accessInspectNativeOledb(
   if (!isTauriRuntime()) {
     throw new Error('Nativer ACE/OLEDB-Zugriff ist nur in der Tauri Desktop-App verfügbar.');
   }
-  return invokeIpc<any>('access_inspect_native_oledb', {
+  const bytes = await invokeIpc<ArrayBuffer>('access_inspect_native_oledb', {
     filePath,
     password: password || null,
   });
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 }
 
 export interface SqlitePageResult {
