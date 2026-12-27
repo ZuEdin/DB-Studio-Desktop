@@ -23,9 +23,9 @@ DB Studio Pro ist eine **plattformübergreifende Open-Source-Alternative zu Micr
 3. **Typen zuordnen.** Besonders Primärschlüssel, Datumsfelder, Beträge und Beziehungen mit der Quelle vergleichen.
 4. **Ziel wählen.** Als neues Studio-Projekt öffnen, in ein bestehendes Projekt übernehmen oder eine SQLite-Datei erzeugen. Anschließend Zeilenzahlen und Stichproben kontrollieren.
 
-Der [Browser-Importer](frontend/features/access-migration/services/accessMdbParser.ts) liest die Datei über `mdb-reader`. Für Windows gibt es zusätzlich einen nativen OLEDB-Weg. Im lokalen Browsertest wurden aus je einer ACCDB- und MDB-Datei zwei Inventarzeilen einschließlich Umlauten korrekt übernommen.
+Der [Browser-Importer](frontend/features/access-migration/services/accessMdbParser.ts) liest die Datei über `mdb-reader`. Für Windows gibt es zusätzlich einen nativen OLEDB-Weg. Beide Pfade sind mit echten `.mdb`- und `.accdb`-Testdateien bis 10.001 Zeilen je Tabelle (11.507 Zeilen gesamt) inkl. SQLite-Export und Prüfbericht getestet ([Prüfprotokoll](docs/Access-Pruefung.md)).
 
-**Grenzen der Migration.** Der Browser-Importer kann Abfragenamen mit einer einfachen Ersatzabfrage übernehmen. Vorhandenes SQL deshalb separat prüfen. Auch Formulare, Berichte, Makros und VBA benötigen einen eigenen Abgleich. Der Test mit Inventardaten deckt keine komplette Access-Anwendung ab.
+**Grenzen der Migration.** Gespeicherte Access-Abfragen werden nicht stillschweigend durch Ersatzabfragen ersetzt, sondern im Prüfbericht als „manuell prüfen“ ausgewiesen (Windows-OLEDB zeigt das Original-SQL). Formulare, Berichte, Makros und VBA werden getrennt nach Status (`teilweise übernommen` / `nicht unterstützt`) ausgewiesen und benötigen einen eigenen Abgleich. Weitere Details zur Stack-Testabdeckung stehen in der [Export-Spezifikation](docs/Export-Spezifikation.md).
 
 ## Plattformen und geprüfter Stand
 

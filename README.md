@@ -23,9 +23,9 @@
 3. **Map the types.** Compare primary keys, dates, currency fields and relationships with the source database.
 4. **Choose a destination.** Create a Studio project, add the data to an existing project or generate a SQLite file. Check row counts and a sample of records afterwards.
 
-The [browser importer](frontend/features/access-migration/services/accessMdbParser.ts) uses `mdb-reader`. Windows also offers a native OLEDB path. In a local browser test, the importer read two inventory records, including a German umlaut, from each of an ACCDB and an MDB file.
+The [browser importer](frontend/features/access-migration/services/accessMdbParser.ts) uses `mdb-reader`. Windows also offers a native OLEDB path. Both paths are verified against real `.mdb` and `.accdb` fixture files up to 10,001 rows per table (11,507 rows total), including SQLite export and review reports ([verification log](docs/Access-Pruefung.md)).
 
-**Migration limits.** The browser importer may retain a saved query’s name while substituting a basic SQL statement. Verify the original query logic separately. Forms, reports, macros and VBA also need individual review. The inventory test covered table data only.
+**Migration limits.** Saved Access queries are never silently replaced by fallback queries; they are flagged for manual review (Windows OLEDB preserves the original SQL). Forms, reports, macros and VBA modules are listed separately by status (`teilweise übernommen` / `nicht unterstützt`) and require individual review. See the [export specification](docs/Export-Spezifikation.md) for stack-by-stack test coverage.
 
 ## Platforms and verification
 
