@@ -1,3 +1,4 @@
+import { readSqlType } from '../../../config/readSqlType';
 import { Table, Relationship, Field, FieldType } from '../../../types/index';
 
 export class SqlDdlReverseEngineerService {
@@ -20,7 +21,7 @@ export class SqlDdlReverseEngineerService {
         .replace(/\/\*[\s\S]*?\*\//gm, '');
 
       // 2. Extract CREATE TABLE statements
-      const createTableRegex = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:[`"\[]?([a-zA-Z0-9_]+)[`"\]]?\.)?[`"\[]?([a-zA-Z0-9_]+)[`"\]]?\s*\(([\s\S]*?)\)(?:;|\s*$)/gi;
+      const createTableRegex = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:[`"\[]?([a-zA-Z0-9_]+)[`"\]]?\.)?[`"\[]?([a-zA-Z0-9_]+)[`"\]]?\s*\(([\s\S]*?)\)\s*(STRICT)?(?:;|\s*$)/gi;
       
       let match;
       while ((match = createTableRegex.exec(cleanSql)) !== null) {
@@ -98,7 +99,7 @@ export class SqlDdlReverseEngineerService {
           const colMatch = trimmed.match(/^[`"\[]?([a-zA-Z0-9_]+)[`"\]]?\s+([a-zA-Z0-9_]+(?:\s*\([^)]+\))?)([\s\S]*)/i);
           if (colMatch) {
             const colName = colMatch[1];
-            const rawType = colMatch[2].toUpperCase();
+            const rawType = colMatch[2];
             const colConstraints = colMatch[3] || '';
 
             const isPk = /PRIMARY\s+KEY/i.test(colConstraints);
@@ -123,7 +124,7 @@ export class SqlDdlReverseEngineerService {
             fields.push({
               id: crypto.randomUUID(),
               name: colName,
-              type: this.normalizeSqlType(rawType),
+              ...readSqlType(rawType + ' ' + colConstraints, trimmed.startsWith('[') ? 'SQL' : ''),
               isPrimaryKey: isPk,
               isAutoIncrement: isAutoInc,
               isUnique: isUnique,
@@ -136,6 +137,7 @@ export class SqlDdlReverseEngineerService {
 
         tables.push({
           id: tableId,
+          sqliteStrict: !!match[4],
           name: tableName,
           fields
         });
@@ -259,21 +261,4 @@ export class SqlDdlReverseEngineerService {
     return results;
   }
 
-  private static normalizeSqlType(rawType: string): FieldType {
-    const t = rawType.toUpperCase();
-    if (t.includes('INT') || t.includes('SERIAL')) return 'INTEGER';
-    if (t.includes('UUID')) return 'UUID';
-    if (t.includes('TEXT')) return 'TEXT';
-    if (t.includes('VARCHAR') || t.includes('NVARCHAR') || t.includes('STRING')) return 'VARCHAR';
-    if (t.includes('CHAR')) return 'CHAR';
-    if (t.includes('DATETIME') || t.includes('TIMESTAMP')) return 'DATETIME';
-    if (t.includes('DATE')) return 'DATE';
-    if (t.includes('TIME')) return 'TIME';
-    if (t.includes('BOOL')) return 'BOOLEAN';
-    if (t.includes('DECIMAL') || t.includes('NUMERIC') || t.includes('MONEY')) return 'DECIMAL';
-    if (t.includes('FLOAT') || t.includes('DOUBLE') || t.includes('REAL')) return 'DOUBLE';
-    if (t.includes('JSON') || t.includes('JSONB')) return 'JSON';
-    if (t.includes('ENUM')) return 'ENUM';
-    return 'VARCHAR';
-  }
 }

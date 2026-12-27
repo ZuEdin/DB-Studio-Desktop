@@ -38,11 +38,13 @@ pub struct SyncFieldDef {
   #[serde(rename = "type")]
   pub field_type: String,
   pub is_primary_key: Option<bool>,
+  pub is_auto_increment: Option<bool>,
 }
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncTablePayload {
+  pub sqlite_strict: Option<bool>,
   pub name: String,
   pub fields: Vec<SyncFieldDef>,
   pub data: Option<Vec<Value>>,
@@ -134,7 +136,11 @@ fn sync_project(dir: &Path, id: &str, name: &str, copy_legacy: Option<bool>, tab
 
 fn map_to_sqlite_col_type(t: &str) -> &'static str {
   let upper = t.to_uppercase();
-  if upper.contains("INT") || upper.contains("BOOL") {
+  if upper == "INT" { "INT" }
+  else if upper == "ANY" { "ANY" }
+  else if upper == "NUMERIC" { "NUMERIC" }
+  else if upper.ends_with("BLOB") || upper.ends_with("BINARY") || upper == "IMAGE" { "BLOB" }
+  else if upper.contains("INT") || upper.contains("BOOL") {
     "INTEGER"
   } else if upper.contains("REAL") || upper.contains("FLOAT") || upper.contains("DOUBLE") || upper.contains("DEC") || upper.contains("CURR") {
     "REAL"
@@ -276,6 +282,10 @@ fn sync_tables_to_sqlite_path(
       return Err(format!("Ungültige oder doppelte Tabelle: {}", table.name));
     }
     let tbl = table.name.replace('"', "\"\"");
+    let strict = table.sqlite_strict.unwrap_or(false);
+    if strict && table.fields.iter().any(|f| !matches!(f.field_type.as_str(), "INTEGER" | "INT" | "REAL" | "TEXT" | "BLOB" | "ANY")) {
+      return Err(format!("Ungültiger STRICT-Typ in {tbl}"));
+    }
     let col_defs: Vec<String> = table
       .fields
       .iter()
@@ -283,7 +293,8 @@ fn sync_tables_to_sqlite_path(
         let col = f.name.replace('"', "\"\"");
         let sql_t = map_to_sqlite_col_type(&f.field_type);
         if f.is_primary_key.unwrap_or(false) {
-          format!("\"{col}\" {sql_t} PRIMARY KEY")
+          let auto = if sql_t == "INTEGER" && f.is_auto_increment == Some(true) { " AUTOINCREMENT" } else { "" };
+          format!("\"{col}\" {sql_t} PRIMARY KEY{auto}")
         } else {
           format!("\"{col}\" {sql_t}")
         }
@@ -292,7 +303,8 @@ fn sync_tables_to_sqlite_path(
 
     let drop_sql = format!("DROP TABLE IF EXISTS \"{tbl}\"");
     tx.execute(&drop_sql, []).map_err(|e| e.to_string())?;
-    let create_sql = format!("CREATE TABLE \"{tbl}\" ({})", col_defs.join(", "));
+    let suffix = if strict { " STRICT" } else { "" };
+    let create_sql = format!("CREATE TABLE \"{tbl}\" ({}){suffix}", col_defs.join(", "));
     tx.execute(&create_sql, [])
       .map_err(|e| format!("CREATE TABLE Fehler ({tbl}): {e}"))?;
 
@@ -326,6 +338,8 @@ fn sync_tables_to_sqlite_path(
                 SqlValue::Text(n.to_string())
               }
             }
+            Some(Value::Array(bytes)) if f.field_type == "BLOB" && bytes.iter().all(|b| b.as_u64().is_some_and(|v| v < 256)) =>
+              SqlValue::Blob(bytes.iter().map(|b| b.as_u64().unwrap() as u8).collect()),
             Some(Value::String(s)) => SqlValue::Text(s.clone()),
             Some(other) => SqlValue::Text(other.to_string()),
           })
@@ -642,6 +656,23 @@ mod integrity_tests {
 
   fn first(path: &Path) -> i64 {
     Connection::open(path).unwrap().query_row("SELECT id FROM customers", [], |r| r.get(0)).unwrap()
+  }
+
+  #[test]
+  fn strict_export_preserves_blob_and_any() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("typed.db");
+    let input = serde_json::from_value(json!([{
+      "name":"typed", "sqliteStrict":true,
+      "fields":[{"name":"id","type":"INTEGER","isPrimaryKey":true,"isAutoIncrement":true},
+                {"name":"raw","type":"BLOB"},{"name":"code","type":"ANY"}],
+      "data":[{"id":1,"raw":[0,128,255],"code":"0007"}]
+    }])).unwrap();
+    sqlite_export_to_file(path.to_string_lossy().into_owned(), input).unwrap();
+    let db = Connection::open(path).unwrap();
+    let row: (String, String) = db.query_row("SELECT hex(raw),code FROM typed", [], |r| Ok((r.get(0)?,r.get(1)?))).unwrap();
+    assert_eq!(row, ("0080FF".into(),"0007".into()));
+    assert!(db.execute("INSERT INTO typed(raw) VALUES ('text')", []).is_err());
   }
 
   #[test]

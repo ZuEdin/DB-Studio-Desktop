@@ -1,3 +1,5 @@
+import { useProjectStore } from '../../../stores/useProjectStore';
+import { TypeOptions } from '../../tables/components/TypeOptions';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Database, FileSpreadsheet } from 'lucide-react';
@@ -47,6 +49,7 @@ export const ExcelImportStep2: React.FC<ExcelImportStep2Props> = ({
   rawRows,
 }) => {
   const { t } = useTranslation();
+  const db = useProjectStore(state => state.backendConfig.dbType);
   return (
     <div className="flex flex-col h-full gap-4">
       <div className="bg-blue-50 border border-blue-200 p-3 rounded text-sm text-blue-800 flex flex-wrap justify-between items-center gap-4">
@@ -111,20 +114,11 @@ export const ExcelImportStep2: React.FC<ExcelImportStep2Props> = ({
                       onChange={e => handleTypeChange(map.index, e.target.value as FieldType)}
                       className="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white disabled:bg-slate-100 disabled:text-slate-400"
                     >
-                      <option value="VARCHAR">Text (Kurz)</option>
-                      <option value="TEXT">Text (Lang)</option>
-                      <option value="INTEGER">Ganzzahl</option>
-                      <option value="DECIMAL">Kommazahl</option>
-                      <option value="DATE">Datum (DATE)</option>
-                      <option value="TIME">Uhrzeit (TIME)</option>
-                      <option value="DATETIME">Datum & Zeit (DATETIME)</option>
-                      <option value="TIMESTAMP">Zeitstempel (TIMESTAMP)</option>
-                      <option value="BOOLEAN">Ja/Nein</option>
-                      <option value="ENUM">Auswahl (Enum / Dropdown)</option>
+                      <TypeOptions db={db} current={map.type} importOnly />
                     </select>
                     
                     {/* Smart Enum Manager UI */}
-                    {map.type === 'ENUM' && map.selected && (
+                    {(map.type === 'ENUM' || map.type === 'SET') && map.selected && (
                       <div className="mt-1 bg-blue-50 border border-blue-100 rounded p-2 text-[11px] flex flex-col gap-1.5 w-full">
                         <span className="font-bold text-blue-700 uppercase text-[9px] flex justify-between items-center">
                           Dropdown-Werte (Enum):

@@ -78,7 +78,7 @@ export const ValidationPropertyTab: React.FC<ValidationPropertyTabProps> = ({
         </div>
       )}
 
-      {field.type === 'ENUM' ? (
+      {(field.type === 'ENUM' || field.type === 'SET') ? (
         <div className="space-y-3">
           <label className="font-bold text-slate-700 block">{t('tables.field_props.enum_options_label')}</label>
           <div className="flex gap-2">

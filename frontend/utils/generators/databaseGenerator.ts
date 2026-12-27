@@ -1,6 +1,8 @@
+import { exact, isInteger, isBinary } from '../../config/sqlTypes';
+import { columnDefinitions, tableSuffix } from './sqlColumns';
 
 import { Table, Relationship, BackendConfig, VirtualFile, DbType, Query, SelectQuery } from '../../types/index';
-import { resolveType, quoteIdentifier, toPascalCase, sortTablesByDependencies, isTablePrimaryKey, getEffectivePrimaryKey, normalizeDbType } from './common';
+import { quoteIdentifier, toPascalCase, sortTablesByDependencies, normalizeDbType } from './common';
 import { generateSqlSelect } from '../sqlHelper';
 import { generatePrismaSchema, generateDrizzleSchema, generateTypeOrmEntities } from './ormGenerator';
 
@@ -113,45 +115,11 @@ export const generateDatabaseScripts = (tables: Table[], rawRelationships: Relat
         
         // 1. Tables
         processingTables.forEach(table => {
-            const fields = table.fields.map(f => {
-                let type = resolveType(f, 'sql', normalizedDb);
-                const isPk = isTablePrimaryKey(table, f, relationships);
-                if (normalizedDb === DbType.SQLite) {
-                    // SQLite specific auto increment syntax
-                    if (isPk && f.type === 'INTEGER' && f.isAutoIncrement) return `  ${quoteIdentifier(f.name, normalizedDb)} INTEGER PRIMARY KEY AUTOINCREMENT`;
-                } else if (normalizedDb === DbType.MySQL) {
-                    if (isPk && f.type === 'INTEGER' && f.isAutoIncrement) type += ' AUTO_INCREMENT';
-                } else {
-                    // SQL Server
-                    if (isPk && f.type === 'INTEGER' && f.isAutoIncrement) type += ' IDENTITY(1,1)';
-                }
-                
-                let line = `  ${quoteIdentifier(f.name, normalizedDb)} ${type}`;
-                if (normalizedDb !== DbType.SQLite && isPk) line += ' PRIMARY KEY';
-                if (!f.allowNull && !isPk) line += ' NOT NULL';
-                
-                // Add DEFAULT Constraint
-                if (f.defaultValue !== undefined && f.defaultValue !== null && f.defaultValue !== '') {
-                    let defVal = String(f.defaultValue);
-                    const isKeyword = typeof f.defaultValue === 'string' && ['NOW', 'CURRENT_TIMESTAMP'].includes(defVal.toUpperCase());
-                    
-                    if (['INTEGER', 'BOOLEAN', 'DECIMAL', 'DOUBLE', 'TINYINT'].includes(f.type) || isKeyword) {
-                        if (isKeyword) {
-                            defVal = normalizedDb === DbType.SQL ? 'GETDATE()' : 'CURRENT_TIMESTAMP';
-                        }
-                    } else {
-                        // String literal
-                        defVal = `'${defVal.replace(/'/g, "''")}'`;
-                    }
-                    line += ` DEFAULT ${defVal}`;
-                }
-
-                return line;
-            }).join(',\n');
+            const fields = columnDefinitions(table, normalizedDb).map(line => '  ' + line).join(',\n');
             if (normalizedDb === DbType.SQL) {
                 sql += `IF OBJECT_ID(N'${quoteIdentifier(toPascalCase(table.name), normalizedDb)}', N'U') IS NULL\nBEGIN\nCREATE TABLE ${quoteIdentifier(toPascalCase(table.name), normalizedDb)} (\n${fields}\n);\nEND\n\n`;
             } else {
-                sql += `CREATE TABLE IF NOT EXISTS ${quoteIdentifier(toPascalCase(table.name), normalizedDb)} (\n${fields}\n);\n\n`;
+                sql += `CREATE TABLE IF NOT EXISTS ${quoteIdentifier(toPascalCase(table.name), normalizedDb)} (\n${fields}\n)${tableSuffix(table, normalizedDb)};\n\n`;
             }
         });
 
@@ -166,11 +134,10 @@ export const generateDatabaseScripts = (tables: Table[], rawRelationships: Relat
 
         sortedProcessingTables.forEach(table => {
             if (table.data && table.data.length > 0) {
-                // Identity Insert ON for SQL Server if needed (auto increment or integer PK)
-                const hasIdentity = table.fields.some(f => {
-                    const isPk = isTablePrimaryKey(table, f, relationships);
-                    return f.isAutoIncrement || (isPk && ['INTEGER', 'BIGINT', 'SMALLINT', 'TINYINT'].includes(f.type));
-                });
+                const writable = table.fields.filter(f => f.type !== 'ROWVERSION' && !f.isCalculated);
+                if (!writable.length) return;
+                const hasIdentity = writable.some(f => f.isAutoIncrement);
+                const columns = writable.map(f => quoteIdentifier(f.name, normalizedDb)).join(', ');
 
                 if (normalizedDb === DbType.SQL && hasIdentity) {
                     sql += `SET IDENTITY_INSERT ${quoteIdentifier(toPascalCase(table.name), normalizedDb)} ON;\n`;
@@ -181,8 +148,7 @@ export const generateDatabaseScripts = (tables: Table[], rawRelationships: Relat
                 table.data.forEach(row => {
                     if (!row || typeof row !== 'object') return;
                     const mappedRow = isPermissionsTable ? mapPermissionObjectId(row, tables, queries || [], true) : row;
-                    const columns = table.fields.map(f => quoteIdentifier(f.name, normalizedDb)).join(', ');
-                    const values = table.fields.map(f => {
+                    const values = writable.map(f => {
                         let val = mappedRow[f.name];
                         if (val === undefined) {
                             const matchedKey = Object.keys(mappedRow).find(k => k.toLowerCase() === f.name.toLowerCase());
@@ -190,19 +156,28 @@ export const generateDatabaseScripts = (tables: Table[], rawRelationships: Relat
                                 val = mappedRow[matchedKey];
                             }
                         }
-                        if (val === undefined || val === null || val === '') return 'NULL';
+                        if (val === undefined || val === null) return 'NULL';
                         
-                        if (['INTEGER', 'DECIMAL', 'DOUBLE'].includes(f.type)) {
+                        if ((isBinary(f.type) || f.type === 'ANY') && (Array.isArray(val) || val instanceof Uint8Array)) {
+                            const hex = Array.from(val as ArrayLike<number>, byte => {
+                                if (!Number.isInteger(byte) || byte < 0 || byte > 255) throw new Error(f.name + ' · Ungültiger Bytewert.');
+                                return byte.toString(16).padStart(2, '0');
+                            }).join('');
+                            return normalizedDb === DbType.SQL ? '0x' + hex : "X'" + hex + "'";
+                        }
+                        if ((isInteger(f.type) || exact(f.type) || ['FLOAT','DOUBLE','REAL','MONEY','SMALLMONEY'].includes(f.type))
+                            && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(val))) {
                             return val;
                         }
                         if (f.type === 'BOOLEAN') {
                             if (normalizedDb === DbType.SQL || normalizedDb === DbType.MySQL) {
-                                return (val === true || val === 'true') ? 1 : 0;
+                                return (val === true || val === 'true' || val === 1 || val === '1') ? 1 : 0;
                             }
-                            return (val === true || val === 'true') ? 'TRUE' : 'FALSE';
+                            return (val === true || val === 'true' || val === 1 || val === '1') ? 'TRUE' : 'FALSE';
                         }
                         // Strings/Dates/Passwords
-                        let strVal = String(val).replace(/'/g, "''");
+                        let strVal = (typeof val === 'object' ? JSON.stringify(val) : String(val)).replace(/'/g, "''");
+                        if (normalizedDb === DbType.MySQL) strVal = strVal.replace(/\\/g, '\\\\');
                         if (f.name.toLowerCase().includes('password')) {
                              if (normalizedDb === DbType.MySQL) {
                                  return `SHA2('${strVal}', 256)`;
@@ -210,7 +185,8 @@ export const generateDatabaseScripts = (tables: Table[], rawRelationships: Relat
                                  return `CONVERT(VARCHAR(64), HashBytes('SHA2_256', '${strVal}'), 2)`; 
                              }
                         }
-                        return `'${strVal}'`;
+                        const unicode = normalizedDb === DbType.SQL && ['NVARCHAR','NCHAR','NTEXT','JSON','JSON_NATIVE','XML'].includes(f.type);
+                        return `${unicode ? 'N' : ''}'${strVal}'`;
                     }).join(', ');
 
                     sql += `${insertVerb} ${quoteIdentifier(toPascalCase(table.name), normalizedDb)} (${columns}) VALUES (${values});\n`;

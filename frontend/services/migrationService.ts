@@ -1,3 +1,4 @@
+import { tableSuffix } from '../utils/generators/sqlColumns';
 
 import { Table, DbType, Field } from '../types/index';
 import { resolveType, quoteIdentifier, toPascalCase } from '../utils/generators/common';
@@ -8,26 +9,7 @@ export interface MigrationScript {
     description: string;
 }
 
-const mapTypeToSql = (field: Field, dbType: DbType): string => {
-    let type = resolveType(field, 'sql');
-    if (dbType === DbType.SQLite && type.toUpperCase().includes('INT') && field.isAutoIncrement) return 'INTEGER';
-    return type;
-};
-
-const buildTableFieldsDef = (table: Table, dbType: DbType): string => {
-    return table.fields.map(f => {
-        let def = `${quoteIdentifier(f.name, dbType)} ${mapTypeToSql(f, dbType)}`;
-        if (!f.allowNull && !f.isPrimaryKey) def += ' NOT NULL';
-        if (f.isPrimaryKey) {
-            def += ' PRIMARY KEY';
-            if (f.isAutoIncrement) {
-                if (dbType === DbType.MySQL) def += ' AUTO_INCREMENT';
-                else if (dbType === DbType.SQL) def += ' IDENTITY(1,1)';
-            }
-        }
-        return def;
-    }).join(', ');
-};
+import { buildTableFieldsDef, fieldTypeSql as mapTypeToSql } from '../utils/generators/sqlColumns';
 
 export const calculateMigration = (currentTables: Table[], snapshotTables: Table[] = [], dbType: DbType): MigrationScript => {
     let upSql = '';
@@ -43,7 +25,7 @@ export const calculateMigration = (currentTables: Table[], snapshotTables: Table
             // New Table
             changes.push(`Create table ${curr.name}`);
             const fieldsDef = buildTableFieldsDef(curr, dbType);
-            upSql += `CREATE TABLE ${tableName} (${fieldsDef});\n`;
+            upSql += `CREATE TABLE ${tableName} (${fieldsDef})${tableSuffix(curr,dbType)};\n`;
             downSql += `DROP TABLE ${tableName};\n`;
         } else {
             // Check for Modified/New Fields
@@ -76,7 +58,7 @@ export const calculateMigration = (currentTables: Table[], snapshotTables: Table
                         }
                     }
                     // Type Change
-                    if (currField.type !== prevField.type || currField.allowNull !== prevField.allowNull) {
+                    if (fieldType !== mapTypeToSql(prevField, dbType) || currField.allowNull !== prevField.allowNull) {
                          changes.push(`Modify ${curr.name}.${currField.name}`);
                          let currConstraint = !currField.allowNull ? ' NOT NULL' : ' NULL';
                          let prevConstraint = !prevField.allowNull ? ' NOT NULL' : ' NULL';
@@ -116,7 +98,7 @@ export const calculateMigration = (currentTables: Table[], snapshotTables: Table
             const tableName = quoteIdentifier(prev.name, dbType);
             upSql += `DROP TABLE ${tableName};\n`;
             const fieldsDef = buildTableFieldsDef(prev, dbType);
-            downSql += `CREATE TABLE ${tableName} (${fieldsDef});\n`;
+            downSql += `CREATE TABLE ${tableName} (${fieldsDef})${tableSuffix(prev,dbType)};\n`;
         }
     });
 

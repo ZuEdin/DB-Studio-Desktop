@@ -1,3 +1,4 @@
+import { sqlType } from '../../config/sqlTypes';
 
 
 import { Table, Relationship, Field, DbType } from '../../types/index';
@@ -6,7 +7,7 @@ import { DATA_TYPES } from '../../config/dataTypes';
 // Older saved projects can still contain NUMBER or AUTOINCREMENT.
 export function isNumericInput(type: Field['type']): boolean {
   return ['INTEGER', 'INT', 'BIGINT', 'TINYINT', 'REAL', 'DOUBLE', 'DECIMAL', 'FLOAT',
-    'CURRENCY', 'NUMBER', 'AUTOINCREMENT'].includes(type);
+    'SMALLINT','MEDIUMINT','NUMERIC','MONEY','SMALLMONEY','CURRENCY', 'NUMBER', 'AUTOINCREMENT'].includes(type);
 }
 
 export const toSubformSuffix = (id: string) => {
@@ -124,12 +125,19 @@ export const resolveType = (field: Field | undefined | null, language: 'csharp' 
         if (language === 'sequelize') return 'DataTypes.INTEGER';
         return 'INT';
     }
+    if (language === 'sql') return sqlType(field, normalizedDb, field.type === 'ANY');
+    if (language === 'csharp' && field.unsigned) {
+        if (field.type === 'BIGINT') return 'ulong';
+        if (field.type === 'SMALLINT') return 'ushort';
+        if (field.type === 'TINYINT') return 'byte';
+        return 'uint';
+    }
     const config = DATA_TYPES[field.type];
     if (!config) {
         if (language === 'csharp') return 'string';
         if (language === 'typescript') return 'string';
         if (language === 'sequelize') return 'DataTypes.STRING';
-        return 'VARCHAR(255)';
+        throw new Error('Unbekannter Datentyp ' + field.type);
     }
 
     const mapping = config.mappings[language];
@@ -212,13 +220,13 @@ export const quoteIdentifier = (name: string, dbType?: DbType | string): string 
     const normalizedDb = normalizeDbType(dbType);
     switch (normalizedDb) {
         case DbType.SQL:
-            return `[${name}]`;
+            return `[${name.replaceAll(']', ']]')}]`;
         case DbType.MySQL:
-            return `\`${name}\``;
+            return `\`${name.replaceAll('`','``')}\``;
         case DbType.SQLite:
-            return `"${name}"`;
+            return `"${name.replaceAll('"','""')}"`;
         case DbType.PostgreSQL:
-            return `"${name}"`;
+            return `"${name.replaceAll('"','""')}"`;
         default:
             return name;
     }

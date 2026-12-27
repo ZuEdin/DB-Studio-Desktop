@@ -1,3 +1,5 @@
+import { readSqlType } from '../config/readSqlType';
+import { columnDefinitions, tableSuffix } from '../utils/generators/sqlColumns';
 /**
  * SQLite WASM Engine & Direct Binary I/O Service
  * Provides complete Local-First SQLite Binary Management:
@@ -54,18 +56,21 @@ export class SqliteWasmEngine {
       db.run('BEGIN');
       for (const table of tables) {
         if (!table.name.trim() || !table.fields.length) throw new Error('Ungültige Tabelle: ' + table.name);
-        const cols = table.fields.map(field => {
-          const type = /INT|BOOL/i.test(field.type) ? 'INTEGER'
-            : /REAL|FLOAT|DOUBLE|DEC|CURR/i.test(field.type) ? 'REAL' : 'TEXT';
-          return quote(field.name) + ' ' + type + (field.isPrimaryKey ? ' PRIMARY KEY' : '');
-        });
-        db.run('CREATE TABLE ' + quote(table.name) + ' (' + cols.join(', ') + ')');
-        const insert = db.prepare('INSERT INTO ' + quote(table.name) + ' VALUES (' + cols.map(() => '?').join(',') + ')');
+        const cols = columnDefinitions(table,'SQLite');
+        db.run('CREATE TABLE ' + quote(table.name) + ' (' + cols.join(', ') + ')' + tableSuffix(table,'SQLite'));
+        const writable = table.fields.filter(f => !f.isCalculated);
+        const insert = db.prepare('INSERT INTO ' + quote(table.name) + ' (' + writable.map(f => quote(f.name)).join(',') +
+          ') VALUES (' + writable.map(() => '?').join(',') + ')');
         try {
           for (const row of table.data ?? []) {
-            insert.run(table.fields.map(({ name }) => {
+            insert.run(writable.map(({ name, type }) => {
               const value = row[name];
               if (value == null) return null;
+              if (value instanceof Uint8Array) return value;
+              if (type === 'BLOB' && Array.isArray(value)) {
+                if (!value.every(v => Number.isInteger(v) && v >= 0 && v <= 255)) throw new Error(name + ' · Ungültige Bytes.');
+                return Uint8Array.from(value);
+              }
               if (typeof value === 'boolean') return Number(value);
               return typeof value === 'object' ? JSON.stringify(value) : value;
             }));
@@ -268,34 +273,25 @@ export class SqliteWasmEngine {
       fieldIdMap.set(st.name, colMap);
 
       const fields: Field[] = st.columns.map((c, colIdx) => {
-        const upperType = (c.type || 'TEXT').toUpperCase();
-        let normalizedType: any = 'VARCHAR';
-
-        if (upperType.includes('INT')) normalizedType = 'INTEGER';
-        else if (upperType.includes('CHAR') || upperType.includes('TEXT') || upperType.includes('CLOB')) normalizedType = 'VARCHAR';
-        else if (upperType.includes('REAL') || upperType.includes('FLOA') || upperType.includes('DOUB') || upperType.includes('DEC')) normalizedType = 'DECIMAL';
-        else if (upperType.includes('BLOB')) normalizedType = 'BINARY';
-        else if (upperType.includes('DATE') || upperType.includes('TIME')) normalizedType = 'DATETIME';
-        else if (upperType.includes('BOOL')) normalizedType = 'BOOLEAN';
-
+        const spec = readSqlType(c.type || 'BLOB', 'SQLite');
         const fieldId = `fld_${st.name}_${c.name}_${colIdx}`;
         colMap.set(c.name, fieldId);
 
         return {
           id: fieldId,
           name: c.name,
-          type: normalizedType,
+          ...spec,
           isPrimaryKey: c.pk > 0,
           allowNull: c.notnull === 0,
-          isAutoIncrement: c.pk > 0 && normalizedType === 'INTEGER',
+          isAutoIncrement: c.pk > 0 && spec.type === 'INTEGER' && /\bAUTOINCREMENT\b/i.test(st.sql),
           defaultValue: c.dflt_value !== null ? String(c.dflt_value) : undefined,
-          length: normalizedType === 'VARCHAR' ? 255 : undefined,
         };
       });
 
       return {
         id: tableId,
         name: st.name,
+        sqliteStrict: /\)\s*STRICT\b/i.test(st.sql),
         fields,
         data: st.allRows || st.sampleRows || [],
       };

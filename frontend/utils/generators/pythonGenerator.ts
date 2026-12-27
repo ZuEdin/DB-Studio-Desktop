@@ -1,3 +1,4 @@
+import { exact, isBinary, isInteger } from '../../config/sqlTypes';
 import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '../../types/index';
 import { quoteIdentifier, toPascalCase, toCamelCase, toSnakeCase } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
@@ -7,55 +8,22 @@ export const generatePython = (tables: Table[], relationships: Relationship[], q
   const root = `Backend/${config.projectName}`;
 
   // Helper for type resolution in python / pydantic
-  const mapPythonType = (type: string): string => {
-    switch (type.toLowerCase()) {
-      case 'int':
-      case 'integer':
-      case 'bigint':
-      case 'smallint':
-        return 'int';
-      case 'decimal':
-      case 'float':
-      case 'double':
-        return 'float';
-      case 'boolean':
-      case 'bool':
-        return 'bool';
-      case 'datetime':
-      case 'timestamp':
-      case 'date':
-        return 'datetime';
-      default:
-        return 'str';
-    }
+  const pythonTypes = (type: string): [string,string] => {
+    const key = type.toUpperCase();
+    if (key === 'BIGINT') return ['int','BigInteger'];
+    if (isInteger(key) || key === 'YEAR') return ['int','Integer'];
+    if (exact(key) || key === 'MONEY' || key === 'SMALLMONEY') return ['Decimal','Numeric'];
+    if (isBinary(key)) return ['bytes','LargeBinary'];
+    if (['FLOAT','DOUBLE','REAL'].includes(key)) return ['float','Float'];
+    if (['BIT','BOOL','BOOLEAN'].includes(key)) return ['bool','Boolean'];
+    if (key === 'DATE') return ['date','Date'];
+    if (key === 'TIME') return ['time','Time'];
+    if (['DATETIME','DATETIME2','DATETIMEOFFSET','SMALLDATETIME','TIMESTAMP'].includes(key)) return ['datetime','DateTime'];
+    if (key === 'JSON' || key === 'JSON_NATIVE') return ['object','JSON'];
+    if (key.endsWith('TEXT') || key === 'XML') return ['str','Text'];
+    return ['str','String'];
   };
-
-  // Helper for SQLAlchemy Column types
-  const mapSqlAlchemyType = (type: string): string => {
-    switch (type.toLowerCase()) {
-      case 'int':
-      case 'integer':
-      case 'smallint':
-        return 'Integer';
-      case 'bigint':
-        return 'BigInteger';
-      case 'decimal':
-        return 'Numeric';
-      case 'float':
-      case 'double':
-        return 'Float';
-      case 'boolean':
-      case 'bool':
-        return 'Boolean';
-      case 'datetime':
-      case 'timestamp':
-        return 'DateTime';
-      case 'date':
-        return 'Date';
-      default:
-        return 'String';
-    }
-  };
+  const mapPythonType = (type: string) => pythonTypes(type)[0];
 
   const isNoSql = config.dbType === DbType.NoSQL;
 
@@ -207,8 +175,12 @@ async def get_db():
       imports.add('Column');
       
       const fieldsStr = table.fields.map(f => {
-        const typeStr = mapSqlAlchemyType(f.type);
-        imports.add(typeStr);
+        const sqlClass = pythonTypes(f.type)[1];
+        imports.add(sqlClass);
+        const typeStr = sqlClass === 'Numeric'
+          ? `Numeric(${f.precision ?? (f.type === 'PERCENTAGE' ? 5 : 18)}, ${f.scale ?? (f.type.endsWith('MONEY') ? 4 : 2)})`
+          : sqlClass === 'String' ? `String(${f.length ?? 255})`
+          : f.type === 'DATETIMEOFFSET' ? 'DateTime(timezone=True)' : sqlClass;
 
         const params: string[] = [];
         if (f.isPrimaryKey) {
@@ -266,7 +238,8 @@ ${fieldsStr}
 
     const schemaContent = `from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, date, time
+from decimal import Decimal
 
 class ${className}Base(BaseModel):
 ${baseFields || '    pass'}
@@ -305,6 +278,8 @@ class ${className}(${className}Base):
     if (isNoSql) {
       routerContent = `from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List
+from datetime import datetime, date, time
+from decimal import Decimal
 from config.database import get_db
 from schemas.${snakeName} import ${className}, ${className}Create, ${className}Update
 from bson import ObjectId

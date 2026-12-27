@@ -1,3 +1,4 @@
+import { canIncrement, typeWarnings } from '../../config/sqlTypes';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, Field, LockInfo, Relationship, ValidationRule } from '../../types';
@@ -53,6 +54,9 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
 
   const { name: tableName, description: tableDescription, fields = [] } = table;
 
+  const db = useProjectStore(state => state.backendConfig?.dbType ?? 'SQL');
+  const strict = db === 'SQLite' && !!table.sqliteStrict;
+  const warnings = React.useMemo(() => typeWarnings([table],db),[table,db]);
   const activeSelectedFieldId = selectedFieldId || fields[0]?.id || null;
   const selectedField = fields.find((f) => f.id === activeSelectedFieldId) || fields[0] || null;
 
@@ -119,7 +123,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
     const newField: Field = {
       id: crypto.randomUUID(),
       name: t('tables.designer.default_field_name', { num: fields.length + 1 }),
-      type: 'VARCHAR',
+      type: db === 'SQLite' ? 'TEXT' : 'VARCHAR',
       length: 255,
       allowNull: true,
     };
@@ -185,7 +189,10 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
           length: config?.hasLength ? (config.defaultLength || 255) : undefined,
           precision: config?.hasPrecision ? config.defaultPrecision : undefined,
           scale: config?.hasPrecision ? config.defaultScale : undefined,
-          enumValues: updates.type === 'ENUM' ? (f.enumValues && f.enumValues.length > 0 ? f.enumValues : ['Option 1', 'Option 2']) : f.enumValues,
+          unsigned: undefined, maxLength: undefined, timePrecision: undefined,
+          isAutoIncrement: canIncrement(updates.type,db) && f.isAutoIncrement,
+          isRowVersion: updates.type === 'ROWVERSION',
+          enumValues: (updates.type === 'ENUM' || updates.type === 'SET') ? (f.enumValues && f.enumValues.length > 0 ? f.enumValues : ['Option 1', 'Option 2']) : f.enumValues,
           defaultValue: undefined,
         };
       }
@@ -323,7 +330,16 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
         {/* Tab Views */}
         {activeTab === 'fields' ? (
           <div className="space-y-6">
-            <TableFieldsList
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <strong>{db === 'SQL' ? 'SQL Server' : db}</strong>
+              {db === 'SQLite' && <label><input type="checkbox" checked={strict} disabled={isReadOnly}
+                onChange={e => onTableChange({...table, sqliteStrict: e.target.checked})} /> STRICT · ab SQLite 3.37</label>}
+              {warnings.length > 0 && <details className="text-amber-800">
+                <summary className="cursor-pointer">{warnings.length} Hinweise zu Datentypen</summary>
+                {warnings.map((message,i) => <p key={i}>{message}</p>)}
+              </details>}
+            </div>
+            <TableFieldsList db={db} strict={strict}
               fields={fields}
               selectedFieldId={activeSelectedFieldId}
               onSelectField={(id) => setSelectedFieldId(id)}
@@ -340,7 +356,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
             />
 
             {selectedField && (
-              <FieldPropertiesPanel
+              <FieldPropertiesPanel db={db} strict={strict}
                 field={selectedField}
                 availableFields={fields}
                 isReadOnly={isReadOnly}
@@ -349,7 +365,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
             )}
           </div>
         ) : (
-          <TableDdlViewer table={table} />
+          <TableDdlViewer table={table} dbType={db === 'SQL' ? 'SQL Server' : db === 'NoSQL' ? 'PostgreSQL' : db} />
         )}
       </div>
 

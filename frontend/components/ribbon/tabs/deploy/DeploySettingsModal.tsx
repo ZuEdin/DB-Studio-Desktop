@@ -1,3 +1,5 @@
+import { useProjectStore } from '../../../../stores/useProjectStore';
+import { typeWarnings } from '../../../../config/sqlTypes';
 import { FrontendPalette } from '../../../FrontendPalette';
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
@@ -73,7 +75,15 @@ export const DeploySettingsModal: React.FC<DeploySettingsModalProps> = ({
                   <select
                     className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     value={backendConfig.dbType}
-                    onChange={(e) => setBackendConfig({ ...backendConfig, dbType: e.target.value as DbType })}
+                    onChange={e => {
+                      const dbType = e.target.value as DbType;
+                      const notes = typeWarnings(useProjectStore.getState().tables, dbType);
+                      if (notes.length && !window.confirm([
+                        'Datentypen vor dem Wechsel prüfen (' + notes.length + ')',
+                        ...notes.slice(0,8), 'Die Felddefinitionen bleiben erhalten. Trotzdem wechseln?',
+                      ].join('\n'))) return;
+                      setBackendConfig({ ...backendConfig, dbType });
+                    }}
                   >
                     <option value="SQL">SQL Server</option>
                     <option value="MySQL">MySQL</option>

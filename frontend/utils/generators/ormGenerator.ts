@@ -1,3 +1,4 @@
+import { exact, isBinary, isInteger } from '../../config/sqlTypes';
 import { Table, Relationship, BackendConfig, VirtualFile, DbType } from '../../types/index';
 import { toPascalCase } from './common';
 
@@ -38,7 +39,11 @@ export const generatePrismaSchema = (tables: Table[], rawRelationships: Relation
       let type = 'String';
       const fTypeUpper = (field.type || 'VARCHAR').toUpperCase();
 
-      if (fTypeUpper.includes('INT')) {
+      if (fTypeUpper === 'BIGINT') type = 'BigInt';
+      else if (exact(fTypeUpper) || fTypeUpper.endsWith('MONEY')) type = 'Decimal';
+      else if (isBinary(fTypeUpper)) type = 'Bytes';
+      else if (fTypeUpper === 'JSON' && provider !== 'sqlserver') type = 'Json';
+      else if (isInteger(fTypeUpper)) {
         type = 'Int';
       } else if (fTypeUpper === 'BOOLEAN' || fTypeUpper === 'BOOL') {
         type = 'Boolean';
@@ -64,7 +69,7 @@ export const generatePrismaSchema = (tables: Table[], rawRelationships: Relation
       if (field.defaultValue !== undefined && field.defaultValue !== null && field.defaultValue !== '' && !field.isPrimaryKey) {
         const defVal = field.defaultValue;
         const defStr = String(defVal);
-        if (['Int', 'Float'].includes(type) && !isNaN(Number(defVal))) {
+        if (['Int', 'BigInt', 'Decimal', 'Float'].includes(type) && !isNaN(Number(defVal))) {
           decorators += ` @default(${defVal})`;
         } else if (type === 'Boolean') {
           decorators += ` @default(${defStr === 'true' || defStr === '1' || (defVal as any) === true})`;
@@ -164,11 +169,11 @@ export const generateDrizzleSchema = (tables: Table[], rawRelationships: Relatio
 
   let imports = `import { `;
   if (isMySql) {
-    imports += `mysqlTable, varchar, integer, boolean, datetime, double, text, serial, index`;
+    imports += `mysqlTable, varchar, int as integer, bigint, decimal, boolean, datetime, double, text, serial, index`;
   } else if (isSqlite) {
     imports += `sqliteTable, text, integer, real, numeric, index`;
   } else {
-    imports += `pgTable, varchar, integer, boolean, timestamp, doublePrecision, text, serial, uuid, index`;
+    imports += `pgTable, varchar, integer, bigint, numeric, boolean, timestamp, doublePrecision, text, serial, uuid, index`;
   }
   imports += ` } from 'drizzle-orm/`;
   imports += isMySql ? 'mysql-core' : isSqlite ? 'sqlite-core' : 'pg-core';
@@ -191,12 +196,19 @@ export const generateDrizzleSchema = (tables: Table[], rawRelationships: Relatio
       let colDef = '';
       const fTypeUpper = (field.type || 'VARCHAR').toUpperCase();
 
-      if (field.isPrimaryKey && field.isAutoIncrement) {
+      if (fTypeUpper === 'BIGINT' && !isSqlite && !field.isAutoIncrement) {
+        colDef = `bigint('${field.name}', { mode: 'bigint' })`;
+        if (field.isPrimaryKey) colDef += '.primaryKey()';
+      } else if (exact(fTypeUpper)) {
+        colDef = isSqlite ? `numeric('${field.name}')`
+          : `${isMySql ? 'decimal' : 'numeric'}('${field.name}', { precision: ${field.precision ?? 18}, scale: ${field.scale ?? 2} })`;
+        if (field.isPrimaryKey) colDef += '.primaryKey()';
+      } else if (field.isPrimaryKey && field.isAutoIncrement) {
         if (isPg) colDef = `serial('${field.name}').primaryKey()`;
         else if (isMySql) colDef = `serial('${field.name}').primaryKey()`;
         else colDef = `integer('${field.name}').primaryKey({ autoIncrement: true })`;
       } else {
-        if (fTypeUpper.includes('INT')) {
+        if (isInteger(fTypeUpper)) {
           colDef = `integer('${field.name}')`;
         } else if (fTypeUpper === 'BOOLEAN' || fTypeUpper === 'BOOL') {
           colDef = isSqlite ? `integer('${field.name}', { mode: 'boolean' })` : `boolean('${field.name}')`;
@@ -211,7 +223,7 @@ export const generateDrizzleSchema = (tables: Table[], rawRelationships: Relatio
         } else {
           // Varchar / Text
           const len = field.length || 255;
-          colDef = `varchar('${field.name}', { length: ${len} })`;
+          colDef = isSqlite ? `text('${field.name}')` : `varchar('${field.name}', { length: ${len} })`;
         }
 
         if (field.isPrimaryKey) {
@@ -345,7 +357,13 @@ export const generateTypeOrmEntities = (tables: Table[], rawRelationships: Relat
       let tsType = 'string';
       let typeDecoratorOpts = '';
 
-      if (fTypeUpper.includes('INT')) {
+      if (fTypeUpper === 'BIGINT') {
+        tsType = 'string';
+        typeDecoratorOpts = "type: 'bigint'";
+      } else if (exact(fTypeUpper)) {
+        tsType = 'string';
+        typeDecoratorOpts = `type: 'decimal', precision: ${field.precision ?? 18}, scale: ${field.scale ?? 2}`;
+      } else if (isInteger(fTypeUpper)) {
         tsType = 'number';
         typeDecoratorOpts = `type: 'int'`;
       } else if (fTypeUpper === 'BOOLEAN' || fTypeUpper === 'BOOL') {
@@ -364,9 +382,9 @@ export const generateTypeOrmEntities = (tables: Table[], rawRelationships: Relat
 
       if (field.isPrimaryKey) {
         if (field.isAutoIncrement) {
-          code += `  @PrimaryGeneratedColumn()\n`;
+          code += fTypeUpper === 'BIGINT' ? `  @PrimaryGeneratedColumn({ type: 'bigint' })\n` : `  @PrimaryGeneratedColumn()\n`;
         } else {
-          code += `  @PrimaryColumn()\n`;
+          code += `  @PrimaryColumn({ ${typeDecoratorOpts} })\n`;
         }
       } else {
         let decoratorParams = `{ ${typeDecoratorOpts}`;

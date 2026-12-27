@@ -1,31 +1,35 @@
+import { readSqlType } from '../../../config/readSqlType';
 import { Table, Field, FieldType } from '../../../types/index';
 
 // SQL DDL Parser
-export const parseSqlDdl = (sql: string): Table[] => {
+export const parseSqlDdl = (sql: string, db = ''): Table[] => {
   const tables: Table[] = [];
   
   // Clean comments and normalize whitespace
   let cleanSql = sql
     .replace(/--.*$/gm, '') // single-line comments
     .replace(/\/\*[\s\S]*?\*\//g, '') // multi-line comments
-    .replace(/\s+/g, ' ') // collapse whitespaces
+
     .trim();
 
   // Find CREATE TABLE statements
-  const createTableRegex = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([^\s(]+)\s*\(([\s\S]*?)\)(?:\s*;|\s*(?:ENGINE|DEFAULT|CHARSET|collate)\b|$)/gi;
+  const createTableRegex = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([^\s(]+)\s*\(([\s\S]*?)\)\s*(STRICT)?(?:\s*;|\s*(?:ENGINE|DEFAULT|CHARSET|collate)\b|$)/gi;
   
   let match;
   while ((match = createTableRegex.exec(cleanSql)) !== null) {
-    const rawTableName = match[1].replace(/[`"']/g, '').trim();
+    const rawTableName = match[1].replace(/[`"'\[\]]/g, '').trim();
     const columnsPart = match[2].trim();
     
     // Split columns by comma, but ignore commas inside parentheses (e.g. DECIMAL(10,2) or VARCHAR(255))
     const columns: string[] = [];
     let currentColumn = '';
     let parenDepth = 0;
+    let inString = false;
     
     for (let i = 0; i < columnsPart.length; i++) {
       const char = columnsPart[i];
+      if (char === "'") inString = !inString;
+      if (inString) { currentColumn += char; continue; }
       if (char === '(') parenDepth++;
       else if (char === ')') parenDepth--;
       
@@ -49,7 +53,7 @@ export const parseSqlDdl = (sql: string): Table[] => {
       if (upperCol.startsWith('PRIMARY KEY') || upperCol.startsWith('CONSTRAINT')) {
         const pkMatch = upperCol.match(/PRIMARY\s+KEY\s*\(([^)]+)\)/i);
         if (pkMatch) {
-          primaryKeyColumn = pkMatch[1].replace(/[`"']/g, '').trim();
+          primaryKeyColumn = pkMatch[1].replace(/[`"'\[\]]/g, '').trim();
         }
       }
     });
@@ -64,60 +68,28 @@ export const parseSqlDdl = (sql: string): Table[] => {
         return;
       }
       
-      const rawColName = parts[0].replace(/[`"']/g, '').trim();
-      const rawTypeWithLen = parts[1].toLowerCase();
-      
-      // Extract base type and length/precision
-      const typeMatch = rawTypeWithLen.match(/^([a-z]+)(?:\(([^)]+)\))?/i);
-      const baseType = typeMatch ? typeMatch[1].toUpperCase() : 'VARCHAR';
-      const typeParams = typeMatch && typeMatch[2] ? typeMatch[2] : undefined;
-      
-      // Determine our FieldType
-      let type: FieldType = 'VARCHAR';
-      let isAutoIncrement = false;
-      let allowNull = true;
-      let isPrimaryKey = false;
-      let defaultValue: string | undefined = undefined;
-      let length: number | undefined = undefined;
-      
-      if (['INT', 'INTEGER', 'TINYINT', 'SMALLINT', 'MEDIUMINT', 'BIGINT', 'SERIAL'].includes(baseType)) {
-        type = 'INTEGER';
-        if (baseType === 'SERIAL') {
-          isAutoIncrement = true;
-          isPrimaryKey = true;
-        }
-      } else if (['DECIMAL', 'NUMERIC', 'FLOAT', 'DOUBLE', 'REAL'].includes(baseType)) {
-        type = 'DECIMAL';
-      } else if (['BIT', 'BOOLEAN', 'BOOL'].includes(baseType)) {
-        type = 'BOOLEAN';
-      } else if (['DATE', 'DATETIME', 'TIMESTAMP', 'TIME'].includes(baseType)) {
-        type = 'DATETIME';
-      } else if (['TEXT', 'LONGTEXT', 'MEDIUMTEXT', 'TINYTEXT', 'JSON', 'BLOB', 'CLOB'].includes(baseType)) {
-        type = 'TEXT';
-      } else {
-        type = 'VARCHAR';
-        if (typeParams) {
-          length = parseInt(typeParams, 10) || 255;
-        } else {
-          length = 255;
-        }
-      }
-      
-      const remainderStr = colStr.substring(colStr.indexOf(parts[1]) + parts[1].length).toUpperCase();
+      const rawColName = parts[0].replace(/[`"'\[\]]/g, '').trim();
+      const declaration = colStr.slice(parts[0].length).trim();
+      const dialect = db || (parts[0].startsWith('[') ? 'SQL' : '');
+      const spec = readSqlType(declaration,dialect);
+      let isAutoIncrement = /^(BIG|SMALL)?SERIAL\b/i.test(declaration);
+      let isPrimaryKey = false, allowNull = true;
+      let defaultValue: string | undefined;
+      const remainderStr = declaration.replace(/'(?:''|[^'])*'/g,'').toUpperCase();
       
       if (remainderStr.includes('NOT NULL')) {
         allowNull = false;
       }
-      if (remainderStr.includes('PRIMARY KEY') || rawColName.toLowerCase() === 'id' || rawColName === primaryKeyColumn) {
+      if (remainderStr.includes('PRIMARY KEY') || rawColName.toUpperCase() === primaryKeyColumn) {
         isPrimaryKey = true;
         allowNull = false;
       }
-      if (remainderStr.includes('AUTO_INCREMENT') || remainderStr.includes('IDENTITY') || remainderStr.includes('GENERATED ALWAYS AS IDENTITY')) {
+      if (remainderStr.includes('AUTOINCREMENT') || remainderStr.includes('AUTO_INCREMENT') || remainderStr.includes('IDENTITY') || remainderStr.includes('GENERATED ALWAYS AS IDENTITY')) {
         isAutoIncrement = true;
       }
       
       // Extract DEFAULT value if present
-      const defaultMatch = remainderStr.match(/DEFAULT\s+([^(\s]+|\('[^']+'\)|'[^']+')/i);
+      const defaultMatch = declaration.match(/DEFAULT\s+([^(\s]+|\('[^']+'\)|'[^']+')/i);
       if (defaultMatch) {
         defaultValue = defaultMatch[1].replace(/^'|'$/g, '').trim();
         if (defaultValue.toUpperCase() === 'NULL') {
@@ -128,38 +100,16 @@ export const parseSqlDdl = (sql: string): Table[] => {
       fields.push({
         id: crypto.randomUUID(),
         name: rawColName,
-        type,
+        ...spec,
         isPrimaryKey,
         allowNull,
         isAutoIncrement,
-        defaultValue,
-        length
+        defaultValue
       });
     });
     
-    // Ensure at least one primary key if there's an ID-like field, or auto-detect
-    if (!fields.some(f => f.isPrimaryKey)) {
-      const idField = fields.find(f => f.name.toLowerCase() === 'id');
-      if (idField) {
-        idField.isPrimaryKey = true;
-        idField.allowNull = false;
-        if (idField.type === 'INTEGER') {
-          idField.isAutoIncrement = true;
-        }
-      } else {
-        // Fallback: make first column PK or append ID
-        fields.unshift({
-          id: crypto.randomUUID(),
-          name: 'Id',
-          type: 'INTEGER',
-          isPrimaryKey: true,
-          isAutoIncrement: true,
-          allowNull: false
-        });
-      }
-    }
-    
     tables.push({
+      sqliteStrict: !!match[3],
       id: 'table_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
       name: rawTableName,
       fields,

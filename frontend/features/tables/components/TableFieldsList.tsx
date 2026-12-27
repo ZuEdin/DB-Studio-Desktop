@@ -1,10 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldType } from '../../../types';
-import { DATA_TYPES } from '../../../config/dataTypes';
+import { canIncrement } from '../../../config/sqlTypes';
+import { TypeOptions } from './TypeOptions';
 import { Key, GripVertical, Trash2, Hash, Sparkles, Plus, Calculator } from 'lucide-react';
 
 interface TableFieldsListProps {
+  db: string;
+  strict?: boolean;
   fields: Field[];
   selectedFieldId: string | null;
   onSelectField: (id: string) => void;
@@ -21,7 +24,7 @@ interface TableFieldsListProps {
 }
 
 export const TableFieldsList: React.FC<TableFieldsListProps> = ({
-  fields,
+  db, strict, fields,
   selectedFieldId,
   onSelectField,
   onUpdateField,
@@ -120,11 +123,7 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                       onChange={(e) => onUpdateField(field.id, { type: e.target.value as FieldType })}
                       className="w-full border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-2 py-1 bg-transparent text-xs disabled:text-slate-500"
                     >
-                      {Object.entries(DATA_TYPES).map(([key, config]) => (
-                        <option key={key} value={key}>
-                          {config.label}
-                        </option>
-                      ))}
+                      <TypeOptions db={db} strict={strict} current={field.type} />
                     </select>
                   </td>
                   <td className="p-2 text-center" onClick={(e) => e.stopPropagation()}>
@@ -147,9 +146,9 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                         <Sparkles size={10} className="text-emerald-600" />
                         {field.sequenceConfig.prefix ? field.sequenceConfig.prefix.replace('-', '') : t('tables_ex.fields_list.seq_badge')}
                       </button>
-                    ) : field.type === 'INTEGER' ? (
+                    ) : canIncrement(field.type,db) || field.isAutoIncrement ? (
                       <button
-                        disabled={isReadOnly}
+                        disabled={isReadOnly || (!field.isAutoIncrement && !field.isPrimaryKey && db !== 'SQL')}
                         onClick={() => onUpdateField(field.id, { isAutoIncrement: !field.isAutoIncrement })}
                         className={`p-1 rounded ${field.isAutoIncrement ? 'text-green-600' : 'text-slate-300'} ${!isReadOnly ? 'hover:bg-slate-200' : ''}`}
                         title={t('tables_ex.fields_list.toggle_autoinc_tooltip')}

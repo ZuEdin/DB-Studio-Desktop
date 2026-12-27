@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table } from '../../../types';
-import { DATA_TYPES } from '../../../config/dataTypes';
+import { typeWarnings } from '../../../config/sqlTypes';
+import { columnDefinitions, tableSuffix } from '../../../utils/generators/sqlColumns';
+import { quoteIdentifier } from '../../../utils/generators/common';
 import { Copy, Check, Terminal } from 'lucide-react';
 
 interface TableDdlViewerProps {
@@ -21,59 +23,17 @@ export const TableDdlViewer: React.FC<TableDdlViewerProps> = ({
     const lines: string[] = [];
     lines.push(t('tables_ex.ddl.comment_header', { name: table.name }));
     lines.push(`${t('tables_ex.ddl.comment_dialect', { dialect: selectedDb })}\n`);
-    lines.push(`CREATE TABLE "${table.name}" (`);
-
-    const fieldLines: string[] = [];
-
-    for (const field of table.fields) {
-      if (field.isCalculated && field.calculationFormula) {
-        const storedStr = field.isStored ? 'STORED' : 'VIRTUAL';
-        const typeStr = DATA_TYPES[field.type]?.mappings?.sql?.type({ dbType: selectedDb, length: field.length, precision: field.precision, scale: field.scale }) || 'DECIMAL(18, 2)';
-        fieldLines.push(`  "${field.name}" ${typeStr} GENERATED ALWAYS AS (${field.calculationFormula.replace(/\[/g, '"').replace(/\]/g, '"')}) ${storedStr}`);
-        continue;
-      }
-
-      const typeConfig = DATA_TYPES[field.type];
-      let sqlDataType = 'VARCHAR(255)';
-
-      if (typeConfig?.mappings?.sql) {
-        sqlDataType = typeConfig.mappings.sql.type({
-          dbType: selectedDb,
-          length: field.length,
-          precision: field.precision,
-          scale: field.scale,
-          enumValues: field.enumValues,
-        });
-      }
-
-      let line = `  "${field.name}" ${sqlDataType}`;
-
-      if (field.isPrimaryKey) {
-        line += ' PRIMARY KEY';
-      }
-
-      if (field.allowNull === false && !field.isPrimaryKey) {
-        line += ' NOT NULL';
-      }
-
-      if (field.defaultValue) {
-        line += ` DEFAULT ${field.defaultValue}`;
-      }
-
-      if (field.isUnique && !field.isPrimaryKey) {
-        line += ' UNIQUE';
-      }
-
-      fieldLines.push(line);
-    }
-
-    lines.push(fieldLines.join(',\n'));
-    lines.push(');');
+    lines.push('CREATE TABLE ' + quoteIdentifier(table.name,selectedDb) + ' (');
+    lines.push(columnDefinitions(table,selectedDb).map(line => '  ' + line).join(',\n'));
+    lines.push(')' + tableSuffix(table,selectedDb) + ';');
 
     return lines.join('\n');
   };
 
-  const sqlCode = generateSql();
+  const warnings = typeWarnings([table],selectedDb);
+  let sqlCode = '', problem = '';
+  try { sqlCode = generateSql(); }
+  catch (error) { problem = (error as Error).message; }
 
   const handleCopy = () => {
     navigator.clipboard.writeText(sqlCode);
@@ -103,7 +63,7 @@ export const TableDdlViewer: React.FC<TableDdlViewerProps> = ({
           </select>
 
           <button
-            onClick={handleCopy}
+            disabled={!!problem} onClick={handleCopy}
             className="flex items-center gap-1.5 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold shadow-2xs transition-colors"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
@@ -112,7 +72,8 @@ export const TableDdlViewer: React.FC<TableDdlViewerProps> = ({
         </div>
       </div>
 
-      {/* Code Area */}
+      {warnings.map((w,i) => <p key={i} className="text-xs px-4 py-1 text-amber-300">{w}</p>)}
+      {problem && <p role="alert" className="text-sm px-4 py-2 text-red-300">{problem}</p>}
       <pre className="p-4 text-xs font-mono text-emerald-300 overflow-auto max-h-96 leading-relaxed bg-slate-900">
         {sqlCode}
       </pre>

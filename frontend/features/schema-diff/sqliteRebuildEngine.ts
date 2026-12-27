@@ -2,31 +2,8 @@ import { Table, DbType, Field } from '../../types/index';
 import { resolveType, quoteIdentifier } from '../../utils/generators/common';
 import { SchemaDiffChange, PreFlightReport, GeneratedMigrations, RiskLevel } from './schemaDiffTypes';
 
-export const mapTypeToSql = (field: Field, dbType: DbType): string => {
-  let type = resolveType(field, 'sql');
-  if (dbType === DbType.SQLite && type.toUpperCase().includes('INT') && field.isAutoIncrement) return 'INTEGER';
-  if (dbType === DbType.PostgreSQL) {
-    if (field.type === 'VARCHAR' && !field.length) return 'VARCHAR(255)';
-    if (field.type === 'TEXT') return 'TEXT';
-  }
-  return type;
-};
-
-export const buildTableFieldsDef = (table: Table, dbType: DbType): string => {
-  return table.fields.map(f => {
-    let def = `${quoteIdentifier(f.name, dbType)} ${mapTypeToSql(f, dbType)}`;
-    if (!f.allowNull && !f.isPrimaryKey) def += ' NOT NULL';
-    if (f.defaultValue) def += ` DEFAULT '${f.defaultValue}'`;
-    if (f.isPrimaryKey) {
-      def += ' PRIMARY KEY';
-      if (f.isAutoIncrement) {
-        if (dbType === DbType.MySQL) def += ' AUTO_INCREMENT';
-        else if (dbType === DbType.SQL) def += ' IDENTITY(1,1)';
-      }
-    }
-    return def;
-  }).join(', ');
-};
+import { buildTableFieldsDef, tableSuffix } from '../../utils/generators/sqlColumns';
+export { buildTableFieldsDef, fieldTypeSql as mapTypeToSql } from '../../utils/generators/sqlColumns';
 
 /**
  * Generates an automated 3-step table rebuild script for SQLite
@@ -54,7 +31,7 @@ PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;
 
 -- 1. Create temporary new table schema
-CREATE TABLE ${tempName} (${currentDef});
+CREATE TABLE ${tempName} (${currentDef})${tableSuffix(table,DbType.SQLite)};
 
 -- 2. Copy preserved data
 ${sharedFields.length > 0 ? `INSERT INTO ${tempName} (${sharedColumnsList}) SELECT ${sharedColumnsList} FROM ${tblName};` : '-- Keine gemeinsamen Spalten zum Kopieren'}
@@ -71,7 +48,7 @@ PRAGMA foreign_keys=ON;
 PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;
 
-CREATE TABLE ${tempName} (${prevDef});
+CREATE TABLE ${tempName} (${prevDef})${tableSuffix(prevTable,DbType.SQLite)};
 ${sharedFields.length > 0 ? `INSERT INTO ${tempName} (${sharedColumnsList}) SELECT ${sharedColumnsList} FROM ${tblName};` : ''}
 DROP TABLE ${tblName};
 ALTER TABLE ${tempName} RENAME TO ${tblName};

@@ -1,3 +1,4 @@
+import { exact, isBinary } from '../../config/sqlTypes';
 
 import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '../../types/index';
 import { toPascalCase, toCamelCase, toSnakeCase, sortTablesByDependencies } from './common';
@@ -161,27 +162,27 @@ SESSION_DRIVER=file
       const className = `Create${toPascalCase(table.name)}Table`;
 
       const schemaFields = table.fields.map(f => {
-          let laravelType = 'string';
-          let modifiers = '';
-
-          // Map types
-          if (f.type === 'INTEGER') laravelType = 'integer';
-          if (f.type === 'BOOLEAN') laravelType = 'boolean';
-          if (f.type === 'DATE') laravelType = 'date';
-          if (f.type === 'DATETIME') laravelType = 'dateTime';
-          if (f.type === 'TIME') laravelType = 'time';
-          if (f.type === 'TIMESTAMP') laravelType = 'timestamp';
-          if (f.type === 'TINYINT') laravelType = 'tinyInteger';
-          if (f.type === 'TEXT') laravelType = 'text';
-          if (f.type === 'DECIMAL' || f.type === 'DOUBLE') laravelType = 'decimal';
-
-          // Modifiers
-          if (f.isPrimaryKey && f.type === 'INTEGER') return `            $table->id();`; // Shorthand for bigInteger AI PK
-          if (f.isPrimaryKey) modifiers += '->primary()';
+          const methods: Record<string,string> = {
+            INTEGER:'integer', INT:'integer', TINYINT:'tinyInteger', SMALLINT:'smallInteger',
+            MEDIUMINT:'mediumInteger', BIGINT:'bigInteger', DATE:'date', DATETIME:'dateTime',
+            DATETIME2:'dateTime', DATETIMEOFFSET:'dateTimeTz', TIME:'time', TIMESTAMP:'timestamp',
+            BOOLEAN:'boolean', BIT:'boolean', YEAR:'year', CHAR:'char', TEXT:'text', LONGTEXT:'longText',
+            MEDIUMTEXT:'mediumText', TINYTEXT:'tinyText', JSON:'json', JSON_NATIVE:'json', UUID:'uuid',
+            UNIQUEIDENTIFIER:'uuid', FLOAT:'float', DOUBLE:'double', REAL:'double', ENUM:'enum', SET:'set',
+          };
+          const laravelType = exact(f.type) || f.type.endsWith('MONEY') ? 'decimal'
+            : isBinary(f.type) ? 'binary' : methods[f.type] ?? 'string';
+          let args = '';
+          if (laravelType === 'decimal') args = `, ${f.precision ?? (f.type === 'PERCENTAGE' ? 5 : 18)}, ${f.scale ?? (f.type.endsWith('MONEY') ? 4 : 2)}`;
+          if (['enum','set'].includes(laravelType)) args = ', [' + (f.enumValues ?? []).map(v => "'" + v.replaceAll("\\","\\\\").replaceAll("'","\\'") + "'").join(', ') + ']';
+          if (['string','char'].includes(laravelType) && f.length) args = ', ' + f.length;
+          let modifiers = f.unsigned ? '->unsigned()' : '';
+          if (f.isAutoIncrement) modifiers += '->autoIncrement()';
+          else if (f.isPrimaryKey) modifiers += '->primary()';
           if (f.allowNull) modifiers += '->nullable()';
           if (f.defaultValue) modifiers += `->default('${f.defaultValue}')`;
 
-          return `            $table->${laravelType}('${f.name}')${modifiers};`;
+          return `            $table->${laravelType}('${f.name}'${args})${modifiers};`;
       }).join('\n');
 
       // Add Relationships (Foreign Keys)

@@ -1,3 +1,4 @@
+import { exact, isInteger } from '../../config/sqlTypes';
 import { backupBeforeChange } from '../../services/backupBeforeChange';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -257,7 +258,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
         type: m.type,
         isPrimaryKey: isPK,
         allowNull: !isPK,
-        enumValues: m.type === 'ENUM' ? m.enumValues : undefined
+        enumValues: (m.type === 'ENUM' || m.type === 'SET') ? m.enumValues : undefined
       });
     });
 
@@ -265,31 +266,52 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     setLoading(true);
     const importedData: Record<string, unknown>[] = [];
     let lastYield = performance.now();
-    for (let i = 0; i < rawRows.length; i++) {
-      if (i % 128 === 0 && performance.now() - lastYield >= 12) {
-        await new Promise(resolve => setTimeout(resolve, 0));
-        if (cancelled.current) return;
-        lastYield = performance.now();
-      }
-      const row = rawRows[i];
-      const rowObj: Record<string, unknown> = Object.create(null);
-      
-      selectedMappings.forEach(m => {
-        let val = cellValue(row, m);
-        // Basic Type Conversion
-        if (m.type === 'INTEGER') val = parseInt(val) || 0;
-        else if (m.type === 'DECIMAL' || m.type === 'DOUBLE') val = parseFloat(val) || 0.0;
-        else if (m.type === 'BOOLEAN') val = (String(val).toLowerCase() === 'true' || val === 1);
-        else val = String(val ?? '');
-        
-        if (m.md5Hash) {
-          val = md5(String(val));
+    try {
+      for (let i = 0; i < rawRows.length; i++) {
+        if (i % 128 === 0 && performance.now() - lastYield >= 12) {
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if (cancelled.current) return;
+          lastYield = performance.now();
         }
+        const row = rawRows[i];
+        const rowObj: Record<string, unknown> = Object.create(null);
 
-        rowObj[m.targetName] = val;
-      });
-      if (needsAutoId) rowObj.id = i + 1;
-      importedData.push(rowObj);
+        selectedMappings.forEach(m => {
+          let val = cellValue(row, m);
+          const invalid = () => { throw new Error(`Zeile ${i+2}, ${m.targetName}: Kein gültiger Wert für ${m.type}.`); };
+          if (val == null || val === '') val = val ?? null;
+          else if (isInteger(m.type) || m.type === 'YEAR') {
+            if (!/^[+-]?\d+$/.test(String(val).trim()) || (typeof val === 'number' && !Number.isSafeInteger(val))) invalid();
+            if (m.type === 'BIGINT') {
+              const n = BigInt(val);
+              if (n < -(1n << 63n) || n >= (1n << 63n)) invalid();
+              val = n.toString();
+            } else {
+              val = Number(val);
+              if (!Number.isSafeInteger(val)) invalid();
+            }
+          } else if (exact(m.type) || m.type === 'MONEY' || m.type === 'SMALLMONEY') {
+            val = String(val).trim().replace(',', '.');
+            if (!/^[+-]?\d+(?:\.\d+)?$/.test(val)) invalid();
+          } else if (['DOUBLE','FLOAT','REAL'].includes(m.type)) {
+            val = Number(String(val).trim().replace(',', '.'));
+            if (!Number.isFinite(val)) invalid();
+          } else if (m.type === 'BOOLEAN') val = (String(val).toLowerCase() === 'true' || val === 1 || val === '1');
+          else val = String(val);
+
+          if (m.md5Hash) {
+            val = md5(String(val));
+          }
+
+          rowObj[m.targetName] = val;
+        });
+        if (needsAutoId) rowObj.id = i + 1;
+        importedData.push(rowObj);
+      }
+    } catch (error) {
+      setLoading(false);
+      alert((error as Error).message);
+      return;
     }
 
     const newTable: Table = {

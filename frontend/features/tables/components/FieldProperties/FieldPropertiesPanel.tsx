@@ -8,6 +8,8 @@ import { ValidationPropertyTab } from './ValidationPropertyTab';
 import { ComputedPropertyTab } from './ComputedPropertyTab';
 
 interface FieldPropertiesPanelProps {
+  db: string;
+  strict?: boolean;
   field: Field;
   availableFields: Field[];
   isReadOnly: boolean;
@@ -15,7 +17,7 @@ interface FieldPropertiesPanelProps {
 }
 
 export const FieldPropertiesPanel: React.FC<FieldPropertiesPanelProps> = ({
-  field,
+  db, strict, field,
   availableFields,
   isReadOnly,
   onUpdate,
@@ -91,7 +93,7 @@ export const FieldPropertiesPanel: React.FC<FieldPropertiesPanelProps> = ({
       {/* Tab Contents */}
       <div className="bg-white">
         {activeTab === 'general' && (
-          <GeneralPropertyTab field={field} isReadOnly={isReadOnly} onUpdate={onUpdate} />
+          <GeneralPropertyTab db={db} strict={strict} field={field} isReadOnly={isReadOnly} onUpdate={onUpdate} />
         )}
         {activeTab === 'display' && (
           <DisplayPropertyTab field={field} isReadOnly={isReadOnly} onUpdate={onUpdate} />

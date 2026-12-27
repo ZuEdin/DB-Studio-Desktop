@@ -1,3 +1,4 @@
+import { isBinary, isInteger, exact } from '../config/sqlTypes';
 
 import { Table } from '../types/index';
 import initSqlJs from 'sql.js';
@@ -152,11 +153,10 @@ export const initSqlEngine = async (initialTables?: Table[]): Promise<any> => {
 };
 
 const mapTypeToSql = (type: string): string => {
-    switch(type) {
-        case 'INTEGER': return 'INTEGER';
-        case 'DECIMAL': case 'DOUBLE': return 'REAL';
-        default: return 'TEXT';
-    }
+    if (isInteger(type) || type === 'BOOLEAN' || type === 'BIT') return 'INTEGER';
+    if (isBinary(type) || type === 'ANY') return 'BLOB';
+    if (exact(type) || ['REAL','DOUBLE','FLOAT','MONEY','SMALLMONEY'].includes(type)) return 'REAL';
+    return 'TEXT';
 };
 
 /**

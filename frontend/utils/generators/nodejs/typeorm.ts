@@ -1,26 +1,31 @@
+import { exact, isBinary, isInteger, isServer } from '../../../config/sqlTypes';
 import { Table, Relationship, DbType, Field } from '../../../types/index';
 import { toPascalCase } from '../common';
 
 export const generateTypeOrmModels = (tables: Table[], relationships: Relationship[], dbType: DbType): string => {
-  let output = `import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from "typeorm";\n\n`;
+  let output = `import { Entity, PrimaryColumn, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from "typeorm";\n\n`;
 
   const mapType = (field: Field) => {
     const fType = (field.type || 'VARCHAR').toUpperCase();
+    const sqlite = dbType === DbType.SQLite;
+    const ms = isServer(dbType);
+    if (isInteger(fType)) return {
+      type: sqlite ? 'integer' : fType === 'INTEGER' ? 'int' : fType.toLowerCase(),
+      ts: fType === 'BIGINT' ? 'string' : 'number',
+    };
+    if (exact(fType)) return { type: 'decimal', ts: 'string' };
+    if (isBinary(fType)) return { type: ms ? 'varbinary' : 'blob', ts: 'Buffer' };
     switch(fType) {
-        case 'INTEGER': case 'TINYINT': case 'SMALLINT': case 'BIGINT':
-            return { type: 'int', ts: 'number' };
-        case 'DECIMAL': case 'FLOAT': case 'DOUBLE':
-            return { type: 'decimal', ts: 'number' };
-        case 'VARCHAR': case 'TEXT': case 'CHAR':
-            return { type: 'varchar', ts: 'string' };
+        case 'REAL': case 'FLOAT': case 'DOUBLE':
+            return { type: sqlite ? 'real' : ms ? 'float' : fType.toLowerCase(), ts: 'number' };
         case 'BOOLEAN': case 'BIT':
-            return { type: 'boolean', ts: 'boolean' };
-        case 'DATE': case 'DATETIME': case 'TIMESTAMP':
-            return { type: 'timestamp', ts: 'Date' };
-        case 'JSON':
-            return { type: 'json', ts: 'any' };
+            return { type: ms ? 'bit' : 'boolean', ts: 'boolean' };
+        case 'DATE': case 'DATETIME': case 'TIMESTAMP': case 'DATETIME2': case 'DATETIMEOFFSET':
+            return { type: sqlite ? 'datetime' : ms && fType === 'TIMESTAMP' ? 'datetime2' : fType.toLowerCase(), ts: 'Date' };
+        case 'JSON': case 'JSON_NATIVE':
+            return { type: dbType === DbType.MySQL ? 'json' : 'simple-json', ts: 'unknown' };
         default:
-            return { type: 'varchar', ts: 'string' };
+            return { type: /TEXT$/.test(fType) ? 'text' : ms && fType === 'NVARCHAR' ? 'nvarchar' : 'varchar', ts: 'string' };
     }
   };
 
@@ -29,12 +34,15 @@ export const generateTypeOrmModels = (tables: Table[], relationships: Relationsh
     
     table.fields.forEach(field => {
       const typeInfo = mapType(field);
+      let options = `type: "${typeInfo.type}"`;
+      if (exact(field.type)) options += `, precision: ${field.precision ?? (field.type === 'PERCENTAGE' ? 5 : 18)}, scale: ${field.scale ?? 2}`;
+      if (field.unsigned && dbType === DbType.MySQL) options += ', unsigned: true';
       if (field.isPrimaryKey && field.isAutoIncrement) {
-          output += `    @PrimaryGeneratedColumn()\n`;
+          output += `    @PrimaryGeneratedColumn({ ${options} })\n`;
       } else if (field.isPrimaryKey) {
-          output += `    @PrimaryColumn()\n`;
+          output += `    @PrimaryColumn({ ${options} })\n`;
       } else {
-          output += `    @Column({ type: "${typeInfo.type}", nullable: ${field.allowNull} })\n`;
+          output += `    @Column({ ${options}, nullable: ${!!field.allowNull} })\n`;
       }
       output += `    ${field.name}${field.allowNull ? '?' : '!'}: ${typeInfo.ts};\n\n`;
     });

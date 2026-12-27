@@ -1,3 +1,4 @@
+import { catalogKeys, isBinary, isInteger, sqlType, typeLabel } from './sqlTypes';
 
 export interface DataTypeDefinition {
   label: string;
@@ -23,18 +24,14 @@ export interface DataTypeDefinition {
   };
 }
 
-export const DATA_TYPES: Record<string, DataTypeDefinition> = {
+type BaseType = Omit<DataTypeDefinition, 'mappings'> & { mappings: Omit<DataTypeDefinition['mappings'], 'sql'> };
+const base: Record<string, BaseType> = {
   UUID: {
     label: "ID / UUID / GUID",
     mappings: {
       csharp: { type: "Guid" },
       sequelize: { type: () => "DataTypes.UUID" },
       typescript: "string",
-      sql: { type: ({ dbType }) => {
-          if (dbType === 'PostgreSQL') return "UUID";
-          if (dbType === 'SQL Server') return "UNIQUEIDENTIFIER";
-          return "VARCHAR(36)";
-      }}
     }
   },
   EMAIL: {
@@ -46,7 +43,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(255)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(255)" }
     }
   },
   PHONE: {
@@ -58,7 +54,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(50)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(50)" }
     }
   },
   URL: {
@@ -70,7 +65,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(2048)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(2048)" }
     }
   },
   ENUM: {
@@ -79,12 +73,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "string" },
       sequelize: { type: ({ enumValues }) => `DataTypes.ENUM(${enumValues?.map(v => `'${v.replace(/'/g, "''")}'`).join(', ') || "'unspecified'"})` },
       typescript: "string",
-      sql: { type: ({ enumValues, dbType }) => {
-          if (dbType === 'MySQL') {
-             return `ENUM(${enumValues?.map(v => `'${v.replace(/'/g, "''")}'`).join(', ') || "'unspecified'"})`;
-          }
-          return "VARCHAR(50)";
-      }}
     }
   },
   INTEGER: {
@@ -93,7 +81,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "int" },
       sequelize: { type: () => "DataTypes.INTEGER" },
       typescript: "number",
-      sql: { type: () => "INT" }
     }
   },
   VARCHAR: {
@@ -109,7 +96,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
         type: ({ length }) => `DataTypes.STRING(${length || 255})` 
       },
       typescript: "string",
-      sql: { type: ({ length }) => `VARCHAR(${length || 255})` }
     }
   },
   CHAR: {
@@ -125,7 +111,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
         type: ({ length }) => `DataTypes.CHAR(${length || 2})` 
       },
       typescript: "string",
-      sql: { type: ({ length }) => `CHAR(${length || 2})` }
     }
   },
   TEXT: {
@@ -134,7 +119,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "string" },
       sequelize: { type: () => "DataTypes.TEXT" },
       typescript: "string",
-      sql: { type: () => "TEXT" }
     }
   },
   DECIMAL: {
@@ -145,13 +129,12 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
     mappings: {
       csharp: { 
         type: "decimal",
-        attributes: ({ precision, scale }) => [`[Column(TypeName = "decimal(${precision || 18}, ${scale || 2})")]`]
+        attributes: ({ precision, scale }) => [`[Column(TypeName = "decimal(${precision || 18}, ${scale ?? 2})")]`]
       },
       sequelize: { 
-        type: ({ precision, scale }) => `DataTypes.DECIMAL(${precision || 10}, ${scale || 2})` 
+        type: ({ precision, scale }) => `DataTypes.DECIMAL(${precision || 10}, ${scale ?? 2})`
       },
       typescript: "number",
-      sql: { type: ({ precision, scale }) => `DECIMAL(${precision || 18}, ${scale || 2})` }
     }
   },
   DOUBLE: {
@@ -160,7 +143,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "double" },
       sequelize: { type: () => "DataTypes.DOUBLE" },
       typescript: "number",
-      sql: { type: () => "FLOAT" }
     }
   },
   BOOLEAN: {
@@ -169,7 +151,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "bool" },
       sequelize: { type: () => "DataTypes.BOOLEAN" },
       typescript: "boolean",
-      sql: { type: () => "BIT" }
     }
   },
   DATE: {
@@ -178,7 +159,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "DateTime" }, // .NET 6+ has DateOnly, but sticking to DateTime for wider compatibility in this demo
       sequelize: { type: () => "DataTypes.DATEONLY" },
       typescript: "Date",
-      sql: { type: () => "DATE" }
     }
   },
   DATETIME: {
@@ -187,7 +167,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "DateTime" },
       sequelize: { type: () => "DataTypes.DATE" },
       typescript: "Date",
-      sql: { type: () => "DATETIME" }
     }
   },
   TINYINT: {
@@ -196,7 +175,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "byte" },
       sequelize: { type: () => "DataTypes.TINYINT" },
       typescript: "number",
-      sql: { type: () => "TINYINT" }
     }
   },
   TIMESTAMP: {
@@ -205,7 +183,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "DateTime" },
       sequelize: { type: () => "DataTypes.DATE" },
       typescript: "Date",
-      sql: { type: () => "TIMESTAMP" }
     }
   },
   TIME: {
@@ -214,7 +191,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "TimeSpan" },
       sequelize: { type: () => "DataTypes.TIME" },
       typescript: "string",
-      sql: { type: () => "TIME" }
     }
   },
   CURRENCY: {
@@ -225,13 +201,12 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
     mappings: {
       csharp: { 
         type: "decimal",
-        attributes: ({ precision, scale }) => [`[Column(TypeName = "decimal(${precision || 18}, ${scale || 2})")]`, `[DataType(DataType.Currency)]`]
+        attributes: ({ precision, scale }) => [`[Column(TypeName = "decimal(${precision || 18}, ${scale ?? 2})")]`, `[DataType(DataType.Currency)]`]
       },
       sequelize: { 
-        type: ({ precision, scale }) => `DataTypes.DECIMAL(${precision || 18}, ${scale || 2})` 
+        type: ({ precision, scale }) => `DataTypes.DECIMAL(${precision || 18}, ${scale ?? 2})`
       },
       typescript: "number",
-      sql: { type: ({ precision, scale }) => `DECIMAL(${precision || 18}, ${scale || 2})` }
     }
   },
   PERCENTAGE: {
@@ -242,13 +217,12 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
     mappings: {
       csharp: { 
         type: "decimal",
-        attributes: ({ precision, scale }) => [`[Column(TypeName = "decimal(${precision || 5}, ${scale || 2})")]`]
+        attributes: ({ precision, scale }) => [`[Column(TypeName = "decimal(${precision || 5}, ${scale ?? 2})")]`]
       },
       sequelize: { 
-        type: ({ precision, scale }) => `DataTypes.DECIMAL(${precision || 5}, ${scale || 2})` 
+        type: ({ precision, scale }) => `DataTypes.DECIMAL(${precision || 5}, ${scale ?? 2})`
       },
       typescript: "number",
-      sql: { type: ({ precision, scale }) => `DECIMAL(${precision || 5}, ${scale || 2})` }
     }
   },
   UNIT_MEASURE: {
@@ -262,7 +236,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(15)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(15)" }
     }
   },
   ORDNUNGSZAHL: {
@@ -276,7 +249,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(30)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(30)" }
     }
   },
   IBAN: {
@@ -290,7 +262,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(34)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(34)" }
     }
   },
   BIC: {
@@ -304,7 +275,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(11)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(11)" }
     }
   },
   COLOR_HEX: {
@@ -318,7 +288,6 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       },
       sequelize: { type: () => "DataTypes.STRING(9)" },
       typescript: "string",
-      sql: { type: () => "VARCHAR(9)" }
     }
   },
   JSON: {
@@ -327,7 +296,37 @@ export const DATA_TYPES: Record<string, DataTypeDefinition> = {
       csharp: { type: "string" },
       sequelize: { type: () => "DataTypes.JSON" },
       typescript: "any",
-      sql: { type: ({ dbType }) => dbType === 'PostgreSQL' ? 'JSONB' : 'TEXT' }
     }
   }
 };
+
+// All consumers share the same SQL resolver, including fields loaded from older projects.
+export const DATA_TYPES: Record<string, DataTypeDefinition> = Object.create(null);
+for (const key of catalogKeys) {
+  const size = ({ BINARY:1, VARBINARY:255, NCHAR:2, NVARCHAR:255, VECTOR:1536 } as Record<string,number>)[key];
+  const numeric = isInteger(key) || ['FLOAT','REAL','MONEY','SMALLMONEY','NUMERIC'].includes(key);
+  const decimal = ['NUMERIC','MONEY','SMALLMONEY'].includes(key);
+  const binary = isBinary(key);
+  const csharp: Record<string,string> = {
+    BIGINT:'long', SMALLINT:'short', REAL:'float', FLOAT:'double', UNIQUEIDENTIFIER:'Guid',
+    DATETIME2:'DateTime', SMALLDATETIME:'DateTime', DATETIMEOFFSET:'DateTimeOffset', BIT:'bool', YEAR:'int',
+  };
+  const existing = base[key];
+  const sequelize: Record<string,string> = { INT:'INTEGER', REAL:'REAL', NVARCHAR:'STRING', NCHAR:'CHAR',
+    UNIQUEIDENTIFIER:'UUID', DATETIME2:'DATE', SMALLDATETIME:'DATE', DATETIMEOFFSET:'DATE', JSON_NATIVE:'JSON', BIT:'BOOLEAN' };
+  const mapping = existing?.mappings ?? {
+    csharp: {type: csharp[key] ?? (binary ? 'byte[]' : decimal ? 'decimal' : numeric ? 'int' : 'string')},
+    typescript: key === 'BIGINT' || decimal ? 'string' : numeric ? 'number' : key === 'BIT' ? 'boolean' : 'string',
+    sequelize: {type: () => 'DataTypes.' + (sequelize[key] ?? (binary ? 'BLOB' : decimal ? 'DECIMAL' : numeric ? key : 'TEXT'))},
+  };
+  DATA_TYPES[key] = {
+    ...(existing ?? { label: typeLabel(key) }),
+    ...(size ? {hasLength:true, defaultLength:size} : {}),
+    ...(key === 'NUMERIC' ? {hasPrecision:true, defaultPrecision:18, defaultScale:2} : {}),
+    mappings: {
+      ...mapping,
+      sql: { type: ({dbType,field,...params}) => sqlType({ ...params, ...field, type:key }, dbType ?? 'SQL', !!field?.sqliteStrict) },
+    },
+  };
+}
+DATA_TYPES.ID = DATA_TYPES.INTEGER;

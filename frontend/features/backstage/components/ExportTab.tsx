@@ -1,3 +1,4 @@
+import { sqlType } from '../../../config/sqlTypes';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -37,12 +38,14 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
 
   const safeBaseName = (store.projectName || 'Datenbank').replace(/[<>:"/\\|?*]/g, '_');
 
-  const mapTablesForNative = () =>
+  const mapTablesForNative = (sqlite = false) =>
     (store.tables || []).map((t) => ({
       name: t.name,
+      sqliteStrict: sqlite && t.sqliteStrict,
       fields: (t.fields || []).map((f) => ({
         name: f.name,
-        type: f.type,
+        type: sqlite ? sqlType(f, 'SQLite', t.sqliteStrict) : f.type,
+        isAutoIncrement: !!f.isAutoIncrement,
         isPrimaryKey: Boolean(f.isPrimaryKey),
       })),
       data: t.data || [],
@@ -77,7 +80,7 @@ export const ExportTab: React.FC<ExportTabProps> = ({ onExportDbsp }) => {
         if (!targetPath) return;
         const savedPath = await invokeIpc<string>('sqlite_export_to_file', {
           targetPath,
-          tables: mapTablesForNative(),
+          tables: mapTablesForNative(true),
         });
         const msg = t('backstage.export.sqlite_saved', { path: savedPath });
         setLastResult({ kind: 'sqlite', message: msg, ok: true });

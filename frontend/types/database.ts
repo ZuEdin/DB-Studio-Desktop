@@ -6,37 +6,7 @@ export enum DbType {
   NoSQL = 'NoSQL'
 }
 
-export type FieldType = 
-  | 'INTEGER' 
-  | 'INT' 
-  | 'ID' 
-  | 'BIGINT' 
-  | 'VARCHAR' 
-  | 'CHAR' 
-  | 'TEXT' 
-  | 'DATE' 
-  | 'TIME' 
-  | 'DATETIME' 
-  | 'BOOLEAN' 
-  | 'DECIMAL' 
-  | 'DOUBLE' 
-  | 'FLOAT' 
-  | 'REAL' 
-  | 'TINYINT' 
-  | 'TIMESTAMP' 
-  | 'ENUM' 
-  | 'UUID' 
-  | 'EMAIL' 
-  | 'PHONE' 
-  | 'URL'
-  | 'CURRENCY'
-  | 'PERCENTAGE'
-  | 'UNIT_MEASURE'
-  | 'ORDNUNGSZAHL'
-  | 'IBAN'
-  | 'BIC'
-  | 'COLOR_HEX'
-  | 'JSON';
+export type FieldType = import('../config/sqlTypes').CatalogType | 'ID';
 
 export interface SequenceConfig {
   enabled: boolean;
@@ -66,6 +36,9 @@ export interface Field {
   length?: number;
   precision?: number;
   scale?: number;
+  unsigned?: boolean;
+  maxLength?: boolean;
+  timePrecision?: number;
   displayFormat?: string;
   enumValues?: string[];
   rendererType?: 'text' | 'markdown' | 'progress' | 'status_pill' | 'avatar' | 'currency' | 'date';
@@ -117,6 +90,7 @@ export interface ApiConfig {
 }
 
 export interface Table {
+  sqliteStrict?: boolean;
   id: string;
   name: string;
   description?: string;

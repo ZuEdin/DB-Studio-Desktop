@@ -1,21 +1,29 @@
+import { TypeOptions } from '../TypeOptions';
+import { canUseMax, isInteger, sqlType, timePrecision, typeHint } from '../../../../config/sqlTypes';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldType } from '../../../../types';
 import { DATA_TYPES } from '../../../../config/dataTypes';
 
 interface GeneralPropertyTabProps {
+  db: string;
+  strict?: boolean;
   field: Field;
   isReadOnly: boolean;
   onUpdate: (updates: Partial<Field>) => void;
 }
 
 export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
-  field,
+  db, strict, field,
   isReadOnly,
   onUpdate,
 }) => {
   const { t } = useTranslation();
   const typeConfig = DATA_TYPES[field.type];
+  const hint = typeHint(field.type,db);
+  let declaration = '', problem = '';
+  try { declaration = sqlType(field,db,strict); }
+  catch (error) { problem = (error as Error).message; }
 
   return (
     <div className="p-4 space-y-4 text-xs">
@@ -41,23 +49,36 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
             onChange={(e) => onUpdate({ type: e.target.value as FieldType })}
             className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:ring-1 focus:ring-blue-500"
           >
-            {Object.entries(DATA_TYPES).map(([key, config]) => (
-              <option key={key} value={key}>
-                {config.label}
-              </option>
-            ))}
+            <TypeOptions db={db} strict={strict} current={field.type} />
           </select>
         </div>
       </div>
 
-      {/* Field Length / Precision */}
+      <div className="flex flex-wrap gap-3 items-center">
+        {problem ? <span role="alert" className="text-red-700">{problem}</span> :
+          <code className="rounded bg-slate-100 px-2 py-1 text-slate-800 break-all">{declaration}</code>}
+        {hint && <span className="text-slate-600">{hint}</span>}
+        {((db === 'MySQL' && isInteger(field.type)) || field.unsigned) &&
+          <label><input type="checkbox" disabled={isReadOnly} checked={!!field.unsigned}
+            onChange={e => onUpdate({ unsigned:e.target.checked })} /> UNSIGNED</label>}
+        {(canUseMax(field.type,db) || field.maxLength) &&
+          <label><input type="checkbox" disabled={isReadOnly} checked={!!field.maxLength}
+            onChange={e => onUpdate({ maxLength:e.target.checked })} /> MAX</label>}
+        {timePrecision(field.type,db) &&
+          <label>Sekundenbruchteile <input className="w-16 border rounded p-1" type="number" min={0} max={db === 'MySQL' ? 6 : 7}
+            disabled={isReadOnly} value={field.timePrecision ?? ''} placeholder="Auto"
+            onChange={e => onUpdate({timePrecision: e.target.value === '' ? undefined : e.target.valueAsNumber})}/></label>}
+        {field.type === 'FLOAT' && <label>Binärpräzision <input className="w-16 border rounded p-1" type="number" min={1} max={53}
+          disabled={isReadOnly} value={field.precision ?? ''} placeholder="Auto"
+          onChange={e => onUpdate({precision: e.target.value === '' ? undefined : e.target.valueAsNumber})}/></label>}
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {typeConfig?.hasLength && (
+        {!field.maxLength && (typeConfig?.hasLength || (db === 'MySQL' && field.type === 'BIT')) && (
           <div>
             <label className="font-bold text-slate-700 block mb-1">{t('tables.field_props.field_length')}</label>
             <input
               type="number"
-              value={field.length ?? typeConfig.defaultLength ?? 255}
+              value={field.length ?? typeConfig.defaultLength ?? 1}
               disabled={isReadOnly}
               onChange={(e) => onUpdate({ length: parseInt(e.target.value, 10) || undefined })}
               className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white"
@@ -83,7 +104,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
                 type="number"
                 value={field.scale ?? typeConfig.defaultScale ?? 2}
                 disabled={isReadOnly}
-                onChange={(e) => onUpdate({ scale: parseInt(e.target.value, 10) || undefined })}
+                onChange={(e) => onUpdate({ scale: e.target.value === '' ? undefined : e.target.valueAsNumber })}
                 className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white"
               />
             </div>
@@ -98,7 +119,7 @@ export const GeneralPropertyTab: React.FC<GeneralPropertyTabProps> = ({
           <input
             type="text"
             value={field.defaultValue || ''}
-            disabled={isReadOnly || field.isAutoIncrement}
+            disabled={isReadOnly || field.isAutoIncrement || field.type === 'ROWVERSION'}
             onChange={(e) => onUpdate({ defaultValue: e.target.value })}
             placeholder={t('tables.field_props.default_placeholder')}
             className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white"

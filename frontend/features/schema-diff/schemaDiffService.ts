@@ -1,3 +1,4 @@
+import { tableSuffix } from '../../utils/generators/sqlColumns';
 import { Table, DbType, Field } from '../../types/index';
 import { resolveType, quoteIdentifier } from '../../utils/generators/common';
 import { SchemaDiffChange, PreFlightReport, GeneratedMigrations, RiskLevel } from './schemaDiffTypes';
@@ -30,11 +31,11 @@ export const computeSchemaDiff = (currentTables: Table[], snapshotTables: Table[
       });
 
       const fieldsDef = buildTableFieldsDef(curr, dbType);
-      upSql += `-- Create Table ${curr.name}\nCREATE TABLE ${tableName} (${fieldsDef});\n\n`;
+      upSql += `-- Create Table ${curr.name}\nCREATE TABLE ${tableName} (${fieldsDef})${tableSuffix(curr,dbType)};\n\n`;
       downSql += `-- Drop Table ${curr.name}\nDROP TABLE IF EXISTS ${tableName};\n\n`;
     } else {
       // 2. Check Fields in Existing Table
-      let tableNeedsRebuildForSqlite = false;
+      let tableNeedsRebuildForSqlite = !!curr.sqliteStrict !== !!prev.sqliteStrict;
       const tableChanges: SchemaDiffChange[] = [];
 
       curr.fields.forEach(currField => {
@@ -67,7 +68,7 @@ export const computeSchemaDiff = (currentTables: Table[], snapshotTables: Table[
           downSql += `ALTER TABLE ${tableName} DROP COLUMN ${fieldName};\n`;
         } else {
           // Column Type or Nullability Change
-          if (currField.type !== prevField.type || currField.length !== prevField.length || currField.allowNull !== prevField.allowNull) {
+          if (fieldType !== mapTypeToSql(prevField, dbType) || currField.allowNull !== prevField.allowNull) {
             const isNarrowing = (prevField.type === 'TEXT' || prevField.type === 'VARCHAR') && (currField.type === 'VARCHAR' && (currField.length || 0) < (prevField.length || 255));
             const risk: RiskLevel = isNarrowing ? 'warning' : 'warning';
 
@@ -161,7 +162,7 @@ export const computeSchemaDiff = (currentTables: Table[], snapshotTables: Table[
 
       upSql += `DROP TABLE IF EXISTS ${tableName};\n`;
       const fieldsDef = buildTableFieldsDef(prev, dbType);
-      downSql += `CREATE TABLE ${tableName} (${fieldsDef});\n`;
+      downSql += `CREATE TABLE ${tableName} (${fieldsDef})${tableSuffix(prev,dbType)};\n`;
     }
   });
 
