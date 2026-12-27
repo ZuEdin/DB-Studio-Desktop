@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ZuEdin/DB-Studio-Desktop/docs/schemas/dbsp-project.schema.json",
+  "title": "DB Studio Pro Project (.dbsp)",
+  "description": "Kanonisches Datenmodell- und Layout-Schema für DB Studio Pro 2.5.0 Projektdateien.",
+  "type": "object",
+  "required": ["id", "name", "data"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "lastModified": { "type": "number" },
+    "isCloud": { "type": "boolean" },
+    "data": {
+      "type": "object",
+      "required": ["tables"],
+      "properties": {
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "fields"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["id", "name", "type"],
+                  "properties": {
+                    "id": { "type": "string", "minLength": 1 },
+                    "name": { "type": "string", "minLength": 1 },
+                    "type": { "type": "string", "minLength": 1 },
+                    "isPrimaryKey": { "type": "boolean" },
+                    "isAutoIncrement": { "type": "boolean" },
+                    "allowNull": { "type": "boolean" },
+                    "length": { "type": "integer", "minimum": 1 },
+                    "precision": { "type": "integer", "minimum": 1 },
+                    "scale": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              },
+              "data": {
+                "type": "array",
+                "items": { "type": "object" }
+              }
+            }
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "fromTableId", "fromFieldId", "toTableId", "toFieldId"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "fromTableId": { "type": "string", "minLength": 1 },
+              "fromFieldId": { "type": "string", "minLength": 1 },
+              "toTableId": { "type": "string", "minLength": 1 },
+              "toFieldId": { "type": "string", "minLength": 1 },
+              "type": { "type": "string" },
+              "onDelete": { "type": "string", "enum": ["CASCADE", "SET NULL", "NO ACTION", "RESTRICT"] },
+              "onUpdate": { "type": "string", "enum": ["CASCADE", "SET NULL", "NO ACTION", "RESTRICT"] }
+            }
+          }
+        },
+        "queries": { "type": "array" },
+        "forms": { "type": "array" },
+        "reports": { "type": "array" },
+        "layout": { "type": "array" },
+        "tableGroups": { "type": "array" },
+        "backendConfig": {
+          "type": "object",
+          "properties": {
+            "projectName": { "type": "string", "minLength": 1 },
+            "language": { "type": "string" },
+            "dbType": { "type": "string" },
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "frontendFramework": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

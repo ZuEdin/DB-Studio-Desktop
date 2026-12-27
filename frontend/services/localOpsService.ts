@@ -685,12 +685,14 @@ export async function writeZipBundle(
 export async function writeGeneratedProjectTree(
   targetDir: string,
   entries: ZipEntryInput[],
-  allowOverwrite = false
+  allowOverwrite = false,
+  protectCustomFiles = false
 ): Promise<ZipBundleResult> {
   return invokeIpc<ZipBundleResult>('write_generated_project_tree', {
     targetDir,
     entries,
     allowOverwrite,
+    protectCustomFiles,
   });
 }
 
