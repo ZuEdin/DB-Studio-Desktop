@@ -133,7 +133,7 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       });
       if (signal.aborted || !selected || typeof selected !== 'string') return;
       setLockConflict(null);
-      const result = await AccessMdbParser.inspectViaNativeOledb(selected, password || undefined);
+      const result = await AccessMdbParser.inspectViaNativeOledb(selected, password || undefined, signal);
       if (signal.aborted) return;
       setPassword('');
       setMeta(result);
@@ -365,6 +365,17 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
             {!!meta?.queries.length && <details>
               <summary className="cursor-pointer text-amber-300">{meta.queries.length} Access-Abfragen manuell prüfen. Sie werden nicht automatisch übernommen.</summary>
               {meta.queries.map(q => <div key={q.name}><strong>{q.name}</strong><pre className="whitespace-pre-wrap">{q.sql || 'Original-SQL nicht verfügbar'}</pre></div>)}
+            </details>}
+            {review && (review.forms.length > 0 || review.reports.length > 0 || (meta?.macros?.length ?? 0) > 0 || (meta?.vbaModules?.length ?? 0) > 0) && <details>
+              <summary className="cursor-pointer text-amber-300">
+                Weitere Access-Objekte: {review.forms.length} Formulare, {review.reports.length} Berichte, {meta?.macros?.length ?? 0} Makros, {meta?.vbaModules?.length ?? 0} VBA-Module
+              </summary>
+              <div className="mt-1 space-y-0.5 pl-2">
+                {review.forms.map(f => <div key={`f-${f.name}`}>Formular <strong>{f.name}</strong>: {f.status}</div>)}
+                {review.reports.map(r => <div key={`r-${r.name}`}>Bericht <strong>{r.name}</strong>: {r.status}</div>)}
+                {(meta?.macros ?? []).map(m => <div key={`m-${m.name}`}>Makro <strong>{m.name}</strong>: nicht unterstützt</div>)}
+                {(meta?.vbaModules ?? []).map(v => <div key={`v-${v.name}`}>VBA-Modul <strong>{v.name}</strong>: nicht unterstützt</div>)}
+              </div>
             </details>}
           </div>}
           {step === 1 && (

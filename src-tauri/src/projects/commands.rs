@@ -329,4 +329,51 @@ mod save_tests {
     println!("32 x 1 MiB, save time and project bytes read: scan {old:?}, indexed {new:?}");
     assert!(new.1 * 15 < old.1);
   }
+
+  #[cfg(windows)]
+  #[test]
+  fn write_failure_on_locked_windows_project_preserves_original_and_cleans_temp() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    let original_project = json!({
+      "id": "club-c4",
+      "name": "Club",
+      "data": {
+        "tables": [{"id": "t1", "name": "Old", "fields": [{"name": "ID", "type": "INTEGER"}], "data": [{"ID": 1}]}]
+      }
+    });
+    save_in_dir(dir, &original_project).unwrap();
+    let target = dir.join("Club.dbsp");
+    let before_bytes = fs::read(&target).unwrap();
+
+    let updated_project = json!({
+      "id": "club-c4",
+      "name": "Club",
+      "data": {
+        "tables": [
+          {"id": "t1", "name": "Old", "fields": [{"name": "ID", "type": "INTEGER"}], "data": [{"ID": 1}]},
+          {"id": "t2", "name": "Members501", "fields": [{"name": "ID", "type": "INTEGER"}], "data": [{"ID": 2}]}
+        ]
+      }
+    });
+
+    // Mark the real Windows target file read-only so atomic rename fails with OS error 5
+    let mut perms = fs::metadata(&target).unwrap().permissions();
+    perms.set_readonly(true);
+    fs::set_permissions(&target, perms).unwrap();
+
+    let err = save_in_dir(dir, &updated_project).unwrap_err();
+    assert!(err.contains("Atomares Umbenennen fehlgeschlagen") || err.contains("Temporäre Datei"));
+
+    let mut restore_perms = fs::metadata(&target).unwrap().permissions();
+    restore_perms.set_readonly(false);
+    fs::set_permissions(&target, restore_perms).unwrap();
+
+    let entries: Vec<String> = fs::read_dir(dir)
+      .unwrap()
+      .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+      .collect();
+    assert_eq!(entries, vec!["Club.dbsp".to_string()]);
+    assert_eq!(fs::read(&target).unwrap(), before_bytes);
+  }
 }

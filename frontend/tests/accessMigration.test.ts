@@ -4,9 +4,12 @@ import { expect, it, vi } from 'vitest';
 import initSqlJs from 'sql.js';
 import { AccessMdbParser as parser, type AccessDatabaseMetadata } from '../features/access-migration/services/accessMdbParser';
 import { accessReview } from '../features/access-migration/services/accessReview';
-import { accessInspectNativeOledb } from '../services/nativeDbService';
+import { accessCancelNativeOledb, accessInspectNativeOledb } from '../services/nativeDbService';
 
-vi.mock('../services/nativeDbService', () => ({ accessInspectNativeOledb: vi.fn() }));
+vi.mock('../services/nativeDbService', () => ({
+  accessInspectNativeOledb: vi.fn(),
+  accessCancelNativeOledb: vi.fn().mockResolvedValue(true),
+}));
 
 const folder = process.env.ACCESS_FIXTURES;
 const counts = [0, 499, 500, 501, 10001];
@@ -136,4 +139,101 @@ it('terminates the parser on cancellation and ignores pending data', async () =>
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
     expect(stop).toHaveBeenCalledOnce();
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('A4: aborts native OLEDB read and requests backend process termination', async () => {
+  vi.mocked(accessCancelNativeOledb).mockClear();
+  let capturedReqId: string | undefined;
+  vi.mocked(accessInspectNativeOledb).mockImplementationOnce((_path, _pwd, reqId) => {
+    capturedReqId = reqId;
+    return new Promise(() => {});
+  });
+  const controller = new AbortController();
+  const pending = parser.inspectViaNativeOledb('C:\\slow.accdb', undefined, controller.signal);
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  expect(capturedReqId).toBeTruthy();
+  expect(accessCancelNativeOledb).toHaveBeenCalledWith(capturedReqId);
+});
+
+it('A3: rejects when a single table fails to read inside an otherwise valid catalog', async () => {
+  vi.mocked(accessInspectNativeOledb).mockRejectedValueOnce(
+    new Error('Tabelle BrokenTable (Soll 12, Ist 0): Ungültiger Spaltendatentyp')
+  );
+  await expect(parser.inspectViaNativeOledb('mixed.accdb')).rejects.toThrow(/BrokenTable.*Soll 12, Ist 0/);
+});
+
+it('B1: preserves pure DATE, pure TIME and unformatted midnight timestamps cleanly', async () => {
+  vi.mocked(accessInspectNativeOledb).mockResolvedValueOnce({
+    tables: [{
+      name: 'Schedule',
+      rowCount: 2,
+      columns: [
+        { name: 'ID', dataType: 'Int32', isPrimaryKey: true },
+        { name: 'BirthDate', dataType: 'Date' },
+        { name: 'ShiftTime', dataType: 'Time' },
+        { name: 'RawStamp', dataType: 'DateTime' },
+      ],
+      rows: [
+        { ID: 1, BirthDate: '2026-03-29', ShiftTime: '14:35:42', RawStamp: '2026-03-29 00:00:00' },
+        { ID: 2, BirthDate: '2026-10-25', ShiftTime: '00:05:09', RawStamp: '2026-12-26 14:35:42' },
+      ],
+    }],
+    warnings: ['Datum/Mitternacht ohne Formatmetadaten (Schedule.RawStamp): Werte um 00:00:00 wurden verlustfrei als Zeitstempel erhalten.'],
+  });
+  const meta = await parser.inspectViaNativeOledb('dates.accdb');
+  expect(meta.tables[0].columns.map(c => c.mappedType)).toEqual(['INTEGER', 'DATE', 'TIME', 'DATETIME']);
+  const SQL = await initSqlJs();
+  const db = new SQL.Database(await parser.exportToSqliteWasm(meta));
+  try {
+    expect(db.exec('SELECT BirthDate, ShiftTime, RawStamp FROM Schedule ORDER BY ID')[0].values).toEqual([
+      ['2026-03-29', '14:35:42', '2026-03-29 00:00:00'],
+      ['2026-10-25', '00:05:09', '2026-12-26 14:35:42'],
+    ]);
+  } finally { db.close(); }
+});
+
+it('C2: classifies forms, reports, macros and VBA modules separately in review and conversion', async () => {
+  vi.mocked(accessInspectNativeOledb).mockResolvedValueOnce({
+    tables: [{
+      name: 'Orders',
+      rowCount: 1,
+      columns: [{ name: 'OrderID', dataType: 'Int32', isPrimaryKey: true }],
+      rows: [{ OrderID: 1 }],
+    }],
+    queries: [{ id: 'qry_large', name: 'LargeOrders', sql: 'SELECT * FROM Orders' }],
+    forms: [
+      { id: 'frm_orders', name: 'frmOrders', sourceTable: 'Orders', controls: [{ name: 'txtId', controlType: 109, x: 10, y: 10, width: 100, height: 24, controlSource: 'OrderID' }] },
+      { id: 'frm_start', name: 'frmSwitchboard', sourceTable: undefined },
+    ],
+    reports: [
+      { id: 'rpt_orders', name: 'rptOrders', sourceTable: 'Orders' },
+      { id: 'rpt_custom', name: 'rptSummary', sourceTable: undefined },
+    ],
+    macros: [{ id: 'mcr_auto', name: 'AutoExec' }],
+    vbaModules: [{ id: 'vba_billing', name: 'modBilling' }],
+  });
+  const meta = await parser.inspectViaNativeOledb('objects.accdb');
+  const dbsp = parser.convertToDBSP(meta);
+  expect(dbsp.queries).toEqual([]);
+  expect(dbsp.forms.map(f => f.name)).toEqual(['frmOrders']);
+  expect(dbsp.reports.map(r => r.name)).toEqual(['rptOrders']);
+
+  const reviewProject = accessReview(meta, ['Orders'], { target: 'Projekt', counts: { Orders: { written: 1, reopened: 1 } } });
+  expect(reviewProject.forms).toEqual([
+    { name: 'frmOrders', sourceTable: 'Orders', status: 'teilweise übernommen' },
+    { name: 'frmSwitchboard', sourceTable: null, status: 'nicht unterstützt' },
+  ]);
+  expect(reviewProject.reports).toEqual([
+    { name: 'rptOrders', sourceTable: 'Orders', status: 'teilweise übernommen' },
+    { name: 'rptSummary', sourceTable: null, status: 'nicht unterstützt' },
+  ]);
+  expect(reviewProject.macros).toEqual([{ name: 'AutoExec', status: 'nicht unterstützt' }]);
+  expect(reviewProject.vba).toEqual([{ name: 'modBilling', status: 'nicht unterstützt' }]);
+  expect(reviewProject.objectSummary).toEqual({
+    forms: { total: 2, partiallyImported: 1, unsupported: 1 },
+    reports: { total: 2, partiallyImported: 1, unsupported: 1 },
+    macros: { total: 1, unsupported: 1, status: 'nicht unterstützt' },
+    vba: { total: 1, unsupported: 1, status: 'nicht unterstützt' },
+  });
 });

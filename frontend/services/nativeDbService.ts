@@ -43,7 +43,8 @@ export async function sqliteExecuteQuery(
 
 export async function accessInspectNativeOledb(
   filePath: string,
-  password?: string
+  password?: string,
+  requestId?: string
 ): Promise<any> {
   if (!isTauriRuntime()) {
     throw new Error('Nativer ACE/OLEDB-Zugriff ist nur in der Tauri Desktop-App verfügbar.');
@@ -51,8 +52,16 @@ export async function accessInspectNativeOledb(
   const bytes = await invokeIpc<ArrayBuffer>('access_inspect_native_oledb', {
     filePath,
     password: password || null,
+    requestId: requestId || null,
   });
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+}
+
+export async function accessCancelNativeOledb(requestId?: string): Promise<boolean> {
+  if (!isTauriRuntime()) return false;
+  return invokeIpc<boolean>('access_cancel_native_oledb', {
+    requestId: requestId || null,
+  });
 }
 
 export interface SqlitePageResult {

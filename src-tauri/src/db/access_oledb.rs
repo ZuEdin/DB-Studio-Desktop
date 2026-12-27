@@ -1,52 +1,315 @@
 use std::path::Path;
 use std::process::Command;
 
+#[cfg(target_os = "windows")]
+struct ActiveOledbState {
+  pids: std::collections::HashMap<String, u32>,
+  cancelled: std::collections::HashSet<String>,
+}
+
+#[cfg(target_os = "windows")]
+static ACTIVE_OLEDB: std::sync::LazyLock<std::sync::Mutex<ActiveOledbState>> =
+  std::sync::LazyLock::new(|| {
+    std::sync::Mutex::new(ActiveOledbState {
+      pids: std::collections::HashMap::new(),
+      cancelled: std::collections::HashSet::new(),
+    })
+  });
+
+#[cfg(target_os = "windows")]
+fn kill_process_tree(pid: u32) {
+  use std::os::windows::process::CommandExt;
+  let _ = Command::new("taskkill")
+    .creation_flags(0x08000000) // CREATE_NO_WINDOW
+    .args(["/PID", &pid.to_string(), "/T", "/F"])
+    .output();
+}
+
+#[cfg(target_os = "windows")]
+pub fn cancel_native_oledb_request(request_id: Option<&str>) -> bool {
+  let pids_to_kill: Vec<u32> = {
+    let mut state = ACTIVE_OLEDB.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(req_id) = request_id {
+      state.cancelled.insert(req_id.to_owned());
+      state.pids.remove(req_id).into_iter().collect()
+    } else {
+      for key in state.pids.keys().cloned().collect::<Vec<_>>() {
+        state.cancelled.insert(key);
+      }
+      state.pids.drain().map(|(_, pid)| pid).collect()
+    }
+  };
+  let killed = !pids_to_kill.is_empty();
+  for pid in pids_to_kill {
+    kill_process_tree(pid);
+  }
+  killed || request_id.is_some()
+}
+
+#[cfg(target_os = "windows")]
+fn run_cancelable_powershell(
+  script: &str,
+  envs: &[(&str, &str)],
+  request_id: Option<&str>,
+) -> Result<Vec<u8>, String> {
+  use std::io::Read;
+  use std::os::windows::process::CommandExt;
+  use std::process::Stdio;
+
+  let req_key = request_id.map(str::to_owned);
+  if let Some(ref key) = req_key {
+    let mut state = ACTIVE_OLEDB.lock().unwrap_or_else(|e| e.into_inner());
+    if state.cancelled.remove(key) {
+      return Err("Access-Import wurde abgebrochen.".to_string());
+    }
+  }
+
+  let mut cmd = Command::new("powershell");
+  cmd
+    .creation_flags(0x08000000) // CREATE_NO_WINDOW
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped())
+    .args(["-NoProfile", "-NonInteractive", "-Command", script]);
+  for (k, v) in envs {
+    cmd.env(k, v);
+  }
+
+  let mut child = cmd
+    .spawn()
+    .map_err(|e| format!("PowerShell-OLEDB-Aufruf fehlgeschlagen: {e}"))?;
+  let pid = child.id();
+
+  if let Some(ref key) = req_key {
+    let already_cancelled = {
+      let mut state = ACTIVE_OLEDB.lock().unwrap_or_else(|e| e.into_inner());
+      if state.cancelled.contains(key) {
+        true
+      } else {
+        state.pids.insert(key.clone(), pid);
+        false
+      }
+    };
+    if already_cancelled {
+      kill_process_tree(pid);
+    }
+  }
+
+  let mut stdout_pipe = child.stdout.take();
+  let mut stderr_pipe = child.stderr.take();
+
+  let out_handle = std::thread::spawn(move || {
+    let mut buf = Vec::new();
+    if let Some(ref mut pipe) = stdout_pipe {
+      let _ = pipe.read_to_end(&mut buf);
+    }
+    buf
+  });
+  let err_handle = std::thread::spawn(move || {
+    let mut buf = Vec::new();
+    if let Some(ref mut pipe) = stderr_pipe {
+      let _ = pipe.read_to_end(&mut buf);
+    }
+    buf
+  });
+
+  let status = child
+    .wait()
+    .map_err(|e| format!("PowerShell-OLEDB-Warten fehlgeschlagen: {e}"))?;
+  let stdout = out_handle.join().unwrap_or_default();
+  let stderr = err_handle.join().unwrap_or_default();
+
+  let was_cancelled = if let Some(ref key) = req_key {
+    let mut state = ACTIVE_OLEDB.lock().unwrap_or_else(|e| e.into_inner());
+    state.pids.remove(key);
+    state.cancelled.remove(key)
+  } else {
+    false
+  };
+
+  if was_cancelled {
+    return Err("Access-Import wurde abgebrochen.".to_string());
+  }
+
+  if !status.success() {
+    let err = String::from_utf8_lossy(&stderr).trim().to_string();
+    return Err(if err.is_empty() {
+      "Unbekannter OLEDB-Fehler".to_string()
+    } else {
+      err
+    });
+  }
+
+  Ok(stdout)
+}
+
 #[tauri::command(async)]
 pub fn access_inspect_native_oledb(
   file_path: String,
   password: Option<String>,
+  request_id: Option<String>,
 ) -> Result<tauri::ipc::Response, String> {
-  read_access(&file_path, password).map(tauri::ipc::Response::new)
+  read_access(&file_path, password, request_id.as_deref()).map(tauri::ipc::Response::new)
 }
 
-fn read_access(file_path: &str, password: Option<String>) -> Result<Vec<u8>, String> {
+#[tauri::command]
+pub fn access_cancel_native_oledb(request_id: Option<String>) -> Result<bool, String> {
+  #[cfg(target_os = "windows")]
+  {
+    Ok(cancel_native_oledb_request(request_id.as_deref()))
+  }
+  #[cfg(not(target_os = "windows"))]
+  {
+    let _ = request_id;
+    Ok(false)
+  }
+}
+
+fn read_access(
+  file_path: &str,
+  password: Option<String>,
+  request_id: Option<&str>,
+) -> Result<Vec<u8>, String> {
   if !Path::new(&file_path).exists() {
     return Err(format!("Access-Datei nicht gefunden: {file_path}"));
   }
 
   #[cfg(not(target_os = "windows"))]
   {
-    let _ = password;
+    let _ = (password, request_id);
     return Err("Nativer ACE/OLEDB-Treiber ist nur unter Windows verfügbar. Bitte Browser-WASM-Engine nutzen.".to_string());
   }
 
   #[cfg(target_os = "windows")]
   {
-    use std::os::windows::process::CommandExt;
     std::fs::File::open(file_path).map_err(|err| match err.raw_os_error() {
       Some(32 | 33) => "Access-Datei ist exklusiv gesperrt. Bitte in Access schließen und erneut versuchen.".to_owned(),
       _ => format!("Kein Lesezugriff auf die Access-Datei: {err}"),
     })?;
-    let output = Command::new("powershell")
-      .creation_flags(0x08000000) // CREATE_NO_WINDOW
-      .env("DBSTUDIO_ACCESS_FILE", file_path)
-      .env("DBSTUDIO_ACCESS_PASSWORD", password.unwrap_or_default())
-      .args(["-NoProfile", "-NonInteractive", "-Command", include_str!("access_inspect.ps1")])
-      .output()
-      .map_err(|e| format!("PowerShell-OLEDB-Aufruf fehlgeschlagen: {e}"))?;
-
-    if !output.status.success() {
-      let err = String::from_utf8_lossy(&output.stderr).trim().to_string();
-      return Err(if err.is_empty() {
-        "Unbekannter OLEDB-Fehler".to_string()
-      } else {
-        err
-      });
-    }
-
+    let pwd = password.unwrap_or_default();
     // Send UTF-8 bytes directly. The WebView decodes JSON once, without a Rust object tree.
-    Ok(output.stdout)
+    run_cancelable_powershell(
+      include_str!("access_inspect.ps1"),
+      &[
+        ("DBSTUDIO_ACCESS_FILE", file_path),
+        ("DBSTUDIO_ACCESS_PASSWORD", &pwd),
+      ],
+      request_id,
+    )
   }
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn cancel_native_oledb_terminates_running_process() {
+  let req_id = format!("test-cancel-{}", std::process::id());
+  let req_clone = req_id.clone();
+  let started = std::time::Instant::now();
+  let handle = std::thread::spawn(move || {
+    run_cancelable_powershell("Start-Sleep -Seconds 30; Write-Output 'done'", &[], Some(&req_clone))
+  });
+
+  // Wait until the PowerShell process is registered
+  for _ in 0..100 {
+    let registered = {
+      let state = ACTIVE_OLEDB.lock().unwrap_or_else(|e| e.into_inner());
+      state.pids.contains_key(&req_id)
+    };
+    if registered {
+      break;
+    }
+    std::thread::sleep(std::time::Duration::from_millis(50));
+  }
+
+  assert!(cancel_native_oledb_request(Some(&req_id)));
+  let result = handle.join().unwrap();
+  assert!(result.is_err());
+  assert!(result.unwrap_err().contains("abgebrochen"));
+  assert!(started.elapsed() < std::time::Duration::from_secs(10));
+
+  let state = ACTIVE_OLEDB.lock().unwrap_or_else(|e| e.into_inner());
+  assert!(!state.pids.contains_key(&req_id));
+  assert!(!state.cancelled.contains(&req_id));
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn access_p0_edge_cases_unreadable_table_and_pure_date_format() {
+  let tmp = tempfile::tempdir().unwrap();
+  let dir = tmp.path();
+  let link_target = dir.join("LinkTarget.mdb");
+  let unreadable = dir.join("UnreadableTable.mdb");
+  let date_file = dir.join("DateFormats.mdb");
+  let setup_ps = format!(
+    r#"
+$ErrorActionPreference = 'Stop'
+$engine = New-Object -ComObject DAO.DBEngine.120
+$dbTarget = $engine.CreateDatabase('{}', ';LANGID=0x0409;CP=1252;COUNTRY=0', 64)
+try {{
+  $dbTarget.Execute('CREATE TABLE MissingSource (ID LONG PRIMARY KEY)')
+}} finally {{ $dbTarget.Close() }}
+
+$db1 = $engine.CreateDatabase('{}', ';LANGID=0x0409;CP=1252;COUNTRY=0', 64)
+try {{
+  $db1.Execute('CREATE TABLE ValidData (ID LONG PRIMARY KEY, Title TEXT(50))')
+  $db1.Execute("INSERT INTO ValidData VALUES (1, 'Eins')")
+  $db1.Execute("INSERT INTO ValidData VALUES (2, 'Zwei')")
+  $td = $db1.CreateTableDef('BrokenLink')
+  $td.Connect = ';DATABASE={}'
+  $td.SourceTableName = 'MissingSource'
+  $db1.TableDefs.Append($td)
+}} finally {{ $db1.Close() }}
+Remove-Item -LiteralPath '{}' -Force
+
+$db2 = $engine.CreateDatabase('{}', ';LANGID=0x0409;CP=1252;COUNTRY=0', 64)
+try {{
+  $db2.Execute('CREATE TABLE DateSamples (ID LONG PRIMARY KEY, BirthDate DATETIME, ShiftTime DATETIME, RawStamp DATETIME)')
+  $td2 = $db2.TableDefs.Item('DateSamples')
+  $fDate = $td2.Fields.Item('BirthDate')
+  $fDate.Properties.Append($fDate.CreateProperty('Format', 10, 'Short Date'))
+  $fTime = $td2.Fields.Item('ShiftTime')
+  $fTime.Properties.Append($fTime.CreateProperty('Format', 10, 'Long Time'))
+  $db2.Execute('INSERT INTO DateSamples VALUES (1, #03/29/2026#, #14:35:42#, #03/29/2026 00:00:00#)')
+  $db2.Execute('INSERT INTO DateSamples VALUES (2, #10/25/2026#, #00:05:09#, #12/26/2026 14:35:42#)')
+}} finally {{ $db2.Close() }}
+"#,
+    link_target.to_string_lossy().replace('\'', "''"),
+    unreadable.to_string_lossy().replace('\'', "''"),
+    link_target.to_string_lossy().replace('\'', "''"),
+    link_target.to_string_lossy().replace('\'', "''"),
+    date_file.to_string_lossy().replace('\'', "''")
+  );
+  let setup_res = run_cancelable_powershell(&setup_ps, &[], None);
+  if let Err(err) = setup_res {
+    if err.contains("DAO.DBEngine.120") || err.contains("80040154") {
+      eprintln!("Skipping DAO edge-case test (ACE/DAO 12 not installed): {err}");
+      return;
+    }
+    panic!("DAO fixture creation failed: {err}");
+  }
+
+  // A3: Single unreadable/linked table in an otherwise valid file must fail with table name
+  let original_unreadable = std::fs::read(&unreadable).unwrap();
+  let err = read_access(unreadable.to_str().unwrap(), None, None).unwrap_err();
+  assert!(err.contains("BrokenLink"), "Expected BrokenLink in error, got: {err}");
+  assert_eq!(original_unreadable, std::fs::read(&unreadable).unwrap());
+
+  // B1: Pure Date, pure Time, and unformatted midnight timestamp
+  let bytes = read_access(date_file.to_str().unwrap(), None, None).unwrap();
+  let json: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+  let table = json["tables"].as_array().unwrap().iter().find(|t| t["name"] == "DateSamples").unwrap();
+  let cols = table["columns"].as_array().unwrap();
+  assert_eq!(cols.iter().find(|c| c["name"] == "BirthDate").unwrap()["dataType"], "Date");
+  assert_eq!(cols.iter().find(|c| c["name"] == "ShiftTime").unwrap()["dataType"], "Time");
+  assert_eq!(cols.iter().find(|c| c["name"] == "RawStamp").unwrap()["dataType"], "DateTime");
+  let rows = table["rows"].as_array().unwrap();
+  assert_eq!(rows[0]["BirthDate"], "2026-03-29");
+  assert_eq!(rows[1]["BirthDate"], "2026-10-25");
+  assert_eq!(rows[0]["ShiftTime"], "14:35:42");
+  assert_eq!(rows[1]["ShiftTime"], "00:05:09");
+  assert_eq!(rows[0]["RawStamp"], "2026-03-29 00:00:00");
+  assert_eq!(rows[1]["RawStamp"], "2026-12-26 14:35:42");
+  let warnings = json["warnings"].as_array().unwrap();
+  assert!(warnings.iter().any(|w| w.as_str().unwrap_or("").contains("DateSamples.RawStamp")));
 }
 
 #[cfg(all(test, windows))]
@@ -59,19 +322,19 @@ fn access_fixture_roundtrip() {
   let original = std::fs::read(&protected).unwrap();
   {
     let _locked = std::fs::OpenOptions::new().read(true).share_mode(0).open(&protected).unwrap();
-    assert!(read_access(protected.to_str().unwrap(), None).unwrap_err().contains("gesperrt"));
+    assert!(read_access(protected.to_str().unwrap(), None, None).unwrap_err().contains("gesperrt"));
   }
-  assert!(read_access(protected.to_str().unwrap(), Some("wrong".into())).is_err());
-  assert!(read_access(protected.to_str().unwrap(), Some("fixture".into())).is_ok());
+  assert!(read_access(protected.to_str().unwrap(), Some("wrong".into()), None).is_err());
+  assert!(read_access(protected.to_str().unwrap(), Some("fixture".into()), None).is_ok());
   assert_eq!(original, std::fs::read(&protected).unwrap());
   let corrupt = folder.join("Corrupt.mdb");
   std::fs::write(&corrupt, &original[..80]).unwrap();
-  assert!(read_access(corrupt.to_str().unwrap(), None).is_err());
+  assert!(read_access(corrupt.to_str().unwrap(), None, None).is_err());
   for ext in ["mdb", "accdb"] {
     let path = folder.join(format!("Members.{ext}"));
     let source = std::fs::read(&path).unwrap();
     let start = std::time::Instant::now();
-    let bytes = read_access(path.to_str().unwrap(), None).unwrap();
+    let bytes = read_access(path.to_str().unwrap(), None, None).unwrap();
     println!("{ext} OLEDB: {:?}, {} bytes", start.elapsed(), bytes.len());
     let json: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
     for n in [501, 0, 499, 500, 10001] {

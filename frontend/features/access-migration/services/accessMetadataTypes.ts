@@ -68,6 +68,11 @@ export interface AccessReportMetadata {
   sourceTable?: string;
 }
 
+export interface AccessUnsupportedObjectMetadata {
+  id: string;
+  name: string;
+}
+
 export interface AccessDatabaseMetadata {
   fileName: string;
   fileSize: number;
@@ -81,6 +86,8 @@ export interface AccessDatabaseMetadata {
   queryCount: number;
   formCount: number;
   reportCount: number;
+  macroCount?: number;
+  vbaModuleCount?: number;
   tables: AccessTableDefinition[];
   relationships: {
     name: string;
@@ -94,4 +101,6 @@ export interface AccessDatabaseMetadata {
   queries: AccessQueryMetadata[];
   forms: AccessFormMetadata[];
   reports: AccessReportMetadata[];
+  macros?: AccessUnsupportedObjectMetadata[];
+  vbaModules?: AccessUnsupportedObjectMetadata[];
 }

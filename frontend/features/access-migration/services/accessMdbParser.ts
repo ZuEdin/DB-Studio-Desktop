@@ -12,7 +12,7 @@ import {
 } from './accessMetadataTypes';
 import { convertAccessMetadataToDBSP, exportAccessToSqliteWasm } from './accessDbspConverter';
 import { isTauriRuntime } from '../../../services/tauriIpc';
-import { accessInspectNativeOledb } from '../../../services/nativeDbService';
+import { accessCancelNativeOledb, accessInspectNativeOledb } from '../../../services/nativeDbService';
 
 export type {
   AccessExecutionPath,
@@ -104,9 +104,24 @@ export class AccessMdbParser {
 
   public static async inspectViaNativeOledb(
     filePath: string,
-    password?: string
+    password?: string,
+    signal?: AbortSignal
   ): Promise<AccessDatabaseMetadata> {
-    const raw = await accessInspectNativeOledb(filePath, password);
+    signal?.throwIfAborted();
+    const requestId = signal ? crypto.randomUUID() : undefined;
+    let onAbort: (() => void) | undefined;
+    const raw = await new Promise<any>((resolve, reject) => {
+      if (signal && requestId) {
+        onAbort = () => {
+          void accessCancelNativeOledb(requestId).catch(() => {});
+          reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+        };
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+      accessInspectNativeOledb(filePath, password, requestId).then(resolve, reject);
+    }).finally(() => {
+      if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+    });
     const fileName = filePath.split(/[\\/]/).pop() || 'database.accdb';
     const isAccdb = fileName.toLowerCase().endsWith('.accdb');
 
@@ -150,6 +165,8 @@ export class AccessMdbParser {
     const queries: AccessQueryMetadata[] = Array.isArray(raw?.queries) ? raw.queries : [];
     const forms: AccessFormMetadata[] = Array.isArray(raw?.forms) ? raw.forms : [];
     const reports: AccessReportMetadata[] = Array.isArray(raw?.reports) ? raw.reports : [];
+    const macros = Array.isArray(raw?.macros) ? raw.macros : [];
+    const vbaModules = Array.isArray(raw?.vbaModules) ? raw.vbaModules : [];
 
     return {
       fileName,
@@ -164,11 +181,15 @@ export class AccessMdbParser {
       queryCount: queries.length,
       formCount: forms.length,
       reportCount: reports.length,
+      macroCount: macros.length,
+      vbaModuleCount: vbaModules.length,
       tables,
       relationships,
       queries,
       forms,
       reports,
+      macros,
+      vbaModules,
     };
   }
 

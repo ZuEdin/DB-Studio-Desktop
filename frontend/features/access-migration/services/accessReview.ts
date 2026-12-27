@@ -12,6 +12,10 @@ export function accessReview(meta: AccessDatabaseMetadata, selection: string[], 
     if (!selected.has(source)) return 'Bezugstabelle abgewählt';
     return verified && !failed ? 'teilweise übernommen' : 'manuell prüfen';
   };
+  const forms = meta.forms.map(f => ({ name: f.name, sourceTable: f.sourceTable ?? null, status: partial(f.sourceTable) }));
+  const reports = meta.reports.map(r => ({ name: r.name, sourceTable: r.sourceTable ?? null, status: partial(r.sourceTable) }));
+  const macros = (meta.macros ?? []).map(m => ({ name: m.name, status: 'nicht unterstützt' as const }));
+  const vbaModules = (meta.vbaModules ?? []).map(v => ({ name: v.name, status: 'nicht unterstützt' as const }));
   return {
     engine: meta.engineUsed,
     target: verified?.target ?? null,
@@ -30,8 +34,23 @@ export function accessReview(meta: AccessDatabaseMetadata, selection: string[], 
     })),
     // Exclude SQL literals, control contents, file paths, passwords and row data.
     queries: meta.queries.map(q => ({ name: q.name, sqlAvailable: Boolean(q.sql?.trim()), status: 'manuell prüfen' })),
-    forms: meta.forms.map(f => ({ name: f.name, status: partial(f.sourceTable) })),
-    reports: meta.reports.map(r => ({ name: r.name, status: partial(r.sourceTable) })),
-    macros: 'nicht unterstützt', vba: 'nicht unterstützt',
+    forms,
+    reports,
+    macros: macros.length ? macros : 'nicht unterstützt',
+    vba: vbaModules.length ? vbaModules : 'nicht unterstützt',
+    objectSummary: {
+      forms: {
+        total: forms.length,
+        partiallyImported: forms.filter(f => f.status === 'teilweise übernommen').length,
+        unsupported: forms.filter(f => f.status === 'nicht unterstützt').length,
+      },
+      reports: {
+        total: reports.length,
+        partiallyImported: reports.filter(r => r.status === 'teilweise übernommen').length,
+        unsupported: reports.filter(r => r.status === 'nicht unterstützt').length,
+      },
+      macros: { total: macros.length, unsupported: macros.length, status: 'nicht unterstützt' as const },
+      vba: { total: vbaModules.length, unsupported: vbaModules.length, status: 'nicht unterstützt' as const },
+    },
   };
 }

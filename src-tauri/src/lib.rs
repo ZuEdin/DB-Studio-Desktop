@@ -211,6 +211,7 @@ pub fn run() {
       db::online_drivers::online_db_import_tables,
       db::online_drivers::clear_online_db_pool,
       db::access_oledb::access_inspect_native_oledb,
+      db::access_oledb::access_cancel_native_oledb,
       db::access_oledb::access_export_native_oledb,
       // network
       network::http_ai::execute_native_http_request,

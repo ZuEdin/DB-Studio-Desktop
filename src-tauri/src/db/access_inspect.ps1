@@ -47,6 +47,40 @@ if ($pkSchema) {
   }
 }
 
+# Optional read-only DAO pass to inspect Access column Format metadata (pure DATE vs TIME vs DATETIME)
+$dateKindMap = @{}
+try {
+  $daoEngine = New-Object -ComObject DAO.DBEngine.120
+  $daoConnect = if ($env:DBSTUDIO_ACCESS_PASSWORD) { ";PWD=$($env:DBSTUDIO_ACCESS_PASSWORD)" } else { '' }
+  $daoDb = $daoEngine.OpenDatabase($path, $false, $true, $daoConnect)
+  try {
+    foreach ($td in $daoDb.TableDefs) {
+      $tdName = [string]$td.Name
+      if ($tdName -match '^(MSys|~)') { continue }
+      foreach ($fld in $td.Fields) {
+        if ([int]$fld.Type -ne 8) { continue } # dbDate = 8
+        $fmtVal = ''
+        try { $fmtVal = [string]$fld.Properties.Item('Format').Value } catch {}
+        $fmtTrim = $fmtVal.Trim()
+        if ($fmtTrim) {
+          $lower = $fmtTrim.ToLowerInvariant()
+          if (($lower -in @('short date','medium date','long date','datum, kurz','datum, mittel','datum, lang')) -or
+              (($lower -match '[ymd]') -and ($lower -notmatch '[hs]') -and ($lower -notmatch 'general|standard|time|zeit'))) {
+            $dateKindMap["$tdName`0$($fld.Name)"] = 'Date'
+          } elseif (($lower -in @('short time','medium time','long time','zeit, kurz','zeit, mittel','zeit, lang')) -or
+              (($lower -match '[hs]') -and ($lower -notmatch '[yd]') -and ($lower -notmatch 'general|standard|date|datum'))) {
+            $dateKindMap["$tdName`0$($fld.Name)"] = 'Time'
+          }
+        }
+      }
+    }
+  } finally {
+    $daoDb.Close()
+  }
+} catch {}
+
+$ambiguousMidnightCols = New-Object 'System.Collections.Generic.HashSet[string]'
+
 # Stream rows into the pipe. Only publish stdout if the entire command succeeds.
 $out = New-Object IO.StreamWriter([Console]::OpenStandardOutput(), [Console]::OutputEncoding, 65536)
 $out.Write('{"tables":[')
@@ -70,7 +104,10 @@ foreach ($row in $schemaTables.Rows) {
     $keys = $pkMap[$tName]
     $cols = @(for ($i=0; $i -lt $reader.FieldCount; $i++) {
       $name = $reader.GetName($i)
-      @{ name=$name; dataType=$reader.GetFieldType($i).Name; isPrimaryKey=($keys -contains $name) }
+      $rawDt = $reader.GetFieldType($i).Name
+      $dk = $dateKindMap["$tName`0$name"]
+      $outDt = if ($rawDt -eq 'DateTime' -and $dk) { $dk } else { $rawDt }
+      @{ name=$name; dataType=$outDt; isPrimaryKey=($keys -contains $name) }
     })
     $header = @{name=$tName; columns=$cols; rowCount=$expected}
     if ($keys.Count -eq 1) { $header.primaryKey = $keys[0] }
@@ -82,8 +119,17 @@ foreach ($row in $schemaTables.Rows) {
         $value = $reader.GetValue($i)
         if ($value -is [DBNull]) { $value = $null }
         elseif ($value -is [datetime]) {
-          $fmt = if ($value.Date -eq [datetime]::FromOADate(0)) { 'HH:mm:ss.FFFFFFF' } else { 'yyyy-MM-dd HH:mm:ss.FFFFFFF' }
-          $value = $value.ToString($fmt,$invariant)
+          $dk = $dateKindMap["$tName`0$($cols[$i].name)"]
+          if ($dk -eq 'Date' -and $value.TimeOfDay -eq [TimeSpan]::Zero) {
+            $value = $value.ToString('yyyy-MM-dd',$invariant)
+          } elseif ($dk -eq 'Time' -or $value.Date -eq [datetime]::FromOADate(0)) {
+            $value = $value.ToString('HH:mm:ss.FFFFFFF',$invariant)
+          } else {
+            if (-not $dk -and $value.TimeOfDay -eq [TimeSpan]::Zero) {
+              [void]$ambiguousMidnightCols.Add("$tName.$($cols[$i].name)")
+            }
+            $value = $value.ToString('yyyy-MM-dd HH:mm:ss.FFFFFFF',$invariant)
+          }
         } elseif ($value -is [decimal] -or $value -is [long]) { $value = $value.ToString($invariant) }
         elseif ($value -is [byte[]]) { $value = 'data:application/octet-stream;base64,' + [Convert]::ToBase64String($value) }
         $record[$cols[$i].name] = $value
@@ -159,13 +205,17 @@ if ($procSchema) {
 
 $forms = @()
 $reports = @()
+$macros = @()
+$vbaModules = @()
 $seenForms = @{}
 $seenReports = @{}
+$seenMacros = @{}
+$seenVba = @{}
 
 # Optional: MSysObjects abfragen (falls Lesezugriff erlaubt)
 try {
   $sysCmd = $conn.CreateCommand()
-  $sysCmd.CommandText = "SELECT Name, Type FROM MSysObjects WHERE Type IN (5, -32768, -32764)"
+  $sysCmd.CommandText = "SELECT Name, Type FROM MSysObjects WHERE Type IN (5, -32768, -32764, -32766, -32761)"
   $sysReader = $sysCmd.ExecuteReader()
   while ($sysReader.Read()) {
     $objName = "$($sysReader['Name'])"
@@ -191,6 +241,18 @@ try {
         id = "rpt_$($objName -replace '[^a-zA-Z0-9]', '_')"
         name = $objName
         sourceTable = $null
+      }
+    } elseif ($objType -eq -32766 -and -not $seenMacros.ContainsKey($objName)) {
+      $seenMacros[$objName] = $true
+      $macros += @{
+        id = "mcr_$($objName -replace '[^a-zA-Z0-9]', '_')"
+        name = $objName
+      }
+    } elseif ($objType -eq -32761 -and -not $seenVba.ContainsKey($objName)) {
+      $seenVba[$objName] = $true
+      $vbaModules += @{
+        id = "vba_$($objName -replace '[^a-zA-Z0-9]', '_')"
+        name = $objName
       }
     }
   }
@@ -346,8 +408,35 @@ try {
       }
     }
   }
+
+  foreach ($mcr in $accApp.CurrentProject.AllMacros) {
+    $mn = "$($mcr.Name)"
+    if ($mn -and -not $seenMacros.ContainsKey($mn)) {
+      $seenMacros[$mn] = $true
+      $macros += @{
+        id = "mcr_$($mn -replace '[^a-zA-Z0-9]', '_')"
+        name = $mn
+      }
+    }
+  }
+
+  foreach ($mod in $accApp.CurrentProject.AllModules) {
+    $vn = "$($mod.Name)"
+    if ($vn -and -not $seenVba.ContainsKey($vn)) {
+      $seenVba[$vn] = $true
+      $vbaModules += @{
+        id = "vba_$($vn -replace '[^a-zA-Z0-9]', '_')"
+        name = $vn
+      }
+    }
+  }
 } catch { $warnings.Add('Formularlayout nicht vollstaendig lesbar.') }
 finally { if ($accApp) { $accApp.Quit() } }
+}
+
+if ($ambiguousMidnightCols.Count -gt 0) {
+  $colList = ($ambiguousMidnightCols | Sort-Object) -join ', '
+  $warnings.Add("Datum/Mitternacht ohne Formatmetadaten ($colList): Werte um 00:00:00 wurden verlustfrei als Zeitstempel erhalten.")
 }
 
 $metadata = @{
@@ -357,11 +446,15 @@ $metadata = @{
   queryCount = $queries.Count
   formCount = $forms.Count
   reportCount = $reports.Count
+  macroCount = $macros.Count
+  vbaModuleCount = $vbaModules.Count
   warnings = $warnings.ToArray()
   relationships = $relationships
   queries = $queries
   forms = $forms
   reports = $reports
+  macros = $macros
+  vbaModules = $vbaModules
 }
 $out.Write('],' + ($metadata | ConvertTo-Json -Depth 8 -Compress).Substring(1))
 $out.Flush()

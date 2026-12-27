@@ -49,6 +49,9 @@ export class BrowserAccess {
     const extractedQueries: AccessQueryMetadata[] = [];
     const extractedForms: AccessFormMetadata[] = [];
     const extractedReports: AccessReportMetadata[] = [];
+    const extractedMacros: { id: string; name: string }[] = [];
+    const extractedVbaModules: { id: string; name: string }[] = [];
+    const ambiguousMidnightColumns: string[] = [];
 
     try {
       const reader = new MDBReader(nodeBuffer, { password: password || undefined });
@@ -57,7 +60,11 @@ export class BrowserAccess {
         if (required && required !== password) throw new Error('Passwort fehlt oder ist ungültig.');
       }
       const allTableNames = reader.getTableNames({ normalTables: false, systemTables: true });
-      const names = reader.getTableNames({ normalTables: true, linkedTables: true });
+      const linkedNames = reader.getTableNames({ normalTables: false, linkedTables: true });
+      if (linkedNames.length) {
+        throw new Error(`Tabelle „${linkedNames[0]}“: Verknüpfte Tabelle wird nicht unterstützt.`);
+      }
+      const names = reader.getTableNames({ normalTables: true, linkedTables: false });
       for (const tableName of names) {
         try {
           const mdbTable = reader.getTable(tableName);
@@ -94,7 +101,15 @@ export class BrowserAccess {
                 // mdb-reader encodes Access wall-clock components as UTC. Never shift to the host zone.
                 if (!Number.isFinite(val.getTime())) throw new Error(`Ungültiges Datum: ${col.name}, Zeile ${index+1}`);
                 const stamp = val.toISOString().replace('T', ' ').replace(/(?:\.000)?Z$/, '');
-                rowObj[col.name] = stamp.startsWith('1899-12-30 ') ? stamp.slice(11) : stamp;
+                if (stamp.startsWith('1899-12-30 ')) {
+                  rowObj[col.name] = stamp.slice(11);
+                } else {
+                  rowObj[col.name] = stamp;
+                  if (stamp.endsWith(' 00:00:00')) {
+                    const colKey = `${tableName}.${col.name}`;
+                    if (!ambiguousMidnightColumns.includes(colKey)) ambiguousMidnightColumns.push(colKey);
+                  }
+                }
               } else if (typeof val === 'bigint') {
                 rowObj[col.name] = val.toString();
               } else if (Buffer.isBuffer(val) || val instanceof Uint8Array) {
@@ -161,6 +176,16 @@ export class BrowserAccess {
                 id: `rpt_${objName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
                 name: objName,
               });
+            } else if (type === -32766) {
+              extractedMacros.push({
+                id: `mcr_${objName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
+                name: objName,
+              });
+            } else if (type === -32761) {
+              extractedVbaModules.push({
+                id: `vba_${objName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
+                name: objName,
+              });
             }
           }
         } catch {
@@ -169,6 +194,12 @@ export class BrowserAccess {
       }
     } catch (parseError: any) {
       throw new Error(`Konnte Access-Datenbank nicht einlesen: ${parseError?.message || String(parseError)}`);
+    }
+
+    if (ambiguousMidnightColumns.length > 0) {
+      warnings.push(
+        `Datum/Mitternacht ohne Formatmetadaten (${ambiguousMidnightColumns.join(', ')}): Werte um 00:00:00 wurden verlustfrei als Zeitstempel erhalten.`
+      );
     }
 
     tables.sort((a, b) => (a.isSystem === b.isSystem ? a.name.localeCompare(b.name) : a.isSystem ? 1 : -1));
@@ -185,11 +216,15 @@ export class BrowserAccess {
       queryCount: extractedQueries.length,
       formCount: extractedForms.length,
       reportCount: extractedReports.length,
+      macroCount: extractedMacros.length,
+      vbaModuleCount: extractedVbaModules.length,
       tables,
       relationships,
       queries: extractedQueries,
       forms: extractedForms,
       reports: extractedReports,
+      macros: extractedMacros,
+      vbaModules: extractedVbaModules,
     };
   }
 
