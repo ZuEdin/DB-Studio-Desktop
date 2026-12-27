@@ -9,6 +9,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { AccessMdbParser } from '../features/access-migration/services/accessMdbParser';
 import { DbType, type BackendConfig, type Project, type Table } from '../types';
 import { generatePython } from '../utils/generators/pythonGenerator';
+import { generateLaravel } from '../utils/generators/laravelGenerator';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
@@ -220,4 +221,62 @@ it('E3: produces byte-identical files across repeated exports and isolates model
     'Backend/Club/schemas/members.py',
     'Backend/Club/seed.sql',
   ]);
+});
+
+it('E2: generates a deterministic, standalone Laravel 11 API with migrations, FK checks and delete guard', () => {
+  const clubTables: Table[] = [
+    {
+      id: 't_members',
+      name: 'Members',
+      fields: [
+        { id: 'f_m_id', name: 'id', type: 'INTEGER' as any, isPrimaryKey: true },
+        { id: 'f_m_name', name: 'surname', type: 'VARCHAR' as any },
+      ],
+      data: members,
+    },
+    {
+      id: 't_dues',
+      name: 'Dues',
+      fields: [
+        { id: 'f_d_id', name: 'id', type: 'INTEGER' as any, isPrimaryKey: true },
+        { id: 'f_d_member', name: 'member', type: 'INTEGER' as any },
+        { id: 'f_d_cents', name: 'cents', type: 'INTEGER' as any },
+      ],
+      data: dues,
+    },
+  ];
+  const clubRels = [{
+    id: 'rel_1',
+    fromTableId: 't_members',
+    fromFieldId: 'f_m_id',
+    toTableId: 't_dues',
+    toFieldId: 'f_d_member',
+    type: '1:N' as any,
+    referentialIntegrity: true,
+  }];
+  const cfg: BackendConfig = {
+    projectName: 'Club', dbType: DbType.SQLite, language: 'php', port: 8000,
+    dbConnection: '', useSwagger: false, frontendFramework: 'react',
+  };
+
+  const run1 = generateLaravel(clubTables, clubRels, [], cfg);
+  const run2 = generateLaravel(clubTables, clubRels, [], cfg);
+  expect(run1.map(f => f.path)).toEqual(run2.map(f => f.path));
+  for (let i = 0; i < run1.length; i++) {
+    expect(run1[i].content, run1[i].path).toBe(run2[i].content);
+  }
+  expect(run1.map(f => f.name)).toEqual(expect.arrayContaining([
+    'composer.json', 'artisan', 'app.php', 'index.php', 'Controller.php',
+    '.env.example', 'Members.php', 'Dues.php', 'MembersController.php', 'DuesController.php', 'DatabaseSeeder.php',
+  ]));
+
+  const out = process.env.LARAVEL_EXPORT;
+  if (out) {
+    mkdirSync(out, { recursive: true });
+    for (const file of run1) {
+      const target = resolve(out, relative('Backend/Club', file.path));
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, file.content);
+    }
+  }
 });

@@ -23,18 +23,18 @@ Dieses Dokument legt den getesteten Export-Umfang für die ersten Feedback-Konta
   ```
 
 ### B) IONOS / Deploy Now Feedback – Laravel-Export
-- **Konkrete gewählte Variante:** **Standard Laravel 11 REST-API + Blade/Frontend-Anbindung** über `frontend/utils/generators/laravelGenerator.ts` *(bewusste Abgrenzung zur separaten Admin-Panel-Variante `phpLaravelFilamentGenerator.ts`)*.
-- **Zielumgebung:** PHP 8.2 / 8.3 (mit `pdo_sqlite` oder `pdo_mysql`), Composer 2, optional Node.js 22+ für Frontend-Assets.
-- **Datenbank:** SQLite (lokaler Schnellstart) oder MySQL 8.x (Deployment).
-- **Vorgesehene Startbefehle im leeren Export-Ordner (vor Versand in E2 separat zu verifizieren):**
+- **Konkrete gewählte Variante:** **Standard Laravel 12 REST-API** (`laravel/framework: ^12.0`) über `frontend/utils/generators/laravelGenerator.ts` *(bewusste Abgrenzung zur separaten Admin-Panel-Variante `phpLaravelFilamentGenerator.ts`)*.
+- **Zielumgebung:** PHP 8.2 / 8.3 (mit `pdo_sqlite` bzw. `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`), Composer 2.
+- **Datenbank:** SQLite (lokaler Schnellstart mit `DB_FOREIGN_KEYS=true`) oder MySQL 8.x (Deployment).
+- **Verifizierte Startbefehle im leeren Export-Ordner (E2 am 27.12.2026 erfolgreich getestet mit PHP 8.3.26, Composer 2.10.2, Laravel v12.78.0):**
   ```bash
   composer install
   cp .env.example .env
   php artisan key:generate
+  touch database/database.sqlite   # bei SQLite (PowerShell: New-Item database/database.sqlite)
   php artisan migrate --seed
-  php artisan serve --port=8000
+  php artisan serve --host=127.0.0.1 --port=8000
   ```
-- **Hinweis für den Kontakt:** Solange **E2** (separater End-to-End-Lauf des Laravel-Exports in einem leeren Ordner) noch nicht protokolliert ist, gilt die Laravel-Variante als *erzeugt & statisch geprüft*, noch nicht als *end-to-end gestartet*.
 
 ---
 
@@ -54,7 +54,7 @@ Abgeglichen mit der GitHub-Actions-Pipeline [.github/workflows/desktop.yml](../.
 | Stack / Generator | Erzeugt (Unit-Test) | Syntax / Build geprüft | Gestartet | Mit Daten getestet | CI-Job (`desktop.yml`) | Offene Grenzen |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Python / FastAPI** (`pythonGenerator.ts`) | Ja (`club.test.ts`) | Ja (`python -m compileall`) | Ja (`TestClient` / `uvicorn`) | Ja (`verify_club.py`: CRUD, FK `400`, Delete `409`/`204`, Views, Neustart) | `desktop` + `standalone` (Ubuntu, Python 3.12) | Keine Authentifizierung im Vereinsdemo-Export |
-| **Laravel / PHP** (`laravelGenerator.ts`, `phpGenerator.ts`) | Ja (`codeGenerators.test.ts`, `sqlTypes.test.ts`) | Teilweise (Struktur & Typ-Zuordnung) | **Noch offen (E2)** | **Noch offen (E2)** | Nur Generator-Unit-Tests in `desktop` | Separater `composer install` + `artisan migrate` + CRUD-Lauf steht aus |
+| **Laravel / PHP** (`laravelGenerator.ts`, `phpGenerator.ts`) | Ja (`club.test.ts`, `codeGenerators.test.ts`, `sqlTypes.test.ts`) | Ja (`composer install`, Laravel `v12.78.0`, `artisan package:discover`, `migrate --seed`) | Ja (Laravel HTTP-Kernel + Neustart-Prozess lokal geprüft) | Ja (E2 am 27.12.: `Members`/`Dues`, `7.075` Cent, FK `400`, Delete `409`/`204`, Persistenz nach Neustart) | Generator- & Determinismus-Tests in `desktop` | Noch kein automatischer PHP/Composer-CI-Job; lokale PHP-Installation braucht aktiviertes `ext-fileinfo` & `ext-pdo_sqlite` |
 | **.NET 10 / C#** (`dotnet10Generator.ts`, Blazor/MudBlazor/MAUI) | Ja (`codeGenerators.test.ts`) | Manuell lokal (`dotnet build`, 0 Fehler für Blazor/MudBlazor/MAUI) | Manuell lokal geprüft | Manuell lokal geprüft | Nur Generator-Unit-Tests in `desktop` | Noch kein automatischer `dotnet build`/`dotnet test`-Job in CI |
 | **Node.js / Express** (`nodeGenerator.ts`) | Ja (`codeGenerators.test.ts`, `sqlTypes.test.ts`) | Struktur & TypeORM-Typen geprüft | Noch nicht automatisiert | Noch nicht automatisiert | Nur Generator-Unit-Tests in `desktop` | Noch kein separater Standalone-CI-Job |
 | **Frontends (React, Vue, Angular Classic & Modern)** | Ja (`excelDependencies.test.ts`) | SheetJS `0.20.3` & Export-/Import-Guards geprüft | Manuell lokal (React/Tauri) | Excel-Roundtrip in `excelDependencies.test.ts` | Vitest + Playwright (`club.spec.ts`, `access.spec.ts`) | Manueller Browser-Download-Check in Vue & beiden Angular-Vorlagen optional |

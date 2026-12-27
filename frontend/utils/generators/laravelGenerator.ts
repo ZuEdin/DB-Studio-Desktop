@@ -4,203 +4,312 @@ import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '
 import { toPascalCase, toCamelCase, toSnakeCase, sortTablesByDependencies } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
 
+const toBase64Utf8 = (input: string): string => {
+  const bytes = new TextEncoder().encode(input);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+};
+
 export const generateLaravel = (tables: Table[], relationships: Relationship[], queries: Query[], config: BackendConfig): VirtualFile[] => {
   const files: VirtualFile[] = [];
   const root = `Backend/${config.projectName}`;
+  const sortedTables = sortTablesByDependencies(tables, relationships);
 
-  // 1. Environment File (.env)
+  // 1. Environment Template (.env.example)
   let dbConnection = 'mysql';
   let dbHost = '127.0.0.1';
   let dbPort = '3306';
-  let dbDatabase = 'laravel';
+  let dbDatabase = toSnakeCase(config.projectName || 'laravel');
   let dbUsername = 'root';
   let dbPassword = '';
 
   if (config.dbType === DbType.SQLite) {
-      dbConnection = 'sqlite';
+    dbConnection = 'sqlite';
+    dbDatabase = '';
   } else if (config.dbType === DbType.SQL) {
-      dbConnection = 'sqlsrv';
-      dbPort = '1433';
+    dbConnection = 'sqlsrv';
+    dbPort = '1433';
   }
 
-  // Parse Config (Simple parser)
   if (config.dbConnection) {
-      const parts = config.dbConnection.split(';');
-      parts.forEach(p => {
-          const [k, v] = p.split('=');
-          if (!k || !v) return;
-          const key = k.trim().toLowerCase();
-          const val = v.trim();
-          if (key === 'server' || key === 'host' || key === 'data source') dbHost = val;
-          if (key === 'database' || key === 'initial catalog') dbDatabase = val;
-          if (key === 'user' || key === 'uid' || key === 'user id') dbUsername = val;
-          if (key === 'password' || key === 'pwd') dbPassword = val;
-          if (key === 'port') dbPort = val;
-      });
+    const parts = config.dbConnection.split(';');
+    parts.forEach(p => {
+      const [k, v] = p.split('=');
+      if (!k || !v) return;
+      const key = k.trim().toLowerCase();
+      const val = v.trim();
+      if (key === 'server' || key === 'host' || key === 'data source') dbHost = val;
+      if (key === 'database' || key === 'initial catalog') dbDatabase = val;
+      if (key === 'user' || key === 'uid' || key === 'user id') dbUsername = val;
+      if (key === 'password' || key === 'pwd') dbPassword = val;
+      if (key === 'port') dbPort = val;
+    });
   }
 
-  const envContent = `APP_NAME="${config.projectName}"
-APP_ENV=local
-APP_KEY=base64:${btoa(config.projectName + Date.now())}
-APP_DEBUG=true
-APP_URL=http://localhost
-
-LOG_CHANNEL=stack
-LOG_DEPRECATIONS_CHANNEL=null
-LOG_LEVEL=debug
-
-DB_CONNECTION=${dbConnection}
+  const dbEnvBlock = dbConnection === 'sqlite'
+    ? `DB_CONNECTION=sqlite
+DB_FOREIGN_KEYS=true
+# DB_DATABASE=/absolute/path/to/database.sqlite`
+    : `DB_CONNECTION=${dbConnection}
 DB_HOST=${dbHost}
 DB_PORT=${dbPort}
 DB_DATABASE=${dbDatabase}
 DB_USERNAME=${dbUsername}
 DB_PASSWORD="${dbPassword}"
+DB_FOREIGN_KEYS=true`;
 
-BROADCAST_DRIVER=log
-CACHE_DRIVER=file
-FILESYSTEM_DISK=local
-QUEUE_CONNECTION=sync
+  const envExampleContent = `APP_NAME="${config.projectName}"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:${config.port || 8000}
+
+LOG_CHANNEL=stack
+LOG_STACK=single
+LOG_LEVEL=debug
+
+${dbEnvBlock}
+
 SESSION_DRIVER=file
 SESSION_LIFETIME=120
+FILESYSTEM_DISK=local
+QUEUE_CONNECTION=sync
+CACHE_STORE=file
 `;
-  files.push({ name: '.env', path: `${root}/.env`, content: envContent, language: 'text' });
+  files.push({ name: '.env.example', path: `${root}/.env.example`, content: envExampleContent, language: 'text' });
 
-  // Generate .env.{environment} for Laravel
   if (config.environments) {
-      config.environments.forEach(env => {
-          const suffix = env.name === 'Production' ? 'production' : env.name === 'Staging' ? 'staging' : 'development';
-          let envDbConnection = dbConnection;
-          let envDbHost = dbHost;
-          let envDbPort = dbPort;
-          let envDbDatabase = dbDatabase;
-          let envDbUsername = dbUsername;
-          let envDbPassword = dbPassword;
-
-          if (env.dbConnection) {
-              const parts = env.dbConnection.split(';');
-              parts.forEach(p => {
-                  const [k, v] = p.split('=');
-                  if (!k || !v) return;
-                  const key = k.trim().toLowerCase();
-                  const val = v.trim();
-                  if (key === 'server' || key === 'host' || key === 'data source') envDbHost = val;
-                  if (key === 'database' || key === 'initial catalog') envDbDatabase = val;
-                  if (key === 'user' || key === 'uid' || key === 'user id') envDbUsername = val;
-                  if (key === 'password' || key === 'pwd') envDbPassword = val;
-                  if (key === 'port') envDbPort = val;
-              });
-          }
-
-          let envFileContent = `APP_NAME="${config.projectName}"
+    config.environments.forEach(env => {
+      const suffix = env.name === 'Production' ? 'production' : env.name === 'Staging' ? 'staging' : 'development';
+      let envFileContent = `APP_NAME="${config.projectName}"
 APP_ENV=${suffix}
-APP_KEY=base64:${btoa(config.projectName + suffix + Date.now())}
+APP_KEY=
 APP_DEBUG=${suffix === 'production' ? 'false' : 'true'}
-APP_URL=${env.apiUrl || 'http://localhost'}
+APP_URL=${env.apiUrl || `http://127.0.0.1:${config.port || 8000}`}
 
 LOG_CHANNEL=stack
 LOG_LEVEL=${suffix === 'production' ? 'info' : 'debug'}
 
-DB_CONNECTION=${envDbConnection}
-DB_HOST=${envDbHost}
-DB_PORT=${envDbPort}
-DB_DATABASE=${envDbDatabase}
-DB_USERNAME=${envDbUsername}
-DB_PASSWORD="${envDbPassword}"
+${dbEnvBlock}
 
-BROADCAST_DRIVER=log
-CACHE_DRIVER=file
 SESSION_DRIVER=file
+CACHE_STORE=file
 `;
-          if (env.vars) {
-              Object.entries(env.vars).forEach(([k, v]) => {
-                  envFileContent += `\n${k}=${v}`;
-              });
-          }
-          files.push({
-              name: `.env.${suffix}`,
-              path: `${root}/.env.${suffix}`,
-              content: envFileContent,
-              language: 'text'
-          });
+      if (env.vars) {
+        Object.entries(env.vars).forEach(([k, v]) => {
+          envFileContent += `\n${k}=${v}`;
+        });
+      }
+      files.push({
+        name: `.env.${suffix}`,
+        path: `${root}/.env.${suffix}`,
+        content: envFileContent,
+        language: 'text'
       });
+    });
   }
 
-  // 2. Composer JSON (Minimal)
+  // 2. Composer JSON (Laravel 11)
+  const slug = toSnakeCase(config.projectName || 'app').replace(/_/g, '-');
   files.push({
-      name: 'composer.json',
-      path: `${root}/composer.json`,
-      content: JSON.stringify({
-          "name": config.projectName.toLowerCase() + "/laravel",
-          "type": "project",
-          "description": "The Laravel Framework.",
-          "keywords": ["framework", "laravel"],
-          "license": "MIT",
-          "require": {
-              "php": "^8.1",
-              "guzzlehttp/guzzle": "^7.2",
-              "laravel/framework": "^10.10",
-              "laravel/sanctum": "^3.3",
-              "laravel/tinker": "^2.8"
-          },
-          "autoload": {
-              "psr-4": {
-                  "App\\": "app/",
-                  "Database\\Factories\\": "database/factories/",
-                  "Database\\Seeders\\": "database/seeders/"
-              }
-          }
-      }, null, 2),
-      language: 'json'
+    name: 'composer.json',
+    path: `${root}/composer.json`,
+    content: JSON.stringify({
+      name: `${slug}/laravel-api`,
+      type: 'project',
+      description: `${config.projectName} — Generated with DB Studio Pro`,
+      keywords: ['framework', 'laravel', 'api'],
+      license: 'MIT',
+      require: {
+        php: '^8.2',
+        'laravel/framework': '^12.0',
+      },
+      autoload: {
+        'psr-4': {
+          'App\\': 'app/',
+          'Database\\Factories\\': 'database/factories/',
+          'Database\\Seeders\\': 'database/seeders/',
+        },
+      },
+      scripts: {
+        'post-autoload-dump': [
+          'Illuminate\\Foundation\\ComposerScripts::postAutoloadDump',
+          '@php artisan package:discover --ansi',
+        ],
+      },
+      config: {
+        'optimize-autoloader': true,
+        'preferred-install': 'dist',
+        'sort-packages': true,
+      },
+      'minimum-stability': 'stable',
+      'prefer-stable': true,
+    }, null, 2) + '\n',
+    language: 'json',
   });
 
-  // 3. Migrations
-  let migrationTimestamp = Date.now();
-  tables.forEach((table, index) => {
-      // Increment timestamp slightly to ensure order
-      const ts = new Date(migrationTimestamp + (index * 1000)).toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
-      const tableName = toSnakeCase(table.name);
-      const className = `Create${toPascalCase(table.name)}Table`;
+  // 3. Laravel 11 Core Bootstrap Files (artisan, bootstrap/app.php, public/index.php, Base Controller, storage dirs)
+  files.push({
+    name: 'artisan',
+    path: `${root}/artisan`,
+    content: `#!/usr/bin/env php
+<?php
 
-      const schemaFields = table.fields.map(f => {
-          const methods: Record<string,string> = {
-            INTEGER:'integer', INT:'integer', TINYINT:'tinyInteger', SMALLINT:'smallInteger',
-            MEDIUMINT:'mediumInteger', BIGINT:'bigInteger', DATE:'date', DATETIME:'dateTime',
-            DATETIME2:'dateTime', DATETIMEOFFSET:'dateTimeTz', TIME:'time', TIMESTAMP:'timestamp',
-            BOOLEAN:'boolean', BIT:'boolean', YEAR:'year', CHAR:'char', TEXT:'text', LONGTEXT:'longText',
-            MEDIUMTEXT:'mediumText', TINYTEXT:'tinyText', JSON:'json', JSON_NATIVE:'json', UUID:'uuid',
-            UNIQUEIDENTIFIER:'uuid', FLOAT:'float', DOUBLE:'double', REAL:'double', ENUM:'enum', SET:'set',
-          };
-          const laravelType = exact(f.type) || f.type.endsWith('MONEY') ? 'decimal'
-            : isBinary(f.type) ? 'binary' : methods[f.type] ?? 'string';
-          let args = '';
-          if (laravelType === 'decimal') args = `, ${f.precision ?? (f.type === 'PERCENTAGE' ? 5 : 18)}, ${f.scale ?? (f.type.endsWith('MONEY') ? 4 : 2)}`;
-          if (['enum','set'].includes(laravelType)) args = ', [' + (f.enumValues ?? []).map(v => "'" + v.replaceAll("\\","\\\\").replaceAll("'","\\'") + "'").join(', ') + ']';
-          if (['string','char'].includes(laravelType) && f.length) args = ', ' + f.length;
-          let modifiers = f.unsigned ? '->unsigned()' : '';
-          if (f.isAutoIncrement) modifiers += '->autoIncrement()';
-          else if (f.isPrimaryKey) modifiers += '->primary()';
-          if (f.allowNull) modifiers += '->nullable()';
-          if (f.defaultValue) modifiers += `->default('${f.defaultValue}')`;
+use Symfony\\Component\\Console\\Input\\ArgvInput;
 
-          return `            $table->${laravelType}('${f.name}'${args})${modifiers};`;
-      }).join('\n');
+define('LARAVEL_START', microtime(true));
 
-      // Add Relationships (Foreign Keys)
-      const tableRels = relationships.filter(r => r.toTableId === table.id);
-      const fkConstraints = tableRels.map(rel => {
-          const parentTable = tables.find(t => t.id === rel.fromTableId);
-          const fkField = table.fields.find(f => f.id === rel.toFieldId);
-          if (!parentTable || !fkField) return '';
-          
-          let constraint = `            $table->foreign('${fkField.name}')->references('${relationships.find(r => r.id === rel.id)?.fromFieldId ? parentTable.fields.find(f => f.id === rel.fromFieldId)?.name : 'id'}')->on('${toSnakeCase(parentTable.name)}')`;
-          
-          if (rel.onDelete && rel.onDelete !== 'NO ACTION') constraint += `->onDelete('${rel.onDelete.toLowerCase()}')`;
-          if (rel.onUpdate && rel.onUpdate !== 'NO ACTION') constraint += `->onUpdate('${rel.onUpdate.toLowerCase()}')`;
-          
-          return constraint + ';';
-      }).join('\n');
+require __DIR__.'/vendor/autoload.php';
 
-      const migrationContent = `<?php
+$status = (require_once __DIR__.'/bootstrap/app.php')
+    ->handleCommand(new ArgvInput);
+
+exit($status);
+`,
+    language: 'php',
+  });
+
+  files.push({
+    name: 'app.php',
+    path: `${root}/bootstrap/app.php`,
+    content: `<?php
+
+use Illuminate\\Foundation\\Application;
+use Illuminate\\Foundation\\Configuration\\Exceptions;
+use Illuminate\\Foundation\\Configuration\\Middleware;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        api: __DIR__.'/../routes/api.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware) {
+        //
+    })
+    ->withExceptions(function (Exceptions $exceptions) {
+        //
+    })->create();
+`,
+    language: 'php',
+  });
+
+  files.push({
+    name: 'providers.php',
+    path: `${root}/bootstrap/providers.php`,
+    content: `<?php
+
+return [
+];
+`,
+    language: 'php',
+  });
+
+  files.push({
+    name: 'index.php',
+    path: `${root}/public/index.php`,
+    content: `<?php
+
+use Illuminate\\Http\\Request;
+
+define('LARAVEL_START', microtime(true));
+
+if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+
+require __DIR__.'/../vendor/autoload.php';
+
+(require_once __DIR__.'/../bootstrap/app.php')
+    ->handleRequest(Request::capture());
+`,
+    language: 'php',
+  });
+
+  files.push({
+    name: 'Controller.php',
+    path: `${root}/app/Http/Controllers/Controller.php`,
+    content: `<?php
+
+namespace App\\Http\\Controllers;
+
+abstract class Controller
+{
+    //
+}
+`,
+    language: 'php',
+  });
+
+  const keepDirs = [
+    'bootstrap/cache/.gitignore',
+    'storage/app/.gitignore',
+    'storage/framework/cache/data/.gitignore',
+    'storage/framework/sessions/.gitignore',
+    'storage/framework/testing/.gitignore',
+    'storage/framework/views/.gitignore',
+    'storage/logs/.gitignore',
+    'database/factories/.gitignore',
+  ];
+  keepDirs.forEach(rel => {
+    files.push({
+      name: '.gitignore',
+      path: `${root}/${rel}`,
+      content: '*\n!.gitignore\n',
+      language: 'text',
+    });
+  });
+
+  // 4. Deterministic Migrations (sorted by FK dependencies: parent tables first)
+  sortedTables.forEach((table, index) => {
+    const seq = String(index + 1).padStart(6, '0');
+    const ts = `2026_01_01_${seq}`;
+    const tableName = toSnakeCase(table.name);
+
+    const schemaFields = table.fields.map(f => {
+      const methods: Record<string, string> = {
+        INTEGER: 'integer', INT: 'integer', TINYINT: 'tinyInteger', SMALLINT: 'smallInteger',
+        MEDIUMINT: 'mediumInteger', BIGINT: 'bigInteger', DATE: 'date', DATETIME: 'dateTime',
+        DATETIME2: 'dateTime', DATETIMEOFFSET: 'dateTimeTz', TIME: 'time', TIMESTAMP: 'timestamp',
+        BOOLEAN: 'boolean', BIT: 'boolean', YEAR: 'year', CHAR: 'char', TEXT: 'text', LONGTEXT: 'longText',
+        MEDIUMTEXT: 'mediumText', TINYTEXT: 'tinyText', JSON: 'json', JSON_NATIVE: 'json', UUID: 'uuid',
+        UNIQUEIDENTIFIER: 'uuid', FLOAT: 'float', DOUBLE: 'double', REAL: 'double', ENUM: 'enum', SET: 'set',
+      };
+      const laravelType = exact(f.type) || f.type.endsWith('MONEY') ? 'decimal'
+        : isBinary(f.type) ? 'binary' : methods[f.type.toUpperCase()] ?? 'string';
+      let args = '';
+      if (laravelType === 'decimal') args = `, ${f.precision ?? (f.type === 'PERCENTAGE' ? 5 : 18)}, ${f.scale ?? (f.type.endsWith('MONEY') ? 4 : 2)}`;
+      if (['enum', 'set'].includes(laravelType)) args = ', [' + (f.enumValues ?? []).map(v => "'" + v.replaceAll('\\', '\\\\').replaceAll("'", "\\'") + "'").join(', ') + ']';
+      if (['string', 'char'].includes(laravelType) && f.length) args = ', ' + f.length;
+
+      let modifiers = f.unsigned ? '->unsigned()' : '';
+      if (f.isAutoIncrement) {
+        modifiers += '->autoIncrement()';
+      } else if (f.isPrimaryKey) {
+        modifiers += '->primary()';
+      }
+      if (f.allowNull && !f.isPrimaryKey) modifiers += '->nullable()';
+      if (f.defaultValue !== undefined && f.defaultValue !== '') modifiers += `->default('${String(f.defaultValue).replaceAll("'", "\\'")}')`;
+
+      return `            $table->${laravelType}('${f.name}'${args})${modifiers};`;
+    }).join('\n');
+
+    const tableRels = relationships.filter(r => r.toTableId === table.id);
+    const fkConstraints = tableRels.map(rel => {
+      const parentTable = tables.find(t => t.id === rel.fromTableId);
+      const fkField = table.fields.find(f => f.id === rel.toFieldId);
+      const parentField = parentTable?.fields.find(f => f.id === rel.fromFieldId);
+      if (!parentTable || !fkField) return '';
+      const refCol = parentField?.name || 'id';
+      const onDelete = rel.onDelete === 'CASCADE' ? 'cascade' : 'restrict';
+      let constraint = `            $table->foreign('${fkField.name}')->references('${refCol}')->on('${toSnakeCase(parentTable.name)}')->onDelete('${onDelete}')`;
+      if (rel.onUpdate && rel.onUpdate !== 'NO ACTION') constraint += `->onUpdate('${rel.onUpdate.toLowerCase()}')`;
+      return constraint + ';';
+    }).filter(Boolean).join('\n');
+
+    const migrationContent = `<?php
 
 use Illuminate\\Database\\Migrations\\Migration;
 use Illuminate\\Database\\Schema\\Blueprint;
@@ -211,8 +320,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('${tableName}', function (Blueprint $table) {
-${schemaFields}
-${fkConstraints}
+${schemaFields}${fkConstraints ? `\n${fkConstraints}` : ''}
             $table->timestamps();
         });
     }
@@ -221,57 +329,66 @@ ${fkConstraints}
     {
         Schema::dropIfExists('${tableName}');
     }
-};`;
-      files.push({ name: `${ts}_create_${tableName}_table.php`, path: `${root}/database/migrations/${ts}_create_${tableName}_table.php`, content: migrationContent, language: 'php' });
+};
+`;
+    files.push({
+      name: `${ts}_create_${tableName}_table.php`,
+      path: `${root}/database/migrations/${ts}_create_${tableName}_table.php`,
+      content: migrationContent,
+      language: 'php',
+    });
   });
 
-  // 4. Models & Controllers
+  // 5. Models & Controllers with FK validation & delete protection
   let apiRoutes = "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n";
 
   tables.forEach(table => {
-      const modelName = toPascalCase(table.name);
-      const controllerName = `${modelName}Controller`;
-      const tableName = toSnakeCase(table.name);
-      
-      // -- Model --
-      const fillable = table.fields.filter(f => !f.isPrimaryKey).map(f => `'${f.name}'`).join(', ');
-      
-      // Relationships
-      let relationMethods = '';
-      
-      // HasMany (I am the parent)
-      const childRels = relationships.filter(r => r.fromTableId === table.id);
-      childRels.forEach(rel => {
-          const childTable = tables.find(t => t.id === rel.toTableId);
-          const childField = childTable?.fields.find(f => f.id === rel.toFieldId);
-          if (childTable && childField) {
-              const methodName = toCamelCase(childTable.name) + 's'; // Plural usually
-              relationMethods += `
+    const modelName = toPascalCase(table.name);
+    const controllerName = `${modelName}Controller`;
+    const tableName = toSnakeCase(table.name);
+    const pkField = table.fields.find(f => f.isPrimaryKey) || table.fields[0];
+    const pkName = pkField?.name || 'id';
+    const isAutoInc = Boolean(pkField?.isAutoIncrement);
+
+    const fillable = table.fields
+      .filter(f => !(f.isPrimaryKey && f.isAutoIncrement))
+      .map(f => `'${f.name}'`)
+      .join(', ');
+
+    let relationMethods = '';
+    const childRels = relationships.filter(r => r.fromTableId === table.id);
+    childRels.forEach(rel => {
+      const childTable = tables.find(t => t.id === rel.toTableId);
+      const childField = childTable?.fields.find(f => f.id === rel.toFieldId);
+      const parentField = table.fields.find(f => f.id === rel.fromFieldId);
+      if (childTable && childField) {
+        const methodName = toCamelCase(childTable.name) + 's';
+        relationMethods += `
     public function ${methodName}()
     {
-        return $this->hasMany(${toPascalCase(childTable.name)}::class, '${childField.name}');
+        return $this->hasMany(${toPascalCase(childTable.name)}::class, '${childField.name}', '${parentField?.name || pkName}');
     }
 `;
-          }
-      });
+      }
+    });
 
-      // BelongsTo (I am the child)
-      const parentRels = relationships.filter(r => r.toTableId === table.id);
-      parentRels.forEach(rel => {
-          const parentTable = tables.find(t => t.id === rel.fromTableId);
-          const myField = table.fields.find(f => f.id === rel.toFieldId);
-          if (parentTable && myField) {
-              const methodName = toCamelCase(parentTable.name);
-              relationMethods += `
+    const parentRels = relationships.filter(r => r.toTableId === table.id);
+    parentRels.forEach(rel => {
+      const parentTable = tables.find(t => t.id === rel.fromTableId);
+      const myField = table.fields.find(f => f.id === rel.toFieldId);
+      const parentField = parentTable?.fields.find(f => f.id === rel.fromFieldId);
+      if (parentTable && myField) {
+        const methodName = toCamelCase(parentTable.name);
+        relationMethods += `
     public function ${methodName}()
     {
-        return $this->belongsTo(${toPascalCase(parentTable.name)}::class, '${myField.name}');
+        return $this->belongsTo(${toPascalCase(parentTable.name)}::class, '${myField.name}', '${parentField?.name || 'id'}');
     }
 `;
-          }
-      });
+      }
+    });
 
-      const modelContent = `<?php
+    const modelContent = `<?php
 
 namespace App\\Models;
 
@@ -283,68 +400,107 @@ class ${modelName} extends Model
     use HasFactory;
 
     protected $table = '${tableName}';
+    protected $primaryKey = '${pkName}';
+    public $incrementing = ${isAutoInc ? 'true' : 'false'};
     protected $fillable = [${fillable}];
-
-    ${relationMethods}
-}
+${relationMethods}}
 `;
-      files.push({ name: `${modelName}.php`, path: `${root}/app/Models/${modelName}.php`, content: modelContent, language: 'php' });
+    files.push({ name: `${modelName}.php`, path: `${root}/app/Models/${modelName}.php`, content: modelContent, language: 'php' });
 
-      // -- Controller --
-      const controllerContent = `<?php
+    const fkChecks = parentRels.map(rel => {
+      const parentTable = tables.find(t => t.id === rel.fromTableId);
+      const myField = table.fields.find(f => f.id === rel.toFieldId);
+      const parentField = parentTable?.fields.find(f => f.id === rel.fromFieldId);
+      if (!parentTable || !myField) return '';
+      const parentSnake = toSnakeCase(parentTable.name);
+      const refCol = parentField?.name || 'id';
+      return `        if ($request->filled('${myField.name}') && !DB::table('${parentSnake}')->where('${refCol}', $request->input('${myField.name}'))->exists()) {
+            return response()->json(['detail' => 'Referenced ${parentTable.name}.${refCol} not found'], 400);
+        }`;
+    }).filter(Boolean).join('\n');
+
+    const deleteChecks = childRels.map(rel => {
+      const childTable = tables.find(t => t.id === rel.toTableId);
+      const childField = childTable?.fields.find(f => f.id === rel.toFieldId);
+      const parentField = table.fields.find(f => f.id === rel.fromFieldId);
+      if (!childTable || !childField) return '';
+      const childSnake = toSnakeCase(childTable.name);
+      const parentCol = parentField?.name || pkName;
+      if (rel.onDelete === 'CASCADE') {
+        return `        DB::table('${childSnake}')->where('${childField.name}', $item->${parentCol})->delete();`;
+      }
+      return `        if (DB::table('${childSnake}')->where('${childField.name}', $item->${parentCol})->exists()) {
+            return response()->json(['detail' => 'Cannot delete ${modelName} while referenced by ${toPascalCase(childTable.name)}'], 409);
+        }`;
+    }).filter(Boolean).join('\n');
+
+    const controllerContent = `<?php
 
 namespace App\\Http\\Controllers;
 
 use App\\Models\\${modelName};
+use Illuminate\\Database\\QueryException;
 use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
 
 class ${controllerName} extends Controller
 {
     public function index()
     {
-        return ${modelName}::all();
+        return response()->json(${modelName}::all());
     }
 
     public function store(Request $request)
     {
-        $item = ${modelName}::create($request->all());
-        return response()->json($item, 201);
+${fkChecks ? fkChecks + '\n' : ''}        try {
+            $item = ${modelName}::create($request->only((new ${modelName}())->getFillable()));
+            return response()->json($item, 201);
+        } catch (QueryException $e) {
+            return response()->json(['detail' => 'Integrity constraint violated'], 409);
+        }
     }
 
     public function show($id)
     {
-        return ${modelName}::findOrFail($id);
+        return response()->json(${modelName}::findOrFail($id));
     }
 
     public function update(Request $request, $id)
     {
         $item = ${modelName}::findOrFail($id);
-        $item->update($request->all());
-        return response()->json($item, 200);
+${fkChecks ? fkChecks + '\n' : ''}        try {
+            $item->update($request->only($item->getFillable()));
+            return response()->json($item->fresh(), 200);
+        } catch (QueryException $e) {
+            return response()->json(['detail' => 'Integrity constraint violated'], 409);
+        }
     }
 
     public function destroy($id)
     {
-        ${modelName}::destroy($id);
-        return response()->json(null, 204);
+        $item = ${modelName}::findOrFail($id);
+${deleteChecks ? deleteChecks + '\n' : ''}        try {
+            $item->delete();
+            return response()->json(null, 204);
+        } catch (QueryException $e) {
+            return response()->json(['detail' => 'Cannot delete record due to active references'], 409);
+        }
     }
 }
 `;
-      files.push({ name: `${controllerName}.php`, path: `${root}/app/Http/Controllers/${controllerName}.php`, content: controllerContent, language: 'php' });
-
-      // Route Registration
-      apiRoutes += `use App\\Http\\Controllers\\${controllerName};\n`;
+    files.push({ name: `${controllerName}.php`, path: `${root}/app/Http/Controllers/${controllerName}.php`, content: controllerContent, language: 'php' });
+    apiRoutes += `use App\\Http\\Controllers\\${controllerName};\n`;
   });
 
+  apiRoutes += `\nRoute::get('health', fn () => response()->json(['status' => 'healthy', 'service' => '${config.projectName}']));\n`;
   apiRoutes += `\n// Auto-generated Resources\n`;
   tables.forEach(table => {
-      const modelName = toPascalCase(table.name);
-      apiRoutes += `Route::apiResource('${toCamelCase(table.name)}', ${modelName}Controller::class);\n`;
+    const modelName = toPascalCase(table.name);
+    apiRoutes += `Route::apiResource('${toCamelCase(table.name)}', ${modelName}Controller::class);\n`;
   });
 
-  // Docs
   if (config.authConfig?.useUserLogin) {
-      const authControllerContent = `<?php
+    const authControllerContent = `<?php
 
 namespace App\\Http\\Controllers;
 
@@ -363,59 +519,52 @@ class AuthController extends Controller
         $provider = $request->input('provider', 'unknown');
         return response()->json(['token' => 'dummy-jwt-token-sso-'.$provider, 'user' => ['username' => $provider.' User', 'role' => 'User']]);
     }
-}`;
-      files.push({ name: `AuthController.php`, path: `${root}/app/Http/Controllers/AuthController.php`, content: authControllerContent, language: 'php' });
-      apiRoutes += `use App\\Http\\Controllers\\AuthController;\nRoute::post('auth/login', [AuthController::class, 'login']);\nRoute::post('auth/register', [AuthController::class, 'register']);\nRoute::post('auth/login-sso', [AuthController::class, 'loginSso']);\n`;
+}
+`;
+    files.push({ name: `AuthController.php`, path: `${root}/app/Http/Controllers/AuthController.php`, content: authControllerContent, language: 'php' });
+    apiRoutes += `use App\\Http\\Controllers\\AuthController;\nRoute::post('auth/login', [AuthController::class, 'login']);\nRoute::post('auth/register', [AuthController::class, 'register']);\nRoute::post('auth/login-sso', [AuthController::class, 'loginSso']);\n`;
   }
-  
-  // Queries
+
   const selectQueries = queries.filter(q => q.type === 'SELECT');
   if (selectQueries.length > 0) {
-      let queryMethods = '';
-      apiRoutes += `\n// Queries\nuse Illuminate\\Support\\Facades\\DB;\nuse App\\Http\\Controllers\\QueriesController;\n`;
-      selectQueries.forEach(q => {
-          const camelName = toCamelCase(q.name);
-          const safeName = toPascalCase(q.name);
-          
-          apiRoutes += `Route::get('queries/${camelName}', [QueriesController::class, 'get${safeName}']);\n`;
-          
-          queryMethods += `
+    let queryMethods = '';
+    apiRoutes += `\n// Queries\nuse App\\Http\\Controllers\\QueriesController;\n`;
+    selectQueries.forEach(q => {
+      const camelName = toCamelCase(q.name);
+      const safeName = toPascalCase(q.name);
+
+      apiRoutes += `Route::get('queries/${camelName}', [QueriesController::class, 'get${safeName}']);\n`;
+
+      queryMethods += `
     public function get${safeName}(Request $request) {
-        $page = $request->input('page', 1);
-        $pageSize = $request->input('pageSize', 20);
+        $page = max(1, (int) $request->input('page', 1));
+        $pageSize = max(1, (int) $request->input('pageSize', 20));
         $offset = ($page - 1) * $pageSize;
-        
-        $sql = "SELECT * FROM \`" . "${safeName}" . "\` WHERE 1=1";
+
+        $sql = 'SELECT * FROM "${safeName}" WHERE 1=1';
         $bindings = [];
-        
-        // Handle MS Access style form references passed as query parameters
-        foreach ($request->query() as $key => $value) {
-            if (str_starts_with($key, 'form_')) {
-                // Filter mapping logic goes here
-            }
-        }
-        
-        $countResult = DB::select("SELECT COUNT(*) as count FROM \`" . "${safeName}" . "\`");
+
+        $countResult = DB::select('SELECT COUNT(*) as count FROM "${safeName}"');
         $total = $countResult[0]->count ?? 0;
-        
-        $sql .= " LIMIT ? OFFSET ?";
+
+        $sql .= ' LIMIT ? OFFSET ?';
         $bindings[] = $pageSize;
         $bindings[] = $offset;
-        
+
         $results = DB::select($sql, $bindings);
-        
+
         return response()->json([
             'data' => $results,
-            'total' => (int)$total,
-            'page' => (int)$page,
-            'pageSize' => (int)$pageSize,
-            'totalPages' => ceil($total / $pageSize)
+            'total' => (int) $total,
+            'page' => $page,
+            'pageSize' => $pageSize,
+            'totalPages' => (int) ceil($total / $pageSize),
         ]);
     }
 `;
-      });
-      
-      const queriesControllerContent = `<?php
+    });
+
+    const queriesControllerContent = `<?php
 
 namespace App\\Http\\Controllers;
 
@@ -426,27 +575,22 @@ class QueriesController extends Controller
 {${queryMethods}
 }
 `;
-      files.push({ name: `QueriesController.php`, path: `${root}/app/Http/Controllers/QueriesController.php`, content: queriesControllerContent, language: 'php' });
+    files.push({ name: `QueriesController.php`, path: `${root}/app/Http/Controllers/QueriesController.php`, content: queriesControllerContent, language: 'php' });
   }
 
   files.push({ name: 'api.php', path: `${root}/routes/api.php`, content: apiRoutes, language: 'php' });
 
-  // 5. Database Seeder
+  // 6. Database Seeder (Base64 JSON payload prevents quote/backslash escaping bugs for e.g. O'Neil / Müller)
   let seederInserts = '';
-  const sortedLaravelTables = sortTablesByDependencies(tables, relationships);
-  sortedLaravelTables.forEach(table => {
+  sortedTables.forEach(table => {
     const tableName = toSnakeCase(table.name);
     if (table.data && table.data.length > 0) {
-      const recordsJson = JSON.stringify(table.data);
+      const b64 = toBase64Utf8(JSON.stringify(table.data));
       seederInserts += `
-        try {
-            $${tableName}Data = json_decode('${recordsJson.replace(/'/g, "\\'")}', true);
-            if ($${tableName}Data && count($${tableName}Data) > 0) {
-                \\Illuminate\\Support\\Facades\\DB::table('${tableName}')->insertOrIgnore($${tableName}Data);
+            $${tableName}Data = json_decode(base64_decode('${b64}'), true);
+            if (is_array($${tableName}Data) && count($${tableName}Data) > 0) {
+                DB::table('${tableName}')->insertOrIgnore($${tableName}Data);
             }
-        } catch (\\Throwable $e) {
-            // Continue with other tables if single record fails
-        }
 `;
     }
   });
@@ -457,31 +601,14 @@ namespace Database\\Seeders;
 
 use Illuminate\\Database\\Seeder;
 use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\File;
 use Illuminate\\Support\\Facades\\Schema;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
         Schema::disableForeignKeyConstraints();
-        try {
-            // 1. Run raw seed.sql if available
-            $seedSqlPath = database_path('seed.sql');
-            if (File::exists($seedSqlPath)) {
-                $sql = File::get($seedSqlPath);
-                if (!empty(trim($sql))) {
-                    try {
-                        DB::unprepared($sql);
-                    } catch (\\Throwable $t) {
-                        // fallback to table-by-table inserts below
-                    }
-                }
-            }
-${seederInserts}
+        try {${seederInserts || '\n            // No initial seed rows'}
         } finally {
             Schema::enableForeignKeyConstraints();
         }
@@ -490,7 +617,6 @@ ${seederInserts}
 `;
   files.push({ name: 'DatabaseSeeder.php', path: `${root}/database/seeders/DatabaseSeeder.php`, content: seederContent, language: 'php' });
 
-  // Database schema & seed SQL
   const dbScripts = generateDatabaseScripts(tables, relationships, config, queries);
   const sqlFile = dbScripts.find(f => f.name === 'schema.sql');
   if (sqlFile) {
@@ -498,37 +624,32 @@ ${seederInserts}
       name: 'schema.sql',
       path: `${root}/database/schema.sql`,
       content: sqlFile.content,
-      language: 'sql'
-    });
-    files.push({
-      name: 'seed.sql',
-      path: `${root}/database/seed.sql`,
-      content: sqlFile.content,
-      language: 'sql'
+      language: 'sql',
     });
   }
 
-  // Docs
-  const readmeContent = `# ${config.projectName} (Laravel)
+  const readmeContent = `# ${config.projectName} (Laravel 12 API)
 
 ## Voraussetzungen
-1. Installieren Sie **PHP** und **Composer**.
-2. Datenbank (${config.dbType}) muss erreichbar sein.
+1. **PHP 8.2+** (mit Erweiterungen \`pdo_sqlite\` bzw. \`pdo_mysql\`, \`mbstring\`, \`openssl\`, \`fileinfo\`)
+2. **Composer 2**
 
-## Einrichtung
-1. Führen Sie \`composer install\` im Terminal aus.
-2. Kopieren Sie die \`.env\` Datei: \`cp .env .env.example\` (falls nötig, hier wird sie bereits generiert).
-3. Generieren Sie den App-Key: \`php artisan key:generate\`.
-4. Führen Sie die Migrationen mit Seed-Daten aus: \`php artisan migrate --seed\`.
+## Einrichtung (leerer Ordner)
+\`\`\`bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite   # bei SQLite (unter Windows PowerShell: New-Item database/database.sqlite)
+php artisan migrate --seed
+\`\`\`
 
 ## Starten
 \`\`\`bash
-php artisan serve
+php artisan serve --host=127.0.0.1 --port=${config.port || 8000}
 \`\`\`
 
-Die API ist unter \`http://localhost:8000/api\` erreichbar.
+Die API ist unter \`http://127.0.0.1:${config.port || 8000}/api/health\` erreichbar.
 `;
-
   files.push({ name: 'README.md', path: `${root}/README.md`, content: readmeContent, language: 'markdown' });
 
   return files;
