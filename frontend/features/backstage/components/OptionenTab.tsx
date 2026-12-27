@@ -18,6 +18,7 @@ import {
   Globe,
   Puzzle,
   Cpu,
+  type LucideIcon,
 } from 'lucide-react';
 import { useDisclaimerStore } from '../../../stores/useDisclaimerStore';
 import { ExternalProvidersSettings } from '../../../components/settings/ExternalProvidersSettings';
@@ -40,7 +41,7 @@ interface OptionNavItem {
   id: OptionSectionId;
   label: string;
   subtitle: string;
-  icon: React.FC<{ size?: number; className?: string }>;
+  icon: LucideIcon;
   group: 'app' | 'system';
 }
 
