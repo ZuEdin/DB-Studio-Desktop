@@ -190,13 +190,20 @@ export const syncTablesToSql = async (tables: Table[]) => {
           await tauriDbConnection.execute(`CREATE TABLE "${table.name}" (${fields});`);
           
           if (table.data && table.data.length > 0) {
-            for (const row of table.data) {
-              const keys = uniqueFields.map(f => `"${f.name}"`).join(', ');
-              const values = uniqueFields.map(() => '?').join(', ');
-              const sqlParams = uniqueFields.map(f => row[f.name] ?? null);
+            // Bound IPC payloads and stay below SQLite's legacy 999-parameter limit.
+            const keys = uniqueFields.map(f => `"${f.name}"`).join(', ');
+            const tuple = '(' + uniqueFields.map(() => '?').join(', ') + ')';
+            const batchSize = Math.max(1, Math.min(250, Math.floor(999 / uniqueFields.length)));
+            for (let start = 0; start < table.data.length; start += batchSize) {
+              const count = Math.min(batchSize, table.data.length - start);
+              const params = [];
+              for (let i = start; i < start + count; i++) {
+                const row = table.data[i];
+                for (const field of uniqueFields) params.push(row[field.name] ?? null);
+              }
               await tauriDbConnection.execute(
-                `INSERT INTO "${table.name}" (${keys}) VALUES (${values})`,
-                sqlParams
+                `INSERT INTO "${table.name}" (${keys}) VALUES ${Array(count).fill(tuple).join(', ')}`,
+                params
               );
             }
           }
@@ -257,15 +264,21 @@ export const syncTablesToSql = async (tables: Table[]) => {
                 const colNames = uniqueFields.map(f => `"${f.name.replace(/"/g, '""')}"`).join(',');
                 const stmt = db.prepare(`INSERT INTO "${table.name.replace(/"/g, '""')}" (${colNames}) VALUES (${placeholders})`);
                 
-                table.data.forEach(row => {
-                    if (!row) return;
-                    const values = uniqueFields.map(f => {
-                        const val = row[f.name];
-                        return val === undefined ? null : val;
-                    });
-                    stmt.run(values);
-                });
-                stmt.free();
+                try {
+                    db.run('SAVEPOINT import_rows');
+                    try {
+                        for (const row of table.data) {
+                            if (row) stmt.run(uniqueFields.map(f => row[f.name] ?? null));
+                        }
+                    } catch (error) {
+                        db.run('ROLLBACK TO import_rows');
+                        throw error;
+                    } finally {
+                        db.run('RELEASE import_rows');
+                    }
+                } finally {
+                    stmt.free();
+                }
             }
         });
 

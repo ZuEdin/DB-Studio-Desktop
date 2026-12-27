@@ -1,7 +1,7 @@
 import { backupBeforeChange } from '../../services/backupBeforeChange';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type * as XLSX from 'xlsx';
+import { loadFileSheet } from './excel-import/loadFileSheet';
 import md5 from 'md5';
 import { X, ArrowRight, Database, FileSpreadsheet, Zap } from 'lucide-react';
 import { isTauriRuntime } from '../../services/tauriIpc';
@@ -23,7 +23,7 @@ import { loadNativeSheet, uniqueColumnNames, validTargets } from './excel-import
 
 type Source = { name: string } & (
   | { path: string; sheets: ExcelSheetMeta[] }
-  | { workbook: XLSX.WorkBook }
+  | { file: File, names: string[] }
 );
 
 interface ExcelImportWizardProps {
@@ -41,6 +41,13 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
   const [tableName, setTableName] = useState('');
   const [loading, setLoading] = useState(false);
   const cancelled = useRef(false);
+  const parser = useRef<AbortController | null>(null);
+  React.useEffect(() => () => { parser.current?.abort(); }, []);
+  const parseFile = (file: File, index?: number) => {
+    parser.current?.abort();
+    parser.current = new AbortController();
+    return loadFileSheet(file, parser.current.signal, index);
+  };
 
   // Sheet states
   const [sheetNames, setSheetNames] = useState<string[]>([]);
@@ -115,19 +122,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     }
     setSuggestedRelations(newSuggestedRelations);
 
-    // Pre-convert column rows if they are inferred as Date/Datetime
-    const rawSliced = data.slice(1);
-    const processedRows = rawSliced.map(row => {
-      const newRow = [...row];
-      newMappings.forEach(m => {
-        if (m.type === 'DATE' || m.type === 'DATETIME' || m.type === 'TIMESTAMP') {
-          newRow[m.index] = convertValueToDateFormat(newRow[m.index], m.type);
-        }
-      });
-      return newRow;
-    });
-
-    setRawRows(processedRows);
+    setRawRows(data.slice(1));
     setMappings(newMappings);
     const sanitizedSheetName = sheetName.replace(/[^a-zA-Z0-9]/g, '');
     setTableName(sanitizedSheetName || fileName.split('.')[0].replace(/[^a-zA-Z0-9]/g, ''));
@@ -139,9 +134,8 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
       if (!sheet) throw new Error('Arbeitsblatt nicht gefunden.');
       processSheetData(await loadNativeSheet(input.path, sheet), name, input.name);
     } else {
-      const xlsx = await import('xlsx');
-      const data = xlsx.utils.sheet_to_json<unknown[]>(input.workbook.Sheets[name], { header: 1 });
-      processSheetData(data, name, input.name);
+      const { rows } = await parseFile(input.file, input.names.indexOf(name));
+      if (rows) processSheetData(rows, name, input.name);
     }
     setSelectedSheet(name);
     setStep(2);
@@ -163,7 +157,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
   };
 
   const openSource = async (input: Source) => {
-    const names = 'path' in input ? input.sheets.map(sheet => sheet.name) : input.workbook.SheetNames;
+    const names = 'path' in input ? input.sheets.map(sheet => sheet.name) : input.names;
     if (!names.length) throw new Error('Keine Arbeitsblätter in der Excel-Datei gefunden.');
     setSource(input);
     setSheetNames(names);
@@ -189,9 +183,15 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     if (!file) return;
     event.target.value = '';
     void load(async () => {
-      const { readWorkbook } = await import('./excel-import/readWorkbook');
-      const workbook = readWorkbook(await file.arrayBuffer(), file.name);
-      await openSource({ name: file.name, workbook });
+      const { names, rows } = await parseFile(file);
+      if (cancelled.current) return;
+      const input = { name: file.name, file, names };
+      if (!rows) return openSource(input);
+      setSource(input);
+      setSheetNames(names);
+      processSheetData(rows, names[0], file.name);
+      setSelectedSheet(names[0]);
+      setStep(2);
     });
   };
 
@@ -201,14 +201,12 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
 
   const handleTypeChange = (index: number, newType: FieldType) => {
     updateMapping(index, { type: newType });
-    if (newType === 'DATE' || newType === 'DATETIME' || newType === 'TIMESTAMP') {
-      setRawRows(prev => prev.map(row => {
-        const newRow = [...row];
-        newRow[index] = convertValueToDateFormat(newRow[index], newType);
-        return newRow;
-      }));
-    }
   };
+
+  const cellValue = (row: any[], m: ColumnMapping) =>
+    m.type === 'DATE' || m.type === 'DATETIME' || m.type === 'TIMESTAMP'
+      ? convertValueToDateFormat(row[m.index], m.type)
+      : row[m.index];
 
   const toggleSelection = (index: number) => {
     const m = mappings.find(x => x.index === index);
@@ -264,11 +262,20 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
     });
 
     // 2. Map Data
-    const importedData = rawRows.map(row => {
+    setLoading(true);
+    const importedData: Record<string, unknown>[] = [];
+    let lastYield = performance.now();
+    for (let i = 0; i < rawRows.length; i++) {
+      if (i % 128 === 0 && performance.now() - lastYield >= 12) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (cancelled.current) return;
+        lastYield = performance.now();
+      }
+      const row = rawRows[i];
       const rowObj: Record<string, unknown> = Object.create(null);
       
       selectedMappings.forEach(m => {
-        let val = row[m.index];
+        let val = cellValue(row, m);
         // Basic Type Conversion
         if (m.type === 'INTEGER') val = parseInt(val) || 0;
         else if (m.type === 'DECIMAL' || m.type === 'DOUBLE') val = parseFloat(val) || 0.0;
@@ -281,12 +288,8 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
 
         rowObj[m.targetName] = val;
       });
-      return rowObj;
-    });
-
-    // Fill IDs if artificial
-    if (needsAutoId) {
-      importedData.forEach((row, i) => row['id'] = i + 1);
+      if (needsAutoId) rowObj.id = i + 1;
+      importedData.push(rowObj);
     }
 
     const newTable: Table = {
@@ -313,7 +316,6 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
       }
     });
 
-    setLoading(true);
     const ready = await backupBeforeChange('vor_excel_import');
     setLoading(false);
     if (!ready || cancelled.current) return;
@@ -335,7 +337,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
               Schritt {step} von 3: {step === 1 ? 'Datei & Arbeitsblatt wählen' : step === 2 ? 'Spalten zuweisen' : 'Abschließen'}
             </p>
           </div>
-          <button title={t('tables.common.close')} onClick={() => { cancelled.current = true; onClose(); }} className="text-green-200 hover:text-white transition-colors">
+          <button title={t('tables.common.close')} onClick={() => { cancelled.current = true; parser.current?.abort(); onClose(); }} className="text-green-200 hover:text-white transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -366,7 +368,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
                 loading={loading}
                 handleFileUpload={handleFileUpload}
                 selectSheet={selectSheet}
-                reset={() => { setSource(null); setSheetNames([]); }}
+                reset={() => { setSource(null); setSheetNames([]); setRawRows([]); setMappings([]); }}
               />
             </>
           )}
@@ -385,7 +387,7 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
               suggestedRelations={suggestedRelations}
               setSuggestedRelations={setSuggestedRelations}
               tables={tables}
-              rawRows={rawRows}
+              rawRows={rawRows.slice(0, 5).map(row => mappings.map(m => cellValue(row, m)))}
             />
           )}
 

@@ -52,7 +52,10 @@ it.each([9999, 10000, 10001])('imports all %i rows with distinct duplicate colum
   await openFile();
   expect(excelImportSheetPreview).toHaveBeenCalledWith('test.xlsx', 'Club', count);
   await click('sharedBtns.next');
-  await click('finishImport');
+  await act(async () => {
+    button('finishImport')!.click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+  });
   expect(save).toHaveBeenCalledTimes(1);
   const rows = save.mock.calls[0][0].data;
   expect(rows).toHaveLength(count);

@@ -8,6 +8,26 @@ test.describe('DB Studio Pro Smoke E2E', () => {
     });
   });
 
+  test('Datenbanknamen bis außerhalb des Dialogs markieren', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /Leere Datenbank/i }).click();
+    const name = page.getByPlaceholder('z. B. Kundenverwaltung');
+    await name.fill('Kunden');
+    await name.hover();
+    const box = (await name.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.down();
+    await page.mouse.move(5, y, { steps: 12 });
+    await page.mouse.up();
+
+    await expect(name).toBeFocused();
+    await page.keyboard.type('Projekte');
+    await expect(name).toHaveValue('Projekte');
+
+    await page.mouse.click(5, y);
+    await expect(name).toBeHidden();
+  });
+
   test('Projekt anlegen -> Tabelle erstellen -> Query ausführen -> Export', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (err) => {

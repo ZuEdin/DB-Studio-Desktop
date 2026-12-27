@@ -80,7 +80,7 @@ fn sanitize_ident(name: &str) -> String {
   }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn excel_inspect_workbook(file_path: String) -> Result<Vec<ExcelSheetMeta>, String> {
   let mut wb = open_workbook_auto(&file_path)
     .map_err(|e| format!("Excel-Datei konnte nicht geöffnet werden: {e}"))?;
@@ -106,7 +106,7 @@ pub fn excel_inspect_workbook(file_path: String) -> Result<Vec<ExcelSheetMeta>, 
   Ok(metas)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn excel_import_sheet_preview(
   file_path: String,
   sheet_name: String,
