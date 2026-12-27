@@ -74,13 +74,16 @@ echo "DMG erstellt: $OUT_DMG"
 # Build component .pkg installing the .app into /Applications
 COMPONENT_PKG="$WORK_DIR/component.pkg"
 COMPONENT_PLIST="$WORK_DIR/component.plist"
+PAYLOAD_DIR="$WORK_DIR/payload"
+mkdir -p "$PAYLOAD_DIR"
+cp -a "$APP_BUNDLE" "$PAYLOAD_DIR/"
 
-pkgbuild --analyze --root "$BUNDLE_ROOT/macos" "$COMPONENT_PLIST" >/dev/null
+pkgbuild --analyze --root "$PAYLOAD_DIR" "$COMPONENT_PLIST" >/dev/null
 # Prevent Installer.app from relocating the bundle to an arbitrary existing copy
 /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$COMPONENT_PLIST" >/dev/null 2>&1 || true
 
 pkgbuild \
-  --component "$APP_BUNDLE" \
+  --root "$PAYLOAD_DIR" \
   --component-plist "$COMPONENT_PLIST" \
   --install-location "/Applications" \
   --identifier "$IDENTIFIER" \
