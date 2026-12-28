@@ -1,6 +1,7 @@
+use super::super::stacks::resolve_shared_runtimes_dir;
 use super::process_launcher::{emit_runner_log, ensure_port_free};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tauri::AppHandle;
 
 pub(super) fn launch_node_backend(
@@ -55,13 +56,40 @@ pub(super) fn launch_web_frontend_dev_server(
   let port_str = port.to_string();
   let pkg_content = fs::read_to_string(fe_dir.join("package.json")).unwrap_or_default();
   let is_vite = pkg_content.contains("\"vite\"");
+  let is_vue = pkg_content.contains("\"vue\"") || pkg_content.contains("\"@vitejs/plugin-vue\"");
   let is_angular = pkg_content.contains("\"@angular/cli\"") || pkg_content.contains("\"@angular/core\"");
-  let vite_bin_rel = "node_modules/vite/bin/vite.js";
-  let has_local_vite_js =
-    is_vite && fe_dir.join("node_modules").join("vite").join("bin").join("vite.js").is_file();
 
-  let (fe_program, fe_args): (&str, Vec<&str>) = if has_local_vite_js {
-    ("node", vec![vite_bin_rel, "--host", "0.0.0.0", "--port", &port_str])
+  let mut resolved_vite_js: Option<PathBuf> = None;
+  let mut node_path_env: Option<(&str, String)> = None;
+
+  if is_vite {
+    let local_vite = fe_dir.join("node_modules").join("vite").join("bin").join("vite.js");
+    if local_vite.exists() {
+      resolved_vite_js = Some(local_vite);
+    } else if let Ok(shared_root) = resolve_shared_runtimes_dir(app) {
+      let stack_order = if is_vue {
+        ["vue-vite", "react-vite"]
+      } else {
+        ["react-vite", "vue-vite"]
+      };
+      for stack_name in stack_order {
+        let shared_nm = shared_root.join(stack_name).join("node_modules");
+        let candidate = shared_nm.join("vite").join("bin").join("vite.js");
+        if candidate.exists() {
+          resolved_vite_js = Some(candidate);
+          node_path_env = Some(("NODE_PATH", shared_nm.to_string_lossy().to_string()));
+          break;
+        }
+      }
+    }
+  }
+
+  let vite_js_str = resolved_vite_js
+    .as_ref()
+    .map(|p| p.to_string_lossy().to_string());
+
+  let (fe_program, fe_args): (&str, Vec<&str>) = if let Some(ref vite_script) = vite_js_str {
+    ("node", vec![vite_script.as_str(), "--host", "0.0.0.0", "--port", &port_str])
   } else if is_vite {
     ("npm", vec!["run", "dev", "--", "--host", "0.0.0.0", "--port", &port_str])
   } else if is_angular && !pkg_content.contains("\"dev\"") {
@@ -85,7 +113,7 @@ pub(super) fn launch_web_frontend_dev_server(
     port,
     fe_program,
     &fe_args,
-    None,
+    node_path_env,
   ) {
     Ok(_) => true,
     Err(err) => {
