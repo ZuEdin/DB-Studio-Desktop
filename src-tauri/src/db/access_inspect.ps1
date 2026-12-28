@@ -279,9 +279,11 @@ function Escape-Html([string]$s) {
   return $s.Replace('&','&amp;').Replace('<','&lt;').Replace('>','&gt;').Replace('"','&quot;')
 }
 
-if ($forms.Count -and !$env:DBSTUDIO_ACCESS_PASSWORD) {
+$accessComAvailable = $false
+if (!$env:DBSTUDIO_ACCESS_PASSWORD) {
 try {
   $accApp = New-Object -ComObject Access.Application
+  $accessComAvailable = $true
   $accApp.AutomationSecurity = 3
   $accApp.Visible = $false
   $accApp.OpenCurrentDatabase($path, $false)
@@ -293,7 +295,9 @@ try {
       id = "frm_$($fn -replace '[^a-zA-Z0-9]', '_')"
       name = $fn
       sourceTable = $null
+      importSource = 'access_com'
       controls = @()
+      events = @{}
       html = $null
     }
 
@@ -304,6 +308,15 @@ try {
       $recSrc = "$($fObj.RecordSource)"
       if ($recSrc.Trim()) { $formMeta.sourceTable = $recSrc.Trim() }
       $formCaption = "$($fObj.Caption)"
+      $formEvents = @{}
+      foreach ($evProp in @('OnLoad','OnOpen','OnCurrent','BeforeUpdate','AfterUpdate','OnClose')) {
+        try {
+          $evVal = "$($fObj.$evProp)".Trim()
+          if ($evVal) { $formEvents[$evProp] = $evVal }
+        } catch {}
+      }
+      if ($formEvents.Count -gt 0) { $formMeta.events = $formEvents }
+
       $formWidthPx = [Math]::Max(480, [Math]::Round([double]$fObj.Width / 15.0))
       $detailHeightPx = 420
       $detailBg = '#F8FAFC'
@@ -313,6 +326,28 @@ try {
         $hexBg = Convert-OleColorToHex $det.BackColor
         if ($hexBg) { $detailBg = $hexBg }
       } catch {}
+
+      # Collect attached label names first so we don't emit duplicate standalone labels
+      $attachedLabelNames = New-Object 'System.Collections.Generic.HashSet[string]'
+      $ctrlAttachedCaption = @{}
+      foreach ($ctrl in $fObj.Controls) {
+        try {
+          $cNamePre = "$($ctrl.Name)"
+          if ($ctrl.Controls -and $ctrl.Controls.Count -gt 0) {
+            foreach ($childCtrl in $ctrl.Controls) {
+              if ([int]$childCtrl.ControlType -eq 100) {
+                $lblName = "$($childCtrl.Name)"
+                $lblCap = ''
+                try { $lblCap = "$($childCtrl.Caption)".Trim() } catch {}
+                if ($lblName) { [void]$attachedLabelNames.Add($lblName) }
+                if ($lblCap -and -not $ctrlAttachedCaption.ContainsKey($cNamePre)) {
+                  $ctrlAttachedCaption[$cNamePre] = $lblCap
+                }
+              }
+            }
+          }
+        } catch {}
+      }
 
       $ctrlList = @()
       $htmlParts = New-Object System.Collections.Generic.List[string]
@@ -324,6 +359,7 @@ try {
       foreach ($ctrl in $fObj.Controls) {
         $cType = [int]$ctrl.ControlType
         $cName = "$($ctrl.Name)"
+        if ($cType -eq 100 -and $attachedLabelNames.Contains($cName)) { continue }
         $x = [Math]::Round([double]$ctrl.Left / 15.0)
         $y = [Math]::Round([double]$ctrl.Top / 15.0)
         $w = [Math]::Max(24, [Math]::Round([double]$ctrl.Width / 15.0))
@@ -333,13 +369,56 @@ try {
         $fg = '#0f172a'
         $bg = '#ffffff'
         $fSize = 12
+        $rowSrc = ''
+        $rowSrcType = ''
+        $boundCol = 1
+        $colCount = 1
+        $srcObj = ''
+        $linkMaster = ''
+        $linkChild = ''
+        $parentName = ''
+        $pageCaptions = @()
+        $ctrlEvents = @{}
+
         try { $cap = "$($ctrl.Caption)" } catch {}
         try { $src = "$($ctrl.ControlSource)" } catch {}
         try { $hfg = Convert-OleColorToHex $ctrl.ForeColor; if ($hfg) { $fg = $hfg } } catch {}
         try { $hbg = Convert-OleColorToHex $ctrl.BackColor; if ($hbg) { $bg = $hbg } } catch {}
         try { if ([int]$ctrl.FontSize -gt 0) { $fSize = [Math]::Round([double]$ctrl.FontSize * 1.25) } } catch {}
+        try {
+          if ($ctrl.Parent -and $ctrl.Parent.Name -and $ctrl.Parent.Name -ne $fn) {
+            $parentName = "$($ctrl.Parent.Name)"
+          }
+        } catch {}
 
-        $ctrlList += @{
+        if ($cType -eq 111 -or $cType -eq 110) {
+          try { $rowSrc = "$($ctrl.RowSource)" } catch {}
+          try { $rowSrcType = "$($ctrl.RowSourceType)" } catch {}
+          try { $boundCol = [int]$ctrl.BoundColumn } catch {}
+          try { $colCount = [int]$ctrl.ColumnCount } catch {}
+        }
+        if ($cType -eq 112) {
+          try { $srcObj = "$($ctrl.SourceObject)" } catch {}
+          try { $linkMaster = "$($ctrl.LinkMasterFields)" } catch {}
+          try { $linkChild = "$($ctrl.LinkChildFields)" } catch {}
+        }
+        if ($cType -eq 123) {
+          try {
+            foreach ($pg in $ctrl.Pages) {
+              $pgCap = ''
+              try { $pgCap = "$($pg.Caption)" } catch {}
+              $pageCaptions += if ($pgCap.Trim()) { $pgCap.Trim() } else { "$($pg.Name)" }
+            }
+          } catch {}
+        }
+        foreach ($evProp in @('OnClick','AfterUpdate','BeforeUpdate','OnChange','OnDblClick')) {
+          try {
+            $evVal = "$($ctrl.$evProp)".Trim()
+            if ($evVal) { $ctrlEvents[$evProp] = $evVal }
+          } catch {}
+        }
+
+        $ctrlItem = @{
           name = $cName
           controlType = $cType
           x = $x
@@ -352,6 +431,21 @@ try {
           backColor = $bg
           fontSize = $fSize
         }
+        if ($ctrlAttachedCaption.ContainsKey($cName)) { $ctrlItem.attachedLabel = $ctrlAttachedCaption[$cName] }
+        if ($rowSrc.Trim()) { $ctrlItem.rowSource = $rowSrc.Trim() }
+        if ($rowSrcType.Trim()) { $ctrlItem.rowSourceType = $rowSrcType.Trim() }
+        if ($cType -eq 111 -or $cType -eq 110) {
+          $ctrlItem.boundColumn = $boundCol
+          $ctrlItem.columnCount = $colCount
+        }
+        if ($srcObj.Trim()) { $ctrlItem.sourceObject = $srcObj.Trim() }
+        if ($linkMaster.Trim()) { $ctrlItem.linkMasterFields = $linkMaster.Trim() }
+        if ($linkChild.Trim()) { $ctrlItem.linkChildFields = $linkChild.Trim() }
+        if ($parentName) { $ctrlItem.parentName = $parentName }
+        if ($pageCaptions.Count -gt 0) { $ctrlItem.pageCaptions = $pageCaptions }
+        if ($ctrlEvents.Count -gt 0) { $ctrlItem.events = $ctrlEvents }
+
+        $ctrlList += $ctrlItem
 
         $posStyle = "position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${fSize}px;box-sizing:border-box;"
         # 100=Label, 109=TextBox, 104=CommandButton, 106=CheckBox, 110=ListBox, 111=ComboBox, 101=Rectangle, 102=Line
@@ -430,7 +524,13 @@ try {
       }
     }
   }
-} catch { $warnings.Add('Formularlayout nicht vollstaendig lesbar.') }
+} catch {
+  if (-not $accessComAvailable) {
+    $warnings.Add('Microsoft Access ist auf diesem Rechner nicht installiert: Formular-Layouts koennen nicht direkt aus .accdb/.mdb ausgelesen werden (nutzen Sie alternativ den SaveAsText-.txt-Import).')
+  } else {
+    $warnings.Add('Formularlayout nicht vollstaendig lesbar.')
+  }
+}
 finally { if ($accApp) { $accApp.Quit() } }
 }
 
@@ -441,6 +541,7 @@ if ($ambiguousMidnightCols.Count -gt 0) {
 
 $metadata = @{
   provider = $usedProvider
+  accessComAvailable = $accessComAvailable
   tableCount = $tableCount
   relationshipCount = $relationships.Count
   queryCount = $queries.Count

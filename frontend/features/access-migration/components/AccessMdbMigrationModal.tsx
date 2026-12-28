@@ -14,7 +14,10 @@ import {
   AccessCapabilitiesInfo,
   AccessDatabaseMetadata,
   AccessExecutionPath,
+  AccessFormImportMode,
+  AccessFormMetadata,
 } from '../services/accessMetadataTypes';
+import { AccessFormImportPanel } from './AccessFormImportPanel';
 import {
   AccessStepFourPreview,
   AccessStepOneUpload,
@@ -42,6 +45,8 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [executionPath, setExecutionPath] = useState<AccessExecutionPath>('browser');
+  const [formImportMode, setFormImportMode] = useState<AccessFormImportMode>('auto_com');
+  const [saveAsTextForms, setSaveAsTextForms] = useState<AccessFormMetadata[]>([]);
   const [capabilities, setCapabilities] = useState<AccessCapabilitiesInfo | null>(null);
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -70,8 +75,33 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    void AccessMdbParser.fetchCapabilities().then(setCapabilities);
+    void AccessMdbParser.fetchCapabilities().then((caps) => {
+      setCapabilities(caps);
+      if (caps && !caps.windowsOledbSupported) {
+        setFormImportMode('save_as_text');
+      }
+    });
   }, []);
+
+  const mergeFormsWithSaveAsText = (
+    baseForms: AccessFormMetadata[],
+    extraForms: AccessFormMetadata[]
+  ): AccessFormMetadata[] => {
+    if (extraForms.length === 0) return baseForms;
+    const byName = new Map<string, AccessFormMetadata>();
+    for (const f of baseForms) byName.set(f.name.toLowerCase(), f);
+    for (const f of extraForms) byName.set(f.name.toLowerCase(), f);
+    return Array.from(byName.values());
+  };
+
+  const handleSaveAsTextFormsLoaded = (incoming: AccessFormMetadata[]) => {
+    setSaveAsTextForms((prev) => mergeFormsWithSaveAsText(prev, incoming));
+    setMeta((prev) => {
+      if (!prev) return prev;
+      const merged = mergeFormsWithSaveAsText(prev.forms || [], incoming);
+      return { ...prev, forms: merged, formCount: merged.length };
+    });
+  };
 
   const handleFileUpload = async (file: File) => {
     const signal = begin();
@@ -95,7 +125,8 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
 
       if (signal.aborted) return;
       setPassword('');
-      setMeta(result);
+      const mergedForms = mergeFormsWithSaveAsText(result.forms || [], saveAsTextForms);
+      setMeta({ ...result, forms: mergedForms, formCount: mergedForms.length });
       setSelectedTableNames(result.tables.filter((t) => !t.isSystem).map((t) => t.name));
       setSelectedTableIndex(0);
       setStep(2);
@@ -136,7 +167,8 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
       const result = await AccessMdbParser.inspectViaNativeOledb(selected, password || undefined, signal);
       if (signal.aborted) return;
       setPassword('');
-      setMeta(result);
+      const mergedForms = mergeFormsWithSaveAsText(result.forms || [], saveAsTextForms);
+      setMeta({ ...result, forms: mergedForms, formCount: mergedForms.length });
       setSelectedTableNames(result.tables.filter((t) => !t.isSystem).map((t) => t.name));
       setSelectedTableIndex(0);
       setStep(2);
@@ -371,7 +403,13 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                 Weitere Access-Objekte: {review.forms.length} Formulare, {review.reports.length} Berichte, {meta?.macros?.length ?? 0} Makros, {meta?.vbaModules?.length ?? 0} VBA-Module
               </summary>
               <div className="mt-1 space-y-0.5 pl-2">
-                {review.forms.map(f => <div key={`f-${f.name}`}>Formular <strong>{f.name}</strong>: {f.status}</div>)}
+                {review.forms.map(f => (
+                  <div key={`f-${f.name}`}>
+                    Formular <strong>{f.name}</strong>: {f.status}
+                    {f.controlsCount > 0 ? ` (${f.controlsCount} Controls)` : ''}
+                    {f.vbaEventsCount > 0 ? ` · ${f.vbaEventsCount} VBA-Event(s) manuell prüfen` : ''}
+                  </div>
+                ))}
                 {review.reports.map(r => <div key={`r-${r.name}`}>Bericht <strong>{r.name}</strong>: {r.status}</div>)}
                 {(meta?.macros ?? []).map(m => <div key={`m-${m.name}`}>Makro <strong>{m.name}</strong>: nicht unterstützt</div>)}
                 {(meta?.vbaModules ?? []).map(v => <div key={`v-${v.name}`}>VBA-Modul <strong>{v.name}</strong>: nicht unterstützt</div>)}
@@ -395,6 +433,15 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
                   </button>
                 </div>
               )}
+              <AccessFormImportPanel
+                mode={formImportMode}
+                onModeChange={setFormImportMode}
+                capabilities={capabilities}
+                accessComAvailable={meta?.accessComAvailable}
+                saveAsTextForms={saveAsTextForms}
+                onSaveAsTextFormsLoaded={handleSaveAsTextFormsLoaded}
+                onShowToast={onShowToast}
+              />
               <AccessStepOneUpload
               executionPath={executionPath}
               setExecutionPath={setExecutionPath}
@@ -410,13 +457,24 @@ export const AccessMdbMigrationModal: React.FC<AccessMdbMigrationModalProps> = (
             </>
           )}
           {step === 2 && meta && (
-            <AccessStepTwoCatalog
-              meta={meta}
-              showSystemTables={showSystemTables}
-              setShowSystemTables={setShowSystemTables}
-              selectedTableNames={selectedTableNames}
-              onToggleTable={handleToggleTable}
-            />
+            <>
+              <AccessFormImportPanel
+                mode={formImportMode}
+                onModeChange={setFormImportMode}
+                capabilities={capabilities}
+                accessComAvailable={meta.accessComAvailable}
+                saveAsTextForms={saveAsTextForms}
+                onSaveAsTextFormsLoaded={handleSaveAsTextFormsLoaded}
+                onShowToast={onShowToast}
+              />
+              <AccessStepTwoCatalog
+                meta={meta}
+                showSystemTables={showSystemTables}
+                setShowSystemTables={setShowSystemTables}
+                selectedTableNames={selectedTableNames}
+                onToggleTable={handleToggleTable}
+              />
+            </>
           )}
           {step === 3 && meta && (
             <AccessStepThreeMapping

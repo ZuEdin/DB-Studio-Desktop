@@ -176,6 +176,7 @@ export class AccessMdbParser {
       formatName: `Native OLEDB (${raw?.provider || 'ACE'})`,
       pageSize: 4096,
       engineUsed: `windows_oledb (${raw?.provider || 'ACE'})`,
+      accessComAvailable: typeof raw?.accessComAvailable === 'boolean' ? raw.accessComAvailable : undefined,
       tableCount: tables.filter((t) => !t.isSystem).length,
       relationshipCount: relationships.length,
       queryCount: queries.length,

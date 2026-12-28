@@ -726,6 +726,23 @@ export const dialogTextEn = {
     "openedDiscussionsToast": "GitHub Discussions opened in browser.",
     "openUrlError": "Could not open GitHub in the browser. The report was copied to the clipboard instead.",
     "whereGithub": "Open directly as a pre-filled GitHub Issue or Discussion (anonymized diagnostics)"
+  },
+  "accessForms": {
+    "panelTitle": "Access Form Import & Translation",
+    "modeDirect": "Direct Import (Windows + MS Access)",
+    "modeSaveAsText": "Cross-Platform (SaveAsText .txt)",
+    "hintWindowsDetected": "Microsoft Access detected: forms, controls, field bindings, and subforms are read directly.",
+    "hintWindowsMissingAccess": "Microsoft Access was not found on this PC. A local MS Access installation is required to read form layouts directly—or switch to SaveAsText (.txt).",
+    "hintWindowsPrecheck": "Direct form layout import requires Microsoft Access installed on Windows (tables, data, and relationships always work without MS Access).",
+    "hintNonWindows": "macOS and Linux have no native viewer for Access's proprietary binary form format (MSysAccessStorage). Tables, data, and relationships import directly; for forms, use SaveAsText (.txt).",
+    "uploadTxtBtn": "Load SaveAsText .txt Form(s)",
+    "uploadTxtHint": "Select one or more .txt files exported from Access via Application.SaveAsText acForm.",
+    "macroToggle": "Show Access VBA export macro (run once on Windows)",
+    "copyMacroBtn": "Copy VBA macro",
+    "copiedMacroBtn": "Copied",
+    "loadedCount": "{{count}} SaveAsText form(s) ready for translation",
+    "invalidTxtToast": "No valid Access SaveAsText form found in selected file(s).",
+    "loadedTxtToast": "Loaded {{count}} Access form(s) from SaveAsText."
   }
 };
 
@@ -1457,5 +1474,22 @@ export const dialogTextDe: typeof dialogTextEn = {
     "openedDiscussionsToast": "GitHub Discussions wurden im Browser geöffnet.",
     "openUrlError": "GitHub konnte nicht im Browser geöffnet werden. Der Bericht wurde stattdessen in die Zwischenablage kopiert.",
     "whereGithub": "Direkt als vorausgefülltes GitHub-Issue oder in den GitHub Discussions melden (anonymisierte Diagnose)"
+  },
+  "accessForms": {
+    "panelTitle": "Access-Formular-Import & Übersetzung",
+    "modeDirect": "Direktimport (Windows + MS Access)",
+    "modeSaveAsText": "Plattformunabhängig (SaveAsText .txt)",
+    "hintWindowsDetected": "Microsoft Access erkannt: Formulare, Steuerelemente, Feld-Bindungen und Unterformulare werden direkt ausgelesen.",
+    "hintWindowsMissingAccess": "Microsoft Access ist auf diesem PC nicht installiert. Für den direkten Formular-Import ist lokales MS Access nötig – alternativ auf „SaveAsText (.txt)“ umschalten.",
+    "hintWindowsPrecheck": "Der direkte Formular-Import benötigt eine lokale Microsoft-Access-Installation unter Windows (Tabellen, Daten & Beziehungen funktionieren immer auch ohne MS Access).",
+    "hintNonWindows": "Für macOS und Linux gibt es keinen nativen Viewer für das proprietäre Access-Formularformat (MSysAccessStorage). Tabellen, Daten & Beziehungen werden direkt importiert; für Formulare bitte „SaveAsText (.txt)“ nutzen.",
+    "uploadTxtBtn": "SaveAsText .txt-Formular(e) laden",
+    "uploadTxtHint": "Wählen Sie eine oder mehrere .txt-Dateien, die aus Access per Application.SaveAsText acForm exportiert wurden.",
+    "macroToggle": "Access VBA-Export-Makro anzeigen (einmalig unter Windows ausführen)",
+    "copyMacroBtn": "VBA-Makro kopieren",
+    "copiedMacroBtn": "Kopiert",
+    "loadedCount": "{{count}} SaveAsText-Formular(e) zur Übersetzung bereit",
+    "invalidTxtToast": "Keine gültige Access-SaveAsText-Formulardatei gefunden.",
+    "loadedTxtToast": "{{count}} Access-Formular(e) aus SaveAsText geladen."
   }
 };

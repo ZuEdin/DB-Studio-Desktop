@@ -36,6 +36,8 @@ export interface AccessQueryMetadata {
   sql: string;
 }
 
+export type AccessFormImportMode = 'auto_com' | 'save_as_text';
+
 export interface AccessFormControl {
   name: string;
   controlType: number;
@@ -44,7 +46,18 @@ export interface AccessFormControl {
   width: number;
   height: number;
   caption?: string;
+  attachedLabel?: string;
   controlSource?: string;
+  rowSource?: string;
+  rowSourceType?: string;
+  boundColumn?: number;
+  columnCount?: number;
+  sourceObject?: string;
+  linkMasterFields?: string;
+  linkChildFields?: string;
+  parentName?: string;
+  pageCaptions?: string[];
+  events?: Record<string, string>;
   foreColor?: string;
   backColor?: string;
   fontSize?: number;
@@ -55,10 +68,12 @@ export interface AccessFormMetadata {
   name: string;
   sourceTable?: string;
   caption?: string;
+  importSource?: 'access_com' | 'save_as_text' | 'auto_fallback';
   widthPx?: number;
   heightPx?: number;
   backColor?: string;
   html?: string;
+  events?: Record<string, string>;
   controls?: AccessFormControl[];
 }
 
@@ -80,6 +95,7 @@ export interface AccessDatabaseMetadata {
   formatName: string;
   pageSize: number;
   engineUsed?: string;
+  accessComAvailable?: boolean;
   warnings?: string[];
   tableCount: number;
   relationshipCount: number;

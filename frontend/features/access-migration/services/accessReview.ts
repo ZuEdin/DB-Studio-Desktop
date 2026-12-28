@@ -1,4 +1,5 @@
 import type { AccessDatabaseMetadata } from './accessMetadataTypes';
+import { extractTableNameFromSql } from './accessDbspConverter';
 
 export type Verification = {
   target: 'SQLite' | 'Projekt';
@@ -7,13 +8,41 @@ export type Verification = {
 
 export function accessReview(meta: AccessDatabaseMetadata, selection: string[], verified?: Verification, failed = false) {
   const selected = new Set(selection);
-  const partial = (source?: string) => {
-    if (!source || verified?.target === 'SQLite') return 'nicht unterstützt';
-    if (!selected.has(source)) return 'Bezugstabelle abgewählt';
+  const selectedLower = new Set(selection.map((s) => s.toLowerCase()));
+  const queryNamesLower = new Set((meta.queries ?? []).map((q) => q.name.toLowerCase()));
+
+  const resolveStatus = (source?: string, hasControls = false) => {
+    if (verified?.target === 'SQLite') return 'nicht unterstützt';
+    if (!source) {
+      if (hasControls) return verified && !failed ? 'teilweise übernommen' : 'manuell prüfen';
+      return 'nicht unterstützt';
+    }
+    const extracted = extractTableNameFromSql(source) || source;
+    const matched = selected.has(source) || selectedLower.has(extracted.toLowerCase()) || queryNamesLower.has(extracted.toLowerCase());
+    if (!matched) return 'Bezugstabelle abgewählt';
     return verified && !failed ? 'teilweise übernommen' : 'manuell prüfen';
   };
-  const forms = meta.forms.map(f => ({ name: f.name, sourceTable: f.sourceTable ?? null, status: partial(f.sourceTable) }));
-  const reports = meta.reports.map(r => ({ name: r.name, sourceTable: r.sourceTable ?? null, status: partial(r.sourceTable) }));
+
+  const forms = meta.forms.map((f) => {
+    const formEventsCount = Object.keys(f.events ?? {}).length;
+    const ctrlEventsCount = (f.controls ?? []).reduce(
+      (sum, c) => sum + Object.keys(c.events ?? {}).length,
+      0
+    );
+    return {
+      name: f.name,
+      sourceTable: f.sourceTable ?? null,
+      importSource: f.importSource ?? null,
+      controlsCount: f.controls?.length ?? 0,
+      vbaEventsCount: formEventsCount + ctrlEventsCount,
+      status: resolveStatus(f.sourceTable, (f.controls?.length ?? 0) > 0),
+    };
+  });
+  const reports = meta.reports.map((r) => ({
+    name: r.name,
+    sourceTable: r.sourceTable ?? null,
+    status: resolveStatus(r.sourceTable),
+  }));
   const macros = (meta.macros ?? []).map(m => ({ name: m.name, status: 'nicht unterstützt' as const }));
   const vbaModules = (meta.vbaModules ?? []).map(v => ({ name: v.name, status: 'nicht unterstützt' as const }));
   return {
