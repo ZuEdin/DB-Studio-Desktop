@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, BackendConfig, VirtualFile, Relationship, Query, Form, Report, IntegrationsConfig, EnvironmentConfig, DbType, WhitelabelConfig, MultiTenancyConfig, LicensingConfig, CustomPage } from '../../types/index';
-import Editor from '@monaco-editor/react';
+import { OfflineCodeEditor } from './components/OfflineCodeEditor';
 import { FileCode, Download, Wand2, Folder, FolderOpen, ChevronRight, ChevronDown, RefreshCw, UploadCloud, GitBranch, CloudLightning, Globe, GitCommit, Briefcase, AlertCircle } from 'lucide-react';
 import { generateBackendCode } from '../../utils/backendGenerators';
 import { generateDeploymentScripts } from '../../utils/generators/deploymentGenerator';
@@ -411,19 +411,13 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
         <div className="flex-1 relative">
             {selectedFile ? (
                 <div className="absolute inset-0 overflow-hidden">
-                    <Editor
-                        height="100%"
+                    <OfflineCodeEditor
                         language={selectedFile.language}
                         value={selectedFile.content}
                         theme="vs-light"
-                        options={{ 
-                            minimap: { enabled: false }, 
-                            fontSize: 13, 
-                            scrollBeyondLastLine: false,
-                            automaticLayout: true
-                        }}
+                        fontSize={13}
                         onChange={(val) => {
-                            if (val && selectedFile) {
+                            if (selectedFile) {
                                 const newFiles = generatedFiles.map(f => f.path === selectedFile.path ? { ...f, content: val } : f);
                                 setGeneratedFiles(newFiles);
                                 setSelectedFile({ ...selectedFile, content: val });

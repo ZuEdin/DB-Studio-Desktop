@@ -6,7 +6,7 @@ import {
   Copy, Download, Zap, Terminal, Sparkles, FileText, CheckCircle2, 
   Layers, ArrowRight, Clock, Trash2, GitMerge, AlertCircle, Laptop
 } from 'lucide-react';
-import Editor from '@monaco-editor/react';
+import { OfflineCodeEditor } from './OfflineCodeEditor';
 import JSZip from 'jszip';
 import { 
   generateOfflineSyncFiles, 
@@ -542,19 +542,14 @@ export const OfflineSyncGeneratorModal: React.FC<OfflineSyncGeneratorModalProps>
                     {isCopied ? t('backend.common.copied') : t('backend.offlineSync.copyCode')}
                   </button>
                 </div>
-                <div className="flex-1">
-                  <Editor
-                    height="100%"
+                <div className="flex-1 min-h-0">
+                  <OfflineCodeEditor
                     language={currentFile?.language || 'sql'}
                     theme="vs-dark"
                     value={currentFile?.content || ''}
-                    options={{
-                      readOnly: true,
-                      minimap: { enabled: false },
-                      fontSize: 12,
-                      wordWrap: 'on',
-                      scrollBeyondLastLine: false,
-                    }}
+                    readOnly
+                    wordWrap
+                    fontSize={12}
                   />
                 </div>
               </div>
