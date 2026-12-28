@@ -5,6 +5,7 @@ mod php_runner;
 mod process_launcher;
 mod python_runner;
 mod runner_window;
+mod tauri_runner;
 
 use fs_helpers::{link_shared_runtimes_and_icons, write_generated_files};
 use process_launcher::spawn_project_runner_and_wait;

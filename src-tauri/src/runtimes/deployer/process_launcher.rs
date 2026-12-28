@@ -4,9 +4,10 @@ use super::dotnet_runner::{
 };
 use super::emit_progress;
 use super::fs_helpers::{find_all_csproj_dirs, find_all_dirs_with_file_recursive};
-use super::node_runner::{launch_frontend_dev_server, launch_node_backend};
+use super::node_runner::{launch_node_backend, launch_web_frontend_dev_server};
 use super::php_runner::{launch_laravel_backend, launch_php_backend};
 use super::python_runner::launch_python_backend;
+use super::tauri_runner::{is_tauri_project, launch_tauri_desktop};
 use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::AppHandle;
@@ -197,9 +198,14 @@ pub(super) fn spawn_project_runner_and_wait(
     }
   }
 
-  // 2. Frontend starten (React / Vue / Angular / Vite / Tauri, Blazor WASM oder .NET MAUI Desktop)
+  // 2. Frontend starten (Tauri Desktop, React / Vue / Angular / Vite, Blazor WASM oder .NET MAUI Desktop)
   if let Some(ref fe_dir) = frontend_dir {
-    if launch_frontend_dev_server(app, root, fe_dir, project_name, port) {
+    let started = if is_tauri_project(root, fe_dir) {
+      launch_tauri_desktop(app, fe_dir, project_name, port)
+    } else {
+      launch_web_frontend_dev_server(app, fe_dir, project_name, port)
+    };
+    if started {
       runner_started = true;
       primary_wait_port = port;
     }
