@@ -43,6 +43,7 @@ export const DeployTab: React.FC<DeployTabProps> = ({
 
       <CloudBridgeGroups
         onAction={onAction}
+        backendConfig={backendConfig}
         isBridgeOnline={isBridgeOnline}
         isRelayBridge={isRelayBridge}
         bridgeLabelText={bridgeLabelText}

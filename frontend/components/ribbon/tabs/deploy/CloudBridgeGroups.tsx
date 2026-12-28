@@ -18,9 +18,12 @@ import {
 import { RibbonGroup } from '../../RibbonGroup';
 import { RibbonDropdownButton } from '../../RibbonDropdownButton';
 import { isTauriRuntime } from '../../../../services/tauriIpc';
+import { BackendConfig } from '../../../../types/index';
+import { getBackendShortLabel, getDbShortLabel, getFrontendShortLabel } from './deployLabels';
 
 interface CloudBridgeGroupsProps {
   onAction: (action: string) => void;
+  backendConfig?: BackendConfig;
   isBridgeOnline: boolean;
   isRelayBridge: boolean;
   bridgeLabelText: string;
@@ -28,6 +31,7 @@ interface CloudBridgeGroupsProps {
 
 export const CloudBridgeGroups: React.FC<CloudBridgeGroupsProps> = ({
   onAction,
+  backendConfig,
   isBridgeOnline,
   isRelayBridge,
   bridgeLabelText,
@@ -132,8 +136,18 @@ export const CloudBridgeGroups: React.FC<CloudBridgeGroupsProps> = ({
         {(() => {
           const isTauri = isTauriRuntime();
           const effectiveOnline = isTauri || isBridgeOnline;
+          const apiLabel = backendConfig ? getBackendShortLabel(backendConfig.language, backendConfig.backendVersion) : '';
+          const dbLabel = backendConfig ? getDbShortLabel(backendConfig.dbType) : '';
+          const fwLabel =
+            backendConfig?.frontendFramework && backendConfig.frontendFramework !== 'none'
+              ? getFrontendShortLabel(backendConfig.frontendFramework)
+              : '';
+          const stackSummary = apiLabel
+            ? (fwLabel ? `${apiLabel} + ${fwLabel}` : `${apiLabel} (${dbLabel})`)
+            : t('catalog.tauriDesktop');
+          const menuStackHeader = apiLabel ? `${stackSummary} · ${dbLabel}` : t('catalog.tauri');
           const effectiveSublabel = isTauri
-            ? t('catalog.tauriDesktop')
+            ? stackSummary
             : isBridgeOnline
               ? `${t('catalog.online')} (${bridgeLabelText})`
               : `${t('catalog.offline')} (${bridgeLabelText})`;
@@ -142,18 +156,24 @@ export const CloudBridgeGroups: React.FC<CloudBridgeGroupsProps> = ({
               icon={<Laptop className={effectiveOnline ? 'text-emerald-600' : 'text-slate-400'} />}
               label={t('deploy_ribbon.local_runner')}
               sublabel={effectiveSublabel}
-              menuHeader={isTauri ? t('catalog.tauri') : isRelayBridge ? t('catalog.relay') : t('catalog.bridge', { bridge: bridgeLabelText })}
+              menuHeader={isTauri ? menuStackHeader : isRelayBridge ? t('catalog.relay') : t('catalog.bridge', { bridge: bridgeLabelText })}
               onMainClick={() => onAction('deploy_to_bridge')}
               size="large"
               className={effectiveOnline ? 'ring-2 ring-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20' : ''}
               items={[
                 {
                   id: 'bridge_run',
-                  label: t('catalog.bridge_run_label'),
-                  description: isTauri ? t('catalog.runTauri') : t('catalog.runLocal'),
+                  label: isTauri && apiLabel ? `${stackSummary} (${t('catalog.bridge_run_label')})` : t('catalog.bridge_run_label'),
+                  description: isTauri
+                    ? backendConfig?.localDeployDir
+                      ? `${stackSummary} → ${backendConfig.localDeployDir}`
+                      : apiLabel
+                        ? `${stackSummary} · ${t('catalog.runLocal')}`
+                        : t('catalog.runTauri')
+                    : t('catalog.runLocal'),
                   icon: <Laptop size={14} className="text-emerald-600" />,
                   onClick: () => onAction('deploy_to_bridge'),
-                  badge: effectiveOnline ? (isTauri ? t('catalog.tauriBadge') : t('catalog.online')) : t('catalog.offline'),
+                  badge: effectiveOnline ? (isTauri ? 'F5' : t('catalog.online')) : t('catalog.offline'),
                   badgeColor: effectiveOnline ? 'emerald' : 'rose',
                 },
                 ...(isTauri
