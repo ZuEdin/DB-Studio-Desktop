@@ -4,14 +4,33 @@ export function generatePhpRouterFile(root: string, config: BackendConfig): Virt
   const routerContent = `<?php
 use App\\Config\\Database;
 
-// Autoloader
-require_once __DIR__ . '/vendor/autoload.php'; // Assuming composer install was run
+// Autoloader (composer optional)
+if (file_exists(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
 spl_autoload_register(function ($class_name) {
-    $file = __DIR__ . '/' . str_replace(['App\\\\', '\\\\'], ['', '/'], $class_name) . '.php';
-    if (file_exists($file)) {
-        require_once $file;
+    $relative = str_replace(['App\\\\', '\\\\'], ['', '/'], $class_name);
+    $candidates = [
+        __DIR__ . '/' . $relative . '.php',
+        __DIR__ . '/' . preg_replace_callback('/^([^\\/]+)\\//', function ($m) {
+            return strtolower($m[1]) . '/';
+        }, $relative) . '.php',
+    ];
+    foreach ($candidates as $file) {
+        if (file_exists($file)) {
+            require_once $file;
+            return;
+        }
     }
 });
+
+// When running via PHP built-in server (php -S 127.0.0.1:5000 index.php), serve real static files directly
+if (php_sapi_name() === 'cli-server') {
+    $staticPath = __DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    if (is_file($staticPath) && realpath($staticPath) !== __FILE__) {
+        return false;
+    }
+}
 
 function isDemoAuthAllowed() {
     $env = strtolower((string) getenv('APP_ENV'));

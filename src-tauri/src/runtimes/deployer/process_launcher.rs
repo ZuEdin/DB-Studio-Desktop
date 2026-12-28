@@ -36,6 +36,52 @@ fn ensure_port_free(port: u16) {
   }
 }
 
+/// On Windows, local PHP installations often ship `ext/php_pdo_sqlite.dll` with `pdo_sqlite`
+/// commented out in `php.ini`. Detect this once and pass `-d` flags so SQLite works out of the box.
+fn php_sqlite_extension_args() -> Vec<String> {
+  #[cfg(target_os = "windows")]
+  {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let mods_out = std::process::Command::new("php")
+      .arg("-m")
+      .creation_flags(CREATE_NO_WINDOW)
+      .output();
+    if let Ok(out) = mods_out {
+      let mods = String::from_utf8_lossy(&out.stdout).to_lowercase();
+      if mods.contains("pdo_sqlite") {
+        return Vec::new();
+      }
+    }
+    if let Ok(where_out) = std::process::Command::new("where")
+      .arg("php")
+      .creation_flags(CREATE_NO_WINDOW)
+      .output()
+    {
+      if let Some(first_line) = String::from_utf8_lossy(&where_out.stdout).lines().next() {
+        let php_path = PathBuf::from(first_line.trim());
+        if let Some(php_dir) = php_path.parent() {
+          let ext_dir = php_dir.join("ext");
+          if ext_dir.join("php_pdo_sqlite.dll").exists() {
+            let mut args = vec![
+              "-d".to_string(),
+              format!("extension_dir={}", ext_dir.display()),
+              "-d".to_string(),
+              "extension=pdo_sqlite".to_string(),
+            ];
+            if ext_dir.join("php_sqlite3.dll").exists() {
+              args.push("-d".to_string());
+              args.push("extension=sqlite3".to_string());
+            }
+            return args;
+          }
+        }
+      }
+    }
+  }
+  Vec::new()
+}
+
 fn find_python_executable(dir: &Path, root: &Path) -> String {
   for base in [dir, root] {
     #[cfg(windows)]
@@ -187,6 +233,14 @@ pub(super) fn spawn_project_runner_and_wait(
       format!("runner_{port}")
     };
     let port_flag = format!("--port={be_port}");
+    let mut php_args = php_sqlite_extension_args();
+    php_args.extend([
+      "artisan".to_string(),
+      "serve".to_string(),
+      "--host=127.0.0.1".to_string(),
+      port_flag,
+    ]);
+    let php_arg_refs: Vec<&str> = php_args.iter().map(|s| s.as_str()).collect();
     if crate::ops::process_manager::spawn_managed_process(
       app,
       &be_runner_id,
@@ -194,7 +248,7 @@ pub(super) fn spawn_project_runner_and_wait(
       laravel_dir,
       be_port,
       "php",
-      &["artisan", "serve", "--host=127.0.0.1", &port_flag],
+      &php_arg_refs,
       None,
     )
     .is_ok()
@@ -217,6 +271,9 @@ pub(super) fn spawn_project_runner_and_wait(
       format!("runner_{port}")
     };
     let bind_addr = format!("127.0.0.1:{be_port}");
+    let mut php_args = php_sqlite_extension_args();
+    php_args.extend(["-S".to_string(), bind_addr, "index.php".to_string()]);
+    let php_arg_refs: Vec<&str> = php_args.iter().map(|s| s.as_str()).collect();
     if crate::ops::process_manager::spawn_managed_process(
       app,
       &be_runner_id,
@@ -224,7 +281,7 @@ pub(super) fn spawn_project_runner_and_wait(
       php_dir,
       be_port,
       "php",
-      &["-S", &bind_addr],
+      &php_arg_refs,
       None,
     )
     .is_ok()
