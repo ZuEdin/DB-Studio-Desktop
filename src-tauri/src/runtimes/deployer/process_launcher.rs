@@ -3,7 +3,28 @@ use super::emit_progress;
 use super::fs_helpers::{find_all_csproj_dirs, find_all_dirs_with_file_recursive};
 use std::fs;
 use std::path::{Path, PathBuf};
-use tauri::AppHandle;
+use tauri::{AppHandle, Emitter};
+
+fn emit_runner_log(app: &AppHandle, runner_id: &str, service: &str, stream: &str, line: String) {
+  let _ = app.emit(
+    "runner-log",
+    crate::ops::process_manager::RunnerLogEvent {
+      runner_id: runner_id.to_string(),
+      service: service.to_string(),
+      stream: stream.to_string(),
+      line,
+      timestamp_ms: std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0),
+    },
+  );
+}
+
+fn port_is_listening(port: u16) -> bool {
+  std::net::TcpStream::connect(("127.0.0.1", port)).is_ok()
+    || std::net::TcpStream::connect(("::1", port)).is_ok()
+}
 
 fn read_csproj_content(dir: &Path) -> String {
   if let Ok(entries) = fs::read_dir(dir) {
@@ -544,9 +565,9 @@ pub(super) fn spawn_project_runner_and_wait(
     let (fe_program, fe_args): (&str, Vec<&str>) = if is_tauri_proj && pkg_content.contains("\"tauri\"") {
       ("npm", vec!["run", "tauri", "--", "dev"])
     } else if has_local_vite_js {
-      ("node", vec![vite_bin_rel, "--port", &port_str])
+      ("node", vec![vite_bin_rel, "--host", "127.0.0.1", "--port", &port_str])
     } else if is_vite {
-      ("npm", vec!["run", "dev", "--", "--port", &port_str])
+      ("npm", vec!["run", "dev", "--", "--host", "127.0.0.1", "--port", &port_str])
     } else if is_angular && !pkg_content.contains("\"dev\"") {
       ("npm", vec!["run", "start", "--", "--port", &port_str])
     } else {
@@ -561,7 +582,14 @@ pub(super) fn spawn_project_runner_and_wait(
     } else {
       None
     };
-    if crate::ops::process_manager::spawn_managed_process(
+    emit_runner_log(
+      app,
+      &runner_id,
+      project_name,
+      "stdout",
+      format!("[Runner] Starte Frontend in {}: {} {}", fe_dir.display(), fe_program, fe_args.join(" ")),
+    );
+    match crate::ops::process_manager::spawn_managed_process(
       app,
       &runner_id,
       project_name,
@@ -570,11 +598,14 @@ pub(super) fn spawn_project_runner_and_wait(
       fe_program,
       &fe_args,
       cargo_env,
-    )
-    .is_ok()
-    {
-      runner_started = true;
-      primary_wait_port = port;
+    ) {
+      Ok(_) => {
+        runner_started = true;
+        primary_wait_port = port;
+      }
+      Err(err) => {
+        emit_runner_log(app, &runner_id, project_name, "stderr", format!("[Runner] Frontend-Start fehlgeschlagen: {err}"));
+      }
     }
   } else if let Some(blazor_dir) = blazor_client_dir.as_ref().filter(|_| dotnet_dir.is_none()) {
     ensure_port_free(port);
@@ -655,10 +686,9 @@ pub(super) fn spawn_project_runner_and_wait(
     let name_wait = project_name.to_string();
     let dir_wait = target_dir.to_string();
     std::thread::spawn(move || {
-      let addr = format!("127.0.0.1:{port}");
       for i in 0..max_wait_ticks {
         let pct = 70 + (((i * 25) / max_wait_ticks).min(25) as u8);
-        if std::net::TcpStream::connect(&addr).is_ok() {
+        if port_is_listening(port) {
           let (ready_phase, ready_msg) = if is_maui_desktop {
             (
               "MAUI Desktop gestartet",

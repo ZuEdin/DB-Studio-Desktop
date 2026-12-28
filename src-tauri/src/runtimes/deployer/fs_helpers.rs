@@ -22,7 +22,7 @@ pub(super) fn find_all_dirs_with_file_recursive(
       let path = entry.path();
       if path.is_dir() {
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-        if matches!(name, "node_modules" | ".git" | "target" | "bin" | "obj" | "dist") {
+        if matches!(name, "node_modules" | "vendor" | ".venv" | ".git" | "target" | "bin" | "obj" | "dist") {
           continue;
         }
         find_all_dirs_with_file_recursive(&path, filename, depth - 1, out);
@@ -62,7 +62,7 @@ pub(super) fn find_all_csproj_dirs(root: &Path, depth: usize, out: &mut Vec<Path
         }
       } else if path.is_dir() {
         let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-        if !matches!(name, "node_modules" | ".git" | "target" | "bin" | "obj" | "dist") {
+        if !matches!(name, "node_modules" | "vendor" | ".venv" | ".git" | "target" | "bin" | "obj" | "dist") {
           dirs.push(path);
         }
       }

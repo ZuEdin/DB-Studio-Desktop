@@ -183,6 +183,7 @@ use Illuminate\\Foundation\\Configuration\\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
+        web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         health: '/up',
     )
@@ -597,6 +598,20 @@ class QueriesController extends Controller
   }
 
   files.push({ name: 'api.php', path: `${root}/routes/api.php`, content: apiRoutes, language: 'php' });
+
+  const endpointList = sortedTables.map(t => `'/api/${toSnakeCase(t.name)}'`).join(', ');
+  const webRoutes = `<?php
+
+use Illuminate\\Support\\Facades\\Route;
+
+Route::get('/', fn () => response()->json([
+    'service' => '${config.projectName}',
+    'status' => 'running',
+    'health' => '/api/health',
+    'endpoints' => [${endpointList}],
+]));
+`;
+  files.push({ name: 'web.php', path: `${root}/routes/web.php`, content: webRoutes, language: 'php' });
 
   // 6. Database Seeder (Base64 JSON payload prevents quote/backslash escaping bugs for e.g. O'Neil / Müller)
   let seederInserts = '';
