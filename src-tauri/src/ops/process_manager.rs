@@ -43,6 +43,36 @@ pub struct RunnerExitedEvent {
 
 pub struct ProcessRegistry(pub Mutex<HashMap<String, RunningProcessInfo>>);
 
+static RUNNER_LOG_BUFFER: std::sync::OnceLock<Mutex<Vec<RunnerLogEvent>>> = std::sync::OnceLock::new();
+
+fn log_buffer() -> &'static Mutex<Vec<RunnerLogEvent>> {
+  RUNNER_LOG_BUFFER.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+pub fn record_and_emit_runner_log(app: &AppHandle, event: RunnerLogEvent) {
+  if let Ok(mut buf) = log_buffer().lock() {
+    if buf.len() >= 300 {
+      buf.drain(0..50);
+    }
+    buf.push(event.clone());
+  }
+  let _ = app.emit("runner-log", event);
+}
+
+pub fn clear_runner_log_buffer() {
+  if let Ok(mut buf) = log_buffer().lock() {
+    buf.clear();
+  }
+}
+
+#[tauri::command]
+pub fn get_recent_runner_logs() -> Vec<RunnerLogEvent> {
+  log_buffer()
+    .lock()
+    .map(|buf| buf.clone())
+    .unwrap_or_default()
+}
+
 impl Default for ProcessRegistry {
   fn default() -> Self {
     Self(Mutex::new(HashMap::new()))
@@ -92,8 +122,20 @@ pub fn spawn_managed_process(
   #[cfg(target_os = "windows")]
   let mut cmd = {
     use std::os::windows::process::CommandExt;
-    let mut c = Command::new("cmd");
-    c.arg("/C").arg(program).args(args).creation_flags(0x08000000);
+    let is_direct_exe = matches!(
+      program.to_ascii_lowercase().as_str(),
+      "node" | "php" | "dotnet" | "python" | "python3"
+    ) || program.to_ascii_lowercase().ends_with(".exe");
+    let mut c = if is_direct_exe {
+      let mut direct = Command::new(program);
+      direct.args(args);
+      direct
+    } else {
+      let mut shell = Command::new("cmd");
+      shell.arg("/C").arg(program).args(args);
+      shell
+    };
+    c.creation_flags(0x0800_0000);
     c
   };
 
@@ -149,8 +191,8 @@ pub fn spawn_managed_process(
     std::thread::spawn(move || {
       let reader = BufReader::new(stdout);
       for line in reader.lines().map_while(Result::ok) {
-        let _ = app_clone.emit(
-          "runner-log",
+        record_and_emit_runner_log(
+          &app_clone,
           RunnerLogEvent {
             runner_id: runner_id.clone(),
             service: svc.clone(),
@@ -171,8 +213,8 @@ pub fn spawn_managed_process(
     std::thread::spawn(move || {
       let reader = BufReader::new(stderr);
       for line in reader.lines().map_while(Result::ok) {
-        let _ = app_clone.emit(
-          "runner-log",
+        record_and_emit_runner_log(
+          &app_clone,
           RunnerLogEvent {
             runner_id: runner_id.clone(),
             service: svc.clone(),

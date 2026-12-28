@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { listen } from '@tauri-apps/api/event';
+import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import {
   Activity,
@@ -68,6 +69,15 @@ export const RunnerWindowView: React.FC = () => {
   const logEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Bereits vor dem Öffnen des Fensters entstandene Start-Logs nachladen
+    void invoke<LogLine[]>('get_recent_runner_logs')
+      .then((initialLogs) => {
+        if (Array.isArray(initialLogs) && initialLogs.length > 0) {
+          setLogs((prev) => (prev.length === 0 ? initialLogs : prev));
+        }
+      })
+      .catch(() => {});
+
     // Falls der Port schon beim Öffnen aktiv ist (z. B. beim erneuten Fokus)
     void checkPortInUse(initialPort).then((inUse) => {
       if (inUse) {

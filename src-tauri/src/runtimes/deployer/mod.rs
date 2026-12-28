@@ -1,5 +1,9 @@
+mod dotnet_runner;
 mod fs_helpers;
+mod node_runner;
+mod php_runner;
 mod process_launcher;
+mod python_runner;
 mod runner_window;
 
 use fs_helpers::{link_shared_runtimes_and_icons, write_generated_files};

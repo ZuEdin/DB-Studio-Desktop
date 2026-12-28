@@ -162,6 +162,7 @@ pub fn run() {
       ops::packaging::clean_local_deploy_dir,
       ops::packaging::reveal_in_explorer,
       ops::process_manager::list_running_processes,
+      ops::process_manager::get_recent_runner_logs,
       ops::process_manager::stop_local_runner,
       ops::process_manager::check_port_in_use,
       ops::process_manager::get_environment_health,
