@@ -109,6 +109,15 @@ pub fn spawn_managed_process(
     .stdout(Stdio::piped())
     .stderr(Stdio::piped());
 
+  // Always prepend local node_modules/.bin to PATH so vite, ng, nodemon, tsx, tauri etc.
+  // resolve reliably even when node_modules is a Windows Junction or path contains spaces.
+  let local_bin = target_dir.join("node_modules").join(".bin");
+  if local_bin.is_dir() {
+    let sep = if cfg!(windows) { ";" } else { ":" };
+    let current_path = std::env::var("PATH").unwrap_or_default();
+    cmd.env("PATH", format!("{}{sep}{current_path}", local_bin.display()));
+  }
+
   if let Some((k, v)) = extra_env {
     cmd.env(k, v);
   }

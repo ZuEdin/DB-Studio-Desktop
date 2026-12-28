@@ -82,6 +82,122 @@ fn php_sqlite_extension_args() -> Vec<String> {
   Vec::new()
 }
 
+/// Prepares a freshly generated Laravel project on first F5 run:
+/// 1) `.env` from `.env.example`, 2) empty `database/database.sqlite` when using SQLite,
+/// 3) `composer install` if `vendor/autoload.php` is missing,
+/// 4) `artisan key:generate` & `artisan migrate --seed` on a fresh SQLite DB.
+fn bootstrap_laravel_if_needed(
+  app: &AppHandle,
+  laravel_dir: &Path,
+  project_name: &str,
+  target_dir: &str,
+  port: u16,
+  php_ext_args: &[String],
+) -> Result<(), String> {
+  let env_path = laravel_dir.join(".env");
+  let env_example = laravel_dir.join(".env.example");
+  if !env_path.exists() && env_example.exists() {
+    let _ = fs::copy(&env_example, &env_path);
+  }
+
+  let env_content = fs::read_to_string(&env_path).unwrap_or_default();
+  let uses_sqlite = env_content.contains("DB_CONNECTION=sqlite") || !env_content.contains("DB_CONNECTION=");
+  let sqlite_path = laravel_dir.join("database").join("database.sqlite");
+  let mut fresh_sqlite = false;
+  if uses_sqlite {
+    if let Some(parent) = sqlite_path.parent() {
+      let _ = fs::create_dir_all(parent);
+    }
+    if !sqlite_path.exists() || fs::metadata(&sqlite_path).map(|m| m.len() == 0).unwrap_or(true) {
+      let _ = fs::write(&sqlite_path, b"");
+      fresh_sqlite = true;
+    }
+  }
+
+  let vendor_autoload = laravel_dir.join("vendor").join("autoload.php");
+  if !vendor_autoload.exists() {
+    emit_progress(
+      app,
+      project_name,
+      target_dir,
+      port,
+      58,
+      "Laravel Setup",
+      "Installiere Laravel-Abhängigkeiten (composer install) – beim ersten Start dauert dies kurz...",
+      false,
+      None,
+    );
+
+    #[cfg(target_os = "windows")]
+    let mut composer_cmd = {
+      use std::os::windows::process::CommandExt;
+      let mut c = std::process::Command::new("cmd");
+      c.args([
+        "/C",
+        "composer",
+        "install",
+        "--no-interaction",
+        "--prefer-dist",
+        "--ignore-platform-req=ext-fileinfo",
+      ])
+      .creation_flags(0x0800_0000);
+      c
+    };
+
+    #[cfg(not(target_os = "windows"))]
+    let mut composer_cmd = {
+      let mut c = std::process::Command::new("composer");
+      c.args(["install", "--no-interaction", "--prefer-dist"]);
+      c
+    };
+
+    let output = composer_cmd
+      .current_dir(laravel_dir)
+      .output()
+      .map_err(|e| format!("Composer konnte nicht gestartet werden (ist Composer installiert?): {e}"))?;
+
+    if !output.status.success() {
+      let stderr = String::from_utf8_lossy(&output.stderr);
+      let stdout = String::from_utf8_lossy(&output.stdout);
+      let tail = if !stderr.trim().is_empty() { stderr } else { stdout };
+      return Err(format!("Laravel 'composer install' fehlgeschlagen: {}", tail.trim()));
+    }
+  }
+
+  let run_artisan = |artisan_args: &[&str]| {
+    let mut cmd = std::process::Command::new("php");
+    cmd.args(php_ext_args).arg("artisan").args(artisan_args).current_dir(laravel_dir);
+    #[cfg(target_os = "windows")]
+    {
+      use std::os::windows::process::CommandExt;
+      cmd.creation_flags(0x0800_0000);
+    }
+    let _ = cmd.output();
+  };
+
+  let latest_env = fs::read_to_string(&env_path).unwrap_or_default();
+  if latest_env.lines().any(|l| l.trim() == "APP_KEY=") {
+    run_artisan(&["key:generate", "--force", "--no-interaction"]);
+  }
+
+  if fresh_sqlite {
+    emit_progress(
+      app,
+      project_name,
+      target_dir,
+      port,
+      62,
+      "Laravel Migration",
+      "Erstelle SQLite-Tabellen & Seed-Daten (php artisan migrate --seed)...",
+      false,
+      None,
+    );
+    run_artisan(&["migrate", "--seed", "--force", "--no-interaction"]);
+  }
+
+  Ok(())
+}
+
 fn find_python_executable(dir: &Path, root: &Path) -> String {
   for base in [dir, root] {
     #[cfg(windows)]
@@ -92,7 +208,75 @@ fn find_python_executable(dir: &Path, root: &Path) -> String {
       return venv_py.to_string_lossy().to_string();
     }
   }
-  "python".to_string()
+  if cfg!(windows) {
+    "python".to_string()
+  } else {
+    "python3".to_string()
+  }
+}
+
+/// Prepares a local `.venv` and installs `requirements.txt` on first F5 run for Python backends.
+fn bootstrap_python_if_needed(
+  app: &AppHandle,
+  py_dir: &Path,
+  root: &Path,
+  project_name: &str,
+  target_dir: &str,
+  port: u16,
+) -> String {
+  let req_path = if py_dir.join("requirements.txt").is_file() {
+    Some(py_dir.join("requirements.txt"))
+  } else if root.join("requirements.txt").is_file() {
+    Some(root.join("requirements.txt"))
+  } else {
+    None
+  };
+
+  let existing = find_python_executable(py_dir, root);
+  if existing.contains(".venv") || req_path.is_none() {
+    return existing;
+  }
+
+  let venv_dir = py_dir.join(".venv");
+  emit_progress(
+    app,
+    project_name,
+    target_dir,
+    port,
+    58,
+    "Python Setup",
+    "Erstelle Python-Umgebung (.venv) & installiere requirements.txt...",
+    false,
+    None,
+  );
+
+  let sys_py = if cfg!(windows) { "python" } else { "python3" };
+  let mut venv_cmd = std::process::Command::new(sys_py);
+  venv_cmd.args(["-m", "venv"]).arg(&venv_dir).current_dir(py_dir);
+  #[cfg(target_os = "windows")]
+  {
+    use std::os::windows::process::CommandExt;
+    venv_cmd.creation_flags(0x0800_0000);
+  }
+  if venv_cmd.output().map(|o| o.status.success()).unwrap_or(false) {
+    let venv_py = find_python_executable(py_dir, root);
+    if let Some(req) = req_path {
+      let mut pip_cmd = std::process::Command::new(&venv_py);
+      pip_cmd
+        .args(["-m", "pip", "install", "-q", "-r"])
+        .arg(&req)
+        .current_dir(py_dir);
+      #[cfg(target_os = "windows")]
+      {
+        use std::os::windows::process::CommandExt;
+        pip_cmd.creation_flags(0x0800_0000);
+      }
+      let _ = pip_cmd.output();
+    }
+    return venv_py;
+  }
+
+  existing
 }
 
 pub(super) fn spawn_project_runner_and_wait(
@@ -233,7 +417,9 @@ pub(super) fn spawn_project_runner_and_wait(
       format!("runner_{port}")
     };
     let port_flag = format!("--port={be_port}");
-    let mut php_args = php_sqlite_extension_args();
+    let php_ext_args = php_sqlite_extension_args();
+    bootstrap_laravel_if_needed(app, laravel_dir, project_name, target_dir, port, &php_ext_args)?;
+    let mut php_args = php_ext_args;
     php_args.extend([
       "artisan".to_string(),
       "serve".to_string(),
@@ -304,7 +490,7 @@ pub(super) fn spawn_project_runner_and_wait(
     } else {
       format!("runner_{port}")
     };
-    let py_exe = find_python_executable(py_dir, root);
+    let py_exe = bootstrap_python_if_needed(app, py_dir, root, project_name, target_dir, port);
     let entry_src = fs::read_to_string(py_dir.join(entry_file)).unwrap_or_default();
     let req_src = fs::read_to_string(py_dir.join("requirements.txt"))
       .or_else(|_| fs::read_to_string(root.join("requirements.txt")))
@@ -348,17 +534,24 @@ pub(super) fn spawn_project_runner_and_wait(
     let runner_id = format!("runner_{port}");
     let port_str = port.to_string();
     let pkg_content = fs::read_to_string(fe_dir.join("package.json")).unwrap_or_default();
-    let is_vite = pkg_content.contains("\"vite\"");
-    let is_angular = pkg_content.contains("\"@angular/cli\"") || pkg_content.contains("\"@angular/core\"");
-    let npm_args: Vec<&str> = if is_vite {
-      vec!["run", "dev", "--", "--port", &port_str]
-    } else if is_angular && !pkg_content.contains("\"dev\"") {
-      vec!["run", "start", "--", "--port", &port_str]
-    } else {
-      vec!["run", "dev"]
-    };
     let is_tauri_proj = root.join("src-tauri").join("Cargo.toml").exists()
       || fe_dir.join("src-tauri").join("Cargo.toml").exists();
+    let is_vite = pkg_content.contains("\"vite\"");
+    let is_angular = pkg_content.contains("\"@angular/cli\"") || pkg_content.contains("\"@angular/core\"");
+    let vite_bin_rel = "node_modules/vite/bin/vite.js";
+    let has_local_vite_js =
+      !is_tauri_proj && is_vite && fe_dir.join("node_modules").join("vite").join("bin").join("vite.js").is_file();
+    let (fe_program, fe_args): (&str, Vec<&str>) = if is_tauri_proj && pkg_content.contains("\"tauri\"") {
+      ("npm", vec!["run", "tauri", "--", "dev"])
+    } else if has_local_vite_js {
+      ("node", vec![vite_bin_rel, "--port", &port_str])
+    } else if is_vite {
+      ("npm", vec!["run", "dev", "--", "--port", &port_str])
+    } else if is_angular && !pkg_content.contains("\"dev\"") {
+      ("npm", vec!["run", "start", "--", "--port", &port_str])
+    } else {
+      ("npm", vec!["run", "dev"])
+    };
     let cargo_env = if is_tauri_proj {
       resolve_shared_runtimes_dir(app).ok().map(|d| {
         let ct = d.join("tauri-desktop").join("cargo-target");
@@ -374,8 +567,8 @@ pub(super) fn spawn_project_runner_and_wait(
       project_name,
       fe_dir,
       port,
-      "npm",
-      &npm_args,
+      fe_program,
+      &fe_args,
       cargo_env,
     )
     .is_ok()
@@ -383,7 +576,7 @@ pub(super) fn spawn_project_runner_and_wait(
       runner_started = true;
       primary_wait_port = port;
     }
-  } else if let Some(ref blazor_dir) = blazor_client_dir.filter(|_| dotnet_dir.is_none()) {
+  } else if let Some(blazor_dir) = blazor_client_dir.as_ref().filter(|_| dotnet_dir.is_none()) {
     ensure_port_free(port);
     let runner_id = format!("runner_{port}");
     let base_shared = resolve_shared_runtimes_dir(app)?;
@@ -442,6 +635,20 @@ pub(super) fn spawn_project_runner_and_wait(
 
   let port = primary_wait_port;
   let is_maui_desktop = maui_app_dir.is_some();
+  let is_slow_compile = dotnet_dir.is_some()
+    || blazor_client_dir.is_some()
+    || maui_app_dir.is_some()
+    || root.join("src-tauri").join("Cargo.toml").exists()
+    || frontend_dir
+      .as_ref()
+      .map(|d| {
+        d.join("src-tauri").join("Cargo.toml").exists()
+          || fs::read_to_string(d.join("package.json"))
+            .unwrap_or_default()
+            .contains("\"@angular/core\"")
+      })
+      .unwrap_or(false);
+  let max_wait_ticks: u32 = if is_slow_compile { 480 } else { 160 }; // 120s for compiled stacks, 40s for fast dev servers
 
   if open_window && runner_started {
     let app_wait = app.clone();
@@ -449,8 +656,8 @@ pub(super) fn spawn_project_runner_and_wait(
     let dir_wait = target_dir.to_string();
     std::thread::spawn(move || {
       let addr = format!("127.0.0.1:{port}");
-      for i in 0..120 {
-        let pct = 70 + ((i.min(25) as u8));
+      for i in 0..max_wait_ticks {
+        let pct = 70 + (((i * 25) / max_wait_ticks).min(25) as u8);
         if std::net::TcpStream::connect(&addr).is_ok() {
           let (ready_phase, ready_msg) = if is_maui_desktop {
             (
@@ -495,7 +702,7 @@ pub(super) fn spawn_project_runner_and_wait(
         port,
         95,
         "Timeout",
-        "Server hat innerhalb von 30s nicht auf dem Port geantwortet. Bitte Live-Logs prüfen.",
+        &format!("Server hat innerhalb von {}s nicht auf dem Port geantwortet. Bitte Live-Logs prüfen.", max_wait_ticks / 4),
         false,
         Some("Port-Timeout".to_string()),
       );
