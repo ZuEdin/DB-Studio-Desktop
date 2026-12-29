@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { APP_VERSION } from '../../../constants/appVersion';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { useUIStore } from '../../../stores/useUIStore';
@@ -270,7 +271,7 @@ export const KontoTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onRest
                   </div>
 
                   <div className="space-y-2 text-xs border-t border-[#444444] pt-3 text-neutral-300">
-                    <p><strong>Version:</strong> 2.6.0 (Tauri 2 Desktop)</p>
+                    <p><strong>Version:</strong> {APP_VERSION} (Tauri 2 Desktop)</p>
                     <p><strong>Architektur:</strong> 64-Bit Rust Backend + React UI</p>
                     <p><strong>Engines:</strong> .dbsp (SQLite), Access (.accdb/.mdb), MySQL, PostgreSQL, MSSQL</p>
                     <p className="text-neutral-400 text-[11px] pt-2">

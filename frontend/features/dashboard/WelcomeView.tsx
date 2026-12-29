@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { APP_VERSION_PRO } from '../../constants/appVersion';
 import { useTranslation } from 'react-i18next';
 import { Table, Query, Report, Form } from '../../types/index';
 import { 
@@ -214,7 +215,7 @@ export const WelcomeView: React.FC<DashboardProps> = ({ tables, queries, reports
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400">{t('dashboard.welcome.version_label')}</span>
-                    <span className="font-mono text-slate-700 dark:text-slate-300">1.0.0 Pro</span>
+                    <span className="font-mono text-slate-700 dark:text-slate-300">{APP_VERSION_PRO}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400">{t('dashboard.welcome.engine_label')}</span>

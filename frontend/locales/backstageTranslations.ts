@@ -354,7 +354,7 @@ export const backstageDe = {
     generic_error: 'Fehler: {{msg}}',
     update_error: 'Update-Fehler: {{msg}}',
     clean_error: 'Fehler beim Leeren: {{msg}}',
-    title: 'Zentrale Shared Runtimes & Cache (Anti-Zumüllung)',
+    title: 'Zentrale Shared Runtimes & Cache',
     subtitle: 'Pakete werden nur einmal heruntergeladen und per Windows-Junction (mklink /J) in generierte Projekte verlinkt.',
     dialog_title: 'Lokalen Shared_Runtimes-Ordner wählen (ideal außerhalb von OneDrive)',
     onedrive_warn: 'Hinweis: Der gewählte Ordner liegt in OneDrive – ein rein lokaler Pfad (z. B. C:\\DevCache) ist deutlich schneller.',

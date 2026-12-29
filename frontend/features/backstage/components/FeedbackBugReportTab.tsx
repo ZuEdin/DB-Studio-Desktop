@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { APP_VERSION } from '../../../constants/appVersion';
 import { useTranslation } from 'react-i18next';
 import { 
   Bug, 
@@ -77,7 +78,7 @@ export const FeedbackBugReportTab: React.FC<FeedbackBugReportTabProps> = ({ onGo
       timestamp: new Date().toISOString(),
       app: {
         name: 'DB Studio Pro',
-        version: '2.6.0 (Tauri 2 Desktop)',
+        version: `${APP_VERSION} (Tauri 2 Desktop)`,
         mode: 'Tauri 2 + Rust Backend',
         theme: ui.darkMode ? 'Dark Mode' : 'Light Mode'
       },

@@ -23,9 +23,10 @@ export const ProductionTargetPanel: React.FC = () => {
 
   const updateProductionTarget = (patch: Partial<ProductionTargetConfig>) => {
     const nextPt: ProductionTargetConfig = { ...pt, ...patch };
-    store.updateBackendConfig({
+    store.setBackendConfig({
+      ...cfg,
       deploymentConfig: {
-        ...(cfg?.deploymentConfig || { target: 'ftp_sftp' }),
+        ...(cfg?.deploymentConfig || { target: 'ftp' }),
         productionTarget: nextPt,
       },
     });
@@ -35,7 +36,7 @@ export const ProductionTargetPanel: React.FC = () => {
     const virtualConfig = {
       ...cfg,
       deploymentConfig: {
-        ...(cfg?.deploymentConfig || { target: 'ftp_sftp' as const }),
+        ...(cfg?.deploymentConfig || { target: 'ftp' as const }),
         productionTarget: pt,
       },
     };

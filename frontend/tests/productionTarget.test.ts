@@ -21,7 +21,7 @@ describe('productionTarget', () => {
     const resolved = resolveProductionTarget({
       ...baseConfig,
       deploymentConfig: {
-        target: 'ftp_sftp',
+        target: 'ftp',
         productionTarget: {
           hostingMode: 'subdirectory',
           publicDomain: 'meinedomain.de',
@@ -45,7 +45,7 @@ describe('productionTarget', () => {
       ...baseConfig,
       language: 'dotnet',
       deploymentConfig: {
-        target: 'ftp_sftp',
+        target: 'ftp',
         productionTarget: {
           hostingMode: 'subdomain',
           publicDomain: 'https://app.meinedomain.de/',

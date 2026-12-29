@@ -1,4 +1,5 @@
 import React from 'react';
+import { APP_VERSION_TAG } from '../../../../constants/appVersion';
 import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
@@ -94,7 +95,7 @@ export const UeberDbStudioHeader: React.FC<UeberDbStudioHeaderProps> = ({
             <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight flex flex-wrap items-center gap-3">
               {t('backstage.about_header.title')}
               <span className="text-xs font-bold px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-mono">
-                v2.6.0
+                {APP_VERSION_TAG}
               </span>
             </h1>
             <p className="text-xs md:text-sm text-neutral-300 max-w-3xl leading-relaxed mt-1.5">

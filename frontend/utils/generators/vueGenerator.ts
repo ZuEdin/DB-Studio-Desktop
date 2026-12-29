@@ -154,14 +154,14 @@ export default defineConfig({
       name: '.env.production',
       path: `${root}/.env.production`,
       content: `VITE_API_URL=${prodTarget.productionApiUrl}\nVITE_BASE_PATH=${prodTarget.basePath}\nVITE_ROUTER_BASENAME=${prodTarget.routerBasename}\n`,
-      language: 'plaintext',
+      language: 'text',
     });
     if (prodTarget.generateHtaccess) {
       files.push({
         name: '.htaccess',
         path: `${root}/public/.htaccess`,
         content: generateApacheHtaccess(prodTarget.basePath, hasPhpBackend),
-        language: 'plaintext',
+        language: 'text',
       });
     }
   }

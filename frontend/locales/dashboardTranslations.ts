@@ -1,5 +1,6 @@
 // Übersetzungen für frontend/features/dashboard/ (WelcomeView, info/*, promo/*)
 // Deutsch (DE) wird zuerst definiert, danach EN, FR, IT, BS, NO.
+import { APP_VERSION } from '../constants/appVersion';
 
 export const dashboardDe = {
   dashboard: {
@@ -344,7 +345,7 @@ export const dashboardDe = {
       },
       footer: {
         cta_title: 'Bereit, Zeit zu sparen?',
-        cta_desc: 'Starten Sie jetzt mit DB Studio Pro Version 1.0. Vom ersten visuellen Entwurf über lauffähige UI-Eingaben bis hin zur fertigen App-Struktur in unter 5 Minuten.',
+        cta_desc: `Starten Sie jetzt mit DB Studio Pro Version ${APP_VERSION}. Vom ersten visuellen Entwurf über lauffähige UI-Eingaben bis hin zur fertigen App-Struktur in unter 5 Minuten.`,
         cta_btn: 'Jetzt ersten Entwurf anlegen',
         brand_desc: 'Die professionelle Komplettlösung für schnelles Datenmodellierungs-Prototyping und native Anwendungsgenerierungen. Entworfen mit modernsten Blueprints.',
         imprint_title: 'Kontakt & Impressum'
@@ -886,7 +887,7 @@ export const dashboardEn = {
       },
       footer: {
         cta_title: 'Ready to Save Time?',
-        cta_desc: 'Start now with DB Studio Pro Version 1.0. From the first visual draft through runnable UI inputs to the finished app structure in under 5 minutes.',
+        cta_desc: `Start now with DB Studio Pro Version ${APP_VERSION}. From the first visual draft through runnable UI inputs to the finished app structure in under 5 minutes.`,
         cta_btn: 'Create First Draft Now',
         brand_desc: 'The professional all-in-one solution for rapid data modeling prototyping and native application generation. Designed with modern blueprints.',
         imprint_title: 'Contact & Imprint'
@@ -1428,7 +1429,7 @@ export const dashboardFr = {
       },
       footer: {
         cta_title: 'Prêt à gagner du temps ?',
-        cta_desc: 'Démarrez avec DB Studio Pro Version 1.0. Du premier schéma visuel jusqu’à la structure complète de l’app en moins de 5 minutes.',
+        cta_desc: `Démarrez avec DB Studio Pro Version ${APP_VERSION}. Du premier schéma visuel jusqu’à la structure complète de l’app en moins de 5 minutes.`,
         cta_btn: 'Créer le premier brouillon',
         brand_desc: 'La solution tout-en-un professionnelle pour le prototypage rapide de modèles de données et la génération d’applications natives.',
         imprint_title: 'Contact & Mentions légales'
