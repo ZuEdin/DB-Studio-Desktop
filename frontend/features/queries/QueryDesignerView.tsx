@@ -77,7 +77,20 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
   const isCrosstabInitial = query.type === 'CROSSTAB' || (query.columns && query.columns.some(c => c.crosstab));
   const [showTotals, setShowTotals] = useState(query.columns.some(c => c.aggregate) || isCrosstabInitial);
   const [showCrosstab, setShowCrosstab] = useState(isCrosstabInitial);
+  const [showCanvas, setShowCanvas] = useState(true);
+  const [showGrid, setShowGrid] = useState(true);
+  const [showBottomPane, setShowBottomPane] = useState(true);
   const [generatedSql, setGeneratedSql] = useState('');
+
+  const togglePanel = (panel: 'canvas' | 'grid' | 'bottom') => {
+    const nextCanvas = panel === 'canvas' ? !showCanvas : showCanvas;
+    const nextGrid = panel === 'grid' ? !showGrid : showGrid;
+    const nextBottom = panel === 'bottom' ? !showBottomPane : showBottomPane;
+    if (!nextCanvas && !nextGrid && !nextBottom) return; // keep at least one panel visible
+    setShowCanvas(nextCanvas);
+    setShowGrid(nextGrid);
+    setShowBottomPane(nextBottom);
+  };
   const { nodes, columns: queryColumns } = query;
 
   // Custom SQL Override
@@ -575,6 +588,43 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
             <PlayCircle size={14} />
             <span>{t('queries.designer.run_btn')}</span>
          </button>
+
+         {/* Ein-/Ausblenden der 3 Designer-Bereiche */}
+         <div className="flex items-center gap-1 ml-2 pl-2 border-l border-slate-300">
+           <button
+             type="button"
+             onClick={() => togglePanel('canvas')}
+             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
+               showCanvas
+                 ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                 : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
+             }`}
+           >
+             Diagramm
+           </button>
+           <button
+             type="button"
+             onClick={() => togglePanel('grid')}
+             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
+               showGrid
+                 ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                 : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
+             }`}
+           >
+             Spalten-Grid
+           </button>
+           <button
+             type="button"
+             onClick={() => togglePanel('bottom')}
+             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
+               showBottomPane
+                 ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                 : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
+             }`}
+           >
+             Vorschau / SQL
+           </button>
+         </div>
          
          <button 
            onClick={() => setShowAccessSqlModal(true)}
@@ -702,30 +752,38 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
       )}
 
       {/* Canvas */}
-      <div className="flex-1 relative bg-slate-200" onDragOver={(e) => e.preventDefault()} onDrop={handleDropOnCanvas}>
-        <Canvas 
-          nodes={nodes} 
-          tables={tables} 
-          relationships={relationships} 
-          onMoveNode={handleMoveNode} 
-          onRemoveNode={handleRemoveNode} 
-          onConnect={handleConnect}
-          onRelationshipClick={handleRelationshipClick}
-          isInteractive={true} 
-        />
-        {nodes.length === 0 && ( 
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none"> 
-            <div className="bg-white/90 p-5 rounded-xl border border-slate-300 text-slate-600 text-sm shadow-md text-center max-w-sm"> 
-              <p className="font-bold text-slate-800 text-base mb-1">{t('queries.designer.empty_canvas_title')}</p> 
-              <p className="text-xs text-slate-500 mb-2">{t('queries.designer.empty_canvas_desc')}</p> 
+      {showCanvas && (
+        <div className="flex-1 min-h-[160px] relative bg-slate-200" onDragOver={(e) => e.preventDefault()} onDrop={handleDropOnCanvas}>
+          <Canvas 
+            nodes={nodes} 
+            tables={tables} 
+            relationships={relationships} 
+            onMoveNode={handleMoveNode} 
+            onRemoveNode={handleRemoveNode} 
+            onConnect={handleConnect}
+            onRelationshipClick={handleRelationshipClick}
+            isInteractive={true} 
+          />
+          {nodes.length === 0 && ( 
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none"> 
+              <div className="bg-white/90 p-5 rounded-xl border border-slate-300 text-slate-600 text-sm shadow-md text-center max-w-sm"> 
+                <p className="font-bold text-slate-800 text-base mb-1">{t('queries.designer.empty_canvas_title')}</p> 
+                <p className="text-xs text-slate-500 mb-2">{t('queries.designer.empty_canvas_desc')}</p> 
+              </div> 
             </div> 
-          </div> 
-        )}
-      </div>
+          )}
+        </div>
+      )}
       
-      {/* Query Grid & Split-Screen Terminal / Live Preview */}
-      <div className="h-80 flex flex-col bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-10">
-        <div className="flex-1 overflow-hidden flex flex-col" onDragOver={e => e.preventDefault()} onDrop={handleGridDrop}>
+      {/* Query Grid (ausreichende Höhe & eigener horizontaler Scrollbalken, nie verdeckt!) */}
+      {showGrid && (
+        <div
+          className={`${
+            !showCanvas || !showBottomPane ? 'flex-1 min-h-[220px]' : 'h-[240px] shrink-0'
+          } flex flex-col bg-white border-t border-slate-300 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.08)] z-10 overflow-hidden`}
+          onDragOver={e => e.preventDefault()}
+          onDrop={handleGridDrop}
+        >
            <QueryGrid 
              columns={queryColumns} 
              tables={tables} 
@@ -736,9 +794,16 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
              showCrosstab={showCrosstab || Boolean(selectQuery.crosstabConfig)}
            />
         </div>
-        
-        {/* Terminal / Live Preview Tabs & Pane */}
-        <div id="query-sql-terminal-pane" className="flex flex-col bg-slate-950 border-t border-slate-800 shrink-0 h-36">
+      )}
+
+      {/* Terminal / Live Preview Tabs & Pane */}
+      {showBottomPane && (
+        <div
+          id="query-sql-terminal-pane"
+          className={`flex flex-col bg-slate-950 border-t border-slate-800 ${
+            !showCanvas && !showGrid ? 'flex-1' : 'shrink-0 h-44'
+          }`}
+        >
           {/* Bottom Tabs */}
           <div className="flex items-center justify-between bg-slate-900 border-b border-slate-800 px-2 py-0.5">
             <div className="flex items-center gap-1">
@@ -844,7 +909,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
             )}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

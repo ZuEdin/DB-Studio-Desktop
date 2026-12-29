@@ -14,6 +14,7 @@ import {
 } from '../../services/localOpsService';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
+import i18n from 'i18next';
 
 export interface GeneralActionContext {
   action: string;
@@ -331,7 +332,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
           active: true,
           projectName: modalProjectName,
           targetDir,
-          step: 'Generiere Projektdateien (Backend & Frontend)…',
+          step: i18n.t('dialogText.runnerJsConsole.f5StepGenerating'),
         });
         // Give React one animation frame to paint the modal before synchronous code generation starts
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 25)));
@@ -376,7 +377,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
             active: true,
             projectName: latestStore.projectName || cleanProjectName,
             targetDir,
-            step: `Öffne Vorschaufenster & schreibe ${files.length} Dateien…`,
+            step: i18n.t('dialogText.runnerJsConsole.f5StepOpening', { count: files.length }),
           });
 
           const fw = latestStore.backendConfig.frontendFramework;

@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, Rocket } from 'lucide-react';
 import { useUIStore } from '../../stores/useUIStore';
 
 export const LocalLaunchProgressModal: React.FC = () => {
+  const { t } = useTranslation();
   const localLaunchState = useUIStore((s) => s.localLaunchState);
   if (!localLaunchState?.active) return null;
 
@@ -11,7 +13,7 @@ export const LocalLaunchProgressModal: React.FC = () => {
       className="fixed inset-0 z-[9998] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 select-none"
       role="dialog"
       aria-modal="true"
-      aria-label="Anwendung wird gestartet"
+      aria-label={t('dialogText.runnerJsConsole.f5ModalAria')}
     >
       <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-6 text-slate-100 space-y-4">
         <div className="flex items-center gap-3">
@@ -20,7 +22,9 @@ export const LocalLaunchProgressModal: React.FC = () => {
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-white truncate">
-              {localLaunchState.projectName || 'DB Studio App'} wird gestartet…
+              {t('dialogText.runnerJsConsole.f5ModalTitle', {
+                name: localLaunchState.projectName || 'DB Studio App',
+              })}
             </h3>
             {localLaunchState.targetDir && (
               <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
@@ -37,7 +41,9 @@ export const LocalLaunchProgressModal: React.FC = () => {
               {localLaunchState.step}
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              Bitte nicht erneut <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[10px]">F5</kbd> drücken – das Vorschau- &amp; Runner-Fenster öffnet sich automatisch.
+              {t('dialogText.runnerJsConsole.f5ModalHintPrefix')}{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[10px]">F5</kbd>{' '}
+              {t('dialogText.runnerJsConsole.f5ModalHintSuffix')}
             </div>
           </div>
         </div>

@@ -23,6 +23,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { killPortProcess, restartLocalRunner, revealInExplorer, stopLocalRunner } from '../../services/localOpsService';
+import { updateSharedRuntime } from '../../services/sharedRuntimeService';
 import {
   BrowserPreviewLog,
   RUNNER_JS_LOGS_CHANNEL,
@@ -31,6 +32,8 @@ import {
 import {
   downloadTextFile,
   formatRunnerLogsForExport,
+  localizeRunnerMessage,
+  localizeRunnerPhase,
   parseCompilerProgress,
   stripAnsi,
 } from './runnerLogParser';
@@ -133,8 +136,8 @@ export const RunnerWindowView: React.FC = () => {
           ...prev,
           ready: false,
           percent: 100,
-          phase: 'Beendet',
-          message: 'Fenster / Prozess wurde geschlossen.',
+          phase: t('dialogText.runnerJsConsole.exitedPhase'),
+          message: t('dialogText.runnerJsConsole.exitedMessage'),
         }));
       }
     }).then((fn) => {
@@ -199,19 +202,38 @@ export const RunnerWindowView: React.FC = () => {
     const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
     return /EADDRINUSE|address already in use/i.test(joined);
   }, [logs, progress.error]);
+  const moduleMissingDetected = useMemo(() => {
+    const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
+    return /ERR_MODULE_NOT_FOUND|Failed to resolve import|Cannot find module/i.test(joined);
+  }, [logs, progress.error]);
+  const detectedCacheStack = useMemo(() => {
+    const joined = logs.slice(-40).map((l) => l.line).join('\n');
+    if (/angular|@angular/i.test(joined)) return 'angular-app';
+    if (/vue-vite|@vitejs\/plugin-vue/i.test(joined)) return 'vue-vite';
+    if (/tauri-desktop|@tauri-apps/i.test(joined)) return 'tauri-desktop';
+    if (/node-express|express/i.test(joined)) return 'node-express';
+    return 'react-vite';
+  }, [logs]);
+
+  const [repairingCache, setRepairingCache] = useState(false);
+  const autoRepairTriggeredRef = useRef(false);
+
   const friendlyHint = useMemo(() => {
+    if (repairingCache) {
+      return t('dialogText.runnerJsConsole.cacheRepairNotice', { stack: detectedCacheStack });
+    }
     const joined = `${progress.error || ''}\n${logs.slice(-25).map((l) => l.line).join('\n')}`;
     if (/EADDRINUSE|address already in use/i.test(joined)) {
       return t('small_mod.runner.hint_port_in_use', { port: progress.port });
     }
-    if (/ERR_MODULE_NOT_FOUND|Failed to resolve import|Cannot find module/i.test(joined)) {
+    if (moduleMissingDetected) {
       return t('small_mod.runner.hint_module_missing');
     }
     if (/(?:spawn\s+(?:npm|node|dotnet|php|python|cargo|vite|ng)\b.*ENOENT|'(?:npm|node|dotnet|php|python|cargo|vite|ng)'\s+is not recognized|Der Befehl\s+"(?:npm|node|dotnet|php|python|cargo|vite|ng)"|not recognized as an internal or external command|konnte nicht gefunden werden|ist entweder falsch geschrieben)/i.test(joined)) {
       return t('small_mod.runner.hint_runtime_missing');
     }
     return null;
-  }, [logs, progress.error, progress.port, t]);
+  }, [logs, progress.error, progress.port, moduleMissingDetected, repairingCache, detectedCacheStack, t]);
 
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -234,11 +256,11 @@ export const RunnerWindowView: React.FC = () => {
 
   const effectivePhase = !progress.ready && !exited && compilerProgress.phase
     ? compilerProgress.phase
-    : progress.phase;
+    : localizeRunnerPhase(progress.phase);
 
   const effectiveMessage = !progress.ready && !exited && compilerProgress.activity
     ? compilerProgress.activity
-    : progress.message;
+    : localizeRunnerMessage(progress.message, progress.port);
 
   const buildExportContent = () =>
     formatRunnerLogsForExport({
@@ -306,6 +328,70 @@ export const RunnerWindowView: React.FC = () => {
       setRestarting(false);
     }
   };
+
+  const handleRepairCacheAndRestart = async () => {
+    if (repairingCache || !progress.targetDir) return;
+    setRepairingCache(true);
+    setShowLogs(true);
+    const stack = detectedCacheStack;
+    setLogs((prev) => [
+      ...prev.slice(-250),
+      {
+        stream: 'stdout',
+        line: t('dialogText.runnerJsConsole.cacheRepairLogStart', { stack }),
+        timestampMs: Date.now(),
+      },
+    ]);
+    setProgress((prev) => ({
+      ...prev,
+      ready: false,
+      percent: 35,
+      phase: 'Shared_Runtimes',
+      message: t('dialogText.runnerJsConsole.cacheRepairNotice', { stack }),
+      error: null,
+    }));
+    try {
+      const res = await updateSharedRuntime(stack);
+      if (!res.success) {
+        throw new Error(res.message || res.output || 'Cache update failed');
+      }
+      setLogs((prev) => [
+        ...prev.slice(-250),
+        {
+          stream: 'stdout',
+          line: t('dialogText.runnerJsConsole.cacheRepairLogDone', { stack }),
+          timestampMs: Date.now(),
+        },
+      ]);
+      await handleRestart();
+    } catch (err: any) {
+      const msg = err?.message || String(err);
+      setLogs((prev) => [
+        ...prev.slice(-250),
+        {
+          stream: 'stderr',
+          line: t('dialogText.runnerJsConsole.cacheRepairLogFail', { error: msg }),
+          timestampMs: Date.now(),
+        },
+      ]);
+    } finally {
+      setRepairingCache(false);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      moduleMissingDetected &&
+      !progress.ready &&
+      !repairingCache &&
+      !restarting &&
+      progress.targetDir &&
+      !autoRepairTriggeredRef.current
+    ) {
+      autoRepairTriggeredRef.current = true;
+      void handleRepairCacheAndRestart();
+    }
+  }, [moduleMissingDetected, progress.ready, repairingCache, restarting, progress.targetDir]);
 
   return (
     <div className="flex flex-col h-screen bg-slate-950 text-slate-100 select-none overflow-hidden font-sans">
@@ -480,6 +566,15 @@ export const RunnerWindowView: React.FC = () => {
               {t('small_mod.runner.free_port_btn', { port: progress.port })}
             </button>
           )}
+          {moduleMissingDetected && progress.targetDir && !repairingCache && (
+            <button
+              type="button"
+              onClick={() => void handleRepairCacheAndRestart()}
+              className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+            >
+              {t('dialogText.runnerJsConsole.cacheRepairBtn')}
+            </button>
+          )}
         </div>
       )}
 
@@ -494,16 +589,14 @@ export const RunnerWindowView: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white">
-                    {progress.projectName} – .NET MAUI Desktop gestartet
+                    {t('dialogText.runnerJsConsole.mauiStartedTitle', { name: progress.projectName })}
                   </h2>
                   <p className="text-xs text-slate-400 font-mono truncate">{progress.targetDir}</p>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-200 space-y-1.5 leading-relaxed">
-                <p>
-                  Das native Windows-Fenster der <strong>.NET MAUI</strong>-Anwendung wird separat gestartet und öffnet sich automatisch auf dem Desktop.
-                </p>
+                <p>{t('dialogText.runnerJsConsole.mauiStartedDesc')}</p>
                 <p className="text-slate-400">
                   {progress.message}
                 </p>
@@ -548,7 +641,7 @@ export const RunnerWindowView: React.FC = () => {
                 <div>
                   <h2 className="text-base font-bold text-white">
                     {exited
-                      ? `${progress.projectName} wurde geschlossen`
+                      ? t('dialogText.runnerJsConsole.exitedTitle', { name: progress.projectName })
                       : t('small_mod.runner.preparing_title', { name: progress.projectName })}
                   </h2>
                   <p className="text-xs text-slate-400 font-mono truncate">{progress.targetDir}</p>
@@ -559,7 +652,7 @@ export const RunnerWindowView: React.FC = () => {
                 <div className="space-y-3">
                   <div className="p-3 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-300 flex items-center justify-between gap-2">
                     <span>
-                      Der Prozess wurde beendet{exitCode !== undefined && exitCode !== null ? ` (Exit-Code: ${exitCode})` : ''}.
+                      {t('dialogText.runnerJsConsole.exitedDesc')}{exitCode !== undefined && exitCode !== null ? ` (Exit-Code: ${exitCode})` : ''}.
                     </span>
                   </div>
                   <button

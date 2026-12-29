@@ -12,88 +12,167 @@ const CalculatedFieldEditor: React.FC<{
 }> = ({ column, tables, onUpdate }) => {
   const { t } = useTranslation();
   const [isFocused, setIsFocused] = useState(false);
-  const [activeTab, setActiveTab] = useState<'FIELDS' | 'TEMPLATES'>('TEMPLATES');
+  const [activeTab, setActiveTab] = useState<'FIELDS' | 'TEMPLATES'>('FIELDS');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const expr = column.expression || '';
+
+  // Extract the current identifier token at the end of the expression (handles quotes like "mit or "tbl"."col)
+  const tokenMatch = expr.match(/(?:^|[\s+\-*/(),=<>!])(["[\w.-]*)$/);
+  const rawToken = tokenMatch ? tokenMatch[1] : '';
+  const cleanedToken = rawToken.replace(/["[\]]/g, '').toLowerCase();
+  const dotIdx = cleanedToken.indexOf('.');
+  const tableFilter = dotIdx >= 0 ? cleanedToken.slice(0, dotIdx) : cleanedToken;
+  const fieldFilter = dotIdx >= 0 ? cleanedToken.slice(dotIdx + 1) : cleanedToken;
+
+  // Build prioritized field suggestions (table fields ALWAYS first, matching quote-prefixed tokens like "mit)
+  const matchedFields = React.useMemo(() => {
+    const all: { tableName: string; fieldName: string; insertText: string; score: number }[] = [];
+    for (const tbl of tables) {
+      const tLower = tbl.name.toLowerCase();
+      for (const f of tbl.fields || []) {
+        const fLower = f.name.toLowerCase();
+        const insertText = `"${tbl.name}"."${f.name}"`;
+        if (!cleanedToken) {
+          all.push({ tableName: tbl.name, fieldName: f.name, insertText, score: 1 });
+          continue;
+        }
+        if (dotIdx >= 0) {
+          const tableMatches = !tableFilter || tLower === tableFilter || tLower.startsWith(tableFilter);
+          const fieldMatches = !fieldFilter || fLower.startsWith(fieldFilter) || fLower.includes(fieldFilter);
+          if (tableMatches && fieldMatches) {
+            const score = (tLower === tableFilter ? 4 : 2) + (fLower.startsWith(fieldFilter) ? 3 : 1);
+            all.push({ tableName: tbl.name, fieldName: f.name, insertText, score });
+          }
+        } else {
+          const tStarts = tLower.startsWith(cleanedToken);
+          const fStarts = fLower.startsWith(cleanedToken);
+          const tIncludes = tLower.includes(cleanedToken);
+          const fIncludes = fLower.includes(cleanedToken);
+          if (tStarts || fStarts || tIncludes || fIncludes) {
+            const score = (tStarts ? 4 : 0) + (fStarts ? 3 : 0) + (tIncludes ? 2 : 0) + (fIncludes ? 1 : 0);
+            all.push({ tableName: tbl.name, fieldName: f.name, insertText, score });
+          }
+        }
+      }
+    }
+    return all.sort((a, b) => b.score - a.score || a.tableName.localeCompare(b.tableName) || a.fieldName.localeCompare(b.fieldName));
+  }, [tables, cleanedToken, dotIdx, tableFilter, fieldFilter]);
+
+  // Automatically switch to FIELDS tab as soon as user starts typing a quote or table/field token
+  useEffect(() => {
+    if (isFocused && rawToken.length > 0 && matchedFields.length > 0 && activeTab !== 'FIELDS') {
+      setActiveTab('FIELDS');
+    }
+  }, [isFocused, rawToken, matchedFields.length, activeTab]);
+
+  const applyFieldSuggestion = (insertText: string) => {
+    let nextExpr: string;
+    if (rawToken.length > 0 && expr.endsWith(rawToken)) {
+      nextExpr = expr.slice(0, expr.length - rawToken.length) + insertText;
+    } else {
+      const prefix = expr.trim() ? (expr.endsWith(' ') ? expr : `${expr} `) : '';
+      nextExpr = prefix + insertText;
+    }
+    onUpdate(nextExpr);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
 
   return (
-    <div className="relative w-full h-full">
-      <input 
-        type="text" 
-        className="w-full h-full p-1 border-none bg-indigo-50/50 font-mono text-indigo-950 text-xs outline-none focus:ring-1 focus:ring-indigo-400" 
-        value={column.expression || ''} 
+    <div className={`relative w-full h-full ${isFocused ? 'z-50' : ''}`}>
+      <input
+        ref={inputRef}
+        type="text"
+        className="w-full h-full p-1 border-none bg-indigo-50/50 font-mono text-indigo-950 text-xs outline-none focus:ring-1 focus:ring-indigo-400"
+        value={expr}
         placeholder={t('queries.grid.calc_placeholder')}
-        onChange={e => onUpdate(e.target.value)} 
+        onChange={(e) => onUpdate(e.target.value)}
         onFocus={() => setIsFocused(true)}
-        onBlur={() => setTimeout(() => setIsFocused(false), 250)}
+        onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+        onKeyDown={(e) => {
+          if ((e.key === 'Tab' || e.key === 'Enter') && isFocused && activeTab === 'FIELDS' && rawToken.length > 0 && matchedFields.length > 0) {
+            e.preventDefault();
+            applyFieldSuggestion(matchedFields[0].insertText);
+          }
+        }}
       />
       {isFocused && (
-        <div className="absolute top-full left-0 mt-1 w-80 max-h-72 overflow-y-auto bg-white border border-slate-200 shadow-2xl rounded-lg z-50 text-xs p-3 whitespace-normal flex flex-col gap-2">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <span className="font-bold text-slate-800 flex items-center gap-1">
-                <Sparkles size={13} className="text-indigo-600" /> {t('queries.grid.calc_formulas_title')}
-              </span>
-              <div className="flex gap-1 bg-slate-100 p-0.5 rounded text-[10px]">
-                <button
-                  onClick={() => setActiveTab('TEMPLATES')}
-                  className={`px-1.5 py-0.5 rounded font-semibold transition-colors ${activeTab === 'TEMPLATES' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}`}
-                >
-                  {t('queries.grid.tab_templates')}
-                </button>
-                <button
-                  onClick={() => setActiveTab('FIELDS')}
-                  className={`px-1.5 py-0.5 rounded font-semibold transition-colors ${activeTab === 'FIELDS' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}`}
-                >
-                  {t('queries.grid.tab_fields')}
-                </button>
-              </div>
+        <div
+          className="absolute top-full left-0 mt-1 w-80 max-h-64 overflow-y-auto bg-white border border-slate-200 shadow-2xl rounded-lg z-[9999] text-xs p-2.5 whitespace-normal flex flex-col gap-2"
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <span className="font-bold text-slate-800 flex items-center gap-1">
+              <Sparkles size={13} className="text-indigo-600" /> {t('queries.grid.calc_formulas_title')}
+            </span>
+            <div className="flex gap-1 bg-slate-100 p-0.5 rounded text-[10px]">
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setActiveTab('FIELDS');
+                }}
+                className={`px-1.5 py-0.5 rounded font-semibold transition-colors cursor-pointer ${activeTab === 'FIELDS' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}`}
+              >
+                {t('queries.grid.tab_fields')} ({matchedFields.length})
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setActiveTab('TEMPLATES');
+                }}
+                className={`px-1.5 py-0.5 rounded font-semibold transition-colors cursor-pointer ${activeTab === 'TEMPLATES' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-600'}`}
+              >
+                {t('queries.grid.tab_templates')}
+              </button>
             </div>
+          </div>
 
-            {activeTab === 'TEMPLATES' ? (
-              <div className="space-y-2">
-                {FORMULA_TEMPLATES.map((tpl, idx) => (
-                  <div 
-                    key={idx}
-                    className="p-1.5 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-100 hover:border-indigo-200 cursor-pointer transition-colors"
-                    onClick={() => {
-                      onUpdate(tpl.template);
-                    }}
-                  >
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-bold text-slate-700">{tpl.name}</span>
-                      <span className="text-[9px] px-1 py-0.5 bg-slate-200 text-slate-600 rounded font-mono">{tpl.category}</span>
-                    </div>
-                    <div className="font-mono text-[10px] text-indigo-700 mt-0.5 truncate">{tpl.template}</div>
-                    <p className="text-[10px] text-slate-500 mt-0.5">{tpl.description}</p>
-                  </div>
-                ))}
+          {activeTab === 'FIELDS' ? (
+            matchedFields.length === 0 ? (
+              <div className="text-[11px] text-slate-400 py-2 text-center">
+                Keine passenden Tabellenfelder für „{rawToken}“
               </div>
             ) : (
-              <div className="space-y-2">
-                {tables.map(t => (
-                  <div key={t.id} className="mb-1">
-                    <div className="font-bold text-slate-600 text-[11px] border-b border-slate-100 pb-0.5">{t.name}</div>
-                    <div className="grid grid-cols-2 gap-1 mt-1">
-                      {t.fields.map(f => {
-                        const fieldStr = `"${t.name}"."${f.name}"`;
-                        return (
-                          <button 
-                            key={f.id} 
-                            className="text-left font-mono text-[10px] bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 p-1 rounded border border-slate-100 truncate" 
-                            onClick={(e) => { 
-                              e.preventDefault(); 
-                              const prefix = column.expression?.trim() ? column.expression + ' ' : '';
-                              onUpdate(prefix + fieldStr); 
-                            }}
-                            title={fieldStr}
-                          >
-                            + {f.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+              <div className="space-y-1">
+                {matchedFields.slice(0, 20).map((item) => (
+                  <button
+                    key={item.insertText}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      applyFieldSuggestion(item.insertText);
+                    }}
+                    className="w-full text-left font-mono text-[11px] px-2 py-1 rounded bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-100 hover:border-indigo-200 flex items-center justify-between gap-2 cursor-pointer"
+                    title={item.insertText}
+                  >
+                    <span className="truncate">{item.insertText}</span>
+                    <span className="text-[9px] text-slate-400 shrink-0">{item.tableName}</span>
+                  </button>
                 ))}
               </div>
-            )}
+            )
+          ) : (
+            <div className="space-y-1.5">
+              {FORMULA_TEMPLATES.map((tpl, idx) => (
+                <div
+                  key={idx}
+                  className="p-1.5 rounded bg-slate-50 hover:bg-indigo-50 border border-slate-100 hover:border-indigo-200 cursor-pointer transition-colors"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    onUpdate(tpl.template);
+                  }}
+                >
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-slate-700">{tpl.name}</span>
+                    <span className="text-[9px] px-1 py-0.5 bg-slate-200 text-slate-600 rounded font-mono">{tpl.category}</span>
+                  </div>
+                  <div className="font-mono text-[10px] text-indigo-700 mt-0.5 truncate">{tpl.template}</div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -290,7 +369,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
   const maxCriteriaRows = Math.max(1, ...columns.map(c => c.criteria.length));
 
   return (
-    <div className="flex-1 p-2 pb-48 overflow-auto bg-white">
+    <div className="flex-1 p-2 pb-4 overflow-x-auto overflow-y-auto bg-white">
       <table className="w-full text-xs border-collapse table-fixed min-w-max">
         <tbody>
           <tr className="bg-slate-50">

@@ -16,9 +16,11 @@ import {
   Sparkles,
   Puzzle,
   Cpu,
+  Globe,
   type LucideIcon,
 } from 'lucide-react';
 import { useDisclaimerStore } from '../../../stores/useDisclaimerStore';
+import { LanguageSelector } from '../../../components/LanguageSelector';
 import { CleanCodeSettingsPanel } from './CleanCodeSettingsPanel';
 import { SharedRuntimesPanel } from './SharedRuntimesPanel';
 import { SystemHealthPanel } from './SystemHealthPanel';
@@ -169,6 +171,27 @@ export const OptionenTab: React.FC = () => {
 
           {activeSection === 'general' && (
             <>
+              {/* Sprache / Language (jederzeit wählbar, auch vor der ersten Datenbank) */}
+              <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">
+                <div className="flex items-center gap-2 mb-3">
+                  <Globe size={16} className="text-sky-400" />
+                  <h3 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
+                    {t('dialogText.runnerJsConsole.languageCardTitle')}
+                  </h3>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div>
+                    <span className="font-medium text-white">
+                      {t('dialogText.runnerJsConsole.languageCardHeading')}
+                    </span>
+                    <p className="text-[11px] text-neutral-400 mt-0.5">
+                      {t('dialogText.runnerJsConsole.languageCardDesc')}
+                    </p>
+                  </div>
+                  <LanguageSelector />
+                </div>
+              </div>
+
               {/* Auto-Save */}
               <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">
                 <div className="flex items-center gap-2 mb-3">

@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import type { BrowserPreviewLog } from './RunnerJsConsoleWindow';
 
 export interface RunnerLogEntry {
@@ -23,6 +24,12 @@ export interface CompilerProgressInfo {
 
 // eslint-disable-next-line no-control-regex
 const ANSI_REGEX = /\x1b\[[0-9;?]*[ -/]*[@-~]|\r/g;
+
+const tr = (key: string, fallback: string, opts?: Record<string, any>): string => {
+  if (!i18n.isInitialized) return fallback;
+  const val = i18n.t(key, { ...opts, defaultValue: fallback });
+  return typeof val === 'string' && val ? val : fallback;
+};
 
 export function stripAnsi(text: string): string {
   return String(text || '').replace(ANSI_REGEX, '').trim();
@@ -51,22 +58,22 @@ export function parseCompilerProgress(logs: RunnerLogEntry[]): CompilerProgressI
       isAuthoritativePercent = true;
       phase = 'Cargo Build';
       activity = crates
-        ? `Kompiliere Rust-Crates (${done}/${total}): ${crates}`
-        : `Kompiliere Rust-Crates (${done}/${total})…`;
+        ? tr('dialogText.runnerJsConsole.cargoCrates', `Kompiliere Rust-Crates (${done}/${total}): ${crates}`, { done, total, crates })
+        : tr('dialogText.runnerJsConsole.cargoCratesShort', `Kompiliere Rust-Crates (${done}/${total})…`, { done, total });
       continue;
     }
 
     const cargoCompiling = clean.match(/^\s*Compiling\s+([^\s]+)\s+v([^\s]+)/i);
     if (cargoCompiling) {
       phase = 'Cargo Build';
-      activity = `Kompiliere Rust-Crate: ${cargoCompiling[1]} v${cargoCompiling[2]}`;
+      activity = tr('dialogText.runnerJsConsole.cargoCrate', `Kompiliere Rust-Crate: ${cargoCompiling[1]} v${cargoCompiling[2]}`, { name: cargoCompiling[1], ver: cargoCompiling[2] });
       if (percent === null) percent = 30;
       continue;
     }
 
     if (/Blocking waiting for file lock/i.test(clean)) {
       phase = 'Cargo Build';
-      activity = 'Warte auf Cargo Build-Lock…';
+      activity = tr('dialogText.runnerJsConsole.cargoLock', 'Warte auf Cargo Build-Lock…');
       continue;
     }
 
@@ -74,7 +81,7 @@ export function parseCompilerProgress(logs: RunnerLogEntry[]): CompilerProgressI
       percent = Math.max(percent ?? 0, 96);
       isAuthoritativePercent = true;
       phase = 'Cargo Build';
-      activity = 'Rust-Kompilierung abgeschlossen – starte Desktop-App…';
+      activity = tr('dialogText.runnerJsConsole.cargoFinished', 'Rust-Kompilierung abgeschlossen – starte Desktop-App…');
       continue;
     }
 
@@ -82,25 +89,25 @@ export function parseCompilerProgress(logs: RunnerLogEntry[]): CompilerProgressI
     if (/Determining projects to restore|Restoring/i.test(clean)) {
       percent = Math.max(percent ?? 0, 35);
       phase = '.NET Restore';
-      activity = 'Stelle .NET NuGet-Pakete wieder her…';
+      activity = tr('dialogText.runnerJsConsole.dotnetRestore', 'Stelle .NET NuGet-Pakete wieder her…');
       continue;
     }
     if (/Restore succeeded|All projects are up-to-date for restore/i.test(clean)) {
       percent = Math.max(percent ?? 0, 55);
       phase = '.NET Build';
-      activity = 'NuGet-Pakete bereit – kompiliere C#-Projekt…';
+      activity = tr('dialogText.runnerJsConsole.dotnetBuild', 'NuGet-Pakete bereit – kompiliere C#-Projekt…');
       continue;
     }
     if (/Build succeeded|->\s+.*\.dll\b/i.test(clean)) {
       percent = Math.max(percent ?? 0, 88);
       phase = '.NET Build';
-      activity = 'C#-Kompilierung abgeschlossen – starte Server…';
+      activity = tr('dialogText.runnerJsConsole.dotnetDone', 'C#-Kompilierung abgeschlossen – starte Server…');
       continue;
     }
     if (/Now listening on:\s*https?:\/\//i.test(clean)) {
       percent = Math.max(percent ?? 0, 96);
       phase = '.NET Server';
-      activity = 'ASP.NET Core Server läuft – verbinde Vorschau…';
+      activity = tr('dialogText.runnerJsConsole.dotnetListening', 'ASP.NET Core Server läuft – verbinde Vorschau…');
       continue;
     }
 
@@ -111,14 +118,14 @@ export function parseCompilerProgress(logs: RunnerLogEntry[]): CompilerProgressI
       percent = Math.min(94, Math.max(25, Math.round(25 + (raw / 100) * 69)));
       isAuthoritativePercent = true;
       phase = 'Angular Build';
-      activity = `Kompiliere Angular-Anwendung (${raw}%)…`;
+      activity = tr('dialogText.runnerJsConsole.angularBuilding', `Kompiliere Angular-Anwendung (${raw}%)…`, { pct: raw });
       continue;
     }
     if (/Application bundle generation complete|Initial chunk files/i.test(clean)) {
       percent = Math.max(percent ?? 0, 95);
       isAuthoritativePercent = true;
       phase = 'Angular Build';
-      activity = 'Angular-Bundle erstellt – starte Dev-Server…';
+      activity = tr('dialogText.runnerJsConsole.angularDone', 'Angular-Bundle erstellt – starte Dev-Server…');
       continue;
     }
 
@@ -126,13 +133,13 @@ export function parseCompilerProgress(logs: RunnerLogEntry[]): CompilerProgressI
     if (/optimizing dependencies|Pre-bundling/i.test(clean)) {
       percent = Math.max(percent ?? 0, 72);
       phase = 'Vite Build';
-      activity = 'Optimiere Frontend-Abhängigkeiten (Vite)…';
+      activity = tr('dialogText.runnerJsConsole.viteOptimize', 'Optimiere Frontend-Abhängigkeiten (Vite)…');
       continue;
     }
     if (/VITE\s+v[\d.]+.*ready in/i.test(clean)) {
       percent = Math.max(percent ?? 0, 96);
       phase = 'Vite Server';
-      activity = 'Vite Dev-Server bereit – lade Vorschau…';
+      activity = tr('dialogText.runnerJsConsole.viteReady', 'Vite Dev-Server bereit – lade Vorschau…');
       continue;
     }
 
@@ -140,31 +147,31 @@ export function parseCompilerProgress(logs: RunnerLogEntry[]): CompilerProgressI
     if (/composer install|Installing dependencies from lock file|Loading composer repositories/i.test(clean)) {
       percent = Math.max(percent ?? 0, 45);
       phase = 'Composer';
-      activity = 'Installiere PHP/Laravel-Abhängigkeiten (Composer)…';
+      activity = tr('dialogText.runnerJsConsole.composerInstall', 'Installiere PHP/Laravel-Abhängigkeiten (Composer)…');
       continue;
     }
     if (/Running migrations|Seeding:|INFO\s+Running migrations/i.test(clean)) {
       percent = Math.max(percent ?? 0, 78);
       phase = 'Migration';
-      activity = 'Führe Datenbank-Migrationen & Seeds aus…';
+      activity = tr('dialogText.runnerJsConsole.laravelMigrate', 'Führe Datenbank-Migrationen & Seeds aus…');
       continue;
     }
     if (/PHP\s+[\d.]+\s+Development Server.*started/i.test(clean)) {
       percent = Math.max(percent ?? 0, 94);
       phase = 'PHP Server';
-      activity = 'PHP/Laravel-Server gestartet…';
+      activity = tr('dialogText.runnerJsConsole.phpStarted', 'PHP/Laravel-Server gestartet…');
       continue;
     }
     if (/pip install|Collecting\s+\S+/i.test(clean)) {
       percent = Math.max(percent ?? 0, 48);
       phase = 'Python Setup';
-      activity = 'Installiere Python-Pakete (.venv)…';
+      activity = tr('dialogText.runnerJsConsole.pipInstall', 'Installiere Python-Pakete (.venv)…');
       continue;
     }
     if (/Uvicorn running on|Running on https?:\/\//i.test(clean)) {
       percent = Math.max(percent ?? 0, 95);
       phase = 'Python Server';
-      activity = 'Python-Server gestartet…';
+      activity = tr('dialogText.runnerJsConsole.pythonStarted', 'Python-Server gestartet…');
       continue;
     }
 
@@ -184,6 +191,35 @@ export function parseCompilerProgress(logs: RunnerLogEntry[]): CompilerProgressI
     latestLine: cleanedLines.length > 0 ? cleanedLines[cleanedLines.length - 1] : null,
     recentLines: cleanedLines.slice(-3),
   };
+}
+
+export function localizeRunnerPhase(phase: string): string {
+  switch (phase) {
+    case 'Dateien':
+      return i18n.t('dialogText.runnerJsConsole.phaseFiles');
+    case 'Shared Runtimes':
+      return i18n.t('dialogText.runnerJsConsole.phaseSharedRuntimes');
+    case 'Server-Start':
+      return i18n.t('dialogText.runnerJsConsole.phaseServerStart');
+    case 'Kompilierung':
+      return i18n.t('dialogText.runnerJsConsole.phaseCompiling');
+    case 'Bereit':
+      return i18n.t('dialogText.runnerJsConsole.phaseReady');
+    case 'Timeout':
+      return i18n.t('dialogText.runnerJsConsole.phaseTimeout');
+    default:
+      return phase;
+  }
+}
+
+export function localizeRunnerMessage(message: string, port: number): string {
+  if (/^Warte auf Dev-Server \(Port \d+\)/i.test(message)) {
+    return i18n.t('dialogText.runnerJsConsole.waitingDevServer', { port });
+  }
+  if (/^Anwendung läuft auf http:\/\/localhost:\d+/i.test(message)) {
+    return i18n.t('dialogText.runnerJsConsole.runningAtUrl', { port });
+  }
+  return message;
 }
 
 export function formatRunnerLogsForExport(options: {
