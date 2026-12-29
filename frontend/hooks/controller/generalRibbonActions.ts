@@ -11,6 +11,7 @@ import {
 } from '../../services/sharedRuntimeService';
 import {
   cleanLocalDeployDir,
+  listRunningProcesses,
   revealInExplorer,
   stopLocalRunner,
 } from '../../services/localOpsService';
@@ -311,17 +312,27 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
       }
       if (isTauriRuntime() && liveStore.backendConfig.localDeployDir) {
         try {
-          const port = liveStore.backendConfig.frontendPort || liveStore.backendConfig.port || 5173;
+          const port = liveStore.backendConfig.frontendPort || 5174;
           const bePort = liveStore.backendConfig.port || 5000;
-          await Promise.all([
-            stopLocalRunner(`runner_${port}`).catch(() => false),
-            stopLocalRunner(`runner_${bePort}`).catch(() => false),
-            stopLocalRunner(`runner_be_${bePort}`).catch(() => false),
-            stopLocalRunner(`runner_maui_${port}`).catch(() => false),
-            stopLocalRunner(`runner_maui_${bePort}`).catch(() => false),
+          // Alle tatsächlich laufenden Runner-Prozesse (Frontend + Backend) zuerst sauber stoppen
+          const running = await listRunningProcesses().catch(() => []);
+          const idsToStop = new Set<string>([
+            ...running.map((p) => p.id),
+            `runner_${port}`,
+            `runner_5173`,
+            `runner_5174`,
+            `runner_${bePort}`,
+            `runner_be_${bePort}`,
+            `runner_maui_${port}`,
+            `runner_maui_${bePort}`,
           ]);
+          await Promise.all(
+            Array.from(idsToStop).map((id) => stopLocalRunner(id).catch(() => false))
+          );
+          // Kurz warten, damit Windows Datei-Handles (.exe/.dll/.sqlite) im Backend-Ordner freigibt
+          await new Promise((resolve) => setTimeout(resolve, 350));
           await cleanLocalDeployDir(liveStore.backendConfig.localDeployDir);
-          ui.addToast('Vorher-Backup erstellt & Zielordner gesäubert – starte Clean Rebuild...', 'info');
+          ui.addToast('Vorher-Backup erstellt & Zielordner (Frontend + Backend) gesäubert – starte Clean Rebuild...', 'info');
         } catch (err: any) {
           ui.addToast(`Clean Rebuild abgebrochen: ${err?.message || err}`, 'error');
           return true;
