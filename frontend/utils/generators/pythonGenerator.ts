@@ -3,6 +3,7 @@ import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '
 import { quoteIdentifier, toPascalCase, toCamelCase, toSnakeCase } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
 import { generatePythonMakeTableFiles } from './makeTableBackend/pythonMakeTableGenerator';
+import { generatePythonActionQueryFiles } from './makeTableBackend/actionQueriesBackendGenerator';
 
 export const generatePython = (tables: Table[], relationships: Relationship[], queries: Query[], config: BackendConfig): VirtualFile[] => {
   const files: VirtualFile[] = [];
@@ -558,6 +559,12 @@ async def get_${camelName}(request: Request, page: int = 1, page_size: int = 20,
       files.push(...makeTableGen.files);
       routerImports += `\n${makeTableGen.routerImport}`;
       routerIncludes += `\n${makeTableGen.routerInclude}`;
+  }
+  const actionQueryGen = generatePythonActionQueryFiles(root, tables, queries);
+  if (actionQueryGen.files.length > 0) {
+      files.push(...actionQueryGen.files);
+      routerImports += `\n${actionQueryGen.routerImport}`;
+      routerIncludes += `\n${actionQueryGen.routerInclude}`;
   }
 
   let mainContent = `from fastapi import FastAPI

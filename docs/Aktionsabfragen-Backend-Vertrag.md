@@ -74,4 +74,11 @@ Alle 4 Phase-4A-Backends stellen exakt dieselben 7 Endpunkte bereit:
 
 ## 5. Standardisierte `reason_code`-Werte (für Frontend-i18n)
 
-`denied` · `invalid` · `collision` · `exists` · `owner` · `self` · `relations` · `dependencies` · `source` · `params` · `noRows` · `schema` · `pk` · `already_running` · `backupError`
+`denied` · `invalid` · `collision` · `exists` · `owner` · `self` · `relations` · `dependencies` · `source` · `params` · `noRows` · `schema` · `pk` · `already_running` · `backupError` · `all` · `preview_required`
+
+---
+
+## 6. Erweiterung auf `INSERT`, `UPDATE` und `DELETE` (`/api/action-queries`, Phase G)
+
+- **Umsetzungsreihenfolge:** `INSERT` (Anfügen) → `UPDATE` (Aktualisieren) → `DELETE` (Löschen).
+- **Wiederverwendete Infrastruktur:** Rollenprüfung (`403`), Pflicht-Testlauf (`POST /api/action-queries/{id}/preview` + `dryRunVerified: true` → sonst `422 preview_required`), Schutz gegen ungefilterte Gesamttabellen-Bearbeitung (`allowAllRows` → sonst `422 all`), zeilenbasiertes Vorher-Backup (`<Tabelle>_YYYYMMDD_HHMMSS`) bei `UPDATE` / `DELETE` und datensparsame Protokollierung in `_dbstudio_make_table_audit`.

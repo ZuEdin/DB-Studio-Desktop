@@ -4,6 +4,7 @@ import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '
 import { toPascalCase, toCamelCase, toSnakeCase, sortTablesByDependencies } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
 import { generateLaravelMakeTableFiles } from './makeTableBackend/laravelMakeTableGenerator';
+import { generateLaravelActionQueryFiles } from './makeTableBackend/actionQueriesBackendGenerator';
 
 const toBase64Utf8 = (input: string): string => {
   const bytes = new TextEncoder().encode(input);
@@ -603,6 +604,11 @@ class QueriesController extends Controller
   if (makeTableLaravel.files.length > 0) {
     files.push(...makeTableLaravel.files);
     apiRoutes += makeTableLaravel.apiRouteSnippet;
+  }
+  const actionLaravel = generateLaravelActionQueryFiles(root, tables, queries);
+  if (actionLaravel.files.length > 0) {
+    files.push(...actionLaravel.files);
+    apiRoutes += actionLaravel.apiRouteSnippet;
   }
 
   files.push({ name: 'api.php', path: `${root}/routes/api.php`, content: apiRoutes, language: 'php' });

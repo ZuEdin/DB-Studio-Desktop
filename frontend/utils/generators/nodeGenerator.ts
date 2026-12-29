@@ -7,6 +7,7 @@ import { generateDrizzleSchema } from './nodejs/drizzle';
 import { toCamelCase, toPascalCase, sortTablesByDependencies } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
 import { generateNodeMakeTableFiles } from './makeTableBackend/nodeMakeTableGenerator';
+import { generateNodeActionQueryFiles } from './makeTableBackend/actionQueriesBackendGenerator';
 
 export const generateNodeJs = (tables: Table[], relationships: Relationship[], queries: Query[], config: BackendConfig): VirtualFile[] => {
   const files: VirtualFile[] = [];
@@ -668,7 +669,9 @@ ${queryEndpoints}
 ${(() => {
   const mt = generateNodeMakeTableFiles(root, tables, relationships, queries, config);
   if (mt.files.length > 0) files.push(...mt.files);
-  return mt.routeRegistration;
+  const aq = generateNodeActionQueryFiles(root, tables, queries);
+  if (aq.files.length > 0) files.push(...aq.files);
+  return [mt.routeRegistration, aq.routeRegistration].filter(Boolean).join('\n');
 })()}
 
 // Inbound Webhooks & Event-Trigger Hub
