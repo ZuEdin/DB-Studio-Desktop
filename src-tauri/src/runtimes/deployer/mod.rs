@@ -9,7 +9,10 @@ mod tauri_runner;
 
 use fs_helpers::{link_shared_runtimes_and_icons, write_generated_files};
 use process_launcher::spawn_project_runner_and_wait;
-use runner_window::{open_runner_window_impl, url_encode_basic};
+use runner_window::{
+  focus_runner_window_if_open_impl, inspect_deploy_dir_state_impl, open_runner_window_impl,
+  url_encode_basic, DeployDirInspection,
+};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use tauri::{AppHandle, Emitter, Manager};
@@ -77,6 +80,16 @@ pub(super) fn emit_progress(
 #[tauri::command]
 pub fn open_runner_window(app: AppHandle, title: String, url: String) -> Result<(), String> {
   open_runner_window_impl(app, title, url)
+}
+
+#[tauri::command]
+pub fn focus_runner_window_if_open(app: AppHandle) -> bool {
+  focus_runner_window_if_open_impl(&app)
+}
+
+#[tauri::command]
+pub fn inspect_deploy_dir_state(target_dir: String) -> DeployDirInspection {
+  inspect_deploy_dir_state_impl(&target_dir)
 }
 
 #[tauri::command]

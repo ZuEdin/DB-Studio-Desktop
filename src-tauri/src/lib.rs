@@ -124,6 +124,8 @@ pub fn run() {
       runtimes::deployer::deploy_and_run_local_project,
       runtimes::deployer::restart_local_runner,
       runtimes::deployer::open_runner_window,
+      runtimes::deployer::focus_runner_window_if_open,
+      runtimes::deployer::inspect_deploy_dir_state,
       // ops
       ops::backups::create_local_backup,
       ops::backups::list_local_backups,

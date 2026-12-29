@@ -84,3 +84,21 @@ export async function deployAndRunLocalProject(params: {
 export async function openRunnerWindow(title: string, url: string): Promise<void> {
   return invokeIpc<void>('open_runner_window', { title, url });
 }
+
+export interface DeployDirInspection {
+  exists: boolean;
+  isEmpty: boolean;
+  detectedStack?: string | null;
+}
+
+export async function focusRunnerWindowIfOpen(): Promise<boolean> {
+  if (!isTauriRuntime()) return false;
+  return invokeIpc<boolean>('focus_runner_window_if_open');
+}
+
+export async function inspectDeployDirState(targetDir: string): Promise<DeployDirInspection> {
+  if (!isTauriRuntime() || !targetDir.trim()) {
+    return { exists: false, isEmpty: true, detectedStack: null };
+  }
+  return invokeIpc<DeployDirInspection>('inspect_deploy_dir_state', { targetDir });
+}

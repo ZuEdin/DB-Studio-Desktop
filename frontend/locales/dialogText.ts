@@ -808,6 +808,10 @@ export const dialogTextEn = {
     "languageCardTitle": "Language / Sprache",
     "languageCardHeading": "Application interface language",
     "languageCardDesc": "Switch the user interface language at any time – even before creating your first database.",
+    "f5AlreadyRunning": "Application is already running – preview window brought to the front. Press Ctrl + F5 for a clean rebuild.",
+    "f5DirNotEmptyTip": "Target folder is not empty – running quick update. Press Ctrl + F5 for a full clean rebuild.",
+    "f5StackConflictTitle": "Target folder contains a different project",
+    "f5StackConflictBody": "The target folder is not empty and already contains a '{{existing}}' project (current setting: '{{current}}').\n\nPress Ctrl + F5 to cleanly rebuild the folder from scratch, or choose a different target folder.",
     "clear": "Clear"
   }
 };
@@ -1622,6 +1626,10 @@ export const dialogTextDe: typeof dialogTextEn = {
     "languageCardTitle": "Sprache / Language",
     "languageCardHeading": "Sprache der Benutzeroberfläche",
     "languageCardDesc": "Ändere die Anzeigesprache jederzeit – auch schon vor dem Anlegen der ersten Datenbank.",
+    "f5AlreadyRunning": "Anwendung läuft bereits – Vorschaufenster wurde in den Vordergrund geholt. Für einen kompletten Neubau Strg + F5 drücken.",
+    "f5DirNotEmptyTip": "Zielordner ist nicht leer – schnelles Update wird gestartet. Für einen kompletten Neubau Strg + F5 drücken.",
+    "f5StackConflictTitle": "Zielordner enthält bereits ein anderes Projekt",
+    "f5StackConflictBody": "Der Zielordner ist nicht leer und enthält bereits ein '{{existing}}'-Projekt (aktuell gewählt: '{{current}}').\n\nDrücke Strg + F5 für einen kompletten, sauberen Neubau oder wähle einen anderen Zielordner.",
     "clear": "Leeren"
   }
 };

@@ -6,7 +6,11 @@ import { generateDeploymentScripts } from '../../utils/generators/deploymentGene
 import { getSavedMacros } from '../../features/logic/MacroEngine';
 import { useBridgeStore } from '../../stores/useBridgeStore';
 import { isTauriRuntime } from '../../services/tauriIpc';
-import { deployAndRunLocalProject } from '../../services/sharedRuntimeService';
+import {
+  deployAndRunLocalProject,
+  focusRunnerWindowIfOpen,
+  inspectDeployDirState,
+} from '../../services/sharedRuntimeService';
 import {
   cleanLocalDeployDir,
   revealInExplorer,
@@ -293,10 +297,25 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
     }
 
     case 'deploy_to_bridge': {
+      const isCleanRebuild = action === 'deploy_to_bridge_clean';
       const bridgeStore = useBridgeStore.getState();
       const liveStore = useProjectStore.getState();
 
       if (isTauriRuntime()) {
+        // 1. Echter Fenster-Check im Rust-Backend gegen mehrfaches F5-Drücken
+        if (!isCleanRebuild) {
+          if (useUIStore.getState().localLaunchState?.active) {
+            return true;
+          }
+          const alreadyOpen = await focusRunnerWindowIfOpen().catch(() => false);
+          if (alreadyOpen) {
+            ui.addToast(i18n.t('dialogText.runnerJsConsole.f5AlreadyRunning'), 'info');
+            return true;
+          }
+          // Selbstheilung: falls ein früheres Start-Flag hing, sauber zurücksetzen
+          useUIStore.getState().setLocalLaunchState(null);
+        }
+
         let targetDir = liveStore.backendConfig.localDeployDir;
         if (!targetDir) {
           try {
@@ -324,6 +343,37 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
 
         if (useUIStore.getState().localLaunchState?.active) {
           return true;
+        }
+
+        // 2. Zielordner prüfen: nicht-leerer Ordner & Stack-Konflikt erkennen (Usability: F5 vs. Strg + F5)
+        if (!isCleanRebuild) {
+          const dirState = await inspectDeployDirState(targetDir).catch(() => ({
+            exists: false,
+            isEmpty: true,
+            detectedStack: null,
+          }));
+          if (!dirState.isEmpty) {
+            const currentLang = String(liveStore.backendConfig.language || '').toLowerCase();
+            const normalizedCurrent =
+              liveStore.backendConfig.frontendFramework === 'tauri' || currentLang === 'tauri'
+                ? 'tauri'
+                : currentLang === 'php-laravel'
+                  ? 'laravel'
+                  : currentLang;
+            const existingStack = dirState.detectedStack?.toLowerCase() || null;
+            if (existingStack && normalizedCurrent && existingStack !== normalizedCurrent) {
+              ui.showMessage(
+                i18n.t('dialogText.runnerJsConsole.f5StackConflictTitle'),
+                i18n.t('dialogText.runnerJsConsole.f5StackConflictBody', {
+                  existing: existingStack,
+                  current: normalizedCurrent,
+                }),
+                'warning'
+              );
+              return true;
+            }
+            ui.addToast(i18n.t('dialogText.runnerJsConsole.f5DirNotEmptyTip'), 'info');
+          }
         }
 
         const latestStoreForModal = useProjectStore.getState();
