@@ -3,6 +3,7 @@ import { generateAngularConfigs } from './angular/configs';
 import { generateAngularServices } from './angular/services';
 import { generateAngularComponents } from './angular/components';
 import { generateAngularStructure } from './angular/structure';
+import { generateAngularMakeTableFiles } from './makeTableFrontend/sharedFrontendHelpers';
 import { toPascalCase, toKebabCase, toCamelCase } from './common';
 
 export const generateAngular = (
@@ -138,6 +139,7 @@ Die API-URL ist im Service \`src/app/services/api.service.ts\` hinterlegt:
       ...serviceFiles,
       ...componentFiles,
       ...structureFiles,
+      ...generateAngularMakeTableFiles(appRoot, queries),
       routesFile,
       readme
   ];

@@ -158,6 +158,12 @@ export const generateReactStructure = (
     routes.push(`<Route path="/reports/${r.id}" element={<${compName} />} />`);
   });
 
+  // Saved Make-Table Query Route (E1)
+  if (queries.some(q => q.type === 'MAKE_TABLE')) {
+    imports.push(`import MakeTablePage from './pages/MakeTablePage';`);
+    routes.push(`<Route path="/make-table/:id" element={<MakeTablePage />} />`);
+  }
+
   // Custom Pages Routes
   pages.forEach(p => {
     const pascalName = toPascalCase(p.name);

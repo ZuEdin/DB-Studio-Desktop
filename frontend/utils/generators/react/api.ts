@@ -1051,7 +1051,9 @@ async function downloadBlob(blob: Blob, filename: string) {
 
   files.push({ name: 'exportHelper.ts', path: `${root}/src/utils/exportHelper.ts`, content: exportHelperContent, language: 'typescript' });
 
-  const formulaEvaluatorContent = `export function calculateDetailedAge(birthdateInput: string | Date): string {
+  const formulaEvaluatorContent = `import { evaluateFormula as _evalPortableFormula } from './formulaEngine';
+
+export function calculateDetailedAge(birthdateInput: string | Date): string {
   if (!birthdateInput) return '';
   let birthDate: Date;
   if (birthdateInput instanceof Date) birthDate = birthdateInput;
@@ -1082,7 +1084,7 @@ async function downloadBlob(blob: Blob, filename: string) {
   return parts.length > 0 ? parts.join(', ') : '0 Tage';
 }
 
-export function evaluateFormFormula(formula: string, record: Record<string, any>, fieldMap?: Record<string, string>): any {
+export function evaluateFormFormula(formula: string, record: Record<string, any>, fieldMap?: Record<string, string>, subforms?: Record<string, Record<string, any>[]>): any {
   if (!formula || typeof formula !== 'string') return '';
   try {
     let expr = formula.trim();
@@ -1097,22 +1099,13 @@ export function evaluateFormFormula(formula: string, record: Record<string, any>
       }
       return calculateDetailedAge(val);
     }
-    expr = expr.replace(/\\[([^\\]]+)\\]/g, (_, nameOrId) => {
-      const fieldName = fieldMap && fieldMap[nameOrId] ? fieldMap[nameOrId] : nameOrId;
-      let val = record[fieldName];
-      if (val === undefined) {
-        const lowerKey = Object.keys(record).find(k => k.toLowerCase() === fieldName.toLowerCase());
-        if (lowerKey) val = record[lowerKey];
+    const mappedRecord = { ...record };
+    if (fieldMap) {
+      for (const [k, v] of Object.entries(fieldMap)) {
+        if (mappedRecord[k] === undefined && record[v] !== undefined) mappedRecord[k] = record[v];
       }
-      if (val === undefined || val === null || val === '') return '0';
-      return typeof val === 'number' ? String(val) : JSON.stringify(String(val));
-    });
-    expr = expr.replace(/(?:AGE|ALTER|ALTER_JMD)\\s*\\(([^)]+)\\)/gi, (_, innerVal) => JSON.stringify(calculateDetailedAge(innerVal)));
-    const safeExpr = expr.replace(/[^0-9.\\-/*+()% ]/g, '');
-    if (!safeExpr) return '';
-    const fn = new Function('"use strict"; return (' + safeExpr + ');');
-    const res = fn();
-    return typeof res === 'number' && !isNaN(res) ? (Number.isInteger(res) ? res : Number(res.toFixed(2))) : res ?? '';
+    }
+    return _evalPortableFormula(expr.startsWith('=') ? expr : '=' + expr, { currentItem: mappedRecord, subforms });
   } catch {
     return '';
   }

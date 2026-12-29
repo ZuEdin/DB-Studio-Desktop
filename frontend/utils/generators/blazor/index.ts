@@ -8,6 +8,7 @@ import { generateMudBlazorProjectFiles } from './mudblazorProjectFiles';
 import { generateMudBlazorLayouts } from './mudblazorLayouts';
 import { generateMudBlazorPages } from './mudblazorPages';
 import { generateBlazorIndexedDb } from './indexedDbGenerator';
+import { generateBlazorMakeTableFiles } from '../makeTableFrontend/sharedFrontendHelpers';
 
 export const generateBlazor = (
   tables: Table[],
@@ -57,6 +58,9 @@ export const generateBlazor = (
 
     // Rich Interactive Pages & Dashboard
     ...pageFiles,
+
+    // Portable Formula Engine & Make-Table API Service (Phase E)
+    ...generateBlazorMakeTableFiles(root, namespace, queries),
 
     // IndexedDB Offline JavaScript File
     generateBlazorIndexedDb(tables, root)

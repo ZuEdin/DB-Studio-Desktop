@@ -5,6 +5,7 @@ import { generateReactConfigs } from './react/config';
 import { generateReactApi } from './react/api';
 import { generateReactPages } from './react/pages';
 import { generateReactStructure } from './react/structure';
+import { generateReactMakeTableFiles } from './makeTableFrontend/sharedFrontendHelpers';
 
 export const generateReact = (
   tables: Table[], 
@@ -24,6 +25,7 @@ export const generateReact = (
   // Pass Queries and Custom Pages to Structure generator for Routes/Sidebar
   const structureFiles = generateReactStructure(tables, forms, reports, config, root, queries, pages);
   const pageFiles = generateReactPages(tables, forms, reports, root, queries, pages, customComponents);
+  const makeTableAndFormulaFiles = generateReactMakeTableFiles(root, queries);
 
   // Docs
   const readmeContent = `# ${config.projectName} (React Client)
@@ -73,6 +75,7 @@ Um dies für Produktion zu ändern, setzen Sie Umgebungsvariablen oder ändern S
       ...apiFiles,
       ...structureFiles,
       ...pageFiles,
+      ...makeTableAndFormulaFiles,
       readme
   ];
 };

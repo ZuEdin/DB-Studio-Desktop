@@ -1,5 +1,6 @@
 import { styleFiles, styleImports, rebuildStyles, tailwindSource } from './offlineStyles';
 import { frontendTheme } from './frontendTheme';
+import { generateVueMakeTableFiles } from './makeTableFrontend/sharedFrontendHelpers';
 import { dependencies as studioDependencies } from '../../package.json';
 import {
   Table,
@@ -688,6 +689,8 @@ npm run dev
 `,
     language: 'markdown',
   });
+
+  files.push(...generateVueMakeTableFiles(root, queries));
 
   return files;
 };

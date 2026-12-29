@@ -102,17 +102,19 @@ export const generateSidebar = (
         return false;
       };
 
-      const unmappedQueries = queries.filter(q => (q.type === 'SELECT' || q.type === 'UPDATE' || !q.type) && !isQueryInNav(q, config.navigationConfig || []));
+      const unmappedQueries = queries.filter(q => (q.type === 'SELECT' || q.type === 'UPDATE' || q.type === 'MAKE_TABLE' || !q.type) && !isQueryInNav(q, config.navigationConfig || []));
       if (unmappedQueries.length > 0) {
         sidebarMainContent += `
             <div>
                 <div className="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 mt-4">Abfragen</div>
                 <div className="space-y-1">
                 ${unmappedQueries.map(q => {
-                    const iconName = q.type === 'UPDATE' ? 'RefreshCw' : 'Search';
+                    const isMakeTable = q.type === 'MAKE_TABLE';
+                    const iconName = isMakeTable ? 'TableProperties' : q.type === 'UPDATE' ? 'RefreshCw' : 'Search';
+                    const routePath = isMakeTable ? `/make-table/${q.id}` : `/queries/${toCamelCase(q.name)}`;
                     return `
-                    <Link to="/queries/${toCamelCase(q.name)}" onClick={() => { if (window.innerWidth < 1024) onClose(); }} className={\`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all \${isActive('/queries/${toCamelCase(q.name)}')}\`}>
-                        <${iconName} size={16}/> ${q.name}
+                    <Link to="${routePath}" onClick={() => { if (window.innerWidth < 1024) onClose(); }} className={\`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all \${isActive('${routePath}')}\`}>
+                        <${iconName} size={16}${isMakeTable ? ' className="text-teal-400"' : ''}/> ${q.name}
                     </Link>`;
                 }).join('\n')}
                 </div>
@@ -209,23 +211,25 @@ export const generateSidebar = (
             ` : ''}
             
             {/* Queries */}
-            ${queries.filter(q => q.type === 'SELECT' || q.type === 'UPDATE').length > 0 ? `
+            ${queries.filter(q => q.type === 'SELECT' || q.type === 'UPDATE' || q.type === 'MAKE_TABLE').length > 0 ? `
             <div>
                 <button 
                     type="button" 
                     onClick={() => setQueriesOpen(!queriesOpen)} 
                     className="w-full px-3 text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center justify-between hover:text-white transition"
                 >
-                    <span className="flex items-center gap-2"><Search size={14}/> Abfragen (${queries.filter(q => q.type === 'SELECT' || q.type === 'UPDATE').length})</span>
+                    <span className="flex items-center gap-2"><Search size={14}/> Abfragen (${queries.filter(q => q.type === 'SELECT' || q.type === 'UPDATE' || q.type === 'MAKE_TABLE').length})</span>
                     {queriesOpen ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}
                 </button>
                 {queriesOpen && (
                     <div className="space-y-1 pl-2 border-l border-slate-700/50 ml-3">
-                    ${queries.filter(q => q.type === 'SELECT' || q.type === 'UPDATE').map(q => {
-                        const iconName = q.type === 'UPDATE' ? 'RefreshCw' : 'Search';
+                    ${queries.filter(q => q.type === 'SELECT' || q.type === 'UPDATE' || q.type === 'MAKE_TABLE').map(q => {
+                        const isMakeTable = q.type === 'MAKE_TABLE';
+                        const iconName = isMakeTable ? 'TableProperties' : q.type === 'UPDATE' ? 'RefreshCw' : 'Search';
+                        const routePath = isMakeTable ? `/make-table/${q.id}` : `/queries/${toCamelCase(q.name)}`;
                         return `
-                        <Link to="/queries/${toCamelCase(q.name)}" onClick={() => { if (window.innerWidth < 1024) onClose(); }} className={\`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all \${isActive('/queries/${toCamelCase(q.name)}')}\`}>
-                            <${iconName} size={16}/> ${q.name}
+                        <Link to="${routePath}" onClick={() => { if (window.innerWidth < 1024) onClose(); }} className={\`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all \${isActive('${routePath}')}\`}>
+                            <${iconName} size={16}${isMakeTable ? ' className="text-teal-400"' : ''}/> ${q.name}
                         </Link>`;
                     }).join('\n')}
                     </div>
@@ -237,7 +241,7 @@ export const generateSidebar = (
 
   const sidebarTsx = `import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Table, Layout, FileText, Search, Database, Moon, Sun, X, Menu, LogOut, Shield, User, PieChart, Home, Calendar, Globe, ChevronDown, ChevronRight, RefreshCw } from 'lucide-react';
+import { Table, Layout, FileText, Search, Database, Moon, Sun, X, Menu, LogOut, Shield, User, PieChart, Home, Calendar, Globe, ChevronDown, ChevronRight, RefreshCw, TableProperties } from 'lucide-react';
 import { useTheme } from './theme-provider';
 ${useAuth ? "import { useAuth } from '../context/AuthContext';" : ""}
 
