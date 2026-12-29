@@ -101,6 +101,32 @@ fn kill_pid_tree(pid: u32) {
   }
 }
 
+fn kill_port_listeners(port: u16) {
+  if port == 0 {
+    return;
+  }
+  #[cfg(target_os = "windows")]
+  {
+    let ps = format!(
+      "Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique"
+    );
+    if let Ok(out) = Command::new("powershell")
+      .args(["-NoProfile", "-Command", &ps])
+      .output()
+    {
+      let text = String::from_utf8_lossy(&out.stdout);
+      let self_pid = std::process::id();
+      for line in text.lines() {
+        if let Ok(pid) = line.trim().parse::<u32>() {
+          if pid > 4 && pid != self_pid {
+            kill_pid_tree(pid);
+          }
+        }
+      }
+    }
+  }
+}
+
 pub fn spawn_managed_process(
   app: &AppHandle,
   id: &str,
@@ -260,6 +286,7 @@ pub fn stop_all_runners(app: &AppHandle) {
   if let Ok(mut map) = registry.0.lock() {
     for (_, info) in map.drain() {
       kill_pid_tree(info.pid);
+      kill_port_listeners(info.port);
     }
   }
 }
@@ -281,6 +308,7 @@ pub fn stop_local_runner(state: State<'_, ProcessRegistry>, id: String) -> Resul
     .map_err(|_| "Interner Lock-Fehler beim Stoppen".to_string())?;
   if let Some(info) = map.remove(&id) {
     kill_pid_tree(info.pid);
+    kill_port_listeners(info.port);
     Ok(true)
   } else {
     Ok(false)

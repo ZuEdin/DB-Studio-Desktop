@@ -342,28 +342,35 @@ export default function MakeTablePage() {
   const [statusMsg, setStatusMsg] = useState<string>('');
   const [busy, setBusy] = useState(false);
 
-  const authHeaders = () => {
+  const authHeaders = (withJsonBody = false) => {
     const token = localStorage.getItem('auth_token') || '';
-    return { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
+    return {
+      ...(withJsonBody ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+    };
   };
 
   const loadMeta = async () => {
     if (!id) return;
     setError('');
     try {
-      const listRes = await fetch(API_ROOT + '/make-table', { headers: authHeaders() });
+      const listRes = await fetch(API_ROOT + '/make-table', { headers: authHeaders(false) });
+      if (!listRes.ok) {
+        setError(\`HTTP \${listRes.status}: \${trReason('invalid', lang)}\`);
+        return;
+      }
       const listData = await listRes.json();
       const found = (listData.items || []).find((x: any) => x.id === id);
       setSpec(found || null);
       if (found?.parameterDefaults) setParams({ ...found.parameterDefaults });
       if (found?.rights?.backups) {
-        const bRes = await fetch(API_ROOT + '/make-table/' + id + '/backups', { headers: authHeaders() });
+        const bRes = await fetch(API_ROOT + '/make-table/' + id + '/backups', { headers: authHeaders(false) });
         if (bRes.ok) setBackups((await bRes.json()).items || []);
       }
-      const hRes = await fetch(API_ROOT + '/make-table/' + id + '/history', { headers: authHeaders() });
+      const hRes = await fetch(API_ROOT + '/make-table/' + id + '/history', { headers: authHeaders(false) });
       if (hRes.ok) setHistory((await hRes.json()).items || []);
-    } catch {
-      setError(trReason('invalid', lang));
+    } catch (err: any) {
+      setError(err?.message ? \`\${trReason('invalid', lang)} (\${err.message})\` : trReason('invalid', lang));
     }
   };
 
@@ -379,7 +386,7 @@ export default function MakeTablePage() {
     setBusy(true); setError(''); setStatusMsg('');
     try {
       const res = await fetch(API_ROOT + '/make-table/' + id + '/preview', {
-        method: 'POST', headers: authHeaders(), body: JSON.stringify({ parameters: params }),
+        method: 'POST', headers: authHeaders(true), body: JSON.stringify({ parameters: params }),
       });
       const data = await res.json();
       if (!res.ok) setError(trReason(data?.detail?.reason_code || data?.reason_code, lang));
@@ -392,7 +399,7 @@ export default function MakeTablePage() {
     setBusy(true); setError(''); setStatusMsg('');
     try {
       const res = await fetch(API_ROOT + '/make-table/' + id + '/execute', {
-        method: 'POST', headers: authHeaders(), body: JSON.stringify({ parameters: params, createBackup, trigger: 'manual' }),
+        method: 'POST', headers: authHeaders(true), body: JSON.stringify({ parameters: params, createBackup, trigger: 'manual' }),
       });
       const data = await res.json();
       if (!res.ok) setError(trReason(data?.detail?.reason_code || data?.reason_code, lang));
@@ -405,7 +412,7 @@ export default function MakeTablePage() {
     setBusy(true); setError('');
     try {
       const res = await fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId + '/restore', {
-        method: 'POST', headers: authHeaders(),
+        method: 'POST', headers: authHeaders(true),
       });
       const data = await res.json();
       if (!res.ok) setError(trReason(data?.detail?.reason_code || data?.reason_code, lang));
@@ -418,7 +425,7 @@ export default function MakeTablePage() {
     setBusy(true); setError('');
     try {
       const res = await fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId, {
-        method: 'DELETE', headers: authHeaders(),
+        method: 'DELETE', headers: authHeaders(false),
       });
       if (res.ok) { setStatusMsg(tr('removed', lang)); await loadMeta(); }
     } finally { setBusy(false); }

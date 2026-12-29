@@ -83,6 +83,21 @@ CACHE_STORE=file
 `;
   files.push({ name: '.env.example', path: `${root}/.env.example`, content: envExampleContent, language: 'text' });
 
+  const corsConfigContent = `<?php
+
+return [
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    'allowed_methods' => ['*'],
+    'allowed_origins' => ['*'],
+    'allowed_origins_patterns' => [],
+    'allowed_headers' => ['*'],
+    'exposed_headers' => [],
+    'max_age' => 0,
+    'supports_credentials' => false,
+];
+`;
+  files.push({ name: 'cors.php', path: `${root}/config/cors.php`, content: corsConfigContent, language: 'php' });
+
   if (config.environments) {
     config.environments.forEach(env => {
       const suffix = env.name === 'Production' ? 'production' : env.name === 'Staging' ? 'staging' : 'development';

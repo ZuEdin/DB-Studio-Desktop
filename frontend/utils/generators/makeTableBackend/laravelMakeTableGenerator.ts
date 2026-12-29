@@ -186,8 +186,60 @@ class MakeTableController extends Controller
         return [$sql, $bindings, null];
     }
 
+    private function ensureSystemTables(): void
+    {
+        if (!Schema::hasTable('_dbstudio_make_table_meta')) {
+            Schema::create('_dbstudio_make_table_meta', function ($table) {
+                $table->string('target_table')->primary();
+                $table->string('created_by_query_id');
+                $table->longText('schema_json');
+                $table->string('updated_at');
+            });
+        }
+        if (!Schema::hasTable('_dbstudio_make_table_backups')) {
+            Schema::create('_dbstudio_make_table_backups', function ($table) {
+                $table->string('id')->primary();
+                $table->string('query_id')->index();
+                $table->string('target_table');
+                $table->string('backup_label');
+                $table->string('created_at');
+                $table->integer('row_count');
+                $table->longText('schema_json');
+                $table->longText('payload_json');
+            });
+        }
+        if (!Schema::hasTable('_dbstudio_make_table_locks')) {
+            Schema::create('_dbstudio_make_table_locks', function ($table) {
+                $table->string('query_id')->primary();
+                $table->string('locked_at');
+                $table->string('locked_by');
+                $table->string('trigger_type');
+                $table->string('expires_at');
+            });
+        }
+        if (!Schema::hasTable('_dbstudio_make_table_audit')) {
+            Schema::create('_dbstudio_make_table_audit', function ($table) {
+                $table->string('id')->primary();
+                $table->string('query_id')->index();
+                $table->string('query_name');
+                $table->string('target_table');
+                $table->string('mode');
+                $table->string('trigger_type');
+                $table->string('actor_id');
+                $table->string('started_at');
+                $table->string('finished_at');
+                $table->integer('rows_before')->nullable();
+                $table->integer('rows_after')->nullable();
+                $table->string('status');
+                $table->string('reason_code')->nullable();
+                $table->string('backup_label')->nullable();
+            });
+        }
+    }
+
     private function writeAudit(array $spec, string $trigger, string $actorId, string $status, ?string $reason = null, ?int $before = null, ?int $after = null, ?string $backupLabel = null, ?string $startedAt = null): void
     {
+        $this->ensureSystemTables();
         // GDPR data minimization: no row payloads or parameter values stored in audit log
         $now = Carbon::now('UTC')->toIso8601String();
         DB::table('_dbstudio_make_table_audit')->insert([
@@ -395,6 +447,7 @@ class MakeTableController extends Controller
 
     public function backups(Request $request, string $id)
     {
+        $this->ensureSystemTables();
         $spec = $this->findSpec($id);
         if (!$spec) return response()->json(['reason_code' => 'missing'], 404);
         if (!$this->rights($spec, $this->actor($request))['backups']) return response()->json(['reason_code' => 'denied'], 403);
@@ -444,6 +497,7 @@ class MakeTableController extends Controller
 
     public function history(Request $request, string $id)
     {
+        $this->ensureSystemTables();
         $spec = $this->findSpec($id);
         if (!$spec) return response()->json(['reason_code' => 'missing'], 404);
         if (!$this->rights($spec, $this->actor($request))['execute']) return response()->json(['reason_code' => 'denied'], 403);
