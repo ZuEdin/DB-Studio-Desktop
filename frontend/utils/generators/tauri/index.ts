@@ -57,11 +57,20 @@ export const generateTauri = (
     });
   }
 
+  // Ensure frontendDist (../dist) exists so `tauri::generate_context!()` compiles on first `tauri dev`
+  const distPlaceholder: VirtualFile = {
+    name: 'index.html',
+    path: `${root}/dist/index.html`,
+    content: '<!doctype html><html><body><p>Starting Tauri dev server...</p></body></html>\n',
+    language: 'html',
+  };
+
   return [
     ...frontendFiles,
     ...configFiles,
     ...rustFiles,
     ...scriptFiles,
-    ...dbFiles
+    ...dbFiles,
+    distPlaceholder
   ];
 };

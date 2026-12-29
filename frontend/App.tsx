@@ -24,11 +24,15 @@ import { invokeIpc, isTauriRuntime } from './services/tauriIpc';
 import { listen } from '@tauri-apps/api/event';
 import type { Project } from './types/index';
 import { RunnerWindowView } from './features/runner/RunnerWindowView';
+import { RunnerJsConsoleWindow } from './features/runner/RunnerJsConsoleWindow';
 import { DetachedWindowView } from './components/workspace/DetachedWindowView';
 import { initProjectMultiWindowSync } from './services/multiWindowSyncService';
 
 export default function App() {
   const { t, i18n } = useTranslation();
+  if (typeof window !== 'undefined' && window.location.hash.startsWith('#/runner-console')) {
+    return <RunnerJsConsoleWindow />;
+  }
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#/runner')) {
     return <RunnerWindowView />;
   }

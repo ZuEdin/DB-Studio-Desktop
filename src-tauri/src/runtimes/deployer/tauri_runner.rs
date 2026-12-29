@@ -16,6 +16,15 @@ pub(super) fn launch_tauri_desktop(
   port: u16,
 ) -> bool {
   ensure_port_free(port);
+  // Tauri's `generate_context!()` macro requires `frontendDist` (`../dist`) to exist at compile time.
+  let dist_dir = fe_dir.join("dist");
+  if !dist_dir.exists() {
+    let _ = fs::create_dir_all(&dist_dir);
+    let _ = fs::write(
+      dist_dir.join("index.html"),
+      "<!doctype html><html><body><p>Starting dev server...</p></body></html>",
+    );
+  }
   let runner_id = format!("runner_{port}");
   let pkg_content = fs::read_to_string(fe_dir.join("package.json")).unwrap_or_default();
   let args: Vec<&str> = if pkg_content.contains("\"tauri\"") {

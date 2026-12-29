@@ -41,9 +41,26 @@ pub(super) fn ensure_port_free(port: u16) {
   }
 }
 
-fn port_is_listening(port: u16) -> bool {
-  std::net::TcpStream::connect(("127.0.0.1", port)).is_ok()
-    || std::net::TcpStream::connect(("::1", port)).is_ok()
+fn port_is_http_ready(port: u16) -> bool {
+  use std::io::{Read, Write};
+  use std::time::Duration;
+
+  let stream = std::net::TcpStream::connect(("127.0.0.1", port))
+    .or_else(|_| std::net::TcpStream::connect(("::1", port)));
+  let Ok(mut stream) = stream else {
+    return false;
+  };
+  let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
+  let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
+  let req = format!("GET / HTTP/1.1\r\nHost: localhost:{port}\r\nConnection: close\r\n\r\n");
+  if stream.write_all(req.as_bytes()).is_err() {
+    return false;
+  }
+  let mut buf = [0u8; 32];
+  match stream.read(&mut buf) {
+    Ok(n) if n >= 7 => buf.starts_with(b"HTTP/1."),
+    _ => false,
+  }
 }
 
 pub(super) fn spawn_project_runner_and_wait(
@@ -256,7 +273,9 @@ pub(super) fn spawn_project_runner_and_wait(
     std::thread::spawn(move || {
       for i in 0..max_wait_ticks {
         let pct = 70 + (((i * 25) / max_wait_ticks).min(25) as u8);
-        if port_is_listening(port) {
+        if port_is_http_ready(port) {
+          // Short settle pause so Vite / ASP.NET finish initial asset warm-up before the iframe loads
+          std::thread::sleep(std::time::Duration::from_millis(350));
           let (ready_phase, ready_msg) = if is_maui_desktop {
             (
               "MAUI Desktop gestartet",

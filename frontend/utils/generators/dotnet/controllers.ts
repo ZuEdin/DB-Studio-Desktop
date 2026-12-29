@@ -280,7 +280,7 @@ namespace ${safeNamespace}.Controllers
             ${searchLogic}
 
             var total = await q.CountAsync();
-            var items = await q.Skip((page-1)*pageSize).Take(pageSize).ToListAsync();
+            var items = await q.OrderBy(x => x.${getPropName(pkField)}).Skip((page-1)*pageSize).Take(pageSize).ToListAsync();
             
             return new PagedResult<${safeName}> { Data = items, Total = total, Page = page, PageSize = pageSize, TotalPages = (int)Math.Ceiling(total/(double)pageSize) };
         }
@@ -445,6 +445,11 @@ ${(() => {
           });
           const queryFiltering = filterLogics.length > 0 ? filterLogics.join('\n') : `            // No active dynamic form filters on this query`;
 
+          const firstVisibleCol = (q as SelectQuery).columns?.find(c => c.show !== false && (c.alias || c.fieldName) && c.fieldName !== '*');
+          let firstOrderProp = firstVisibleCol ? toPascalCase(firstVisibleCol.alias || firstVisibleCol.fieldName) : null;
+          if (firstOrderProp && firstOrderProp === safeName) firstOrderProp += 'Value';
+          const orderByExpr = firstOrderProp ? `.OrderBy(x => x.${firstOrderProp})` : '';
+
           return `        [HttpGet("${camelName}")]
         public async Task<ActionResult<PagedResult<${safeName}>>> Get${safeName}([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
@@ -454,7 +459,7 @@ ${(() => {
 ${queryFiltering}
 
             var total = await q.CountAsync();
-            var items = await q.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+            var items = await q${orderByExpr}.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
             return new PagedResult<${safeName}> 
             { 
                 Data = items, 

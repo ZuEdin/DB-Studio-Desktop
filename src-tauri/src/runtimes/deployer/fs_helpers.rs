@@ -209,20 +209,42 @@ pub(super) async fn link_shared_runtimes_and_icons(
       let extra_specs = missing_in_pool(&project_deps, &shared_nm);
       if !extra_specs.is_empty() {
         let install_dir = shared_stack_dir.clone();
-        let _ = tauri::async_runtime::spawn_blocking(move || {
-          let mut cmd = std::process::Command::new("cmd");
-          cmd
-            .args(["/C", "npm", "install", "--no-save", "--no-audit", "--no-fund"])
-            .args(&extra_specs)
-            .current_dir(&install_dir);
+        let specs_for_install = extra_specs.clone();
+        let install_out = tauri::async_runtime::spawn_blocking(move || {
           #[cfg(windows)]
-          {
+          let mut cmd = {
             use std::os::windows::process::CommandExt;
-            cmd.creation_flags(0x08000000);
-          }
-          let _ = cmd.output();
+            let mut c = std::process::Command::new("cmd");
+            c.args(["/C", "npm", "install", "--no-save", "--no-audit", "--no-fund", "--legacy-peer-deps"]);
+            c.creation_flags(0x08000000);
+            c
+          };
+          #[cfg(not(windows))]
+          let mut cmd = {
+            let mut c = std::process::Command::new("npm");
+            c.args(["install", "--no-save", "--no-audit", "--no-fund", "--legacy-peer-deps"]);
+            c
+          };
+          cmd.args(&specs_for_install).current_dir(&install_dir);
+          cmd.output()
         })
         .await;
+        if let Ok(Ok(out)) = install_out {
+          if !out.status.success() {
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            super::process_launcher::emit_runner_log(
+              app,
+              &format!("runner_{port}"),
+              project_name,
+              "stderr",
+              format!(
+                "[Shared_Runtimes] Nachinstallation für '{dir_stack}' fehlgeschlagen ({}): {}",
+                extra_specs.join(", "),
+                stderr.lines().take(5).collect::<Vec<_>>().join(" | ")
+              ),
+            );
+          }
+        }
       }
     }
 

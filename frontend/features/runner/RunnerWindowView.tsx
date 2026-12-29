@@ -5,7 +5,12 @@ import { invoke } from '@tauri-apps/api/core';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import {
   Activity,
+  Bug,
+  Check,
   CheckCircle2,
+  Code2,
+  Copy,
+  Download,
   ExternalLink,
   FolderOpen,
   Loader2,
@@ -17,7 +22,18 @@ import {
   Trash2,
   AlertTriangle,
 } from 'lucide-react';
-import { checkPortInUse, killPortProcess, restartLocalRunner, revealInExplorer, stopLocalRunner } from '../../services/localOpsService';
+import { killPortProcess, restartLocalRunner, revealInExplorer, stopLocalRunner } from '../../services/localOpsService';
+import {
+  BrowserPreviewLog,
+  RUNNER_JS_LOGS_CHANNEL,
+  saveStoredBrowserLogs,
+} from './RunnerJsConsoleWindow';
+import {
+  downloadTextFile,
+  formatRunnerLogsForExport,
+  parseCompilerProgress,
+  stripAnsi,
+} from './runnerLogParser';
 
 interface RunnerProgressPayload {
   projectName: string;
@@ -62,6 +78,8 @@ export const RunnerWindowView: React.FC = () => {
     error: null,
   });
   const [logs, setLogs] = useState<LogLine[]>([]);
+  const [browserLogs, setBrowserLogs] = useState<BrowserPreviewLog[]>([]);
+  const [consoleTab, setConsoleTab] = useState<'server' | 'browser'>('server');
   const [showLogs, setShowLogs] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
   const [exited, setExited] = useState(false);
@@ -77,19 +95,6 @@ export const RunnerWindowView: React.FC = () => {
         }
       })
       .catch(() => {});
-
-    // Falls der Port schon beim Öffnen aktiv ist (z. B. beim erneuten Fokus)
-    void checkPortInUse(initialPort).then((inUse) => {
-      if (inUse) {
-        setProgress((prev) => ({
-          ...prev,
-          percent: 100,
-          phase: t('small_mod.runner.ready_phase'),
-          message: t('small_mod.runner.ready_message', { url: `http://localhost:${initialPort}` }),
-          ready: true,
-        }));
-      }
-    });
 
     let unlistenProgress: (() => void) | undefined;
     let unlistenLog: (() => void) | undefined;
@@ -136,8 +141,49 @@ export const RunnerWindowView: React.FC = () => {
       unlistenExited = fn;
     });
 
+    const onPreviewMessage = (ev: MessageEvent) => {
+      const origin = String(ev.origin || '');
+      if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+        return;
+      }
+      const data = ev.data;
+      if (!data || data.type !== 'DBSTUDIO_PREVIEW_LOG') return;
+      const entry: BrowserPreviewLog = {
+        level: data.level === 'warn' || data.level === 'network' ? data.level : 'error',
+        message: String(data.message || ''),
+        source: data.source ? String(data.source) : undefined,
+        stack: data.stack ? String(data.stack) : undefined,
+        timestampMs: typeof data.timestampMs === 'number' ? data.timestampMs : Date.now(),
+      };
+      setBrowserLogs((prev) => {
+        const next = [...prev.slice(-199), entry];
+        saveStoredBrowserLogs(next);
+        return next;
+      });
+      if (typeof BroadcastChannel !== 'undefined') {
+        const ch = new BroadcastChannel(RUNNER_JS_LOGS_CHANNEL);
+        ch.postMessage({ type: 'APPEND_LOG', entry });
+        ch.close();
+      }
+      if (entry.level === 'error' || entry.level === 'network') {
+        setShowLogs(true);
+        setConsoleTab('browser');
+      }
+    };
+    window.addEventListener('message', onPreviewMessage);
+
+    let jsChannel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      jsChannel = new BroadcastChannel(RUNNER_JS_LOGS_CHANNEL);
+      jsChannel.onmessage = (ev) => {
+        if (ev.data?.type === 'CLEAR_LOGS') setBrowserLogs([]);
+      };
+    }
+
     return () => {
       if (hideTimer) clearTimeout(hideTimer);
+      window.removeEventListener('message', onPreviewMessage);
+      jsChannel?.close();
       if (unlistenProgress) unlistenProgress();
       if (unlistenLog) unlistenLog();
       if (unlistenExited) unlistenExited();
@@ -158,11 +204,11 @@ export const RunnerWindowView: React.FC = () => {
     if (/EADDRINUSE|address already in use/i.test(joined)) {
       return t('small_mod.runner.hint_port_in_use', { port: progress.port });
     }
-    if (/(?:ENOENT|not recognized as an internal or external command|konnte nicht gefunden werden|ist entweder falsch geschrieben)/i.test(joined)) {
-      return t('small_mod.runner.hint_runtime_missing');
-    }
     if (/ERR_MODULE_NOT_FOUND|Failed to resolve import|Cannot find module/i.test(joined)) {
       return t('small_mod.runner.hint_module_missing');
+    }
+    if (/(?:spawn\s+(?:npm|node|dotnet|php|python|cargo|vite|ng)\b.*ENOENT|'(?:npm|node|dotnet|php|python|cargo|vite|ng)'\s+is not recognized|Der Befehl\s+"(?:npm|node|dotnet|php|python|cargo|vite|ng)"|not recognized as an internal or external command|konnte nicht gefunden werden|ist entweder falsch geschrieben)/i.test(joined)) {
+      return t('small_mod.runner.hint_runtime_missing');
     }
     return null;
   }, [logs, progress.error, progress.port, t]);
@@ -172,6 +218,52 @@ export const RunnerWindowView: React.FC = () => {
   }, [logs]);
 
   const [restarting, setRestarting] = useState(false);
+  const [copiedLogs, setCopiedLogs] = useState(false);
+
+  const compilerProgress = useMemo(() => parseCompilerProgress(logs), [logs]);
+  const effectivePercent = useMemo(() => {
+    if (progress.ready) return 100;
+    if (compilerProgress.isAuthoritativePercent && compilerProgress.percent !== null) {
+      return compilerProgress.percent;
+    }
+    if (compilerProgress.percent !== null) {
+      return Math.max(progress.percent, compilerProgress.percent);
+    }
+    return progress.percent;
+  }, [progress.ready, progress.percent, compilerProgress]);
+
+  const effectivePhase = !progress.ready && !exited && compilerProgress.phase
+    ? compilerProgress.phase
+    : progress.phase;
+
+  const effectiveMessage = !progress.ready && !exited && compilerProgress.activity
+    ? compilerProgress.activity
+    : progress.message;
+
+  const buildExportContent = () =>
+    formatRunnerLogsForExport({
+      projectName: progress.projectName,
+      targetDir: progress.targetDir,
+      url: progress.url,
+      port: progress.port,
+      phase: effectivePhase,
+      message: effectiveMessage,
+      error: progress.error,
+      serverLogs: logs,
+      browserLogs,
+    });
+
+  const handleExportLogs = () => {
+    const safeProject = (progress.projectName || 'db-studio-app').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    downloadTextFile(`${safeProject}-runner-logs-${stamp}.log`, buildExportContent());
+  };
+
+  const handleCopyLogs = () => {
+    void navigator.clipboard.writeText(buildExportContent());
+    setCopiedLogs(true);
+    setTimeout(() => setCopiedLogs(false), 2000);
+  };
 
   const handleStop = async () => {
     await stopLocalRunner(`runner_${progress.port}`);
@@ -233,7 +325,7 @@ export const RunnerWindowView: React.FC = () => {
             <span className="font-bold text-sm truncate">{progress.projectName}</span>
           </div>
           <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300 shrink-0">
-            {progress.phase} · {t('small_mod.runner.port_label')} {progress.port}
+            {effectivePhase} · {t('small_mod.runner.port_label')} {progress.port}
           </span>
           <span className="text-xs text-slate-400 truncate hidden md:inline">{progress.url}</span>
         </div>
@@ -272,6 +364,42 @@ export const RunnerWindowView: React.FC = () => {
               <span className="hidden sm:inline">{t('small_mod.runner.folder_btn')}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => void invoke('toggle_current_window_devtools').catch(() => {})}
+            title={t('dialogText.runnerJsConsole.devtoolsTitle')}
+            className="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <Code2 size={13} className="text-sky-400" />
+            <span className="hidden lg:inline">{t('dialogText.runnerJsConsole.devtoolsBtn')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              saveStoredBrowserLogs(browserLogs);
+              const route = `#/runner-console?name=${encodeURIComponent(progress.projectName)}`;
+              void invoke('open_js_console_window', {
+                title: `${t('dialogText.runnerJsConsole.windowTitle')} – ${progress.projectName}`,
+                hashRoute: route,
+              }).catch(() => {});
+            }}
+            title={t('dialogText.runnerJsConsole.popoutTitle')}
+            className={`px-2.5 py-1.5 rounded text-xs flex items-center gap-1.5 cursor-pointer border ${
+              browserLogs.length > 0
+                ? 'bg-rose-950/60 border-rose-500/60 text-rose-200 hover:bg-rose-900/60'
+                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+            }`}
+          >
+            <Bug size={13} className={browserLogs.length > 0 ? 'text-rose-400' : 'text-slate-400'} />
+            <span className="hidden md:inline">{t('dialogText.runnerJsConsole.popoutBtn')}</span>
+            {browserLogs.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+                {browserLogs.length}
+              </span>
+            )}
+          </button>
 
           <button
             type="button"
@@ -319,16 +447,16 @@ export const RunnerWindowView: React.FC = () => {
       {/* Progressbar während Build / Start */}
       {!progress.ready && (
         <div className="px-4 py-2 bg-slate-900/80 border-b border-slate-800 space-y-1.5 shrink-0">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300">{progress.message}</span>
-            <span className="font-mono font-bold text-indigo-400">{progress.percent}%</span>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-slate-300 truncate">{effectiveMessage}</span>
+            <span className="font-mono font-bold text-indigo-400 shrink-0">{effectivePercent}%</span>
           </div>
           <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
             <div
               className={`h-full transition-all duration-300 ${
                 progress.error ? 'bg-amber-500' : 'bg-indigo-500'
               }`}
-              style={{ width: `${Math.max(4, progress.percent)}%` }}
+              style={{ width: `${Math.max(4, effectivePercent)}%` }}
             />
           </div>
         </div>
@@ -445,54 +573,172 @@ export const RunnerWindowView: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div className="space-y-2 text-xs">
-                  <div className="flex justify-between text-slate-300">
-                    <span>{progress.message}</span>
-                    <span className="font-mono text-indigo-300">{progress.percent}%</span>
+                <div className="space-y-3 text-xs">
+                  <div className="space-y-2">
+                    <div className="flex justify-between gap-2 text-slate-300">
+                      <span className="truncate">{effectiveMessage}</span>
+                      <span className="font-mono font-semibold text-indigo-300 shrink-0">{effectivePercent}%</span>
+                    </div>
+                    <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          progress.error ? 'bg-amber-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-500'
+                        }`}
+                        style={{ width: `${Math.max(5, effectivePercent)}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-300 ${
-                        progress.error ? 'bg-amber-500' : 'bg-gradient-to-r from-indigo-500 to-emerald-500'
-                      }`}
-                      style={{ width: `${Math.max(5, progress.percent)}%` }}
-                    />
-                  </div>
+
+                  {compilerProgress.recentLines.length > 0 && (
+                    <div className="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 space-y-1">
+                      <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          {t('dialogText.runnerJsConsole.liveActivityLabel')}
+                        </span>
+                        <span className="font-mono text-indigo-300 normal-case">{effectivePhase}</span>
+                      </div>
+                      <div className="font-mono text-[11px] text-slate-300 space-y-0.5 overflow-hidden">
+                        {compilerProgress.recentLines.map((line, i) => (
+                          <div
+                            key={i}
+                            className={`truncate ${
+                              i === compilerProgress.recentLines.length - 1 ? 'text-slate-100' : 'text-slate-500'
+                            }`}
+                            title={line}
+                          >
+                            {line}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
               {progress.error && (
-                <div className="p-3 rounded-lg bg-amber-950/50 border border-amber-700/50 text-xs text-amber-200">
-                  {t('small_mod.runner.error_console_hint', { error: progress.error })}
+                <div className="p-3 rounded-lg bg-amber-950/50 border border-amber-700/50 text-xs text-amber-200 flex items-center justify-between gap-2">
+                  <span>{t('small_mod.runner.error_console_hint', { error: progress.error })}</span>
+                  <button
+                    type="button"
+                    onClick={handleExportLogs}
+                    className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    <Download size={11} />
+                    <span>{t('dialogText.runnerJsConsole.exportLogs')}</span>
+                  </button>
                 </div>
               )}
             </div>
           </div>
         )}
 
-        {/* Andockbare Live-Konsole */}
+        {/* Andockbare Live-Konsole (Server-Logs + Browser JS-Fehler) */}
         {showLogs && (
-          <div className="h-52 border-t border-slate-800 bg-[#0d1117] flex flex-col shrink-0">
+          <div className="h-56 border-t border-slate-800 bg-[#0d1117] flex flex-col shrink-0">
             <div className="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-              <span className="font-semibold">{t('small_mod.runner.console_heading')}</span>
-              <button
-                type="button"
-                onClick={() => setLogs([])}
-                className="flex items-center gap-1 hover:text-slate-200 cursor-pointer"
-              >
-                <Trash2 size={11} /> {t('small_mod.runner.clear_btn')}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConsoleTab('server')}
+                  className={`px-2 py-0.5 rounded font-semibold cursor-pointer transition-colors ${
+                    consoleTab === 'server'
+                      ? 'bg-indigo-600/30 text-white border border-indigo-500/50'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {t('dialogText.runnerJsConsole.tabServer', { count: logs.length })}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConsoleTab('browser')}
+                  className={`px-2 py-0.5 rounded font-semibold cursor-pointer transition-colors flex items-center gap-1.5 ${
+                    consoleTab === 'browser'
+                      ? 'bg-rose-600/30 text-white border border-rose-500/50'
+                      : browserLogs.length > 0
+                        ? 'text-rose-300 hover:text-rose-200'
+                        : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Bug size={11} />
+                  <span>{t('dialogText.runnerJsConsole.tabBrowser', { count: browserLogs.length })}</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopyLogs}
+                  disabled={logs.length === 0 && browserLogs.length === 0}
+                  className="flex items-center gap-1 hover:text-slate-200 disabled:opacity-40 cursor-pointer"
+                >
+                  {copiedLogs ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+                  <span>{copiedLogs ? t('dialogText.runnerJsConsole.copied') : t('dialogText.runnerJsConsole.copyAll')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportLogs}
+                  disabled={logs.length === 0 && browserLogs.length === 0}
+                  title={t('dialogText.runnerJsConsole.exportLogsTitle')}
+                  className="flex items-center gap-1 hover:text-slate-200 disabled:opacity-40 cursor-pointer"
+                >
+                  <Download size={11} />
+                  <span>{t('dialogText.runnerJsConsole.exportLogs')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (consoleTab === 'server') {
+                      setLogs([]);
+                    } else {
+                      setBrowserLogs([]);
+                      saveStoredBrowserLogs([]);
+                      if (typeof BroadcastChannel !== 'undefined') {
+                        const ch = new BroadcastChannel(RUNNER_JS_LOGS_CHANNEL);
+                        ch.postMessage({ type: 'CLEAR_LOGS' });
+                        ch.close();
+                      }
+                    }
+                  }}
+                  className="flex items-center gap-1 hover:text-slate-200 cursor-pointer"
+                >
+                  <Trash2 size={11} /> {t('small_mod.runner.clear_btn')}
+                </button>
+              </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-2.5 font-mono text-[11px] space-y-0.5 select-text">
-              {logs.length === 0 ? (
-                <div className="text-slate-500">{t('small_mod.runner.waiting_logs')}</div>
+            <div className="flex-1 overflow-y-auto p-2.5 font-mono text-[11px] space-y-1 select-text">
+              {consoleTab === 'server' ? (
+                logs.length === 0 ? (
+                  <div className="text-slate-500">{t('small_mod.runner.waiting_logs')}</div>
+                ) : (
+                  logs.map((entry, idx) => (
+                    <div
+                      key={idx}
+                      className={entry.stream === 'stderr' ? 'text-amber-300' : 'text-slate-300'}
+                    >
+                      {stripAnsi(entry.line)}
+                    </div>
+                  ))
+                )
+              ) : browserLogs.length === 0 ? (
+                <div className="text-slate-500">{t('dialogText.runnerJsConsole.emptyBrowser')}</div>
               ) : (
-                logs.map((entry, idx) => (
+                browserLogs.map((entry, idx) => (
                   <div
-                    key={idx}
-                    className={entry.stream === 'stderr' ? 'text-amber-300' : 'text-slate-300'}
+                    key={`${entry.timestampMs}-${idx}`}
+                    className={`p-1.5 rounded border ${
+                      entry.level === 'error'
+                        ? 'bg-rose-950/40 border-rose-800/50 text-rose-200'
+                        : entry.level === 'network'
+                          ? 'bg-orange-950/40 border-orange-800/50 text-orange-200'
+                          : 'bg-amber-950/30 border-amber-800/50 text-amber-200'
+                    }`}
                   >
-                    {entry.line}
+                    <span className="font-bold uppercase mr-1.5">[{entry.level}]</span>
+                    {entry.source && <span className="opacity-75 mr-1.5">({entry.source})</span>}
+                    <span className="whitespace-pre-wrap break-words">{entry.message}</span>
+                    {entry.stack && (
+                      <pre className="mt-1 text-[10px] opacity-75 whitespace-pre-wrap">{entry.stack}</pre>
+                    )}
                   </div>
                 ))
               )}

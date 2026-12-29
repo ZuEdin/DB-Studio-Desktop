@@ -446,3 +446,54 @@ pub async fn open_detached_window(
   let _ = new_win.set_focus();
   Ok(())
 }
+
+#[tauri::command]
+pub fn toggle_current_window_devtools(window: WebviewWindow) -> bool {
+  if window.is_devtools_open() {
+    window.close_devtools();
+    false
+  } else {
+    window.open_devtools();
+    true
+  }
+}
+
+#[tauri::command]
+pub fn open_js_console_window(
+  app_handle: AppHandle,
+  title: String,
+  hash_route: String,
+) -> Result<(), String> {
+  let label = "runner-js-console";
+  if let Some(existing) = app_handle.get_webview_window(label) {
+    let _ = existing.unminimize();
+    let _ = existing.show();
+    let _ = existing.set_focus();
+    return Ok(());
+  }
+
+  let normalized_hash = if hash_route.starts_with('#') {
+    hash_route
+  } else {
+    format!("#{hash_route}")
+  };
+  let webview_url = WebviewUrl::App(PathBuf::from(format!("index.html{normalized_hash}")));
+  let hash_json = serde_json::to_string(&normalized_hash)
+    .unwrap_or_else(|_| "\"#/runner-console\"".to_string());
+  let init_script = format!(
+    "if (!window.location.hash || !window.location.hash.startsWith('#/runner-console')) {{ window.location.hash = {hash_json}; }}"
+  );
+
+  let new_win = WebviewWindowBuilder::new(&app_handle, label, webview_url)
+    .title(&title)
+    .initialization_script(&init_script)
+    .inner_size(920.0, 560.0)
+    .min_inner_size(640.0, 360.0)
+    .resizable(true)
+    .build()
+    .map_err(|e| format!("JS-Fehlerkonsole konnte nicht geöffnet werden: {e}"))?;
+
+  let _ = new_win.center();
+  let _ = new_win.set_focus();
+  Ok(())
+}

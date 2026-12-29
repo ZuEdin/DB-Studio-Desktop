@@ -254,7 +254,9 @@ pub fn run() {
       system::window_control::get_detached_bootstrap,
       system::window_control::get_monitor_info,
       system::window_control::toggle_span_all_monitors,
-      system::window_control::open_detached_window
+      system::window_control::open_detached_window,
+      system::window_control::toggle_current_window_devtools,
+      system::window_control::open_js_console_window
     ])
     .setup(|app| {
       system::logger::install_panic_hook(app.handle());

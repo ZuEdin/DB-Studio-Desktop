@@ -743,6 +743,26 @@ export const dialogTextEn = {
     "loadedCount": "{{count}} SaveAsText form(s) ready for translation",
     "invalidTxtToast": "No valid Access SaveAsText form found in selected file(s).",
     "loadedTxtToast": "Loaded {{count}} Access form(s) from SaveAsText."
+  },
+  "runnerJsConsole": {
+    "devtoolsBtn": "DevTools (F12)",
+    "devtoolsTitle": "Open or close browser developer tools (Console, Network, DOM)",
+    "popoutBtn": "JS Console Window",
+    "popoutTitle": "Open Browser JS Error Console in a separate window",
+    "tabServer": "Server Logs ({{count}})",
+    "tabBrowser": "Browser JS Errors ({{count}})",
+    "emptyBrowser": "No browser JavaScript or API errors captured yet.",
+    "windowTitle": "Browser JS Error Console",
+    "filterAll": "All",
+    "filterErrors": "Errors",
+    "filterNetwork": "Network",
+    "filterWarnings": "Warnings",
+    "copyAll": "Copy all",
+    "copied": "Copied",
+    "exportLogs": "Export logs",
+    "exportLogsTitle": "Download server and browser console logs as .log file",
+    "liveActivityLabel": "Current build activity",
+    "clear": "Clear"
   }
 };
 
@@ -1491,5 +1511,25 @@ export const dialogTextDe: typeof dialogTextEn = {
     "loadedCount": "{{count}} SaveAsText-Formular(e) zur Übersetzung bereit",
     "invalidTxtToast": "Keine gültige Access-SaveAsText-Formulardatei gefunden.",
     "loadedTxtToast": "{{count}} Access-Formular(e) aus SaveAsText geladen."
+  },
+  "runnerJsConsole": {
+    "devtoolsBtn": "DevTools (F12)",
+    "devtoolsTitle": "Browser-Entwicklerwerkzeuge (Konsole, Netzwerk, Elemente) öffnen oder schließen",
+    "popoutBtn": "JS-Fenster",
+    "popoutTitle": "Browser-JS-Fehlerkonsole in einem eigenen Fenster öffnen",
+    "tabServer": "Server-Logs ({{count}})",
+    "tabBrowser": "Browser JS-Fehler ({{count}})",
+    "emptyBrowser": "Bisher wurden keine Browser-JavaScript- oder API-Fehler erfasst.",
+    "windowTitle": "Browser JS-Fehlerkonsole",
+    "filterAll": "Alle",
+    "filterErrors": "Fehler",
+    "filterNetwork": "Netzwerk",
+    "filterWarnings": "Warnungen",
+    "copyAll": "Alle kopieren",
+    "copied": "Kopiert",
+    "exportLogs": "Logs exportieren",
+    "exportLogsTitle": "Server- und Browser-Konsolenlogs als .log-Datei herunterladen",
+    "liveActivityLabel": "Aktuelle Aktivität",
+    "clear": "Leeren"
   }
 };

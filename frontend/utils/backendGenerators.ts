@@ -1,5 +1,6 @@
 
 import { Table, BackendConfig, VirtualFile, Relationship, Query, Form, Report, CustomPage } from '../types/index';
+import { injectPreviewErrorBridgeIntoFiles } from './generators/previewErrorBridge';
 import { sanitizeProjectName } from './nameUtils';
 import { generateDotNet } from './generators/dotnetGenerator';
 import { generateNodeJs } from './generators/nodeGenerator';
@@ -166,5 +167,5 @@ export const generateBackendCode = (
 
   const apiDocsMd = generateMarkdownApiDocs(tables, activeConfig, queries, relationships);
   files.push({ name: "API_DOCUMENTATION.md", path: "API_DOCUMENTATION.md", content: apiDocsMd, language: "markdown" });
-  return files;
+  return injectPreviewErrorBridgeIntoFiles(files);
 };
