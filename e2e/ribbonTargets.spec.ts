@@ -61,7 +61,7 @@ test('Gespeicherte Tabellenerstellung mit Vorschau, Bestätigung und Moduswechse
   await page.getByLabel('Bei bestehendem Ziel').selectOption('create');
   await save();
   await preview.click();
-  await expect(page.getByText('Die Zieltabelle existiert bereits.')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('Die Zieltabelle existiert bereits.');
   await expect(run).toBeDisabled();
   await page.getByRole('button', { name: 'Bearbeiten', exact: true }).last().click();
   await page.getByLabel('Bei bestehendem Ziel').selectOption('replace');
@@ -71,8 +71,23 @@ test('Gespeicherte Tabellenerstellung mit Vorschau, Bestätigung und Moduswechse
   await page.getByRole('button', { name: 'Abbrechen', exact: true }).last().click();
   await expect(page.getByText('Monatsdaten enthält jetzt 2 Datensätze.')).toHaveCount(0);
   await run.click();
-  await page.getByRole('button', { name: 'Jetzt ausführen', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Ohne Sicherung ausführen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sichern und ausführen', exact: true }).click();
   await expect(page.getByText('Monatsdaten enthält jetzt 2 Datensätze.')).toBeVisible();
+  const backups = page.locator('details').filter({ hasText: 'Lokale Sicherungen (' });
+  await backups.locator('summary').click();
+  await backups.getByRole('button', { name: 'Wiederherstellen' }).click();
+  await page.locator('.app-modal-layer').getByRole('button', { name: 'Wiederherstellen', exact: true }).click();
+  const history = page.locator('details').filter({ hasText: 'Verlauf (' });
+  await history.locator('summary').click();
+  await expect(history).toContainText('Wiederhergestellt');
+  await backups.getByRole('button', { name: 'Sicherung löschen' }).click();
+  await page.locator('.app-modal-layer').getByRole('button', { name: 'Sicherung löschen', exact: true }).click();
+  await expect(backups).toHaveCount(0);
+  await expect(history).toContainText('Abgebrochen');
+  await expect(history).toContainText('Blockiert');
+  await expect(history).toContainText('Einstellungen geändert');
+  await expect(history).toContainText('2 → 2 Datensätze');
 });
 
 test('Diagramm anlegen und speichern', async ({ page }) => {

@@ -1,12 +1,13 @@
+import { QueryValidationError } from './actionText';
 import type { MakeTableQuery, ProjectData, Query, Table } from '../../../types';
 import { extractQueryParameters } from './queryExecution';
 
 export const modes = {
-  create: 'Nur neu anlegen',
-  append: 'Daten anhängen',
-  replace: 'Daten ersetzen und Struktur behalten',
-  recreate: 'Tabelle löschen und neu erstellen'
-};
+  create: 'actionQueries.create',
+  append: 'actionQueries.append',
+  replace: 'actionQueries.replace',
+  recreate: 'actionQueries.recreate'
+} as const;
 
 export function prompts(source?: Query) {
   if (!source || !('columns' in source)) return [];
@@ -26,53 +27,53 @@ export function planMakeTable(q: MakeTableQuery, project: ProjectData,
   const target = tables.find(t => t.id === q.targetId);
   const name = q.targetName.trim();
   if (!q.id || !q.targetId || !name || !q.projection.length || !Object.hasOwn(modes, q.mode))
-    throw new Error('Ziel, Modus und Spalten prüfen.');
+    throw new QueryValidationError('invalid');
   if (tables.some(t => t.id !== q.targetId && t.name.trim().toLowerCase() === name.toLowerCase()))
-    throw new Error('Eine andere Tabelle trägt diesen Namen. Bitte das Ziel ausdrücklich auswählen.');
-  if (target && target.name !== name) throw new Error('Zieltabelle wurde umbenannt. Bitte Ziel erneut auswählen.');
-  if (target && q.mode === 'create') throw new Error('Die Zieltabelle existiert bereits.');
+    throw new QueryValidationError('collision');
+  if (target && target.name !== name) throw new QueryValidationError('collision');
+  if (target && q.mode === 'create') throw new QueryValidationError('exists');
   if (target && q.mode === 'recreate' && target.createdByQueryId !== q.id)
-    throw new Error('Nur die Abfrage, die diese Tabelle erstellt hat, darf sie neu erstellen.');
-  if (q.sourceId === q.targetId) throw new Error('Quelle und Ziel müssen verschieden sein.');
+    throw new QueryValidationError('owner');
+  if (q.sourceId === q.targetId) throw new QueryValidationError('self');
   const destructive = !!target && (q.mode === 'replace' || q.mode === 'recreate');
   if (destructive && relationships.some(r => r.fromTableId === q.targetId || r.toTableId === q.targetId))
-    throw new Error('Die Zieltabelle wird in Beziehungen verwendet.');
+    throw new QueryValidationError('relations');
   if (target && q.mode === 'recreate') {
     const dependents = [queries.filter(other => other.id !== q.id), project.forms, project.reports, project.pages,
       project.charts, project.workflows, project.customComponents, project.backendConfig?.navigationConfig,
       tables.filter(t => t !== target).map(t => t.fields)];
-    if (references(dependents, target.id)) throw new Error('Andere Projektobjekte verwenden die Zieltabelle.');
+    if (references(dependents, target.id)) throw new QueryValidationError('dependencies');
   }
   const source = q.sourceType === 'query' ? queries.find(s => s.id === q.sourceId) : undefined;
   const table = q.sourceType === 'table' ? tables.find(t => t.id === q.sourceId) : undefined;
-  if (!table && !(source && 'columns' in source)) throw new Error('Datenquelle fehlt.');
+  if (!table && !(source && 'columns' in source)) throw new QueryValidationError('source');
   if (source && 'columns' in source) {
-    if (!source.nodes.length) throw new Error('Die Quellabfrage hat keine Tabellen.');
+    if (!source.nodes.length) throw new QueryValidationError('source');
     for (const node of source.nodes) {
       const id = node.tableId || node.data?.tableId || node.id;
       const input = tables.find(t => t.id === id);
-      if (!input || !input.data) throw new Error('Eine Quelltabelle fehlt oder ist nicht geladen.');
-      if (input.id === q.targetId) throw new Error('Die Quellabfrage verwendet das Ziel.');
+      if (!input || !input.data) throw new QueryValidationError('source');
+      if (input.id === q.targetId) throw new QueryValidationError('self');
     }
-    if (references(source.columns, q.targetId)) throw new Error('Die Quellabfrage verwendet das Ziel.');
+    if (references(source.columns, q.targetId)) throw new QueryValidationError('self');
   }
-  if (prompts(source).some(key => !parameters[key]?.trim())) throw new Error('Bitte alle Parameter eingeben.');
+  if (prompts(source).some(key => !parameters[key]?.trim())) throw new QueryValidationError('params');
   const rows = source ? execute(source, { parameters }) : table?.data;
-  if (!rows) throw new Error('Quelldaten sind nicht geladen.');
-  if (!rows.length && destructive && !q.allowEmpty) throw new Error('Keine Treffer. Die Zieltabelle bleibt unverändert.');
+  if (!rows) throw new QueryValidationError('source');
+  if (!rows.length && destructive && !q.allowEmpty) throw new QueryValidationError('noRows');
   const names = q.projection.map(f => f.name.toLowerCase());
   if (names.some(n => !n.trim()) || new Set(names).size !== names.length)
-    throw new Error('Spaltennamen müssen eindeutig sein.');
+    throw new QueryValidationError('schema');
   const keepStructure = target && (q.mode === 'append' || q.mode === 'replace');
   if (keepStructure && (target.fields.length !== names.length ||
     q.projection.some(p => !target.fields.some(f => f.name === p.name && f.type === p.type))))
-    throw new Error('Die Spalten und Datentypen stimmen nicht mit dem Ziel überein.');
-  if (target && !target.data) throw new Error('Zieldaten sind nicht geladen.');
+    throw new QueryValidationError('schema');
+  if (target && !target.data) throw new QueryValidationError('invalid');
   const fields = keepStructure ? target.fields : q.projection.map(p => ({
     id: crypto.randomUUID(), name: p.name, type: p.type, isPrimaryKey: p.primary
   }));
   const incoming = rows.map(row => Object.fromEntries(q.projection.map(p => {
-    if (!Object.hasOwn(row, p.name) || row[p.name] === undefined) throw new Error('Quellspalte fehlt: ' + p.name);
+    if (!Object.hasOwn(row, p.name) || row[p.name] === undefined) throw new QueryValidationError('schema', p.name);
     return [p.name, row[p.name]];
   })));
   const data = q.mode === 'append' ? [...(target?.data ?? []), ...incoming] : incoming;
@@ -83,7 +84,7 @@ export function planMakeTable(q: MakeTableQuery, project: ProjectData,
       const values = keys.map(k => row[k.name]);
       const key = JSON.stringify(values);
       if (values.some(v => v == null || v === '') || seen.has(key))
-        throw new Error('Leerer oder doppelter Primärschlüssel. Bitte Feldauswahl prüfen.');
+        throw new QueryValidationError('pk');
       seen.add(key);
     }
   }

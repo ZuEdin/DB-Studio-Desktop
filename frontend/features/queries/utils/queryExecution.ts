@@ -1,3 +1,4 @@
+import { actionText } from './actionText';
 import { actionFilter, actionValue } from './actionCriteria';
 
 import { Query, Table, Relationship, SelectQuery, QueryColumn } from '../../../types/index';
@@ -557,26 +558,26 @@ export const executeActionQuery = (
     const data = executeSelectQuery(query, tables, relationships, context);
     return {
       affectedRows: data.length,
-      message: `${data.length} Datensätze selektiert.`,
+      message: actionText('selected', data.length),
       updatedTables: tables
     };
   }
 
   const fail = (error: string): ActionQueryResult => ({ error, affectedRows: 0, message: error, updatedTables: tables });
-  if (!('targetTableId' in query)) return fail('Unbekannter Abfragetyp.');
+  if (!('targetTableId' in query)) return fail(actionText('invalid'));
   const target = tables.find(t => t.id === query.targetTableId);
-  if (!target) return fail('Zieltabelle nicht gefunden.');
+  if (!target) return fail(actionText('invalid'));
   const rows = target.data ?? [];
-  const finish = (data: any[], affectedRows: number, verb: string): ActionQueryResult => ({
+  const finish = (data: any[], affectedRows: number, verb: 'added' | 'deleted' | 'updated'): ActionQueryResult => ({
     affectedRows,
-    message: affectedRows + ' Datensätze ' + verb + '.',
+    message: actionText(verb, affectedRows),
     updatedTables: tables.map(t => t === target ? { ...target, data } : t)
   });
 
   try {
     if (query.type === 'INSERT') {
       const source = tables.find(t => t.id === query.sourceTableId);
-      if (!source) return fail('Quelltabelle nicht gefunden.');
+      if (!source) return fail(actionText('source'));
       const mapping = Object.entries(query.fieldMapping).filter(([, from]) => from !== '').map(([to, from]) => {
         const dest = target.fields.find(f => f.id === to);
         const src = source.fields.find(f => f.id === from);
@@ -584,10 +585,10 @@ export const executeActionQuery = (
           const value = actionValue(dest, from.slice(6));
           return { dest, read: () => value };
         }
-        if (!dest || !src) throw new Error('Ungültige Feldzuordnung.');
+        if (!dest || !src) throw new Error(actionText('mapping'));
         return { dest, read: (row: Record<string, unknown>) => row[src.name] };
       });
-      if (!mapping.length) return fail('Keine Feldzuordnung.');
+      if (!mapping.length) return fail(actionText('mapping'));
       const autoFields = target.fields.filter(f => f.isAutoIncrement && !query.fieldMapping[f.id])
         .map(f => ({
           name: f.name,
@@ -596,13 +597,13 @@ export const executeActionQuery = (
       const added = (source.data ?? []).map(row => {
         const result: Record<string, unknown> = {};
         for (const field of autoFields) {
-          if (!Number.isSafeInteger(++field.last)) throw new Error('Ungültiger AutoWert für ' + field.name);
+          if (!Number.isSafeInteger(++field.last)) throw new Error(actionText('value') + ': ' + field.name);
           result[field.name] = field.last;
         }
         for (const { dest, read } of mapping) result[dest.name] = read(row);
         return result;
       });
-      return finish([...rows, ...added], added.length, 'angefügt');
+      return finish([...rows, ...added], added.length, 'added');
     }
 
     const matches = actionFilter(target, query.criteria, query.allowAllRows === true, raw => {
@@ -613,15 +614,15 @@ export const executeActionQuery = (
     });
     if (query.type === 'DELETE') {
       const kept = rows.filter(row => !matches(row));
-      return finish(kept, rows.length - kept.length, 'gelöscht');
+      return finish(kept, rows.length - kept.length, 'deleted');
     }
 
     const updates = Object.entries(query.updateMap).map(([id, value]) => {
       const field = target.fields.find(f => f.id === id);
-      if (!field) throw new Error('Zielfeld nicht gefunden.');
+      if (!field) throw new Error(actionText('mapping'));
       return [field.name, actionValue(field, value)] as const;
     });
-    if (!updates.length) return fail('Keine Feldwerte angegeben.');
+    if (!updates.length) return fail(actionText('updateValues'));
     const changes = Object.fromEntries(updates);
     let count = 0;
     const updated = rows.map(row => {
@@ -629,7 +630,7 @@ export const executeActionQuery = (
       count++;
       return { ...row, ...changes };
     });
-    return finish(updated, count, 'aktualisiert');
+    return finish(updated, count, 'updated');
   } catch (error) {
     return fail(error instanceof Error ? error.message : String(error));
   }

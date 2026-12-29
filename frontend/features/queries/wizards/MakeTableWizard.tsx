@@ -42,6 +42,8 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   const [defaults, setDefaults] = useState(definition?.parameterDefaults ?? {});
   const [allowEmpty, setAllowEmpty] = useState(definition?.allowEmpty ?? false);
   const [directRun, setDirectRun] = useState(definition?.directRun ?? false);
+  const [backup, setBackup] = useState<NonNullable<MakeTableQuery['backup']>>(definition?.backup ?? 'ask');
+  const [backupLimit, setBackupLimit] = useState<NonNullable<MakeTableQuery['backupLimit']>>(definition?.backupLimit ?? 5);
   const existing = tables.find(t => t.id === targetId);
   
   const defaultName = isTemporary 
@@ -198,31 +200,31 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   };
 
   const generatedSql = React.useMemo(() => {
-    const srcName = sourceType === 'table' ? (selectedSourceTable?.name || 'Tabelle') : (selectedSourceQuery?.name || 'Abfrage');
+    const srcName = sourceType === 'table' ? (selectedSourceTable?.name || '…') : (selectedSourceQuery?.name || '…');
     const cols = selectedFieldNames.length > 0 ? selectedFieldNames.join(', ') : '*';
     if (isTemporary) {
-      return `-- Temporäre Tabelle (${tempScope.toUpperCase()} Scope)\nCREATE TEMPORARY TABLE "${newTableName}" AS\nSELECT ${cols}\nFROM "${srcName}";`;
+      return `-- TEMP (${tempScope.toUpperCase()} Scope)\nCREATE TEMPORARY TABLE "${newTableName}" AS\nSELECT ${cols}\nFROM "${srcName}";`;
     }
-    return `-- Permanente Tabellenerstellungsabfrage (SELECT INTO)\nSELECT ${cols}\nINTO "${newTableName}"\nFROM "${srcName}";`;
+    return `-- SELECT INTO\nSELECT ${cols}\nINTO "${newTableName}"\nFROM "${srcName}";`;
   }, [newTableName, sourceType, selectedSourceTable, selectedSourceQuery, selectedFieldNames, isTemporary, tempScope]);
 
   const handleExecute = () => {
     if (!newTableName.trim()) return;
     if (saveDefinition && onSaveDefinition) {
-      const name = queryName.trim() || 'Erstelle ' + newTableName.trim();
+      const name = queryName.trim() || t('actionQueries.defaultName', { name: newTableName.trim() });
       const reject = (message: string) => ui.addToast(message, 'error');
       if (store.queries.some(q => q.id !== definition?.id && q.name.toLowerCase() === name.toLowerCase()))
-        return reject('Dieser Abfragename ist bereits vergeben.');
-      if (!selectedSourceTable && !selectedSourceQuery) return reject('Datenquelle fehlt.');
-      if (existing && sourceId === existing.id) return reject('Quelle und Ziel müssen verschieden sein.');
+        return reject(t('actionQueries.duplicate'));
+      if (!selectedSourceTable && !selectedSourceQuery) return reject(t('actionQueries.source'));
+      if (existing && sourceId === existing.id) return reject(t('actionQueries.self'));
       if (existing && mode === 'recreate' && (!definition || existing.createdByQueryId !== definition.id))
-        return reject('Diese Abfrage darf nur selbst erstellte Tabellen neu erstellen.');
+        return reject(t('actionQueries.owner'));
       if (tables.some(t => t.id !== targetId && t.name.toLowerCase() === newTableName.trim().toLowerCase()))
-        return reject('Bitte die vorhandene Zieltabelle ausdrücklich auswählen.');
+        return reject(t('actionQueries.collision'));
       onSaveDefinition({
         type: 'MAKE_TABLE', id: definition?.id ?? crypto.randomUUID(), name, sourceId, sourceType,
         targetName: existing?.name ?? newTableName.trim(), targetId: targetId || crypto.randomUUID(),
-        mode, allowEmpty, directRun, tempScope: isTemporary ? tempScope : undefined,
+        mode, allowEmpty, directRun, backup, backupLimit, tempScope: isTemporary ? tempScope : undefined,
         parameterDefaults: Object.fromEntries(prompts(selectedSourceQuery ?? undefined).map(k => [k, defaults[k] ?? ''])),
         projection: availableFields.filter(f => selectedFieldNames.includes(f.name))
           .map(f => ({ name: f.name, type: f.type, primary: f.name === primaryKeyFieldName }))
@@ -461,40 +463,54 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                   <label className="flex items-center gap-2 font-semibold">
                     <input type="checkbox" checked={saveDefinition} disabled={!!definition}
                       onChange={e => setSaveDefinition(e.target.checked)} />
-                    Als wiederverwendbare Abfrage speichern
+                    {t('actionQueries.save')}
                   </label>
                   {saveDefinition && <>
-                    <label className="block">Abfragename
+                    <label className="block">{t('actionQueries.name')}
                       <input className="mt-1 w-full rounded border bg-transparent p-2" value={queryName}
-                        placeholder={'Erstelle ' + newTableName} onChange={e => setQueryName(e.target.value)} />
+                        placeholder={t('actionQueries.defaultName', { name: newTableName })} onChange={e => setQueryName(e.target.value)} />
                     </label>
-                    <label className="block">Zieltabelle
+                    <label className="block">{t('actionQueries.target')}
                       <select className="mt-1 w-full rounded border p-2 dark:bg-slate-800" value={existing?.id ?? ''}
                         onChange={e => {
                           const target = tables.find(t => t.id === e.target.value);
                           setTargetId(e.target.value);
                           setNewTableName(target?.name ?? defaultName);
                         }}>
-                        <option value="">Neue Tabelle</option>
+                        <option value="">{t('actionQueries.newTable')}</option>
                         {tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                       </select>
                     </label>
-                    <label className="block">Bei bestehendem Ziel
+                    <label className="block">{t('actionQueries.when')}
                       <select className="mt-1 w-full rounded border p-2 dark:bg-slate-800" value={mode}
                         onChange={e => setMode(e.target.value as MakeTableQuery['mode'])}>
-                        {Object.entries(modes).map(([id, title]) => <option value={id} key={id}>{title}</option>)}
+                        {Object.entries(modes).map(([id, title]) => <option value={id} key={id}>{t(title)}</option>)}
                       </select>
                     </label>
                     {(mode === 'replace' || mode === 'recreate') && <label className="flex gap-2">
                       <input type="checkbox" checked={allowEmpty} onChange={e => setAllowEmpty(e.target.checked)} />
-                      Ziel auch bei null Treffern leeren
+                      {t('actionQueries.empty')}
                     </label>}
                     <label className="flex gap-2">
                       <input type="checkbox" checked={directRun} onChange={e => setDirectRun(e.target.checked)} />
-                      Direktausführung nach Bestätigung erlauben
+                      {t('actionQueries.direct')}
                     </label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label>{t('actionQueries.backups')}
+                        <select className="mt-1 w-full rounded border p-2 dark:bg-slate-800" value={backup}
+                          onChange={e => setBackup(e.target.value as typeof backup)}>
+                          {['ask','always','never'].map(id => <option key={id} value={id}>{t('actionQueries.' + id)}</option>)}
+                        </select>
+                      </label>
+                      {backup !== 'never' && <label>{t('actionQueries.keep')}
+                        <select className="mt-1 w-full rounded border p-2 dark:bg-slate-800" value={backupLimit}
+                          onChange={e => setBackupLimit(Number(e.target.value) as typeof backupLimit)}>
+                          {[1,5,10].map(limit => <option key={limit}>{limit}</option>)}
+                        </select>
+                      </label>}
+                    </div>
                     {prompts(selectedSourceQuery ?? undefined).map(key => <label key={key} className="block">
-                      Vorgabe für {key}
+                      {t('actionQueries.param', { key })}
                       <input className="ml-2 rounded border bg-transparent p-1" value={defaults[key] ?? ''}
                         onChange={e => setDefaults({ ...defaults, [key]: e.target.value })} />
                     </label>)}

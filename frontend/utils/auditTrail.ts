@@ -9,6 +9,15 @@ export interface AuditLogEntry {
   oldValue?: any;
   newValue?: any;
   details?: string;
+  makeTable?: {
+    projectId: string;
+    mode: import('../types').MakeTableQuery['mode'];
+    status: 'changed' | 'cancelled' | 'blocked' | 'done' | 'restored' | 'remove';
+    backup?: boolean;
+    reason?: keyof typeof import('../locales/actionQueries').actionQueries.de;
+    before?: number;
+    after?: number;
+  };
 }
 
 const STORAGE_KEY = 'db_studio_audit_log';

@@ -110,6 +110,8 @@ export interface MakeTableQuery {
   tempScope?: 'session' | 'transaction' | 'global';
   allowEmpty?: boolean;
   directRun?: boolean;
+  backup?: 'ask' | 'always' | 'never';
+  backupLimit?: 1 | 5 | 10;
   parameterDefaults?: Record<string, string>;
 }
 

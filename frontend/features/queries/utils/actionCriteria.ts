@@ -1,13 +1,14 @@
+import { actionText } from './actionText';
 import type { Criterion, Field, Table } from '../../../types';
 import { integerTypes } from '../../../config/sqlTypes';
 
 export function actionValue(field: Field, input: string) {
   const value = input.trim();
-  const invalid = () => { throw new Error('Ungültiger Wert für ' + field.name); };
+  const invalid = () => { throw new Error(actionText('value') + ': ' + field.name); };
   if (!value) return invalid();
   if (field.type === 'BOOLEAN' || field.type === 'BIT') {
-    if (/^(true|ja|wahr|1)$/i.test(value)) return true;
-    if (/^(false|nein|falsch|0)$/i.test(value)) return false;
+    if (/^(true|ja|wahr|yes|oui|sì|da|sí|tak|sim|ano|evet|はい|예|是|так|1)$/i.test(value)) return true;
+    if (/^(false|nein|falsch|no|non|ne|nei|nee|nie|não|nej|hayır|いいえ|아니요|否|ні|0)$/i.test(value)) return false;
     return invalid();
   }
   const integer = integerTypes.some(type => type === field.type);
@@ -22,16 +23,16 @@ export function actionValue(field: Field, input: string) {
 
 export function actionFilter(table: Table, criteria: Criterion[], allowAllRows = false,
   resolve: (value: string) => string = value => value) {
-  if (!criteria.length && !allowAllRows) throw new Error('Bitte Filter angeben oder alle Datensätze ausdrücklich auswählen.');
+  if (!criteria.length && !allowAllRows) throw new Error(actionText('all'));
   const tests = criteria.map(({ fieldId, operator, value }) => {
     const field = table.fields.find(f => f.id === fieldId);
-    if (!field || !value?.trim()) throw new Error('Unvollständige Filterbedingung.');
+    if (!field || !value?.trim()) throw new Error(actionText('filter'));
     const raw = resolve(value.trim()).trim();
     if (!raw || !['=', '!=', '>', '<', '>=', '<=', 'contains', 'between'].includes(operator)) {
-      throw new Error('Ungültige Filterbedingung für ' + field.name);
+      throw new Error(actionText('filter') + ': ' + field.name);
     }
-    const parts = operator === 'between' ? raw.split(/\s+(?:und|and)\s+/i) : [raw];
-    if (operator === 'between' && parts.length !== 2) throw new Error('Zwei Bereichsgrenzen mit UND angeben.');
+    const parts = operator === 'between' ? raw.split(/\s+(?:und|and|et|e|i|og|y|en|och|a|ve|と|및|到|і|…)\s+/i) : [raw];
+    if (operator === 'between' && parts.length !== 2) throw new Error(actionText('filter') + ' (10 … 50)');
     const normalize = (text: string) => {
       const parsed = actionValue(field, text.trim().replace(/^(['"])(.*)\1$/, '$2'));
       return typeof parsed === 'string' ? parsed.toLowerCase() : parsed;
