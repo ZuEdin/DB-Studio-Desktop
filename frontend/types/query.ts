@@ -142,6 +142,15 @@ export interface MakeTableGrant {
   backups: boolean;
 }
 
+export type MakeTableTrigger = 'manual' | 'button' | 'startup' | 'schedule' | 'workflow';
+
+export interface MakeTableScheduleConfig {
+  enabled?: boolean;
+  runOnStartup?: boolean;
+  cron?: string;
+  timezone?: string;
+}
+
 export interface MakeTableQuery {
   roleGrants?: MakeTableGrant[];
   id: string;
@@ -159,6 +168,7 @@ export interface MakeTableQuery {
   backup?: 'ask' | 'always' | 'never';
   backupLimit?: 1 | 5 | 10;
   parameterDefaults?: Record<string, string>;
+  schedule?: MakeTableScheduleConfig;
 }
 
 export type Query = SelectQuery | CrosstabQuery | ActionQuery | MakeTableQuery;

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { X, Calculator, HelpCircle, Check, Play } from 'lucide-react';
 import { Field } from '../../../types';
 import { ReportExpressionEngine } from '../utils/reportExpressionEngine';
+import { toCanonicalFormula, toLocalizedFormula } from '../../../utils/formulaEngine';
 
 interface ExpressionBuilderModalProps {
   isOpen: boolean;
@@ -21,8 +22,10 @@ export const ExpressionBuilderModal: React.FC<ExpressionBuilderModalProps> = ({
   sampleData = [],
   onApplyExpression,
 }) => {
-  const { t } = useTranslation();
-  const [expression, setExpression] = useState(initialExpression || '=Summe([Betrag])');
+  const { t, i18n } = useTranslation();
+  const [expression, setExpression] = useState(() =>
+    toLocalizedFormula(initialExpression || '=SUM([Amount])', i18n.resolvedLanguage)
+  );
   const [testResult, setTestResult] = useState<string | number>('');
 
   if (!isOpen) return null;
@@ -44,7 +47,7 @@ export const ExpressionBuilderModal: React.FC<ExpressionBuilderModalProps> = ({
   };
 
   const handleSave = () => {
-    onApplyExpression(expression);
+    onApplyExpression(toCanonicalFormula(expression, i18n.resolvedLanguage));
     onClose();
   };
 

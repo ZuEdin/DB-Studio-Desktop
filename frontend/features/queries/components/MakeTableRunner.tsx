@@ -179,11 +179,35 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
         <p>{t(modes[query.mode])}</p>
         <p className="mt-2 text-sm">{query.projection.map(f => f.name).join(' · ')}</p>
       </div>
-      {prompts(source && 'type' in source ? source : undefined).map(key =>
-        <label key={key} className="block">{key}
-          <input className="ml-3 rounded border bg-transparent p-2" value={parameters[key] ?? ''}
-            onChange={e => { reset(); setInputs({ ...inputs, [key]: e.target.value }); }}/>
-        </label>)}
+      {prompts(source && 'type' in source ? source : undefined).map(key => {
+        const cleanKey = key.replace(/^\[|\]$/g, '').toLowerCase();
+        const paramDef = source && 'parameters' in source
+          ? source.parameters?.find(p => p.name.replace(/^\[|\]$/g, '').toLowerCase() === cleanKey)
+          : undefined;
+        const paramType = paramDef?.type ?? 'STRING';
+        const val = parameters[key] ?? '';
+        return (
+          <label key={key} className="block">
+            <span className="font-medium">{key}</span>
+            {paramType === 'BOOLEAN' ? (
+              <input
+                type="checkbox"
+                className="ml-3 h-4 w-4 align-middle"
+                checked={val === 'true' || val === '1'}
+                onChange={e => { reset(); setInputs({ ...inputs, [key]: e.target.checked ? 'true' : 'false' }); }}
+              />
+            ) : (
+              <input
+                type={paramType === 'DATE' ? 'date' : paramType === 'NUMBER' ? 'number' : 'text'}
+                className="ml-3 rounded border bg-transparent p-2"
+                placeholder={paramType === 'ARRAY' ? 'a, b, c' : undefined}
+                value={val}
+                onChange={e => { reset(); setInputs({ ...inputs, [key]: e.target.value }); }}
+              />
+            )}
+          </label>
+        );
+      })}
       <div className="flex flex-wrap gap-3">
         <button className="rounded border px-4 py-2" onClick={prepare}>{t('actionQueries.preview')}</button>
         <button disabled={busy || (!plan && !query.directRun)} className="flex items-center gap-2 rounded bg-teal-700 px-4 py-2 text-white disabled:opacity-40" onClick={run}>

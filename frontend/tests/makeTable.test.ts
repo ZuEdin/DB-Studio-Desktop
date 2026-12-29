@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import type { MakeTableQuery, Table, ProjectData, SelectQuery } from '../types';
-import { planMakeTable, planRestoreBackup } from '../features/queries/utils/makeTable';
+import { evaluateUnattendedMakeTablePolicy, planMakeTable, planRestoreBackup } from '../features/queries/utils/makeTable';
 import { classifyOrphanedBackupKeys, formatBackupLabel, formatTimestampSuffix, type BackupKey, type BackupSnapshot } from '../features/queries/utils/tableBackups';
 import { projectSnapshot, useProjectStore } from '../stores/useProjectStore';
 import { executeSelectQuery } from '../features/queries/utils/queryExecution';
@@ -150,4 +150,48 @@ it('sichert Wiederherstellung gegen Schemawechsel, Beziehungen, FK-Verweise und 
 
   // Blockiert bei doppeltem Primärschlüssel im Backup
   expect(() => planRestoreBackup(query, { ...snapshot, data: [{ Nummer: 1 }, { Nummer: 1 }] }, project)).toThrow(/Primärschlüssel/);
+});
+
+it('setzt verbindliche Regeln für unbeaufsichtigte Läufe (B3) durch', () => {
+  const paramSelect: SelectQuery = {
+    id: 'sel_p',
+    type: 'SELECT',
+    name: 'Filter',
+    nodes: [{ tableId: 'src' }],
+    columns: [{ id: 'c', tableId: 'src', tableName: 'Quelle', fieldName: 'Nummer', fieldId: 'f', show: true, criteria: ['= [Jahr]'] }],
+  };
+  const baseMt: MakeTableQuery = { ...query, sourceType: 'query', sourceId: paramSelect.id, backup: 'ask' };
+
+  // Ohne parameterDefaults wird ein geplanter Lauf blockiert
+  const blocked = evaluateUnattendedMakeTablePolicy(baseMt, paramSelect, true, 'schedule');
+  expect(blocked.allowed).toBe(false);
+  expect(blocked.reason).toBe('params');
+  expect(blocked.missingParameters).toEqual(['[Jahr]']);
+
+  // Mit parameterDefaults wird 'ask' automatisch auf 'always' eskaliert (nie ungesichert überschreiben)
+  const scheduled = evaluateUnattendedMakeTablePolicy(
+    { ...baseMt, parameterDefaults: { '[Jahr]': '2026' } },
+    paramSelect,
+    true,
+    'schedule'
+  );
+  expect(scheduled.allowed).toBe(true);
+  expect(scheduled.requiresConfirmation).toBe(false);
+  expect(scheduled.effectiveBackup).toBe('always');
+  expect(scheduled.requiresLock).toBe(true);
+
+  // Explizites 'never' wird auch im Workflow respektiert
+  const noBackup = evaluateUnattendedMakeTablePolicy(
+    { ...baseMt, backup: 'never', parameterDefaults: { '[Jahr]': '2026' } },
+    paramSelect,
+    true,
+    'workflow'
+  );
+  expect(noBackup.effectiveBackup).toBe('never');
+
+  // Manueller Lauf verlangt Bestätigung und behält 'ask'
+  const manual = evaluateUnattendedMakeTablePolicy(baseMt, paramSelect, true, 'manual');
+  expect(manual.allowed).toBe(true);
+  expect(manual.requiresConfirmation).toBe(true);
+  expect(manual.effectiveBackup).toBe('ask');
 });

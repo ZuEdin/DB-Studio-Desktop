@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QueryParameter } from '../../../types';
 import { Play, X, AlertCircle } from 'lucide-react';
@@ -17,17 +17,20 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
   onExecute,
 }) => {
   const { t } = useTranslation();
-  if (!isOpen) return null;
+  const [values, setValues] = useState<Record<string, any>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [values, setValues] = useState<Record<string, any>>(() => {
+  useEffect(() => {
+    if (!isOpen) return;
     const initial: Record<string, any> = {};
     parameters.forEach((p) => {
-      initial[p.name] = p.defaultValue !== undefined ? p.defaultValue : '';
+      initial[p.name] = p.defaultValue !== undefined ? p.defaultValue : (p.type === 'BOOLEAN' ? false : '');
     });
-    return initial;
-  });
+    setValues(initial);
+    setErrors({});
+  }, [isOpen, parameters]);
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  if (!isOpen) return null;
 
   const handleRun = () => {
     const newErrors: Record<string, string> = {};
@@ -96,6 +99,24 @@ export const ParameterPromptModal: React.FC<ParameterPromptModalProps> = ({
                   type="date"
                   value={values[param.name] || ''}
                   onChange={(e) => setValues({ ...values, [param.name]: e.target.value })}
+                  className={`w-full border rounded-lg px-3 py-2 text-xs bg-white ${
+                    errors[param.name] ? 'border-red-500 focus:ring-red-400' : 'border-slate-300 focus:ring-indigo-500'
+                  }`}
+                />
+              ) : param.type === 'ARRAY' ? (
+                <input
+                  type="text"
+                  value={Array.isArray(values[param.name]) ? values[param.name].join(', ') : (values[param.name] || '')}
+                  onChange={(e) =>
+                    setValues({
+                      ...values,
+                      [param.name]: e.target.value
+                        .split(',')
+                        .map((item) => item.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                  placeholder="Wert1, Wert2, …"
                   className={`w-full border rounded-lg px-3 py-2 text-xs bg-white ${
                     errors[param.name] ? 'border-red-500 focus:ring-red-400' : 'border-slate-300 focus:ring-indigo-500'
                   }`}

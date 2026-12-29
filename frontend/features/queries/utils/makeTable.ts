@@ -2,7 +2,7 @@ import { QueryValidationError } from './actionText';
 import { makeTableAccess } from './makeTableAccess';
 import type { BackupSnapshot } from './tableBackups';
 import type { User } from '../../../types';
-import type { MakeTableQuery, ProjectData, Query, Table } from '../../../types';
+import type { MakeTableQuery, MakeTableTrigger, ProjectData, Query, Table } from '../../../types';
 import { extractQueryParameters } from './queryExecution';
 
 export const modes = {
@@ -178,4 +178,64 @@ export function planRestoreBackup(
   });
 
   return { target, rows, before: target.data.length, after: rows.length };
+}
+
+export interface UnattendedPolicyDecision {
+  allowed: boolean;
+  reason?: 'params';
+  missingParameters: string[];
+  requiresConfirmation: boolean;
+  effectiveBackup: 'ask' | 'always' | 'never';
+  requiresLock: boolean;
+  trigger: MakeTableTrigger;
+}
+
+/**
+ * B3: Binding policy for interactive vs. unattended Make-Table runs (startup, schedule, workflow).
+ * - Unattended runs require all prompt parameters to have non-empty defaults.
+ * - Backup mode 'ask' is automatically escalated to 'always' on unattended runs so existing data
+ *   is never overwritten without a safety backup.
+ * - Unattended runs always require a concurrency lock and skip interactive confirmation.
+ */
+export function evaluateUnattendedMakeTablePolicy(
+  q: MakeTableQuery,
+  source: Query | undefined,
+  targetExists: boolean,
+  trigger: MakeTableTrigger
+): UnattendedPolicyDecision {
+  const isUnattended = trigger === 'startup' || trigger === 'schedule' || trigger === 'workflow';
+  const requiredParams = prompts(source);
+  const defaults = q.parameterDefaults ?? {};
+  const missingParameters = requiredParams.filter((key) => !defaults[key]?.trim());
+
+  if (isUnattended && missingParameters.length > 0) {
+    return {
+      allowed: false,
+      reason: 'params',
+      missingParameters,
+      requiresConfirmation: false,
+      effectiveBackup: 'never',
+      requiresLock: true,
+      trigger,
+    };
+  }
+
+  let effectiveBackup: 'ask' | 'always' | 'never' = 'never';
+  if (targetExists) {
+    const configured = q.backup ?? 'ask';
+    if (isUnattended) {
+      effectiveBackup = configured === 'never' ? 'never' : 'always';
+    } else {
+      effectiveBackup = configured;
+    }
+  }
+
+  return {
+    allowed: true,
+    missingParameters: [],
+    requiresConfirmation: !isUnattended,
+    effectiveBackup,
+    requiresLock: true,
+    trigger,
+  };
 }

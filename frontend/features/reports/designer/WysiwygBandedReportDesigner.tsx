@@ -262,7 +262,7 @@ export const WysiwygBandedReportDesigner: React.FC<WysiwygBandedReportDesignerPr
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => addFreeformElement('pageHeader', 'formula', '=Format(Jetzt(); "TT.MM.JJJJ")')}
+                onClick={() => addFreeformElement('pageHeader', 'formula', '=FORMAT(NOW(), "DD.MM.YYYY")')}
                 className="px-2 py-0.5 bg-cyan-600/30 hover:bg-cyan-600/60 border border-cyan-500/40 rounded text-[11px] text-cyan-200 flex items-center gap-1 cursor-pointer"
               >
                 <Calculator size={12} /> {t('reports.wysiwyg.addPrintDate')}

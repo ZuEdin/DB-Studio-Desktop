@@ -10,6 +10,8 @@
  * - =[Menge] * [Einzelpreis]
  */
 
+import { evaluateCanonicalFormula, toCanonicalFormula } from '../../../utils/formulaEngine';
+
 export interface ExpressionContext {
   pageNumber?: number;
   totalPages?: number;
@@ -31,25 +33,11 @@ export class ReportExpressionEngine {
       return trimmed;
     }
 
-    const content = trimmed.substring(1).trim();
+    const canonical = toCanonicalFormula(trimmed);
+    const content = canonical.substring(1).trim();
 
-    // 1. Page Number Expressions: ="Seite " & [Seite] & " von " & [Seiten] or "Page " & [Page]
-    if (/\[seite\]|\[seiten\]|\[page\]|\[pages\]/i.test(content)) {
-      return this.evaluatePageExpression(content, context);
-    }
-
-    // 2. Date / Time Expressions: =Datum() | =Jetzt() | =Date() | =Now()
-    if (/^(datum|jetzt|date|now)\(\)/i.test(content)) {
-      const now = context.currentDate || new Date();
-      return now.toLocaleDateString('de-DE', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      });
-    }
-
-    // 3. Aggregate Functions: =Summe([Feld]), =Mittelwert([Feld]), =Anzahl([Feld]), =Min([Feld]), =Max([Feld])
-    const aggMatch = content.match(/^(summe|sum|mittelwert|avg|anzahl|count|min|max)\s*\(\s*\[?([a-zA-Z0-9_.]+)\]?\s*\)/i);
+    // Keep formatted currency display for standalone aggregate expressions (=SUM([Field]), =AVG([Field]), ...)
+    const aggMatch = content.match(/^(SUM|AVG|COUNT|MIN|MAX)\s*\(\s*\[?([a-zA-Z0-9_.\u00C0-\u017F]+)\]?\s*\)$/i);
     if (aggMatch) {
       const funcName = aggMatch[1].toLowerCase();
       const fieldName = aggMatch[2];
@@ -57,12 +45,8 @@ export class ReportExpressionEngine {
       return this.evaluateAggregate(funcName, fieldName, dataSet, context.currencySymbol);
     }
 
-    // 4. Arithmetic on Current Record: =[Menge] * [Einzelpreis]
-    if (context.currentItem && /\[[a-zA-Z0-9_.]+\]/.test(content)) {
-      return this.evaluateRecordMath(content, context.currentItem);
-    }
-
-    return content;
+    // All other expressions (=FORMAT(NOW(), ...), =DATE(), =IF(...), CASE WHEN ..., Page X of Y, math)
+    return evaluateCanonicalFormula(canonical, context);
   }
 
   private static evaluatePageExpression(expr: string, ctx: ExpressionContext): string {
