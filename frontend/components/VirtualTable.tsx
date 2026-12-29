@@ -58,6 +58,13 @@ export const VirtualTable: React.FC<VirtualTableProps> = ({
   const safeData = Array.isArray(data) ? data : [];
   const safeHeaders = Array.isArray(headers) ? headers : [];
   const totalHeight = safeData.length * rowHeight;
+
+  useEffect(() => {
+    if (containerRef.current && scrollTop > Math.max(0, totalHeight - containerHeight)) {
+      containerRef.current.scrollTop = 0;
+      setScrollTop(0);
+    }
+  }, [totalHeight, containerHeight]);
   const startIndex = Math.floor(scrollTop / rowHeight);
   // Render a buffer of 10 rows
   const visibleCount = Math.ceil(containerHeight / rowHeight) + 10; 

@@ -4,6 +4,7 @@ import { actionFilter, actionValue } from './actionCriteria';
 import { Query, Table, Relationship, SelectQuery, QueryColumn } from '../../../types/index';
 import { extractCrosstabConfigFromQuery, executeCrosstabInMemory } from './crosstabGenerator';
 import { resolveTablesWithQuerySources } from './querySources';
+import { evaluateCanonicalFormula } from '../../../utils/formulaEngine';
 
 // Helper to extract dynamic parameters [Prompt text] from query criteria
 export const extractQueryParameters = (query: SelectQuery): string[] => {
@@ -272,31 +273,91 @@ const matchesCriteria = (value: any, criteria: string, context?: Record<string, 
   return strValue === crit;
 };
 
-const resolveExpression = (row: Record<string, any>, expression: string): any => {
-  if (!expression) return null;
-  let result = expression;
-  const matches = expression.match(/\{\{([^}]+)\}\}/g);
-  if (matches) {
-    matches.forEach(match => {
-      const key = match.substring(2, match.length - 2).trim(); // remove {{ }}
-      const val = row[key] !== undefined ? row[key] : '';
-      result = result.replace(match, String(val));
-    });
+const lookupRowFieldValue = (row: Record<string, any>, tableRef: string | undefined, fieldRef: string): any => {
+  const f = fieldRef.trim();
+  const t = tableRef?.trim();
+  if (t && row[`${t}.${f}`] !== undefined) return row[`${t}.${f}`];
+  if (row[f] !== undefined) return row[f];
+  const targetFull = t ? `${t}.${f}`.toLowerCase() : null;
+  const targetField = f.toLowerCase();
+  for (const [k, v] of Object.entries(row)) {
+    const kl = k.toLowerCase();
+    if (targetFull && kl === targetFull) return v;
+    if (kl === targetField || kl.endsWith('.' + targetField)) return v;
   }
+  return undefined;
+};
+
+export const resolveExpression = (row: Record<string, any>, expression: string): any => {
+  if (!expression) return null;
+  let result = expression.trim();
+
+  // 1. Replace {{field}} / {{table.field}} placeholders
+  result = result.replace(/\{\{([^}]+)\}\}/g, (_, rawKey: string) => {
+    const parts = rawKey.trim().split('.');
+    const val = parts.length === 2
+      ? lookupRowFieldValue(row, parts[0], parts[1])
+      : lookupRowFieldValue(row, undefined, parts[0]);
+    return val !== undefined && val !== null ? String(val) : '';
+  });
+
+  // 2. If formula uses '=' or known canonical/localized functions, evaluate via central formulaEngine
+  if (
+    result.startsWith('=') ||
+    /\b(?:IF|IIF|WENN|CASE|FALL|ROUND|RUNDEN|ABS|FORMAT|NOW|JETZT|DATE|DATUM|UPPER|GROSS|LOWER|KLEIN|TRIM|COALESCE|NZ|SWITCH)\s*\(/i.test(result)
+  ) {
+    // Normalize "table"."field" and `table`.`field` into [field] for formulaEngine
+    const normalizedForFormula = result
+      .replace(/["`\[]([^"`\]]+)["`\]]\s*\.\s*["`\[]([^"`\]]+)["`\]]/g, '[$1.$2]')
+      .replace(/["`]([a-zA-Z_ÄÖÜäöüß][\wÄÖÜäöüß]*)["`]/g, '[$1]');
+    const formulaInput = normalizedForFormula.startsWith('=') ? normalizedForFormula : `=${normalizedForFormula}`;
+    const evaluated = evaluateCanonicalFormula(formulaInput, { currentItem: row });
+    if (evaluated !== '' && evaluated !== formulaInput && evaluated !== normalizedForFormula) {
+      return evaluated;
+    }
+  }
+
+  // 3. Replace SQL-quoted table.column identifiers: "table"."field", `table`.`field`, [table].[field], or [field]
+  const resolvedSqlIdentifiers = result
+    .replace(/(?:"([^"]+)"|`([^`]+)`|\[([^\]]+)\])\s*\.\s*(?:"([^"]+)"|`([^`]+)`|\[([^\]]+)\])/g, (match, t1, t2, t3, f1, f2, f3) => {
+      const val = lookupRowFieldValue(row, t1 ?? t2 ?? t3, f1 ?? f2 ?? f3);
+      if (val === undefined || val === null || val === '') return '0';
+      if (typeof val === 'number') return String(val);
+      const num = Number(String(val).replace(',', '.'));
+      return Number.isFinite(num) ? String(num) : JSON.stringify(String(val));
+    })
+    .replace(/\[([^\]]+)\]/g, (match, fName: string) => {
+      const val = lookupRowFieldValue(row, undefined, fName);
+      if (val === undefined || val === null) return match;
+      if (typeof val === 'number') return String(val);
+      const num = Number(String(val).replace(',', '.'));
+      return Number.isFinite(num) ? String(num) : JSON.stringify(String(val));
+    });
+
   try {
-      if (result.includes('&')) {
-          const parts = result.split('&').map(p => {
-              p = p.trim();
-              if ((p.startsWith('"') && p.endsWith('"')) || (p.startsWith("'") && p.endsWith("'"))) {
-                  return p.substring(1, p.length - 1);
-              }
-              return p; 
-          });
-          return parts.join('');
+    // 4. String concatenation via '&'
+    if (resolvedSqlIdentifiers.includes('&')) {
+      const parts = resolvedSqlIdentifiers.split('&').map(p => {
+        p = p.trim();
+        if ((p.startsWith('"') && p.endsWith('"')) || (p.startsWith("'") && p.endsWith("'"))) {
+          return p.substring(1, p.length - 1);
+        }
+        return p;
+      });
+      return parts.join('');
+    }
+
+    // 5. Safe arithmetic evaluation (e.g. "mitgliedsbeitraege"."bezahlt_eur" - "mitgliedsbeitraege"."soll_eur")
+    if (/^[0-9\s+\-*/().]+$/.test(resolvedSqlIdentifiers) && /[+\-*/]/.test(resolvedSqlIdentifiers)) {
+      const computed = Function('"use strict"; return (' + resolvedSqlIdentifiers + ');')();
+      if (typeof computed === 'number' && Number.isFinite(computed)) {
+        return Math.round(computed * 1_000_000) / 1_000_000;
       }
-      return result;
-  } catch (e) {
-      return "#ERROR";
+    }
+
+    return resolvedSqlIdentifiers;
+  } catch {
+    return '#ERROR';
   }
 };
 

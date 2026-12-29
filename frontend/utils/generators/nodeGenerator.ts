@@ -743,7 +743,10 @@ db.sequelize.sync({ alter: true })
                 try {
                     const count = await db.${modelName}.count();
                     if (count === 0) {
-                        await db.${modelName}.bulkCreate(${JSON.stringify(t.data)}, { ignoreDuplicates: true, validate: false });
+                        const seedRows = ${JSON.stringify(t.data)};
+                        for (let i = 0; i < seedRows.length; i += 100) {
+                            await db.${modelName}.bulkCreate(seedRows.slice(i, i + 100), { ignoreDuplicates: true, validate: false });
+                        }
                         console.log('Seeded initial data into ${modelName}');
                     }
                 } catch (tErr) {

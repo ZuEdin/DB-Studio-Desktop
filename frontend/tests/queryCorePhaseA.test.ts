@@ -327,4 +327,46 @@ describe('Phase A6 & A7 – Persistente CTE/SetOps/Window, Duplikatsuche, Inkons
       'workflow:Flow1',
     ]);
   });
+
+  it('wertet berechnete Felder mit "tabelle"."spalte"-Arithmetik und Funktionen (z. B. bezahlt_eur - soll_eur) korrekt aus', () => {
+    const beitraege: Table = {
+      id: 't_b',
+      name: 'mitgliedsbeitraege',
+      fields: [
+        { id: 'fb_id', name: 'id', type: 'INTEGER', isPrimaryKey: true },
+        { id: 'fb_soll', name: 'soll_eur', type: 'CURRENCY' },
+        { id: 'fb_bez', name: 'bezahlt_eur', type: 'CURRENCY' },
+      ],
+      data: [
+        { id: 1, soll_eur: 75, bezahlt_eur: 75 },
+        { id: 2, soll_eur: 60, bezahlt_eur: 20 },
+      ],
+    };
+    const q: SelectQuery = {
+      id: 'q_calc',
+      type: 'SELECT',
+      name: 'Saldo',
+      nodes: [{ id: 'n_b', tableId: 't_b' }],
+      columns: [
+        { id: 'c1', tableId: 't_b', tableName: 'mitgliedsbeitraege', fieldId: 'fb_id', fieldName: 'id', show: true, criteria: [] },
+        {
+          id: 'c2',
+          tableId: '',
+          tableName: '',
+          fieldId: '',
+          fieldName: 'CalculatedField',
+          alias: 'Schulden',
+          isCalculated: true,
+          expression: '"mitgliedsbeitraege"."bezahlt_eur" - "mitgliedsbeitraege"."soll_eur"',
+          show: true,
+          criteria: [],
+        },
+      ],
+    };
+    const rows = executeSelectQuery(q, [beitraege], []);
+    expect(rows).toEqual([
+      { id: 1, Schulden: 0 },
+      { id: 2, Schulden: -40 },
+    ]);
+  });
 });

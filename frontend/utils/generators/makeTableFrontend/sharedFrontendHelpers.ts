@@ -633,23 +633,26 @@ export function generateVueMakeTableFiles(root: string, queries: readonly Query[
 };
 const API_ROOT = normalizeApiRoot((import.meta as any).env?.VITE_API_URL || '');
 
-function headers() {
+function headers(withJsonBody = false) {
   const token = localStorage.getItem('auth_token') || '';
-  return { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) };
+  return {
+    ...(withJsonBody ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: 'Bearer ' + token } : {}),
+  };
 }
 
 export const makeTableApi = {
-  list: () => fetch(API_ROOT + '/make-table', { headers: headers() }).then((r) => r.json()),
+  list: () => fetch(API_ROOT + '/make-table', { headers: headers(false) }).then((r) => r.json()),
   preview: (id: string, parameters: Record<string, any> = {}) =>
-    fetch(API_ROOT + '/make-table/' + id + '/preview', { method: 'POST', headers: headers(), body: JSON.stringify({ parameters }) }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/preview', { method: 'POST', headers: headers(true), body: JSON.stringify({ parameters }) }).then((r) => r.json()),
   execute: (id: string, parameters: Record<string, any> = {}, createBackup = true, trigger = 'manual') =>
-    fetch(API_ROOT + '/make-table/' + id + '/execute', { method: 'POST', headers: headers(), body: JSON.stringify({ parameters, createBackup, trigger }) }).then((r) => r.json()),
-  backups: (id: string) => fetch(API_ROOT + '/make-table/' + id + '/backups', { headers: headers() }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/execute', { method: 'POST', headers: headers(true), body: JSON.stringify({ parameters, createBackup, trigger }) }).then((r) => r.json()),
+  backups: (id: string) => fetch(API_ROOT + '/make-table/' + id + '/backups', { headers: headers(false) }).then((r) => r.json()),
   restore: (id: string, backupId: string) =>
-    fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId + '/restore', { method: 'POST', headers: headers() }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId + '/restore', { method: 'POST', headers: headers(true) }).then((r) => r.json()),
   deleteBackup: (id: string, backupId: string) =>
-    fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId, { method: 'DELETE', headers: headers() }).then((r) => r.json()),
-  history: (id: string) => fetch(API_ROOT + '/make-table/' + id + '/history', { headers: headers() }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId, { method: 'DELETE', headers: headers(false) }).then((r) => r.json()),
+  history: (id: string) => fetch(API_ROOT + '/make-table/' + id + '/history', { headers: headers(false) }).then((r) => r.json()),
 };
 `;
 

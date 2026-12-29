@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, SelectQuery, Relationship } from '../../../types/index';
+import { resolveExpression } from '../utils/queryExecution';
 import {
   Play,
   RefreshCw,
@@ -203,7 +204,8 @@ export const LiveQueryDataPreview: React.FC<LiveQueryDataPreviewProps> = ({
         activeColumns.forEach((col) => {
           const header = col.alias && col.alias.trim() !== '' ? col.alias : col.fieldName;
           if (col.isCalculated && col.expression) {
-            out[header] = t('queries.live_preview.calculated');
+            const evaluated = resolveExpression(row, col.expression);
+            out[header] = evaluated !== undefined && evaluated !== null ? evaluated : '-';
           } else {
             out[header] = row[col.fieldName] ?? row[col.alias || ''] ?? '-';
           }

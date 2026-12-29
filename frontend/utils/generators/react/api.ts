@@ -341,6 +341,32 @@ export const get = async <T>(endpoint: string, params?: any): Promise<PagedRespo
             }
             const response = await api.get(cleanEndpoint, { params: cleanParams, headers });
             if (response && response.data !== undefined && response.data !== null) {
+                if (Array.isArray(response.data)) {
+                    let arrRows = [...response.data];
+                    if (cleanParams.search) {
+                        const term = String(cleanParams.search).toLowerCase();
+                        arrRows = arrRows.filter((row: any) => Object.values(row || {}).some(v => String(v ?? '').toLowerCase().includes(term)));
+                    }
+                    if (cleanParams.filters) {
+                        try {
+                            const fObj = typeof cleanParams.filters === 'string' ? JSON.parse(cleanParams.filters) : cleanParams.filters;
+                            Object.entries(fObj || {}).forEach(([colKey, rawVal]) => {
+                                const terms = String(rawVal ?? '').toLowerCase().trim().split(/\\s+/).filter(Boolean);
+                                if (!terms.length) return;
+                                arrRows = arrRows.filter((row: any) => {
+                                    const matchKey = Object.keys(row || {}).find(k => k.toLowerCase() === colKey.toLowerCase());
+                                    const cellStr = String(matchKey ? row[matchKey] : '').toLowerCase();
+                                    return terms.every(t => cellStr.includes(t));
+                                });
+                            });
+                        } catch {}
+                    }
+                    const p = Number(cleanParams.page || 1);
+                    const ps = Number(cleanParams.pageSize || 20);
+                    const tot = arrRows.length;
+                    const start = (p - 1) * ps;
+                    return { data: arrRows.slice(start, start + ps), total: tot, page: p, pageSize: ps, totalPages: Math.ceil(tot / ps) || 1 };
+                }
                 return response.data;
             }
         } catch (apiErr) {
@@ -454,9 +480,23 @@ export const get = async <T>(endpoint: string, params?: any): Promise<PagedRespo
                     const term = String(params.search).toLowerCase();
                     rows = rows.filter(row => {
                         return Object.values(row).some(val => 
-                            String(val).toLowerCase().includes(term)
+                            String(val ?? '').toLowerCase().includes(term)
                         );
                     });
+                }
+                if (params?.filters) {
+                    try {
+                        const fObj = typeof params.filters === 'string' ? JSON.parse(params.filters) : params.filters;
+                        Object.entries(fObj || {}).forEach(([colKey, rawVal]) => {
+                            const terms = String(rawVal ?? '').toLowerCase().trim().split(/\\s+/).filter(Boolean);
+                            if (!terms.length) return;
+                            rows = rows.filter(row => {
+                                const matchKey = Object.keys(row || {}).find(k => k.toLowerCase() === colKey.toLowerCase());
+                                const cellStr = String(matchKey ? row[matchKey] : '').toLowerCase();
+                                return terms.every(t => cellStr.includes(t));
+                            });
+                        });
+                    } catch {}
                 }
                 
                 const page = Number(params?.page || 1);

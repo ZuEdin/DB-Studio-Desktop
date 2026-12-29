@@ -74,8 +74,9 @@ export const ${listName} = () => {
   const [sortField, setSortField] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc' | null>(null);
 
-  useEffect(() => { setPage(1); }, [searchTerm]);
-  useEffect(() => { loadItems(); }, [searchTerm, page]);
+  const columnFiltersKey = JSON.stringify(columnFilters);
+  useEffect(() => { setPage(1); }, [searchTerm, columnFiltersKey]);
+  useEffect(() => { loadItems(); }, [searchTerm, page, columnFiltersKey]);
 
   // Global keydown listener for Enter key triggers
   useEffect(() => {
@@ -93,9 +94,21 @@ export const ${listName} = () => {
   const loadItems = async () => {
     try {
       setLoading(true);
-      const params: any = { page: page, pageSize: 20 };
+      const activeColumnFilters: Record<string, string> = {};
+      Object.entries(columnFilters).forEach(([k, v]) => {
+        const trimmed = String(v ?? '').trim();
+        if (trimmed) activeColumnFilters[k] = trimmed;
+      });
+      const hasColumnFilters = Object.keys(activeColumnFilters).length > 0;
+      const params: any = { page: page, pageSize: hasColumnFilters ? 200 : 20 };
       if (searchTerm && searchTerm.trim()) {
         params.search = searchTerm.trim();
+      } else if (hasColumnFilters) {
+        // Also pass first active column filter as server-side search so paginated backends scan all rows
+        params.search = Object.values(activeColumnFilters)[0];
+      }
+      if (hasColumnFilters) {
+        params.filters = JSON.stringify(activeColumnFilters);
       }
       const res = await get<${pascalName}>('${pascalName}', params);
       setData(res as any);

@@ -651,7 +651,11 @@ Route::get('/', fn () => response()->json([
       seederInserts += `
             $${tableName}Data = json_decode(base64_decode('${b64}'), true);
             if (is_array($${tableName}Data) && count($${tableName}Data) > 0) {
-                DB::table('${tableName}')->insertOrIgnore($${tableName}Data);
+                DB::transaction(function () use ($${tableName}Data) {
+                    foreach (array_chunk($${tableName}Data, 100) as $chunk) {
+                        DB::table('${tableName}')->insertOrIgnore($chunk);
+                    }
+                });
             }
 `;
     }

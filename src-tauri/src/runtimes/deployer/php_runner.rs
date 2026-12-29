@@ -140,7 +140,20 @@ fn bootstrap_laravel_if_needed(
       use std::os::windows::process::CommandExt;
       cmd.creation_flags(0x0800_0000);
     }
-    let _ = cmd.output();
+    if let Ok(out) = cmd.output() {
+      if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let msg = if !stderr.trim().is_empty() { stderr.trim() } else { stdout.trim() };
+        emit_runner_log(
+          app,
+          "laravel_bootstrap",
+          &format!("{project_name} (Laravel)"),
+          "stderr",
+          format!("[Runner] artisan {} Warnung: {msg}", artisan_args.join(" ")),
+        );
+      }
+    }
   };
 
   let latest_env = fs::read_to_string(&env_path).unwrap_or_default();
