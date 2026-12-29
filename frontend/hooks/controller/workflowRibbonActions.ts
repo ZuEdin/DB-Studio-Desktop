@@ -1,3 +1,4 @@
+import { eventBus } from '../../services/eventBus';
 import { Workflow } from '../../types/index';
 import { WorkflowExecutionEngine } from '../../features/logic/WorkflowEngine';
 
@@ -15,6 +16,11 @@ export const handleWorkflowRibbonActions = async (ctx: WorkflowActionContext): P
   const { action, currentView, activeObject, store, ui, setActiveObject, setIsDirty } = ctx;
 
   switch (action) {
+    case 'toggle_workflow_console':
+      if (currentView.type === 'workflow_designer' && activeObject?.id) {
+        eventBus.publish('TOGGLE_WORKFLOW_CONSOLE', activeObject.id);
+      }
+      return true;
     case 'add_trigger_node':
     case 'add_db_action_node':
     case 'add_email_node':

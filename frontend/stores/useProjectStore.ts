@@ -481,7 +481,23 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
                 : f;
             })
           : table.fields;
+        // Keep copied records aligned with their field names after clean-code normalization.
+        const renames = normalizedFields.flatMap((field, index) => {
+          const original = table.fields[index].name;
+          return original === field.name ? [] : [[original, field.name] as const];
+        });
         const finalTable = { ...table, name: uniqueName, fields: normalizedFields };
+        if (renames.length && table.data?.length) {
+          const keys = new Map(renames);
+          finalTable.data = table.data.map(row => {
+            const entries = Object.entries(row).map(([name, value]) => [keys.get(name) ?? name, value]);
+            const renamed = Object.fromEntries(entries);
+            if (Object.keys(renamed).length !== entries.length) {
+              throw new Error('Doppelte Feldnamen nach Namensanpassung.');
+            }
+            return renamed;
+          });
+        }
         get().executeAction(s => { s.tables.push(finalTable); });
         debouncedSync(get().tables); 
     },

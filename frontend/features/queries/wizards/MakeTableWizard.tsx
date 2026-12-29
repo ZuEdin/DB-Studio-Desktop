@@ -9,6 +9,7 @@ interface MakeTableWizardProps {
   tables: Table[];
   queries: Query[];
   onClose: () => void;
+  onOpenTable?: (id: string) => void;
   initialSourceId?: string;
   initialSourceType?: 'table' | 'query';
 }
@@ -18,7 +19,8 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   queries, 
   onClose,
   initialSourceId,
-  initialSourceType = 'query'
+  onOpenTable,
+  initialSourceType
 }) => {
   const { t } = useTranslation();
   const store = useProjectStore();
@@ -34,10 +36,13 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
 
   const [newTableName, setNewTableName] = useState(defaultName);
   const [sourceType, setSourceType] = useState<'table' | 'query'>(
-    initialSourceType || (queries.length > 0 ? 'query' : 'table')
+    initialSourceType === 'table' && tables.length ? 'table' : queries.length ? 'query' : 'table'
   );
   const [sourceId, setSourceId] = useState(
-    initialSourceId || (sourceType === 'query' ? (queries[0]?.id || '') : (tables[0]?.id || ''))
+    () => {
+      const sources = sourceType === 'query' ? queries : tables;
+      return sources.find(source => source.id === initialSourceId)?.id ?? sources[0]?.id ?? '';
+    }
   );
   
   // Selected field IDs to copy
@@ -197,16 +202,8 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
       try {
         sourceRows = store.executeQuery(selectedSourceQuery) || [];
       } catch (err) {
-        console.error("MakeTable execution error:", err);
-      }
-
-      // If executeQuery returned 0 rows, check if source table has raw data fallback
-      if (sourceRows.length === 0 && 'nodes' in selectedSourceQuery && selectedSourceQuery.nodes.length > 0) {
-        const firstTableNode = selectedSourceQuery.nodes[0];
-        const tbl = tables.find(t => t.id === firstTableNode.tableId);
-        if (tbl && tbl.data) {
-          sourceRows = tbl.data;
-        }
+        ui.addToast(String(err), 'error');
+        return;
       }
     }
 
@@ -315,7 +312,11 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
     );
 
     if (openAfterCreation) {
-      ui.setCurrentView({ type: 'table_data', tableId: newTable.id });
+      if (onOpenTable) onOpenTable(newTable.id);
+      else {
+        ui.setActiveObject(newTable);
+        ui.setCurrentView({ type: 'table_data', tableId: newTable.id });
+      }
     }
 
     onClose();

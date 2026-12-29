@@ -171,6 +171,12 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
   };
 
   const renderView = () => {
+    if ((currentView.type === 'query_results' || currentView.type === 'query_designer') &&
+        activeObject && 'targetTableId' in activeObject) {
+      return <QueryDesignerView key={activeObject.id} query={activeObject as Query}
+        onQueryChange={onActiveObjectChange as any} tables={tables} dbType={backendConfig.dbType}
+        relationships={relationships} />;
+    }
     switch (currentView.type) {
       case 'welcome':
         return (
@@ -326,7 +332,7 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
         />;
       case 'query_designer':
         if (activeObject && 'nodes' in activeObject) {
-           return <QueryDesignerView query={activeObject as SelectQuery} onQueryChange={onActiveObjectChange as any} tables={tables} forms={forms} queries={queries} relationships={relationships} dbType={backendConfig.dbType} />;
+           return <QueryDesignerView key="select" query={activeObject as SelectQuery} onQueryChange={onActiveObjectChange as any} tables={tables} forms={forms} queries={queries} relationships={relationships} dbType={backendConfig.dbType} />;
         }
        return null;
       case 'api_import':

@@ -242,7 +242,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                     onClick={handleExecute} 
                     className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2"
                 >
-                    <CheckCircle2 size={18}/> {t('queries_ex.append_wizard.execute')}
+                    <CheckCircle2 size={18}/> {onSave ? t('queries_ex.update_wizard.save_query') : t('queries_ex.append_wizard.execute')}
                 </button>
             )}
         </div>

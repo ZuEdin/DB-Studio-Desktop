@@ -153,6 +153,7 @@ export function executeMacroStep(step: MacroStep, context: MacroExecutionContext
             if (onShowToast) onShowToast(`Makro: Abfrage '${query.name}' wurde ausgeführt.`, 'info');
           } else {
             const res = executeActionQuery(query, tables, relationships, context);
+            if (res.error) throw new Error(res.error);
             if (onTableChange && res.updatedTables) {
               res.updatedTables.forEach(t => onTableChange(t));
             }
@@ -202,6 +203,7 @@ export function executeMacroStep(step: MacroStep, context: MacroExecutionContext
         const query = queries.find(q => q.id === step.queryId);
         if (query) {
           const res = executeActionQuery(query, tables, []);
+          if (res.error) throw new Error(res.error);
           if (onTableChange && res.updatedTables) {
             res.updatedTables.forEach(t => onTableChange(t));
           }

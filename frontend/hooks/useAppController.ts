@@ -10,6 +10,7 @@ import { isTauriRuntime } from '../services/tauriIpc';
 import { createLocalBackup } from '../services/localOpsService';
 import { createTableFromTemplate, tableCreatedMessage } from '../services/tableTemplateService';
 import { eventBus } from '../services/eventBus';
+import { getChartSource } from '../features/charts/chartSource';
 import { useChatState } from './useChatState';
 import { useAppLockingAndSync } from './controller/useAppLockingAndSync';
 import { useAppContextMenu } from './controller/useAppContextMenu';
@@ -42,14 +43,14 @@ export const useAppController = () => {
     setCurrentView
   });
 
+  const pendingChart = useRef<Chart | null>(null);
   const handleSetView = async (view: ViewType) => {
-    if (activeObject) {
-      await releaseCurrentLock();
-    }
-
-    if (isDirty) {
+    if (useUIStore.getState().isDirty) {
       setSavePrompt({ show: true, targetView: view });
       return;
+    }
+    if (activeObject) {
+      await releaseCurrentLock();
     }
 
     setCurrentView(view);
@@ -80,7 +81,12 @@ export const useAppController = () => {
       foundObject = freshState.workflows.find((w) => w.id === view.workflowId) || null;
     }
 
-    if (foundObject) {
+    if (view.type === 'chart_view' && pendingChart.current?.id === view.chartId) {
+      setActiveObject(pendingChart.current);
+      pendingChart.current = null;
+      setReadOnlyMode(false);
+      setIsDirty(true);
+    } else if (foundObject) {
       setActiveObject(foundObject);
     } else if (view.type === 'table_create') {
       setActiveObject({
@@ -233,7 +239,10 @@ export const useAppController = () => {
   const closeSavePrompt = async (action: 'yes' | 'no' | 'cancel') => {
     const target = savePrompt.targetView;
     setSavePrompt({ show: false, targetView: undefined });
-    if (action === 'cancel') return;
+    if (action === 'cancel') {
+      pendingChart.current = null;
+      return;
+    }
     if (action === 'yes') {
       if (!(await handleSave())?.success) return;
     }
@@ -402,6 +411,28 @@ export const useAppController = () => {
         case 'ai_swarm': handleSetView({ type: 'ai_swarm' }); break;
         case 'create_table_ai': handleSetView({ type: 'table_create' }); break;
         case 'create_query': handleSetView({ type: 'query_designer' }); break;
+        case 'wizard_maketable': ui.setActiveWizard('maketable'); break;
+        case 'create_chart': {
+          const queries = store.queries.filter(q => q.type === 'SELECT' || q.type === 'CROSSTAB');
+          const table = 'tableId' in currentView && store.tables.find(t => t.id === currentView.tableId);
+          const query = 'queryId' in currentView && queries.find(q => q.id === currentView.queryId);
+          const selected = table || query || store.tables[0] || queries[0];
+          if (!selected) {
+            ui.showMessage(i18n.t('ribbon.actions.chart'), 'Bitte zuerst eine Tabelle oder Auswahlabfrage erstellen.', 'info');
+            return;
+          }
+          const source = { sourceId: selected.id, sourceType: 'fields' in selected ? 'table' as const : 'query' as const };
+          const chart: Chart = {
+            id: crypto.randomUUID(),
+            name: getUniqueName(i18n.t('ribbon.actions.chart', 'Diagramm'), store.charts.map(c => c.name)),
+            type: 'bar',
+            ...source,
+            config: getChartSource(source, store.tables, queries, store.executeQuery).config
+          };
+          pendingChart.current = chart;
+          await handleSetView({ type: 'chart_view', chartId: chart.id });
+          break;
+        }
         case 'wizard_duplicate': ui.setActiveWizard('duplicate'); break;
         case 'wizard_inconsistency': ui.setActiveWizard('inconsistency'); break;
         case 'wizard_append': ui.setActiveWizard('append'); break;

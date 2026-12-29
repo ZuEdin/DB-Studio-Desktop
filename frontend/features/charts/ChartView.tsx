@@ -1,10 +1,11 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chart, Table, Query, ChartType } from '../../types/index';
 import { BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
-import { Settings, BarChart as BarIcon, LineChart as LineIcon, PieChart as PieIcon, Activity, Palette } from 'lucide-react';
-import { executeSelectQuery } from '../queries/utils/queryExecution';
+import { Settings, BarChart as BarIcon, LineChart as LineIcon, PieChart as PieIcon, Activity } from 'lucide-react';
+import { getChartSource } from './chartSource';
+import { useProjectStore } from '../../stores/useProjectStore';
 
 interface ChartViewProps {
   chart: Chart;
@@ -22,52 +23,13 @@ const ChartPie = Pie as any;
 
 export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, onChartChange }) => {
   const { t } = useTranslation();
-  const [data, setData] = useState<any[]>([]);
-  const [sourceFields, setSourceFields] = useState<{name: string, type: string}[]>([]);
-  const [isConfigOpen, setIsConfigOpen] = useState(true); // Start open if new
-
-  // Load Data
-  useEffect(() => {
-      let rawData: any[] = [];
-      let fields: any[] = [];
-
-      if (chart.sourceType === 'table') {
-          const table = tables.find(t => t.id === chart.sourceId);
-          if (table) {
-              rawData = table.data || [];
-              fields = table.fields;
-          }
-      } else {
-          const query = queries.find(q => q.id === chart.sourceId);
-          if (query && query.type === 'SELECT') {
-              // Execute Query locally to get data for chart
-              // Note: In real app, relationships should be passed. Here simplistic.
-              // Assuming query execution logic is pure and available.
-              // We need to import executeSelectQuery or similar. 
-              // For now, we reuse the store's logic implicitly or need to pass it.
-              // Fix: We import the logic directly.
-              
-              // We need to pass relationships... assuming empty for now or need refactor to pass relationships to this view
-              // Ideally, this component receives `data` directly from parent to avoid logic duplication.
-              // Let's assume parent passed data or we do simple fetch.
-              
-              // Fallback: Just get column names if no execution available here, 
-              // but we need data.
-              // Since we imported executeSelectQuery, let's use it, assuming we can get relationships from store/context?
-              // Hack: relationships are missing in props. We'll skip complex query exec and just map columns.
-              
-              fields = query.columns.map(c => ({ name: c.alias || c.fieldName, type: 'string' }));
-          }
-      }
-      
-      // If we are in query mode, we need real data. 
-      // Since we don't have relationships prop here easily without refactoring App.tsx...
-      // Let's assume the user selects a Table for v1 Charts, or Query (but data might be empty if not passed).
-      // UPGRADE: Added relationships prop to ViewRouter -> ChartView
-      
-      setSourceFields(fields);
-      setData(rawData); 
-  }, [chart.sourceId, chart.sourceType, tables]); // Trigger re-fetch
+  const execute = useProjectStore(s => s.executeQuery);
+  const relationships = useProjectStore(s => s.relationships);
+  const { data, fields: sourceFields } = useMemo(
+    () => getChartSource(chart, tables, queries, execute),
+    [chart.sourceId, chart.sourceType, tables, queries, execute, relationships]
+  );
+  const [isConfigOpen, setIsConfigOpen] = useState(true);
 
   const updateConfig = (updates: Partial<typeof chart.config>) => {
       onChartChange({ ...chart, config: { ...chart.config, ...updates } });
@@ -140,6 +102,11 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
             </div>
             
             <div className="p-4 space-y-6 overflow-y-auto flex-1">
+                <label className="block text-xs font-bold text-slate-500">
+                    {t('dashboard.welcome.col_name', 'Name')}
+                    <input className="mt-2 w-full border rounded p-2 text-sm" value={chart.name}
+                        onChange={event => onChartChange({ ...chart, name: event.target.value })} />
+                </label>
                 <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('small_mod.charts.chart_type')}</label>
                     <div className="grid grid-cols-4 gap-2">
@@ -165,15 +132,20 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
                         className="w-full border rounded p-2 text-sm"
                         value={chart.sourceType + ':' + chart.sourceId}
                         onChange={e => {
-                            const [type, id] = e.target.value.split(':');
-                            onChartChange({ ...chart, sourceType: type as any, sourceId: id });
+                            const value = e.target.value;
+                            const source: Pick<Chart, 'sourceId' | 'sourceType'> = {
+                              sourceType: value.startsWith('query:') ? 'query' : 'table',
+                              sourceId: value.slice(value.indexOf(':') + 1)
+                            };
+                            const { config } = getChartSource(source, tables, queries, execute);
+                            onChartChange({ ...chart, ...source, config: { ...chart.config, ...config } });
                         }}
                     >
                         <optgroup label={t('small_mod.charts.tables_group')}>
                             {tables.map(t => <option key={t.id} value={`table:${t.id}`}>{t.name}</option>)}
                         </optgroup>
                         <optgroup label={t('small_mod.charts.queries_group')}>
-                            {queries.map(q => <option key={q.id} value={`query:${q.id}`}>{q.name}</option>)}
+                            {queries.filter(q => q.type === 'SELECT' || q.type === 'CROSSTAB').map(q => <option key={q.id} value={`query:${q.id}`}>{q.name}</option>)}
                         </optgroup>
                     </select>
                 </div>
@@ -185,7 +157,7 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
                         value={chart.config.xAxisFieldId}
                         onChange={e => updateConfig({ xAxisFieldId: e.target.value })}
                     >
-                        {sourceFields.map(f => <option key={f.name} value={f.name}>{f.name}</option>)}
+                        {sourceFields.map(f => <option key={f} value={f}>{f}</option>)}
                     </select>
                 </div>
 
@@ -193,18 +165,18 @@ export const ChartView: React.FC<ChartViewProps> = ({ chart, tables, queries, on
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('small_mod.charts.y_axis')}</label>
                     <div className="space-y-1 border rounded p-2 max-h-40 overflow-y-auto">
                         {sourceFields.map(f => (
-                            <label key={f.name} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-slate-50 p-1 rounded">
+                            <label key={f} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-slate-50 p-1 rounded">
                                 <input 
                                     type="checkbox" 
-                                    checked={chart.config.yAxisFieldIds.includes(f.name)}
+                                    checked={chart.config.yAxisFieldIds.includes(f)}
                                     onChange={e => {
                                         const newIds = e.target.checked 
-                                            ? [...chart.config.yAxisFieldIds, f.name]
-                                            : chart.config.yAxisFieldIds.filter(id => id !== f.name);
+                                            ? [...chart.config.yAxisFieldIds, f]
+                                            : chart.config.yAxisFieldIds.filter(id => id !== f);
                                         updateConfig({ yAxisFieldIds: newIds });
                                     }}
                                 />
-                                {f.name}
+                                {f}
                             </label>
                         ))}
                     </div>

@@ -21,35 +21,31 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
   const { t } = useTranslation();
   const setTables = useProjectStore((state) => state.setTables);
 
-  const [dryRunDone, setDryRunDone] = useState(false);
-  const [affectedCount, setAffectedCount] = useState<number | null>(null);
-  const [executionMessage, setExecutionMessage] = useState<string | null>(null);
-  const [isExecuting, setIsExecuting] = useState(false);
-  const [previewTables, setPreviewTables] = useState<Table[]>(tables);
+  const [preview, setPreview] = useState<{
+    tables: Table[];
+    query: ActionQuery;
+    result: ReturnType<typeof executeActionQuery>;
+  } | null>(null);
+  const [message, setMessage] = useState('');
+  const current = preview?.tables === tables && preview.query === query ? preview.result : null;
+  const dryRunDone = !!current && !current.error && current.affectedRows > 0;
+  const executionMessage = current
+    ? current.error || t('queries.action_runner.dry_run_msg', { count: current.affectedRows })
+    : message;
 
   const targetTable = tables.find((t) => t.id === query.targetTableId);
   const sourceTable = query.type === 'INSERT' ? tables.find((t) => t.id === query.sourceTableId) : null;
 
-  // 1. Dry Run / Simulation
   const handleDryRun = () => {
-    // Clone tables in memory and execute simulation
-    const clone = JSON.parse(JSON.stringify(tables));
-    const res = executeActionQuery(query, clone, []);
-    setAffectedCount(res.affectedRows);
-    setPreviewTables(res.updatedTables);
-    setDryRunDone(true);
-    setExecutionMessage(t('queries.action_runner.dry_run_msg', { count: res.affectedRows }));
+    setMessage('');
+    setPreview({ query, tables, result: executeActionQuery(query, tables, []) });
   };
 
-  // 2. Real Execution with Confirmation
   const handleCommit = () => {
-    setIsExecuting(true);
-    setTimeout(() => {
-      const res = executeActionQuery(query, tables, []);
-      setTables(res.updatedTables);
-      setIsExecuting(false);
-      setExecutionMessage(t('queries.action_runner.commit_msg', { message: res.message }));
-    }, 400);
+    if (!dryRunDone || !current || useProjectStore.getState().tables !== tables) return;
+    setPreview(null);
+    setTables(current.updatedTables);
+    setMessage(t('queries.action_runner.commit_msg', { message: current.message }));
   };
 
   const getQueryTitle = () => {
@@ -122,8 +118,8 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
 
       {/* Execution Feedback */}
       {executionMessage && (
-        <div className="bg-emerald-950/40 border border-emerald-800/60 rounded-lg p-3 mb-5 flex items-center gap-2 text-xs text-emerald-300">
-          <Check size={16} className="text-emerald-400" />
+        <div role="status" className={current?.error ? "text-red-300 mb-5" : "text-emerald-300 mb-5 flex gap-2"}>
+          {!current?.error && <Check size={16} />}
           <span>{executionMessage}</span>
         </div>
       )}
@@ -141,15 +137,15 @@ export const ActionQueryRunner: React.FC<ActionQueryRunnerProps> = ({
         <div className="flex gap-2">
           <button
             onClick={handleCommit}
-            disabled={isExecuting}
+            disabled={!dryRunDone}
             className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold text-white transition-all shadow-md ${
               dryRunDone
                 ? 'bg-emerald-600 hover:bg-emerald-500'
-                : 'bg-amber-600 hover:bg-amber-500'
+                : 'bg-slate-700 opacity-50 cursor-not-allowed'
             }`}
           >
             <Play size={14} />
-            {isExecuting ? t('queries.action_runner.applying') : dryRunDone ? t('queries.action_runner.apply_now') : t('queries.action_runner.run_direct')}
+            {t('queries.action_runner.apply_now')}
           </button>
         </div>
       </div>

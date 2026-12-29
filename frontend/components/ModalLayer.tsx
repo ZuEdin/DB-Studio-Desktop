@@ -486,9 +486,10 @@ export const ModalLayer: React.FC<ModalLayerProps> = (props) => {
         />
       )}
       {(activeWizard === 'maketable' || activeWizard === 'make_table') && (
-        <MakeTableWizard 
+        <MakeTableWizard
+          onOpenTable={onSetView && (tableId => onSetView({ type: 'table_data', tableId }))}
           tables={tables} 
-          queries={queries} 
+          queries={queries.filter(q => q.type === 'SELECT' || q.type === 'CROSSTAB')}
           initialSourceId={
             ui.currentView.type === 'query_designer' || ui.currentView.type === 'query_results'
               ? (ui.currentView as any).queryId

@@ -1,3 +1,4 @@
+import { actionFilter, actionValue } from './actionCriteria';
 
 import { Query, Table, Relationship, SelectQuery, QueryColumn } from '../../../types/index';
 import { extractCrosstabConfigFromQuery, executeCrosstabInMemory } from './crosstabGenerator';
@@ -539,6 +540,7 @@ export const executeSelectQuery = (query: SelectQuery, tables: Table[], relation
 };
 
 export interface ActionQueryResult {
+  error?: string;
   affectedRows: number;
   message: string;
   updatedTables: Table[];
@@ -560,121 +562,75 @@ export const executeActionQuery = (
     };
   }
 
-  const updatedTables = [...tables];
+  const fail = (error: string): ActionQueryResult => ({ error, affectedRows: 0, message: error, updatedTables: tables });
+  if (!('targetTableId' in query)) return fail('Unbekannter Abfragetyp.');
+  const target = tables.find(t => t.id === query.targetTableId);
+  if (!target) return fail('Zieltabelle nicht gefunden.');
+  const rows = target.data ?? [];
+  const finish = (data: any[], affectedRows: number, verb: string): ActionQueryResult => ({
+    affectedRows,
+    message: affectedRows + ' Datensätze ' + verb + '.',
+    updatedTables: tables.map(t => t === target ? { ...target, data } : t)
+  });
 
-  if (query.type === 'DELETE') {
-    const tableIndex = updatedTables.findIndex(t => t.id === query.targetTableId);
-    if (tableIndex === -1) {
-      return { affectedRows: 0, message: 'Zieltabelle nicht gefunden.', updatedTables };
+  try {
+    if (query.type === 'INSERT') {
+      const source = tables.find(t => t.id === query.sourceTableId);
+      if (!source) return fail('Quelltabelle nicht gefunden.');
+      const mapping = Object.entries(query.fieldMapping).filter(([, from]) => from !== '').map(([to, from]) => {
+        const dest = target.fields.find(f => f.id === to);
+        const src = source.fields.find(f => f.id === from);
+        if (dest && from.startsWith('CONST:')) {
+          const value = actionValue(dest, from.slice(6));
+          return { dest, read: () => value };
+        }
+        if (!dest || !src) throw new Error('Ungültige Feldzuordnung.');
+        return { dest, read: (row: Record<string, unknown>) => row[src.name] };
+      });
+      if (!mapping.length) return fail('Keine Feldzuordnung.');
+      const autoFields = target.fields.filter(f => f.isAutoIncrement && !query.fieldMapping[f.id])
+        .map(f => ({
+          name: f.name,
+          last: rows.reduce((max, row) => Math.max(max, Number(row[f.name] ?? 0)), 0)
+        }));
+      const added = (source.data ?? []).map(row => {
+        const result: Record<string, unknown> = {};
+        for (const field of autoFields) {
+          if (!Number.isSafeInteger(++field.last)) throw new Error('Ungültiger AutoWert für ' + field.name);
+          result[field.name] = field.last;
+        }
+        for (const { dest, read } of mapping) result[dest.name] = read(row);
+        return result;
+      });
+      return finish([...rows, ...added], added.length, 'angefügt');
     }
 
-    const targetTable = { ...updatedTables[tableIndex] };
-    const initialCount = targetTable.data?.length || 0;
-
-    targetTable.data = (targetTable.data || []).filter(row => {
-      // Evaluate criteria
-      for (const crit of query.criteria) {
-        const field = targetTable.fields.find(f => f.id === crit.fieldId);
-        if (field && crit.value) {
-          const rowValue = row[field.name];
-          if (matchesCriteria(rowValue, `${crit.operator} ${crit.value}`, context)) {
-            return false; // delete this row
-          }
-        }
-      }
-      return true; // keep this row
+    const matches = actionFilter(target, query.criteria, query.allowAllRows === true, raw => {
+      const form = raw.match(/^\[?Forms\]?!\[?([^!\]]+)\]?!\[?([^!\]]+)\]?$/i);
+      if (form) return String(resolveFormValue(form[1], form[2], context) ?? '');
+      if (/^\[.*\]$/.test(raw)) return String(context?.parameters?.[raw] ?? '');
+      return raw;
     });
-
-    const deletedCount = initialCount - targetTable.data.length;
-    updatedTables[tableIndex] = targetTable;
-
-    return {
-      affectedRows: deletedCount,
-      message: `${deletedCount} Datensätze erfolgreich gelöscht.`,
-      updatedTables
-    };
-  }
-
-  if (query.type === 'UPDATE') {
-    const tableIndex = updatedTables.findIndex(t => t.id === query.targetTableId);
-    if (tableIndex === -1) {
-      return { affectedRows: 0, message: 'Zieltabelle nicht gefunden.', updatedTables };
+    if (query.type === 'DELETE') {
+      const kept = rows.filter(row => !matches(row));
+      return finish(kept, rows.length - kept.length, 'gelöscht');
     }
 
-    const targetTable = { ...updatedTables[tableIndex] };
-    let updatedCount = 0;
-
-    targetTable.data = (targetTable.data || []).map(row => {
-      // Check criteria
-      let matches = true;
-      for (const crit of query.criteria) {
-        const field = targetTable.fields.find(f => f.id === crit.fieldId);
-        if (field && crit.value) {
-          if (!matchesCriteria(row[field.name], `${crit.operator} ${crit.value}`, context)) {
-            matches = false;
-            break;
-          }
-        }
-      }
-
-      if (matches) {
-        updatedCount++;
-        const newRow = { ...row };
-        for (const [fieldId, newValue] of Object.entries(query.updateMap)) {
-          const field = targetTable.fields.find(f => f.id === fieldId);
-          if (field) {
-            newRow[field.name] = newValue;
-          }
-        }
-        return newRow;
-      }
-      return row;
+    const updates = Object.entries(query.updateMap).map(([id, value]) => {
+      const field = target.fields.find(f => f.id === id);
+      if (!field) throw new Error('Zielfeld nicht gefunden.');
+      return [field.name, actionValue(field, value)] as const;
     });
-
-    updatedTables[tableIndex] = targetTable;
-
-    return {
-      affectedRows: updatedCount,
-      message: `${updatedCount} Datensätze erfolgreich aktualisiert.`,
-      updatedTables
-    };
-  }
-
-  if (query.type === 'INSERT') {
-    const sourceTable = tables.find(t => t.id === query.sourceTableId);
-    const targetTableIdx = updatedTables.findIndex(t => t.id === query.targetTableId);
-
-    if (!sourceTable || targetTableIdx === -1) {
-      return { affectedRows: 0, message: 'Quell- oder Zieltabelle nicht gefunden.', updatedTables };
-    }
-
-    const targetTable = { ...updatedTables[targetTableIdx] };
-    const targetData = [...(targetTable.data || [])];
-    let insertedCount = 0;
-
-    (sourceTable.data || []).forEach(srcRow => {
-      const newRow: Record<string, any> = { id: crypto.randomUUID() };
-      for (const [targetFieldId, sourceFieldId] of Object.entries(query.fieldMapping)) {
-        const targetField = targetTable.fields.find(f => f.id === targetFieldId);
-        const sourceField = sourceTable.fields.find(f => f.id === sourceFieldId);
-        if (targetField && sourceField) {
-          newRow[targetField.name] = srcRow[sourceField.name];
-        }
-      }
-      targetData.push(newRow);
-      insertedCount++;
+    if (!updates.length) return fail('Keine Feldwerte angegeben.');
+    const changes = Object.fromEntries(updates);
+    let count = 0;
+    const updated = rows.map(row => {
+      if (!matches(row)) return row;
+      count++;
+      return { ...row, ...changes };
     });
-
-    targetTable.data = targetData;
-    updatedTables[targetTableIdx] = targetTable;
-
-    return {
-      affectedRows: insertedCount,
-      message: `${insertedCount} Datensätze erfolgreich angefügt.`,
-      updatedTables
-    };
+    return finish(updated, count, 'aktualisiert');
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : String(error));
   }
-
-  return { affectedRows: 0, message: 'Unbekannter Abfragetyp.', updatedTables };
 };
-

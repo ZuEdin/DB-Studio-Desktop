@@ -1,3 +1,4 @@
+import { executeActionQuery } from '../utils/queryExecution';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, UpdateQuery, Criterion } from '../../../types/index';
@@ -18,10 +19,12 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
   const [updateMap, setUpdateMap] = useState<Record<string, string>>({});
   const [criteria, setCriteria] = useState<Criterion[]>([]);
 
+  const [allowAllRows, setAllowAllRows] = useState(false);
   const selectedTable = tables.find(t => t.id === tableId);
 
   const addCriterion = () => {
-      if (!selectedTable) return;
+      if (!selectedTable?.fields.length) return;
+      setAllowAllRows(false);
       setCriteria([...criteria, {
           id: crypto.randomUUID(),
           fieldId: selectedTable.fields[0].id,
@@ -50,18 +53,16 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
       });
   };
 
+  const draft: UpdateQuery = {
+    id: 'preview', name: queryName, type: 'UPDATE', targetTableId: tableId,
+    updateMap, criteria, allowAllRows: !criteria.length && allowAllRows
+  };
+  const preview = selectedTable ? executeActionQuery(draft, [selectedTable], []) : null;
+  const previewCount = preview?.affectedRows ?? 0;
   const handleExecute = () => {
-      if (!selectedTable) return;
-      
-      onSave({
-          id: crypto.randomUUID(),
-          type: 'UPDATE',
-          name: queryName,
-          targetTableId: selectedTable.id,
-          updateMap,
-          criteria
-      });
-      onClose();
+    if (!selectedTable || !preview || preview.error || !queryName.trim()) return;
+    onSave({ ...draft, id: crypto.randomUUID() });
+    onClose();
   };
 
   return (
@@ -103,7 +104,7 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                         className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                         value={tableId}
                         onChange={e => { 
-                            setTableId(e.target.value); 
+                            setTableId(e.target.value); setAllowAllRows(false);
                             setCriteria([]); 
                             setUpdateMap({}); 
                         }}
@@ -166,7 +167,10 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                             </div>
                             <div className="space-y-2 bg-white p-4 rounded border border-slate-200 shadow-sm min-h-[100px]">
                                 {criteria.length === 0 && (
-                                    <p className="text-sm text-slate-400 italic text-center py-4">{t('queries_ex.update_wizard.no_restrictions')}</p>
+                                    <label className="flex items-center gap-2 text-sm text-red-700">
+                                    <input type="checkbox" checked={allowAllRows} onChange={e => setAllowAllRows(e.target.checked)} />
+                                    {t('queries_ex.update_wizard.no_restrictions')}
+                                </label>
                                 )}
                                 
                                 {criteria.map((crit, idx) => (
@@ -216,9 +220,11 @@ export const UpdateQueryWizard: React.FC<UpdateQueryWizardProps> = ({ tables, on
                 {t('queries.common.cancel')}
             </button>
             
+            {preview?.error && <span role="alert" className="text-sm text-red-700">{preview.error}</span>}
+            {preview && !preview.error && <span className="text-sm">{t('queries.action_runner.dry_run_msg', { count: previewCount })}</span>}
             <button 
                 onClick={handleExecute} 
-                disabled={!selectedTable || Object.keys(updateMap).length === 0}
+                disabled={!preview || !!preview.error || !queryName.trim()}
                 className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <RefreshCw size={18}/> {t('queries_ex.update_wizard.save_query')}

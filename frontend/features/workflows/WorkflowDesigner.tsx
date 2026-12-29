@@ -1,3 +1,4 @@
+import { eventBus } from '../../services/eventBus';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
@@ -66,6 +67,10 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
   const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [showConsole, setShowConsole] = useState<boolean>(false);
+  useEffect(() => eventBus.subscribe<string>('TOGGLE_WORKFLOW_CONSOLE', id => {
+    if (id === workflow.id) setShowConsole(open => !open);
+  }), [workflow.id]);
+
   const [showN8nExport, setShowN8nExport] = useState<boolean>(false);
 
   // Debugger states

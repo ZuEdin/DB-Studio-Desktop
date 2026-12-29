@@ -1,5 +1,6 @@
+import { executeActionQuery } from '../utils/queryExecution';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, DeleteQuery, Criterion } from '../../../types/index';
 import { X, Trash2, AlertTriangle, Plus, Filter } from 'lucide-react';
@@ -17,10 +18,12 @@ export const DeleteQueryWizard: React.FC<DeleteQueryWizardProps> = ({ tables, on
   const [tableId, setTableId] = useState('');
   const [criteria, setCriteria] = useState<Criterion[]>([]);
 
+  const [allowAllRows, setAllowAllRows] = useState(false);
   const selectedTable = tables.find(t => t.id === tableId);
 
   const addCriterion = () => {
-      if (!selectedTable) return;
+      if (!selectedTable?.fields.length) return;
+      setAllowAllRows(false);
       setCriteria([...criteria, {
           id: crypto.randomUUID(),
           fieldId: selectedTable.fields[0].id,
@@ -37,61 +40,20 @@ export const DeleteQueryWizard: React.FC<DeleteQueryWizardProps> = ({ tables, on
       setCriteria(criteria.map(c => c.id === id ? { ...c, [key]: val } : c));
   };
 
+  const draft: DeleteQuery = {
+    id: 'preview', name: queryName, type: 'DELETE', targetTableId: tableId,
+    criteria, allowAllRows: !criteria.length && allowAllRows
+  };
+  const preview = selectedTable ? executeActionQuery(draft, [selectedTable], []) : null;
+  const previewCount = preview?.affectedRows ?? 0;
   const handleExecute = () => {
-      if (!selectedTable) return;
-      if (onSave) {
-          onSave({
-              id: crypto.randomUUID(),
-              type: 'DELETE',
-              name: queryName,
-              targetTableId: selectedTable.id,
-              criteria
-          });
-      } else {
-          onExecute(selectedTable, criteria);
-      }
-      onClose();
+    if (!selectedTable || !preview || preview.error || !queryName.trim()) return;
+    if (!onSave) onExecute(selectedTable, criteria);
+    else onSave({ ...draft, id: crypto.randomUUID() });
+    onClose();
   };
 
-  // Calculate Impact Preview
-  const previewCount = useMemo(() => {
-      if (!selectedTable || !selectedTable.data) return 0;
-      if (criteria.length === 0) return selectedTable.data.length; // Warning: Delete all
 
-      return selectedTable.data.filter(row => {
-          return criteria.every(crit => {
-              const field = selectedTable.fields.find(f => f.id === crit.fieldId);
-              if (!field) return false;
-              
-              const rowVal = row[field.name];
-              const critVal = crit.value;
-              
-              // Simple conversion for comparison
-              const v1 = isNaN(Number(rowVal)) ? String(rowVal).toLowerCase() : Number(rowVal);
-              const v2 = isNaN(Number(critVal)) ? String(critVal).toLowerCase() : Number(critVal);
-
-              switch (crit.operator) {
-                  case '=': return v1 == v2;
-                  case '!=': return v1 != v2;
-                  case '>': return v1 > v2;
-                  case '<': return v1 < v2;
-                  case '>=': return v1 >= v2;
-                  case '<=': return v1 <= v2;
-                  case 'contains': return String(v1).includes(String(v2));
-                  case 'between': {
-                      const parts = String(critVal).split(/\s+(?:und|and)\s+/i);
-                      if (parts.length === 2) {
-                          const min = isNaN(Number(parts[0])) ? parts[0].toLowerCase() : Number(parts[0]);
-                          const max = isNaN(Number(parts[1])) ? parts[1].toLowerCase() : Number(parts[1]);
-                          return v1 >= min && v1 <= max;
-                      }
-                      return false;
-                  }
-                  default: return false;
-              }
-          });
-      }).length;
-  }, [selectedTable, criteria]);
 
 
   return (
@@ -120,7 +82,7 @@ export const DeleteQueryWizard: React.FC<DeleteQueryWizardProps> = ({ tables, on
                     <select 
                         className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={tableId}
-                        onChange={e => { setTableId(e.target.value); setCriteria([]); }}
+                        onChange={e => { setTableId(e.target.value); setAllowAllRows(false); setCriteria([]); }}
                     >
                         <option value="">{t('queries_ex.append_wizard.please_select')}</option>
                         {tables.map(tbl => <option key={tbl.id} value={tbl.id}>{t('queries_ex.delete_wizard.table_option', { name: tbl.name, rows: tbl.data?.length || 0 })}</option>)}
@@ -140,7 +102,10 @@ export const DeleteQueryWizard: React.FC<DeleteQueryWizardProps> = ({ tables, on
 
                         <div className="space-y-2 bg-white p-4 rounded border border-slate-200 shadow-sm min-h-[100px]">
                             {criteria.length === 0 && (
-                                <p className="text-sm text-slate-400 italic text-center py-4">{t('queries_ex.delete_wizard.no_restrictions')}</p>
+                                <label className="flex items-center gap-2 text-sm text-red-700">
+                                    <input type="checkbox" checked={allowAllRows} onChange={e => setAllowAllRows(e.target.checked)} />
+                                    {t('queries_ex.delete_wizard.no_restrictions')}
+                                </label>
                             )}
                             
                             {criteria.map((crit, idx) => (
@@ -201,12 +166,13 @@ export const DeleteQueryWizard: React.FC<DeleteQueryWizardProps> = ({ tables, on
                 {t('queries.common.cancel')}
             </button>
             
-            <button 
+            {preview?.error && <span role="alert" className="text-sm text-red-700">{preview.error}</span>}
+            <button
                 onClick={handleExecute} 
-                disabled={!selectedTable || previewCount === 0}
+                disabled={!preview || !!preview.error || !queryName.trim()}
                 className="bg-red-600 hover:bg-red-700 text-white px-8 py-2 rounded font-bold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-                <Trash2 size={18}/> {t('queries_ex.delete_wizard.execute_delete')}
+                <Trash2 size={18}/> {onSave ? t('queries_ex.update_wizard.save_query') : t('queries_ex.delete_wizard.execute_delete')}
             </button>
         </div>
       </div>

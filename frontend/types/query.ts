@@ -77,6 +77,7 @@ export interface InsertQuery {
 }
 
 export interface UpdateQuery {
+  allowAllRows?: boolean;
   id: string;
   type: 'UPDATE';
   name: string;
@@ -86,6 +87,7 @@ export interface UpdateQuery {
 }
 
 export interface DeleteQuery {
+  allowAllRows?: boolean;
   id: string;
   type: 'DELETE';
   name: string;
