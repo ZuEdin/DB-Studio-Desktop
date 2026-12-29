@@ -177,7 +177,11 @@ router.post('/:id/execute', (req, res) => {
     const shouldBackup = isUnattended ? spec.backup !== 'never' : (req.body?.createBackup ?? spec.backup !== 'never');
     let backupLabel = null;
     if (shouldBackup) {
-      backupLabel = formatBackupLabel(spec.targetName);
+      const tz = spec.schedule?.timezone || 'Europe/Vienna';
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(new Date());
+      const p = (t) => parts.find((x) => x.type === t)?.value || '00';
+      const baseTarget = String(spec.targetName || '').replace(/_\\d{8}(?:_\\d{6})?$/, '') || spec.targetName;
+      backupLabel = \`\${baseTarget}_\${p('year')}\${p('month')}\${p('day')}_\${p('hour')}\${p('minute')}\${p('second')}\`;
       const list = memoryBackups.get(spec.id) || [];
       list.unshift({ id: crypto.randomUUID(), query_id: spec.id, target_table: spec.targetName, backup_label: backupLabel, created_at: new Date().toISOString(), row_count: 0, schema_json: JSON.stringify(spec.projection), payload_json: '[]' });
       memoryBackups.set(spec.id, list.slice(0, spec.backupLimit || 5));
@@ -228,6 +232,24 @@ router.get('/:id/history', (req, res) => {
   if (!spec) return res.status(404).json({ reason_code: 'missing' });
   if (!effectiveRights(spec, extractActor(req)).execute) return res.status(403).json({ reason_code: 'denied' });
   return res.json({ items: memoryAudit.filter((e) => e.query_id === spec.id).slice(0, 1000) });
+});
+
+router.get('/:id/target-data', (req, res) => {
+  const spec = SPEC_BY_ID.get(req.params.id);
+  if (!spec) return res.status(404).json({ reason_code: 'missing' });
+  if (!effectiveRights(spec, extractActor(req)).execute) return res.status(403).json({ reason_code: 'denied' });
+  return res.json({ tableName: spec.targetName, exists: true, total: 0, rows: [] });
+});
+
+router.get('/:id/backups/:backupId/data', (req, res) => {
+  const spec = SPEC_BY_ID.get(req.params.id);
+  if (!spec) return res.status(404).json({ reason_code: 'missing' });
+  if (!effectiveRights(spec, extractActor(req)).backups) return res.status(403).json({ reason_code: 'denied' });
+  const backup = (memoryBackups.get(spec.id) || []).find((b) => b.id === req.params.backupId);
+  if (!backup) return res.status(404).json({ reason_code: 'missing' });
+  const limit = Math.max(1, Math.min(1000, Number(req.query.limit || 200)));
+  const rows = JSON.parse(backup.payload_json || '[]');
+  return res.json({ tableName: backup.backup_label, exists: true, total: rows.length, rows: rows.slice(0, limit) });
 });
 
 module.exports = { router, SYSTEM_TABLE_DDL, MAKE_TABLE_SPECS };

@@ -385,7 +385,13 @@ class MakeTableController extends Controller
             DB::transaction(function () use ($spec, $target, $exists, $existingRows, $before, $incoming, $shouldBackup, &$backupLabel) {
                 if ($shouldBackup) {
                     $nowTs = Carbon::now('UTC');
-                    $backupLabel = $this->backupLabel($target, $nowTs);
+                    $tz = $spec['schedule']['timezone'] ?? 'Europe/Vienna';
+                    try {
+                        $labelTs = $nowTs->copy()->setTimezone($tz);
+                    } catch (\Throwable $e) {
+                        $labelTs = $nowTs->copy();
+                    }
+                    $backupLabel = $this->backupLabel($target, $labelTs);
                     DB::table('_dbstudio_make_table_backups')->insert([
                         'id' => (string) Str::uuid(),
                         'query_id' => $spec['id'],
@@ -508,6 +514,40 @@ class MakeTableController extends Controller
             ->get();
         return response()->json(['items' => $items]);
     }
+
+    public function targetData(Request $request, string $id)
+    {
+        $this->ensureSystemTables();
+        $spec = $this->findSpec($id);
+        if (!$spec) return response()->json(['reason_code' => 'missing'], 404);
+        if (!$this->rights($spec, $this->actor($request))['execute']) return response()->json(['reason_code' => 'denied'], 403);
+        $target = $spec['targetName'];
+        if (!Schema::hasTable($target)) {
+            return response()->json(['tableName' => $target, 'exists' => false, 'total' => 0, 'rows' => []]);
+        }
+        $limit = max(1, min(1000, (int) $request->query('limit', 200)));
+        $total = DB::table($target)->count();
+        $rows = array_map(fn($r) => (array) $r, DB::table($target)->limit($limit)->get()->all());
+        return response()->json(['tableName' => $target, 'exists' => true, 'total' => $total, 'rows' => $rows]);
+    }
+
+    public function backupData(Request $request, string $id, string $backupId)
+    {
+        $this->ensureSystemTables();
+        $spec = $this->findSpec($id);
+        if (!$spec) return response()->json(['reason_code' => 'missing'], 404);
+        if (!$this->rights($spec, $this->actor($request))['backups']) return response()->json(['reason_code' => 'denied'], 403);
+        $backup = DB::table('_dbstudio_make_table_backups')->where('id', $backupId)->where('query_id', $id)->first();
+        if (!$backup) return response()->json(['reason_code' => 'missing'], 404);
+        $limit = max(1, min(1000, (int) $request->query('limit', 200)));
+        $allRows = json_decode((string) $backup->payload_json, true) ?: [];
+        return response()->json([
+            'tableName' => $backup->backup_label,
+            'exists' => true,
+            'total' => count($allRows),
+            'rows' => array_slice($allRows, 0, $limit),
+        ]);
+    }
 }
 `;
 
@@ -534,9 +574,11 @@ Route::prefix('make-table')->group(function () {
     Route::post('/{id}/preview', [\\App\\Http\\Controllers\\MakeTableController::class, 'preview']);
     Route::post('/{id}/execute', [\\App\\Http\\Controllers\\MakeTableController::class, 'execute']);
     Route::get('/{id}/backups', [\\App\\Http\\Controllers\\MakeTableController::class, 'backups']);
+    Route::get('/{id}/backups/{backupId}/data', [\\App\\Http\\Controllers\\MakeTableController::class, 'backupData']);
     Route::post('/{id}/backups/{backupId}/restore', [\\App\\Http\\Controllers\\MakeTableController::class, 'restore']);
     Route::delete('/{id}/backups/{backupId}', [\\App\\Http\\Controllers\\MakeTableController::class, 'deleteBackup']);
     Route::get('/{id}/history', [\\App\\Http\\Controllers\\MakeTableController::class, 'history']);
+    Route::get('/{id}/target-data', [\\App\\Http\\Controllers\\MakeTableController::class, 'targetData']);
 });
 `;
 

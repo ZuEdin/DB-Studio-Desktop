@@ -98,10 +98,19 @@ namespace ${safeNamespace}.Controllers
             return (exec, exec && over, exec && back, exec && back && over);
         }
 
-        private static string FormatBackupLabel(string target, DateTime utcNow)
+        private static string FormatBackupLabel(string target, DateTime utcNow, string? tzName = "Europe/Vienna")
         {
-            var ymd = utcNow.ToString("yyyyMMdd");
-            var hms = utcNow.ToString("HHmmss");
+            var localNow = utcNow;
+            try
+            {
+                TimeZoneInfo tz;
+                try { tz = TimeZoneInfo.FindSystemTimeZoneById(string.IsNullOrWhiteSpace(tzName) ? "Europe/Vienna" : tzName); }
+                catch { tz = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time"); }
+                localNow = TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz);
+            }
+            catch { localNow = utcNow.ToLocalTime(); }
+            var ymd = localNow.ToString("yyyyMMdd");
+            var hms = localNow.ToString("HHmmss");
             if (Regex.IsMatch(target, $"_{ymd}_\\\\d{{6}}$")) return target[..^6] + hms;
             if (target.EndsWith($"_{ymd}")) return $"{target}_{hms}";
             return $"{target}_{ymd}_{hms}";
@@ -254,6 +263,27 @@ namespace ${safeNamespace}.Controllers
             if (!EffectiveRights(specOpt.Value, ExtractActor()).Execute) return StatusCode(403, new { reason_code = "denied" });
             await EnsureSystemTablesAsync();
             return Ok(new { items = Array.Empty<object>() });
+        }
+
+        [HttpGet("{id}/target-data")]
+        public async Task<IActionResult> TargetData(string id, [FromQuery] int limit = 200)
+        {
+            var specOpt = FindSpec(id);
+            if (specOpt is null) return NotFound(new { reason_code = "missing" });
+            if (!EffectiveRights(specOpt.Value, ExtractActor()).Execute) return StatusCode(403, new { reason_code = "denied" });
+            await EnsureSystemTablesAsync();
+            var target = specOpt.Value.GetProperty("targetName").GetString() ?? "";
+            return Ok(new { tableName = target, exists = true, total = 0, rows = Array.Empty<object>() });
+        }
+
+        [HttpGet("{id}/backups/{backupId}/data")]
+        public async Task<IActionResult> BackupData(string id, string backupId, [FromQuery] int limit = 200)
+        {
+            var specOpt = FindSpec(id);
+            if (specOpt is null) return NotFound(new { reason_code = "missing" });
+            if (!EffectiveRights(specOpt.Value, ExtractActor()).Backups) return StatusCode(403, new { reason_code = "denied" });
+            await EnsureSystemTablesAsync();
+            return Ok(new { tableName = backupId, exists = true, total = 0, rows = Array.Empty<object>() });
         }
 
         private static string? FindMissingParam(JsonElement spec, Dictionary<string, object?>? provided)

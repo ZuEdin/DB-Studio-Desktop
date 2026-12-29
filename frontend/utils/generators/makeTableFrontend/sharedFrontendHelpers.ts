@@ -226,6 +226,11 @@ export const MAKE_TABLE_I18N: Record<AppLang, Record<string, string>> = {
     edit: 'Bearbeiten',
     delete: 'Löschen',
     empty: 'Leer',
+    viewTargetTable: 'Erzeugte Tabelle öffnen',
+    viewBackupData: 'Inhalt ansehen',
+    closeViewer: 'Schließen',
+    filterRows: 'Datensätze filtern…',
+    tableNotCreatedYet: 'Die Zieltabelle wurde noch nicht angelegt.',
     reason_denied: 'Keine Berechtigung für diese Aktion.',
     reason_exists: 'Die Zieltabelle existiert bereits.',
     reason_owner: 'Nur die Abfrage, die diese Tabelle erstellt hat, darf sie neu erstellen.',
@@ -265,6 +270,11 @@ export const MAKE_TABLE_I18N: Record<AppLang, Record<string, string>> = {
     edit: 'Edit',
     delete: 'Delete',
     empty: 'Empty',
+    viewTargetTable: 'Open generated table',
+    viewBackupData: 'View data',
+    closeViewer: 'Close',
+    filterRows: 'Filter records…',
+    tableNotCreatedYet: 'Target table has not been created yet.',
     reason_denied: 'You do not have permission for this action.',
     reason_exists: 'The target table already exists.',
     reason_owner: 'Only the query that created this table may recreate it.',
@@ -341,6 +351,8 @@ export default function MakeTablePage() {
   const [error, setError] = useState<string>('');
   const [statusMsg, setStatusMsg] = useState<string>('');
   const [busy, setBusy] = useState(false);
+  const [dataViewer, setDataViewer] = useState<{ title: string; total: number; rows: any[] } | null>(null);
+  const [viewerFilter, setViewerFilter] = useState('');
 
   const authHeaders = (withJsonBody = false) => {
     const token = localStorage.getItem('auth_token') || '';
@@ -431,6 +443,39 @@ export default function MakeTablePage() {
     } finally { setBusy(false); }
   };
 
+  const handleViewTargetData = async () => {
+    if (!id) return;
+    setBusy(true); setError('');
+    try {
+      const res = await fetch(API_ROOT + '/make-table/' + id + '/target-data?limit=500', { headers: authHeaders(false) });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(trReason(data?.detail?.reason_code || data?.reason_code, lang));
+      } else if (!data.exists) {
+        setStatusMsg(tr('tableNotCreatedYet', lang));
+        setDataViewer(null);
+      } else {
+        setViewerFilter('');
+        setDataViewer({ title: data.tableName || spec?.targetName || '', total: data.total ?? (data.rows?.length || 0), rows: data.rows || [] });
+      }
+    } finally { setBusy(false); }
+  };
+
+  const handleViewBackupData = async (backupId: string, label: string) => {
+    if (!id) return;
+    setBusy(true); setError('');
+    try {
+      const res = await fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId + '/data?limit=500', { headers: authHeaders(false) });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(trReason(data?.detail?.reason_code || data?.reason_code, lang));
+      } else {
+        setViewerFilter('');
+        setDataViewer({ title: data.tableName || label, total: data.total ?? (data.rows?.length || 0), rows: data.rows || [] });
+      }
+    } finally { setBusy(false); }
+  };
+
   if (!spec) {
     return <div className="p-6 text-slate-600">{error || trReason('missing', lang)}</div>;
   }
@@ -474,7 +519,60 @@ export default function MakeTablePage() {
             {tr('runWithoutBackup', lang)}
           </button>
         )}
+        <button disabled={busy} onClick={handleViewTargetData} className="px-4 py-2 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-semibold flex items-center gap-1.5">
+          <TableProperties size={15} /> {tr('viewTargetTable', lang)} ({spec.targetName})
+        </button>
       </div>
+
+      {dataViewer && (() => {
+        const q = viewerFilter.trim().toLowerCase();
+        const visibleRows = q
+          ? dataViewer.rows.filter((r) => Object.values(r || {}).some((v) => String(v ?? '').toLowerCase().includes(q)))
+          : dataViewer.rows;
+        const cols = dataViewer.rows.length > 0 ? Object.keys(dataViewer.rows[0]) : [];
+        return (
+          <div className="bg-white border-2 border-indigo-200 rounded-lg p-4 space-y-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+              <div className="font-bold text-sm text-indigo-900 flex items-center gap-2">
+                <TableProperties size={16} />
+                <span className="font-mono">{dataViewer.title}</span>
+                <span className="text-xs font-normal text-slate-500">({visibleRows.length} / {dataViewer.total} {tr('rows', lang)})</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  value={viewerFilter}
+                  onChange={(e) => setViewerFilter(e.target.value)}
+                  placeholder={tr('filterRows', lang)}
+                  className="border rounded px-2 py-1 text-xs w-48"
+                />
+                <button onClick={() => setDataViewer(null)} className="px-2.5 py-1 rounded border text-xs font-semibold hover:bg-slate-50">
+                  {tr('closeViewer', lang)}
+                </button>
+              </div>
+            </div>
+            {visibleRows.length === 0 ? (
+              <p className="text-xs text-slate-400">{tr('empty', lang)}</p>
+            ) : (
+              <div className="overflow-x-auto max-h-96 overflow-y-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead className="sticky top-0 bg-slate-50">
+                    <tr className="border-b">
+                      {cols.map((c) => <th key={c} className="p-2 font-semibold whitespace-nowrap">{c}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleRows.map((r, idx) => (
+                      <tr key={idx} className="border-b hover:bg-slate-50">
+                        {cols.map((c) => <td key={c} className="p-2 whitespace-nowrap">{String(r[c] ?? '')}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {error && <div role="alert" className="p-3 rounded bg-rose-50 border border-rose-200 text-rose-700 text-sm flex items-center gap-2"><ShieldAlert size={16} /> {error}</div>}
       {statusMsg && <div role="status" className="p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{statusMsg}</div>}
@@ -509,6 +607,7 @@ export default function MakeTablePage() {
           <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 text-xs border-t pt-2">
             <span className="font-mono">{b.backup_label} · {b.row_count} {tr('rows', lang)}</span>
             <div className="flex gap-2">
+              <button disabled={busy} onClick={() => handleViewBackupData(b.id, b.backup_label)} className="px-2.5 py-1 rounded border border-indigo-200 text-indigo-700 hover:bg-indigo-50 flex items-center gap-1"><Eye size={12} /> {tr('viewBackupData', lang)}</button>
               {spec.rights?.restore && <button disabled={busy} onClick={() => handleRestore(b.id)} className="px-2.5 py-1 rounded border flex items-center gap-1"><RotateCcw size={12} /> {tr('restore', lang)}</button>}
               <button disabled={busy} onClick={() => handleDeleteBackup(b.id)} className="px-2.5 py-1 rounded border text-rose-600 flex items-center gap-1"><Trash2 size={12} /> {tr('deleteBackup', lang)}</button>
             </div>
@@ -593,6 +692,12 @@ export class MakeTableService {
   history(id: string): Observable<{ items: any[] }> {
     return this.http.get<{ items: any[] }>(\`\${this.baseUrl}/\${id}/history\`);
   }
+  targetData(id: string, limit = 500): Observable<{ tableName: string; exists: boolean; total: number; rows: any[] }> {
+    return this.http.get<any>(\`\${this.baseUrl}/\${id}/target-data?limit=\${limit}\`);
+  }
+  backupData(id: string, backupId: string, limit = 500): Observable<{ tableName: string; exists: boolean; total: number; rows: any[] }> {
+    return this.http.get<any>(\`\${this.baseUrl}/\${id}/backups/\${backupId}/data?limit=\${limit}\`);
+  }
 }
 `;
 
@@ -653,6 +758,8 @@ export const makeTableApi = {
   deleteBackup: (id: string, backupId: string) =>
     fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId, { method: 'DELETE', headers: headers(false) }).then((r) => r.json()),
   history: (id: string) => fetch(API_ROOT + '/make-table/' + id + '/history', { headers: headers(false) }).then((r) => r.json()),
+  targetData: (id: string, limit = 500) => fetch(API_ROOT + '/make-table/' + id + '/target-data?limit=' + limit, { headers: headers(false) }).then((r) => r.json()),
+  backupData: (id: string, backupId: string, limit = 500) => fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId + '/data?limit=' + limit, { headers: headers(false) }).then((r) => r.json()),
 };
 `;
 
@@ -742,6 +849,8 @@ namespace ${namespace}.Services
         public Task<HttpResponseMessage> DeleteBackupAsync(string id, string backupId) =>
             _http.DeleteAsync($"api/make-table/{id}/backups/{backupId}");
         public Task<object?> HistoryAsync(string id) => _http.GetFromJsonAsync<object>($"api/make-table/{id}/history");
+        public Task<object?> TargetDataAsync(string id, int limit = 500) => _http.GetFromJsonAsync<object>($"api/make-table/{id}/target-data?limit={limit}");
+        public Task<object?> BackupDataAsync(string id, string backupId, int limit = 500) => _http.GetFromJsonAsync<object>($"api/make-table/{id}/backups/{backupId}/data?limit={limit}");
     }
 }
 `;

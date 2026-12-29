@@ -64,12 +64,18 @@ def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _backup_label(target_name: str, when: datetime) -> str:
-    stamp = when.strftime("%Y%m%d_%H%M%S")
-    if re.search(rf"_{when.strftime('%Y%m%d')}_\\d{{6}}$", target_name):
-        return target_name[:-6] + when.strftime("%H%M%S")
-    if target_name.endswith(f"_{when.strftime('%Y%m%d')}"):
-        return f"{target_name}_{when.strftime('%H%M%S')}"
+def _backup_label(target_name: str, when: datetime, tz_name: str = "Europe/Vienna") -> str:
+    local_when = when
+    try:
+        from zoneinfo import ZoneInfo
+        local_when = when.astimezone(ZoneInfo(tz_name or "Europe/Vienna"))
+    except Exception:
+        local_when = when.astimezone()
+    stamp = local_when.strftime("%Y%m%d_%H%M%S")
+    if re.search(rf"_{local_when.strftime('%Y%m%d')}_\\d{{6}}$", target_name):
+        return target_name[:-6] + local_when.strftime("%H%M%S")
+    if target_name.endswith(f"_{local_when.strftime('%Y%m%d')}"):
+        return f"{target_name}_{local_when.strftime('%H%M%S')}"
     return f"{target_name}_{stamp}"
 
 
@@ -381,7 +387,8 @@ async def execute_make_table(
         backup_label: Optional[str] = None
         if should_backup and exists:
             now = _utc_now()
-            backup_label = _backup_label(target, now)
+            tz_name = (spec.get("schedule") or {}).get("timezone") or "Europe/Vienna"
+            backup_label = _backup_label(target, now, tz_name)
             backup_id = str(uuid.uuid4())
             await db.execute(text("""
                 INSERT INTO "_dbstudio_make_table_backups"
@@ -542,6 +549,45 @@ async def get_make_table_history(query_id: str, request: Request, db: AsyncSessi
         WHERE "query_id" = :qid ORDER BY "started_at" DESC LIMIT 1000
     """), {"qid": query_id})
     return {"items": [dict(r._mapping) for r in res.fetchall()]}
+
+
+@router.get("/{query_id}/target-data")
+async def get_make_table_target_data(query_id: str, request: Request, limit: int = 200, db: AsyncSession = Depends(get_db)):
+    spec = SPEC_BY_ID.get(query_id)
+    if not spec:
+        raise HTTPException(status_code=404, detail={"reason_code": "missing"})
+    actor = _extract_actor(request)
+    if not _effective_rights(spec, actor)["execute"]:
+        raise HTTPException(status_code=403, detail={"reason_code": "denied"})
+    target = spec["targetName"]
+    if not await _table_exists(db, target):
+        return {"tableName": target, "exists": False, "total": 0, "rows": []}
+    q_target = _quote_ident(target)
+    safe_limit = max(1, min(1000, int(limit or 200)))
+    cnt_res = await db.execute(text(f"SELECT COUNT(*) FROM {q_target}"))
+    total = int(cnt_res.scalar() or 0)
+    rows_res = await db.execute(text(f"SELECT * FROM {q_target} LIMIT :lim"), {"lim": safe_limit})
+    return {"tableName": target, "exists": True, "total": total, "rows": [dict(r._mapping) for r in rows_res.fetchall()]}
+
+
+@router.get("/{query_id}/backups/{backup_id}/data")
+async def get_make_table_backup_data(query_id: str, backup_id: str, request: Request, limit: int = 200, db: AsyncSession = Depends(get_db)):
+    spec = SPEC_BY_ID.get(query_id)
+    if not spec:
+        raise HTTPException(status_code=404, detail={"reason_code": "missing"})
+    actor = _extract_actor(request)
+    if not _effective_rights(spec, actor)["backups"]:
+        raise HTTPException(status_code=403, detail={"reason_code": "denied"})
+    res = await db.execute(text("""
+        SELECT "backup_label", "payload_json"
+        FROM "_dbstudio_make_table_backups" WHERE "id" = :bid AND "query_id" = :qid
+    """), {"bid": backup_id, "qid": query_id})
+    row = res.first()
+    if not row:
+        raise HTTPException(status_code=404, detail={"reason_code": "missing"})
+    safe_limit = max(1, min(1000, int(limit or 200)))
+    all_rows = json.loads(row[1] or "[]")
+    return {"tableName": row[0], "exists": True, "total": len(all_rows), "rows": all_rows[:safe_limit]}
 
 
 async def run_startup_make_table_jobs() -> None:
