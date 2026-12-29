@@ -27,9 +27,12 @@ export const PREVIEW_ERROR_BRIDGE_SCRIPT = `<script ${BRIDGE_MARKER}="1">
     }).join(' ');
   };
   window.addEventListener('error', function(e) {
+    var msg = String(e.message || 'Unhandled script error');
     var src = e.filename ? (e.filename + ':' + (e.lineno || 0) + ':' + (e.colno || 0)) : '';
-    var st = e.error && e.error.stack ? e.error.stack : '';
-    send('error', e.message || 'Unhandled script error', src, st);
+    var st = e.error && e.error.stack ? String(e.error.stack) : '';
+    // Ignore Tauri WebView2 iframe bootstrap noise (not an application error)
+    if (!e.filename && msg.indexOf("reading 'plugins'") !== -1) return;
+    send('error', msg, src, st);
   });
   window.addEventListener('unhandledrejection', function(e) {
     var r = e.reason;

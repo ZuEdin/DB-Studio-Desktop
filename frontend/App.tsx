@@ -10,6 +10,7 @@ import { AccessBackstageView } from './features/backstage/AccessBackstageView';
 import { AppHeader } from './components/AppHeader';
 import { ModalLayer } from './components/ModalLayer';
 import { ToastContainer } from './components/Toast';
+import { LocalLaunchProgressModal } from './components/modals/LocalLaunchProgressModal';
 import { ChatPanel } from './components/ChatPanel';
 import { ThemeInjector } from './components/ThemeInjector';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -348,6 +349,7 @@ export default function App() {
           <AccessBackstageView />
         </ErrorBoundary>
         {modals}
+        <LocalLaunchProgressModal />
         <ToastContainer toasts={app.toasts} onDismiss={app.removeToast} />
       </div>
     );
@@ -445,6 +447,7 @@ export default function App() {
       {/* ModalLayer rendered AFTER BackstageView so all modals (Close, Save, Wizards) sit cleanly above Backstage */}
       {modals}
 
+      <LocalLaunchProgressModal />
       <div className="toast-container no-print print:hidden">
         <ToastContainer toasts={app.toasts} onDismiss={app.removeToast} />
       </div>

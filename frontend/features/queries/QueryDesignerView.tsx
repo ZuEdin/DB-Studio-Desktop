@@ -829,15 +829,15 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
                     </button>
                   </div>
                 )}
-                <div className="p-2.5 text-white font-mono text-xs overflow-auto flex-1">
-                  <pre className="text-emerald-400 font-mono leading-relaxed">{overrideSql || generatedSql}</pre>
+                <div className="p-2.5 text-white font-mono text-xs overflow-x-auto overflow-y-auto flex-1">
+                  <pre className="text-emerald-400 font-mono leading-relaxed whitespace-pre min-w-max">{overrideSql || generatedSql}</pre>
                 </div>
               </div>
             )}
 
             {bottomPaneTab === 'dialect' && (
-              <div className="p-2.5 text-white font-mono text-xs overflow-auto h-full">
-                <pre className="text-indigo-300 font-mono leading-relaxed">
+              <div className="p-2.5 text-white font-mono text-xs overflow-x-auto overflow-y-auto h-full">
+                <pre className="text-indigo-300 font-mono leading-relaxed whitespace-pre min-w-max">
                   {generateMultiDialectSql(selectQuery, tables, relationships, selectedDialect)}
                 </pre>
               </div>

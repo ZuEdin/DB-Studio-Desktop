@@ -23,6 +23,7 @@ export interface SequenceConfig {
 export interface Field {
   id: string;
   name: string;
+  caption?: string;
   type: FieldType;
   comment?: string;
   isPrimaryKey?: boolean;

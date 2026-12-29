@@ -56,6 +56,10 @@ interface UIStore {
   messageModal: MessageModalConfig | null;
   showMessage: (title: string, message: string, type?: 'info' | 'warning' | 'error' | 'success') => void;
   closeMessage: () => void;
+
+  // F5 Local Runner Startup Modal (prevents repeated F5 presses on slower PCs)
+  localLaunchState: { active: boolean; projectName: string; targetDir: string; step: string } | null;
+  setLocalLaunchState: (state: { active: boolean; projectName: string; targetDir: string; step: string } | null) => void;
   
   itemContextMenu: { type: string; id: string; x: number; y: number; } | null;
   setItemContextMenu: (menu: { type: string; id: string; x: number; y: number; } | null) => void;
@@ -253,6 +257,9 @@ export const useUIStore = create<UIStore>((set) => ({
   messageModal: null,
   showMessage: (title, message, type = 'info') => set({ messageModal: { title, message, type: type as any } }),
   closeMessage: () => set({ messageModal: null }),
+
+  localLaunchState: null,
+  setLocalLaunchState: (localLaunchState) => set({ localLaunchState }),
 
   itemContextMenu: null,
   setItemContextMenu: (itemContextMenu) => set({ itemContextMenu }),

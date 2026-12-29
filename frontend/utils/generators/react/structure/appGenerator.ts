@@ -31,7 +31,7 @@ function App() {
         {/* Render first tour for demonstration - in real app triggered dynamically */}
         <Joyride steps={toursData['${config.productTours[0].id}']} continuous showProgress showSkipButton />
         ` : ""}
-        <HashRouter>
+        <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <Routes>
                 ${useAuth ? `
                 <Route path="/login" element={<Login />} />

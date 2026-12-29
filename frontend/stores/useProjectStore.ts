@@ -7,6 +7,8 @@ import { executeSelectQuery as executeJsQuery } from '../features/queries/utils/
 import { generateSqlSelect } from '../utils/sqlHelper';
 import { saveProjectToStorage } from '../services/storageService';
 import { sanitizeProjectName, getUniqueName } from '../utils/nameUtils';
+import { normalizeIdentifierForCleanCode } from '../utils/cleanCodeNaming';
+import { DEFAULT_CLEAN_CODE_CONFIG, useConfigStore } from './useConfigStore';
 
 // Enable Immer patches feature
 enablePatches();
@@ -464,8 +466,22 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     },
     addTable: (table) => { 
         if (get().tables.some(t => t.id === table.id)) return;
-        const uniqueName = getUniqueName(table.name, get().tables.map(t => t.name));
-        const finalTable = { ...table, name: uniqueName };
+        const cc = useConfigStore.getState().config.cleanCode || DEFAULT_CLEAN_CODE_CONFIG;
+        const isLiveDb = Boolean(get().backendConfig?.onlineLiveMode);
+        const shouldClean = cc.enabled && cc.autoNormalizeOnCreate && !(cc.preserveLiveDbNames && isLiveDb);
+        const cleanTableName = shouldClean
+          ? normalizeIdentifierForCleanCode(table.name, true, 'tbl').name
+          : table.name;
+        const uniqueName = getUniqueName(cleanTableName, get().tables.map(t => t.name));
+        const normalizedFields = shouldClean
+          ? (table.fields || []).map((f) => {
+              const norm = normalizeIdentifierForCleanCode(f.name, true, 'col');
+              return norm.changed
+                ? { ...f, name: norm.name, caption: f.caption || norm.caption }
+                : f;
+            })
+          : table.fields;
+        const finalTable = { ...table, name: uniqueName, fields: normalizedFields };
         get().executeAction(s => { s.tables.push(finalTable); });
         debouncedSync(get().tables); 
     },

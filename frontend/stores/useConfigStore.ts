@@ -20,12 +20,19 @@ export const DEFAULT_TEMPLATE_PROVIDERS: ExternalTemplateProvider[] = [
   }
 ];
 
+export const DEFAULT_CLEAN_CODE_CONFIG = {
+  enabled: true,
+  autoNormalizeOnCreate: true,
+  preserveLiveDbNames: true,
+};
+
 const initialConfig: AppConfig = {
   mode: 'DEMO',
   storage: 'local',
   apiUrl: 'http://localhost:5000',
   isConfigured: false,
-  externalTemplateProviders: DEFAULT_TEMPLATE_PROVIDERS
+  externalTemplateProviders: DEFAULT_TEMPLATE_PROVIDERS,
+  cleanCode: DEFAULT_CLEAN_CODE_CONFIG,
 };
 
 export const useConfigStore = create<ConfigStore>()(
@@ -37,7 +44,10 @@ export const useConfigStore = create<ConfigStore>()(
           ...state.config, 
           ...patch, 
           isConfigured: true,
-          externalTemplateProviders: patch.externalTemplateProviders || state.config.externalTemplateProviders || DEFAULT_TEMPLATE_PROVIDERS
+          externalTemplateProviders: patch.externalTemplateProviders || state.config.externalTemplateProviders || DEFAULT_TEMPLATE_PROVIDERS,
+          cleanCode: patch.cleanCode
+            ? { ...(state.config.cleanCode || DEFAULT_CLEAN_CODE_CONFIG), ...patch.cleanCode }
+            : (state.config.cleanCode || DEFAULT_CLEAN_CODE_CONFIG),
         }
       })),
       resetConfig: () => set({ config: initialConfig })

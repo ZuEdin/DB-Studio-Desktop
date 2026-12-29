@@ -3,6 +3,7 @@ import { sqlType } from '../../config/sqlTypes';
 
 import { Table, Relationship, Field, DbType } from '../../types/index';
 import { DATA_TYPES } from '../../config/dataTypes';
+import { toCleanSnakeCase } from '../cleanCodeNaming';
 
 // Older saved projects can still contain NUMBER or AUTOINCREMENT.
 export function isNumericInput(type: Field['type']): boolean {
@@ -209,10 +210,7 @@ export const toKebabCase = (str: any) => {
 
 export const toSnakeCase = (str: any) => {
     if (!str || typeof str !== 'string') return '';
-    return toPascalCase(str)
-        .replace(/([A-Z])/g, '_$1')
-        .toLowerCase()
-        .replace(/^_/, '');
+    return toCleanSnakeCase(str, 'col');
 };
 
 export const quoteIdentifier = (name: string, dbType?: DbType | string): string => {

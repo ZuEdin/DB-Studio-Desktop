@@ -459,7 +459,7 @@ pub fn toggle_current_window_devtools(window: WebviewWindow) -> bool {
 }
 
 #[tauri::command]
-pub fn open_js_console_window(
+pub async fn open_js_console_window(
   app_handle: AppHandle,
   title: String,
   hash_route: String,
@@ -477,7 +477,8 @@ pub fn open_js_console_window(
   } else {
     format!("#{hash_route}")
   };
-  let webview_url = WebviewUrl::App(PathBuf::from(format!("index.html{normalized_hash}")));
+  // Load index.html cleanly without '#' or '?' in PathBuf (Windows WebView2 encodes them otherwise)
+  let webview_url = WebviewUrl::App(PathBuf::from("index.html"));
   let hash_json = serde_json::to_string(&normalized_hash)
     .unwrap_or_else(|_| "\"#/runner-console\"".to_string());
   let init_script = format!(

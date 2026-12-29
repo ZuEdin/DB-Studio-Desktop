@@ -13,6 +13,7 @@ import {
   stopLocalRunner,
 } from '../../services/localOpsService';
 import { useProjectStore } from '../../stores/useProjectStore';
+import { useUIStore } from '../../stores/useUIStore';
 
 export interface GeneralActionContext {
   action: string;
@@ -320,7 +321,31 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
           }
         }
 
-        ui.addToast(`Generiere & starte in ${targetDir}...`, 'info');
+        if (useUIStore.getState().localLaunchState?.active) {
+          return true;
+        }
+
+        const latestStoreForModal = useProjectStore.getState();
+        const modalProjectName = latestStoreForModal.projectName || 'DB Studio App';
+        ui.setLocalLaunchState({
+          active: true,
+          projectName: modalProjectName,
+          targetDir,
+          step: 'Generiere Projektdateien (Backend & Frontend)…',
+        });
+        // Give React one animation frame to paint the modal before synchronous code generation starts
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 25)));
+
+        let unlistenRunnerReady: (() => void) | undefined;
+        try {
+          const { listen } = await import('@tauri-apps/api/event');
+          unlistenRunnerReady = await listen('runner-progress', () => {
+            useUIStore.getState().setLocalLaunchState(null);
+          });
+        } catch {
+          // ignore if event listener unavailable
+        }
+
         try {
           const macros = getSavedMacros();
           const latestStore = useProjectStore.getState();
@@ -346,6 +371,13 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
             );
             files = [...files, ...deployFiles];
           }
+
+          ui.setLocalLaunchState({
+            active: true,
+            projectName: latestStore.projectName || cleanProjectName,
+            targetDir,
+            step: `Öffne Vorschaufenster & schreibe ${files.length} Dateien…`,
+          });
 
           const fw = latestStore.backendConfig.frontendFramework;
           const isTauriStack =
@@ -388,6 +420,9 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
           ui.addToast(res.message, 'success');
         } catch (err: any) {
           ui.addToast(`Lokaler Start fehlgeschlagen: ${err?.message || err}`, 'error');
+        } finally {
+          if (unlistenRunnerReady) unlistenRunnerReady();
+          useUIStore.getState().setLocalLaunchState(null);
         }
         return true;
       }

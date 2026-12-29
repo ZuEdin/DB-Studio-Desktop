@@ -13,16 +13,18 @@ import {
   Bug,
   ArrowRight,
   SlidersHorizontal,
+  Sparkles,
   Puzzle,
   Cpu,
   type LucideIcon,
 } from 'lucide-react';
 import { useDisclaimerStore } from '../../../stores/useDisclaimerStore';
+import { CleanCodeSettingsPanel } from './CleanCodeSettingsPanel';
 import { SharedRuntimesPanel } from './SharedRuntimesPanel';
 import { SystemHealthPanel } from './SystemHealthPanel';
 import { AddInsManagerPanel } from './AddInsManagerPanel';
 
-type OptionSectionId = 'general' | 'plugins' | 'system_updates';
+type OptionSectionId = 'general' | 'clean_code' | 'plugins' | 'system_updates';
 
 interface OptionNavItem {
   id: OptionSectionId;
@@ -38,6 +40,13 @@ const OPTION_SECTIONS: OptionNavItem[] = [
     label: 'Allgemein & Sicherheit',
     subtitle: 'Auto-Save, Zustimmung & Kürzel',
     icon: SlidersHorizontal,
+    group: 'app',
+  },
+  {
+    id: 'clean_code',
+    label: 'Clean Code',
+    subtitle: 'snake_case & Namensrichtlinien',
+    icon: Sparkles,
     group: 'app',
   },
   {
@@ -301,6 +310,8 @@ export const OptionenTab: React.FC = () => {
               </div>
             </>
           )}
+
+          {activeSection === 'clean_code' && <CleanCodeSettingsPanel />}
 
           {activeSection === 'plugins' && <AddInsManagerPanel />}
 

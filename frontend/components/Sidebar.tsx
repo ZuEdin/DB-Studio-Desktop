@@ -86,20 +86,21 @@ const RenderNode: React.FC<RenderNodeProps> = ({
 
   const isOpen = openFolders[node.id] !== false; 
   
-  // Calculate total descendants to show in badge
+  // Calculate total real (non-virtual) items to show in badge
   const countDescendants = (n: TreeNode<any>): number => {
-     return 1 + n.children.reduce((acc, current) => acc + countDescendants(current), 0);
+     const selfCount = n.isVirtual ? 0 : 1;
+     return selfCount + n.children.reduce((acc, current) => acc + countDescendants(current), 0);
   };
 
   return (
     <div className="mb-1">
       <div 
-        className="flex items-center gap-1 px-1 py-1 hover:bg-slate-200 rounded cursor-pointer text-xs font-bold text-slate-600 select-none"
+        className="flex items-center gap-1 px-1 py-1 hover:bg-slate-200 dark:hover:bg-slate-800 rounded cursor-pointer text-xs font-bold text-slate-600 dark:text-slate-300 select-none"
         onClick={() => toggleFolder(node.id)}
       >
         {isOpen ? <FolderOpen size={14} className="text-blue-400" /> : <Folder size={14} className="text-blue-400" />}
         <span className="truncate">{node.displayName}</span>
-        <span className="ml-auto text-[9px] bg-slate-200 px-1 rounded-full text-slate-500 flex-shrink-0">{countDescendants(node)}</span>
+        <span className="ml-auto text-[9px] bg-slate-200 dark:bg-slate-800 px-1.5 rounded-full text-slate-500 dark:text-slate-400 flex-shrink-0">{countDescendants(node)}</span>
       </div>
       {isOpen && (
         <div className="ml-3 pl-2 border-l border-slate-300 space-y-0.5 mt-0.5">

@@ -15,12 +15,22 @@ export interface ExternalTemplateProvider {
   hasAuthToken?: boolean;
 }
 
+export interface CleanCodeConfig {
+  /** Standardmäßig aktiviert: einheitliche Namenskonventionen (SQL snake_case, C# PascalCase, TS camelCase) */
+  enabled: boolean;
+  /** Neue Tabellen & Felder im Designer automatisch in snake_case normieren (Originaltext landet im UI-Label) */
+  autoNormalizeOnCreate: boolean;
+  /** Bei verbundenen Live-Datenbanken bestehende Original-Spaltennamen schützen */
+  preserveLiveDbNames: boolean;
+}
+
 export interface AppConfig {
   mode: AppMode;
   storage: StorageTarget;
   apiUrl: string;
   isConfigured: boolean;
   externalTemplateProviders?: ExternalTemplateProvider[];
+  cleanCode?: CleanCodeConfig;
 }
 
 export interface ConfigStore {

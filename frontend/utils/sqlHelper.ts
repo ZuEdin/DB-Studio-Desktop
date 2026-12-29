@@ -213,8 +213,9 @@ export function generateSqlSelect(
     return 'SELECT 1;';
   }
 
-  // 1. Resolve Table Nodes
-  const nodeTableMap = new Map<string, { tableName: string; alias: string; table?: Table; nodeId: string }>();
+  // 1. Resolve Table Nodes with human-readable SQL aliases (never raw ReactFlow "node_1798..." IDs)
+  const nodeTableMap = new Map<string, { tableName: string; alias: string; needsAsAlias: boolean; table?: Table; nodeId: string }>();
+  const usedAliases = new Set<string>();
   nodes.forEach((node) => {
     const tableData = node.data || {};
     const tableId = node.tableId || tableData.tableId || (typeof node.id === 'string' && tables.some(t => t.id === node.id) ? node.id : undefined);
@@ -227,15 +228,24 @@ export function generateSqlSelect(
     );
     const resolvedName = table ? table.name : (nodeTableName || (tables.length > 0 ? tables[0].name : 'Table1'));
     const tableName = usePascalCaseTableNames ? toPascalCase(resolvedName) : resolvedName;
-    const alias = node.id || tableName;
-    nodeTableMap.set(node.id, { tableName, alias, table, nodeId: node.id });
+    const explicitAlias = typeof (tableData as any).alias === 'string' ? (tableData as any).alias.trim() : '';
+    let alias = explicitAlias || tableName;
+    let suffix = 2;
+    while (usedAliases.has(alias.toLowerCase())) {
+      alias = `${explicitAlias || tableName}_${suffix}`;
+      suffix += 1;
+    }
+    usedAliases.add(alias.toLowerCase());
+    const needsAsAlias = alias !== tableName;
+    nodeTableMap.set(node.id, { tableName, alias, needsAsAlias, table, nodeId: node.id });
   });
 
   const rootNode = nodes[0];
   const defaultRootName = tables[0]?.name || 'Table1';
   const rootInfo = nodeTableMap.get(rootNode.id) || {
     tableName: usePascalCaseTableNames ? toPascalCase(defaultRootName) : defaultRootName,
-    alias: rootNode.id,
+    alias: usePascalCaseTableNames ? toPascalCase(defaultRootName) : defaultRootName,
+    needsAsAlias: false,
     table: tables[0],
     nodeId: rootNode.id
   };
@@ -325,8 +335,13 @@ export function generateSqlSelect(
         groupByItems.push(quotedCol);
       }
 
-      const effectiveAlias = col.alias && col.alias.trim() ? col.alias.trim() : col.fieldName;
-      itemSql += ` AS ${quoteSqlIdentifier(effectiveAlias, dbType)}`;
+      const explicitColAlias = col.alias && col.alias.trim() ? col.alias.trim() : '';
+      const isComputed = Boolean(col.isCalculated && col.expression) || Boolean(col.aggregate && col.aggregate !== 'GROUP_BY');
+      if (explicitColAlias && (explicitColAlias !== col.fieldName || isComputed)) {
+        itemSql += ` AS ${quoteSqlIdentifier(explicitColAlias, dbType)}`;
+      } else if (isComputed && col.fieldName) {
+        itemSql += ` AS ${quoteSqlIdentifier(col.fieldName, dbType)}`;
+      }
 
       selectItems.push(itemSql);
 
@@ -338,7 +353,12 @@ export function generateSqlSelect(
   }
 
   // 3. Build FROM & JOIN Clause
-  let fromClause = `${quoteSqlIdentifier(rootInfo.tableName, dbType)} AS ${quoteSqlIdentifier(rootInfo.alias, dbType)}`;
+  const formatTableRef = (info: { tableName: string; alias: string; needsAsAlias: boolean }) =>
+    info.needsAsAlias
+      ? `${quoteSqlIdentifier(info.tableName, dbType)} AS ${quoteSqlIdentifier(info.alias, dbType)}`
+      : quoteSqlIdentifier(info.tableName, dbType);
+
+  let fromClause = formatTableRef(rootInfo);
 
   // Find relationships connecting the current nodes
   const joinedNodeIds = new Set<string>([rootNode.id]);
@@ -396,10 +416,7 @@ export function generateSqlSelect(
         const sourceCol = sourceField?.name || relFromFieldId || 'id';
         const targetCol = targetField?.name || relToFieldId || 'id';
 
-        fromClause += `\nLEFT JOIN ${quoteSqlIdentifier(nodeInfo.tableName, dbType)} AS ${quoteSqlIdentifier(
-          targetAlias,
-          dbType
-        )} ON ${quoteSqlIdentifier(sourceAlias, dbType)}.${quoteSqlIdentifier(
+        fromClause += `\nLEFT JOIN ${formatTableRef(nodeInfo)}\n  ON ${quoteSqlIdentifier(sourceAlias, dbType)}.${quoteSqlIdentifier(
           sourceCol,
           dbType
         )} = ${quoteSqlIdentifier(targetAlias, dbType)}.${quoteSqlIdentifier(targetCol, dbType)}`;
@@ -415,10 +432,7 @@ export function generateSqlSelect(
       // Cross join fallback for unlinked tables
       const fallbackNode = remainingNodes.shift()!;
       const fallbackInfo = nodeTableMap.get(fallbackNode.id)!;
-      fromClause += `\nCROSS JOIN ${quoteSqlIdentifier(fallbackInfo.tableName, dbType)} AS ${quoteSqlIdentifier(
-        fallbackInfo.alias,
-        dbType
-      )}`;
+      fromClause += `\nCROSS JOIN ${formatTableRef(fallbackInfo)}`;
       joinedNodeIds.add(fallbackNode.id);
     }
   }
@@ -434,7 +448,8 @@ export function generateSqlSelect(
       const colCritList = col.criteria
         .filter((c) => Boolean(c && c.trim()))
         .map((c) => {
-          const resolvedOpAndVal = resolveCriteriaExpression(c, forExecution, context, dbType);
+          const resolvedOpAndVal = resolveCriteriaExpression(c, forExecution, context, dbType)
+            .replace(/^([<>!]=?|=)(\S)/, '$1 $2');
           return `${quotedCol} ${resolvedOpAndVal}`;
         });
 
@@ -444,9 +459,13 @@ export function generateSqlSelect(
     }
   });
 
-  // 5. Assemble Full SQL Query
+  // 5. Assemble Full SQL Query (multiline SELECT for readability when > 3 columns)
   const distinctKeyword = distinct ? 'DISTINCT ' : '';
-  let sql = `SELECT ${distinctKeyword}${selectItems.join(', ')}\nFROM ${fromClause}`;
+  const selectBody =
+    selectItems.length > 3
+      ? `\n  ${selectItems.join(',\n  ')}`
+      : ` ${selectItems.join(', ')}`;
+  let sql = `SELECT ${distinctKeyword}${selectBody.trimStart().startsWith('\n') ? selectBody : selectItems.length > 3 ? selectBody : selectBody.trimStart()}\nFROM ${fromClause}`;
 
   if (whereConditions.length > 0) {
     sql += `\nWHERE ${whereConditions.join(' AND ')}`;

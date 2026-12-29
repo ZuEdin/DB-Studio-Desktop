@@ -1,4 +1,7 @@
 import React from 'react';
+import { useConfigStore, DEFAULT_CLEAN_CODE_CONFIG } from '../../../stores/useConfigStore';
+import { useProjectStore } from '../../../stores/useProjectStore';
+import { normalizeIdentifierForCleanCode } from '../../../utils/cleanCodeNaming';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldType } from '../../../types';
 import { canIncrement } from '../../../config/sqlTypes';
@@ -113,6 +116,18 @@ export const TableFieldsList: React.FC<TableFieldsListProps> = ({
                       value={field.name}
                       disabled={isReadOnly}
                       onChange={(e) => onUpdateField(field.id, { name: e.target.value })}
+                      onBlur={(e) => {
+                        const cc = useConfigStore.getState().config.cleanCode || DEFAULT_CLEAN_CODE_CONFIG;
+                        const isLiveDb = Boolean(useProjectStore.getState().backendConfig?.onlineLiveMode);
+                        if (!cc.enabled || !cc.autoNormalizeOnCreate || (cc.preserveLiveDbNames && isLiveDb)) return;
+                        const norm = normalizeIdentifierForCleanCode(e.target.value, true, 'col');
+                        if (norm.changed) {
+                          onUpdateField(field.id, {
+                            name: norm.name,
+                            ...(field.caption ? {} : norm.caption ? { caption: norm.caption } : {}),
+                          });
+                        }
+                      }}
                       className="w-full border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-2 py-1 bg-transparent text-sm disabled:text-slate-500 font-medium"
                     />
                   </td>
