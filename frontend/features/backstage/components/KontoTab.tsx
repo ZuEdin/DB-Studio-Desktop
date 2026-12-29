@@ -10,16 +10,19 @@ import {
   Layers,
   Database,
   GitBranch,
+  KeyRound,
   UploadCloud,
   Globe,
   type LucideIcon,
 } from 'lucide-react';
 import { ExternalProvidersSettings } from '../../../components/settings/ExternalProvidersSettings';
+import { ApiTokensVaultPanel } from './ApiTokensVaultPanel';
+import { GitAccountConnectPanel } from './GitAccountConnectPanel';
 import { LocalGitBackupPanel } from './LocalGitBackupPanel';
 import { FtpDeployPanel } from './FtpDeployPanel';
 import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPanel';
 
-type AccountSectionId = 'profile' | 'databases' | 'git_backup' | 'ftp' | 'providers';
+type AccountSectionId = 'profile' | 'databases' | 'git_backup' | 'api_tokens' | 'ftp' | 'providers';
 
 interface AccountNavItem {
   id: AccountSectionId;
@@ -49,6 +52,13 @@ const ACCOUNT_SECTIONS: AccountNavItem[] = [
     label: 'Git & Sicherungen',
     subtitle: 'Lokale Backups & Git-Sync',
     icon: GitBranch,
+    group: 'connections',
+  },
+  {
+    id: 'api_tokens',
+    label: 'API-Tokens & Tresor',
+    subtitle: 'OS-Schlüsselbund für API-Keys',
+    icon: KeyRound,
     group: 'connections',
   },
   {
@@ -272,7 +282,13 @@ export const KontoTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onRest
           )}
 
           {activeSection === 'databases' && <OnlineDbManagerPanel />}
-          {activeSection === 'git_backup' && <LocalGitBackupPanel onRestored={onRestored} />}
+          {activeSection === 'git_backup' && (
+            <div className="space-y-6">
+              <GitAccountConnectPanel />
+              <LocalGitBackupPanel onRestored={onRestored} />
+            </div>
+          )}
+          {activeSection === 'api_tokens' && <ApiTokensVaultPanel />}
           {activeSection === 'ftp' && <FtpDeployPanel />}
           {activeSection === 'providers' && (
             <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">

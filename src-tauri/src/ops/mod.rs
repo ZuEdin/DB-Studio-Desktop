@@ -2,6 +2,7 @@ pub mod backups;
 pub mod docx_native;
 pub mod ftp_deploy;
 pub mod git;
+pub mod git_account;
 pub mod packaging;
 pub mod pdf_native;
 pub mod process_manager;

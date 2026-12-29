@@ -46,3 +46,12 @@ ed25519-dalek = { version = "2", features = ["rand_core"] }
 rand = "0.8"
 axum-server = { version = "0.7", features = ["tls-rustls"] }
 rcgen = "0.13"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust", "linux-native"] }
