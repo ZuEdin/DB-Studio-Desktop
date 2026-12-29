@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useRef, useState } from 'react';
-import { listBackups, readBackup, removeBackup, saveBackup, type BackupKey } from '../utils/tableBackups';
+import { formatBackupLabel, listBackups, readBackup, removeBackup, saveBackup, type BackupKey } from '../utils/tableBackups';
 import { Pencil, Play, TableProperties } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import type { ViewType } from '../../../types';
-import { modes, planMakeTable, prompts } from '../utils/makeTable';
+import { modes, planMakeTable, planRestoreBackup, prompts } from '../utils/makeTable';
 import { MakeTableWizard } from '../wizards/MakeTableWizard';
 import { getAuditLogs, logAuditTrail, type AuditLogEntry } from '../../../utils/auditTrail';
 import { QueryValidationError } from '../utils/actionText';
@@ -128,7 +128,7 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
     const title = t(restore ? 'actionQueries.restore' : 'actionQueries.remove');
     ui.setConfirmationModal({
       title, confirmText: title, cancelText: t('queries.common.cancel'),
-      message: [key[4], new Date(key[2]).toLocaleString(i18n.resolvedLanguage),
+      message: [formatBackupLabel(key[4], key[2]), new Date(key[2]).toLocaleString(i18n.resolvedLanguage),
         restore ? t('actionQueries.warning') : ''].join(' · '),
       onCancel: () => record('cancelled'),
       onConfirm: () => withStorage(async () => {
@@ -142,16 +142,10 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
         }
         const saved = await readBackup(key);
         if (!valid('restore')) return;
-        if (!target?.data || !saved?.data || saved.id !== target.id || saved.createdByQueryId !== target.createdByQueryId ||
-            saved.fields.length !== target.fields.length || saved.fields.some((f, index) => {
-              const cur = target.fields[index];
-              return cur.name !== f.name || cur.type !== f.type || !!cur.isPrimaryKey !== !!f.isPrimaryKey;
-            })) throw new QueryValidationError('schema');
-        if (project.relationships.some(r => r.fromTableId === saved.id || r.toTableId === saved.id))
-          throw new QueryValidationError('relations');
-        project.setTables(project.tables.map(table => table.id === saved.id ? { ...table, data: saved.data } : table));
-        record('restored', { before: target.data.length, after: saved.data.length });
-        setResult({ name: target.name, n: saved.data.length });
+        const planned = planRestoreBackup(query, saved, project, user);
+        project.setTables(project.tables.map(table => table.id === planned.target.id ? { ...table, data: planned.rows } : table));
+        record('restored', { before: planned.before, after: planned.after });
+        setResult({ name: planned.target.name, n: planned.after });
       })
     });
   };
@@ -214,7 +208,7 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
       {access.backups && backups.length > 0 && <details className="border-t pt-3 text-sm">
         <summary className="cursor-pointer font-semibold">{t('actionQueries.backups')} ({backups.length})</summary>
         {backups.map(key => <div key={key[3]} className="mt-2 flex flex-wrap items-center gap-3">
-          <span className="flex-1">{new Date(key[2]).toLocaleString(i18n.resolvedLanguage)} · {key[4]} · {key[5]} {t('actionQueries.rows')}</span>
+          <span className="flex-1">{new Date(key[2]).toLocaleString(i18n.resolvedLanguage)} · {formatBackupLabel(key[4], key[2])} · {key[5]} {t('actionQueries.rows')}</span>
           <button className="rounded border px-3 py-1" disabled={busy || !target || !access.restore} onClick={() => manage(key, true)}>{t('actionQueries.restore')}</button>
           <button className="rounded border px-3 py-1 text-red-600" disabled={busy} onClick={() => manage(key, false)}>{t('actionQueries.remove')}</button>
         </div>)}

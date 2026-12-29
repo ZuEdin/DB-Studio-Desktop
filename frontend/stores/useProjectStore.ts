@@ -39,11 +39,13 @@ const performFieldAndTableCleanup = (draft: ProjectData, oldTables: readonly Tab
                 .filter(of => !nt.fields.some(nf => nf.id === of.id))
                 .map(of => of.id);
             const deletedNames = ot.fields
-                .filter(of => !nt.fields.some(nf => nf.id === of.id))
+                .filter(of => !nt.fields.some(nf => nf.id === of.id) && !nt.fields.some(nf => nf.name === of.name))
                 .map(of => of.name);
 
             if (deletedIds.length > 0) {
                 deletedFieldsByTable[nt.id] = deletedIds;
+            }
+            if (deletedNames.length > 0) {
                 deletedFieldNamesByTable[nt.id] = deletedNames;
             }
         }

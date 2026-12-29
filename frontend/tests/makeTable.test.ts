@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import type { MakeTableQuery, Table, ProjectData, SelectQuery } from '../types';
-import { planMakeTable } from '../features/queries/utils/makeTable';
+import { planMakeTable, planRestoreBackup } from '../features/queries/utils/makeTable';
+import { classifyOrphanedBackupKeys, formatBackupLabel, formatTimestampSuffix, type BackupKey, type BackupSnapshot } from '../features/queries/utils/tableBackups';
 import { projectSnapshot, useProjectStore } from '../stores/useProjectStore';
 import { executeSelectQuery } from '../features/queries/utils/queryExecution';
 
@@ -69,4 +70,84 @@ it('behält Ziel-ID und Herkunft bei der Projektspeicherung', () => {
     tables: [source, target], queries: [query] });
   const restored = JSON.parse(JSON.stringify(snapshot)).data;
   expect(planMakeTable(restored.queries[0], restored, vi.fn()).next.id).toBe(target.id);
+});
+
+it('behält beim wiederholten Neuerstellen (recreate) über setTables alle Zeilendaten', () => {
+  const store = useProjectStore.getState();
+  store.setTables([source, target]);
+  for (let i = 0; i < 3; i++) {
+    const current = useProjectStore.getState();
+    const planned = planMakeTable(query, current, vi.fn());
+    current.setTables(current.tables.map(t => t.id === query.targetId ? planned.next : t));
+    const updated = useProjectStore.getState().tables.find(t => t.id === query.targetId);
+    expect(updated?.data).toEqual([{ Nummer: 2 }, { Nummer: 3 }]);
+  }
+});
+
+it('formatiert Zeitstempel und Backup-Namen immer mit Datum und _HHMMSS', () => {
+  const ts1 = new Date(2026, 11, 29, 17, 5, 9).getTime();
+  const ts2 = new Date(2026, 11, 29, 17, 6, 42).getTime();
+  expect(formatTimestampSuffix(ts1)).toBe('20261229_170509');
+  expect(formatBackupLabel('Monatsdaten', ts1)).toBe('Monatsdaten_20261229_170509');
+  expect(formatBackupLabel('TabellenExport_20261229', ts1)).toBe('TabellenExport_20261229_170509');
+  expect(formatBackupLabel('TabellenExport_20261229_170509', ts2)).toBe('TabellenExport_20261229_170642');
+});
+
+it('erkennt verwaiste Sicherungen nach gelöschten Projekten oder gelöschten Abfragen', () => {
+  const keys: BackupKey[] = [
+    ['proj-active', 'make', 1000, 'b1', 'Archiv', 2],
+    ['proj-active', 'deleted-query', 2000, 'b2', 'Alt', 3],
+    ['proj-gone', 'make', 3000, 'b3', 'Weg', 4],
+  ];
+  const activeProjects = new Set(['proj-active']);
+  const queriesByProject = new Map([['proj-active', new Set(['make'])]]);
+  const orphans = classifyOrphanedBackupKeys(keys, activeProjects, queriesByProject);
+  expect(orphans).toEqual([
+    { key: keys[1], reason: 'deleted_query' },
+    { key: keys[2], reason: 'deleted_project' },
+  ]);
+});
+
+it('sichert Wiederherstellung gegen Schemawechsel, Beziehungen, FK-Verweise und PK-Fehler ab', () => {
+  const snapshot: BackupSnapshot = {
+    id: target.id,
+    name: target.name,
+    createdByQueryId: query.id,
+    fields: [{ name: 'Nummer', type: 'INTEGER', isPrimaryKey: true }],
+    data: [{ Nummer: 10 }, { Nummer: 20 }],
+  };
+
+  // Erfolgreiche Wiederherstellung liefert isolierte Kopie
+  const ok = planRestoreBackup(query, snapshot, project);
+  expect(ok.rows).toEqual([{ Nummer: 10 }, { Nummer: 20 }]);
+  expect(ok.rows[0]).not.toBe(snapshot.data![0]);
+
+  // Blockiert bei expliziter Beziehung
+  expect(() => planRestoreBackup(query, snapshot, {
+    ...project,
+    relationships: [{ id: 'r1', fromTableId: 'src', fromFieldId: 'f', toTableId: target.id, toFieldId: 'f', type: '1:n' }]
+  })).toThrow(/Beziehungen/);
+
+  // Blockiert bei Fremdschlüssel-Feld auf der Zieltabelle
+  expect(() => planRestoreBackup(query, snapshot, {
+    ...project,
+    tables: [
+      source,
+      { ...target, fields: [{ id: 'f', name: 'Nummer', type: 'INTEGER', isPrimaryKey: true, isForeignKey: true }] },
+    ]
+  })).toThrow(/Beziehungen/);
+
+  // Blockiert bei Schemawechsel (Datentyp, zusätzliche Spalte, PK-Änderung)
+  expect(() => planRestoreBackup(query, snapshot, {
+    ...project,
+    tables: [source, { ...target, fields: [{ id: 'f', name: 'Nummer', type: 'VARCHAR', isPrimaryKey: true }] }]
+  })).toThrow(/Spaltennamen und Datentypen/);
+
+  expect(() => planRestoreBackup(query, snapshot, {
+    ...project,
+    tables: [source, { ...target, fields: [...target.fields, { id: 'extra', name: 'Neu', type: 'TEXT' }] }]
+  })).toThrow(/Spaltennamen und Datentypen/);
+
+  // Blockiert bei doppeltem Primärschlüssel im Backup
+  expect(() => planRestoreBackup(query, { ...snapshot, data: [{ Nummer: 1 }, { Nummer: 1 }] }, project)).toThrow(/Primärschlüssel/);
 });

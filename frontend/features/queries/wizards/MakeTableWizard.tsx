@@ -6,6 +6,7 @@ import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import type { MakeTableQuery } from '../../../types';
 import { modes, prompts } from '../utils/makeTable';
+import { formatTimestampSuffix } from '../utils/tableBackups';
 import { useAuthStore } from '../../../stores/useAuthStore';
 import { canManageDefinition, projectRoles } from '../utils/makeTableAccess';
 import type { MakeTableGrant } from '../../../types';
@@ -62,11 +63,11 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   const [backupLimit, setBackupLimit] = useState<NonNullable<MakeTableQuery['backupLimit']>>(definition?.backupLimit ?? 5);
   const existing = tables.find(t => t.id === targetId);
   
-  const defaultName = isTemporary 
+  const makeDefaultName = (temp = isTemporary) => temp
     ? t('queries_ex.make_table_wizard.default_temp_prefix') + Math.floor(Math.random() * 1000)
-    : t('queries_ex.make_table_wizard.default_perm_prefix') + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    : t('queries_ex.make_table_wizard.default_perm_prefix') + formatTimestampSuffix();
 
-  const [newTableName, setNewTableName] = useState(definition?.targetName ?? defaultName);
+  const [newTableName, setNewTableName] = useState(() => definition?.targetName ?? makeDefaultName(!!definition?.tempScope));
   const [sourceType, setSourceType] = useState<'table' | 'query'>(
     definition?.sourceType ?? (initialSourceType === 'table' && tables.length ? 'table' : queries.length ? 'query' : 'table')
   );
@@ -506,7 +507,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                         onChange={e => {
                           const target = tables.find(t => t.id === e.target.value);
                           setTargetId(e.target.value);
-                          setNewTableName(target?.name ?? defaultName);
+                          setNewTableName(target?.name ?? makeDefaultName());
                         }}>
                         <option value="">{t('actionQueries.newTable')}</option>
                         {tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}

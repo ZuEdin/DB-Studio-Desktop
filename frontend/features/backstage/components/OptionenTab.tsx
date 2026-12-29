@@ -22,6 +22,7 @@ import {
 import { useDisclaimerStore } from '../../../stores/useDisclaimerStore';
 import { LanguageSelector } from '../../../components/LanguageSelector';
 import { CleanCodeSettingsPanel } from './CleanCodeSettingsPanel';
+import { OrphanedBackupsPanel } from './OrphanedBackupsPanel';
 import { SharedRuntimesPanel } from './SharedRuntimesPanel';
 import { SystemHealthPanel } from './SystemHealthPanel';
 import { AddInsManagerPanel } from './AddInsManagerPanel';
@@ -212,6 +213,9 @@ export const OptionenTab: React.FC = () => {
                   </span>
                 </div>
               </div>
+
+              {/* Verwaiste lokale Tabellensicherungen (DSGVO-Aufräumen) */}
+              <OrphanedBackupsPanel />
 
               {/* Code-Generierung & Haftungsausschluss-Zustimmung */}
               <div className="p-5 rounded-xl bg-[#333333] border border-[#444444] space-y-4">

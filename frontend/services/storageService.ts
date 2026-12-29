@@ -2,6 +2,7 @@
 import { Project } from '../types/index';
 import { getApiUrl, useConfigStore } from '../stores/useConfigStore';
 import { invokeIpc, isTauriRuntime } from './tauriIpc';
+import { removeBackupsForProject } from '../features/queries/utils/tableBackups';
 
 const DB_NAME = 'DBStudioProDB';
 const STORE_METADATA = 'projects_meta';
@@ -262,6 +263,13 @@ export const deleteProjectFromStorage = async (id: string): Promise<void> => {
      await (window as any).cloudService?.deleteProject(id);
   } catch (e) {
      console.warn('Cloud team delete failed', e);
+  }
+
+  // Best-effort cleanup of local Make-Table IndexedDB backups belonging to this project
+  try {
+    await removeBackupsForProject(id);
+  } catch (e) {
+    console.warn('Make-Table backup cleanup failed', e);
   }
 
   if (isTauriRuntime()) {

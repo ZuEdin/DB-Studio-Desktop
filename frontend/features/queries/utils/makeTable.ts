@@ -1,5 +1,6 @@
 import { QueryValidationError } from './actionText';
 import { makeTableAccess } from './makeTableAccess';
+import type { BackupSnapshot } from './tableBackups';
 import type { User } from '../../../types';
 import type { MakeTableQuery, ProjectData, Query, Table } from '../../../types';
 import { extractQueryParameters } from './queryExecution';
@@ -99,4 +100,82 @@ export function planMakeTable(q: MakeTableQuery, project: ProjectData,
     isTemporary: !!q.tempScope, tempScope: q.tempScope
   };
   return { next, previous: target?.data?.length ?? 0, incoming: incoming.length, destructive };
+}
+
+export function planRestoreBackup(
+  q: MakeTableQuery,
+  saved: BackupSnapshot | undefined,
+  project: ProjectData,
+  user: User | null = null
+) {
+  const { tables, queries, relationships } = project;
+  const savedDef = queries.find(other => other.id === q.id);
+  if (!makeTableAccess(q, tables, queries, user).restore ||
+      (savedDef?.type === 'MAKE_TABLE' && !makeTableAccess(savedDef, tables, queries, user).restore))
+    throw new QueryValidationError('denied');
+
+  const target = tables.find(t => t.id === q.targetId);
+  if (!target || !target.data || !saved || !saved.data) throw new QueryValidationError('invalid');
+  if (saved.id !== target.id || saved.createdByQueryId !== q.id || target.createdByQueryId !== q.id)
+    throw new QueryValidationError('owner');
+
+  const blockingRelations = relationships.filter(r => r.fromTableId === target.id || r.toTableId === target.id);
+  if (blockingRelations.length > 0) {
+    const names = blockingRelations.map(r => {
+      const otherId = r.fromTableId === target.id ? r.toTableId : r.fromTableId;
+      return tables.find(t => t.id === otherId)?.name ?? otherId;
+    });
+    throw new QueryValidationError('relations', [...new Set(names)].join(', '));
+  }
+  const fkRefs = tables.filter(t => t.id !== target.id && references(t.fields, target.id));
+  if (fkRefs.length > 0 || target.fields.some(f => !!f.isForeignKey)) {
+    const names = fkRefs.map(t => t.name);
+    throw new QueryValidationError('relations', names.join(', ') || target.name);
+  }
+
+  const diffs: string[] = [];
+  const savedByName = new Map(saved.fields.map(f => [f.name, f]));
+  const targetByName = new Map(target.fields.map(f => [f.name, f]));
+
+  for (const sf of saved.fields) {
+    const tf = targetByName.get(sf.name);
+    if (!tf) {
+      diffs.push(`-${sf.name}`);
+      continue;
+    }
+    if (tf.type !== sf.type) diffs.push(`${sf.name} (${sf.type} → ${tf.type})`);
+    if (!!tf.isPrimaryKey !== !!sf.isPrimaryKey) diffs.push(`${sf.name} (PK)`);
+  }
+  for (const tf of target.fields) {
+    if (!savedByName.has(tf.name)) diffs.push(`+${tf.name}`);
+  }
+  if (!diffs.length && saved.fields.some((f, idx) => target.fields[idx]?.name !== f.name)) {
+    diffs.push('order');
+  }
+  if (diffs.length > 0) {
+    throw new QueryValidationError('schema', diffs.join(', '));
+  }
+
+  const keys = target.fields.filter(f => f.isPrimaryKey);
+  const seen = new Set<string>();
+  const rows = saved.data.map(row => {
+    const clean: Record<string, unknown> = {};
+    for (const field of target.fields) {
+      if (!Object.hasOwn(row, field.name) || row[field.name] === undefined) {
+        throw new QueryValidationError('schema', field.name);
+      }
+      clean[field.name] = row[field.name];
+    }
+    if (keys.length) {
+      const values = keys.map(k => clean[k.name]);
+      const keyStr = JSON.stringify(values);
+      if (values.some(v => v == null || v === '') || seen.has(keyStr)) {
+        throw new QueryValidationError('pk');
+      }
+      seen.add(keyStr);
+    }
+    return clean;
+  });
+
+  return { target, rows, before: target.data.length, after: rows.length };
 }
