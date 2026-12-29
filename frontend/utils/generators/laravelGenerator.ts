@@ -3,6 +3,7 @@ import { exact, isBinary } from '../../config/sqlTypes';
 import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '../../types/index';
 import { toPascalCase, toCamelCase, toSnakeCase, sortTablesByDependencies } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
+import { generateLaravelMakeTableFiles } from './makeTableBackend/laravelMakeTableGenerator';
 
 const toBase64Utf8 = (input: string): string => {
   const bytes = new TextEncoder().encode(input);
@@ -595,6 +596,13 @@ class QueriesController extends Controller
 }
 `;
     files.push({ name: `QueriesController.php`, path: `${root}/app/Http/Controllers/QueriesController.php`, content: queriesControllerContent, language: 'php' });
+  }
+
+  // Phase D: Saved Make-Table Queries (controller, system migration, routes, scheduler)
+  const makeTableLaravel = generateLaravelMakeTableFiles(root, tables, relationships, queries, config);
+  if (makeTableLaravel.files.length > 0) {
+    files.push(...makeTableLaravel.files);
+    apiRoutes += makeTableLaravel.apiRouteSnippet;
   }
 
   files.push({ name: 'api.php', path: `${root}/routes/api.php`, content: apiRoutes, language: 'php' });

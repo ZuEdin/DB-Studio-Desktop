@@ -8,6 +8,7 @@ import { generateControllers } from './dotnet/controllers';
 import { generateAdServices } from './dotnet/services'; // UPDATED IMPORT
 import { generateDbInitializer } from './dotnet/seed';
 import { generateDotNetSync } from './dotnet/sync';
+import { generateDotNetMakeTableFiles } from './makeTableBackend/dotnetMakeTableGenerator';
 
 export const generateDotNet = (tables: Table[], relationships: Relationship[], queries: Query[], config: BackendConfig): VirtualFile[] => {
   const files: VirtualFile[] = [];
@@ -264,6 +265,7 @@ namespace ${safeNamespace}.Middleware
   
   // API Layer
   files.push(...generateControllers(tables, cleanRelationships, queries, config, root));
+  files.push(...generateDotNetMakeTableFiles(root, safeNamespace, tables, cleanRelationships, queries, config));
   files.push(...generateDotNetSync(tables, config, root));
 
   // Docs & Static Assets

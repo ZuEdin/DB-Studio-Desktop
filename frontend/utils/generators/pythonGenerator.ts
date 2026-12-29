@@ -2,6 +2,7 @@ import { exact, isBinary, isInteger } from '../../config/sqlTypes';
 import { Table, Relationship, Query, BackendConfig, VirtualFile, DbType } from '../../types/index';
 import { quoteIdentifier, toPascalCase, toCamelCase, toSnakeCase } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
+import { generatePythonMakeTableFiles } from './makeTableBackend/pythonMakeTableGenerator';
 
 export const generatePython = (tables: Table[], relationships: Relationship[], queries: Query[], config: BackendConfig): VirtualFile[] => {
   const files: VirtualFile[] = [];
@@ -551,6 +552,14 @@ async def get_${camelName}(request: Request, page: int = 1, page_size: int = 20,
       routerIncludes += `\napp.include_router(queriesRouter)`;
   }
 
+  // Phase D: Saved Make-Table Queries Router (REST contract, locks, backups, restore, audit)
+  const makeTableGen = generatePythonMakeTableFiles(root, tables, relationships, queries, config);
+  if (makeTableGen.files.length > 0) {
+      files.push(...makeTableGen.files);
+      routerImports += `\n${makeTableGen.routerImport}`;
+      routerIncludes += `\n${makeTableGen.routerInclude}`;
+  }
+
   let mainContent = `from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
@@ -602,6 +611,7 @@ async def startup_event():
                         statement = ""
                 if any(line.strip() and not line.lstrip().startswith("--") for line in statement.splitlines()):
                     raise ValueError("Incomplete SQL in seed.sql")
+${makeTableGen.startupHook}
 ` : !isNoSql ? `
 @app.on_event("startup")
 async def startup_event():

@@ -6,6 +6,7 @@ import { generateTypeOrmModels } from './nodejs/typeorm';
 import { generateDrizzleSchema } from './nodejs/drizzle';
 import { toCamelCase, toPascalCase, sortTablesByDependencies } from './common';
 import { generateDatabaseScripts } from './databaseGenerator';
+import { generateNodeMakeTableFiles } from './makeTableBackend/nodeMakeTableGenerator';
 
 export const generateNodeJs = (tables: Table[], relationships: Relationship[], queries: Query[], config: BackendConfig): VirtualFile[] => {
   const files: VirtualFile[] = [];
@@ -664,6 +665,11 @@ app.post('/api/auth/login-sso', requireDemoAuth, (req, res) => {
 // Routes
 ${routes}
 ${queryEndpoints}
+${(() => {
+  const mt = generateNodeMakeTableFiles(root, tables, relationships, queries, config);
+  if (mt.files.length > 0) files.push(...mt.files);
+  return mt.routeRegistration;
+})()}
 
 // Inbound Webhooks & Event-Trigger Hub
 const _inboundEvents = [];
