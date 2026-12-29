@@ -6,6 +6,8 @@ import { FormWidget } from '../../renderer/FormWidget';
 import { DropdownButtonWidget } from './DropdownButtonWidget';
 import { executeMacro, getSavedMacros } from '../../../logic/MacroEngine';
 import { useProjectStore } from '../../../../stores/useProjectStore';
+import { useUIStore } from '../../../../stores/useUIStore';
+import { executeActionQuery } from '../../../queries/utils/queryExecution';
 
 interface FormElementRendererProps {
   el: FormElement;
@@ -287,6 +289,37 @@ export const FormElementRenderer: React.FC<FormElementRendererProps> = ({
       }
 
       el.actions.forEach((act) => {
+        if (act.actionType === 'RunActionQuery' && act.queryId) {
+          const store = useProjectStore.getState();
+          const ui = useUIStore.getState();
+          const targetQuery = store.queries.find((q) => q.id === act.queryId);
+          if (!targetQuery) {
+            ui.addToast(t('actionQueries.missing'), 'error');
+            return;
+          }
+          if (targetQuery.type === 'MAKE_TABLE') {
+            ui.setActiveObject(targetQuery);
+            ui.setCurrentView({ type: 'query_results', queryId: targetQuery.id });
+            return;
+          }
+          ui.setConfirmationModal({
+            title: targetQuery.name,
+            message: t('actionQueries.warning'),
+            confirmText: t('actionQueries.now'),
+            cancelText: t('queries.common.cancel'),
+            onConfirm: () => {
+              const latest = useProjectStore.getState();
+              const res = executeActionQuery(targetQuery, latest.tables, latest.relationships, { currentRecord });
+              if (res.error) {
+                ui.addToast(res.error, 'error');
+                return;
+              }
+              latest.setTables(res.updatedTables);
+              ui.addToast(res.message, 'success');
+            },
+          });
+          return;
+        }
         if (act.actionType === 'RunMacro') {
           const savedMacros = getSavedMacros();
           const macro = savedMacros.find((m) => m.id === act.macroId);

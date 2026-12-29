@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateCanonicalFormula, toCanonicalFormula, toLocalizedFormula } from '../utils/formulaEngine';
 import { ReportExpressionEngine } from '../features/reports/utils/reportExpressionEngine';
+import { evaluateFormFormula } from '../features/forms/utils/formCalculationEngine';
 
 describe('Phase B1 – Zentrale kanonisch-englische Formel-Engine', () => {
   const fixedDate = new Date(2026, 11, 29, 17, 5, 9);
@@ -56,5 +57,23 @@ describe('Phase B1 – Zentrale kanonisch-englische Formel-Engine', () => {
     expect(evaluateCanonicalFormula('="Seite " & [Seite] & " von " & [Seiten]', ctx)).toBe('Seite 2 von 5');
     expect(evaluateCanonicalFormula('=Mittelwert([Betrag])', ctx)).toBe(200);
     expect(ReportExpressionEngine.evaluate('=Mittelwert([Betrag])', ctx)).toBe('200,00 €');
+  });
+
+  it('wertet in Formularen (C1) Format/Datum/Wenn/Sonst sowie Subform-Aggregate gemeinsam aus', () => {
+    const rec = { Menge: 4, Preis: 25, Status: 'offen' };
+    const subforms = { Positionen: [{ Betrag: 50 }, { Betrag: 75 }] };
+
+    expect(
+      evaluateFormFormula('=Format(Jetzt(); "TT.MM.JJJJ")', rec, { currentDate: fixedDate })
+    ).toBe('29.12.2026');
+    expect(
+      evaluateFormFormula('=Wenn(UND([Menge] >= 4; [Status] = "offen"); "Prüfen"; "OK")', rec)
+    ).toBe('Prüfen');
+    expect(
+      evaluateFormFormula('=FALL WENN [Menge] * [Preis] >= 100 DANN "Rabatt" SONST "Regulär" ENDE', rec)
+    ).toBe('Rabatt');
+    expect(
+      evaluateFormFormula('=[Menge] * [Preis] + Summe(Positionen.Betrag)', rec, { subforms })
+    ).toBe(225);
   });
 });

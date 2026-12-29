@@ -20,8 +20,9 @@ export interface Subform {
 export interface ActionFlow {
   id: string;
   trigger: 'OnClick' | 'OnChange' | 'OnPageLoad';
-  actionType: 'RunMacro' | 'ShowToast' | 'OpenModal' | 'Navigate' | 'ExecuteAPI' | 'SetState';
+  actionType: 'RunMacro' | 'RunActionQuery' | 'ShowToast' | 'OpenModal' | 'Navigate' | 'ExecuteAPI' | 'SetState';
   macroId?: string;
+  queryId?: string;
   toastMessage?: string;
   toastType?: 'success' | 'error' | 'info';
   modalId?: string;

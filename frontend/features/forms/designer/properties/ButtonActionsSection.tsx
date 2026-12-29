@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Zap } from 'lucide-react';
 import { Form, FormElement } from '../../../../types/index';
 import { getSavedMacros } from '../../../logic/MacroEngine';
+import { useProjectStore } from '../../../../stores/useProjectStore';
 
 interface ButtonActionsSectionProps {
   selectedElement: FormElement;
@@ -16,6 +17,9 @@ export const ButtonActionsSection: React.FC<ButtonActionsSectionProps> = ({
   onPropertyChange,
 }) => {
   const { t } = useTranslation();
+  const actionQueries = useProjectStore((s) =>
+    s.queries.filter((q) => q.type === 'MAKE_TABLE' || q.type === 'INSERT' || q.type === 'UPDATE' || q.type === 'DELETE')
+  );
   return (
     <div className="border border-purple-200 bg-purple-50/70 rounded-lg p-3 text-xs space-y-3">
       <div className="flex items-center gap-1.5 font-bold text-purple-900 border-b border-purple-200 pb-2">
@@ -66,6 +70,7 @@ export const ButtonActionsSection: React.FC<ButtonActionsSectionProps> = ({
               className="w-full border border-slate-300 rounded p-1 text-xs font-bold text-purple-700 bg-white"
             >
               <option value="RunMacro">⚡ Makro ausführen</option>
+              <option value="RunActionQuery">🛠️ Aktions- / Tabellenerstellungsabfrage ausführen</option>
               <option value="ShowToast">🔔 Toast / Nachricht anzeigen</option>
               <option value="OpenModal">📋 Formular / Modal öffnen</option>
               <option value="Navigate">↗️ Navigieren zu Route</option>
@@ -73,6 +78,28 @@ export const ButtonActionsSection: React.FC<ButtonActionsSectionProps> = ({
               <option value="SetState">⚙️ Global State setzen</option>
             </select>
           </div>
+
+          {action.actionType === 'RunActionQuery' && (
+            <div className="p-2 bg-teal-50/80 rounded border border-teal-200 space-y-1.5">
+              <label className="block text-[10px] font-bold text-teal-900">Auszuführende Abfrage:</label>
+              <select
+                value={action.queryId || ''}
+                onChange={(e) => {
+                  const newActions = [...(selectedElement.actions || [])];
+                  newActions[actionIdx] = { ...newActions[actionIdx], queryId: e.target.value };
+                  onPropertyChange('actions', newActions);
+                }}
+                className="w-full border border-teal-300 rounded p-1 text-xs font-bold bg-white text-slate-800"
+              >
+                <option value="">-- Abfrage auswählen --</option>
+                {actionQueries.map((aq) => (
+                  <option key={aq.id} value={aq.id}>
+                    [{aq.type}] {aq.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {action.actionType === 'RunMacro' && (
             <div className="p-2 bg-amber-50/80 rounded border border-amber-200 space-y-1.5">

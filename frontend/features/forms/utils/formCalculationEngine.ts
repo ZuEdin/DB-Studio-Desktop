@@ -16,9 +16,15 @@
  *  - Rounding: "ROUND([GesamtNetto] * 1.19, 2)"
  */
 
+import { evaluateCanonicalFormula, toCanonicalFormula } from '../../../utils/formulaEngine';
+
 export interface CalculationContext {
   subforms?: Record<string, Record<string, any>[]>;
+  currentDate?: Date;
+  locale?: string;
 }
+
+const CANONICAL_ONLY_PATTERN = /\b(FORMAT|NOW|DATE|CASE|AND|OR|NOT|SWITCH|COALESCE|NZ|UPPER|LOWER|TRIM)\s*(\(|\b)|&/i;
 
 export function evaluateFormFormula(
   formula: string,
@@ -27,9 +33,20 @@ export function evaluateFormFormula(
 ): any {
   if (!formula || typeof formula !== 'string') return '';
 
-  let cleanFormula = formula.trim();
+  const canonical = toCanonicalFormula(formula.trim(), context?.locale);
+  let cleanFormula = canonical.trim();
   if (cleanFormula.startsWith('=')) {
     cleanFormula = cleanFormula.substring(1).trim();
+  }
+
+  // Delegate date/format/logic/string expressions directly to the central canonical formula engine (B1/C1)
+  if (CANONICAL_ONLY_PATTERN.test(cleanFormula)) {
+    return evaluateCanonicalFormula('=' + cleanFormula, {
+      currentItem: record,
+      subforms: context?.subforms,
+      currentDate: context?.currentDate,
+      locale: context?.locale,
+    });
   }
 
   const subforms = context?.subforms || {};

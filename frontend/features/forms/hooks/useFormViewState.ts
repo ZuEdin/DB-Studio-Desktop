@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Form, Table, Query, FormValidationRule, FormElement } from '../../../types/index';
 import { evaluateFormFormula } from '../utils/formCalculationEngine';
 import { resolveLookupOptions } from '../utils/cascadingLookupEngine';
@@ -100,16 +100,34 @@ export const useFormViewState = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState<boolean>(false);
 
   const sourceTable = allTables.find((t) => t.id === form.sourceId);
+  const projectQueries = useProjectStore((s) => s.queries);
+  const executeProjectQuery = useProjectStore((s) => s.executeQuery);
+  const sourceQuery = form.sourceType === 'query'
+    ? projectQueries.find((q) => q.id === form.sourceId)
+    : undefined;
   const isUnbound = !form.sourceId || form.sourceId === '';
   const isReadOnly =
     (form.mode as any) === 'readonly' ||
     (initialMode as any) === 'readonly' ||
     form.sourceType === 'query' ||
-    (!sourceTable && !isUnbound) ||
+    (!sourceTable && !sourceQuery && !isUnbound) ||
     (isSubform && subformPermissions?.canEdit === false);
   const finalHideNavigation = hideNavigation || (form.settings as any)?.hideNavigation;
 
-  const data = isSubform ? filteredData || [] : sourceTable?.data || [];
+  const queryData = useMemo(() => {
+    if (!sourceQuery || (sourceQuery.type !== 'SELECT' && sourceQuery.type !== 'CROSSTAB')) return [];
+    try {
+      return executeProjectQuery(sourceQuery) || [];
+    } catch {
+      return [];
+    }
+  }, [sourceQuery, executeProjectQuery, allTables]);
+
+  const data = isSubform
+    ? filteredData || []
+    : form.sourceType === 'query'
+      ? queryData
+      : sourceTable?.data || [];
 
   // Compute processed data (applying filter, global search, and sorting)
   let processedData = [...data];

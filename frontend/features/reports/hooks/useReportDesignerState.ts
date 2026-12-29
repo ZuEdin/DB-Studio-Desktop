@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Field, GroupLevel, Query, Relationship, Report, ReportColumn, ReportSummary, Table } from '../../../types/index';
-import { executeSelectQuery } from '../../queries/utils/queryExecution';
+import { useEffect, useMemo, useState } from 'react';
+import { Field, GroupLevel, Query, QueryParameter, Relationship, Report, ReportColumn, ReportSummary, Table } from '../../../types/index';
+import { executeSelectQuery, extractQueryParameters } from '../../queries/utils/queryExecution';
+import { useProjectStore } from '../../../stores/useProjectStore';
 
 interface UseReportDesignerStateProps {
   report: Report;
@@ -20,6 +21,27 @@ export const useReportDesignerState = ({
   const [columns, setColumns] = useState<ReportColumn[]>([]);
   const [sourceFields, setSourceFields] = useState<Field[]>([]);
   const [previewData, setPreviewData] = useState<any[]>([]);
+  const [parameterValues, setParameterValues] = useState<Record<string, any>>({});
+
+  const sourceQuery = useMemo(
+    () => (report.sourceType === 'query' ? queries.find((q) => q.id === report.sourceId) : undefined),
+    [report.sourceType, report.sourceId, queries]
+  );
+
+  const requiredParameters = useMemo<QueryParameter[]>(() => {
+    if (!sourceQuery || (sourceQuery.type !== 'SELECT' && sourceQuery.type !== 'CROSSTAB')) return [];
+    const byName = new Map<string, QueryParameter>();
+    for (const p of sourceQuery.parameters ?? []) {
+      byName.set(p.name.replace(/^\[|\]$/g, '').toLowerCase(), p);
+    }
+    for (const raw of extractQueryParameters(sourceQuery)) {
+      const clean = raw.replace(/^\[|\]$/g, '');
+      if (!byName.has(clean.toLowerCase())) {
+        byName.set(clean.toLowerCase(), { id: raw, name: raw, type: 'STRING', required: true });
+      }
+    }
+    return Array.from(byName.values());
+  }, [sourceQuery]);
 
   useEffect(() => {
     let fields: Field[] = [];
@@ -29,20 +51,32 @@ export const useReportDesignerState = ({
       const table = tables.find((t) => t.id === report.sourceId);
       fields = table?.fields || [];
       data = table?.data || [];
-    } else {
-      const query = queries.find((q) => q.id === report.sourceId);
-      if (query && query.type === 'SELECT') {
-        const fieldMap = new Map<string, Field>();
-        query.columns.forEach((col) => {
-          const table = tables.find((t) => t.id === col.tableId);
-          const field = table?.fields.find((f) => f.id === col.fieldId);
-          if (field && !fieldMap.has(field.id)) {
-            fieldMap.set(field.id, field);
-          }
-        });
-        fields = Array.from(fieldMap.values());
-        data = executeSelectQuery(query, tables, relationships);
+    } else if (sourceQuery && (sourceQuery.type === 'SELECT' || sourceQuery.type === 'CROSSTAB')) {
+      const ctx = Object.keys(parameterValues).length > 0 ? { parameters: parameterValues } : undefined;
+      if (sourceQuery.useRawSql && sourceQuery.rawSql?.trim()) {
+        data = useProjectStore.getState().executeQuery(sourceQuery, ctx);
+      } else {
+        data = executeSelectQuery(sourceQuery, tables, relationships, ctx, queries);
       }
+
+      const fieldMap = new Map<string, Field>();
+      sourceQuery.columns.forEach((col) => {
+        if (col.show === false || col.aggregate === 'WHERE') return;
+        const table = tables.find((t) => t.id === col.tableId);
+        const field = table?.fields.find((f) => f.id === col.fieldId);
+        const displayName = col.alias?.trim() || col.fieldName;
+        if (field && !fieldMap.has(displayName)) {
+          fieldMap.set(displayName, { ...field, name: displayName });
+        } else if (displayName && !fieldMap.has(displayName)) {
+          fieldMap.set(displayName, { id: col.id, name: displayName, type: 'VARCHAR' });
+        }
+      });
+      if (fieldMap.size === 0 && data.length > 0) {
+        Object.keys(data[0]).forEach((k) => {
+          fieldMap.set(k, { id: `dyn_${k}`, name: k, type: 'VARCHAR' });
+        });
+      }
+      fields = Array.from(fieldMap.values());
     }
     setSourceFields(fields);
     setPreviewData(data);
@@ -60,7 +94,7 @@ export const useReportDesignerState = ({
     } else {
       setColumns(JSON.parse(JSON.stringify(currentCols)));
     }
-  }, [report.id, report.sourceId, report.sourceType, tables, queries, relationships]);
+  }, [report.id, report.sourceId, report.sourceType, sourceQuery, tables, queries, relationships, parameterValues]);
 
   const syncToReport = (newCols: ReportColumn[]) => {
     setColumns(newCols);
@@ -144,6 +178,9 @@ export const useReportDesignerState = ({
     columns,
     sourceFields,
     previewData,
+    requiredParameters,
+    parameterValues,
+    setParameterValues,
     groupLevels,
     syncToReport,
     handleLabelChange,
