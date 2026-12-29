@@ -3,6 +3,7 @@ import { frontendTheme } from '../frontendTheme';
 import { dependencies as studioDependencies } from '../../../package.json';
 
 import { VirtualFile, BackendConfig } from '../../../types/index';
+import { resolveProductionTarget } from '../productionTarget';
 
 export const generateAngularConfigs = (config: BackendConfig, root: string): VirtualFile[] => {
   const files: VirtualFile[] = [];
@@ -100,8 +101,8 @@ export const generateAngularConfigs = (config: BackendConfig, root: string): Vir
           "build": {
             "builder": "@angular-devkit/build-angular:browser",
             "options": {
-              "outputPath": "dist/angular-client",
-              "baseHref": "/",
+              "outputPath": resolveProductionTarget(config).configured ? resolveProductionTarget(config).buildOutDir : "dist/angular-client",
+              "baseHref": resolveProductionTarget(config).basePath === './' ? '/' : resolveProductionTarget(config).basePath,
               "index": "src/index.html",
               "main": "src/main.ts",
               "polyfills": ["src/polyfills.ts"],
@@ -313,7 +314,8 @@ export class AppComponent {
 `;
   files.push({ name: 'app.component.ts', path: `${root}/src/app/app.component.ts`, content: appComponentTs, language: 'typescript' });
 
-  files.push({ name: 'index.html', path: `${root}/src/index.html`, content: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${config.projectName}</title><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><app-root></app-root></body></html>`, language: 'html' });
+  const ngBaseHref = resolveProductionTarget(config).basePath === './' ? '/' : resolveProductionTarget(config).basePath;
+  files.push({ name: 'index.html', path: `${root}/src/index.html`, content: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${config.projectName}</title><base href="${ngBaseHref}"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><app-root></app-root></body></html>`, language: 'html' });
 
   return [...files, ...styleFiles(root, config, isBootstrap)];
 };

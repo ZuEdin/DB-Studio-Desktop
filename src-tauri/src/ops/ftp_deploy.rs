@@ -105,7 +105,9 @@ fn save_profiles_inner(app: &AppHandle, profiles: &[DeployProfile]) -> Result<()
   let mut encrypted_list = profiles.to_vec();
   for p in &mut encrypted_list {
     if !p.password.is_empty() {
-      p.password = crate::system::files_secrets::protect_secret_dpapi(&p.password)?;
+      let (vault_ref, _backend) =
+        crate::system::files_secrets::store_secret_in_vault(&format!("ftp_profile:{}", p.id), &p.password)?;
+      p.password = vault_ref;
     }
   }
   let json = serde_json::to_string_pretty(&encrypted_list)
@@ -142,6 +144,7 @@ pub fn save_deploy_profile(app: AppHandle, mut profile: DeployProfile) -> Result
 
 #[tauri::command]
 pub fn delete_deploy_profile(app: AppHandle, id: String) -> Result<Vec<DeployProfile>, String> {
+  crate::system::files_secrets::remove_secret_from_vault("", Some(&format!("ftp_profile:{id}")));
   let mut list = load_profiles_inner(&app)?;
   list.retain(|p| p.id != id);
   save_profiles_inner(&app, &list)?;

@@ -14,6 +14,7 @@ import {
   DbType,
 } from '../../types/index';
 import { toCamelCase, toPascalCase } from './common';
+import { generateApacheHtaccess, resolveProductionTarget } from './productionTarget';
 import { generateSqlSelect } from '../sqlHelper';
 import { executeSelectQuery } from '../../features/queries/utils/queryExecution';
 
@@ -118,6 +119,9 @@ export const generateVue = (
   });
 
   // 2. vite.config.ts
+  const prodTarget = resolveProductionTarget(config);
+  const hasPhpBackend = config.language === 'php' || config.language === 'laravel' || (config.language as string) === 'php-laravel';
+
   files.push({
     name: 'vite.config.ts',
     path: `${root}/vite.config.ts`,
@@ -126,6 +130,11 @@ import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
   plugins: [vue()],
+  base: '${prodTarget.basePath}',
+  build: {
+    outDir: '${prodTarget.buildOutDir}',
+    emptyOutDir: ${prodTarget.emptyOutDir},
+  },
   server: {
     port: ${port},
     proxy: {
@@ -139,6 +148,23 @@ export default defineConfig({
 `,
     language: 'typescript',
   });
+
+  if (prodTarget.configured) {
+    files.push({
+      name: '.env.production',
+      path: `${root}/.env.production`,
+      content: `VITE_API_URL=${prodTarget.productionApiUrl}\nVITE_BASE_PATH=${prodTarget.basePath}\nVITE_ROUTER_BASENAME=${prodTarget.routerBasename}\n`,
+      language: 'plaintext',
+    });
+    if (prodTarget.generateHtaccess) {
+      files.push({
+        name: '.htaccess',
+        path: `${root}/public/.htaccess`,
+        content: generateApacheHtaccess(prodTarget.basePath, hasPhpBackend),
+        language: 'plaintext',
+      });
+    }
+  }
 
   // 3. index.html
   files.push({

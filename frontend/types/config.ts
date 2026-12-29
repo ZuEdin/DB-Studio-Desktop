@@ -12,6 +12,7 @@ export interface ExternalTemplateProvider {
   error?: string;
   templatesCount?: number;
   description?: string;
+  hasAuthToken?: boolean;
 }
 
 export interface AppConfig {

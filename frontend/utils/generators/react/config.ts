@@ -1,6 +1,7 @@
 import { styleFiles, styleImports, rebuildStyles, tailwindSource } from '../offlineStyles';
 import { frontendTheme } from '../frontendTheme';
 import { dependencies as studioDependencies } from '../../../package.json';
+import { generateApacheHtaccess, resolveProductionTarget } from '../productionTarget';
 
 import { VirtualFile, BackendConfig } from '../../../types/index';
 
@@ -194,6 +195,9 @@ ${frontendTheme(config)}
 ${printStyles}`, language: 'css' });
   }
 
+  const prodTarget = resolveProductionTarget(config);
+  const hasPhpBackend = config.language === 'php' || config.language === 'laravel' || (config.language as string) === 'php-laravel';
+
   files.push({ 
     name: 'vite.config.ts', 
     path: `${root}/vite.config.ts`, 
@@ -204,16 +208,16 @@ import path from 'path';
 // Automated Zero-Config Production Build Setup
 export default defineConfig({
   plugins: [react()],
-  base: './', // Relative asset paths for standalone client deployments
+  base: '${prodTarget.basePath}',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
   build: {
-    outDir: 'dist',
+    outDir: '${prodTarget.buildOutDir}',
     assetsDir: 'assets',
-    emptyOutDir: true,
+    emptyOutDir: ${prodTarget.emptyOutDir},
     sourcemap: false,
     cssCodeSplit: true,
     minify: 'esbuild',
@@ -244,6 +248,23 @@ export default defineConfig({
 });`, 
     language: 'typescript' 
   });
+
+  if (prodTarget.configured) {
+    files.push({
+      name: '.env.production',
+      path: `${root}/.env.production`,
+      content: `VITE_API_URL=${prodTarget.productionApiUrl}\nVITE_BASE_PATH=${prodTarget.basePath}\nVITE_ROUTER_BASENAME=${prodTarget.routerBasename}\n`,
+      language: 'plaintext',
+    });
+    if (prodTarget.generateHtaccess) {
+      files.push({
+        name: '.htaccess',
+        path: `${root}/public/.htaccess`,
+        content: generateApacheHtaccess(prodTarget.basePath, hasPhpBackend),
+        language: 'plaintext',
+      });
+    }
+  }
   
   const wl = config.whitelabel;
   

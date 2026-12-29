@@ -40,6 +40,22 @@ export interface OfflineSyncConfig {
   generateTriggers: boolean;
 }
 
+export type HostingMode = 'root-domain' | 'subdomain' | 'subdirectory';
+
+export interface ProductionTargetConfig {
+  hostingMode: HostingMode;
+  /** Öffentliche Domain inkl. Protokoll, z. B. https://meinedomain.de oder https://app.meinedomain.de */
+  publicDomain?: string;
+  /** Unterordner bei hostingMode === 'subdirectory', z. B. /verein/ */
+  subDirectory?: string;
+  /** Optionale separate Production-API-URL (z. B. https://api.meinedomain.de/api oder /verein/api) */
+  publicApiUrl?: string;
+  /** Ausgabeordner für Frontend-Production-Builds, z. B. dist, ../Backend/public oder ../MyApp.Server/wwwroot */
+  frontendBuildOutDir?: string;
+  /** Automatisch Apache .htaccess für SPA-Routing & Subdirectory mitgenerieren */
+  generateHtaccess?: boolean;
+}
+
 export interface DeploymentConfig {
   target: DeploymentTarget;
   dockerImageName?: string;
@@ -48,6 +64,7 @@ export interface DeploymentConfig {
   ftpUser?: string;
   ftpPath?: string;
   offlineSync?: OfflineSyncConfig;
+  productionTarget?: ProductionTargetConfig;
 }
 
 export interface StorageConfig {

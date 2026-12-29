@@ -19,6 +19,7 @@ import { ExternalProvidersSettings } from '../../../components/settings/External
 import { ApiTokensVaultPanel } from './ApiTokensVaultPanel';
 import { GitAccountConnectPanel } from './GitAccountConnectPanel';
 import { LocalGitBackupPanel } from './LocalGitBackupPanel';
+import { ProductionTargetPanel } from './ProductionTargetPanel';
 import { FtpDeployPanel } from './FtpDeployPanel';
 import { OnlineDbManagerPanel } from '../../tools/live-db-sync/OnlineDbManagerPanel';
 
@@ -289,7 +290,12 @@ export const KontoTab: React.FC<{ onRestored: () => Promise<void> }> = ({ onRest
             </div>
           )}
           {activeSection === 'api_tokens' && <ApiTokensVaultPanel />}
-          {activeSection === 'ftp' && <FtpDeployPanel />}
+          {activeSection === 'ftp' && (
+            <div className="space-y-6">
+              <ProductionTargetPanel />
+              <FtpDeployPanel />
+            </div>
+          )}
           {activeSection === 'providers' && (
             <div className="p-5 rounded-xl bg-[#333333] border border-[#444444]">
               <ExternalProvidersSettings />

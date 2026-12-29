@@ -1,4 +1,6 @@
-use crate::system::files_secrets::{protect_secret_dpapi, unprotect_secret_dpapi};
+use crate::system::files_secrets::{
+  remove_secret_from_vault, store_secret_in_vault, unprotect_secret_dpapi,
+};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -75,7 +77,9 @@ pub fn save_db_connections_inner(
   let mut encrypted = list.to_vec();
   for item in &mut encrypted {
     if !item.password.is_empty() {
-      item.password = protect_secret_dpapi(&item.password)?;
+      let (vault_ref, _backend) =
+        store_secret_in_vault(&format!("db_conn:{}", item.id), &item.password)?;
+      item.password = vault_ref;
     }
   }
   let json = serde_json::to_string_pretty(&encrypted)
@@ -119,6 +123,7 @@ pub fn delete_db_connection(
   app: AppHandle,
   id: String,
 ) -> Result<Vec<DbConnectionProfile>, String> {
+  remove_secret_from_vault("", Some(&format!("db_conn:{id}")));
   let mut list = load_db_connections_inner(&app)?;
   list.retain(|p| p.id != id);
   save_db_connections_inner(&app, &list)?;

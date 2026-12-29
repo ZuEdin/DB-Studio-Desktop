@@ -1,6 +1,7 @@
 import { styleFiles } from '../offlineStyles';
 import { frontendTheme } from '../frontendTheme';
 import { Table, BackendConfig, VirtualFile } from '../../../types/index';
+import { resolveProductionTarget } from '../productionTarget';
 
 export const generateMudBlazorProjectFiles = (
   tables: Table[],
@@ -121,7 +122,7 @@ await builder.Build().RunAsync();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${config.projectName} - MudBlazor WebAssembly</title>
-    <base href="/" />
+    <base href="${resolveProductionTarget(config).basePath === './' ? '/' : resolveProductionTarget(config).basePath}" />
     <!-- MudBlazor Fonts & Material Styles -->
     <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
     <link href="css/app.css" rel="stylesheet" />

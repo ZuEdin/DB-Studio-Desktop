@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import { useConfigStore, DEFAULT_TEMPLATE_PROVIDERS } from '../../stores/useConfigStore';
 import { ExternalTemplateProvider } from '../../types/config';
 import { externalTemplateService } from '../../services/externalTemplateService';
+import { isTauriRuntime } from '../../services/tauriIpc';
 import { useUIStore } from '../../stores/useUIStore';
 import { 
   Globe, 
@@ -31,6 +33,7 @@ export const ExternalProvidersSettings: React.FC = () => {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
+  const [authToken, setAuthToken] = useState('');
   const [isTesting, setIsTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string; count?: number } | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -41,9 +44,12 @@ export const ExternalProvidersSettings: React.FC = () => {
     ui.addToast(t('fileOptions.providerUpdated'), 'info');
   };
 
-  const handleDeleteProvider = (id: string) => {
+  const handleDeleteProvider = async (id: string) => {
     const updated = providers.filter(p => p.id !== id);
     updateConfig({ externalTemplateProviders: updated });
+    if (isTauriRuntime()) {
+      void invoke('delete_api_token', { key: `provider_token:${id}` }).catch(() => {});
+    }
     ui.addToast(t('fileOptions.providerRemoved'), 'info');
   };
 
@@ -64,19 +70,37 @@ export const ExternalProvidersSettings: React.FC = () => {
     }
   };
 
-  const handleAddProvider = () => {
+  const handleAddProvider = async () => {
     if (!name.trim() || !url.trim()) {
       ui.addToast(t('fileOptions.required'), 'error');
       return;
     }
 
+    const newId = `prov_${Date.now()}`;
+    let hasAuthToken = false;
+    if (authToken.trim() && isTauriRuntime()) {
+      try {
+        await invoke('save_api_token', {
+          key: `provider_token:${newId}`,
+          value: authToken.trim(),
+          label: `Provider: ${name.trim()}`,
+          provider: 'external-provider',
+        });
+        hasAuthToken = true;
+      } catch (err: any) {
+        ui.addToast(`Provider-Token konnte nicht im OS-Tresor gespeichert werden: ${err?.message || err}`, 'error');
+        return;
+      }
+    }
+
     const newProvider: ExternalTemplateProvider = {
-      id: `prov_${Date.now()}`,
+      id: newId,
       name: name.trim(),
       url: url.trim(),
       description: description.trim() || undefined,
       enabled: true,
-      status: 'idle'
+      status: 'idle',
+      hasAuthToken,
     };
 
     const updated = [...providers, newProvider];
@@ -84,6 +108,7 @@ export const ExternalProvidersSettings: React.FC = () => {
     setName('');
     setUrl('');
     setDescription('');
+    setAuthToken('');
     setTestResult(null);
     ui.addToast(t('fileOptions.added', { name: newProvider.name }), 'success');
   };
@@ -190,6 +215,13 @@ export const ExternalProvidersSettings: React.FC = () => {
                       ) : (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                           {t('fileOptions.paused')}
+                        </span>
+                      )}
+
+                      {p.hasAuthToken && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300 flex items-center gap-1">
+                          <ShieldCheck size={11} />
+                          OS-Tresor
                         </span>
                       )}
 
@@ -342,6 +374,23 @@ export const ExternalProvidersSettings: React.FC = () => {
             className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           />
         </div>
+
+        {isTauriRuntime() && (
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
+              <ShieldCheck size={12} className="text-emerald-500" />
+              API-Token / Bearer Secret (optional, wird sicher im OS-Tresor gespeichert)
+            </label>
+            <input
+              id="input-provider-token"
+              type="password"
+              placeholder="Optionaler Zugangs-Token für geschützte Feeds…"
+              value={authToken}
+              onChange={(e) => setAuthToken(e.target.value)}
+              className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        )}
 
         {/* Test Result Message */}
         {testResult && (
