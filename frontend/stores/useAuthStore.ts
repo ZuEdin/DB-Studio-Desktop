@@ -13,7 +13,10 @@ function mapBackendUser(raw: any): User {
     displayName: raw?.name || raw?.email || 'Benutzer',
     email: raw?.email || '',
     role,
-    roles: role === 'admin' ? ['ADMIN', 'ENTWICKLER'] : ['USER'],
+    roles: [...new Set([
+      ...(role === 'admin' ? ['ADMIN', 'ENTWICKLER'] : rawRole ? [rawRole] : ['USER']),
+      ...(Array.isArray(raw?.roles) ? raw.roles.filter((r: unknown) => typeof r === 'string') : [])
+    ])],
     isAuthenticated: true
   };
 }
@@ -96,6 +99,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             ? currentUser
             : {
                 id: `win_${ad.username}`,
+                deviceIdentityOnly: true,
                 name: ad.username,
                 displayName: ad.displayName || ad.username,
                 email: ad.email || `${ad.username}@${ad.domain.toLowerCase()}.local`,

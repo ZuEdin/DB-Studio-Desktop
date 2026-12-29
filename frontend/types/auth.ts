@@ -20,6 +20,7 @@ export interface User {
   userLevels?: string[];
   isAuthenticated: boolean;
   isAdUser?: boolean;
+  deviceIdentityOnly?: boolean;
 }
 
 export interface AuthState {

@@ -446,6 +446,10 @@ export const SecurityManagerModal: React.FC<SecurityManagerModalProps> = ({
           return;
       }
       if (confirm(t('security.manager.confirm_delete_role'))) {
+          // A future role may reuse the same numeric ID.
+          const project = useProjectStore.getState();
+          project.setQueries(project.queries.map(q => q.type === 'MAKE_TABLE' && q.roleGrants?.some(g => g.roleId === String(roleId))
+            ? { ...q, roleGrants: q.roleGrants.filter(g => g.roleId !== String(roleId)) } : q));
           const newRoles = (rolesTable.data || []).filter((r: any) => String(r.Id) !== String(roleId));
           onUpdateTable({ ...rolesTable, data: newRoles });
           

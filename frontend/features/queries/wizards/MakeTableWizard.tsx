@@ -6,6 +6,9 @@ import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
 import type { MakeTableQuery } from '../../../types';
 import { modes, prompts } from '../utils/makeTable';
+import { useAuthStore } from '../../../stores/useAuthStore';
+import { canManageDefinition, projectRoles } from '../utils/makeTableAccess';
+import type { MakeTableGrant } from '../../../types';
 
 interface MakeTableWizardProps {
   definition?: MakeTableQuery;
@@ -31,6 +34,19 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   const { t } = useTranslation();
   const store = useProjectStore();
   const ui = useUIStore();
+  const user = useAuthStore(s => s.user);
+  const roles = projectRoles(tables);
+  const [grants, setGrants] = useState<MakeTableGrant[]>(definition?.roleGrants ?? []);
+  const canEdit = canManageDefinition(tables, user, definition);
+  const setPermission = (role: {id: string; name: string}, right: 'execute' | 'overwrite' | 'backups', enabled: boolean) => {
+    setGrants(previous => {
+      const current = previous.find(g => g.roleId === role.id && g.roleName === role.name);
+      const others = previous.filter(g => g.roleId !== role.id);
+      if (right === 'execute' && !enabled) return others;
+      return [...others, { roleId: role.id, roleName: role.name, execute: true,
+        overwrite: current?.overwrite ?? false, backups: current?.backups ?? false, [right]: enabled }];
+    });
+  };
 
   const [step, setStep] = useState<1 | 2>(1);
   const [isTemporary, setIsTemporary] = useState(!!definition?.tempScope);
@@ -67,8 +83,8 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   const [primaryKeyFieldName, setPrimaryKeyFieldName] = useState<string>('');
   const [openAfterCreation, setOpenAfterCreation] = useState(true);
 
-  const selectedSourceTable = sourceType === 'table' ? tables.find(t => t.id === sourceId) : null;
-  const selectedSourceQuery = sourceType === 'query' ? queries.find(q => q.id === sourceId) : null;
+  const selectedSourceTable = canEdit && sourceType === 'table' ? tables.find(t => t.id === sourceId) : null;
+  const selectedSourceQuery = canEdit && sourceType === 'query' ? queries.find(q => q.id === sourceId) : null;
 
   // Available fields from source
   const availableFields = React.useMemo(() => {
@@ -209,6 +225,10 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   }, [newTableName, sourceType, selectedSourceTable, selectedSourceQuery, selectedFieldNames, isTemporary, tempScope]);
 
   const handleExecute = () => {
+    if (!canManageDefinition(useProjectStore.getState().tables, useAuthStore.getState().user, definition)) {
+      ui.addToast(t('actionQueries.denied'), 'error');
+      return;
+    }
     if (!newTableName.trim()) return;
     if (saveDefinition && onSaveDefinition) {
       const name = queryName.trim() || t('actionQueries.defaultName', { name: newTableName.trim() });
@@ -223,6 +243,9 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
         return reject(t('actionQueries.collision'));
       onSaveDefinition({
         type: 'MAKE_TABLE', id: definition?.id ?? crypto.randomUUID(), name, sourceId, sourceType,
+        roleGrants: roles.length || definition?.roleGrants !== undefined
+          ? grants.filter(g => roles.some(role => role.id === g.roleId && role.name === g.roleName))
+          : undefined,
         targetName: existing?.name ?? newTableName.trim(), targetId: targetId || crypto.randomUUID(),
         mode, allowEmpty, directRun, backup, backupLimit, tempScope: isTemporary ? tempScope : undefined,
         parameterDefaults: Object.fromEntries(prompts(selectedSourceQuery ?? undefined).map(k => [k, defaults[k] ?? ''])),
@@ -360,6 +383,14 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
     onClose();
   };
 
+  if (!canEdit) return (
+    <div className="fixed inset-0 z-[300] grid place-items-center bg-black/50">
+      <div className="rounded bg-white p-5 text-slate-900">
+        <p role="alert">{t('actionQueries.denied')}</p>
+        <button className="mt-4 rounded border p-2" onClick={onClose}>{t('queries.common.close')}</button>
+      </div>
+    </div>
+  );
   return (
     <div className="fixed inset-0 bg-slate-900/60 z-[300] flex items-center justify-center animate-in fade-in duration-150 backdrop-blur-xs p-4">
       <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-3xl border border-slate-300 dark:border-slate-800 flex flex-col h-[650px] overflow-hidden text-slate-800 dark:text-slate-100">
@@ -509,6 +540,26 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                         </select>
                       </label>}
                     </div>
+                    {roles.length > 0 && <fieldset className="space-y-2 border-t pt-2">
+                      <legend className="font-semibold">{t('actionQueries.roles')}</legend>
+                      <p className="text-xs">{t('actionQueries.roleHint')}</p>
+                      <table className="w-full text-center text-xs">
+                        <thead><tr><th/><th>{t('actionQueries.run')}</th><th>{t('actionQueries.overwrite')}</th>
+                          <th>{t('actionQueries.manageBackups')}</th></tr></thead>
+                        <tbody>{roles.filter(role => !['admin', 'administrator'].includes(role.name.toLowerCase())).map(role => {
+                          const grant = grants.find(g => g.roleId === role.id && g.roleName === role.name);
+                          const labels = { execute: t('actionQueries.run'), overwrite: t('actionQueries.overwrite'), backups: t('actionQueries.manageBackups') };
+                          return <tr key={role.id} className="border-t">
+                            <th className="p-2 text-left" scope="row">{role.name}</th>
+                            {(['execute','overwrite','backups'] as const).map(right => <td key={right}>
+                              <input type="checkbox" aria-label={role.name + ' · ' + labels[right]}
+                                disabled={right !== 'execute' && !grant?.execute}
+                                checked={!!grant?.[right]} onChange={e => setPermission(role, right, e.target.checked)} />
+                            </td>)}
+                          </tr>;
+                        })}</tbody>
+                      </table>
+                    </fieldset>}
                     {prompts(selectedSourceQuery ?? undefined).map(key => <label key={key} className="block">
                       {t('actionQueries.param', { key })}
                       <input className="ml-2 rounded border bg-transparent p-1" value={defaults[key] ?? ''}

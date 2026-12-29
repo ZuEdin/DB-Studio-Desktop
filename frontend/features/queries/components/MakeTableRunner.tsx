@@ -9,6 +9,8 @@ import { modes, planMakeTable, prompts } from '../utils/makeTable';
 import { MakeTableWizard } from '../wizards/MakeTableWizard';
 import { getAuditLogs, logAuditTrail, type AuditLogEntry } from '../../../utils/auditTrail';
 import { QueryValidationError } from '../utils/actionText';
+import { makeTableAccess } from '../utils/makeTableAccess';
+import { useAuthStore } from '../../../stores/useAuthStore';
 
 type Props = { queryId: string; onSetView: (view: ViewType) => void };
 type Snapshot = ReturnType<typeof useProjectStore.getState>;
@@ -17,8 +19,10 @@ type Event = NonNullable<AuditLogEntry['makeTable']>;
 export default function MakeTableRunner({ queryId, onSetView }: Props) {
   const { t, i18n } = useTranslation();
   const project = useProjectStore();
+  const user = useAuthStore(s => s.user);
   const ui = useUIStore();
   const query = project.queries.find(q => q.id === queryId);
+  const access = query?.type === 'MAKE_TABLE' ? makeTableAccess(query, project.tables, project.queries, user) : null;
   const [editing, setEditing] = useState(false);
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<{ snapshot: Snapshot; plan: ReturnType<typeof planMakeTable> }>();
@@ -32,14 +36,22 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
   useEffect(() => {
     mounted.current = true;
     let active = true;
-    if (project.projectId) {
+    if (project.projectId && access?.backups) {
       listBackups(project.projectId, queryId).then(keys => {
         if (active) setBackups(keys);
       }).catch(() => { if (active) setError(new QueryValidationError('backupError')); });
     }
     return () => { active = false; mounted.current = false; };
-  }, [project.projectId, queryId, revision]);
-  if (query?.type !== 'MAKE_TABLE') return <p>{t('actionQueries.missing')}</p>;
+  }, [project.projectId, queryId, revision, access?.backups]);
+  useEffect(() => {
+    setPreview(undefined);
+    setEditing(false);
+    setInputs({});
+    setResult(undefined);
+    setError(undefined);
+  }, [user, project.projectId, queryId]);
+  if (query?.type !== 'MAKE_TABLE' || !access) return <p>{t('actionQueries.missing')}</p>;
+  if (!access.execute) return <p role="alert" className="p-6">{t('actionQueries.denied')}</p>;
   const history = logs.filter(log => log.makeTable?.projectId === project.projectId && log.recordId === queryId);
   const record = (status: Event['status'], options: Pick<Event, 'reason' | 'before' | 'after' | 'backup'> = {}, definition = query) => {
     if (!project.projectId) return;
@@ -47,7 +59,7 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
       status === 'done' ? t('actionQueries.done', { name: definition.targetName, n: options.after }) : t('actionQueries.' + status)];
     if (options.reason) details.push(t('actionQueries.' + options.reason));
     logAuditTrail({
-      action: 'EXECUTE_QUERY', user: 'DB Studio', tableName: definition.targetName, recordId: definition.id,
+      action: 'EXECUTE_QUERY', user: user?.isAuthenticated ? user.id : 'DB Studio', tableName: definition.targetName, recordId: definition.id,
       makeTable: { projectId: project.projectId, mode: definition.mode, status, ...options },
       details: details.join(' · ')
     });
@@ -61,7 +73,7 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
   const prepare = () => {
     reset();
     try {
-      const prepared = planMakeTable(query, project, project.executeQuery, parameters);
+      const prepared = planMakeTable(query, project, project.executeQuery, parameters, user);
       setPreview({ snapshot: project, plan: prepared });
       return prepared;
     } catch (e) {
@@ -71,7 +83,13 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
     }
   };
   const target = project.tables.find(t => t.id === query.targetId);
-  const valid = () => {
+  const valid = (right: 'execute' | 'backups' | 'restore' | 'manage' = 'execute') => {
+    const currentUser = useAuthStore.getState().user;
+    if (currentUser !== user || !makeTableAccess(query, project.tables, project.queries, currentUser)[right]) {
+      setError(new QueryValidationError('denied'));
+      record('blocked', { reason: 'denied' });
+      return false;
+    }
     if (!mounted.current || useProjectStore.getState() !== project) {
       setError(new QueryValidationError('stale'));
       record('blocked', { reason: 'stale' });
@@ -114,6 +132,7 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
         restore ? t('actionQueries.warning') : ''].join(' · '),
       onCancel: () => record('cancelled'),
       onConfirm: () => withStorage(async () => {
+        if (!valid(restore ? 'restore' : 'backups')) return;
         reset();
         if (key[0] !== project.projectId || key[1] !== queryId) throw new QueryValidationError('invalid');
         if (!restore) {
@@ -122,7 +141,7 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
           return;
         }
         const saved = await readBackup(key);
-        if (!valid()) return;
+        if (!valid('restore')) return;
         if (!target?.data || !saved?.data || saved.id !== target.id || saved.createdByQueryId !== target.createdByQueryId ||
             saved.fields.length !== target.fields.length || saved.fields.some((f, index) => {
               const cur = target.fields[index];
@@ -157,9 +176,9 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
     <section className="mx-auto max-w-4xl space-y-5 rounded-xl border border-slate-300 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
       <header className="flex items-center justify-between gap-4">
         <h2 className="flex items-center gap-2 text-lg font-bold"><TableProperties size={20}/>{query.name}</h2>
-        <button className="flex items-center gap-2 rounded border px-3 py-2" onClick={() => { reset(); setEditing(true); }}>
+        {access.manage && <button className="flex items-center gap-2 rounded border px-3 py-2" onClick={() => { reset(); setEditing(true); }}>
           <Pencil size={14}/> {t('actionQueries.edit')}
-        </button>
+        </button>}
       </header>
       <div className="rounded bg-teal-50 p-4 dark:bg-teal-950">
         <p className="font-semibold">{source?.name ?? t('actionQueries.source')} → {query.targetName}</p>
@@ -192,11 +211,11 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
           </tr>)}</tbody>
         </table>
       </div>}
-      {backups.length > 0 && <details className="border-t pt-3 text-sm">
+      {access.backups && backups.length > 0 && <details className="border-t pt-3 text-sm">
         <summary className="cursor-pointer font-semibold">{t('actionQueries.backups')} ({backups.length})</summary>
         {backups.map(key => <div key={key[3]} className="mt-2 flex flex-wrap items-center gap-3">
           <span className="flex-1">{new Date(key[2]).toLocaleString(i18n.resolvedLanguage)} · {key[4]} · {key[5]} {t('actionQueries.rows')}</span>
-          <button className="rounded border px-3 py-1" disabled={busy || !target} onClick={() => manage(key, true)}>{t('actionQueries.restore')}</button>
+          <button className="rounded border px-3 py-1" disabled={busy || !target || !access.restore} onClick={() => manage(key, true)}>{t('actionQueries.restore')}</button>
           <button className="rounded border px-3 py-1 text-red-600" disabled={busy} onClick={() => manage(key, false)}>{t('actionQueries.remove')}</button>
         </div>)}
       </details>}
@@ -217,9 +236,10 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
         </ol>
       </details>}
     </section>
-    {editing && <MakeTableWizard definition={query} tables={project.tables}
+    {editing && access.manage && <MakeTableWizard definition={query} tables={project.tables}
       queries={project.queries.filter(q => 'columns' in q)}
       onClose={() => setEditing(false)} onSaveDefinition={next => {
+        if (!valid('manage')) return;
         project.setQueries(project.queries.map(q => q.id === next.id ? next : q));
         ui.setActiveObject(next);
         record('changed', {}, next);

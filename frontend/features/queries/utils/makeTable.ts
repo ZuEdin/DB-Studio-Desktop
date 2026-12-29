@@ -1,4 +1,6 @@
 import { QueryValidationError } from './actionText';
+import { makeTableAccess } from './makeTableAccess';
+import type { User } from '../../../types';
 import type { MakeTableQuery, ProjectData, Query, Table } from '../../../types';
 import { extractQueryParameters } from './queryExecution';
 
@@ -22,8 +24,12 @@ function references(value: unknown, id: string): boolean {
 
 export function planMakeTable(q: MakeTableQuery, project: ProjectData,
   execute: (source: Query, context: Record<string, unknown>) => Record<string, unknown>[],
-  parameters: Record<string, string> = {}) {
+  parameters: Record<string, string> = {}, user: User | null = null) {
   const { tables, queries, relationships } = project;
+  const saved = queries.find(other => other.id === q.id);
+  if (!makeTableAccess(q, tables, queries, user).execute ||
+      (saved?.type === 'MAKE_TABLE' && !makeTableAccess(saved, tables, queries, user).execute))
+    throw new QueryValidationError('denied');
   const target = tables.find(t => t.id === q.targetId);
   const name = q.targetName.trim();
   if (!q.id || !q.targetId || !name || !q.projection.length || !Object.hasOwn(modes, q.mode))

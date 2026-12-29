@@ -90,6 +90,53 @@ test('Gespeicherte Tabellenerstellung mit Vorschau, Bestätigung und Moduswechse
   await expect(history).toContainText('2 → 2 Datensätze');
 });
 
+test('Rollen für die gespeicherte Tabellenerstellung und Benutzerwechsel', async ({ page }) => {
+  // Use isolated Vite fixtures instead of real login credentials or a live project.
+  await page.evaluate(async () => {
+    const path = '/stores/useProjectStore.ts';
+    const { useProjectStore } = await import(path);
+    const store = useProjectStore.getState();
+    store.setTables([...store.tables, { id: 'sys_roles', name: 'sys_roles', fields: [],
+      data: [{ Id: 1, Name: 'Administrator' }, { Id: 2, Name: 'Manager' }] }]);
+  });
+  const signIn = (role: 'manager' | 'admin' | 'user') => page.evaluate(async role => {
+    const path = '/stores/useAuthStore.ts';
+    const { useAuthStore } = await import(path);
+    useAuthStore.setState({ user: { id: role, name: role, email: '', isAuthenticated: true, role, roles: [role] } });
+  }, role);
+  await signIn('admin');
+  const ribbon = page.locator('nav.app-ribbon');
+  await ribbon.getByText('Aktionsabfragen', { exact: true }).click();
+  await ribbon.getByText('Tabellenerstellungsabfrage', { exact: true }).click();
+  await page.getByLabel('Als wiederverwendbare Abfrage speichern').check();
+  await page.getByLabel('Abfragename', { exact: true }).fill('Rollenprüfung');
+  await page.locator('input[value^="TabellenExport_"]').fill('Rollenziel');
+  const overwrite = page.getByLabel('Manager · Ersetzen / neu erstellen');
+  await expect(overwrite).toBeDisabled();
+  await page.getByLabel('Manager · Abfrage ausführen').check();
+  await expect(overwrite).toBeEnabled();
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await page.getByRole('button', { name: 'Abfrage Speichern', exact: true }).click();
+  const preview = page.getByRole('button', { name: 'Vorschau erstellen', exact: true });
+  await expect(preview).toBeVisible();
+  await signIn('manager');
+  await expect(page.getByRole('button', { name: 'Bearbeiten', exact: true })).toHaveCount(0);
+  await preview.click();
+  await page.getByRole('button', { name: 'Abfrage ausführen', exact: true }).click();
+  await signIn('user');
+  await page.getByRole('button', { name: 'Jetzt ausführen', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Keine Berechtigung');
+  await expect(page.locator('aside.app-sidebar')).not.toContainText('Rollenziel');
+  await signIn('manager');
+  await preview.click();
+  await page.getByRole('button', { name: 'Abfrage ausführen', exact: true }).click();
+  await page.getByRole('button', { name: 'Jetzt ausführen', exact: true }).click();
+  await expect(page.locator('aside.app-sidebar')).toContainText('Rollenziel');
+  await expect(preview).toHaveCount(0);
+  await signIn('admin');
+  await expect(preview).toBeVisible();
+});
+
 test('Diagramm anlegen und speichern', async ({ page }) => {
   await page.locator('nav.app-ribbon').getByText('Diagramm', { exact: true }).click();
   await page.locator('input[value="Diagramm"]').fill('Umsatztest');

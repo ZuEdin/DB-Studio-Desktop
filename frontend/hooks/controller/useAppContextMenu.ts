@@ -2,6 +2,9 @@ import i18n from 'i18next';
 import { Table, Query, Form, Report, Chart, Workflow, ViewType } from '../../types/index';
 import type { ContextMenuActionType } from '../../components/ItemContextMenu';
 import { exportProjectObjectWithProgress } from '../../services/objectExportService';
+import { useAuthStore } from '../../stores/useAuthStore';
+import { useProjectStore } from '../../stores/useProjectStore';
+import { canManageDefinition } from '../../features/queries/utils/makeTableAccess';
 
 interface UseAppContextMenuParams {
   store: any;
@@ -24,6 +27,15 @@ export const useAppContextMenu = ({
     if (!ui.itemContextMenu) return;
     const { type, id } = ui.itemContextMenu;
     ui.setItemContextMenu(null);
+    const canChangeQuery = () => {
+      if (type !== 'query') return true;
+      const current = useProjectStore.getState();
+      const query = current.queries.find(q => q.id === id);
+      if (query?.type !== 'MAKE_TABLE' || canManageDefinition(current.tables, useAuthStore.getState().user, query)) return true;
+      ui.addToast(i18n.t('actionQueries.denied'), 'error');
+      return false;
+    };
+    if (action !== 'view' && action !== 'view_data' && !canChangeQuery()) return;
 
     if (action === 'delete') {
       let objectName = 'Unbekannt';
@@ -55,6 +67,7 @@ export const useAppContextMenu = ({
         title: type === 'table' ? i18n.t('dialogText.confirm.deleteTable') : i18n.t('dialogText.confirm.deleteObject'),
         message,
         onConfirm: () => {
+          if (!canChangeQuery()) return;
           if (type === 'table') {
             store.setTables(store.tables.filter((t: Table) => t.id !== id));
             store.setRelationships(
@@ -124,6 +137,7 @@ export const useAppContextMenu = ({
         label: i18n.t('fileOptions.newName'),
         initialValue: currentName,
         onConfirm: (newName: string) => {
+          if (!canChangeQuery()) return;
           const nameClean = newName.trim();
           if (!nameClean) {
             ui.addToast('Name darf nicht leer sein.', 'error');

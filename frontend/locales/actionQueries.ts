@@ -1,5 +1,10 @@
 export const actionQueries = {
   "de": {
+    "roles": "Rollen und Rechte",
+    "overwrite": "Ersetzen / neu erstellen",
+    "manageBackups": "Sicherungen verwalten",
+    "denied": "Keine Berechtigung für diese Aktion.",
+    "roleHint": "Nur Administratoren dürfen diese Abfrage bearbeiten. Tabellenrechte gelten zusätzlich.",
     "save": "Als wiederverwendbare Abfrage speichern",
     "name": "Abfragename",
     "target": "Zieltabelle",
@@ -64,6 +69,11 @@ export const actionQueries = {
     "keep": "Maximale Anzahl pro Abfrage"
   },
   "en": {
+    "roles": "Roles and permissions",
+    "overwrite": "Replace / recreate",
+    "manageBackups": "Manage backups",
+    "denied": "You do not have permission for this action.",
+    "roleHint": "Only administrators can edit this query. Table permissions also apply.",
     "save": "Save as a reusable query",
     "name": "Query name",
     "target": "Target table",
@@ -128,6 +138,11 @@ export const actionQueries = {
     "keep": "Maximum per query"
   },
   "fr": {
+    "roles": "Rôles et autorisations",
+    "overwrite": "Remplacer / recréer",
+    "manageBackups": "Gérer les sauvegardes",
+    "denied": "Vous ne pouvez pas effectuer cette action.",
+    "roleHint": "Seuls les administrateurs peuvent modifier cette requête. Les droits sur les tables s’appliquent aussi.",
     "save": "Enregistrer comme requête réutilisable",
     "name": "Nom de la requête",
     "target": "Table cible",
@@ -192,6 +207,11 @@ export const actionQueries = {
     "keep": "Maximum par requête"
   },
   "it": {
+    "roles": "Ruoli e autorizzazioni",
+    "overwrite": "Sostituisci / ricrea",
+    "manageBackups": "Gestisci backup",
+    "denied": "Non hai il permesso per questa azione.",
+    "roleHint": "Solo gli amministratori possono modificare la query. Si applicano anche i permessi delle tabelle.",
     "save": "Salva come query riutilizzabile",
     "name": "Nome query",
     "target": "Tabella di destinazione",
@@ -256,6 +276,11 @@ export const actionQueries = {
     "keep": "Massimo per query"
   },
   "bs": {
+    "roles": "Uloge i prava",
+    "overwrite": "Zamijeni / ponovo kreiraj",
+    "manageBackups": "Upravljanje kopijama",
+    "denied": "Nemate dozvolu za ovu radnju.",
+    "roleHint": "Samo administratori mogu uređivati upit. Važe i prava na tabelama.",
     "save": "Sačuvaj kao upit za ponovnu upotrebu",
     "name": "Naziv upita",
     "target": "Ciljna tabela",
@@ -320,6 +345,11 @@ export const actionQueries = {
     "keep": "Maksimalno po upitu"
   },
   "no": {
+    "roles": "Roller og rettigheter",
+    "overwrite": "Erstatt / opprett på nytt",
+    "manageBackups": "Administrer sikkerhetskopier",
+    "denied": "Du har ikke tilgang til denne handlingen.",
+    "roleHint": "Bare administratorer kan redigere spørringen. Tabellrettigheter gjelder også.",
     "save": "Lagre som gjenbrukbar spørring",
     "name": "Spørringsnavn",
     "target": "Måltabell",
@@ -384,6 +414,11 @@ export const actionQueries = {
     "keep": "Maksimalt per spørring"
   },
   "es": {
+    "roles": "Roles y permisos",
+    "overwrite": "Reemplazar / volver a crear",
+    "manageBackups": "Gestionar copias",
+    "denied": "No tienes permiso para esta acción.",
+    "roleHint": "Solo los administradores pueden editar esta consulta. También se aplican los permisos de las tablas.",
     "save": "Guardar como consulta reutilizable",
     "name": "Nombre de la consulta",
     "target": "Tabla de destino",
@@ -448,6 +483,11 @@ export const actionQueries = {
     "keep": "Máximo por consulta"
   },
   "nl": {
+    "roles": "Rollen en rechten",
+    "overwrite": "Vervangen / opnieuw maken",
+    "manageBackups": "Back-ups beheren",
+    "denied": "Geen toestemming voor deze actie.",
+    "roleHint": "Alleen beheerders mogen deze query bewerken. Tabelrechten gelden ook.",
     "save": "Opslaan als herbruikbare query",
     "name": "Querynaam",
     "target": "Doeltabel",
@@ -512,6 +552,11 @@ export const actionQueries = {
     "keep": "Maximum per query"
   },
   "pl": {
+    "roles": "Role i uprawnienia",
+    "overwrite": "Zastąp / utwórz ponownie",
+    "manageBackups": "Zarządzaj kopiami",
+    "denied": "Brak uprawnień do tej operacji.",
+    "roleHint": "Tylko administratorzy mogą edytować zapytanie. Obowiązują też uprawnienia do tabel.",
     "save": "Zapisz jako zapytanie wielokrotnego użytku",
     "name": "Nazwa zapytania",
     "target": "Tabela docelowa",
@@ -576,6 +621,11 @@ export const actionQueries = {
     "keep": "Limit na zapytanie"
   },
   "pt": {
+    "roles": "Funções e permissões",
+    "overwrite": "Substituir / recriar",
+    "manageBackups": "Gerir cópias",
+    "denied": "Não tem permissão para esta ação.",
+    "roleHint": "Só os administradores podem editar a consulta. As permissões das tabelas também se aplicam.",
     "save": "Guardar como consulta reutilizável",
     "name": "Nome da consulta",
     "target": "Tabela de destino",
@@ -640,6 +690,11 @@ export const actionQueries = {
     "keep": "Máximo por consulta"
   },
   "sv": {
+    "roles": "Roller och behörigheter",
+    "overwrite": "Ersätt / återskapa",
+    "manageBackups": "Hantera säkerhetskopior",
+    "denied": "Du saknar behörighet för åtgärden.",
+    "roleHint": "Bara administratörer får redigera frågan. Tabellbehörigheter gäller också.",
     "save": "Spara som återanvändbar fråga",
     "name": "Frågenamn",
     "target": "Måltabell",
@@ -704,6 +759,11 @@ export const actionQueries = {
     "keep": "Maximalt per fråga"
   },
   "da": {
+    "roles": "Roller og rettigheder",
+    "overwrite": "Erstat / genopret",
+    "manageBackups": "Administrer sikkerhedskopier",
+    "denied": "Du har ikke adgang til denne handling.",
+    "roleHint": "Kun administratorer kan redigere forespørgslen. Tabelrettigheder gælder også.",
     "save": "Gem som genanvendelig forespørgsel",
     "name": "Forespørgselsnavn",
     "target": "Måltabel",
@@ -768,6 +828,11 @@ export const actionQueries = {
     "keep": "Maksimum pr. forespørgsel"
   },
   "cs": {
+    "roles": "Role a oprávnění",
+    "overwrite": "Nahradit / znovu vytvořit",
+    "manageBackups": "Správa záloh",
+    "denied": "K této akci nemáte oprávnění.",
+    "roleHint": "Dotaz mohou upravovat jen správci. Platí také oprávnění k tabulkám.",
     "save": "Uložit jako opakovaně použitelný dotaz",
     "name": "Název dotazu",
     "target": "Cílová tabulka",
@@ -832,6 +897,11 @@ export const actionQueries = {
     "keep": "Maximum na dotaz"
   },
   "tr": {
+    "roles": "Roller ve izinler",
+    "overwrite": "Değiştir / yeniden oluştur",
+    "manageBackups": "Yedekleri yönet",
+    "denied": "Bu işlem için izniniz yok.",
+    "roleHint": "Sorguyu yalnızca yöneticiler düzenleyebilir. Tablo izinleri de geçerlidir.",
     "save": "Yeniden kullanılabilir sorgu olarak kaydet",
     "name": "Sorgu adı",
     "target": "Hedef tablo",
@@ -896,6 +966,11 @@ export const actionQueries = {
     "keep": "Sorgu başına üst sınır"
   },
   "ja": {
+    "roles": "ロールと権限",
+    "overwrite": "置換・再作成",
+    "manageBackups": "バックアップ管理",
+    "denied": "この操作を行う権限がありません。",
+    "roleHint": "クエリの編集は管理者のみ可能です。テーブルの権限も適用されます。",
     "save": "再利用できるクエリとして保存",
     "name": "クエリ名",
     "target": "出力先テーブル",
@@ -960,6 +1035,11 @@ export const actionQueries = {
     "keep": "クエリごとの上限"
   },
   "ko": {
+    "roles": "역할 및 권한",
+    "overwrite": "교체 / 다시 만들기",
+    "manageBackups": "백업 관리",
+    "denied": "이 작업에 대한 권한이 없습니다.",
+    "roleHint": "관리자만 쿼리를 편집할 수 있습니다. 테이블 권한도 적용됩니다.",
     "save": "재사용 가능한 쿼리로 저장",
     "name": "쿼리 이름",
     "target": "대상 테이블",
@@ -1024,6 +1104,11 @@ export const actionQueries = {
     "keep": "쿼리당 최대 개수"
   },
   "zh-CN": {
+    "roles": "角色和权限",
+    "overwrite": "替换或重建",
+    "manageBackups": "管理备份",
+    "denied": "无权执行此操作。",
+    "roleHint": "只有管理员可以编辑此查询。表权限同样适用。",
     "save": "保存为可重复使用的查询",
     "name": "查询名称",
     "target": "目标表",
@@ -1088,6 +1173,11 @@ export const actionQueries = {
     "keep": "每个查询的备份上限"
   },
   "uk": {
+    "roles": "Ролі та дозволи",
+    "overwrite": "Замінити / створити знову",
+    "manageBackups": "Керувати копіями",
+    "denied": "Ви не маєте дозволу на цю дію.",
+    "roleHint": "Лише адміністратори можуть редагувати запит. Дозволи таблиць також діють.",
     "save": "Зберегти як багаторазовий запит",
     "name": "Назва запиту",
     "target": "Цільова таблиця",

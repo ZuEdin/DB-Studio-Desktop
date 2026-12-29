@@ -97,7 +97,16 @@ export interface DeleteQuery {
 
 export type ActionQuery = InsertQuery | UpdateQuery | DeleteQuery;
 
+export interface MakeTableGrant {
+  roleId: string;
+  roleName: string;
+  execute: boolean;
+  overwrite: boolean;
+  backups: boolean;
+}
+
 export interface MakeTableQuery {
+  roleGrants?: MakeTableGrant[];
   id: string;
   type: 'MAKE_TABLE';
   name: string;
