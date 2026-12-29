@@ -138,7 +138,7 @@ export function useGlobalShortcuts({
         const newId = crypto.randomUUID();
         const name = `${activeObject.name}_Kopie`;
         if (type === 'table') {
-          store.setTables([...store.tables, { ...(activeObject as Table), id: newId, name }]);
+          store.setTables([...store.tables, { ...(activeObject as Table), id: newId, name, createdByQueryId: undefined }]);
         } else if (type === 'query') {
           store.setQueries([...store.queries, { ...(activeObject as Query), id: newId, name }]);
         } else if (type === 'form') {

@@ -4,6 +4,7 @@ import { ViewType, Table, Query, Report, Form, Relationship, SelectQuery, Backen
 import { PluginPanelView } from './plugins/PluginPanelView';
 import { areFieldTypesCompatibleForRelationship, formatIncompatibleRelationshipModal } from '../utils/relationshipValidation';
 import { useUIStore } from '../stores/useUIStore';
+const MakeTableRunner = React.lazy(() => import('../features/queries/components/MakeTableRunner'));
 import {
   WelcomeView,
   AppInfoView,
@@ -171,6 +172,10 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
   };
 
   const renderView = () => {
+    if ((currentView.type === 'query_results' || currentView.type === 'query_designer') &&
+        activeObject && 'type' in activeObject && activeObject.type === 'MAKE_TABLE') {
+      return <MakeTableRunner key={activeObject.id} queryId={activeObject.id} onSetView={onSetView} />;
+    }
     if ((currentView.type === 'query_results' || currentView.type === 'query_designer') &&
         activeObject && 'targetTableId' in activeObject) {
       return <QueryDesignerView key={activeObject.id} query={activeObject as Query}

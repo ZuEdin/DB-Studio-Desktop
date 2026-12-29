@@ -82,7 +82,7 @@ export const useAppContextMenu = ({
       const newId = crypto.randomUUID();
       if (type === 'table') {
         const obj = store.tables.find((t: Table) => t.id === id);
-        if (obj) store.setTables([...store.tables, { ...obj, id: newId, name: `${obj.name}_Kopie` }]);
+        if (obj) store.setTables([...store.tables, { ...obj, id: newId, name: `${obj.name}_Kopie`, createdByQueryId: undefined }]);
       }
       if (type === 'query') {
         const obj = store.queries.find((t: Query) => t.id === id);

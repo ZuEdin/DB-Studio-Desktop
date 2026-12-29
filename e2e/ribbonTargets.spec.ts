@@ -30,6 +30,51 @@ test('Tabellenerstellungsabfrage erstellt eine Kopie', async ({ page }) => {
   await expect(page.getByText(/Erfolgreich ausgeführt: 2 Datensätze/)).toBeVisible();
 });
 
+test('Gespeicherte Tabellenerstellung mit Vorschau, Bestätigung und Moduswechsel', async ({ page }) => {
+  const ribbon = page.locator('nav.app-ribbon');
+  await ribbon.getByText('Aktionsabfragen', { exact: true }).click();
+  await ribbon.getByText('Tabellenerstellungsabfrage', { exact: true }).click();
+  await page.getByLabel('Als wiederverwendbare Abfrage speichern').check();
+  await page.getByLabel('Abfragename', { exact: true }).fill('Monatskopie');
+  await page.locator('input[value^="TabellenExport_"]').fill('Monatsdaten');
+  const save = async () => {
+    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+    await page.getByRole('button', { name: 'Abfrage Speichern', exact: true }).click();
+  };
+  await save();
+  const sidebar = page.locator('aside.app-sidebar');
+  await expect(sidebar).toContainText('Monatskopie');
+  await expect(sidebar).not.toContainText('Monatsdaten');
+  const preview = page.getByRole('button', { name: 'Vorschau erstellen', exact: true });
+  const run = page.getByRole('button', { name: 'Abfrage ausführen', exact: true });
+  await expect(run).toBeDisabled();
+  await preview.click();
+  await expect(page.getByRole('cell', { name: 'Beispieldatensatz 2' })).toBeVisible();
+  await run.click();
+  await page.getByRole('button', { name: 'Jetzt ausführen', exact: true }).click();
+  await expect(sidebar).toContainText('Monatsdaten');
+  await page.getByRole('button', { name: 'Zieltabelle öffnen' }).click();
+  await sidebar.getByText('Monatskopie', { exact: true }).click();
+  await preview.click();
+  await expect(page.getByText('Bisher 2 · Quelle 2 · Danach 2 Datensätze')).toBeVisible();
+  await page.getByRole('button', { name: 'Bearbeiten', exact: true }).last().click();
+  await page.getByLabel('Bei bestehendem Ziel').selectOption('create');
+  await save();
+  await preview.click();
+  await expect(page.getByText('Die Zieltabelle existiert bereits.')).toBeVisible();
+  await expect(run).toBeDisabled();
+  await page.getByRole('button', { name: 'Bearbeiten', exact: true }).last().click();
+  await page.getByLabel('Bei bestehendem Ziel').selectOption('replace');
+  await page.getByLabel('Direktausführung nach Bestätigung erlauben').check();
+  await save();
+  await run.click();
+  await page.getByRole('button', { name: 'Abbrechen', exact: true }).last().click();
+  await expect(page.getByText('Monatsdaten enthält jetzt 2 Datensätze.')).toHaveCount(0);
+  await run.click();
+  await page.getByRole('button', { name: 'Jetzt ausführen', exact: true }).click();
+  await expect(page.getByText('Monatsdaten enthält jetzt 2 Datensätze.')).toBeVisible();
+});
+
 test('Diagramm anlegen und speichern', async ({ page }) => {
   await page.locator('nav.app-ribbon').getByText('Diagramm', { exact: true }).click();
   await page.locator('input[value="Diagramm"]').fill('Umsatztest');

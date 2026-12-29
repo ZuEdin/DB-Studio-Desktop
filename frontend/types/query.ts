@@ -97,5 +97,21 @@ export interface DeleteQuery {
 
 export type ActionQuery = InsertQuery | UpdateQuery | DeleteQuery;
 
-export type Query = SelectQuery | CrosstabQuery | ActionQuery;
+export interface MakeTableQuery {
+  id: string;
+  type: 'MAKE_TABLE';
+  name: string;
+  sourceType: 'table' | 'query';
+  sourceId: string;
+  targetId: string;
+  targetName: string;
+  mode: 'create' | 'append' | 'replace' | 'recreate';
+  projection: { name: string; type: import('./database').FieldType; primary: boolean }[];
+  tempScope?: 'session' | 'transaction' | 'global';
+  allowEmpty?: boolean;
+  directRun?: boolean;
+  parameterDefaults?: Record<string, string>;
+}
+
+export type Query = SelectQuery | CrosstabQuery | ActionQuery | MakeTableQuery;
 

@@ -4,8 +4,12 @@ import { Table, Query, Field } from '../../../types/index';
 import { X, TableProperties, CheckCircle2, AlertCircle, ArrowRight, Key, Clock, Database, Sparkles, Code } from 'lucide-react';
 import { useProjectStore } from '../../../stores/useProjectStore';
 import { useUIStore } from '../../../stores/useUIStore';
+import type { MakeTableQuery } from '../../../types';
+import { modes, prompts } from '../utils/makeTable';
 
 interface MakeTableWizardProps {
+  definition?: MakeTableQuery;
+  onSaveDefinition?: (definition: MakeTableQuery) => void;
   tables: Table[];
   queries: Query[];
   onClose: () => void;
@@ -20,6 +24,8 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   onClose,
   initialSourceId,
   onOpenTable,
+  definition,
+  onSaveDefinition,
   initialSourceType
 }) => {
   const { t } = useTranslation();
@@ -27,19 +33,28 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   const ui = useUIStore();
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [isTemporary, setIsTemporary] = useState(false);
-  const [tempScope, setTempScope] = useState<'session' | 'transaction' | 'global'>('session');
+  const [isTemporary, setIsTemporary] = useState(!!definition?.tempScope);
+  const [tempScope, setTempScope] = useState<'session' | 'transaction' | 'global'>(definition?.tempScope ?? 'session');
+  const [saveDefinition, setSaveDefinition] = useState(!!definition);
+  const [queryName, setQueryName] = useState(definition?.name ?? '');
+  const [targetId, setTargetId] = useState(definition?.targetId ?? '');
+  const [mode, setMode] = useState<MakeTableQuery['mode']>(definition?.mode ?? 'recreate');
+  const [defaults, setDefaults] = useState(definition?.parameterDefaults ?? {});
+  const [allowEmpty, setAllowEmpty] = useState(definition?.allowEmpty ?? false);
+  const [directRun, setDirectRun] = useState(definition?.directRun ?? false);
+  const existing = tables.find(t => t.id === targetId);
   
   const defaultName = isTemporary 
     ? t('queries_ex.make_table_wizard.default_temp_prefix') + Math.floor(Math.random() * 1000)
     : t('queries_ex.make_table_wizard.default_perm_prefix') + new Date().toISOString().slice(0, 10).replace(/-/g, '');
 
-  const [newTableName, setNewTableName] = useState(defaultName);
+  const [newTableName, setNewTableName] = useState(definition?.targetName ?? defaultName);
   const [sourceType, setSourceType] = useState<'table' | 'query'>(
-    initialSourceType === 'table' && tables.length ? 'table' : queries.length ? 'query' : 'table'
+    definition?.sourceType ?? (initialSourceType === 'table' && tables.length ? 'table' : queries.length ? 'query' : 'table')
   );
   const [sourceId, setSourceId] = useState(
     () => {
+      if (definition) return definition.sourceId;
       const sources = sourceType === 'query' ? queries : tables;
       return sources.find(source => source.id === initialSourceId)?.id ?? sources[0]?.id ?? '';
     }
@@ -153,12 +168,11 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   }, [selectedSourceTable, selectedSourceQuery, tables, store]);
 
   React.useEffect(() => {
-    if (availableFields.length > 0) {
-      const names = availableFields.map(f => f.name);
-      setSelectedFieldNames(names);
-      setPrimaryKeyFieldName(names[0] || '');
-    }
-  }, [sourceId, sourceType, availableFields]);
+    const saved = definition?.sourceId === sourceId ? definition.projection : undefined;
+    const names = availableFields.map(f => f.name);
+    setSelectedFieldNames(saved ? saved.map(f => f.name).filter(name => names.includes(name)) : names);
+    setPrimaryKeyFieldName(saved ? saved.find(f => f.primary)?.name ?? '' : names[0] || '');
+  }, [sourceId, sourceType, definition]);
 
   const handleToggleTemp = (temp: boolean) => {
     setIsTemporary(temp);
@@ -194,6 +208,28 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
 
   const handleExecute = () => {
     if (!newTableName.trim()) return;
+    if (saveDefinition && onSaveDefinition) {
+      const name = queryName.trim() || 'Erstelle ' + newTableName.trim();
+      const reject = (message: string) => ui.addToast(message, 'error');
+      if (store.queries.some(q => q.id !== definition?.id && q.name.toLowerCase() === name.toLowerCase()))
+        return reject('Dieser Abfragename ist bereits vergeben.');
+      if (!selectedSourceTable && !selectedSourceQuery) return reject('Datenquelle fehlt.');
+      if (existing && sourceId === existing.id) return reject('Quelle und Ziel müssen verschieden sein.');
+      if (existing && mode === 'recreate' && (!definition || existing.createdByQueryId !== definition.id))
+        return reject('Diese Abfrage darf nur selbst erstellte Tabellen neu erstellen.');
+      if (tables.some(t => t.id !== targetId && t.name.toLowerCase() === newTableName.trim().toLowerCase()))
+        return reject('Bitte die vorhandene Zieltabelle ausdrücklich auswählen.');
+      onSaveDefinition({
+        type: 'MAKE_TABLE', id: definition?.id ?? crypto.randomUUID(), name, sourceId, sourceType,
+        targetName: existing?.name ?? newTableName.trim(), targetId: targetId || crypto.randomUUID(),
+        mode, allowEmpty, directRun, tempScope: isTemporary ? tempScope : undefined,
+        parameterDefaults: Object.fromEntries(prompts(selectedSourceQuery ?? undefined).map(k => [k, defaults[k] ?? ''])),
+        projection: availableFields.filter(f => selectedFieldNames.includes(f.name))
+          .map(f => ({ name: f.name, type: f.type, primary: f.name === primaryKeyFieldName }))
+      });
+      onClose();
+      return;
+    }
 
     let sourceRows: Record<string, any>[] = [];
     if (selectedSourceTable) {
@@ -420,6 +456,52 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               </div>
 
               {/* Table Name */}
+              {onSaveDefinition && (
+                <section className="space-y-3 rounded-lg border border-teal-500/40 p-3 text-sm">
+                  <label className="flex items-center gap-2 font-semibold">
+                    <input type="checkbox" checked={saveDefinition} disabled={!!definition}
+                      onChange={e => setSaveDefinition(e.target.checked)} />
+                    Als wiederverwendbare Abfrage speichern
+                  </label>
+                  {saveDefinition && <>
+                    <label className="block">Abfragename
+                      <input className="mt-1 w-full rounded border bg-transparent p-2" value={queryName}
+                        placeholder={'Erstelle ' + newTableName} onChange={e => setQueryName(e.target.value)} />
+                    </label>
+                    <label className="block">Zieltabelle
+                      <select className="mt-1 w-full rounded border p-2 dark:bg-slate-800" value={existing?.id ?? ''}
+                        onChange={e => {
+                          const target = tables.find(t => t.id === e.target.value);
+                          setTargetId(e.target.value);
+                          setNewTableName(target?.name ?? defaultName);
+                        }}>
+                        <option value="">Neue Tabelle</option>
+                        {tables.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </select>
+                    </label>
+                    <label className="block">Bei bestehendem Ziel
+                      <select className="mt-1 w-full rounded border p-2 dark:bg-slate-800" value={mode}
+                        onChange={e => setMode(e.target.value as MakeTableQuery['mode'])}>
+                        {Object.entries(modes).map(([id, title]) => <option value={id} key={id}>{title}</option>)}
+                      </select>
+                    </label>
+                    {(mode === 'replace' || mode === 'recreate') && <label className="flex gap-2">
+                      <input type="checkbox" checked={allowEmpty} onChange={e => setAllowEmpty(e.target.checked)} />
+                      Ziel auch bei null Treffern leeren
+                    </label>}
+                    <label className="flex gap-2">
+                      <input type="checkbox" checked={directRun} onChange={e => setDirectRun(e.target.checked)} />
+                      Direktausführung nach Bestätigung erlauben
+                    </label>
+                    {prompts(selectedSourceQuery ?? undefined).map(key => <label key={key} className="block">
+                      Vorgabe für {key}
+                      <input className="ml-2 rounded border bg-transparent p-1" value={defaults[key] ?? ''}
+                        onChange={e => setDefaults({ ...defaults, [key]: e.target.value })} />
+                    </label>)}
+                  </>}
+                </section>
+              )}
+              {!(saveDefinition && existing) && (
               <div>
                 <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
                   {isTemporary ? t('queries_ex.make_table_wizard.new_table_name_temp') : t('queries_ex.make_table_wizard.new_table_name_perm')}
@@ -439,6 +521,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                   )}
                 </div>
               </div>
+              )}
 
               {/* Source Type & Source Object */}
               <div className="grid grid-cols-2 gap-4">
@@ -472,12 +555,12 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               </div>
 
               {/* SQL Statement Preview Box */}
-              <div className="bg-slate-900 text-slate-200 p-3 rounded-lg font-mono text-xs overflow-x-auto border border-slate-800 shadow-inner">
+              {!saveDefinition && <div className="bg-slate-900 text-slate-200 p-3 rounded-lg font-mono text-xs overflow-x-auto border border-slate-800 shadow-inner">
                 <div className="text-slate-400 text-[10px] uppercase font-bold flex items-center gap-1.5 mb-1.5">
                   <Code size={12} className="text-teal-400" /> {t('queries_ex.make_table_wizard.sql_preview_label')}
                 </div>
                 <pre className="text-teal-300 font-mono whitespace-pre-wrap">{generatedSql}</pre>
-              </div>
+              </div>}
 
             </div>
           )}
@@ -551,7 +634,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              {!saveDefinition && <div className="flex items-center gap-2 pt-1">
                 <input 
                   type="checkbox"
                   id="openAfterCreation"
@@ -562,7 +645,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                 <label htmlFor="openAfterCreation" className="text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
                   {t('queries_ex.make_table_wizard.open_after_creation')}
                 </label>
-              </div>
+              </div>}
             </div>
           )}
         </div>
@@ -599,7 +682,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                   : 'bg-emerald-600 hover:bg-emerald-700'
               } text-white px-6 py-2 rounded-lg font-bold shadow-md flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer`}
             >
-              <CheckCircle2 size={18}/> {isTemporary ? t('queries_ex.make_table_wizard.create_temp_btn') : t('queries_ex.make_table_wizard.create_perm_btn')}
+              <CheckCircle2 size={18}/> {saveDefinition ? t('queries_ex.update_wizard.save_query') : isTemporary ? t('queries_ex.make_table_wizard.create_temp_btn') : t('queries_ex.make_table_wizard.create_perm_btn')}
             </button>
           )}
         </div>

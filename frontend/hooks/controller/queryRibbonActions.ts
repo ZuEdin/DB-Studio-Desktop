@@ -31,7 +31,7 @@ export const handleQueryRibbonActions = (ctx: QueryActionContext): boolean => {
       const targetQuery = getTargetQuery(activeObject, currentView, store);
       if (targetQuery) {
         handleSetView({ type: 'query_results', queryId: targetQuery.id });
-        if (!('targetTableId' in targetQuery)) ui.addToast(`Abfrage "${targetQuery.name}" ausgeführt.`, 'success');
+        if ('columns' in targetQuery) ui.addToast(`Abfrage "${targetQuery.name}" ausgeführt.`, 'success');
       }
       return true;
     }

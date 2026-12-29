@@ -34,6 +34,7 @@ const RenderNode: React.FC<RenderNodeProps> = ({
 }) => {
   const { t } = useTranslation();
   const getIcon = (n: TreeNode<any>) => {
+      if (type === 'query' && n.item.type === 'MAKE_TABLE') return TableIcon;
       if (type === 'table' && (n.item as Table).isApiImport) return Globe;
       if (type === 'report' && (n.item as Report).sourceType === 'dashboard') return LayoutTemplate;
       return DefaultIcon;

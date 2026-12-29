@@ -91,6 +91,7 @@ export interface ApiConfig {
 }
 
 export interface Table {
+  createdByQueryId?: string;
   sqliteStrict?: boolean;
   id: string;
   name: string;
