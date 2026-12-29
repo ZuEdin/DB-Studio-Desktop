@@ -1,8 +1,6 @@
 import { backupBeforeChange } from '../../services/backupBeforeChange';
 import { Table } from '../../types/index';
 import { sanitizeProjectName } from '../../utils/nameUtils';
-import { generateBackendCode } from '../../utils/backendGenerators';
-import { generateDeploymentScripts } from '../../utils/generators/deploymentGenerator';
 import { getSavedMacros } from '../../features/logic/MacroEngine';
 import { useBridgeStore } from '../../stores/useBridgeStore';
 import { isTauriRuntime } from '../../services/tauriIpc';
@@ -437,6 +435,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
           const macros = getSavedMacros();
           const latestStore = useProjectStore.getState();
           const cleanProjectName = sanitizeProjectName(latestStore.projectName || 'MyProject');
+          const { generateBackendCode } = await import('../../utils/backendGenerators');
           let files = generateBackendCode(
             latestStore.tables,
             latestStore.relationships,
@@ -449,6 +448,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
             macros
           );
           if (latestStore.backendConfig.deploymentConfig) {
+            const { generateDeploymentScripts } = await import('../../utils/generators/deploymentGenerator');
             const deployFiles = generateDeploymentScripts(
               latestStore.backendConfig,
               `Backend/${cleanProjectName}`,
@@ -533,6 +533,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
       try {
         const macros = getSavedMacros();
         const cleanProjectName = sanitizeProjectName(store.projectName || 'MyProject');
+        const { generateBackendCode } = await import('../../utils/backendGenerators');
         let files = generateBackendCode(
           store.tables,
           store.relationships,
@@ -546,6 +547,7 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
         );
 
         if (store.backendConfig.deploymentConfig) {
+          const { generateDeploymentScripts } = await import('../../utils/generators/deploymentGenerator');
           const deployFiles = generateDeploymentScripts(
             store.backendConfig,
             `Backend/${cleanProjectName}`,

@@ -54,7 +54,9 @@ describe('Phase E – Generierte Frontends (Abfragen, Formulare, Berichte & i18n
     expect(app?.content).toContain('/make-table/:id');
     expect(sidebar?.content).toContain('TableProperties');
     expect(sidebar?.content).toContain(`/make-table/${makeTableQuery.id}`);
-    expect(page?.content).toContain('/api/make-table/');
+    expect(page?.content).toContain('normalizeApiRoot');
+    expect(page?.content).toContain("API_ROOT + '/make-table'");
+    expect(page?.content).not.toContain("API_BASE + '/api/make-table'");
     expect(page?.content).toContain('trReason');
     expect(formula?.content).toContain('export function evaluateFormula');
     expect(formula?.content).toContain('toCanonicalFormula');
@@ -78,7 +80,9 @@ describe('Phase E – Generierte Frontends (Abfragen, Formulare, Berichte & i18n
     const api = files.find((f) => f.name === 'makeTableApi.ts');
     const formula = files.find((f) => f.name === 'formulaEngine.ts');
     const i18nFile = files.find((f) => f.name === 'makeTableI18n.ts');
-    expect(api?.content).toContain('/api/make-table/');
+    expect(api?.content).toContain('normalizeApiRoot');
+    expect(api?.content).toContain("API_ROOT + '/make-table'");
+    expect(api?.content).not.toContain("API_BASE + '/api/make-table'");
     expect(formula?.content).toContain('export function evaluateFormula');
     expect(i18nFile?.content).toContain('reason_schema');
   });

@@ -41,6 +41,21 @@ export async function sqliteExecuteQuery(
   });
 }
 
+export async function executeProjectSqlNative(
+  projectId: string,
+  sql: string,
+  maxRows = 10000
+): Promise<SqliteQueryResult> {
+  if (!isTauriRuntime()) {
+    throw new Error('Nativer SQLite-Zugriff ist nur in der Tauri Desktop-App verfügbar.');
+  }
+  return invokeIpc<SqliteQueryResult>('sqlite_execute_project_sql', {
+    projectId,
+    sql,
+    maxRows,
+  });
+}
+
 export async function accessInspectNativeOledb(
   filePath: string,
   password?: string,
@@ -262,5 +277,110 @@ export async function onlineDbImportTables(
     profile,
     tableNames,
     limitPerTable,
+  });
+}
+
+export interface NativeTransferResult {
+  success: boolean;
+  rowsProcessed: number;
+  targetPath: string;
+  message: string;
+}
+
+export interface NativeMockDataResult {
+  success: boolean;
+  rowsGenerated: number;
+  durationMs: number;
+  output: string;
+}
+
+export interface NativeMockSeedResult {
+  success: boolean;
+  rowsInserted: number;
+  durationMs: number;
+  sqlitePath: string;
+}
+
+export async function exportProjectTableToXlsxNative(
+  projectId: string,
+  tableName: string,
+  targetPath: string
+): Promise<NativeTransferResult> {
+  return invokeIpc<NativeTransferResult>('excel_export_project_table_to_xlsx', {
+    projectId,
+    tableName,
+    targetPath,
+  });
+}
+
+export async function exportTableRowsToXlsxNative(
+  targetPath: string,
+  sheetName: string,
+  headers: string[],
+  rows: unknown[][]
+): Promise<NativeTransferResult> {
+  return invokeIpc<NativeTransferResult>('excel_export_table_to_xlsx', {
+    targetPath,
+    sheetName,
+    headers,
+    rows,
+  });
+}
+
+export async function streamExportProjectTableCsvNative(
+  projectId: string,
+  tableName: string,
+  targetPath: string,
+  delimiter = ';'
+): Promise<NativeTransferResult> {
+  return invokeIpc<NativeTransferResult>('stream_export_project_table_csv', {
+    projectId,
+    tableName,
+    targetPath,
+    delimiter,
+  });
+}
+
+export async function streamExportProjectTableJsonNative(
+  projectId: string,
+  tableName: string,
+  targetPath: string
+): Promise<NativeTransferResult> {
+  return invokeIpc<NativeTransferResult>('stream_export_project_table_json', {
+    projectId,
+    tableName,
+    targetPath,
+  });
+}
+
+export async function generateMockRowsNative(
+  tableName: string,
+  fields: Array<{ name: string; type: string; length?: number; isAutoIncrement?: boolean; rendererType?: string }>,
+  rowCount: number,
+  format: 'sql' | 'json',
+  locale = 'de'
+): Promise<NativeMockDataResult> {
+  return invokeIpc<NativeMockDataResult>('generate_mock_rows_native', {
+    tableName,
+    fields,
+    rowCount,
+    format,
+    locale,
+  });
+}
+
+export async function sqliteSeedMockRowsNative(
+  projectId: string,
+  tableName: string,
+  fields: Array<{ name: string; type: string; length?: number; isAutoIncrement?: boolean; rendererType?: string }>,
+  rowCount: number,
+  locale = 'de'
+): Promise<NativeMockSeedResult> {
+  return invokeIpc<NativeMockSeedResult>('sqlite_seed_mock_rows', {
+    projectId,
+    tableName,
+    fields,
+    rowCount,
+    locale,
   });
 }

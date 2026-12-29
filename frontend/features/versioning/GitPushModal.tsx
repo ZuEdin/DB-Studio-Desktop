@@ -66,7 +66,7 @@ export const GitPushModal: React.FC<GitPushModalProps> = ({ onClose, onSuccess, 
         setAccount(activeAccount);
       }
 
-      const built = buildGitPublishFiles(
+      const built = await buildGitPublishFiles(
         {
           projectId: store.projectId,
           projectName: store.projectName || 'DBStudioProject',

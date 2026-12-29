@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Table, FieldType } from '../../types/index';
 import { X, Database, Code, Copy, Check, Download } from 'lucide-react';
 import type { Faker } from '@faker-js/faker';
+import { isTauriRuntime } from '../../services/tauriIpc';
+import { generateMockRowsNative } from '../../services/nativeDbService';
 
 interface MockDataGeneratorModalProps {
   table: Table;
@@ -77,6 +79,30 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
   };
 
   const handleGenerate = async () => {
+    if (isTauriRuntime()) {
+      try {
+        const res = await generateMockRowsNative(
+          table.name,
+          table.fields.map((f) => ({
+            name: f.name,
+            type: String(f.type || 'VARCHAR'),
+            length: f.length,
+            isAutoIncrement: Boolean(f.isAutoIncrement),
+            rendererType: (f as any).rendererType,
+          })),
+          rowCount,
+          format,
+          (typeof navigator !== 'undefined' && navigator.language) || 'de'
+        );
+        if (res?.success) {
+          setGeneratedData(res.output);
+          return;
+        }
+      } catch {
+        // Fall back to JS faker below
+      }
+    }
+
     const { faker } = await import('@faker-js/faker');
     const fields = table.fields.filter(f => !f.isAutoIncrement); // skip auto increment for inserts
     const data: any[] = [];

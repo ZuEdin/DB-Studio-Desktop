@@ -69,7 +69,7 @@ fn sqlite_val_to_json(val: ValueRef<'_>) -> Value {
   }
 }
 
-fn project_path(dir: &Path, id: &str) -> Result<PathBuf, String> {
+pub(crate) fn project_path(dir: &Path, id: &str) -> Result<PathBuf, String> {
   Ok(dir.join("sqlite").join(format!("{}.sqlite", storage_key(id)?)))
 }
 
@@ -642,6 +642,67 @@ pub fn sqlite_global_search(
   Ok(hits)
 }
 
+/// Phase H2: Executes read-only SELECT / WITH / CTE / WINDOW / HAVING SQL natively
+/// against the project's local SQLite file via rusqlite (no WASM / JS-RAM overhead).
+pub fn execute_project_sql_in_dir(
+  dir: &Path,
+  project_id: &str,
+  sql: &str,
+  max_rows: Option<usize>,
+) -> Result<SqliteQueryResult, String> {
+  let trimmed = sql.trim().trim_end_matches(';').trim();
+  if trimmed.is_empty() {
+    return Err("Leeres SQL-Statement.".to_string());
+  }
+  let upper_start = trimmed.to_uppercase();
+  if !(upper_start.starts_with("SELECT") || upper_start.starts_with("WITH") || upper_start.starts_with("EXPLAIN")) {
+    return Err("Nur lesende SELECT-/WITH-/EXPLAIN-Abfragen sind hier zulässig.".to_string());
+  }
+
+  let db_path = project_path(dir, project_id)?;
+  if !db_path.exists() {
+    return Err(format!("Projekt-SQLite-Datei noch nicht vorhanden: {}", db_path.display()));
+  }
+
+  let conn = Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+    .map_err(|e| format!("Fehler beim Öffnen der Projekt-SQLite: {e}"))?;
+
+  let mut stmt = conn.prepare(trimmed).map_err(|e| format!("SQL-Fehler: {e}"))?;
+  let columns: Vec<String> = stmt.column_names().into_iter().map(|s| s.to_string()).collect();
+  let cap = max_rows.unwrap_or(10_000).clamp(1, 100_000);
+
+  let mut rows_out: Vec<Value> = Vec::new();
+  let mut rows = stmt.query([]).map_err(|e| format!("Abfrage-Fehler: {e}"))?;
+  while let Some(row) = rows.next().map_err(|e| format!("Zeilen-Fehler: {e}"))? {
+    let mut obj = Map::new();
+    for (idx, col_name) in columns.iter().enumerate() {
+      let val = row.get_ref(idx).map(sqlite_val_to_json).unwrap_or(Value::Null);
+      obj.insert(col_name.clone(), val);
+    }
+    rows_out.push(Value::Object(obj));
+    if rows_out.len() >= cap {
+      break;
+    }
+  }
+
+  Ok(SqliteQueryResult {
+    columns,
+    rows_affected: rows_out.len(),
+    rows: rows_out,
+  })
+}
+
+#[tauri::command]
+pub fn sqlite_execute_project_sql(
+  app: AppHandle,
+  project_id: String,
+  sql: String,
+  max_rows: Option<usize>,
+) -> Result<SqliteQueryResult, String> {
+  let dir = resolve_projects_dir(&app)?;
+  execute_project_sql_in_dir(&dir, &project_id, &sql, max_rows)
+}
+
 #[cfg(test)]
 mod integrity_tests {
   use super::*;
@@ -731,5 +792,36 @@ mod integrity_tests {
     let other = sync_project(root, "B", "Firma", Some(false), tables(&[4])).unwrap();
     assert!(Connection::open(other).unwrap().prepare("SELECT * FROM extra").is_err());
     assert_eq!(fs::read(old).unwrap(), original);
+  }
+
+  #[test]
+  fn execute_project_sql_runs_cte_having_and_limit_on_10k_rows() {
+    let dir = tempfile::tempdir().unwrap();
+    let rows: Vec<Value> = (1..=10_000)
+      .map(|i| json!({ "id": i, "gruppe": format!("G{}", i % 10), "betrag": (i % 100) as i64 }))
+      .collect();
+    let payload: Vec<SyncTablePayload> = serde_json::from_value(json!([{
+      "name": "umsatz",
+      "fields": [
+        { "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+        { "name": "gruppe", "type": "VARCHAR" },
+        { "name": "betrag", "type": "INTEGER" }
+      ],
+      "data": rows
+    }])).unwrap();
+
+    sync_project(dir.path(), "perf_proj", "Perf", Some(false), payload).unwrap();
+
+    let res = execute_project_sql_in_dir(
+      dir.path(),
+      "perf_proj",
+      "WITH basis AS (SELECT gruppe, betrag FROM \"umsatz\" WHERE betrag >= 50) \
+       SELECT gruppe, COUNT(*) AS cnt, SUM(betrag) AS total FROM basis GROUP BY gruppe HAVING SUM(betrag) > 0 ORDER BY total DESC LIMIT 3",
+      Some(100),
+    ).unwrap();
+
+    assert_eq!(res.rows.len(), 3);
+    assert_eq!(res.columns, vec!["gruppe", "cnt", "total"]);
+    assert!(execute_project_sql_in_dir(dir.path(), "perf_proj", "DELETE FROM \"umsatz\"", None).is_err());
   }
 }

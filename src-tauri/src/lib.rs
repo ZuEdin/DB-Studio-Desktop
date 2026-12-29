@@ -1,4 +1,5 @@
-mod db;
+pub mod codegen;
+pub mod db;
 mod network;
 mod ops;
 mod plugins;
@@ -197,6 +198,7 @@ pub fn run() {
       // db
       db::sqlite::sqlite_inspect_file,
       db::sqlite::sqlite_execute_query,
+      db::sqlite::sqlite_execute_project_sql,
       db::sqlite::sqlite_sync_project_tables,
       db::sqlite::sqlite_export_to_file,
       db::sqlite::sqlite_query_project_page,
@@ -207,9 +209,19 @@ pub fn run() {
       db::excel_native::excel_import_sheet_to_sqlite,
       db::excel_native::excel_export_table_to_xlsx,
       db::excel_native::excel_export_sqlite_to_xlsx,
+      db::excel_native::excel_export_project_table_to_xlsx,
       db::streaming::stream_export_sqlite_csv,
+      db::streaming::stream_export_project_table_csv,
+      db::streaming::stream_export_project_table_json,
       db::streaming::stream_import_csv_to_sqlite,
       db::streaming::stream_export_sql_dump,
+      db::mock_data::generate_mock_rows_native,
+      db::mock_data::sqlite_seed_mock_rows,
+      // codegen
+      codegen::codegen_validate_dbsp_file,
+      codegen::codegen_validate_dbsp_json,
+      codegen::codegen_write_project_tree,
+      codegen::codegen_generate_from_dbsp,
       db::connections::list_db_connections,
       db::connections::save_db_connection,
       db::connections::delete_db_connection,

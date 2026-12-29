@@ -33,24 +33,37 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id === '\0virtual:offline-assets') return 'offline-assets';
-          if (!id.includes('node_modules')) return undefined;
-          if (id.includes('@monaco-editor') || id.includes('monaco-editor')) {
+          const norm = id.replace(/\\/g, '/');
+          if (norm.includes('/frontend/locales/')) return 'app-locales';
+          if (norm.includes('/frontend/utils/generators/')) return 'code-generators';
+          if (norm.includes('/frontend/utils/backendGenerators.ts')) return 'code-generators';
+          if (!norm.includes('node_modules')) return undefined;
+          if (norm.includes('@monaco-editor') || norm.includes('monaco-editor')) {
             return 'vendor-monaco';
           }
-          if (id.includes('jspdf')) {
+          if (norm.includes('jspdf')) {
             return 'vendor-pdf';
           }
-          if (id.includes('/xlsx/')) {
+          if (norm.includes('/xlsx/')) {
             return 'vendor-xlsx';
           }
-          if (id.includes('@faker-js')) {
+          if (norm.includes('@faker-js')) {
             return 'vendor-faker';
           }
-          if (id.includes('sql.js') || id.includes('mdb-reader')) {
+          if (norm.includes('sql.js') || norm.includes('mdb-reader')) {
             return 'vendor-db-wasm';
           }
-          if (id.includes('jszip')) {
+          if (norm.includes('jszip')) {
             return 'vendor-zip';
+          }
+          if (norm.includes('/recharts/') || norm.includes('/d3-')) {
+            return 'vendor-charts';
+          }
+          if (norm.includes('/@xyflow/') || norm.includes('/reactflow/')) {
+            return 'vendor-flow';
+          }
+          if (norm.includes('/i18next/') || norm.includes('/react-i18next/')) {
+            return 'vendor-i18n';
           }
           return undefined;
         }

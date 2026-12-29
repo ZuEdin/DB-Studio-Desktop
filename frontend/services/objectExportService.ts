@@ -2,6 +2,13 @@ import i18n from 'i18next';
 import { exportDataToFile } from '../utils/exportHelper';
 import { executeSelectQuery } from '../features/queries/utils/queryExecution';
 import { sanitizeProjectName } from '../utils/nameUtils';
+import { isTauriRuntime } from './tauriIpc';
+import {
+  exportProjectTableToXlsxNative,
+  exportTableRowsToXlsxNative,
+  streamExportProjectTableCsvNative,
+  streamExportProjectTableJsonNative,
+} from './nativeDbService';
 import type { ExportFormat } from '../types/macro';
 import type { Query, Report, SelectQuery, Table } from '../types/index';
 
@@ -86,11 +93,70 @@ export async function exportProjectObjectWithProgress(
 
   try {
     const safeFile = sanitizeProjectName(title);
+    const defaultFilename = `${safeFile}_${new Date().toISOString().slice(0, 10)}`;
+
+    // Phase H3: Fast native Rust export for XLSX, CSV and JSON in Tauri Desktop mode
+    if (isTauriRuntime() && (req.format === 'XLSX' || req.format === 'CSV' || req.format === 'JSON')) {
+      try {
+        const { save } = await import('@tauri-apps/plugin-dialog');
+        const ext = req.format.toLowerCase();
+        const targetPath = await save({
+          defaultPath: `${defaultFilename}.${ext}`,
+          filters: [{ name: req.format, extensions: [ext] }],
+        });
+        if (!targetPath) {
+          return false; // User cancelled save dialog
+        }
+
+        const projectId: string | undefined = store.currentProjectId || store.projectId;
+        let nativeDone = false;
+
+        if (req.objectType === 'table' && projectId) {
+          try {
+            if (req.format === 'XLSX') {
+              await exportProjectTableToXlsxNative(projectId, title, targetPath);
+              nativeDone = true;
+            } else if (req.format === 'CSV') {
+              await streamExportProjectTableCsvNative(projectId, title, targetPath, ';');
+              nativeDone = true;
+            } else if (req.format === 'JSON') {
+              await streamExportProjectTableJsonNative(projectId, title, targetPath);
+              nativeDone = true;
+            }
+          } catch {
+            // Project SQLite might not be synced yet; fall through to row-based native XLSX or JS export
+          }
+        }
+
+        if (!nativeDone && req.format === 'XLSX') {
+          const sheetName = (title || 'Daten').replace(/[\\/*?:[\]]/g, '').substring(0, 31) || 'Daten';
+          const matrix = data.map((row) =>
+            columns.map((col) => (row[col] !== undefined && row[col] !== null ? row[col] : null))
+          );
+          await exportTableRowsToXlsxNative(targetPath, sheetName, columns, matrix);
+          nativeDone = true;
+        }
+
+        if (nativeDone) {
+          ui.addToast(
+            i18n.t('dialogText.runnerJsConsole.exportSuccess', {
+              count: data.length,
+              format: req.format,
+            }),
+            'success'
+          );
+          return true;
+        }
+      } catch {
+        // Fall back to browser download helper below
+      }
+    }
+
     exportDataToFile({
       title,
       data,
       columns,
-      filename: `${safeFile}_${new Date().toISOString().slice(0, 10)}`,
+      filename: defaultFilename,
       format: req.format,
     });
     ui.addToast(

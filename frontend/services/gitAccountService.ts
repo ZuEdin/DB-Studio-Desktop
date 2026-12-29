@@ -1,7 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
 import { isTauriRuntime } from './tauriIpc';
-import { generateBackendCode } from '../utils/backendGenerators';
-import { generateDatabaseScripts } from '../utils/generators/databaseGenerator';
 import { sanitizeProjectName } from '../utils/nameUtils';
 import type {
   BackendConfig,
@@ -217,13 +215,13 @@ function buildSchemaReadme(projectName: string, tables: Table[], relationships: 
  * - Backend (generierter Server-/API-Code)
  * - Frontend (generierter Web-/Desktop-Frontend-Code)
  */
-export function buildGitPublishFiles(
+export async function buildGitPublishFiles(
   project: GitPublishProjectInput,
   selection: GitPublishSelection
-): {
+): Promise<{
   files: { path: string; content: string }[];
   counts: { dbsp: number; schema: number; frontend: number; backend: number };
-} {
+}> {
   const byPath = new Map<string, string>();
   const counts = { dbsp: 0, schema: 0, frontend: 0, backend: 0 };
 
@@ -273,6 +271,7 @@ export function buildGitPublishFiles(
   }
 
   if (selection.includeSchema) {
+    const { generateDatabaseScripts } = await import('../utils/generators/databaseGenerator');
     const dbScripts: VirtualFile[] = generateDatabaseScripts(
       project.tables,
       project.relationships,
@@ -294,6 +293,7 @@ export function buildGitPublishFiles(
   }
 
   if (selection.includeBackend || selection.includeFrontend) {
+    const { generateBackendCode } = await import('../utils/backendGenerators');
     const generated = generateBackendCode(
       project.tables,
       project.relationships,

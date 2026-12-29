@@ -203,7 +203,7 @@ export const GitAccountConnectPanel: React.FC = () => {
     setPublishing(true);
     setLastPublishInfo(null);
     try {
-      const { files, counts } = buildGitPublishFiles(
+      const { files, counts } = await buildGitPublishFiles(
         {
           projectId: store.projectId,
           projectName: store.projectName || 'DBStudioProject',

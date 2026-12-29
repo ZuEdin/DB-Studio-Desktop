@@ -323,7 +323,12 @@ import { useParams } from 'react-router-dom';
 import { TableProperties, Play, RotateCcw, Trash2, Eye, History, ShieldAlert } from 'lucide-react';
 import { getAppLang, tr, trReason, type AppLang } from '../utils/makeTableI18n';
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
+const normalizeApiRoot = (raw: string): string => {
+  const trimmed = (raw || '').trim().replace(/\\/+$/, '');
+  if (!trimmed) return '/api';
+  return /\\/api$/i.test(trimmed) ? trimmed : trimmed + '/api';
+};
+const API_ROOT = normalizeApiRoot((import.meta as any).env?.VITE_API_URL || '');
 
 export default function MakeTablePage() {
   const { id } = useParams<{ id: string }>();
@@ -346,16 +351,16 @@ export default function MakeTablePage() {
     if (!id) return;
     setError('');
     try {
-      const listRes = await fetch(API_BASE + '/api/make-table', { headers: authHeaders() });
+      const listRes = await fetch(API_ROOT + '/make-table', { headers: authHeaders() });
       const listData = await listRes.json();
       const found = (listData.items || []).find((x: any) => x.id === id);
       setSpec(found || null);
       if (found?.parameterDefaults) setParams({ ...found.parameterDefaults });
       if (found?.rights?.backups) {
-        const bRes = await fetch(API_BASE + '/api/make-table/' + id + '/backups', { headers: authHeaders() });
+        const bRes = await fetch(API_ROOT + '/make-table/' + id + '/backups', { headers: authHeaders() });
         if (bRes.ok) setBackups((await bRes.json()).items || []);
       }
-      const hRes = await fetch(API_BASE + '/api/make-table/' + id + '/history', { headers: authHeaders() });
+      const hRes = await fetch(API_ROOT + '/make-table/' + id + '/history', { headers: authHeaders() });
       if (hRes.ok) setHistory((await hRes.json()).items || []);
     } catch {
       setError(trReason('invalid', lang));
@@ -373,7 +378,7 @@ export default function MakeTablePage() {
     if (!id) return;
     setBusy(true); setError(''); setStatusMsg('');
     try {
-      const res = await fetch(API_BASE + '/api/make-table/' + id + '/preview', {
+      const res = await fetch(API_ROOT + '/make-table/' + id + '/preview', {
         method: 'POST', headers: authHeaders(), body: JSON.stringify({ parameters: params }),
       });
       const data = await res.json();
@@ -386,7 +391,7 @@ export default function MakeTablePage() {
     if (!id) return;
     setBusy(true); setError(''); setStatusMsg('');
     try {
-      const res = await fetch(API_BASE + '/api/make-table/' + id + '/execute', {
+      const res = await fetch(API_ROOT + '/make-table/' + id + '/execute', {
         method: 'POST', headers: authHeaders(), body: JSON.stringify({ parameters: params, createBackup, trigger: 'manual' }),
       });
       const data = await res.json();
@@ -399,7 +404,7 @@ export default function MakeTablePage() {
     if (!id || !window.confirm(tr('warningOverwrite', lang))) return;
     setBusy(true); setError('');
     try {
-      const res = await fetch(API_BASE + '/api/make-table/' + id + '/backups/' + backupId + '/restore', {
+      const res = await fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId + '/restore', {
         method: 'POST', headers: authHeaders(),
       });
       const data = await res.json();
@@ -412,7 +417,7 @@ export default function MakeTablePage() {
     if (!id) return;
     setBusy(true); setError('');
     try {
-      const res = await fetch(API_BASE + '/api/make-table/' + id + '/backups/' + backupId, {
+      const res = await fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId, {
         method: 'DELETE', headers: authHeaders(),
       });
       if (res.ok) { setStatusMsg(tr('removed', lang)); await loadMeta(); }
@@ -559,7 +564,7 @@ import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class MakeTableService {
-  private readonly baseUrl = \`\${environment.apiUrl}/make-table\`;
+  private readonly baseUrl = \`\${String(environment.apiUrl || '').replace(/\\/+$/, '')}/make-table\`;
   constructor(private http: HttpClient) {}
 
   list(): Observable<{ items: any[] }> { return this.http.get<{ items: any[] }>(this.baseUrl); }
@@ -614,7 +619,12 @@ export function generateVueMakeTableFiles(root: string, queries: readonly Query[
 
   if (!queries.some((q) => q.type === 'MAKE_TABLE')) return files;
 
-  const apiTs = `const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
+  const apiTs = `const normalizeApiRoot = (raw: string): string => {
+  const trimmed = (raw || '').trim().replace(/\\/+$/, '');
+  if (!trimmed) return '/api';
+  return /\\/api$/i.test(trimmed) ? trimmed : trimmed + '/api';
+};
+const API_ROOT = normalizeApiRoot((import.meta as any).env?.VITE_API_URL || '');
 
 function headers() {
   const token = localStorage.getItem('auth_token') || '';
@@ -622,17 +632,17 @@ function headers() {
 }
 
 export const makeTableApi = {
-  list: () => fetch(API_BASE + '/api/make-table', { headers: headers() }).then((r) => r.json()),
+  list: () => fetch(API_ROOT + '/make-table', { headers: headers() }).then((r) => r.json()),
   preview: (id: string, parameters: Record<string, any> = {}) =>
-    fetch(API_BASE + '/api/make-table/' + id + '/preview', { method: 'POST', headers: headers(), body: JSON.stringify({ parameters }) }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/preview', { method: 'POST', headers: headers(), body: JSON.stringify({ parameters }) }).then((r) => r.json()),
   execute: (id: string, parameters: Record<string, any> = {}, createBackup = true, trigger = 'manual') =>
-    fetch(API_BASE + '/api/make-table/' + id + '/execute', { method: 'POST', headers: headers(), body: JSON.stringify({ parameters, createBackup, trigger }) }).then((r) => r.json()),
-  backups: (id: string) => fetch(API_BASE + '/api/make-table/' + id + '/backups', { headers: headers() }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/execute', { method: 'POST', headers: headers(), body: JSON.stringify({ parameters, createBackup, trigger }) }).then((r) => r.json()),
+  backups: (id: string) => fetch(API_ROOT + '/make-table/' + id + '/backups', { headers: headers() }).then((r) => r.json()),
   restore: (id: string, backupId: string) =>
-    fetch(API_BASE + '/api/make-table/' + id + '/backups/' + backupId + '/restore', { method: 'POST', headers: headers() }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId + '/restore', { method: 'POST', headers: headers() }).then((r) => r.json()),
   deleteBackup: (id: string, backupId: string) =>
-    fetch(API_BASE + '/api/make-table/' + id + '/backups/' + backupId, { method: 'DELETE', headers: headers() }).then((r) => r.json()),
-  history: (id: string) => fetch(API_BASE + '/api/make-table/' + id + '/history', { headers: headers() }).then((r) => r.json()),
+    fetch(API_ROOT + '/make-table/' + id + '/backups/' + backupId, { method: 'DELETE', headers: headers() }).then((r) => r.json()),
+  history: (id: string) => fetch(API_ROOT + '/make-table/' + id + '/history', { headers: headers() }).then((r) => r.json()),
 };
 `;
 

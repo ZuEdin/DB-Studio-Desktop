@@ -2,6 +2,8 @@ import { isBinary, isInteger, exact } from '../config/sqlTypes';
 
 import { Table } from '../types/index';
 import initSqlJs from 'sql.js';
+import { isTauriRuntime } from './tauriIpc';
+import { executeProjectSqlNative } from './nativeDbService';
 
 // Declare global types for Electron & Tauri environments
 declare var window: any;
@@ -43,7 +45,7 @@ export const getActiveDriverStatus = () => {
     driver: activeDriver,
     registeredConfig: registeredDriverConfig,
     isReady: Boolean(db || tauriDbConnection),
-    isTauri: typeof window !== 'undefined' && !!window.__TAURI__,
+    isTauri: isTauriRuntime(),
     isElectron: typeof window !== 'undefined' && (!!window.ipcRenderer || (window.process && window.process.versions && !!window.process.versions.electron))
   };
 };
@@ -374,4 +376,27 @@ export const exportSqliteDatabaseFile = () => {
     console.error("Failed to export SQLite database binary", err);
     return null;
   }
+};
+
+/**
+ * Phase H2: Executes a read-only SQL query natively via Rust rusqlite when running in
+ * Tauri desktop mode (no WASM / JS-RAM overhead), with seamless fallback to sql.js in browsers.
+ */
+export const executeQueryAuto = async (
+  projectId: string | null | undefined,
+  sql: string,
+  fallbackTables: Table[],
+  maxRows = 10000
+): Promise<Record<string, any>[]> => {
+  if (isTauriRuntime() && projectId) {
+    try {
+      const res = await executeProjectSqlNative(projectId, sql, maxRows);
+      if (Array.isArray(res?.rows)) {
+        return res.rows as Record<string, any>[];
+      }
+    } catch {
+      // Fallback to in-memory sql.js if native SQLite file is not synced yet
+    }
+  }
+  return executeRawSql(sql, fallbackTables);
 };

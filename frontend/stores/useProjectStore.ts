@@ -3,6 +3,8 @@ import { create } from 'zustand';
 import { produceWithPatches, applyPatches, type Patch, enablePatches } from 'immer';
 import { Project, Table, Query, Report, Form, Relationship, BackendConfig, DbType, ProjectData, Chart, Chat, Ticket, Workflow, WorkflowNode, WorkflowEdge, TableNode, FormElement, TableGroup, CustomPage, CustomComponent } from '../types/index';
 import { initSqlEngine, syncTablesToSql, executeRawSql } from '../services/sqlEngine';
+import { isTauriRuntime } from '../services/tauriIpc';
+import { sqliteSyncProjectTables } from '../services/nativeDbService';
 import { executeSelectQuery as executeJsQuery, prepareSafeRawSql } from '../features/queries/utils/queryExecution';
 import { generateSqlSelect } from '../utils/sqlHelper';
 import { saveProjectToStorage } from '../services/storageService';
@@ -13,12 +15,17 @@ import { DEFAULT_CLEAN_CODE_CONFIG, useConfigStore } from './useConfigStore';
 // Enable Immer patches feature
 enablePatches();
 
-// Debounce helper for SQL Sync
+// Debounce helper for SQL Sync (syncs WASM + native Rust rusqlite in Tauri desktop mode)
 let syncTimeout: ReturnType<typeof setTimeout> | null = null;
-const debouncedSync = (tables: Table[]) => {
+const debouncedSync = (tables: Table[], projectId?: string | null, projectName?: string | null) => {
     if (syncTimeout) clearTimeout(syncTimeout);
     syncTimeout = setTimeout(() => {
         syncTablesToSql(tables);
+        if (isTauriRuntime() && projectId) {
+            void sqliteSyncProjectTables(projectId, projectName || 'Project', tables).catch(() => {
+                // Best-effort native SQLite sync
+            });
+        }
     }, 500);
 };
 
@@ -464,7 +471,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
             s.tables = tables;
             performFieldAndTableCleanup(s, oldTables, tables);
         });
-        debouncedSync(get().tables);
+        debouncedSync(get().tables, get().projectId, get().projectName);
     },
     addTable: (table) => { 
         if (get().tables.some(t => t.id === table.id)) return;
@@ -501,7 +508,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
           });
         }
         get().executeAction(s => { s.tables.push(finalTable); });
-        debouncedSync(get().tables); 
+        debouncedSync(get().tables, get().projectId, get().projectName); 
     },
     updateTable: (table) => { 
         get().executeAction(s => { 
@@ -510,7 +517,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
             s.tables = newTables;
             performFieldAndTableCleanup(s, oldTables, newTables);
         });
-        debouncedSync(get().tables); 
+        debouncedSync(get().tables, get().projectId, get().projectName); 
     },
     
     setQueries: (queries) => get().executeAction(s => { s.queries = queries; }),

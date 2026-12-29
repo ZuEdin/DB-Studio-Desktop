@@ -1,3 +1,5 @@
+use crate::db::sqlite::project_path;
+use crate::projects::paths::resolve_projects_dir;
 use calamine::{open_workbook_auto, Data, Reader};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, OpenFlags};
@@ -5,7 +7,8 @@ use rust_xlsxwriter::{Format, Workbook};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use tauri::AppHandle;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -387,4 +390,63 @@ pub fn excel_export_sqlite_to_xlsx(
     target_path,
     message: format!("{row_idx} Zeilen aus SQLite nativ als .xlsx exportiert."),
   })
+}
+
+pub fn export_project_table_to_xlsx_in_dir(
+  projects_dir: &Path,
+  project_id: &str,
+  table_name: &str,
+  target_path: &str,
+) -> Result<ExcelTransferResult, String> {
+  let db_path = project_path(projects_dir, project_id)?;
+  if !db_path.exists() {
+    return Err(format!("Projekt-SQLite für „{project_id}“ nicht gefunden."));
+  }
+  excel_export_sqlite_to_xlsx(
+    db_path.to_string_lossy().to_string(),
+    table_name.to_string(),
+    target_path.to_string(),
+  )
+}
+
+#[tauri::command(async)]
+pub fn excel_export_project_table_to_xlsx(
+  app: AppHandle,
+  project_id: String,
+  table_name: String,
+  target_path: String,
+) -> Result<ExcelTransferResult, String> {
+  let projects_dir = resolve_projects_dir(&app)?;
+  export_project_table_to_xlsx_in_dir(&projects_dir, &project_id, &table_name, &target_path)
+}
+
+#[cfg(test)]
+mod project_export_tests {
+  use super::*;
+  use crate::db::mock_data::{seed_mock_rows_in_dir, MockFieldSpec};
+  use tempfile::tempdir;
+
+  #[test]
+  fn export_project_table_5k_rows_to_xlsx_natively() {
+    let dir = tempdir().unwrap();
+    let fields = vec![
+      MockFieldSpec { name: "id".into(), field_type: "INTEGER".into(), length: None, is_auto_increment: Some(true), renderer_type: None },
+      MockFieldSpec { name: "vorname".into(), field_type: "VARCHAR".into(), length: Some(60), is_auto_increment: Some(false), renderer_type: None },
+      MockFieldSpec { name: "bezahlt_eur".into(), field_type: "CURRENCY".into(), length: None, is_auto_increment: Some(false), renderer_type: None },
+    ];
+    seed_mock_rows_in_dir(dir.path(), "proj_xlsx_5k", "mitglieder", &fields, 5_000, "de", Some(99)).unwrap();
+
+    let out_xlsx = dir.path().join("mitglieder_5k.xlsx");
+    let res = export_project_table_to_xlsx_in_dir(
+      dir.path(),
+      "proj_xlsx_5k",
+      "mitglieder",
+      out_xlsx.to_str().unwrap(),
+    ).unwrap();
+
+    assert!(res.success);
+    assert_eq!(res.rows_processed, 5_000);
+    assert!(out_xlsx.exists());
+    assert!(fs::metadata(&out_xlsx).unwrap().len() > 10_000);
+  }
 }
