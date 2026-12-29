@@ -187,6 +187,13 @@ pub(super) fn launch_laravel_backend(
   bootstrap_laravel_if_needed(app, laravel_dir, project_name, target_dir, port, &php_ext_args)?;
 
   let bind_addr = format!("127.0.0.1:{be_port}");
+  let public_dir = laravel_dir.join("public");
+  let run_dir = if public_dir.is_dir() {
+    public_dir.clone()
+  } else {
+    laravel_dir.to_path_buf()
+  };
+
   let laravel_router = laravel_dir
     .join("vendor")
     .join("laravel")
@@ -197,19 +204,21 @@ pub(super) fn launch_laravel_backend(
     .join("resources")
     .join("server.php");
   let router_arg = if laravel_router.is_file() {
-    "vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php".to_string()
+    laravel_router.to_string_lossy().to_string()
+  } else if public_dir.join("index.php").is_file() {
+    public_dir.join("index.php").to_string_lossy().to_string()
   } else {
-    "public/index.php".to_string()
+    "index.php".to_string()
   };
 
-  // Run `php -S` directly instead of `php artisan serve` so `-d extension=pdo_sqlite` flags
-  // are NOT lost in artisan serve's spawned child process.
+  // Run `php -S` directly from `public/` (matching `php artisan serve`, because Laravel 12's
+  // `server.php` uses `getcwd() . '/index.php'`) so `-d extension=pdo_sqlite` flags are preserved.
   let mut php_args = php_ext_args;
   php_args.extend([
     "-S".to_string(),
     bind_addr,
     "-t".to_string(),
-    "public".to_string(),
+    run_dir.to_string_lossy().to_string(),
     router_arg,
   ]);
   let php_arg_refs: Vec<&str> = php_args.iter().map(|s| s.as_str()).collect();
@@ -219,13 +228,13 @@ pub(super) fn launch_laravel_backend(
     &be_runner_id,
     &service_name,
     "stdout",
-    format!("[Runner] Starte Laravel in {}: php {}", laravel_dir.display(), php_args.join(" ")),
+    format!("[Runner] Starte Laravel in {}: php {}", run_dir.display(), php_args.join(" ")),
   );
   match crate::ops::process_manager::spawn_managed_process(
     app,
     &be_runner_id,
     &service_name,
-    laravel_dir,
+    &run_dir,
     be_port,
     "php",
     &php_arg_refs,
