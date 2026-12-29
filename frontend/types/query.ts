@@ -1,4 +1,4 @@
-export type AggregateFunction = 'GROUP_BY' | 'SUM' | 'COUNT' | 'AVG' | 'MIN' | 'MAX' | 'FIRST' | 'LAST' | 'EXPRESSION';
+export type AggregateFunction = 'GROUP_BY' | 'SUM' | 'COUNT' | 'AVG' | 'MIN' | 'MAX' | 'FIRST' | 'LAST' | 'EXPRESSION' | 'WHERE';
 
 export type CrosstabRole = 'ROW_HEADING' | 'COLUMN_HEADING' | 'VALUE' | 'NONE';
 
@@ -46,6 +46,8 @@ export interface SelectQuery {
   parameters?: QueryParameter[];
   joinOverrides?: QueryJoinOverride[];
   distinct?: boolean;
+  limit?: number;
+  offset?: number;
   crosstabConfig?: {
     rowHeaders: string[];
     columnHeader: string;

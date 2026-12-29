@@ -439,7 +439,10 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
                     <select 
                       className="w-full h-full p-1 border-none bg-transparent font-semibold text-slate-700"
                       value={col.aggregate || 'GROUP_BY'}
-                      onChange={e => updateColumn(col.id, { aggregate: e.target.value as AggregateFunction })}
+                      onChange={e => {
+                        const nextAgg = e.target.value as AggregateFunction;
+                        updateColumn(col.id, nextAgg === 'WHERE' ? { aggregate: nextAgg, show: false } : { aggregate: nextAgg });
+                      }}
                     >
                       <option value="GROUP_BY">{t('queries.grid.agg_group_by')}</option>
                       <option value="SUM">{t('queries.grid.agg_sum')}</option>
@@ -450,6 +453,7 @@ export const QueryGrid: React.FC<QueryGridProps> = ({ columns, tables, forms = [
                       <option value="FIRST">{t('queries.grid.agg_first')}</option>
                       <option value="LAST">{t('queries.grid.agg_last')}</option>
                       <option value="EXPRESSION">{t('queries.grid.agg_expr')}</option>
+                      <option value="WHERE">{t('dialogText.runnerJsConsole.queryAggWhere')}</option>
                     </select>
                   </td>
                 ))}

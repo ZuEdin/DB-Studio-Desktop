@@ -3,6 +3,7 @@ import { actionFilter, actionValue } from './actionCriteria';
 
 import { Query, Table, Relationship, SelectQuery, QueryColumn } from '../../../types/index';
 import { extractCrosstabConfigFromQuery, executeCrosstabInMemory } from './crosstabGenerator';
+import { resolveTablesWithQuerySources } from './querySources';
 
 // Helper to extract dynamic parameters [Prompt text] from query criteria
 export const extractQueryParameters = (query: SelectQuery): string[] => {
@@ -299,22 +300,42 @@ const resolveExpression = (row: Record<string, any>, expression: string): any =>
   }
 };
 
-export const executeSelectQuery = (query: SelectQuery, tables: Table[], relationships: Relationship[], context?: Record<string, any>): Record<string, any>[] => {
+export const executeSelectQuery = (
+    query: SelectQuery,
+    tables: Table[],
+    relationships: Relationship[],
+    context?: Record<string, any>,
+    allQueries?: readonly Query[],
+    visitedQueryIds: Set<string> = new Set()
+): Record<string, any>[] => {
     if (!query || !query.nodes || query.nodes.length === 0) return [];
+    if (visitedQueryIds.has(query.id)) return [];
+
+    // 0. Resolve any saved SELECT queries referenced as canvas nodes (A1, cycle-safe)
+    const queryTableIds = new Set(query.nodes.map(n => n.tableId || (n as any).data?.tableId || n.id));
+    const effectiveTables = allQueries && allQueries.length > 0
+        ? resolveTablesWithQuerySources(
+            query.id,
+            tables,
+            allQueries,
+            queryTableIds,
+            (srcQuery, nextVisited) => executeSelectQuery(srcQuery, tables, relationships, context, allQueries, nextVisited),
+            visitedQueryIds
+        )
+        : tables;
 
     // 1. Prepare Data (Cartesian Product / Join)
     let workingData: Record<string, any>[] = [];
-    const queryTableIds = new Set(query.nodes.map(n => n.tableId || (n as any).data?.tableId || n.id));
     const initialNode = query.nodes[0];
     const initialTableId = initialNode.tableId || (initialNode as any).data?.tableId || initialNode.id;
     const initialTableName = (initialNode as any).tableName || (initialNode as any).name || (initialNode as any).data?.name;
-    const initialTable = tables.find(t => 
+    const initialTable = effectiveTables.find(t => 
         (initialTableId && t.id === initialTableId) || 
         (initialTableName && t.name.toLowerCase() === initialTableName.toLowerCase()) ||
         t.id === initialNode.id ||
         t.name === initialTableId || 
         t.name?.toLowerCase() === initialTableId?.toLowerCase()
-    ) || tables[0];
+    ) || effectiveTables[0];
     
     if (!initialTable || !initialTable.data) return [];
 
@@ -352,8 +373,8 @@ export const executeSelectQuery = (query: SelectQuery, tables: Table[], relation
         for (const rel of relevantRels) {
             const join = (t1Id: string, t2Id: string, f1Id: string, f2Id: string) => {
                 if (joinedTables.has(t1Id) && !joinedTables.has(t2Id)) {
-                    const table1 = tables.find(t => t.id === t1Id || t.name === t1Id || t.name?.toLowerCase() === t1Id?.toLowerCase());
-                    const table2 = tables.find(t => t.id === t2Id || t.name === t2Id || t.name?.toLowerCase() === t2Id?.toLowerCase());
+                    const table1 = effectiveTables.find(t => t.id === t1Id || t.name === t1Id || t.name?.toLowerCase() === t1Id?.toLowerCase());
+                    const table2 = effectiveTables.find(t => t.id === t2Id || t.name === t2Id || t.name?.toLowerCase() === t2Id?.toLowerCase());
                     if (!table1 || !table2 || !table2.data) return;
                     
                     const field1 = table1.fields.find(f => f.id === f1Id || f.name === f1Id || f.name?.toLowerCase() === f1Id?.toLowerCase());
@@ -392,24 +413,37 @@ export const executeSelectQuery = (query: SelectQuery, tables: Table[], relation
         });
     });
 
-    // 3. Filter (WHERE)
-    let filteredData = workingData.filter(row => {
-        for (const col of query.columns) {
-            if (col.aggregate && col.aggregate !== 'GROUP_BY' && col.aggregate !== 'EXPRESSION') continue;
+    // 3. Filter (WHERE) using MS Access row-wise OR matrix
+    const isHavingAgg = (agg?: QueryColumn['aggregate']) =>
+        Boolean(agg && ['SUM', 'COUNT', 'AVG', 'MIN', 'MAX', 'FIRST', 'LAST'].includes(agg));
 
-            const validCriteria = col.criteria.filter(c => c && c.trim() !== '');
-            if (validCriteria.length > 0) {
-                const cellValue = getFieldValue(row, col);
-
-                const orConditionsMet = validCriteria.some(crit => matchesCriteria(cellValue, crit, context));
-                if (!orConditionsMet) return false;
+    const buildRowCriteria = (cols: QueryColumn[]) => {
+        const maxRows = cols.reduce((m, c) => Math.max(m, c.criteria?.length ?? 0), 0);
+        const rows: { col: QueryColumn; crit: string }[][] = [];
+        for (let r = 0; r < maxRows; r++) {
+            const entries: { col: QueryColumn; crit: string }[] = [];
+            for (const col of cols) {
+                const crit = col.criteria?.[r];
+                if (crit && crit.trim() !== '') entries.push({ col, crit });
             }
+            if (entries.length > 0) rows.push(entries);
         }
-        return true;
-    });
+        return rows;
+    };
+
+    const whereCols = query.columns.filter(c => !isHavingAgg(c.aggregate));
+    const whereMatrix = buildRowCriteria(whereCols);
+
+    let filteredData = whereMatrix.length === 0
+        ? workingData
+        : workingData.filter(row =>
+            whereMatrix.some(rowEntries =>
+                rowEntries.every(({ col, crit }) => matchesCriteria(getFieldValue(row, col), crit, context))
+            )
+        );
 
     // 3.5 Check for Crosstab / Pivot Query Execution
-    const crosstabConfig = extractCrosstabConfigFromQuery(query, tables);
+    const crosstabConfig = extractCrosstabConfigFromQuery(query, effectiveTables);
     if (query.type === 'CROSSTAB' || crosstabConfig !== null) {
         if (crosstabConfig) {
             // Flatten working row keys for crosstab transformer
@@ -477,6 +511,17 @@ export const executeSelectQuery = (query: SelectQuery, tables: Table[], relation
             });
             return resultRow;
         });
+
+        // 4.5 Filter (HAVING) on aggregated columns using row-wise OR matrix
+        const havingCols = query.columns.filter(c => isHavingAgg(c.aggregate));
+        const havingMatrix = buildRowCriteria(havingCols);
+        if (havingMatrix.length > 0) {
+            filteredData = filteredData.filter(row =>
+                havingMatrix.some(rowEntries =>
+                    rowEntries.every(({ col, crit }) => matchesCriteria(getFieldValue(row, col), crit, context))
+                )
+            );
+        }
     }
 
     // 5. Sorting
@@ -506,7 +551,7 @@ export const executeSelectQuery = (query: SelectQuery, tables: Table[], relation
     const finalData = filteredData.map(row => {
         const newRow: Record<string, any> = {};
         const usedKeys = new Set<string>();
-        query.columns.filter(c => c.show).forEach(col => {
+        query.columns.filter(c => c.show && c.aggregate !== 'WHERE').forEach(col => {
            const val = getFieldValue(row, col);
            let outputKey = col.alias && col.alias.trim() !== '' ? col.alias : col.fieldName;
            
@@ -527,9 +572,10 @@ export const executeSelectQuery = (query: SelectQuery, tables: Table[], relation
         return newRow;
     });
 
+    let output = finalData;
     if (query.distinct) {
         const seen = new Set<string>();
-        return finalData.filter(row => {
+        output = finalData.filter(row => {
             const key = JSON.stringify(row);
             if (seen.has(key)) return false;
             seen.add(key);
@@ -537,7 +583,14 @@ export const executeSelectQuery = (query: SelectQuery, tables: Table[], relation
         });
     }
 
-    return finalData;
+    // 7. LIMIT / OFFSET (A2)
+    const offset = query.offset && query.offset > 0 ? Math.floor(query.offset) : 0;
+    const limit = query.limit && query.limit > 0 ? Math.floor(query.limit) : undefined;
+    if (offset > 0 || limit !== undefined) {
+        return output.slice(offset, limit !== undefined ? offset + limit : undefined);
+    }
+
+    return output;
 };
 
 export interface ActionQueryResult {

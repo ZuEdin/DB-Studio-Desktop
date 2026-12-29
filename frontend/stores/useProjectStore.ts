@@ -566,19 +566,32 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
 
     executeQuery: (query, context) => {
         if (!query || (query.type !== 'SELECT' && query.type !== 'CROSSTAB')) return [];
+        const allQueries = get().queries || [];
         if (query.type === 'CROSSTAB' || query.columns?.some(c => c.crosstab)) {
-            return executeJsQuery(query, get().tables, get().relationships, context);
+            return executeJsQuery(query, get().tables, get().relationships, context, allQueries);
         }
         try {
             const currentTables = get().tables || [];
-            const sql = generateSqlSelect(query.nodes, query.columns, currentTables, get().relationships, DbType.SQLite, true, context);
-            if (!sql) return executeJsQuery(query, currentTables, get().relationships, context);
+            const sql = generateSqlSelect(
+                query.nodes,
+                query.columns,
+                currentTables,
+                get().relationships,
+                DbType.SQLite,
+                true,
+                context,
+                Boolean(query.distinct),
+                false,
+                false,
+                { limit: query.limit, offset: query.offset, queries: allQueries }
+            );
+            if (!sql) return executeJsQuery(query, currentTables, get().relationships, context, allQueries);
             const results = executeRawSql(sql, currentTables);
             if (results && Array.isArray(results) && results.length > 0) return results;
-            return executeJsQuery(query, currentTables, get().relationships, context);
+            return executeJsQuery(query, currentTables, get().relationships, context, allQueries);
         } catch (e) {
             console.warn("SQL Engine query fallback to JS:", e);
-            return executeJsQuery(query, get().tables, get().relationships, context);
+            return executeJsQuery(query, get().tables, get().relationships, context, allQueries);
         }
     }
 }));

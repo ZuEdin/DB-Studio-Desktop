@@ -7,6 +7,7 @@ import { QueryGrid } from './components/QueryGrid';
 import { TableNode, Table, Relationship, Query, QueryColumn, SelectQuery, DbType, Form, QueryParameter } from '../../types/index';
 import { Calculator, Sigma, Sparkles, Play, Database, Wand2, Loader2, Check, HelpCircle, X, Terminal, Code, GitCommit, Sliders, FileCode, PlayCircle, Table as TableIcon, TableProperties, Eye, EyeOff, CheckCircle2, ChevronRight, Layers } from 'lucide-react';
 import { generateSqlSelect } from '../../utils/sqlHelper';
+import { hasQueryCycle, isSelectableSourceQuery, resolveTablesWithQuerySources } from './utils/querySources';
 import { AccessSqlConverterModal } from '../tools/AccessSqlConverterModal';
 import { useUIStore } from '../../stores/useUIStore';
 import { useProjectStore } from '../../stores/useProjectStore';
@@ -93,6 +94,36 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
   };
   const { nodes, columns: queryColumns } = query;
 
+  // A1: Include saved SELECT/CROSSTAB queries referenced as canvas nodes (cycle-safe) as virtual tables
+  const allProjectQueries = queries.length > 0 ? queries : (useProjectStore.getState().queries || []);
+  const selectableSourceQueries = React.useMemo(
+    () =>
+      allProjectQueries.filter(
+        (q): q is SelectQuery =>
+          isSelectableSourceQuery(q) &&
+          q.id !== selectQuery.id &&
+          !hasQueryCycle(selectQuery.id, q.id, allProjectQueries)
+      ),
+    [allProjectQueries, selectQuery.id]
+  );
+  const effectiveTables = React.useMemo(() => {
+    const referencedIds = new Set(nodes.map((n) => n.tableId || (n as any).data?.tableId || n.id));
+    return resolveTablesWithQuerySources(selectQuery.id, tables, allProjectQueries, referencedIds);
+  }, [selectQuery.id, tables, allProjectQueries, nodes]);
+
+  const addQueryAsSource = (sourceQueryId: string, x = 80, y = 80) => {
+    const src = allProjectQueries.find((q) => q.id === sourceQueryId);
+    if (!src || !isSelectableSourceQuery(src)) return;
+    if (hasQueryCycle(selectQuery.id, src.id, allProjectQueries)) {
+      ui.addToast(t('dialogText.runnerJsConsole.querySourceCycleError', { name: src.name }), 'error');
+      return;
+    }
+    if (!nodes.some((n) => n.tableId === src.id)) {
+      setNodes([...nodes, { id: `node_${Date.now()}`, tableId: src.id, x, y }]);
+      ui.addToast(t('dialogText.runnerJsConsole.querySourceAdded', { name: src.name }), 'success');
+    }
+  };
+
   // Custom SQL Override
   const [overrideSql, setOverrideSql] = useState('');
   
@@ -100,21 +131,22 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
     if (queryColumns.length === 0 || nodes.length === 0) {
       setGeneratedSql(t('queries.designer.drag_fields_hint'));
     } else {
-      const crosstabConfig = extractCrosstabConfigFromQuery(selectQuery, tables);
+      const sqlOpts = { limit: selectQuery.limit, offset: selectQuery.offset, queries: allProjectQueries };
+      const crosstabConfig = extractCrosstabConfigFromQuery(selectQuery, effectiveTables);
       if (selectQuery.type === 'CROSSTAB' || crosstabConfig) {
         if (crosstabConfig) {
-          const sql = generateCrosstabSql(crosstabConfig, tables, dbType);
+          const sql = generateCrosstabSql(crosstabConfig, effectiveTables, dbType);
           setGeneratedSql(sql);
         } else {
-          const sql = generateSqlSelect(nodes, queryColumns, tables, relationships, dbType, false, undefined, Boolean(selectQuery.distinct));
+          const sql = generateSqlSelect(nodes, queryColumns, effectiveTables, relationships, dbType, false, undefined, Boolean(selectQuery.distinct), false, false, sqlOpts);
           setGeneratedSql(sql + ';');
         }
       } else {
-        const sql = generateSqlSelect(nodes, queryColumns, tables, relationships, dbType, false, undefined, Boolean(selectQuery.distinct));
+        const sql = generateSqlSelect(nodes, queryColumns, effectiveTables, relationships, dbType, false, undefined, Boolean(selectQuery.distinct), false, false, sqlOpts);
         setGeneratedSql(sql + ';');
       }
     }
-  }, [query, relationships, tables, dbType, selectQuery.distinct, selectQuery.type, selectQuery.crosstabConfig]);
+  }, [query, relationships, effectiveTables, allProjectQueries, dbType, selectQuery.distinct, selectQuery.limit, selectQuery.offset, selectQuery.type, selectQuery.crosstabConfig]);
 
   useEffect(() => {
     const handleDesignerAction = (e: Event) => {
@@ -258,55 +290,15 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
       } else if (data.type === 'query') {
         const allQueries = useProjectStore.getState().queries || [];
         const droppedQuery = allQueries.find((q) => q.id === data.id);
-        if (!droppedQuery || droppedQuery.id === query.id) return;
-        if (droppedQuery.type !== 'SELECT' && droppedQuery.type !== 'CROSSTAB') {
+        if (!droppedQuery) return;
+        if (!isSelectableSourceQuery(droppedQuery)) {
           ui.addToast('Nur Auswahl- und Kreuztabellenabfragen können übernommen werden.', 'warning');
           return;
         }
         const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        const baseX = e.clientX - rect.left;
-        const baseY = e.clientY - rect.top;
-
-        const targetNodes = new Map<string, TableNode>(nodes.map((n) => [n.tableId, n]));
-        const addedNodes: TableNode[] = [];
-        (droppedQuery.nodes || []).forEach((qn, idx) => {
-          if (!targetNodes.has(qn.tableId) && tables.some((t) => t.id === qn.tableId)) {
-            const node = {
-              id: `node_${Date.now()}_${idx}`,
-              tableId: qn.tableId,
-              x: Math.max(20, baseX + idx * 40),
-              y: Math.max(20, baseY + idx * 30),
-            };
-            targetNodes.set(qn.tableId, node);
-            addedNodes.push(node);
-          }
-        });
-
-        const existingColKeys = new Set(
-          queryColumns.map((c) => `${c.tableId}:${c.fieldId}`)
-        );
-        const addedCols: QueryColumn[] = [];
-        (droppedQuery.columns || []).forEach((qc, idx) => {
-          const key = `${qc.tableId}:${qc.fieldId}`;
-          const target = targetNodes.get(qc.tableId);
-          if (!target && !qc.isCalculated) return;
-          if (!existingColKeys.has(key)) {
-            existingColKeys.add(key);
-            addedCols.push({
-              ...qc,
-              nodeId: target?.id,
-              id: `col_${Date.now()}_${idx}`,
-            });
-          }
-        });
-        if (addedNodes.length || addedCols.length) {
-          onQueryChange({
-            ...query,
-            nodes: [...nodes, ...addedNodes],
-            columns: autoResolveAliases([...queryColumns, ...addedCols]),
-          });
-        }
-        ui.addToast(`Abfrage „${droppedQuery.name}“ in Entwurf übernommen.`, 'success');
+        const x = Math.max(20, e.clientX - rect.left);
+        const y = Math.max(20, e.clientY - rect.top);
+        addQueryAsSource(droppedQuery.id, x, y);
       }
     } catch (err) {
       console.error("Drop error", err);
@@ -581,6 +573,42 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
             <span>{t('queries.designer.export_label')}</span>
          </button>
 
+         {/* A2: TOP N / LIMIT Auswahl */}
+         <select
+           aria-label="TOP / LIMIT"
+           value={selectQuery.limit ?? ''}
+           onChange={(e) => {
+             const raw = e.target.value;
+             const nextLimit = raw ? Number(raw) : undefined;
+             onQueryChange({ ...selectQuery, limit: nextLimit });
+           }}
+           className="px-2 py-1 rounded text-xs border bg-white border-slate-300 text-slate-700 font-medium cursor-pointer"
+         >
+           <option value="">{t('dialogText.runnerJsConsole.queryLimitAll')}</option>
+           {[5, 10, 25, 50, 100, 250].map((n) => (
+             <option key={n} value={n}>{t('dialogText.runnerJsConsole.queryLimitTop', { n })}</option>
+           ))}
+         </select>
+
+         {/* A1: Gespeicherte Abfrage als Datenquelle hinzufügen */}
+         {selectableSourceQueries.length > 0 && (
+           <select
+             aria-label={t('dialogText.runnerJsConsole.queryAddSourcePlaceholder')}
+             value=""
+             onChange={(e) => {
+               if (e.target.value) addQueryAsSource(e.target.value, 60 + nodes.length * 40, 60 + nodes.length * 25);
+             }}
+             className="px-2 py-1 rounded text-xs border bg-indigo-50 border-indigo-200 text-indigo-800 font-medium cursor-pointer max-w-[180px]"
+           >
+             <option value="">{t('dialogText.runnerJsConsole.queryAddSourcePlaceholder')}</option>
+             {selectableSourceQueries.map((sq) => (
+               <option key={sq.id} value={sq.id} disabled={nodes.some((n) => n.tableId === sq.id)}>
+                 {sq.name}
+               </option>
+             ))}
+           </select>
+         )}
+
          <button 
            onClick={handleRunQuery} 
            className="flex items-center gap-1.5 px-3 py-1 rounded text-xs bg-emerald-600 text-white font-bold hover:bg-emerald-700 shadow-2xs transition-colors ml-1"
@@ -759,7 +787,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         <div className="flex-1 min-h-[160px] relative bg-slate-200" onDragOver={(e) => e.preventDefault()} onDrop={handleDropOnCanvas}>
           <Canvas 
             nodes={nodes} 
-            tables={tables} 
+            tables={effectiveTables} 
             relationships={relationships} 
             onMoveNode={handleMoveNode} 
             onRemoveNode={handleRemoveNode} 
@@ -789,7 +817,7 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         >
            <QueryGrid 
              columns={queryColumns} 
-             tables={tables} 
+             tables={effectiveTables} 
              forms={forms}
              queries={queries}
              onUpdateColumns={setQueryColumns} 
