@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, GitBranch, UploadCloud, Lock, CheckCircle2, Database, Layers, Server } from 'lucide-react';
+import { X, GitBranch, UploadCloud, Lock, CheckCircle2, Archive, Database, Layers, Server } from 'lucide-react';
 import {
   buildGitPublishFiles,
   connectGitAccount,
@@ -27,6 +27,7 @@ export const GitPushModal: React.FC<GitPushModalProps> = ({ onClose, onSuccess, 
   const [branch, setBranch] = useState('main');
   const [token, setToken] = useState('');
   const [message, setMessage] = useState(t('small_mod.versioning.default_msg'));
+  const [includeDbsp, setIncludeDbsp] = useState(true);
   const [includeSchema, setIncludeSchema] = useState(true);
   const [includeFrontend, setIncludeFrontend] = useState(true);
   const [includeBackend, setIncludeBackend] = useState(true);
@@ -46,8 +47,8 @@ export const GitPushModal: React.FC<GitPushModalProps> = ({ onClose, onSuccess, 
 
   const handlePush = async () => {
     if (!repoUrl.trim()) return;
-    if (!includeSchema && !includeFrontend && !includeBackend) {
-      ui.addToast('Bitte mindestens einen Bereich (Schema, Frontend oder Backend) auswählen.', 'warning');
+    if (!includeDbsp && !includeSchema && !includeFrontend && !includeBackend) {
+      ui.addToast('Bitte mindestens einen Bereich (.dbsp, Schema, Frontend oder Backend) auswählen.', 'warning');
       return;
     }
 
@@ -80,9 +81,12 @@ export const GitPushModal: React.FC<GitPushModalProps> = ({ onClose, onSuccess, 
           charts: store.charts,
           layout: store.layout,
           tableGroups: store.tableGroups,
+          lastSnapshot: store.lastSnapshot,
+          tickets: store.tickets,
+          chats: store.chats,
           backendConfig: store.backendConfig,
         },
-        { includeSchema, includeFrontend, includeBackend }
+        { includeDbsp, includeSchema, includeFrontend, includeBackend }
       );
 
       const payloadFiles =
@@ -178,7 +182,12 @@ export const GitPushModal: React.FC<GitPushModalProps> = ({ onClose, onSuccess, 
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label className="p-2 rounded border border-slate-200 bg-slate-50 flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" checked={includeDbsp} onChange={(e) => setIncludeDbsp(e.target.checked)} />
+              <Archive size={13} className="text-indigo-600" />
+              <span>.dbsp</span>
+            </label>
             <label className="p-2 rounded border border-slate-200 bg-slate-50 flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
               <input type="checkbox" checked={includeSchema} onChange={(e) => setIncludeSchema(e.target.checked)} />
               <Database size={13} className="text-amber-600" />

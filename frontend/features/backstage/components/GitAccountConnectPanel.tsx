@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import {
+  Archive,
   CheckCircle2,
   Database,
   ExternalLink,
@@ -55,7 +56,8 @@ export const GitAccountConnectPanel: React.FC = () => {
   // Publish state
   const [selectedRepoUrl, setSelectedRepoUrl] = useState('');
   const [branch, setBranch] = useState('main');
-  const [commitMessage, setCommitMessage] = useState('DB Studio Pro Sync: Schema, Frontend & Backend');
+  const [commitMessage, setCommitMessage] = useState('DB Studio Pro Sync: .dbsp, Schema, Frontend & Backend');
+  const [includeDbsp, setIncludeDbsp] = useState(true);
   const [includeSchema, setIncludeSchema] = useState(true);
   const [includeFrontend, setIncludeFrontend] = useState(true);
   const [includeBackend, setIncludeBackend] = useState(true);
@@ -193,8 +195,8 @@ export const GitAccountConnectPanel: React.FC = () => {
       ui.addToast('Bitte ein Repository auswählen oder eine Repository-URL eingeben.', 'warning');
       return;
     }
-    if (!includeSchema && !includeFrontend && !includeBackend) {
-      ui.addToast('Bitte mindestens einen Bereich (Schema, Frontend oder Backend) auswählen.', 'warning');
+    if (!includeDbsp && !includeSchema && !includeFrontend && !includeBackend) {
+      ui.addToast('Bitte mindestens einen Bereich (.dbsp, Schema, Frontend oder Backend) auswählen.', 'warning');
       return;
     }
 
@@ -216,9 +218,12 @@ export const GitAccountConnectPanel: React.FC = () => {
           charts: store.charts,
           layout: store.layout,
           tableGroups: store.tableGroups,
+          lastSnapshot: store.lastSnapshot,
+          tickets: store.tickets,
+          chats: store.chats,
           backendConfig: store.backendConfig,
         },
-        { includeSchema, includeFrontend, includeBackend }
+        { includeDbsp, includeSchema, includeFrontend, includeBackend }
       );
 
       if (files.length === 0) {
@@ -237,7 +242,7 @@ export const GitAccountConnectPanel: React.FC = () => {
       });
 
       const matchedRepo = repos.find((r) => r.cloneUrl === selectedRepoUrl.trim());
-      const summary = `${res.message} (Schema: ${counts.schema}, Frontend: ${counts.frontend}, Backend: ${counts.backend})`;
+      const summary = `${res.message} (.dbsp: ${counts.dbsp}, Schema: ${counts.schema}, Frontend: ${counts.frontend}, Backend: ${counts.backend})`;
 
       setLastPublishInfo({
         success: res.success,
@@ -533,7 +538,31 @@ export const GitAccountConnectPanel: React.FC = () => {
             <div className="text-[11px] font-semibold text-neutral-300">
               Was soll ins Git-Repository hochgeladen werden?
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <label
+                className={`p-3 rounded-lg border flex items-start gap-2.5 cursor-pointer transition-colors ${
+                  includeDbsp
+                    ? 'bg-indigo-600/15 border-indigo-500/50 text-white'
+                    : 'bg-[#282828] border-[#3f3f3f] text-neutral-400'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={includeDbsp}
+                  onChange={(e) => setIncludeDbsp(e.target.checked)}
+                  className="mt-0.5 rounded"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold flex items-center gap-1.5">
+                    <Archive size={13} className="text-indigo-400 shrink-0" />
+                    <span>Projektdatei (.dbsp Backup)</span>
+                  </div>
+                  <div className="text-[10.5px] text-neutral-400 mt-0.5">
+                    Komplettes Projekt (<code className="text-neutral-300">.dbsp</code>) inkl. Tabellen, Formulare &amp; Berichte – direkt wieder öffenbar
+                  </div>
+                </div>
+              </label>
+
               <label
                 className={`p-3 rounded-lg border flex items-start gap-2.5 cursor-pointer transition-colors ${
                   includeSchema
@@ -553,7 +582,7 @@ export const GitAccountConnectPanel: React.FC = () => {
                     <span>Datenbank-Schema</span>
                   </div>
                   <div className="text-[10.5px] text-neutral-400 mt-0.5">
-                    SQL-Skripte, <code className="text-neutral-300">project.dbsp.json</code> &amp; Schema-Doku
+                    SQL-Skripte &amp; <code className="text-neutral-300">schema/SCHEMA_README.md</code>
                   </div>
                 </div>
               </label>
@@ -620,7 +649,7 @@ export const GitAccountConnectPanel: React.FC = () => {
             <button
               type="button"
               onClick={() => void handlePublish()}
-              disabled={publishing || !selectedRepoUrl.trim() || (!includeSchema && !includeFrontend && !includeBackend)}
+              disabled={publishing || !selectedRepoUrl.trim() || (!includeDbsp && !includeSchema && !includeFrontend && !includeBackend)}
               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors shrink-0"
             >
               {publishing ? <Loader2 size={14} className="animate-spin" /> : <UploadCloud size={14} />}

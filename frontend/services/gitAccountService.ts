@@ -57,6 +57,7 @@ export interface GitPublishResult {
 }
 
 export interface GitPublishSelection {
+  includeDbsp: boolean;
   includeSchema: boolean;
   includeFrontend: boolean;
   includeBackend: boolean;
@@ -76,6 +77,9 @@ export interface GitPublishProjectInput {
   charts?: any[];
   layout?: any;
   tableGroups?: any;
+  lastSnapshot?: any;
+  tickets?: any[];
+  chats?: any[];
   backendConfig: BackendConfig;
 }
 
@@ -208,7 +212,8 @@ function buildSchemaReadme(projectName: string, tables: Table[], relationships: 
 
 /**
  * Stellt genau die vom Benutzer gewählten Artefakte für den Git-Upload zusammen:
- * - Datenbank-Schema (schema/schema.sql, schema/project.dbsp.json, schema/SCHEMA_README.md + SQL-Skripte)
+ * - Projektdatei (.dbsp): vollständige, direkt in DB Studio Pro öffenbare Backup-Datei (<Projektname>.dbsp)
+ * - Datenbank-Schema (schema/..., SQL-Skripte & schema/SCHEMA_README.md)
  * - Backend (generierter Server-/API-Code)
  * - Frontend (generierter Web-/Desktop-Frontend-Code)
  */
@@ -217,17 +222,17 @@ export function buildGitPublishFiles(
   selection: GitPublishSelection
 ): {
   files: { path: string; content: string }[];
-  counts: { schema: number; frontend: number; backend: number };
+  counts: { dbsp: number; schema: number; frontend: number; backend: number };
 } {
   const byPath = new Map<string, string>();
-  const counts = { schema: 0, frontend: 0, backend: 0 };
+  const counts = { dbsp: 0, schema: 0, frontend: 0, backend: 0 };
 
   const activeConfig: BackendConfig = {
     ...project.backendConfig,
     projectName: sanitizeProjectName(project.backendConfig?.projectName || project.projectName || 'MyProject'),
   };
 
-  const addFile = (path: string, content: string, bucket: 'schema' | 'frontend' | 'backend') => {
+  const addFile = (path: string, content: string, bucket: 'dbsp' | 'schema' | 'frontend' | 'backend') => {
     const clean = path.replace(/\\/g, '/').replace(/^\/+/, '');
     if (!clean) return;
     if (!byPath.has(clean)) {
@@ -235,6 +240,37 @@ export function buildGitPublishFiles(
     }
     byPath.set(clean, content);
   };
+
+  if (selection.includeDbsp) {
+    const dbspFilename = `${activeConfig.projectName}.dbsp`;
+    const dbspPayload = JSON.stringify(
+      {
+        id: project.projectId || activeConfig.projectName,
+        name: project.projectName || activeConfig.projectName,
+        lastModified: Date.now(),
+        data: {
+          tables: project.tables,
+          queries: project.queries,
+          forms: project.forms,
+          reports: project.reports,
+          charts: project.charts || [],
+          workflows: project.workflows || [],
+          relationships: project.relationships,
+          layout: project.layout || {},
+          tableGroups: project.tableGroups || [],
+          backendConfig: activeConfig,
+          lastSnapshot: project.lastSnapshot,
+          pages: project.pages || [],
+          customComponents: project.customComponents || [],
+          tickets: project.tickets || [],
+          chats: project.chats || [],
+        },
+      },
+      null,
+      2
+    );
+    addFile(dbspFilename, dbspPayload, 'dbsp');
+  }
 
   if (selection.includeSchema) {
     const dbScripts: VirtualFile[] = generateDatabaseScripts(
@@ -250,30 +286,6 @@ export function buildGitPublishFiles(
       addFile(targetPath, file.content, 'schema');
     }
 
-    const dbspSnapshot = JSON.stringify(
-      {
-        id: project.projectId || activeConfig.projectName,
-        name: project.projectName || activeConfig.projectName,
-        exportedAt: new Date().toISOString(),
-        data: {
-          tables: project.tables,
-          queries: project.queries,
-          forms: project.forms,
-          reports: project.reports,
-          charts: project.charts || [],
-          workflows: project.workflows || [],
-          relationships: project.relationships,
-          layout: project.layout || {},
-          tableGroups: project.tableGroups || [],
-          backendConfig: activeConfig,
-          pages: project.pages || [],
-          customComponents: project.customComponents || [],
-        },
-      },
-      null,
-      2
-    );
-    addFile('schema/project.dbsp.json', dbspSnapshot, 'schema');
     addFile(
       'schema/SCHEMA_README.md',
       buildSchemaReadme(project.projectName || activeConfig.projectName, project.tables, project.relationships),
