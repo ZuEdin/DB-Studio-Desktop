@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Layers, Check, AlertTriangle } from 'lucide-react';
-import { Table, Query } from '../../../types/index';
+import { Table, Query, type QuerySetOperation } from '../../../types/index';
 
 interface SetOperationsModalProps {
   isOpen: boolean;
   onClose: () => void;
   queries: Query[];
   tables: Table[];
-  onApplySql: (sql: string) => void;
+  initialSetOp?: QuerySetOperation;
+  onApplySql: (sql: string, setOp?: QuerySetOperation) => void;
 }
 
 export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
@@ -16,12 +17,19 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
   onClose,
   queries,
   tables,
+  initialSetOp,
   onApplySql,
 }) => {
   const { t } = useTranslation();
-  const [operator, setOperator] = useState<'UNION ALL' | 'UNION' | 'INTERSECT' | 'EXCEPT'>('UNION ALL');
-  const [query1Sql, setQuery1Sql] = useState(`SELECT "ID", "Name", 'Kunde' AS "Typ" FROM "${tables[0]?.name || 'Kunden'}"`);
-  const [query2Sql, setQuery2Sql] = useState(`SELECT "ID", "Name", 'Lieferant' AS "Typ" FROM "${tables[1]?.name || tables[0]?.name || 'Lieferanten'}"`);
+  const [operator, setOperator] = useState<'UNION ALL' | 'UNION' | 'INTERSECT' | 'EXCEPT'>(
+    initialSetOp?.operator ?? 'UNION ALL'
+  );
+  const [query1Sql, setQuery1Sql] = useState(
+    initialSetOp?.leftSql ?? `SELECT "ID", "Name", 'Kunde' AS "Typ" FROM "${tables[0]?.name || 'Kunden'}"`
+  );
+  const [query2Sql, setQuery2Sql] = useState(
+    initialSetOp?.rightSql ?? `SELECT "ID", "Name", 'Lieferant' AS "Typ" FROM "${tables[1]?.name || tables[0]?.name || 'Lieferanten'}"`
+  );
 
   if (!isOpen) return null;
 
@@ -112,7 +120,7 @@ export const SetOperationsModal: React.FC<SetOperationsModalProps> = ({
           </button>
           <button
             onClick={() => {
-              onApplySql(combinedSql);
+              onApplySql(combinedSql, { operator, leftSql: query1Sql, rightSql: query2Sql });
               onClose();
             }}
             className="px-4 py-1.5 rounded bg-teal-600 hover:bg-teal-700 text-white font-bold flex items-center gap-1.5 shadow-2xs"

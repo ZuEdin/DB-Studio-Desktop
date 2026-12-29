@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { produceWithPatches, applyPatches, type Patch, enablePatches } from 'immer';
 import { Project, Table, Query, Report, Form, Relationship, BackendConfig, DbType, ProjectData, Chart, Chat, Ticket, Workflow, WorkflowNode, WorkflowEdge, TableNode, FormElement, TableGroup, CustomPage, CustomComponent } from '../types/index';
 import { initSqlEngine, syncTablesToSql, executeRawSql } from '../services/sqlEngine';
-import { executeSelectQuery as executeJsQuery } from '../features/queries/utils/queryExecution';
+import { executeSelectQuery as executeJsQuery, prepareSafeRawSql } from '../features/queries/utils/queryExecution';
 import { generateSqlSelect } from '../utils/sqlHelper';
 import { saveProjectToStorage } from '../services/storageService';
 import { sanitizeProjectName, getUniqueName } from '../utils/nameUtils';
@@ -567,11 +567,24 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     executeQuery: (query, context) => {
         if (!query || (query.type !== 'SELECT' && query.type !== 'CROSSTAB')) return [];
         const allQueries = get().queries || [];
+        const currentTables = get().tables || [];
+
+        // A4: Saved RAW_SQL / Pass-Through SELECT query
+        if (query.useRawSql && query.rawSql && query.rawSql.trim()) {
+            try {
+                const safeSql = prepareSafeRawSql(query.rawSql, context);
+                const results = executeRawSql(safeSql, currentTables);
+                return Array.isArray(results) ? results : [];
+            } catch (e) {
+                console.warn('RAW_SQL execution blocked/failed:', e);
+                return [];
+            }
+        }
+
         if (query.type === 'CROSSTAB' || query.columns?.some(c => c.crosstab)) {
-            return executeJsQuery(query, get().tables, get().relationships, context, allQueries);
+            return executeJsQuery(query, currentTables, get().relationships, context, allQueries);
         }
         try {
-            const currentTables = get().tables || [];
             const sql = generateSqlSelect(
                 query.nodes,
                 query.columns,

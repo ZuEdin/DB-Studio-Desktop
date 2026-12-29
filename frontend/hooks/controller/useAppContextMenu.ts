@@ -1,4 +1,5 @@
 import i18n from 'i18next';
+import { findQueryUsages } from '../../features/queries/utils/queryAssistants';
 import { Table, Query, Form, Report, Chart, Workflow, ViewType } from '../../types/index';
 import type { ContextMenuActionType } from '../../components/ItemContextMenu';
 import { exportProjectObjectWithProgress } from '../../services/objectExportService';
@@ -59,9 +60,16 @@ export const useAppContextMenu = ({
         objectName = store.pages?.find((p: any) => p.id === id)?.name || 'Page';
       }
 
-      const message = isUsedInRelationship
+      const queryUsages = type === 'query' ? findQueryUsages(id, store) : [];
+      const baseMessage = isUsedInRelationship
         ? i18n.t('dialogText.confirm.deleteRelated', { name: objectName })
         : i18n.t('dialogText.confirm.deleteNamed', { name: objectName });
+      const message = queryUsages.length > 0
+        ? `${baseMessage}\n\n${i18n.t('dialogText.runnerJsConsole.queryDeleteUsagesWarn', {
+            count: queryUsages.length,
+            names: queryUsages.map((u) => u.name).join(', '),
+          })}`
+        : baseMessage;
 
       ui.setConfirmationModal({
         title: type === 'table' ? i18n.t('dialogText.confirm.deleteTable') : i18n.t('dialogText.confirm.deleteObject'),

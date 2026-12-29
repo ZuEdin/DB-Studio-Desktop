@@ -37,6 +37,26 @@ export interface QueryColumn {
   expression?: string;
 }
 
+export interface QueryCteBlock {
+  id: string;
+  name: string;
+  isRecursive: boolean;
+  anchorSql: string;
+  recursiveSql: string;
+}
+
+export interface QuerySetOperation {
+  operator: 'UNION ALL' | 'UNION' | 'INTERSECT' | 'EXCEPT';
+  leftSql: string;
+  rightSql: string;
+}
+
+export interface QueryWindowFunction {
+  id: string;
+  alias: string;
+  sql: string;
+}
+
 export interface SelectQuery {
   id: string;
   type: 'SELECT' | 'CROSSTAB';
@@ -48,6 +68,12 @@ export interface SelectQuery {
   distinct?: boolean;
   limit?: number;
   offset?: number;
+  rawSql?: string;
+  useRawSql?: boolean;
+  cteBlocks?: QueryCteBlock[];
+  cteMainSql?: string;
+  setOperation?: QuerySetOperation;
+  windowFunctions?: QueryWindowFunction[];
   crosstabConfig?: {
     rowHeaders: string[];
     columnHeader: string;
@@ -76,6 +102,14 @@ export interface InsertQuery {
   sourceTableId: string;
   targetTableId: string;
   fieldMapping: Record<string, string>;
+  criteria?: Criterion[];
+  allowAllRows?: boolean;
+}
+
+export interface UpdateJoinSource {
+  sourceTableId: string;
+  targetFieldId: string;
+  sourceFieldId: string;
 }
 
 export interface UpdateQuery {
@@ -86,6 +120,7 @@ export interface UpdateQuery {
   targetTableId: string;
   updateMap: Record<string, string>;
   criteria: Criterion[];
+  joinSource?: UpdateJoinSource;
 }
 
 export interface DeleteQuery {

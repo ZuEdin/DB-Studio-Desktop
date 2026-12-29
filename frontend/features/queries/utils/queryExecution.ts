@@ -341,6 +341,7 @@ export const executeSelectQuery = (
 
     // Helper to extract field value safely from working row
     const getFieldValue = (r: Record<string, any>, col: QueryColumn) => {
+        if (r[`COL_${col.id}`] !== undefined) return r[`COL_${col.id}`];
         if (col.isCalculated) return r[`CALC_${col.id}`];
         if (col.tableName && r[`${col.tableName}.${col.fieldName}`] !== undefined) return r[`${col.tableName}.${col.fieldName}`];
         if (r[col.fieldName] !== undefined) return r[col.fieldName];
@@ -480,7 +481,8 @@ export const executeSelectQuery = (
         filteredData = Object.values(groups).map(groupRows => {
             const resultRow: Record<string, any> = {};
             query.columns.forEach(col => {
-                const key = col.isCalculated ? `CALC_${col.id}` : `${col.tableName}.${col.fieldName}`;
+                const key = `COL_${col.id}`;
+                const legacyKey = col.isCalculated ? `CALC_${col.id}` : `${col.tableName}.${col.fieldName}`;
 
                 if (col.aggregate === 'GROUP_BY') {
                     resultRow[key] = getFieldValue(groupRows[0], col);
@@ -506,7 +508,10 @@ export const executeSelectQuery = (
                 } else if (col.aggregate === 'LAST') {
                     resultRow[key] = getFieldValue(groupRows[groupRows.length - 1], col);
                 } else {
-                     resultRow[key] = getFieldValue(groupRows[0], col); 
+                    resultRow[key] = getFieldValue(groupRows[0], col);
+                }
+                if (resultRow[legacyKey] === undefined) {
+                    resultRow[legacyKey] = resultRow[key];
                 }
             });
             return resultRow;
@@ -601,6 +606,138 @@ export interface ActionQueryResult {
   createdTable?: Table;
 }
 
+/**
+ * Validates and prepares a saved RAW_SQL / Pass-Through SELECT query for safe read-only execution.
+ * Rejects non-SELECT/WITH statements and DDL/DML keywords outside string literals.
+ */
+export function prepareSafeRawSql(rawSql: string, context?: Record<string, any>): string {
+  const trimmed = rawSql.trim().replace(/;\s*$/, '');
+  if (!trimmed) throw new Error('Leeres SQL-Statement.');
+  if (!/^(SELECT|WITH)\b/i.test(trimmed)) {
+    throw new Error('Freitext-Abfragen (Pass-Through) dürfen nur SELECT- oder WITH-Abfragen enthalten.');
+  }
+  const withoutStrings = trimmed.replace(/'(?:''|[^'])*'/g, "''");
+  if (/\b(DROP|DELETE|UPDATE|INSERT|ALTER|CREATE|ATTACH|DETACH|PRAGMA|REPLACE|TRUNCATE)\b/i.test(withoutStrings)) {
+    throw new Error('Schreibende SQL-Befehle sind in gespeicherten Auswahlabfragen nicht zulässig.');
+  }
+  if (withoutStrings.includes(';')) {
+    throw new Error('Mehrere SQL-Anweisungen in einer Freitext-Abfrage sind nicht zulässig.');
+  }
+  let resolved = trimmed;
+  if (context?.parameters) {
+    for (const [key, val] of Object.entries(context.parameters)) {
+      const bracketed = key.startsWith('[') ? key : `[${key}]`;
+      if (resolved.includes(bracketed)) {
+        const num = Number(val);
+        const literal = val !== '' && !Number.isNaN(num)
+          ? String(num)
+          : `'${String(val ?? '').replace(/'/g, "''")}'`;
+        resolved = resolved.split(bracketed).join(literal);
+      }
+    }
+  }
+  return resolved;
+}
+
+/**
+ * Evaluates a formula expression (starting with '=') for UPDATE queries, supporting:
+ * - Field references: [field], [Table.field], [Table].[field]
+ * - Arithmetic: +, -, *, /, parentheses, ROUND(expr, digits)
+ * - String concatenation with '&' and UPPER/LOWER/TRIM
+ */
+function evaluateUpdateFormula(
+  rawExpr: string,
+  row: Record<string, unknown>,
+  joinedRow?: Record<string, unknown>,
+  sourceTableName?: string
+): unknown {
+  const expr = rawExpr.trim().slice(1).trim();
+  const lookup = (token: string): unknown => {
+    const clean = token.replace(/[\[\]"]/g, '').trim();
+    const dot = clean.indexOf('.');
+    if (dot > 0) {
+      const tbl = clean.slice(0, dot).toLowerCase();
+      const fld = clean.slice(dot + 1);
+      if (joinedRow && sourceTableName && tbl === sourceTableName.toLowerCase()) {
+        if (Object.hasOwn(joinedRow, fld)) return joinedRow[fld];
+        const ci = Object.keys(joinedRow).find(k => k.toLowerCase() === fld.toLowerCase());
+        if (ci) return joinedRow[ci];
+      }
+      if (Object.hasOwn(row, fld)) return row[fld];
+      const ci = Object.keys(row).find(k => k.toLowerCase() === fld.toLowerCase());
+      if (ci) return row[ci];
+      return undefined;
+    }
+    if (Object.hasOwn(row, clean)) return row[clean];
+    const ci = Object.keys(row).find(k => k.toLowerCase() === clean.toLowerCase());
+    if (ci) return row[ci];
+    if (joinedRow) {
+      if (Object.hasOwn(joinedRow, clean)) return joinedRow[clean];
+      const jci = Object.keys(joinedRow).find(k => k.toLowerCase() === clean.toLowerCase());
+      if (jci) return joinedRow[jci];
+    }
+    return undefined;
+  };
+
+  // String concatenation with '&'
+  if (expr.includes('&')) {
+    return expr.split('&').map(part => {
+      const p = part.trim();
+      if ((p.startsWith('"') && p.endsWith('"')) || (p.startsWith("'") && p.endsWith("'"))) {
+        return p.slice(1, -1);
+      }
+      const ref = p.match(/^\[([^\]]+)\](?:\.\[([^\]]+)\])?$/);
+      if (ref) {
+        const key = ref[2] ? `${ref[1]}.${ref[2]}` : ref[1];
+        return String(lookup(key) ?? '');
+      }
+      return p;
+    }).join('');
+  }
+
+  // String helper functions: UPPER([f]), LOWER([f]), TRIM([f])
+  const strFn = expr.match(/^(UPPER|LOWER|TRIM)\s*\(\s*\[([^\]]+)\](?:\.\[([^\]]+)\])?\s*\)$/i);
+  if (strFn) {
+    const key = strFn[3] ? `${strFn[2]}.${strFn[3]}` : strFn[2];
+    const val = String(lookup(key) ?? '');
+    const fn = strFn[1].toUpperCase();
+    if (fn === 'UPPER') return val.toUpperCase();
+    if (fn === 'LOWER') return val.toLowerCase();
+    return val.trim();
+  }
+
+  // Direct single field copy: =[Source.field] or =[field]
+  const directRef = expr.match(/^\[([^\]]+)\](?:\.\[([^\]]+)\])?$/);
+  if (directRef) {
+    const key = directRef[2] ? `${directRef[1]}.${directRef[2]}` : directRef[1];
+    return lookup(key);
+  }
+
+  // Arithmetic expression (with optional ROUND(expr, decimals))
+  const roundMatch = expr.match(/^ROUND\s*\((.+),\s*(\d+)\s*\)$/i);
+  const mathBody = roundMatch ? roundMatch[1].trim() : expr;
+  const roundDigits = roundMatch ? Number(roundMatch[2]) : null;
+
+  const substituted = mathBody.replace(/\[([^\]]+)\](?:\.\[([^\]]+)\])?/g, (_, a, b) => {
+    const key = b ? `${a}.${b}` : a;
+    const val = lookup(key);
+    const num = Number(val);
+    if (val === undefined || val === null || val === '' || Number.isNaN(num)) {
+      throw new Error(actionText('value') + ': ' + key);
+    }
+    return String(num);
+  });
+
+  if (!/^[\d\s+\-*/().]+$/.test(substituted)) {
+    throw new Error(actionText('value') + ': ' + rawExpr);
+  }
+  const computed = Function(`"use strict"; return (${substituted});`)();
+  if (typeof computed !== 'number' || !Number.isFinite(computed)) {
+    throw new Error(actionText('value') + ': ' + rawExpr);
+  }
+  return roundDigits !== null ? Number(computed.toFixed(roundDigits)) : computed;
+}
+
 export const executeActionQuery = (
   query: Query,
   tables: Table[],
@@ -627,6 +764,13 @@ export const executeActionQuery = (
     updatedTables: tables.map(t => t === target ? { ...target, data } : t)
   });
 
+  const resolveParam = (raw: string) => {
+    const form = raw.match(/^\[?Forms\]?!\[?([^!\]]+)\]?!\[?([^!\]]+)\]?$/i);
+    if (form) return String(resolveFormValue(form[1], form[2], context) ?? '');
+    if (/^\[.*\]$/.test(raw)) return String(context?.parameters?.[raw] ?? '');
+    return raw;
+  };
+
   try {
     if (query.type === 'INSERT') {
       const source = tables.find(t => t.id === query.sourceTableId);
@@ -642,12 +786,20 @@ export const executeActionQuery = (
         return { dest, read: (row: Record<string, unknown>) => row[src.name] };
       });
       if (!mapping.length) return fail(actionText('mapping'));
+
+      // A5: Optional source-row filtering via criteria
+      let sourceRows = source.data ?? [];
+      if (query.criteria && query.criteria.length > 0) {
+        const matchesSource = actionFilter(source, query.criteria, query.allowAllRows === true, resolveParam);
+        sourceRows = sourceRows.filter(matchesSource);
+      }
+
       const autoFields = target.fields.filter(f => f.isAutoIncrement && !query.fieldMapping[f.id])
         .map(f => ({
           name: f.name,
           last: rows.reduce((max, row) => Math.max(max, Number(row[f.name] ?? 0)), 0)
         }));
-      const added = (source.data ?? []).map(row => {
+      const added = sourceRows.map(row => {
         const result: Record<string, unknown> = {};
         for (const field of autoFields) {
           if (!Number.isSafeInteger(++field.last)) throw new Error(actionText('value') + ': ' + field.name);
@@ -659,29 +811,62 @@ export const executeActionQuery = (
       return finish([...rows, ...added], added.length, 'added');
     }
 
-    const matches = actionFilter(target, query.criteria, query.allowAllRows === true, raw => {
-      const form = raw.match(/^\[?Forms\]?!\[?([^!\]]+)\]?!\[?([^!\]]+)\]?$/i);
-      if (form) return String(resolveFormValue(form[1], form[2], context) ?? '');
-      if (/^\[.*\]$/.test(raw)) return String(context?.parameters?.[raw] ?? '');
-      return raw;
-    });
+    const matches = actionFilter(target, query.criteria, query.allowAllRows === true, resolveParam);
     if (query.type === 'DELETE') {
       const kept = rows.filter(row => !matches(row));
       return finish(kept, rows.length - kept.length, 'deleted');
     }
 
-    const updates = Object.entries(query.updateMap).map(([id, value]) => {
+    // A5: Optional JOIN source for UPDATE ... FROM / JOIN
+    let joinLookup: Map<string, Record<string, unknown>> | null = null;
+    let joinTargetFieldName = '';
+    let joinSourceTableName = '';
+    if (query.joinSource) {
+      const joinSourceTable = tables.find(t => t.id === query.joinSource!.sourceTableId);
+      const tField = target.fields.find(f => f.id === query.joinSource!.targetFieldId || f.name === query.joinSource!.targetFieldId);
+      const sField = joinSourceTable?.fields.find(f => f.id === query.joinSource!.sourceFieldId || f.name === query.joinSource!.sourceFieldId);
+      if (!joinSourceTable || !tField || !sField) return fail(actionText('source'));
+      joinTargetFieldName = tField.name;
+      joinSourceTableName = joinSourceTable.name;
+      joinLookup = new Map();
+      for (const sRow of joinSourceTable.data ?? []) {
+        const keyVal = sRow[sField.name];
+        if (keyVal !== undefined && keyVal !== null) {
+          joinLookup.set(String(keyVal).trim().toLowerCase(), sRow);
+        }
+      }
+    }
+
+    const updateEntries = Object.entries(query.updateMap).map(([id, rawValue]) => {
       const field = target.fields.find(f => f.id === id);
       if (!field) throw new Error(actionText('mapping'));
-      return [field.name, actionValue(field, value)] as const;
+      const isFormula = rawValue.trim().startsWith('=');
+      const staticVal = isFormula ? undefined : actionValue(field, rawValue);
+      return { field, rawValue, isFormula, staticVal };
     });
-    if (!updates.length) return fail(actionText('updateValues'));
-    const changes = Object.fromEntries(updates);
+    if (!updateEntries.length) return fail(actionText('updateValues'));
+
     let count = 0;
     const updated = rows.map(row => {
       if (!matches(row)) return row;
+      let joinedRow: Record<string, unknown> | undefined;
+      if (joinLookup) {
+        const keyVal = row[joinTargetFieldName];
+        if (keyVal === undefined || keyVal === null) return row;
+        joinedRow = joinLookup.get(String(keyVal).trim().toLowerCase());
+        if (!joinedRow) return row;
+      }
+      const nextRow: Record<string, unknown> = { ...row };
+      for (const entry of updateEntries) {
+        if (entry.isFormula) {
+          const evaluated = evaluateUpdateFormula(entry.rawValue, row, joinedRow, joinSourceTableName);
+          nextRow[entry.field.name] = actionValue(entry.field, String(evaluated ?? ''));
+        } else {
+          nextRow[entry.field.name] = entry.staticVal;
+        }
+      }
       count++;
-      return { ...row, ...changes };
+      return nextRow;
     });
     return finish(updated, count, 'updated');
   } catch (error) {

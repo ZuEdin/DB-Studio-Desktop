@@ -1,41 +1,45 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, Layers, Plus, Trash2, Check, GitCommit } from 'lucide-react';
-import { Table } from '../../../types/index';
+import { Table, type QueryCteBlock } from '../../../types/index';
 
-interface CteBlock {
-  id: string;
-  name: string;
-  isRecursive: boolean;
-  anchorSql: string;
-  recursiveSql: string;
-}
+type CteBlock = QueryCteBlock;
 
 interface CteQueryBuilderModalProps {
   isOpen: boolean;
   onClose: () => void;
   tables: Table[];
-  onApplyCteSql: (sql: string) => void;
+  initialCtes?: CteBlock[];
+  initialMainSql?: string;
+  onApplyCteSql: (sql: string, blocks?: CteBlock[], mainSql?: string) => void;
 }
 
 export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
   isOpen,
   onClose,
   tables,
+  initialCtes,
+  initialMainSql,
   onApplyCteSql,
 }) => {
   const { t } = useTranslation();
-  const [ctes, setCtes] = useState<CteBlock[]>([
-    {
-      id: 'cte_1',
-      name: 'HierarchieBaum',
-      isRecursive: true,
-      anchorSql: `SELECT "ID", "Name", "ParentID", 1 AS "Ebene"\nFROM "${tables[0]?.name || 'Mitarbeiter'}"\nWHERE "ParentID" IS NULL`,
-      recursiveSql: `SELECT m."ID", m."Name", m."ParentID", h."Ebene" + 1\nFROM "${tables[0]?.name || 'Mitarbeiter'}" m\nJOIN "HierarchieBaum" h ON m."ParentID" = h."ID"`,
-    },
-  ]);
+  const [ctes, setCtes] = useState<CteBlock[]>(
+    initialCtes && initialCtes.length > 0
+      ? initialCtes
+      : [
+          {
+            id: 'cte_1',
+            name: 'HierarchieBaum',
+            isRecursive: true,
+            anchorSql: `SELECT "ID", "Name", "ParentID", 1 AS "Ebene"\nFROM "${tables[0]?.name || 'Mitarbeiter'}"\nWHERE "ParentID" IS NULL`,
+            recursiveSql: `SELECT m."ID", m."Name", m."ParentID", h."Ebene" + 1\nFROM "${tables[0]?.name || 'Mitarbeiter'}" m\nJOIN "HierarchieBaum" h ON m."ParentID" = h."ID"`,
+          },
+        ]
+  );
 
-  const [mainSelect, setMainSelect] = useState('SELECT * FROM "HierarchieBaum" ORDER BY "Ebene", "Name";');
+  const [mainSelect, setMainSelect] = useState(
+    initialMainSql || 'SELECT * FROM "HierarchieBaum" ORDER BY "Ebene", "Name";'
+  );
 
   if (!isOpen) return null;
 
@@ -198,7 +202,7 @@ export const CteQueryBuilderModal: React.FC<CteQueryBuilderModalProps> = ({
             </button>
             <button
               onClick={() => {
-                onApplyCteSql(fullSql);
+                onApplyCteSql(fullSql, ctes, mainSelect);
                 onClose();
               }}
               className="px-4 py-1.5 rounded bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1.5 shadow-2xs"

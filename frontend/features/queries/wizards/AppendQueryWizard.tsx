@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, Field, InsertQuery } from '../../../types/index';
-import { X, ArrowRight, CopyPlus, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Table, Field, InsertQuery, Criterion } from '../../../types/index';
+import { X, ArrowRight, CopyPlus, CheckCircle2, AlertCircle, Plus, Trash2, Filter } from 'lucide-react';
 
 interface AppendQueryWizardProps {
   tables: Table[];
@@ -20,6 +20,7 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
   
   // Mapping: TargetFieldId -> SourceFieldId
   const [fieldMapping, setFieldMapping] = useState<Record<string, string>>({});
+  const [criteria, setCriteria] = useState<Criterion[]>([]);
 
   const sourceTable = tables.find(t => t.id === sourceTableId);
   const targetTable = tables.find(t => t.id === targetTableId);
@@ -59,7 +60,9 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
               name: queryName,
               sourceTableId: sourceTable.id,
               targetTableId: targetTable.id,
-              fieldMapping
+              fieldMapping,
+              criteria: criteria.length > 0 ? criteria : undefined,
+              allowAllRows: criteria.length === 0 ? true : false,
           });
       } else {
           onExecute(sourceTable, targetTable, fieldMapping);
@@ -209,6 +212,65 @@ export const AppendQueryWizard: React.FC<AppendQueryWizardProps> = ({ tables, on
                         </table>
                     </div>
                     
+                    {/* A5: Optionaler Quell-Filter für Anfügeabfragen */}
+                    <div className="mt-4 bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <Filter size={13} className="text-blue-600" />
+                                {t('queries_ex.delete_wizard.criteria_label')}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (!sourceTable.fields.length) return;
+                                    setCriteria([...criteria, { id: crypto.randomUUID(), fieldId: sourceTable.fields[0].id, operator: '=', value: '' }]);
+                                }}
+                                className="flex items-center gap-1 text-xs px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold cursor-pointer"
+                            >
+                                <Plus size={12} /> {t('queries_ex.delete_wizard.add_criterion')}
+                            </button>
+                        </div>
+                        {criteria.map(crit => (
+                            <div key={crit.id} className="flex items-center gap-2 text-xs">
+                                <select
+                                    className="border border-slate-300 rounded p-1.5 flex-1"
+                                    value={crit.fieldId}
+                                    onChange={e => setCriteria(criteria.map(c => c.id === crit.id ? { ...c, fieldId: e.target.value } : c))}
+                                >
+                                    {sourceTable.fields.map(sf => <option key={sf.id} value={sf.id}>{sf.name}</option>)}
+                                </select>
+                                <select
+                                    className="border border-slate-300 rounded p-1.5 w-28"
+                                    value={crit.operator}
+                                    onChange={e => setCriteria(criteria.map(c => c.id === crit.id ? { ...c, operator: e.target.value } : c))}
+                                >
+                                    <option value="=">=</option>
+                                    <option value="!=">!=</option>
+                                    <option value=">">&gt;</option>
+                                    <option value=">=">&gt;=</option>
+                                    <option value="<">&lt;</option>
+                                    <option value="<=">&lt;=</option>
+                                    <option value="contains">{t('queries_ex.delete_wizard.op_contains')}</option>
+                                </select>
+                                <input
+                                    type="text"
+                                    className="border border-slate-300 rounded p-1.5 flex-1"
+                                    placeholder={t('queries_ex.update_wizard.value_placeholder')}
+                                    value={crit.value}
+                                    onChange={e => setCriteria(criteria.map(c => c.id === crit.id ? { ...c, value: e.target.value } : c))}
+                                />
+                                <button
+                                    type="button"
+                                    title={t('tables.common.delete')}
+                                    onClick={() => setCriteria(criteria.filter(c => c.id !== crit.id))}
+                                    className="p-1.5 text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                                >
+                                    <Trash2 size={14} />
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+
                     <div className="mt-4 text-right text-xs text-slate-500">
                         {t('queries_ex.append_wizard.rows_to_append', { count: sourceTable.data?.length || 0 })}
                     </div>

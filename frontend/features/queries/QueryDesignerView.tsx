@@ -124,8 +124,16 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
     }
   };
 
-  // Custom SQL Override
-  const [overrideSql, setOverrideSql] = useState('');
+  // A4: Persistent RAW_SQL / Pass-Through SQL override synced with SelectQuery
+  const overrideSql = selectQuery.useRawSql ? (selectQuery.rawSql || '') : '';
+  const setOverrideSql = (sql: string) => {
+    const trimmed = sql.trim();
+    if (!trimmed) {
+      onQueryChange({ ...selectQuery, useRawSql: false, rawSql: '' });
+    } else {
+      onQueryChange({ ...selectQuery, useRawSql: true, rawSql: sql });
+    }
+  };
   
   useEffect(() => {
     if (queryColumns.length === 0 || nodes.length === 0) {
@@ -741,9 +749,30 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         <WindowFunctionModal
           isOpen={showWindowModal}
           onClose={() => setShowWindowModal(false)}
-          tables={tables}
+          tables={effectiveTables}
           onApplySql={(sql) => {
-            addCalculatedColumn();
+            const aliasMatch = sql.match(/\bAS\s+"?([^"\s]+)"?\s*$/i);
+            const alias = aliasMatch ? aliasMatch[1] : `window_${(selectQuery.windowFunctions?.length ?? 0) + 1}`;
+            const exprOnly = aliasMatch ? sql.slice(0, aliasMatch.index).trim() : sql.trim();
+            const newWin = { id: `win_${Date.now()}`, alias, sql: exprOnly };
+            const newCol: QueryColumn = {
+              id: `col_${Date.now()}`,
+              tableId: '',
+              fieldId: 'calculated',
+              tableName: '',
+              fieldName: alias,
+              alias,
+              isCalculated: true,
+              expression: exprOnly,
+              sort: '',
+              show: true,
+              criteria: [''],
+            };
+            onQueryChange({
+              ...selectQuery,
+              columns: [...queryColumns, newCol],
+              windowFunctions: [...(selectQuery.windowFunctions ?? []), newWin],
+            });
             ui.addToast(t('queries.designer.window_fn_added'), "success");
           }}
         />
@@ -753,9 +782,17 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         <CteQueryBuilderModal
           isOpen={showCteModal}
           onClose={() => setShowCteModal(false)}
-          tables={tables}
-          onApplyCteSql={(sql) => {
-            setOverrideSql(sql);
+          tables={effectiveTables}
+          initialCtes={selectQuery.cteBlocks}
+          initialMainSql={selectQuery.cteMainSql}
+          onApplyCteSql={(sql, blocks, mainSql) => {
+            onQueryChange({
+              ...selectQuery,
+              useRawSql: true,
+              rawSql: sql,
+              cteBlocks: blocks,
+              cteMainSql: mainSql,
+            });
           }}
         />
       )}
@@ -764,10 +801,16 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
         <SetOperationsModal
           isOpen={showSetModal}
           onClose={() => setShowSetModal(false)}
-          queries={queries}
-          tables={tables}
-          onApplySql={(sql) => {
-            setOverrideSql(sql);
+          queries={allProjectQueries}
+          tables={effectiveTables}
+          initialSetOp={selectQuery.setOperation}
+          onApplySql={(sql, setOp) => {
+            onQueryChange({
+              ...selectQuery,
+              useRawSql: true,
+              rawSql: sql,
+              setOperation: setOp,
+            });
           }}
         />
       )}
@@ -911,22 +954,45 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
 
             {bottomPaneTab === 'sql' && (
               <div className="h-full flex flex-col">
-                {overrideSql && (
-                  <div className="bg-amber-500/10 border-b border-amber-500/30 px-3 py-1 flex justify-between items-center text-[10px] text-amber-400">
-                    <span className="flex items-center gap-1 font-bold">
-                      <Terminal size={11} />
-                      {t('queries.designer.manual_sql_warning')}
-                    </span>
-                    <button 
-                      onClick={() => setOverrideSql('')}
-                      className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-0.5 rounded font-extrabold"
-                    >
-                      {t('queries.designer.reactivate_designer')}
-                    </button>
+                <div className={`border-b px-3 py-1 flex justify-between items-center text-[10px] ${overrideSql ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' : 'bg-slate-900 border-slate-800 text-slate-400'}`}>
+                  <span className="flex items-center gap-1 font-bold">
+                    <Terminal size={11} />
+                    {overrideSql
+                      ? t('dialogText.runnerJsConsole.rawSqlActiveBadge')
+                      : t('dialogText.runnerJsConsole.rawSqlGeneratedBadge')}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {!overrideSql ? (
+                      <button
+                        type="button"
+                        onClick={() => setOverrideSql(generatedSql.replace(/;\s*$/, ''))}
+                        className="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-0.5 rounded font-semibold cursor-pointer"
+                      >
+                        {t('dialogText.runnerJsConsole.rawSqlEnableBtn')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setOverrideSql('')}
+                        className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-2 py-0.5 rounded font-extrabold cursor-pointer"
+                      >
+                        {t('queries.designer.reactivate_designer')}
+                      </button>
+                    )}
                   </div>
-                )}
+                </div>
                 <div className="p-2.5 text-white font-mono text-xs overflow-x-auto overflow-y-auto flex-1">
-                  <pre className="text-emerald-400 font-mono leading-relaxed whitespace-pre min-w-max">{overrideSql || generatedSql}</pre>
+                  {overrideSql ? (
+                    <textarea
+                      aria-label={t('dialogText.runnerJsConsole.rawSqlActiveBadge')}
+                      value={overrideSql}
+                      onChange={(e) => onQueryChange({ ...selectQuery, useRawSql: true, rawSql: e.target.value })}
+                      className="w-full h-full min-h-[110px] bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed p-2 rounded border border-amber-500/40 outline-none focus:border-amber-400 resize-none"
+                      spellCheck={false}
+                    />
+                  ) : (
+                    <pre className="text-emerald-400 font-mono leading-relaxed whitespace-pre min-w-max">{generatedSql}</pre>
+                  )}
                 </div>
               </div>
             )}

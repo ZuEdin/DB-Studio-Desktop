@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DbType, type SelectQuery, type Table } from '../types/index';
+import { DbType, type InsertQuery, type SelectQuery, type Table, type UpdateQuery } from '../types/index';
 import { generateSqlSelect } from '../utils/sqlHelper';
-import { executeSelectQuery } from '../features/queries/utils/queryExecution';
+import { executeActionQuery, executeSelectQuery, prepareSafeRawSql } from '../features/queries/utils/queryExecution';
 import { hasQueryCycle } from '../features/queries/utils/querySources';
+import { buildFindDuplicatesQuery, buildFindUnmatchedQuery, findQueryUsages } from '../features/queries/utils/queryAssistants';
 
 const ordersTable: Table = {
   id: 't_orders',
@@ -163,5 +164,167 @@ describe('Phase A3 – Zeilenübergreifende ODER-Matrix & WHERE vs. HAVING', () 
     expect(sql).toContain('GROUP BY "Auftraege"."ort"');
     expect(sql).toContain('HAVING (SUM("Auftraege"."betrag") >= 500)');
     expect(sql).not.toContain('WHERE("Auftraege"');
+  });
+});
+
+describe('Phase A4 – Gespeicherte Freitext-SQL (Pass-Through / RAW_SQL)', () => {
+  it('erlaubt SELECT/WITH mit Parameter-Ersetzung und blockiert schreibende Befehle', () => {
+    const safe = prepareSafeRawSql('SELECT * FROM "Auftraege" WHERE ort = [Stadt] AND betrag >= [MinBetrag];', {
+      parameters: { '[Stadt]': "O'Neil", '[MinBetrag]': '250' },
+    });
+    expect(safe).toBe(`SELECT * FROM "Auftraege" WHERE ort = 'O''Neil' AND betrag >= 250`);
+
+    expect(() => prepareSafeRawSql('DELETE FROM "Auftraege"')).toThrow();
+    expect(() => prepareSafeRawSql('SELECT 1; DROP TABLE "Auftraege"')).toThrow();
+    expect(() => prepareSafeRawSql('WITH x AS (SELECT 1) UPDATE "Auftraege" SET betrag = 0')).toThrow();
+  });
+});
+
+describe('Phase A5 – INSERT-Filter & UPDATE-Formeln / JOIN-Updates', () => {
+  it('filtert Quellzeilen bei INSERT anhand von criteria', () => {
+    const archive: Table = {
+      id: 't_archive',
+      name: 'Archiv',
+      fields: [
+        { id: 'a_id', name: 'id', type: 'INTEGER', isPrimaryKey: true, isAutoIncrement: true },
+        { id: 'a_ort', name: 'ort', type: 'VARCHAR' },
+        { id: 'a_betrag', name: 'betrag', type: 'DECIMAL' },
+      ],
+      data: [],
+    };
+    const insertQ: InsertQuery = {
+      id: 'q_ins',
+      type: 'INSERT',
+      name: 'OffeneArchivieren',
+      sourceTableId: 't_orders',
+      targetTableId: 't_archive',
+      fieldMapping: { a_ort: 'f_ort', a_betrag: 'f_betrag' },
+      criteria: [{ id: 'cr1', fieldId: 'f_status', operator: '=', value: 'offen' }],
+    };
+    const res = executeActionQuery(insertQ, [ordersTable, archive], []);
+    expect(res.error).toBeUndefined();
+    expect(res.affectedRows).toBe(3);
+    expect(res.updatedTables[1].data).toEqual([
+      { id: 1, ort: 'Wien', betrag: 100 },
+      { id: 2, ort: 'Graz', betrag: 600 },
+      { id: 3, ort: 'Linz', betrag: 900 },
+    ]);
+  });
+
+  it('berechnet UPDATE-Formeln (=ROUND([betrag] * 1.1, 2)) und übernimmt Werte per JOIN-Quelle', () => {
+    const priceUpdates: Table = {
+      id: 't_prices',
+      name: 'Preisanpassung',
+      fields: [
+        { id: 'p_ort', name: 'ort', type: 'VARCHAR' },
+        { id: 'p_faktor', name: 'faktor', type: 'DECIMAL' },
+      ],
+      data: [
+        { ort: 'Wien', faktor: 1.5 },
+        { ort: 'Graz', faktor: 2.0 },
+      ],
+    };
+
+    const updFormula: UpdateQuery = {
+      id: 'q_upd_f',
+      type: 'UPDATE',
+      name: 'Zuschlag',
+      targetTableId: 't_orders',
+      criteria: [{ id: 'c1', fieldId: 'f_ort', operator: '=', value: 'Wien' }],
+      updateMap: { f_betrag: '=ROUND([betrag] * 1.1, 2)' },
+    };
+    const resF = executeActionQuery(updFormula, [ordersTable], []);
+    expect(resF.error).toBeUndefined();
+    expect(resF.affectedRows).toBe(2);
+    expect(resF.updatedTables[0].data?.filter(r => r.ort === 'Wien').map(r => r.betrag)).toEqual([110, 220]);
+
+    const updJoin: UpdateQuery = {
+      id: 'q_upd_j',
+      type: 'UPDATE',
+      name: 'FaktorJoin',
+      targetTableId: 't_orders',
+      criteria: [],
+      allowAllRows: true,
+      joinSource: { sourceTableId: 't_prices', targetFieldId: 'f_ort', sourceFieldId: 'p_ort' },
+      updateMap: { f_betrag: '=ROUND([betrag] * [Preisanpassung.faktor], 2)' },
+    };
+    const resJ = executeActionQuery(updJoin, [ordersTable, priceUpdates], []);
+    expect(resJ.error).toBeUndefined();
+    expect(resJ.affectedRows).toBe(4); // Wien (2) + Graz (2), Linz hat keinen Match
+    expect(resJ.updatedTables[0].data?.map(r => r.betrag)).toEqual([150, 300, 1200, 100, 900]);
+  });
+});
+
+describe('Phase A6 & A7 – Persistente CTE/SetOps/Window, Duplikatsuche, Inkonsistenzsuche & Verwendungsnachweis', () => {
+  it('speichert CTE-, Set-Operation- und Window-Function-Metadaten verlustfrei im SelectQuery-Objekt', () => {
+    const q: SelectQuery = {
+      id: 'q_adv',
+      type: 'SELECT',
+      name: 'Erweitert',
+      nodes: [{ id: 'n1', tableId: 't_orders' }],
+      columns: [],
+      useRawSql: true,
+      rawSql: 'SELECT id FROM "Auftraege" UNION SELECT id FROM "Auftraege"',
+      cteBlocks: [{ id: 'c1', name: 'Basis', isRecursive: false, anchorSql: 'SELECT * FROM "Auftraege"', recursiveSql: '' }],
+      cteMainSql: 'SELECT * FROM "Basis"',
+      setOperation: { operator: 'UNION', leftSql: 'SELECT id FROM "Auftraege"', rightSql: 'SELECT id FROM "Auftraege"' },
+      windowFunctions: [{ id: 'w1', alias: 'rang', sql: 'ROW_NUMBER() OVER (ORDER BY "betrag" DESC)' }],
+    };
+    const roundtripped = JSON.parse(JSON.stringify(q)) as SelectQuery;
+    expect(roundtripped.cteBlocks).toHaveLength(1);
+    expect(roundtripped.setOperation?.operator).toBe('UNION');
+    expect(roundtripped.windowFunctions?.[0].alias).toBe('rang');
+  });
+
+  it('findet Duplikate (HAVING COUNT > 1) und erstellt eine saubere Inkonsistenzsuche (LEFT JOIN ... IS NULL)', () => {
+    const dupQuery = buildFindDuplicatesQuery(ordersTable, ['f_ort']);
+    const dupRows = executeSelectQuery(dupQuery, [ordersTable], []);
+    // Wien (2) und Graz (2) sind doppelt, Linz (1) nicht
+    expect(dupRows).toEqual([
+      { ort: 'Wien', duplikate_anzahl: 2 },
+      { ort: 'Graz', duplikate_anzahl: 2 },
+    ]);
+    const dupSql = generateSqlSelect(dupQuery.nodes, dupQuery.columns, [ordersTable], [], DbType.SQLite);
+    expect(dupSql).toContain('GROUP BY "Auftraege"."ort"');
+    expect(dupSql).toContain('HAVING (COUNT("Auftraege"."ort") > 1)');
+
+    const payments: Table = {
+      id: 't_pay',
+      name: 'Zahlungen',
+      fields: [{ id: 'p_order_id', name: 'auftrag_id', type: 'INTEGER' }],
+      data: [{ auftrag_id: 1 }],
+    };
+    const { query: unmQuery, suggestedRelationship } = buildFindUnmatchedQuery(ordersTable, payments, 'f_id', 'p_order_id');
+    const unmSql = generateSqlSelect(
+      unmQuery.nodes,
+      unmQuery.columns,
+      [ordersTable, payments],
+      [{ id: 'r_unm', ...suggestedRelationship, type: '1:n' }],
+      DbType.SQLite
+    );
+    expect(unmSql).toContain('LEFT JOIN "Zahlungen"');
+    expect(unmSql).toContain('WHERE ("Zahlungen"."auftrag_id" IS NULL)');
+  });
+
+  it('findet alle Projektobjekte, die eine Abfrage verwenden', () => {
+    const usages = findQueryUsages('q_base', {
+      queries: [
+        { id: 'q_base', type: 'SELECT', name: 'Basis', nodes: [], columns: [] },
+        { id: 'q_child', type: 'SELECT', name: 'KindAbfrage', nodes: [{ id: 'n1', tableId: 'q_base' }], columns: [] },
+        { id: 'q_mt', type: 'MAKE_TABLE', name: 'Archiv', sourceType: 'query', sourceId: 'q_base', targetId: 't_x', targetName: 'X', mode: 'recreate', projection: [] },
+      ],
+      forms: [{ id: 'f1', name: 'Form1', sourceId: 'q_base' } as any],
+      reports: [{ id: 'r1', name: 'Bericht1', sourceId: 'q_base' } as any],
+      charts: [{ id: 'ch1', name: 'Chart1', sourceId: 'q_base' } as any],
+      workflows: [{ id: 'wf1', name: 'Flow1', nodes: [{ id: 'wn1', data: { queryId: 'q_base' } }] } as any],
+    });
+    expect(usages.map((u) => `${u.kind}:${u.name}`)).toEqual([
+      'query:KindAbfrage',
+      'make_table:Archiv',
+      'form:Form1',
+      'report:Bericht1',
+      'chart:Chart1',
+      'workflow:Flow1',
+    ]);
   });
 });
