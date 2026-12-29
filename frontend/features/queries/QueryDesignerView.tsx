@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Canvas } from '../../components/Canvas';
 import { QueryGrid } from './components/QueryGrid';
 import { TableNode, Table, Relationship, Query, QueryColumn, SelectQuery, DbType, Form, QueryParameter } from '../../types/index';
-import { Calculator, Sigma, Sparkles, Play, Database, Wand2, Loader2, Check, HelpCircle, X, Terminal, Code, GitCommit, Sliders, FileCode, PlayCircle, Table as TableIcon, TableProperties, Eye, CheckCircle2, ChevronRight, Layers } from 'lucide-react';
+import { Calculator, Sigma, Sparkles, Play, Database, Wand2, Loader2, Check, HelpCircle, X, Terminal, Code, GitCommit, Sliders, FileCode, PlayCircle, Table as TableIcon, TableProperties, Eye, EyeOff, CheckCircle2, ChevronRight, Layers } from 'lucide-react';
 import { generateSqlSelect } from '../../utils/sqlHelper';
 import { AccessSqlConverterModal } from '../tools/AccessSqlConverterModal';
 import { useUIStore } from '../../stores/useUIStore';
@@ -594,35 +594,38 @@ export const QueryDesignerView: React.FC<QueryDesignerViewProps> = ({
            <button
              type="button"
              onClick={() => togglePanel('canvas')}
-             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
+             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors flex items-center gap-1 ${
                showCanvas
                  ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
                  : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
              }`}
            >
-             Diagramm
+             {showCanvas ? <Eye size={12} /> : <EyeOff size={12} />}
+             <span>Diagramm</span>
            </button>
            <button
              type="button"
              onClick={() => togglePanel('grid')}
-             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
+             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors flex items-center gap-1 ${
                showGrid
                  ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
                  : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
              }`}
            >
-             Spalten-Grid
+             {showGrid ? <Eye size={12} /> : <EyeOff size={12} />}
+             <span>Spalten-Grid</span>
            </button>
            <button
              type="button"
              onClick={() => togglePanel('bottom')}
-             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors ${
+             className={`px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer transition-colors flex items-center gap-1 ${
                showBottomPane
                  ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
                  : 'bg-white border-slate-200 text-slate-400 hover:text-slate-600'
              }`}
            >
-             Vorschau / SQL
+             {showBottomPane ? <Eye size={12} /> : <EyeOff size={12} />}
+             <span>Vorschau / SQL</span>
            </button>
          </div>
          
