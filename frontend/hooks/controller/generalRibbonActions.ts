@@ -19,6 +19,7 @@ import {
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
 import i18n from 'i18next';
+import { exportProjectObjectWithProgress } from '../../services/objectExportService';
 
 export interface GeneralActionContext {
   action: string;
@@ -69,9 +70,44 @@ export const handleGeneralRibbonActions = async (ctx: GeneralActionContext): Pro
     case 'generate_dummy': ui.setShowDummyDataWizard(true); return true;
 
     case 'export_excel': {
+      const liveStore = useProjectStore.getState();
+      const cv = ui.currentView;
+      if (cv.type === 'query_designer' || cv.type === 'query_results') {
+        void exportProjectObjectWithProgress(liveStore, ui, { objectType: 'query', objectId: cv.queryId, format: 'XLSX' });
+        return true;
+      }
+      if (cv.type === 'report_designer' || cv.type === 'report_view') {
+        void exportProjectObjectWithProgress(liveStore, ui, { objectType: 'report', objectId: cv.reportId, format: 'XLSX' });
+        return true;
+      }
       const activeTable = activeObject && 'fields' in activeObject ? (activeObject as Table).id : null;
       ui.setExcelExportTableId(activeTable);
       ui.setShowExcelExportModal(true);
+      return true;
+    }
+
+    case 'export_pdf':
+    case 'export_json':
+    case 'export_csv': {
+      const liveStore = useProjectStore.getState();
+      const cv = ui.currentView;
+      const format = action === 'export_pdf' ? 'PDF' : action === 'export_json' ? 'JSON' : 'CSV';
+      if (cv.type === 'query_designer' || cv.type === 'query_results') {
+        void exportProjectObjectWithProgress(liveStore, ui, { objectType: 'query', objectId: cv.queryId, format });
+        return true;
+      }
+      if (cv.type === 'report_designer' || cv.type === 'report_view') {
+        void exportProjectObjectWithProgress(liveStore, ui, { objectType: 'report', objectId: cv.reportId, format });
+        return true;
+      }
+      if (cv.type === 'table_data' || cv.type === 'table_designer') {
+        void exportProjectObjectWithProgress(liveStore, ui, { objectType: 'table', objectId: cv.tableId, format });
+        return true;
+      }
+      const fallbackTable = activeObject && 'fields' in activeObject ? (activeObject as Table) : liveStore.tables?.[0];
+      if (fallbackTable) {
+        void exportProjectObjectWithProgress(liveStore, ui, { objectType: 'table', objectId: fallbackTable.id, format });
+      }
       return true;
     }
 

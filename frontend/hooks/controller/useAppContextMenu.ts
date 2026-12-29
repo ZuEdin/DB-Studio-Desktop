@@ -1,6 +1,7 @@
 import i18n from 'i18next';
-import * as XLSX from 'xlsx';
 import { Table, Query, Form, Report, Chart, Workflow, ViewType } from '../../types/index';
+import type { ContextMenuActionType } from '../../components/ItemContextMenu';
+import { exportProjectObjectWithProgress } from '../../services/objectExportService';
 
 interface UseAppContextMenuParams {
   store: any;
@@ -19,9 +20,7 @@ export const useAppContextMenu = ({
   setCurrentView,
   handleSetView
 }: UseAppContextMenuParams) => {
-  const handleContextMenuAction = (
-    action: 'view' | 'view_data' | 'export' | 'rename' | 'duplicate' | 'delete'
-  ) => {
+  const handleContextMenuAction = (action: ContextMenuActionType) => {
     if (!ui.itemContextMenu) return;
     const { type, id } = ui.itemContextMenu;
     ui.setItemContextMenu(null);
@@ -176,32 +175,30 @@ export const useAppContextMenu = ({
       if (type === 'report') handleSetView({ type: 'report_view', reportId: id });
     }
 
-    if (action === 'export') {
-      if (type === 'table' || type === 'query') {
-        let data: any[] = [];
-        let fileName = 'export';
-        if (type === 'table') {
-          const t = store.tables.find((x: Table) => x.id === id);
-          if (t) { data = t.data || []; fileName = t.name; }
-        } else {
-          const q = store.queries.find((x: Query) => x.id === id);
-          if (q) { data = store.executeQuery(q); fileName = q.name; }
-        }
-
-        if (data.length === 0) {
-          ui.addToast('Keine Daten zum Exportieren.', 'warning');
-          return;
-        }
-
-        const ws = XLSX.utils.json_to_sheet(data);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Daten');
-        XLSX.writeFile(wb, `${fileName}.xlsx`);
-        ui.addToast(`${fileName} als Excel exportiert.`, 'success');
+    if (
+      action === 'export' ||
+      action === 'export_xlsx' ||
+      action === 'export_pdf' ||
+      action === 'export_json' ||
+      action === 'export_csv'
+    ) {
+      if (type === 'table' || type === 'query' || type === 'report') {
+        const format =
+          action === 'export_pdf'
+            ? 'PDF'
+            : action === 'export_json'
+              ? 'JSON'
+              : action === 'export_csv'
+                ? 'CSV'
+                : 'XLSX';
+        void exportProjectObjectWithProgress(store, ui, {
+          objectType: type,
+          objectId: id,
+          format,
+        });
       } else {
         let obj = null;
         if (type === 'form') obj = store.forms.find((x: Form) => x.id === id);
-        if (type === 'report') obj = store.reports.find((x: Report) => x.id === id);
         if (type === 'workflow') obj = store.workflows.find((x: Workflow) => x.id === id);
         if (type === 'chart') obj = store.charts?.find((x: Chart) => x.id === id);
         if (type === 'page') obj = store.pages?.find((x: any) => x.id === id);

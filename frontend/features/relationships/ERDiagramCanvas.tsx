@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useMemo } from 'react';
+import React, { useEffect, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ReactFlow,
@@ -19,7 +19,14 @@ import '@xyflow/react/dist/style.css';
 import { Table, TableNode, Relationship, TableGroup } from '../../types/index';
 import { 
   Group, 
-  AlignLeft, 
+  AlignLeft,
+  Table as TableIcon,
+  ChevronDown,
+  Search,
+  Eye,
+  EyeOff,
+  GitFork,
+  Trash2,
 } from 'lucide-react';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { areFieldTypesCompatibleForRelationship } from '../../utils/relationshipValidation';
@@ -78,6 +85,32 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
   const { t } = useTranslation();
   const [nodesState, setNodesState, onNodesChange] = useNodesState<Node>([]);
   const [edgesState, setEdgesState, onEdgesChange] = useEdgesState<Edge>([]);
+  // Start with an empty relationships canvas so users can selectively add tables for clarity
+  const [visibleTableIds, setVisibleTableIds] = useState<string[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerSearch, setPickerSearch] = useState('');
+
+  const relatedTableIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const rel of relationships || []) {
+      if (rel.fromTableId) ids.add(rel.fromTableId);
+      if (rel.toTableId) ids.add(rel.toTableId);
+    }
+    return Array.from(ids);
+  }, [relationships]);
+
+  const toggleTableVisibility = (tableId: string) => {
+    setVisibleTableIds((prev) =>
+      prev.includes(tableId) ? prev.filter((id) => id !== tableId) : [...prev, tableId]
+    );
+  };
+
+  const filteredPickerTables = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    return [...tables]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .filter((tb) => !q || tb.name.toLowerCase().includes(q));
+  }, [tables, pickerSearch]);
 
   // ER Diagram Zustand Store (synced with Ribbon)
   const {
@@ -162,13 +195,15 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
   // Sync tables and groups to React Flow nodes
   useEffect(() => {
     const collapsedGroupIds = new Set((tableGroups || []).filter(g => g.isCollapsed).map(g => g.id));
+    const visibleSet = new Set(visibleTableIds);
 
     setNodesState((prevNodes) => {
       const prevNodesMap = new Map(prevNodes.map((n) => [n.id, n]));
 
-      // 1. Build Table Nodes
+      // 1. Build Table Nodes (only selectively shown tables)
       const tableNodes: Node[] = tables
         .filter((table) => {
+          if (!visibleSet.has(table.id)) return false;
           const layoutNode = nodes.find((n) => n.tableId === table.id);
           return !layoutNode?.groupId || !collapsedGroupIds.has(layoutNode.groupId);
         })
@@ -194,9 +229,10 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
           };
         });
 
-      // 2. Build Group Nodes
+      // 2. Build Group Nodes (only groups with at least one visible table)
       const activeGroups = (tableGroups || []).filter((group) => {
         return tables.some((t) => {
+          if (!visibleSet.has(t.id)) return false;
           const layoutNode = nodes.find((n) => n.tableId === t.id);
           return layoutNode?.groupId === group.id;
         });
@@ -281,11 +317,12 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
 
       return [...groupNodes, ...tableNodes];
     });
-  }, [tables, nodesPositionString, relationships, tableGroups, setNodesState, onNodeDoubleClick, nodes, setTableGroups]);
+  }, [tables, visibleTableIds, nodesPositionString, relationships, tableGroups, setNodesState, onNodeDoubleClick, nodes, setTableGroups]);
 
   // Sync relationships to custom React Flow edges with notation style & fast triggers
   useEffect(() => {
     const collapsedGroupIds = new Set((tableGroups || []).filter(g => g.isCollapsed).map(g => g.id));
+    const visibleSet = new Set(visibleTableIds);
     
     const tableToCollapsedGroup = new Map<string, string>();
     tables.forEach(t => {
@@ -296,6 +333,7 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
     });
 
     const rfEdges: Edge[] = relationships
+      .filter((rel) => visibleSet.has(rel.fromTableId) && visibleSet.has(rel.toTableId))
       .map((rel) => {
         const fromCollapsedGroupId = tableToCollapsedGroup.get(rel.fromTableId);
         const toCollapsedGroupId = tableToCollapsedGroup.get(rel.toTableId);
@@ -365,7 +403,7 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
       .filter(e => e !== null) as Edge[];
 
     setEdgesState(rfEdges);
-  }, [relationships, setEdgesState, tableGroups, tables, nodes, notationStyle, onRelationshipContextMenu, showConfirmation, setRelationships, t]);
+  }, [relationships, visibleTableIds, setEdgesState, tableGroups, tables, nodes, notationStyle, onRelationshipContextMenu, showConfirmation, setRelationships, t]);
 
   const dragStartPositions = React.useRef<Record<string, { x: number; y: number }>>({});
   
@@ -766,10 +804,148 @@ const ERDiagramCanvasInner: React.FC<ERDiagramCanvasProps> = ({
           />
         )}
 
+        {/* Table Visibility Picker Panel (MS Access-style selective loading) */}
+        <Panel position="top-left" className="m-3 z-40 select-none">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setPickerOpen((v) => !v)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur border border-neutral-300 dark:border-neutral-700 shadow-lg text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              <TableIcon size={14} className="text-indigo-600 dark:text-indigo-400" />
+              <span>
+                {t('dialogText.runnerJsConsole.relTablesPickerBtn', {
+                  shown: visibleTableIds.length,
+                  total: tables.length,
+                })}
+              </span>
+              <ChevronDown size={13} className={`text-neutral-400 transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {pickerOpen && (
+              <div className="mt-1.5 w-72 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 shadow-2xl p-2.5 space-y-2">
+                <div className="relative">
+                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                  <input
+                    type="text"
+                    value={pickerSearch}
+                    onChange={(e) => setPickerSearch(e.target.value)}
+                    placeholder={t('dialogText.runnerJsConsole.relTablesSearch')}
+                    className="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-800 dark:text-neutral-100 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleTableIds(relatedTableIds)}
+                    disabled={relatedTableIds.length === 0}
+                    className="flex-1 px-2 py-1 rounded bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 disabled:opacity-40 text-indigo-700 dark:text-indigo-300 font-semibold flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <GitFork size={11} />
+                    <span>{t('dialogText.runnerJsConsole.relTablesRelated')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleTableIds(tables.map((tb) => tb.id))}
+                    className="flex-1 px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Eye size={11} />
+                    <span>{t('dialogText.runnerJsConsole.relTablesAll')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleTableIds([])}
+                    className="flex-1 px-2 py-1 rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 font-semibold flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 size={11} />
+                    <span>{t('dialogText.runnerJsConsole.relTablesClear')}</span>
+                  </button>
+                </div>
+
+                <div className="max-h-60 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
+                  {filteredPickerTables.map((tb) => {
+                    const isShown = visibleTableIds.includes(tb.id);
+                    return (
+                      <label
+                        key={tb.id}
+                        className="flex items-center justify-between gap-2 px-2 py-1.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/70 rounded cursor-pointer text-xs"
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isShown}
+                            onChange={() => toggleTableVisibility(tb.id)}
+                            className="rounded"
+                          />
+                          <span className="truncate text-neutral-800 dark:text-neutral-200 font-medium">
+                            {tb.name}
+                          </span>
+                        </span>
+                        {isShown ? (
+                          <Eye size={12} className="text-indigo-500 shrink-0" />
+                        ) : (
+                          <EyeOff size={12} className="text-neutral-400 shrink-0" />
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </Panel>
+
+        {/* Empty Canvas Guidance Overlay */}
+        {visibleTableIds.length === 0 && tables.length > 0 && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+            <div className="pointer-events-auto max-w-md w-full mx-4 p-6 rounded-2xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur border border-neutral-300 dark:border-neutral-700 shadow-2xl text-center space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto">
+                <GitFork size={20} className="text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
+                  {t('dialogText.runnerJsConsole.relEmptyTitle')}
+                </h3>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+                  {t('dialogText.runnerJsConsole.relEmptyDesc')}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <TableIcon size={13} />
+                  <span>{t('dialogText.runnerJsConsole.relEmptyPickTables')}</span>
+                </button>
+                {relatedTableIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleTableIds(relatedTableIds)}
+                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <GitFork size={13} />
+                    <span>{t('dialogText.runnerJsConsole.relEmptyShowRelated', { count: relatedTableIds.length })}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setVisibleTableIds(tables.map((tb) => tb.id))}
+                  className="px-3.5 py-2 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-100 text-xs font-semibold cursor-pointer"
+                >
+                  {t('dialogText.runnerJsConsole.relEmptyShowAll', { total: tables.length })}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Multi-Selection Grouping Floating Toolbar (only when multiple tables are selected) */}
         {selectedTableIds.length > 1 && (
           <Panel 
-            position="top-left" 
+            position="top-center" 
             className="m-3 bg-white/95 dark:bg-neutral-900/95 backdrop-blur border border-neutral-300 dark:border-neutral-800 p-1.5 rounded-xl shadow-2xl flex items-center gap-1.5 z-40 select-none"
           >
             <button 

@@ -1,4 +1,5 @@
 import { Query, SelectQuery, QueryColumn } from '../../types/index';
+import { generateSqlSelect } from '../../utils/sqlHelper';
 
 export interface QueryActionContext {
   action: string;
@@ -96,8 +97,21 @@ export const handleQueryRibbonActions = (ctx: QueryActionContext): boolean => {
     case 'query_open_export_modal':
     case 'query_open_criteria_helper':
     case 'query_add_calculated_field':
-      window.dispatchEvent(new CustomEvent('query-designer-action', { detail: { action } }));
+    case 'query_open_window_functions':
+    case 'query_open_cte_builder':
+    case 'query_open_set_operations':
+    case 'query_open_explain_plan': {
+      const targetQuery = getTargetQuery(activeObject, currentView, store);
+      if (currentView.type !== 'query_designer' && targetQuery) {
+        handleSetView({ type: 'query_designer', queryId: targetQuery.id });
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('query-designer-action', { detail: { action } }));
+        }, 120);
+      } else {
+        window.dispatchEvent(new CustomEvent('query-designer-action', { detail: { action } }));
+      }
       return true;
+    }
 
     case 'query_toggle_distinct': {
       const rawQuery = getTargetQuery(activeObject, currentView, store);
@@ -119,7 +133,22 @@ export const handleQueryRibbonActions = (ctx: QueryActionContext): boolean => {
     case 'query_export_as_view': {
       const targetQuery = getTargetQuery(activeObject, currentView, store);
       if (targetQuery) {
-        const viewSql = `CREATE OR REPLACE VIEW "vw_${targetQuery.name}" AS\n-- Generiert von DB Studio Pro\nSELECT * FROM ...;`;
+        let selectBody = 'SELECT 1';
+        if (targetQuery.type === 'SELECT') {
+          const sq = targetQuery as SelectQuery;
+          selectBody = generateSqlSelect(
+            sq.nodes || [],
+            sq.columns || [],
+            store.tables || [],
+            store.relationships || [],
+            store.backendConfig?.dbType,
+            false,
+            undefined,
+            Boolean(sq.distinct)
+          );
+        }
+        const safeViewName = targetQuery.name.replace(/[^a-zA-Z0-9_]/g, '_');
+        const viewSql = `CREATE OR REPLACE VIEW "vw_${safeViewName}" AS\n${selectBody};`;
         try {
           void navigator.clipboard.writeText(viewSql);
           ui.addToast(`CREATE VIEW Skript für "${targetQuery.name}" in die Zwischenablage kopiert!`, 'success');

@@ -11,15 +11,29 @@ import {
   PieChart,
   GitFork,
   Copy,
+  ChevronRight,
+  FileSpreadsheet,
+  FileJson,
+  FileType,
 } from "lucide-react";
+
+export type ContextMenuActionType =
+  | "view"
+  | "view_data"
+  | "export"
+  | "export_xlsx"
+  | "export_pdf"
+  | "export_json"
+  | "export_csv"
+  | "rename"
+  | "duplicate"
+  | "delete";
 
 interface ItemContextMenuProps {
   x: number;
   y: number;
   itemType: "table" | "query" | "report" | "form" | "chart" | "workflow" | "page";
-  onAction: (
-    action: "view" | "view_data" | "export" | "rename" | "duplicate" | "delete",
-  ) => void;
+  onAction: (action: ContextMenuActionType) => void;
 }
 
 export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
@@ -31,6 +45,8 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
   const { t } = useTranslation();
   const menuRef = React.useRef<HTMLDivElement>(null);
   const [position, setPosition] = React.useState({ top: y, left: x });
+  const [showExportSub, setShowExportSub] = React.useState(false);
+  const supportsMultiExport = itemType === "table" || itemType === "query" || itemType === "report";
 
   React.useEffect(() => {
     if (menuRef.current) {
@@ -136,13 +152,70 @@ export const ItemContextMenu: React.FC<ItemContextMenuProps> = ({
           </button>
         </>
       )}
-      <button
-        onClick={() => onAction("export")}
-        className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
-      >
-        <Download size={14} />
-        <span>{t('tools.common.export')}</span>
-      </button>
+      {supportsMultiExport ? (
+        <div
+          className="relative"
+          onMouseEnter={() => setShowExportSub(true)}
+          onMouseLeave={() => setShowExportSub(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setShowExportSub((v) => !v)}
+            className="flex items-center justify-between gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800 cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              <Download size={14} />
+              <span>{t('tools.common.export')}</span>
+            </span>
+            <ChevronRight size={13} className="text-slate-400" />
+          </button>
+
+          {showExportSub && (
+            <div className="absolute top-0 left-full ml-0.5 w-48 bg-white border border-slate-300 rounded-md shadow-xl py-1 z-50 text-xs">
+              <button
+                type="button"
+                onClick={() => onAction("export_xlsx")}
+                className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-emerald-50 text-slate-800 cursor-pointer"
+              >
+                <FileSpreadsheet size={14} className="text-emerald-600" />
+                <span>{t('dialogText.runnerJsConsole.exportExcel')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onAction("export_pdf")}
+                className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-rose-50 text-slate-800 cursor-pointer"
+              >
+                <FileText size={14} className="text-rose-600" />
+                <span>{t('dialogText.runnerJsConsole.exportPdf')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onAction("export_json")}
+                className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-indigo-50 text-slate-800 cursor-pointer"
+              >
+                <FileJson size={14} className="text-indigo-600" />
+                <span>{t('dialogText.runnerJsConsole.exportJson')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onAction("export_csv")}
+                className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-sky-50 text-slate-800 cursor-pointer"
+              >
+                <FileType size={14} className="text-sky-600" />
+                <span>{t('dialogText.runnerJsConsole.exportCsv')}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <button
+          onClick={() => onAction("export")}
+          className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
+        >
+          <Download size={14} />
+          <span>{t('tools.common.export')}</span>
+        </button>
+      )}
       <button
         onClick={() => onAction("rename")}
         className="flex items-center gap-2 w-full px-3 py-1.5 hover:bg-slate-100 text-slate-800"
