@@ -59,6 +59,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
   const [defaults, setDefaults] = useState(definition?.parameterDefaults ?? {});
   const [allowEmpty, setAllowEmpty] = useState(definition?.allowEmpty ?? false);
   const [directRun, setDirectRun] = useState(definition?.directRun ?? false);
+  const [appendTimestamp, setAppendTimestamp] = useState(definition?.appendTimestamp ?? false);
   const [backup, setBackup] = useState<NonNullable<MakeTableQuery['backup']>>(definition?.backup ?? 'ask');
   const [backupLimit, setBackupLimit] = useState<NonNullable<MakeTableQuery['backupLimit']>>(definition?.backupLimit ?? 5);
   const existing = tables.find(t => t.id === targetId);
@@ -248,6 +249,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
           ? grants.filter(g => roles.some(role => role.id === g.roleId && role.name === g.roleName))
           : undefined,
         targetName: existing?.name ?? newTableName.trim(), targetId: targetId || crypto.randomUUID(),
+        appendTimestamp,
         mode, allowEmpty, directRun, backup, backupLimit, tempScope: isTemporary ? tempScope : undefined,
         parameterDefaults: Object.fromEntries(prompts(selectedSourceQuery ?? undefined).map(k => [k, defaults[k] ?? ''])),
         projection: availableFields.filter(f => selectedFieldNames.includes(f.name))
@@ -526,6 +528,10 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
                     <label className="flex gap-2">
                       <input type="checkbox" checked={directRun} onChange={e => setDirectRun(e.target.checked)} />
                       {t('actionQueries.direct')}
+                    </label>
+                    <label className="flex gap-2">
+                      <input type="checkbox" checked={appendTimestamp} onChange={e => setAppendTimestamp(e.target.checked)} />
+                      {t('dialogText.runnerJsConsole.makeTableAppendTimestamp')}
                     </label>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <label>{t('actionQueries.backups')}

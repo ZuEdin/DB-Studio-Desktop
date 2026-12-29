@@ -195,3 +195,13 @@ it('setzt verbindliche Regeln für unbeaufsichtigte Läufe (B3) durch', () => {
   expect(manual.requiresConfirmation).toBe(true);
   expect(manual.effectiveBackup).toBe('ask');
 });
+
+it('legt bei appendTimestamp bei jeder Ausführung eine neue Tabelle mit Datum & Uhrzeit an', () => {
+  const first = run({ targetName: 'Archiv_20260101_000000', appendTimestamp: true }, { tables: [source] });
+  expect(first.next.name).toMatch(/^Archiv_\d{8}_\d{6}$/);
+  expect(first.next.id).not.toBe(query.targetId);
+
+  const second = run({ targetName: 'Archiv_20260101_000000', appendTimestamp: true }, { tables: [source, first.next] });
+  expect(second.next.name).not.toBe(first.next.name);
+  expect(second.next.id).not.toBe(first.next.id);
+});

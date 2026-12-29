@@ -116,10 +116,10 @@ export default function MakeTableRunner({ queryId, onSetView }: Props) {
       if (!valid()) return;
     }
     const { next, previous } = prepared;
-    const exists = project.tables.some(t => t.id === query.targetId);
-    project.setTables(exists ? project.tables.map(t => t.id === query.targetId ? next : t)
+    const exists = project.tables.some(t => t.id === next.id);
+    project.setTables(exists ? project.tables.map(t => t.id === next.id ? next : t)
       : [...project.tables, next]);
-    record('done', { before: previous, after: next.data!.length, backup });
+    record('done', { before: previous, after: next.data!.length, backup }, { ...query, targetName: next.name });
     setError(undefined);
     setPreview(undefined);
     setResult({ name: next.name, n: next.data!.length });

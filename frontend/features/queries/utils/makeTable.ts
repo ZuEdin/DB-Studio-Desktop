@@ -1,6 +1,6 @@
 import { QueryValidationError } from './actionText';
 import { makeTableAccess } from './makeTableAccess';
-import type { BackupSnapshot } from './tableBackups';
+import { formatTimestampSuffix, type BackupSnapshot } from './tableBackups';
 import type { User } from '../../../types';
 import type { MakeTableQuery, MakeTableTrigger, ProjectData, Query, Table } from '../../../types';
 import { extractQueryParameters } from './queryExecution';
@@ -31,17 +31,33 @@ export function planMakeTable(q: MakeTableQuery, project: ProjectData,
   if (!makeTableAccess(q, tables, queries, user).execute ||
       (saved?.type === 'MAKE_TABLE' && !makeTableAccess(saved, tables, queries, user).execute))
     throw new QueryValidationError('denied');
-  const target = tables.find(t => t.id === q.targetId);
-  const name = q.targetName.trim();
-  if (!q.id || !q.targetId || !name || !q.projection.length || !Object.hasOwn(modes, q.mode))
+  const timestamped = Boolean(q.appendTimestamp);
+  const rawName = q.targetName.trim();
+  if (!q.id || !q.targetId || !rawName || !q.projection.length || !Object.hasOwn(modes, q.mode))
     throw new QueryValidationError('invalid');
-  if (tables.some(t => t.id !== q.targetId && t.name.trim().toLowerCase() === name.toLowerCase()))
+
+  const resolveTimestampedName = () => {
+    const baseName = rawName.replace(/_\d{8}(?:_\d{6})?$/, '') || rawName;
+    const stamp = formatTimestampSuffix(new Date());
+    let candidate = `${baseName}_${stamp}`;
+    let counter = 2;
+    while (tables.some(t => t.name.trim().toLowerCase() === candidate.toLowerCase())) {
+      candidate = `${baseName}_${stamp}_${counter++}`;
+    }
+    return candidate;
+  };
+
+  const name = timestamped ? resolveTimestampedName() : rawName;
+  const target = timestamped ? undefined : tables.find(t => t.id === q.targetId);
+  const resolvedTargetId = timestamped ? crypto.randomUUID() : q.targetId;
+
+  if (!timestamped && tables.some(t => t.id !== q.targetId && t.name.trim().toLowerCase() === name.toLowerCase()))
     throw new QueryValidationError('collision');
   if (target && target.name !== name) throw new QueryValidationError('collision');
   if (target && q.mode === 'create') throw new QueryValidationError('exists');
   if (target && q.mode === 'recreate' && target.createdByQueryId !== q.id)
     throw new QueryValidationError('owner');
-  if (q.sourceId === q.targetId) throw new QueryValidationError('self');
+  if (!timestamped && q.sourceId === q.targetId) throw new QueryValidationError('self');
   const destructive = !!target && (q.mode === 'replace' || q.mode === 'recreate');
   if (destructive && relationships.some(r => r.fromTableId === q.targetId || r.toTableId === q.targetId))
     throw new QueryValidationError('relations');
@@ -96,7 +112,7 @@ export function planMakeTable(q: MakeTableQuery, project: ProjectData,
     }
   }
   const next: Table = keepStructure ? { ...target, data } : {
-    id: q.targetId, name, createdByQueryId: q.id, fields, data,
+    id: resolvedTargetId, name, createdByQueryId: q.id, fields, data,
     isTemporary: !!q.tempScope, tempScope: q.tempScope
   };
   return { next, previous: target?.data?.length ?? 0, incoming: incoming.length, destructive };

@@ -160,6 +160,7 @@ export interface MakeTableQuery {
   sourceId: string;
   targetId: string;
   targetName: string;
+  appendTimestamp?: boolean;
   mode: 'create' | 'append' | 'replace' | 'recreate';
   projection: { name: string; type: import('./database').FieldType; primary: boolean }[];
   tempScope?: 'session' | 'transaction' | 'global';
