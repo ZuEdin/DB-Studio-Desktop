@@ -94,7 +94,7 @@ export const ExcelImportStep1: React.FC<ExcelImportStep1Props> = ({
                     type="button"
                     disabled={loading}
                     onClick={() => toggleChecked(sheetName)}
-                    title="Für gemeinsamen Multi-Sheet-Import auswählen"
+                    title={t('toolButtons.worksheet')}
                     className="p-1 text-emerald-600 hover:text-emerald-700 shrink-0 cursor-pointer"
                   >
                     {isChecked ? <CheckSquare size={18} /> : <Square size={18} className="text-slate-400" />}

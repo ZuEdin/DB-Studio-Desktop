@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GitBranch, Plus, Trash2, Table2, CheckSquare, Square } from 'lucide-react';
 import type { ProposedExcelRelation, SheetTableCandidate } from './multiSheetRelations';
 import type { Table } from '../../../types/index';
@@ -16,6 +17,7 @@ export const ExcelMultiSheetRelationStep: React.FC<ExcelMultiSheetRelationStepPr
   relations,
   onChangeRelations,
 }) => {
+  const { t } = useTranslation();
   const allTableOptions = [
     ...sheets.map((s) => ({
       id: s.id,
@@ -126,6 +128,7 @@ export const ExcelMultiSheetRelationStep: React.FC<ExcelMultiSheetRelationStepPr
                         relations.map((r) => (r.id === rel.id ? { ...r, enabled: !r.enabled } : r))
                       )
                     }
+                    title={t('toolButtons.worksheet')}
                     className="text-indigo-600 cursor-pointer shrink-0"
                   >
                     {rel.enabled ? <CheckSquare size={16} /> : <Square size={16} className="text-slate-400" />}
@@ -159,7 +162,7 @@ export const ExcelMultiSheetRelationStep: React.FC<ExcelMultiSheetRelationStepPr
                     type="button"
                     onClick={() => onChangeRelations(relations.filter((r) => r.id !== rel.id))}
                     className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
-                    title="Beziehung entfernen"
+                    title={t('tables.common.delete')}
                   >
                     <Trash2 size={14} />
                   </button>

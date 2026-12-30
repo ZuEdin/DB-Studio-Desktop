@@ -253,7 +253,6 @@ export const ExcelImportWizard: React.FC<ExcelImportWizardProps> = ({ tables, on
       const tableObj: Table = {
         id: cand.id,
         name: cand.tableName,
-        comment: cand.sheetName !== cand.tableName ? `Excel-Blatt: ${cand.sheetName}` : undefined,
         fields: cand.fields.map((f) => ({
           id: f.id,
           name: f.name,
