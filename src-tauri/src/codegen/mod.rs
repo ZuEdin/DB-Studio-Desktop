@@ -1,3 +1,4 @@
+mod api;
 pub mod ai_context;
 pub mod dbsp_schema;
 pub mod frontend_ui;

@@ -232,7 +232,6 @@ pub fn sqlite_execute_query(
       .map_err(|e| format!("SQL-Fehler: {e}"))?;
     let col_names: Vec<String> = stmt
       .column_names()
-      .iter()
       .map(|s| s.to_string())
       .collect();
 
@@ -419,7 +418,7 @@ pub fn sqlite_query_project_page(
 
   let page_sql = format!("SELECT * FROM \"{tbl}\" LIMIT ?1 OFFSET ?2");
   let mut stmt = conn.prepare(&page_sql).map_err(|e| format!("SQL Fehler: {e}"))?;
-  let columns: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+  let columns: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
 
   let mut rows_iter = stmt
     .query([limit.max(1), offset.max(0)])
@@ -506,7 +505,7 @@ pub fn sqlite_search_project_page(
 
   let page_sql = format!("SELECT * FROM \"{tbl}\"{where_clause}{order_clause} LIMIT ? OFFSET ?");
   let mut stmt = conn.prepare(&page_sql).map_err(|e| format!("SQL Fehler: {e}"))?;
-  let columns: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+  let columns: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
 
   let mut rows_iter = stmt
     .query(params_from_iter(page_params))
@@ -668,7 +667,7 @@ pub fn execute_project_sql_in_dir(
     .map_err(|e| format!("Fehler beim Öffnen der Projekt-SQLite: {e}"))?;
 
   let mut stmt = conn.prepare(trimmed).map_err(|e| format!("SQL-Fehler: {e}"))?;
-  let columns: Vec<String> = stmt.column_names().into_iter().map(|s| s.to_string()).collect();
+  let columns: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
   let cap = max_rows.unwrap_or(10_000).clamp(1, 100_000);
 
   let mut rows_out: Vec<Value> = Vec::new();

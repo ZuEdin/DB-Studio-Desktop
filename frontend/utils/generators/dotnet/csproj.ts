@@ -29,7 +29,9 @@ export const generateCsproj = (config: BackendConfig, root: string): VirtualFile
       const pomeloVersion = (version === '10.0' || version === '9.0') ? '8.0.0' : '7.0.0';
       dbPackage = `<PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="${pomeloVersion}" />`;
   } else if (normalizedDb === DbType.SQLite) {
-      dbPackage = `<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="${packageVersion}" />`;
+      dbPackage = `<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="${packageVersion}" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.55.0" />`;
   } else if (normalizedDb === DbType.PostgreSQL) {
       dbPackage = `<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="${packageVersion}" />`;
   } else {
@@ -61,7 +63,6 @@ export const generateCsproj = (config: BackendConfig, root: string): VirtualFile
     <TargetFramework>${targetFramework}</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <NoWarn>$(NoWarn);NU1901;NU1902;NU1903;NU1904</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

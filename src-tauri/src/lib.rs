@@ -58,6 +58,12 @@ fn get_api_ipc_routes() -> Vec<&'static str> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  #[cfg(target_os = "linux")]
+  match dbus_secret_service_keyring_store::Store::new() {
+    Ok(store) => keyring_core::set_default_store(store),
+    Err(err) => log::error!("Secret Service initialization failed: {err}"),
+  }
+
   let initial_file = std::env::args()
     .skip(1)
     .find(|arg| is_project_extension(arg) && PathBuf::from(arg).is_file());

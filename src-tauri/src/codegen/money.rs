@@ -9,7 +9,7 @@ pub fn scale(field: &DbspField) -> Option<u32> {
 }
 
 // Parse the decimal digits directly. Never multiply a floating-point amount.
-fn units(raw: &str, scale: u32) -> Option<i64> {
+pub(super) fn units(raw: &str, scale: u32) -> Option<i64> {
   let raw = raw.trim();
   let unsigned = raw.strip_prefix(['-', '+']).unwrap_or(raw);
   let (whole, fraction) = unsigned.split_once('.').unwrap_or((unsigned, ""));

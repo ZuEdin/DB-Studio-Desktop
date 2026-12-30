@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+use keyring_core as keyring;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;

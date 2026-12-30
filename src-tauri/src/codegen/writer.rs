@@ -118,7 +118,7 @@ fn unix_timestamp_secs() -> u64 {
     .unwrap_or(0)
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
+pub(super) fn sha256_hex(bytes: &[u8]) -> String {
   let mut hasher = Sha256::new();
   hasher.update(bytes);
   let digest = hasher.finalize();

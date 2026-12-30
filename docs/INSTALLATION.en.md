@@ -15,7 +15,7 @@ The locally verified workflow uses **Windows x64 and PowerShell**. See [Linux an
 | Git | Clone the repository. Skip this step if you already have the source archive. |
 | Node.js 24 and npm | Matches the [Windows workflow](../.github/workflows/desktop.yml). The local check used Node.js 26.15.1 and npm 11.6.2. |
 | Visual Studio Build Tools with **Desktop development with C++** | MSVC for x64, the linker and the Windows SDK for native compilation |
-| Rust via rustup, Cargo and **stable-x86_64-pc-windows-msvc** | [Cargo.toml](../src-tauri/Cargo.toml) requires Rust 1.92 or newer and uses edition 2024. The local check used Rust 1.100.1. |
+| Rust via rustup, Cargo and **stable-x86_64-pc-windows-msvc** | [Cargo.toml](../src-tauri/Cargo.toml) requires Rust 1.94 or newer and uses edition 2024. The local check used Rust 1.100.1. |
 | Microsoft Edge WebView2 Runtime | Renders the Windows desktop UI |
 | PowerShell 7 (`pwsh`) | Required by the custom MSI script. Also suitable for the commands below. |
 

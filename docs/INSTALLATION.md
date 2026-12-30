@@ -15,7 +15,7 @@ Der lokal geprüfte Ablauf verwendet **Windows x64 und PowerShell**. Für [Linux
 | Git | Repository klonen. Bei einem entpackten Quellcodearchiv entfällt der Klon-Schritt. |
 | Node.js 24 mit npm | Entspricht dem [Windows-Workflow](../.github/workflows/desktop.yml). Für den lokalen Prüflauf wurden Node.js 26.15.1 und npm 11.6.2 verwendet. |
 | Visual Studio Build Tools mit **Desktopentwicklung mit C++** | MSVC für x64, Linker und Windows SDK für die native Kompilierung |
-| Rust über rustup, Cargo, Toolchain **stable-x86_64-pc-windows-msvc** | [Cargo.toml](../src-tauri/Cargo.toml) verlangt Rust ab 1.92 und Edition 2024. Lokal geprüft mit Rust 1.100.1. |
+| Rust über rustup, Cargo, Toolchain **stable-x86_64-pc-windows-msvc** | [Cargo.toml](../src-tauri/Cargo.toml) verlangt Rust ab 1.94 und Edition 2024. Lokal geprüft mit Rust 1.100.1. |
 | Microsoft Edge WebView2 Runtime | Zeigt die Oberfläche im Windows-Desktopfenster an. |
 | PowerShell 7 (`pwsh`) | Für das projektspezifische MSI-Skript. Für die folgenden Befehle ebenfalls geeignet. |
 

@@ -553,6 +553,7 @@ pub async fn online_db_query_inner(
   sql: String,
   allow_destructive: bool,
 ) -> Result<OnlineQueryResult, String> {
+  // The SQL editor supplies the entire statement. Never interpolate application data here.
   let safety = evaluate_sql_safety(&sql, profile.read_only);
   if !safety.allowed {
     return Err(safety.reason.unwrap_or_else(|| "SQL-Befehl blockiert.".to_string()));
@@ -584,7 +585,7 @@ pub async fn online_db_query_inner(
           .map_err(|e| format!("PostgreSQL-Verbindung fehlgeschlagen: {e}"))?
       };
       if safety.is_read_only_query {
-        let fetched = sqlx::query(&sql)
+        let fetched = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
           .fetch_all(&pool)
           .await
           .map_err(|e| format!("PostgreSQL Query-Fehler: {e}"))?;
@@ -596,7 +597,7 @@ pub async fn online_db_query_inner(
           json_rows.push(obj);
         }
       } else {
-        let res = sqlx::query(&sql)
+        let res = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
           .execute(&pool)
           .await
           .map_err(|e| format!("PostgreSQL Execute-Fehler: {e}"))?;
@@ -619,7 +620,7 @@ pub async fn online_db_query_inner(
           .map_err(|e| format!("MySQL-Verbindung fehlgeschlagen: {e}"))?
       };
       if safety.is_read_only_query {
-        let fetched = sqlx::query(&sql)
+        let fetched = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
           .fetch_all(&pool)
           .await
           .map_err(|e| format!("MySQL Query-Fehler: {e}"))?;
@@ -631,7 +632,7 @@ pub async fn online_db_query_inner(
           json_rows.push(obj);
         }
       } else {
-        let res = sqlx::query(&sql)
+        let res = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
           .execute(&pool)
           .await
           .map_err(|e| format!("MySQL Execute-Fehler: {e}"))?;

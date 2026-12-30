@@ -233,13 +233,13 @@ pub fn evaluate_generated_quality_gate(
     detail: "Keine unbegrenzten SELECT *-Listenabfragen ohne LIMIT.".into(),
   });
 
-  // 15. Security by Design (fail-closed JWT_SECRET)
-  let fail_closed_auth = files.iter().any(|f| f.content.contains("JWT_SECRET"));
+  // 15. Security by Design (fail-closed DBSTUDIO_API_TOKEN)
+  let fail_closed_auth = files.iter().any(|f| f.path.starts_with("backend/") && f.content.contains("DBSTUDIO_API_TOKEN") && (f.content.contains("401") || f.content.contains("Results.Unauthorized")));
   criteria.push(QualityGateCriterion {
     id: "security_by_design".into(),
     title: "Security by Design".into(),
     passed: fail_closed_auth,
-    detail: "Fail-Closed Authentifizierungs-Guard (JWT_SECRET über Umgebungsvariable) generiert.".into(),
+    detail: "Fail-Closed Authentifizierungs-Guard (DBSTUDIO_API_TOKEN über Umgebungsvariable) generiert.".into(),
   });
 
   let total_count = criteria.len();
@@ -300,15 +300,15 @@ pub fn run_level2_static_analyzers(
   let mut checks = Vec::new();
   let (program, flags, paths): (&str, &[&str], &[&str]) = match stack {
     StackTarget::PythonReact => ("python", &["-m", "py_compile"], &[
-      "backend/main.py", "backend/generated/auth.py", "backend/generated/routes.py",
+      "backend/main.py", "backend/generated/routes.py",
       "backend/custom/business_rules.py",
     ]),
     StackTarget::LaravelReact => ("php", &["-l"], &[
       "backend/routes/api.php", "backend/generated/routes_api.php",
-      "backend/generated/Auth/JwtGuardMiddleware.php", "backend/Custom/routes_custom.php",
+      "backend/bootstrap/app.php", "backend/public/index.php", "backend/Custom/routes_custom.php",
     ]),
     StackTarget::NodeAngular | StackTarget::NodeVue => ("node", &["--check"], &[
-      "backend/server.js", "backend/generated/auth.js", "backend/generated/routes.js",
+      "backend/server.js", "backend/generated/routes.js",
       "backend/custom/businessRules.js",
     ]),
     StackTarget::DotnetReact => ("dotnet", &["build", "--nologo", "--verbosity", "quiet", "-warnaserror"], &["backend/App.csproj"]),
