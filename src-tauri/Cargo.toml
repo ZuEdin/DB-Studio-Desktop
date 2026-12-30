@@ -1,10 +1,10 @@
 [package]
 name = "app"
-version = "0.1.0"
-description = "A Tauri App"
+version = "2.6.0"
+description = "DB Studio Pro Desktop – Local-First Visual Full-Stack Development Studio"
 authors = ["Edin Zubovic"]
 license = "Apache-2.0"
-repository = ""
+repository = "https://github.com/ZuEdin/DB-Studio-Desktop"
 edition = "2024"
 rust-version = "1.94"
 default-run = "app"

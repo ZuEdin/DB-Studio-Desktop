@@ -5,13 +5,13 @@
 > **Model once. Generate anywhere. Evolve forever.**  
 > Deterministisch · Erweiterbar · KI-ready · 100 % lokal · Open Source (Apache 2.0)
 
-DB Studio Pro 2.6.0 ist ein **kostenloses, lokal laufendes Open-Source Visual Full-Stack Development Studio** (Tauri 2 · Rust · React 18 · TypeScript). Entwirf Datenbanken, Beziehungen, Abfragen, Formulare und Berichte visuell — oder importiere **Multi-Sheet-Excel-Mappen (`.xlsx`)** und **MS-Access-Datenbanken (`.accdb` / `.mdb`)** — und generiere deterministische, inkrementell weiterentwickelbare Full-Stack-Anwendungen für **.NET 10, Laravel 12, Python/FastAPI, Node/Express** sowie **React, Angular, Vue und Blazor**.
+DB Studio Pro **2.6.0 (Public Beta)** ist ein **kostenloses, lokal laufendes Open-Source Visual Full-Stack Development Studio** (Tauri 2 · Rust · React 18 · TypeScript). Entwirf Datenbanken, Beziehungen, Abfragen, Formulare und Berichte visuell — oder importiere **Multi-Sheet-Excel-Mappen (`.xlsx`)** und **MS-Access-Datenbanken (`.accdb` / `.mdb`)** — und generiere deterministische, inkrementell weiterentwickelbare Full-Stack-Anwendungen für **.NET 10, Laravel 12, Python/FastAPI, Node/Express** sowie **React, Angular, Vue und Blazor**.
 
 [Installation](docs/INSTALLATION.md) · [Entwicklerdoku](docs/DEVELOPER_GUIDE.md) · [Tester-Guide](docs/TESTING_GUIDE.md) · [`.dbsp`-Spezifikation](docs/DBSP-Format-Spezifikation.md) · [Contract-Test-Standard](docs/Contract-Test-Standard.md) · [MCP & KI-Kontext](docs/MCP-Integration.md) · [Education Mode](docs/Education-Mode.md) · [Generator-Plugin-SDK](docs/GENERATOR_PLUGIN_SDK.md) · [Mitwirken](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
 
 ---
 
-## Highlights in Version 2.6.0 (Generation 3)
+## Highlights in Version 2.6.0 (Public Beta · Generation 3)
 
 | Bereich | Funktionsumfang |
 | --- | --- |

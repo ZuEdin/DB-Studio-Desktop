@@ -187,7 +187,7 @@ async fn fetch_text(client: &reqwest::Client, url: &str) -> Option<String> {
 pub async fn check_latest_tool_versions() -> LatestToolVersions {
   let client = match reqwest::Client::builder()
     .timeout(Duration::from_secs(5))
-    .user_agent("DB-Studio-Pro/2.5")
+    .user_agent("DB-Studio-Pro/2.6.0")
     .build()
   {
     Ok(c) => c,
