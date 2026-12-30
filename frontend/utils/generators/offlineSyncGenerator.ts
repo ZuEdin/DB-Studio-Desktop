@@ -288,6 +288,23 @@ const pool = mysql.createPool({
 });
 
 const SYNC_TABLES = ${JSON.stringify(enrichedTables.map(t => t.name), null, 2)};
+const SYNC_TABLE_COLUMNS: Record<string, ReadonlySet<string>> = {
+${enrichedTables
+  .map(t => {
+    const cols = Array.from(
+      new Set([
+        ...t.fields.map(f => f.name),
+        opts.updatedAtField,
+        opts.softDeleteField,
+        opts.syncVersionField,
+        opts.clientIdField,
+      ])
+    );
+    return `  ${JSON.stringify(t.name)}: new Set(${JSON.stringify(cols)})`;
+  })
+  .join(',\n')}
+};
+const escapeSqlIdent = (ident: string) => \`\\\`\${ident.replace(/\\\`/g, '\\\`\\\`')}\\\`\`;
 
 /**
  * GET /api/sync/pull
@@ -372,25 +389,47 @@ router.post('/push', async (req: Request, res: Response) => {
       }
 
       // 2. Process Upserts (Insert or Update with Last-Write-Wins)
+      const allowedColumns = SYNC_TABLE_COLUMNS[tableName];
+      if (!allowedColumns) continue;
+      const safeTableSql = escapeSqlIdent(tableName);
+
       for (const row of upserted) {
-        const keys = Object.keys(row);
-        const values = Object.values(row);
+        if (!row || typeof row !== 'object' || Array.isArray(row)) {
+          await connection.rollback();
+          return res.status(400).json({ success: false, error: 'Invalid row payload' });
+        }
 
-        // Ensure sync metadata is stamped
-        row['${opts.clientIdField}'] = clientId;
-        row['${opts.softDeleteField}'] = 0;
+        const incomingKeys = Object.keys(row);
+        const invalidKey = incomingKeys.find(k => !allowedColumns.has(k));
+        if (invalidKey) {
+          await connection.rollback();
+          return res.status(400).json({
+            success: false,
+            error: \`Unknown or disallowed column "\${invalidKey}" for table "\${tableName}"\`
+          });
+        }
 
+        // Ensure sync metadata is stamped on a clean object before deriving keys/values
+        const safeRow: Record<string, any> = {
+          ...row,
+          '${opts.clientIdField}': clientId,
+          '${opts.softDeleteField}': 0,
+        };
+        const keys = Object.keys(safeRow).filter(k => allowedColumns.has(k));
+        if (keys.length === 0) continue;
+        const values = keys.map(k => safeRow[k]);
+
+        const quotedKeys = keys.map(escapeSqlIdent);
         const updateAssignments = keys
           .filter(k => k !== 'id' && k !== 'Id')
-          .map(k => \`\`\${k}\` = VALUES(\`\${k}\`)\`)
+          .map(k => \`\${escapeSqlIdent(k)} = VALUES(\${escapeSqlIdent(k)})\`)
           .join(', ');
 
         const insertQuery = \`
-          INSERT INTO \`\${tableName}\` (\`\${keys.join('\`, \`')}\`)
+          INSERT INTO \${safeTableSql} (\${quotedKeys.join(', ')})
           VALUES (\${keys.map(() => '?').join(', ')})
           ON DUPLICATE KEY UPDATE
-            ${opts.syncVersionField} = \`\${tableName}\`.${opts.syncVersionField} + 1,
-            \${updateAssignments}
+            ${opts.syncVersionField} = \${safeTableSql}.${opts.syncVersionField} + 1\${updateAssignments ? \`, \${updateAssignments}\` : ''}
         \`;
 
         await connection.query(insertQuery, values);

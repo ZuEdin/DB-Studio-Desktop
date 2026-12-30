@@ -28,15 +28,6 @@ pub struct DbConnectionProfile {
   pub last_connected_at_ms: Option<u64>,
 }
 
-#[derive(Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SqlSafetyCheckResult {
-  pub allowed: bool,
-  pub requires_confirmation: bool,
-  pub is_read_only_query: bool,
-  pub reason: Option<String>,
-}
-
 fn resolve_db_connections_path(app: &AppHandle) -> Result<PathBuf, String> {
   let base = app
     .path()
@@ -128,80 +119,4 @@ pub fn delete_db_connection(
   list.retain(|p| p.id != id);
   save_db_connections_inner(&app, &list)?;
   Ok(list)
-}
-
-pub fn evaluate_sql_safety(sql: &str, read_only: bool) -> SqlSafetyCheckResult {
-  let trimmed = sql.trim();
-  if trimmed.is_empty() {
-    return SqlSafetyCheckResult {
-      allowed: false,
-      requires_confirmation: false,
-      is_read_only_query: true,
-      reason: Some("Leeres SQL-Statement.".to_string()),
-    };
-  }
-
-  let upper = trimmed.to_uppercase();
-  let write_keywords = [
-    "INSERT ", "UPDATE ", "DELETE ", "DROP ", "TRUNCATE ", "ALTER ", "CREATE ", "REPLACE ",
-    "GRANT ", "REVOKE ", "EXEC ", "MERGE ",
-  ];
-  let starts_read = upper.starts_with("SELECT")
-    || upper.starts_with("SHOW")
-    || upper.starts_with("DESCRIBE")
-    || upper.starts_with("DESC ")
-    || upper.starts_with("EXPLAIN")
-    || upper.starts_with("PRAGMA")
-    || upper.starts_with("WITH");
-
-  let contains_write = write_keywords.iter().any(|kw| upper.contains(kw));
-  let is_read_only_query = starts_read && !contains_write;
-
-  if read_only && !is_read_only_query {
-    return SqlSafetyCheckResult {
-      allowed: false,
-      requires_confirmation: false,
-      is_read_only_query: false,
-      reason: Some(
-        "Verbindung ist im Read-Only-Modus. Schreibende oder strukturelle SQL-Befehle sind blockiert."
-          .to_string(),
-      ),
-    };
-  }
-
-  if upper.contains("DROP ") || upper.contains("TRUNCATE ") || upper.contains("ALTER ") {
-    return SqlSafetyCheckResult {
-      allowed: true,
-      requires_confirmation: true,
-      is_read_only_query: false,
-      reason: Some(
-        "Destruktiver DDL-Befehl erkannt (DROP / TRUNCATE / ALTER). Bitte ausdrücklich bestätigen."
-          .to_string(),
-      ),
-    };
-  }
-
-  if (upper.contains("DELETE ") || upper.contains("UPDATE ")) && !upper.contains(" WHERE ") {
-    return SqlSafetyCheckResult {
-      allowed: true,
-      requires_confirmation: true,
-      is_read_only_query: false,
-      reason: Some(
-        "DELETE oder UPDATE ohne WHERE-Bedingung betrifft alle Zeilen. Bitte ausdrücklich bestätigen."
-          .to_string(),
-      ),
-    };
-  }
-
-  SqlSafetyCheckResult {
-    allowed: true,
-    requires_confirmation: false,
-    is_read_only_query,
-    reason: None,
-  }
-}
-
-#[tauri::command]
-pub fn check_sql_safety(sql: String, read_only: bool) -> SqlSafetyCheckResult {
-  evaluate_sql_safety(&sql, read_only)
 }

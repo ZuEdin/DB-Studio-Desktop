@@ -52,7 +52,7 @@ Siehe auch die Architekturdiagramme [docs/Architektur.svg](Architektur.svg) und 
 | `src-tauri/src/lib.rs` | Zentrale Registrierung aller Tauri-Commands (`invoke_handler!`) |
 | `src-tauri/src/codegen/` | **Rust-Codegen-Kern:** `.dbsp` v2.0 (`dbsp_schema/`), Schema-Evolution (`schema_evolution/`), inkrementeller Writer (`writer/`), Templates (`templates/`), 15-Punkte-Quality-Gate (`quality_gate/`), KI-Kontext (`ai_context/`) |
 | `src-tauri/src/bin/dbstudio_cli/` | Eigenständige Headless-CLI (`validate`, `upgrade-format`, `diff`, `migrate`, `generate`, `ai-context`, `quality-check`, `benchmark-suite`, `diagnostics`) |
-| `src-tauri/src/db/` | `sqlite/`, `online_drivers/`, `access_oledb/`, `excel_native/`, `mock_data/`, `streaming/`, `connections.rs` |
+| `src-tauri/src/db/` | `sqlite/`, `online_drivers/`, `access_oledb/`, `excel_native/`, `mock_data/`, `streaming/`, `connections/` |
 | `src-tauri/src/projects/` | `commands/` (`write_atomic`), `paths.rs`, `diff_merge.rs` |
 | `src-tauri/src/ops/` | `backups.rs` (rotierende SHA-256-Snapshots), `zip_native.rs`, `packaging/`, `process_manager/`, `git_account/`, `ftp_deploy/` |
 | `scripts/` | MCP-Server (`dbstudio-mcp-server.mjs`), Contract-Runner (`run-contract-tests.mjs`), SBOM-Generator (`generate-sbom.mjs`), Token-Benchmark (`measure-ai-context-tokens.mjs`) |
