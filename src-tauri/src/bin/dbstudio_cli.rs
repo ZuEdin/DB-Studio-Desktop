@@ -5,7 +5,9 @@ use app_lib::codegen::schema_evolution::{
   compute_semantic_diff, detect_sqlite_schema_drift, generate_migration_plan, SqlDialect,
 };
 use app_lib::codegen::templates::{generate_stack_files, StackTarget};
-use app_lib::codegen::writer::write_project_tree_core;
+use app_lib::codegen::writer::{
+  preview_project_tree_diff, write_project_tree_core, write_project_tree_incremental,
+};
 use app_lib::db::excel_native::export_project_table_to_xlsx_in_dir;
 use app_lib::db::mock_data::{seed_mock_rows_in_dir, MockFieldSpec};
 use app_lib::db::sqlite::execute_project_sql_in_dir;
@@ -25,7 +27,7 @@ fn print_usage() {
        dbstudio-cli diff <v1.dbsp> <v2.dbsp>\n\
        dbstudio-cli migrate <v1.dbsp> <v2.dbsp> [--dry-run] [--dialect sqlite|postgres|mysql|mssql] [--allow-destructive] [--out <migration.sql>]\n\
        dbstudio-cli migrate <project.dbsp> --dry-run --db <live.sqlite>\n\
-       dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir>\n\
+       dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force]\n\
        dbstudio-cli benchmark [rows]\n"
   );
 }
@@ -189,11 +191,17 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         let dbsp_path = &args[2];
         let mut stack = String::from("python-react");
         let mut out_dir = String::from("./generated-app");
+        let mut incremental = false;
+        let mut dry_run = false;
+        let mut force_overwrite = false;
         let mut i = 3;
-        while i + 1 < args.len() {
+        while i < args.len() {
           match args[i].as_str() {
-            "--stack" => { stack = args[i + 1].clone(); i += 2; }
-            "--out" => { out_dir = args[i + 1].clone(); i += 2; }
+            "--stack" if i + 1 < args.len() => { stack = args[i + 1].clone(); i += 2; }
+            "--out" if i + 1 < args.len() => { out_dir = args[i + 1].clone(); i += 2; }
+            "--incremental" => { incremental = true; i += 1; }
+            "--dry-run" => { dry_run = true; i += 1; }
+            "--force" => { force_overwrite = true; i += 1; }
             _ => { i += 1; }
           }
         }
@@ -205,7 +213,21 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         }
         let target = StackTarget::parse(&stack)?;
         let files = generate_stack_files(&project, target);
-        let report = write_project_tree_core(Path::new(&out_dir), &files, false)?;
+        if dry_run {
+          let preview = preview_project_tree_diff(Path::new(&out_dir), &files)?;
+          println!("{}", serde_json::to_string_pretty(&preview).unwrap());
+          return Ok(());
+        }
+        let snapshot = serde_json::to_value(&project.data).ok();
+        let report = write_project_tree_incremental(
+          Path::new(&out_dir),
+          &files,
+          target.as_str(),
+          snapshot.as_ref(),
+          incremental,
+          force_overwrite,
+          false,
+        )?;
         println!("{}", serde_json::to_string_pretty(&report).unwrap());
         Ok(())
       }

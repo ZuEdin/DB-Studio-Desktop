@@ -6,7 +6,10 @@ pub mod writer;
 use dbsp_schema::{parse_dbsp_file, parse_dbsp_str, validate_dbsp_project, DbspValidationReport};
 use std::path::Path;
 use templates::{generate_stack_files, StackTarget};
-use writer::{write_project_tree_core, GeneratedFileEntry, WriteTreeReport};
+use writer::{
+  preview_project_tree_diff, write_project_tree_core, write_project_tree_incremental,
+  GeneratedFileEntry, IncrementalDiffPreview, WriteTreeReport,
+};
 
 #[tauri::command(async)]
 pub fn codegen_validate_dbsp_file(file_path: String) -> Result<DbspValidationReport, String> {
@@ -49,5 +52,26 @@ pub fn codegen_generate_from_dbsp(
   }
   let target = StackTarget::parse(&stack)?;
   let files = generate_stack_files(&project, target);
-  write_project_tree_core(Path::new(&target_dir), &files, false)
+  let snapshot = serde_json::to_value(&project.data).ok();
+  write_project_tree_incremental(
+    Path::new(&target_dir),
+    &files,
+    target.as_str(),
+    snapshot.as_ref(),
+    true,
+    false,
+    false,
+  )
+}
+
+#[tauri::command(async)]
+pub fn codegen_preview_incremental_diff(
+  dbsp_path: String,
+  stack: String,
+  target_dir: String,
+) -> Result<IncrementalDiffPreview, String> {
+  let project = parse_dbsp_file(Path::new(&dbsp_path))?;
+  let target = StackTarget::parse(&stack)?;
+  let files = generate_stack_files(&project, target);
+  preview_project_tree_diff(Path::new(&target_dir), &files)
 }
