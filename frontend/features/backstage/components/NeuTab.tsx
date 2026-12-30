@@ -27,6 +27,8 @@ import {
 import { externalTemplateService } from '../../../services/externalTemplateService';
 import { useConfigStore } from '../../../stores/useConfigStore';
 import { useUIStore } from '../../../stores/useUIStore';
+import { useWorkspaceTabsStore } from '../../../stores/useWorkspaceTabsStore';
+import { EducationTemplatesStrip } from './EducationTemplatesStrip';
 import { TemplateFilterToolbar } from './TemplateFilterToolbar';
 import { 
   getTemplateProviderTabs, 
@@ -46,6 +48,8 @@ export const NeuTab: React.FC<NeuTabProps> = ({
 }) => {
   const { t } = useTranslation();
   const { config } = useConfigStore();
+  const workspaceProfile = useWorkspaceTabsStore((s) => s.workspaceProfile);
+  const isEducationMode = workspaceProfile === 'education';
   const [updateTick, setUpdateTick] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const [activeProviderTab, setActiveProviderTab] = useState<string>('all');
@@ -183,6 +187,12 @@ export const NeuTab: React.FC<NeuTabProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Education Exercise Projects (1-Click Templates) */}
+      <EducationTemplatesStrip
+        highlighted={isEducationMode}
+        onSelectTemplate={onApplyTemplate}
+      />
 
       {/* Multi-Project Consolidation & Merge Feature Banner */}
       <div className="mb-8 p-5 rounded-xl bg-slate-800/90 border border-indigo-500/40 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">

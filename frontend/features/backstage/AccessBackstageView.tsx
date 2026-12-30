@@ -22,6 +22,7 @@ import { NewDatabaseModal, NewDatabaseOptions } from './components/NewDatabaseMo
 import { createTableFromTemplate, getAllTemplates } from '../../services/tableTemplateService';
 import { getTemplates } from '../../data/templates/index';
 import { externalTemplateService } from '../../services/externalTemplateService';
+import { findEducationTemplateById } from '../../data/educationTemplates';
 
 interface AccessBackstageViewProps {
   onCloseBackstage?: () => void;
@@ -292,12 +293,44 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   const handleApplyTemplate = async (templateId: string, templateName: string) => {
     try {
       const newId = crypto.randomUUID();
+      const eduTemplate = findEducationTemplateById(templateId);
       const projectTemplates = externalTemplateService.getAllAvailableProjectTemplates('de');
       const projTemplate = projectTemplates.find(t => t.id === templateId);
 
       let newProject: Project;
 
-      if (projTemplate) {
+      if (eduTemplate) {
+        const recordsObj: Record<string, any[]> = {};
+        eduTemplate.tables.forEach((tbl) => {
+          recordsObj[tbl.id] = tbl.data || [];
+        });
+        newProject = {
+          id: newId,
+          name: eduTemplate.name,
+          lastModified: Date.now(),
+          data: {
+            tables: eduTemplate.tables,
+            relationships: eduTemplate.relationships,
+            queries: [],
+            forms: [],
+            reports: [],
+            charts: [],
+            workflows: [],
+            records: recordsObj,
+            layout: [],
+            tableGroups: [],
+            backendConfig: {
+              dbType: DbType.SQLite,
+              language: 'python',
+              projectName: eduTemplate.name,
+              port: 5000,
+              dbConnection: '',
+              useSwagger: true,
+              frontendFramework: 'react',
+            },
+          },
+        };
+      } else if (projTemplate) {
         // Full project template with multiple tables, forms, reports, relationships, etc.
         const recordsObj: Record<string, any[]> = {};
         (projTemplate.data.tables || []).forEach(tbl => {

@@ -20,6 +20,8 @@ import {
   Users
 } from 'lucide-react';
 import { useAuthStore } from '../../../stores/useAuthStore';
+import { useWorkspaceTabsStore } from '../../../stores/useWorkspaceTabsStore';
+import { EducationTemplatesStrip } from './EducationTemplatesStrip';
 
 interface StartseiteTabProps {
   projects: Project[];
@@ -54,6 +56,8 @@ export const StartseiteTab: React.FC<StartseiteTabProps> = ({
 }) => {
   const { t } = useTranslation();
   const { user } = useAuthStore();
+  const workspaceProfile = useWorkspaceTabsStore((s) => s.workspaceProfile);
+  const isEducationMode = workspaceProfile === 'education';
   const [filterTab, setFilterTab] = useState<'all' | 'private' | 'cloud' | 'favorites'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isNeuSectionOpen, setIsNeuSectionOpen] = useState(true);
@@ -200,6 +204,16 @@ export const StartseiteTab: React.FC<StartseiteTabProps> = ({
           </div>
         )}
       </div>
+
+      {/* Education Mode 1-Click Exercise Projects */}
+      {isEducationMode && (
+        <EducationTemplatesStrip
+          highlighted={true}
+          onSelectTemplate={(id, name) =>
+            onApplyTemplate ? onApplyTemplate(id, name) : onGoToTemplates()
+          }
+        />
+      )}
 
       {/* Filter Tabs & Search Bar */}
       <div className="flex items-center justify-between border-b border-[#3d3d3d] pb-2 mb-3">
