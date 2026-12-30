@@ -8,12 +8,17 @@ repository = "https://github.com/ZuEdin/DB-Studio-Desktop"
 edition = "2024"
 rust-version = "1.94"
 default-run = "app"
+autobins = false
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
 name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "app"
+path = "src/main.rs"
 
 [[bin]]
 name = "dbstudio-cli"
