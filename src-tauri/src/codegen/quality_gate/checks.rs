@@ -1,9 +1,7 @@
-use super::dbsp_schema::DbspProject;
-use super::templates::{to_clean_snake, StackTarget};
-use super::writer::{FileOwnership, GeneratedFileEntry};
+use crate::codegen::dbsp_schema::DbspProject;
+use crate::codegen::templates::{to_clean_snake, StackTarget};
+use crate::codegen::writer::{FileOwnership, GeneratedFileEntry};
 use serde::Serialize;
-use std::path::Path;
-use std::process::Command;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -87,7 +85,11 @@ pub fn evaluate_generated_quality_gate(
     id: "single_responsibility".into(),
     title: "Single Responsibility".into(),
     passed: srp_ok,
-    detail: format!("{} modular getrennte Dateien, längste Datei hat {} Zeilen (Limit: 600).", files.len(), max_lines),
+    detail: format!(
+      "{} modular getrennte Dateien, längste Datei hat {} Zeilen (Limit: 600).",
+      files.len(),
+      max_lines
+    ),
   });
 
   // 3. Separation of Concerns (Generated/ vs Custom/)
@@ -107,7 +109,10 @@ pub fn evaluate_generated_quality_gate(
   // 4. Dependency Injection / Extensibility
   let has_di_or_hooks = files.iter().any(|f| {
     let p = f.path.to_lowercase();
-    p.contains("custom/") || f.content.contains("Depends(") || f.content.contains("interface I") || f.content.contains("registerCustomRoutes")
+    p.contains("custom/")
+      || f.content.contains("Depends(")
+      || f.content.contains("interface I")
+      || f.content.contains("registerCustomRoutes")
   });
   criteria.push(QualityGateCriterion {
     id: "dependency_injection".into(),
@@ -148,7 +153,9 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 7. Input Validation / Schema Enforcement
-  let has_schema_constraints = files.iter().any(|f| f.path == "database/schema.sql" && f.content.contains("CREATE TABLE"));
+  let has_schema_constraints = files
+    .iter()
+    .any(|f| f.path == "database/schema.sql" && f.content.contains("CREATE TABLE"));
   criteria.push(QualityGateCriterion {
     id: "input_validation".into(),
     title: "Input Validation".into(),
@@ -171,7 +178,9 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 9. Testability
-  let has_health_contract = files.iter().any(|f| f.content.contains("/api/health") || f.content.contains("'/health'"));
+  let has_health_contract = files
+    .iter()
+    .any(|f| f.content.contains("/api/health") || f.content.contains("'/health'"));
   criteria.push(QualityGateCriterion {
     id: "testability".into(),
     title: "Testability".into(),
@@ -180,7 +189,9 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 10. Documentation
-  let has_readme = files.iter().any(|f| f.path == "README.md" && f.content.contains("Layer Separation"));
+  let has_readme = files
+    .iter()
+    .any(|f| f.path == "README.md" && f.content.contains("Layer Separation"));
   criteria.push(QualityGateCriterion {
     id: "documentation".into(),
     title: "Documentation".into(),
@@ -203,7 +214,13 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 12. Static Code Analysis Readiness
-  let static_ready = files.iter().any(|f| f.path.ends_with(".ts") || f.path.ends_with(".tsx") || f.path.ends_with(".cs") || f.path.ends_with(".py") || f.path.ends_with(".php"));
+  let static_ready = files.iter().any(|f| {
+    f.path.ends_with(".ts")
+      || f.path.ends_with(".tsx")
+      || f.path.ends_with(".cs")
+      || f.path.ends_with(".py")
+      || f.path.ends_with(".php")
+  });
   criteria.push(QualityGateCriterion {
     id: "static_code_analysis".into(),
     title: "Static Code Analysis".into(),
@@ -212,7 +229,9 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 13. Accessibility
-  let has_semantic_landmark = files.iter().any(|f| f.content.contains("<main>") && f.content.contains("<h1>"));
+  let has_semantic_landmark = files
+    .iter()
+    .any(|f| f.content.contains("<main>") && f.content.contains("<h1>"));
   criteria.push(QualityGateCriterion {
     id: "accessibility".into(),
     title: "Accessibility".into(),
@@ -225,7 +244,9 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 14. Performance (bounded queries)
-  let bounded_queries = !files.iter().any(|f| f.content.contains("SELECT * FROM") && !f.content.contains("LIMIT"));
+  let bounded_queries = !files
+    .iter()
+    .any(|f| f.content.contains("SELECT * FROM") && !f.content.contains("LIMIT"));
   criteria.push(QualityGateCriterion {
     id: "performance".into(),
     title: "Performance".into(),
@@ -234,7 +255,11 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 15. Security by Design (fail-closed DBSTUDIO_API_TOKEN)
-  let fail_closed_auth = files.iter().any(|f| f.path.starts_with("backend/") && f.content.contains("DBSTUDIO_API_TOKEN") && (f.content.contains("401") || f.content.contains("Results.Unauthorized")));
+  let fail_closed_auth = files.iter().any(|f| {
+    f.path.starts_with("backend/")
+      && f.content.contains("DBSTUDIO_API_TOKEN")
+      && (f.content.contains("401") || f.content.contains("Results.Unauthorized"))
+  });
   criteria.push(QualityGateCriterion {
     id: "security_by_design".into(),
     title: "Security by Design".into(),
@@ -264,144 +289,5 @@ pub fn evaluate_generated_quality_gate(
     status,
     criteria,
     static_analyzers: Vec::new(),
-  }
-}
-
-fn run_command_check(tool_label: &str, program: &str, args: &[&str], cwd: &Path) -> StaticAnalyzerCheck {
-  match Command::new(program).args(args).current_dir(cwd).output() {
-    Err(err) => StaticAnalyzerCheck {
-      tool: tool_label.to_string(),
-      status: if err.kind() == std::io::ErrorKind::NotFound { "not_installed" } else { "failed" }.into(),
-      detail: format!("{program}: {err}"),
-    },
-    Ok(out) if out.status.success() => StaticAnalyzerCheck {
-      tool: tool_label.to_string(),
-      status: "passed".to_string(),
-      detail: "Syntax-/Analyseprüfung ohne Fehler bestanden.".to_string(),
-    },
-    Ok(out) => {
-      let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
-      let stdout = String::from_utf8_lossy(&out.stdout).trim().to_string();
-      let msg = if !stderr.is_empty() { stderr } else { stdout };
-      StaticAnalyzerCheck {
-        tool: tool_label.to_string(),
-        status: "failed".to_string(),
-        detail: msg.chars().take(240).collect(),
-      }
-    }
-  }
-}
-
-/// Level 2 – Static Analysis: runs real locally installed compilers/linters against a generated project directory.
-pub fn run_level2_static_analyzers(
-  target_dir: &Path,
-  stack: StackTarget,
-) -> Vec<StaticAnalyzerCheck> {
-  let mut checks = Vec::new();
-  let (program, flags, paths): (&str, &[&str], &[&str]) = match stack {
-    StackTarget::PythonReact => ("python", &["-m", "py_compile"], &[
-      "backend/main.py", "backend/generated/routes.py",
-      "backend/custom/business_rules.py",
-    ]),
-    StackTarget::LaravelReact => ("php", &["-l"], &[
-      "backend/routes/api.php", "backend/generated/routes_api.php",
-      "backend/bootstrap/app.php", "backend/public/index.php", "backend/Custom/routes_custom.php",
-    ]),
-    StackTarget::NodeAngular | StackTarget::NodeVue => ("node", &["--check"], &[
-      "backend/server.js", "backend/generated/routes.js",
-      "backend/custom/businessRules.js",
-    ]),
-    StackTarget::DotnetReact => ("dotnet", &["build", "--nologo", "--verbosity", "quiet", "-warnaserror"], &["backend/App.csproj"]),
-  };
-  for path in paths {
-    let mut args = flags.to_vec();
-    args.push(path);
-    checks.push(run_command_check(&format!("{program} {path}"), program, &args, target_dir));
-  }
-  let tsc = if cfg!(windows) { "tsc.cmd" } else { "tsc" };
-  checks.push(run_command_check("TypeScript API client", tsc,
-    &["--noEmit", "--strict", "--typeRoots", "./frontend/types", "--target", "ES2022", "--module", "ESNext", "frontend/src/generated/apiClient.ts"],
-    target_dir));
-  checks
-}
-
-pub fn render_quality_report_markdown(report: &GeneratedQualityReport) -> String {
-  let mut md = format!(
-    "# Generated Code Quality Report – {}\n\n\
-     - **Stack:** `{}`\n\
-     - **Gate Level:** `{}`\n\
-     - **Level 1 Structural Score:** `{}/{}` ({}%)\n\
-     - **Status:** `{}`\n\n\
-     ## Level 1 – Structural Quality\n\n\
-     | # | Kriterium | Status | Befund |\n\
-     | ---: | --- | :---: | --- |\n",
-    report.project_name,
-    report.stack,
-    report.gate_level,
-    report.passed_count,
-    report.total_count,
-    report.score_percent,
-    report.status
-  );
-  for (idx, c) in report.criteria.iter().enumerate() {
-    let badge = if c.passed { "PASS" } else { "WARN" };
-    md.push_str(&format!("| {} | {} | {} | {} |\n", idx + 1, c.title, badge, c.detail));
-  }
-  if !report.static_analyzers.is_empty() {
-    md.push_str("\n## Level 2 – Static Analysis\n\n| Analyzer | Status | Detail |\n| --- | :---: | --- |\n");
-    for a in &report.static_analyzers {
-      md.push_str(&format!("| {} | {} | {} |\n", a.tool, a.status.to_uppercase(), a.detail));
-    }
-  }
-  md
-}
-
-#[cfg(test)]
-mod tests {
-  use super::*;
-  use crate::codegen::dbsp_schema::parse_dbsp_str;
-  use crate::codegen::templates::generate_stack_files;
-
-  #[test]
-  fn all_five_stacks_pass_clean_code_quality_gate_threshold() {
-    let project = parse_dbsp_str(r#"{
-      "formatVersion": "2.0",
-      "id": "p_qg",
-      "name": "QualityDemo",
-      "data": {
-        "tables": [
-          {
-            "id": "t1",
-            "name": "Kunden",
-            "fields": [
-              { "id": "f1", "name": "id", "type": "INTEGER", "isPrimaryKey": true },
-              { "id": "f2", "name": "Nachname", "type": "VARCHAR", "allowNull": false }
-            ]
-          }
-        ]
-      }
-    }"#).unwrap();
-
-    for stack in [
-      StackTarget::PythonReact,
-      StackTarget::LaravelReact,
-      StackTarget::DotnetReact,
-      StackTarget::NodeAngular,
-      StackTarget::NodeVue,
-    ] {
-      let files = generate_stack_files(&project, stack).unwrap();
-      let report = evaluate_generated_quality_gate(&project, stack, &files);
-      assert_eq!(report.total_count, 15);
-      assert_eq!(
-        report.passed_count, 15,
-        "Stack {} scored only {}/15: {:?}",
-        stack.as_str(),
-        report.passed_count,
-        report.criteria.iter().filter(|c| !c.passed).collect::<Vec<_>>()
-      );
-      assert!(files.iter().any(|f| f.path == "frontend/src/generated/apiClient.ts"));
-      let md = render_quality_report_markdown(&report);
-      assert!(md.contains("Generated Code Quality Report"));
-    }
   }
 }
