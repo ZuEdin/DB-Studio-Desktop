@@ -53,7 +53,7 @@ See also the architecture diagrams [docs/Architecture.en.svg](Architecture.en.sv
 | `frontend/tests/` | Vitest unit, parity & integration tests |
 | `src-tauri/src/lib.rs` | Central registration of all Tauri commands (`invoke_handler!`) |
 | `src-tauri/src/codegen/` | **Rust codegen core:** `.dbsp` v2.0 (`dbsp_schema/`), schema evolution (`schema_evolution/`), incremental writer (`writer/`), templates (`templates/`), 15-point Quality Gate (`quality_gate/`), AI context (`ai_context/`) |
-| `src-tauri/src/bin/dbstudio_cli/` | Standalone headless CLI (`validate`, `upgrade-format`, `diff`, `migrate`, `generate`, `ai-context`, `quality-check`, `benchmark-suite`, `diagnostics`) |
+| `src-tauri/src/cli/` | Standalone headless CLI (`validate`, `upgrade-format`, `diff`, `migrate`, `generate`, `ai-context`, `quality-check`, `benchmark-suite`, `diagnostics`) |
 | `src-tauri/src/db/` | `sqlite/`, `online_drivers/`, `access_oledb/`, `excel_native/`, `mock_data/`, `streaming/`, `connections/` |
 | `src-tauri/src/projects/` | `commands/` (`write_atomic`), `paths.rs`, `diff_merge.rs` |
 | `src-tauri/src/ops/` | `backups.rs` (rotating SHA-256 snapshots), `zip_native.rs`, `packaging/`, `process_manager/`, `git_account/`, `ftp_deploy/` |
