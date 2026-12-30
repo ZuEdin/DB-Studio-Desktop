@@ -1,6 +1,7 @@
 pub mod ai_context;
 pub mod dbsp_schema;
 pub mod frontend_ui;
+mod money;
 pub mod quality_gate;
 pub mod schema_evolution;
 pub mod templates;
@@ -66,7 +67,7 @@ pub fn codegen_generate_from_dbsp(
     return Err(format!("Ungültige .dbsp-Datei: {errors}"));
   }
   let target = StackTarget::parse(&stack)?;
-  let files = generate_stack_files(&project, target);
+  let files = generate_stack_files(&project, target)?;
   let snapshot = serde_json::to_value(&project.data).ok();
   write_project_tree_incremental(
     Path::new(&target_dir),
@@ -87,7 +88,7 @@ pub fn codegen_preview_incremental_diff(
 ) -> Result<IncrementalDiffPreview, String> {
   let project = parse_dbsp_file(Path::new(&dbsp_path))?;
   let target = StackTarget::parse(&stack)?;
-  let files = generate_stack_files(&project, target);
+  let files = generate_stack_files(&project, target)?;
   preview_project_tree_diff(Path::new(&target_dir), &files)
 }
 
@@ -98,7 +99,7 @@ pub fn codegen_evaluate_quality_gate(
 ) -> Result<GeneratedQualityReport, String> {
   let project = parse_dbsp_file(Path::new(&dbsp_path))?;
   let target = StackTarget::parse(&stack)?;
-  let files = generate_stack_files(&project, target);
+  let files = generate_stack_files(&project, target)?;
   Ok(evaluate_generated_quality_gate(&project, target, &files))
 }
 
@@ -110,7 +111,7 @@ pub fn codegen_generate_ai_context(
 ) -> Result<WriteTreeReport, String> {
   let project = parse_dbsp_file(Path::new(&dbsp_path))?;
   let target = StackTarget::parse(&stack)?;
-  let app_files = generate_stack_files(&project, target);
+  let app_files = generate_stack_files(&project, target)?;
   let ctx_files = generate_ai_context_files(&project, target, &app_files);
   let snapshot = serde_json::to_value(&project.data).ok();
   write_project_tree_incremental(
@@ -129,8 +130,8 @@ fn assemble_project_files(
   target: StackTarget,
   include_ai_context: bool,
   include_quality_report: bool,
-) -> Vec<GeneratedFileEntry> {
-  let mut files = generate_stack_files(project, target);
+) -> Result<Vec<GeneratedFileEntry>, String> {
+  let mut files = generate_stack_files(project, target)?;
   if include_ai_context {
     let ctx_files = generate_ai_context_files(project, target, &files);
     files.extend(ctx_files);
@@ -142,7 +143,7 @@ fn assemble_project_files(
       render_quality_report_markdown(&report),
     ));
   }
-  files
+  Ok(files)
 }
 
 #[tauri::command(async)]
@@ -152,7 +153,7 @@ pub fn codegen_evaluate_quality_gate_json(
 ) -> Result<GeneratedQualityReport, String> {
   let project = parse_dbsp_str(&project_json)?;
   let target = StackTarget::parse(&stack)?;
-  let files = generate_stack_files(&project, target);
+  let files = generate_stack_files(&project, target)?;
   Ok(evaluate_generated_quality_gate(&project, target, &files))
 }
 
@@ -171,7 +172,7 @@ pub fn codegen_preview_incremental_diff_json(
     target,
     include_ai_context.unwrap_or(false),
     include_quality_report.unwrap_or(false),
-  );
+  )?;
   preview_project_tree_diff(Path::new(&target_dir), &files)
 }
 
@@ -191,7 +192,7 @@ pub fn codegen_generate_from_json(
     target,
     include_ai_context.unwrap_or(false),
     include_quality_report.unwrap_or(false),
-  );
+  )?;
   let snapshot = serde_json::to_value(&project.data).ok();
   write_project_tree_incremental(
     Path::new(&target_dir),
@@ -222,7 +223,7 @@ pub fn codegen_plan_schema_migration_json(
   let v2 = parse_dbsp_str(&new_project_json)?;
   let sql_dialect = SqlDialect::parse(&dialect)?;
   let diff = compute_semantic_diff(&v1, &v2);
-  let plan = generate_migration_plan(&v2, &diff, sql_dialect, allow_destructive.unwrap_or(false), true);
+  let plan = generate_migration_plan(&v2, &diff, sql_dialect, allow_destructive.unwrap_or(false), true)?;
   Ok(SchemaEvolutionPlanResponse { diff, plan })
 }
 

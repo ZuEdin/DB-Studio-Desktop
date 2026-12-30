@@ -399,7 +399,7 @@ mod tests {
       StackTarget::NodeAngular,
       StackTarget::NodeVue,
     ] {
-      let files = generate_stack_files(&project, stack);
+      let files = generate_stack_files(&project, stack).unwrap();
       let report = evaluate_generated_quality_gate(&project, stack, &files);
       assert_eq!(report.total_count, 15);
       assert_eq!(

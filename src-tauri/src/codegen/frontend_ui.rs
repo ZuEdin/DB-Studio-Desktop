@@ -19,7 +19,7 @@ fn to_pascal(input: &str) -> String {
 fn ts_type(field: &DbspField) -> &'static str {
   match field.field_type.trim().to_uppercase().as_str() {
     "INTEGER" | "INT" | "BIGINT" | "SMALLINT" | "TINYINT" | "DECIMAL" | "DOUBLE" | "FLOAT"
-    | "NUMERIC" | "CURRENCY" | "REAL" => "number",
+    | "NUMERIC" | "REAL" => "number",
     "BOOLEAN" | "BOOL" => "boolean",
     _ => "string",
   }
@@ -28,7 +28,7 @@ fn ts_type(field: &DbspField) -> &'static str {
 fn html_input_type(field: &DbspField) -> &'static str {
   match field.field_type.trim().to_uppercase().as_str() {
     "INTEGER" | "INT" | "BIGINT" | "SMALLINT" | "TINYINT" | "DECIMAL" | "DOUBLE" | "FLOAT"
-    | "NUMERIC" | "CURRENCY" | "REAL" => "number",
+    | "NUMERIC" | "REAL" => "number",
     "DATE" => "date",
     "DATETIME" | "TIMESTAMP" => "datetime-local",
     "BOOLEAN" | "BOOL" => "checkbox",
@@ -53,7 +53,8 @@ fn generate_types_and_api_client(project: &DbspProject, files: &mut Vec<Generate
       } else {
         ""
       };
-      interfaces.push_str(&format!("  {col}{optional}: {};\n", ts_type(f)));
+      let nullable = if super::money::scale(f).is_some() && optional == "?" { " | null" } else { "" };
+      interfaces.push_str(&format!("  {col}{optional}: {}{nullable};\n", ts_type(f)));
     }
     interfaces.push_str("}\n\n");
 

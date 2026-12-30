@@ -426,7 +426,7 @@ mod tests {
       }
     }"#).unwrap();
 
-    let app_files = generate_stack_files(&project, StackTarget::DotnetReact);
+    let app_files = generate_stack_files(&project, StackTarget::DotnetReact).unwrap();
     let ctx_files = generate_ai_context_files(&project, StackTarget::DotnetReact, &app_files);
 
     let paths: Vec<&str> = ctx_files.iter().map(|f| f.path.as_str()).collect();

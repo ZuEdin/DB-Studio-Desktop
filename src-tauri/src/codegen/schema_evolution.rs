@@ -1,3 +1,4 @@
+use super::money;
 use super::dbsp_schema::{DbspField, DbspProject, DbspTable};
 use super::templates::to_clean_snake;
 use rusqlite::Connection;
@@ -149,8 +150,8 @@ fn map_sql_type(field: &DbspField, dialect: SqlDialect) -> String {
   match dialect {
     SqlDialect::Sqlite => match upper.as_str() {
       "INTEGER" | "INT" | "BIGINT" | "SMALLINT" | "TINYINT" | "BOOLEAN" | "BOOL" => "INTEGER".into(),
-      // Commercial fixed-point types use NUMERIC instead of binary IEEE-754 REAL to avoid rounding drift
-      "DECIMAL" | "NUMERIC" | "CURRENCY" | "MONEY" | "SMALLMONEY" => "NUMERIC".into(),
+      "DECIMAL" | "NUMERIC" => "NUMERIC".into(),
+      "CURRENCY" | "MONEY" | "SMALLMONEY" => "INTEGER".into(),
       "DOUBLE" | "FLOAT" | "REAL" => "REAL".into(),
       "BLOB" | "BINARY" | "VARBINARY" => "BLOB".into(),
       _ => "TEXT".into(),
@@ -352,7 +353,7 @@ pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSche
                   new_name: c2_name.clone(),
                 });
               }
-              if !f1.field_type.eq_ignore_ascii_case(&f2.field_type) {
+              if !f1.field_type.eq_ignore_ascii_case(&f2.field_type) || money::scale(f1) != money::scale(f2) {
                 warnings.push(format!(
                   "TYPÄNDERUNG: „{t2_name}.{c2_name}“ ändert Typ von {} zu {} – bestehende Daten vor Migration validieren.",
                   f1.field_type, f2.field_type
@@ -487,7 +488,7 @@ pub fn generate_migration_plan(
   dialect: SqlDialect,
   allow_destructive: bool,
   dry_run: bool,
-) -> MigrationPlan {
+) -> Result<MigrationPlan, String> {
   let blocked_destructive = diff.destructive_count > 0 && !allow_destructive;
   let mut up_lines = vec![
     format!("-- DB Studio Schema Evolution Migration ({:?})", dialect),
@@ -517,6 +518,11 @@ pub fn generate_migration_plan(
             .iter()
             .map(|f| {
               let qc = quote_ident(&to_clean_snake(&f.name, "col"), dialect);
+              if dialect == SqlDialect::Sqlite {
+                if let Some(scale) = money::scale(f) {
+                  return money::column(f, &qc, scale).map(|sql| format!("  {sql}"));
+                }
+              }
               let st = map_sql_type(f, dialect);
               let pk = if f.is_primary_key.unwrap_or(false) { " PRIMARY KEY" } else { "" };
               let nn = if !f.allow_null.unwrap_or(true) && !f.is_primary_key.unwrap_or(false) {
@@ -530,9 +536,9 @@ pub fn generate_migration_plan(
                 .and_then(format_default_literal)
                 .map(|d| format!(" DEFAULT {d}"))
                 .unwrap_or_default();
-              format!("  {qc} {st}{pk}{nn}{def}")
+              Ok(format!("  {qc} {st}{pk}{nn}{def}"))
             })
-            .collect();
+            .collect::<Result<_, String>>()?;
           up_lines.push(format!("CREATE TABLE {qt} (\n{}\n);", cols.join(",\n")));
         }
         down_lines.push(format!("DROP TABLE IF EXISTS {qt};"));
@@ -579,6 +585,14 @@ pub fn generate_migration_plan(
           .iter()
           .find(|t| to_clean_snake(&t.name, "tbl") == *table_name)
           .and_then(|t| t.fields.iter().find(|f| f.id == *field_id));
+        if dialect == SqlDialect::Sqlite {
+          if let Some((f, scale)) = field_opt.and_then(|f| money::scale(f).map(|scale| (f, scale))) {
+            let column = money::column(f, &qc, scale)?;
+            up_lines.push(format!("ALTER TABLE {qt} ADD COLUMN {column};"));
+            down_lines.push(format!("ALTER TABLE {qt} DROP COLUMN {qc};"));
+            continue;
+          }
+        }
         let st = field_opt
           .map(|f| map_sql_type(f, dialect))
           .unwrap_or_else(|| "TEXT".into());
@@ -659,7 +673,7 @@ pub fn generate_migration_plan(
           }
           SqlDialect::Sqlite => {
             up_lines.push(format!(
-              "-- SQLite Typänderung ({old_type} -> {new_type}): Tabelle {qt} neu erstellen, Daten per CAST({qc} AS {new_sql}) kopieren und umbenennen."
+              "-- SQLite Typänderung ({old_type} -> {new_type}): Tabelle {qt} neu erstellen, Daten vor dem Kopieren prüfen und Geldbeträge exakt auf die Zielskala umrechnen ({qc}, {new_sql})."
             ));
           }
         }
@@ -716,7 +730,7 @@ pub fn generate_migration_plan(
   up_lines.push("COMMIT;".to_string());
   down_lines.push("COMMIT;".to_string());
 
-  MigrationPlan {
+  Ok(MigrationPlan {
     dialect,
     dry_run,
     allow_destructive,
@@ -725,7 +739,7 @@ pub fn generate_migration_plan(
     warnings: diff.warnings.clone(),
     up_sql: up_lines.join("\n"),
     down_sql: down_lines.join("\n"),
-  }
+  })
 }
 
 /// Generic model-vs-live-schema comparison reusable across SQLite, PostgreSQL, MySQL and MSSQL.
@@ -861,11 +875,34 @@ pub fn detect_sqlite_schema_drift(
     }
   }
 
-  Ok(compare_model_against_live_schema(
-    project,
-    &sqlite_path.display().to_string(),
-    &live_tables,
-  ))
+  let mut report = compare_model_against_live_schema(project, &sqlite_path.display().to_string(), &live_tables);
+  // Identical column names can hide legacy NUMERIC amounts or a different unit.
+  for table in &project.data.tables {
+    let name = to_clean_snake(&table.name, "tbl");
+    let Some(cols) = live_tables.get(&name) else { continue };
+    if !table.fields.iter().any(|f| money::scale(f).is_some()) {
+      continue;
+    }
+    let ddl: String = conn.query_row(
+      "SELECT sql FROM sqlite_master WHERE type='table' AND name=?1 COLLATE NOCASE",
+      [&name], |row| row.get(0),
+    ).map_err(|e| e.to_string())?;
+    for field in &table.fields {
+      let Some(scale) = money::scale(field) else { continue };
+      let col = to_clean_snake(&field.name, "col");
+      let marker = money::declaration(&format!(r#""{col}""#), scale);
+      if cols.contains(&col) && !ddl.contains(&marker) {
+        report.items.push(SchemaDriftItem {
+          kind: "money_scale".into(),
+          table_name: name.clone(),
+          column_name: Some(col.clone()),
+          detail: format!("„{name}.{col}“: INTEGER mit Skala {scale} nicht bestätigt. Bestehende Beträge vor Verwendung prüfen und umrechnen."),
+        });
+      }
+    }
+  }
+  report.in_sync = report.items.is_empty();
+  Ok(report)
 }
 
 #[cfg(test)]
@@ -928,14 +965,14 @@ mod tests {
     )));
     assert!(diff.warnings.iter().any(|w| w.contains("PFLICHTFELD")));
 
-    let safe_plan = generate_migration_plan(&v2, &diff, SqlDialect::Postgres, false, true);
+    let safe_plan = generate_migration_plan(&v2, &diff, SqlDialect::Postgres, false, true).unwrap();
     assert!(safe_plan.blocked_destructive);
     assert!(safe_plan.up_sql.contains("ALTER TABLE \"kunden\" RENAME TO \"kunden_stamm\";"));
     assert!(safe_plan.up_sql.contains("ALTER TABLE \"kunden_stamm\" RENAME COLUMN \"vorname\" TO \"rufname\";"));
     assert!(safe_plan.up_sql.contains("-- BLOCKED (erfordert --allow-destructive): ALTER TABLE \"kunden_stamm\" DROP COLUMN \"alt_feld\";"));
     assert!(safe_plan.up_sql.contains("CREATE INDEX \"idx_kunden_stamm_steuernummer\""));
 
-    let forced_plan = generate_migration_plan(&v2, &diff, SqlDialect::Postgres, true, true);
+    let forced_plan = generate_migration_plan(&v2, &diff, SqlDialect::Postgres, true, true).unwrap();
     assert!(!forced_plan.blocked_destructive);
     assert!(forced_plan.up_sql.contains("\nALTER TABLE \"kunden_stamm\" DROP COLUMN \"alt_feld\";"));
   }
@@ -1021,7 +1058,35 @@ mod tests {
   }
 
   #[test]
-  fn migration_plan_is_100_percent_deterministic_and_uses_numeric_for_sqlite_currency() {
+  fn sqlite_money_migration_scales_defaults_for_existing_and_new_tables() {
+    let v1 = parse_dbsp_str(r#"{"id":"p","name":"Shop","data":{"tables":[
+      {"id":"a","name":"orders","fields":[{"id":"id","name":"id","type":"INTEGER"}]}
+    ]}}"#).unwrap();
+    let v2 = parse_dbsp_str(r#"{"id":"p","name":"Shop","data":{"tables":[
+      {"id":"a","name":"orders","fields":[{"id":"id","name":"id","type":"INTEGER"},
+        {"id":"m","name":"price","type":"SMALLMONEY","scale":2,"defaultValue":12.34,"allowNull":false}]},
+      {"id":"b","name":"fees","fields":[{"id":"f","name":"fee","type":"CURRENCY","defaultValue":"-0.0001"}]}
+    ]}}"#).unwrap();
+    let diff = compute_semantic_diff(&v1, &v2);
+    let plan = generate_migration_plan(&v2, &diff, SqlDialect::Sqlite, false, true).unwrap();
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("prices.sqlite");
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch("CREATE TABLE orders(id INTEGER); INSERT INTO orders VALUES (1);").unwrap();
+    db.execute_batch(&plan.up_sql).unwrap();
+    assert!(detect_sqlite_schema_drift(&v2, &path).unwrap().in_sync);
+    db.execute_batch("INSERT INTO fees DEFAULT VALUES").unwrap();
+    assert_eq!(db.query_row("SELECT price, fee FROM orders, fees", [], |r|
+      Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))).unwrap(), (1234, -1));
+    assert!(db.execute_batch("UPDATE orders SET price = 1.23").is_err());
+    db.execute_batch(&plan.down_sql).unwrap();
+    db.execute_batch("ALTER TABLE orders ADD COLUMN price NUMERIC").unwrap();
+    let report = detect_sqlite_schema_drift(&v2, &path).unwrap();
+    assert!(report.items.iter().any(|item| item.kind == "money_scale"));
+  }
+
+  #[test]
+  fn migration_plan_is_100_percent_deterministic_and_uses_fixed_point_for_sqlite_currency() {
     let v1 = parse_dbsp_str(r#"{
       "formatVersion": "2.0",
       "id": "p_det",
@@ -1066,18 +1131,17 @@ mod tests {
     }"#).unwrap();
 
     let baseline_diff = compute_semantic_diff(&v1, &v2);
-    let baseline_plan = generate_migration_plan(&v2, &baseline_diff, SqlDialect::Sqlite, false, true);
+    let baseline_plan = generate_migration_plan(&v2, &baseline_diff, SqlDialect::Sqlite, false, true).unwrap();
 
-    // B3: SQLite CURRENCY & DECIMAL must map to NUMERIC, never binary REAL
-    assert!(baseline_plan.up_sql.contains("\"guthaben_eur\" NUMERIC"));
+    assert!(baseline_plan.up_sql.contains("\"guthaben_eur\" INTEGER /* scale=4 */"));
     assert!(baseline_plan.up_sql.contains("\"rabatt_pct\" NUMERIC"));
-    assert!(baseline_plan.up_sql.contains("\"betrag\" NUMERIC"));
+    assert!(baseline_plan.up_sql.contains("\"betrag\" INTEGER /* scale=4 */"));
     assert!(!baseline_plan.up_sql.contains("REAL"));
 
     // B4: 50 consecutive runs must produce byte-identical up_sql & down_sql
     for _ in 0..50 {
       let d = compute_semantic_diff(&v1, &v2);
-      let p = generate_migration_plan(&v2, &d, SqlDialect::Sqlite, false, true);
+      let p = generate_migration_plan(&v2, &d, SqlDialect::Sqlite, false, true).unwrap();
       assert_eq!(p.up_sql, baseline_plan.up_sql);
       assert_eq!(p.down_sql, baseline_plan.down_sql);
     }

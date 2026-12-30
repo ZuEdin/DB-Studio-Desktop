@@ -81,7 +81,7 @@ fn run_benchmark(rows: usize) -> Result<(), String> {
   let sample = r#"{"id":"bench","name":"BenchProject","data":{"tables":[{"id":"t1","name":"mitglieder","fields":[{"id":"f1","name":"id","type":"INTEGER","isPrimaryKey":true}]}]}}"#;
   let proj = parse_dbsp_str(sample)?;
   let t_gen = Instant::now();
-  let files = generate_stack_files(&proj, StackTarget::PythonReact);
+  let files = generate_stack_files(&proj, StackTarget::PythonReact)?;
   let out_dir = dir.path().join("gen_out");
   let write_report = write_project_tree_core(&out_dir, &files, false)?;
   let gen_ms = t_gen.elapsed().as_millis();
@@ -179,7 +179,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         let v2 = parse_dbsp_file(Path::new(&positional[1]))?;
         let dialect = SqlDialect::parse(&dialect_str)?;
         let diff = compute_semantic_diff(&v1, &v2);
-        let plan = generate_migration_plan(&v2, &diff, dialect, allow_destructive, dry_run);
+        let plan = generate_migration_plan(&v2, &diff, dialect, allow_destructive, dry_run)?;
         if let Some(out_file) = out_sql {
           fs::write(&out_file, &plan.up_sql)
             .map_err(|e| format!("Konnte Migrations-SQL nicht schreiben ({out_file}): {e}"))?;
@@ -225,7 +225,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
           return Err("Projektvalidierung fehlgeschlagen.".into());
         }
         let target = StackTarget::parse(&stack)?;
-        let mut files = generate_stack_files(&project, target);
+        let mut files = generate_stack_files(&project, target)?;
         if emit_ai_context {
           let ctx_files = generate_ai_context_files(&project, target, &files);
           files.extend(ctx_files);
@@ -278,7 +278,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
       }
       let project = parse_dbsp_file(Path::new(dbsp_path))?;
       let target = StackTarget::parse(&stack)?;
-      let app_files = generate_stack_files(&project, target);
+      let app_files = generate_stack_files(&project, target)?;
       let ctx_files = generate_ai_context_files(&project, target, &app_files);
       let snapshot = serde_json::to_value(&project.data).ok();
       let report = write_project_tree_incremental(
@@ -320,7 +320,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
       }
       let project = parse_dbsp_file(Path::new(dbsp_path))?;
       let target = StackTarget::parse(&stack)?;
-      let files = generate_stack_files(&project, target);
+      let files = generate_stack_files(&project, target)?;
       let mut q_report = evaluate_generated_quality_gate(&project, target, &files);
       if run_analyzers {
         let temp_dir = tempfile::tempdir().map_err(|e| e.to_string())?;
