@@ -50,11 +50,11 @@ Siehe auch die Architekturdiagramme [docs/Architektur.svg](Architektur.svg) und 
 | `frontend/stores/` | Zustand-Stores (`useProjectStore`, `useUIStore`, `useWorkspaceTabsStore`, `useConfigStore`) |
 | `frontend/tests/` | Vitest Unit-, Paritäts- & Integrations-Tests |
 | `src-tauri/src/lib.rs` | Zentrale Registrierung aller Tauri-Commands (`invoke_handler!`) |
-| `src-tauri/src/codegen/` | **Rust-Codegen-Kern:** `.dbsp` v2.0 (`dbsp_schema.rs`), Schema-Evolution (`schema_evolution.rs`), inkrementeller Writer (`writer.rs`), Templates (`templates.rs`), 15-Punkte-Quality-Gate (`quality_gate.rs`), KI-Kontext (`ai_context.rs`) |
-| `src-tauri/src/bin/dbstudio_cli.rs` | Eigenständige Headless-CLI (`validate`, `upgrade-format`, `diff`, `migrate`, `generate`, `ai-context`, `quality-check`, `benchmark-suite`, `diagnostics`) |
-| `src-tauri/src/db/` | `sqlite.rs`, `online_drivers.rs`, `access_oledb.rs`, `excel_native.rs`, `mock_data.rs`, `streaming.rs` |
+| `src-tauri/src/codegen/` | **Rust-Codegen-Kern:** `.dbsp` v2.0 (`dbsp_schema/`), Schema-Evolution (`schema_evolution/`), inkrementeller Writer (`writer/`), Templates (`templates/`), 15-Punkte-Quality-Gate (`quality_gate.rs`), KI-Kontext (`ai_context.rs`) |
+| `src-tauri/src/bin/dbstudio_cli/` | Eigenständige Headless-CLI (`validate`, `upgrade-format`, `diff`, `migrate`, `generate`, `ai-context`, `quality-check`, `benchmark-suite`, `diagnostics`) |
+| `src-tauri/src/db/` | `sqlite/`, `online_drivers/`, `access_oledb/`, `excel_native/`, `mock_data/`, `streaming/`, `connections.rs` |
 | `src-tauri/src/projects/` | `commands.rs` (`write_atomic`), `paths.rs`, `diff_merge.rs` |
-| `src-tauri/src/ops/` | `backups.rs` (rotierende SHA-256-Snapshots), `zip_native.rs`, `packaging.rs`, `process_manager.rs` |
+| `src-tauri/src/ops/` | `backups.rs` (rotierende SHA-256-Snapshots), `zip_native.rs`, `packaging/`, `process_manager/`, `git_account/`, `ftp_deploy/` |
 | `scripts/` | MCP-Server (`dbstudio-mcp-server.mjs`), Contract-Runner (`run-contract-tests.mjs`), SBOM-Generator (`generate-sbom.mjs`), Token-Benchmark (`measure-ai-context-tokens.mjs`) |
 | `docs/adr/` | Architecture Decision Records (ADRs) für langfristige Wartbarkeit |
 | `e2e/` | Playwright End-to-End-Tests (`smoke.spec.ts`, `fileOptions.spec.ts`, `ribbonTargets.spec.ts`, …) |
@@ -76,11 +76,15 @@ Siehe auch die Architekturdiagramme [docs/Architektur.svg](Architektur.svg) und 
 - Über `isTauriRuntime()` (`frontend/services/tauriIpc.ts`) erkennt das Frontend, ob es im Browser (Vite) oder in der nativen Tauri-App läuft.
 - Native Funktionen (z. B. Windows-OLEDB, lokaler Ordner-Export, System-Health) kapseln ihre IPC-Aufrufe in `frontend/services/nativeDbService.ts`, `nativeDesktopService.ts` und `localOpsService.ts`.
 
+### D) Exakte SQLite-Geldbeträge & `i64`-Grenzwert
+- Im Rust-Codegen (`src-tauri/src/codegen/money.rs`) werden `CURRENCY`, `MONEY` und `SMALLMONEY` in SQLite als skalierte 64-Bit-Ganzzahlen (`INTEGER`, Standard-Skala 4, z. B. `12.34` → `123400`) gespeichert und in der JSON-API exakt als Dezimalstrings ausgegeben.
+- **Hinweis zum `i64`-Summen-Überlauf:** Einzelwerte decken bei Skala 4 den Bereich bis ca. ±922 Billionen (`±922.337.203.685.477,5807`) ab. Bei extrem großen Massensummationen (`SUM(...)` über sehr hohe Beträge), deren Gesamtsumme den 64-Bit-Ganzzahlbereich überschreiten könnte, liefert SQLite einen Integer-Overflow-Fehler statt stiller Rundung; für solche Makro-Finanzszenarien empfiehlt sich PostgreSQL/MySQL/MSSQL (`NUMERIC`/`DECIMAL`) oder eine Anwendungssummation mit beliebiger Genauigkeit.
+
 ---
 
 ## 4. Entwickler-Checkliste (vor jedem Commit / PR)
 
-1. **Clean Code & Namensparität:** Neue Tabellen-/Feld-Transformationen müssen zwischen `frontend/utils/cleanCodeNaming.ts` und `src-tauri/src/codegen/templates.rs` (`to_clean_snake`) identisch bleiben (inkl. reservierter SQL-/Programmiersprachen-Schlüsselwörter).
+1. **Clean Code & Namensparität:** Neue Tabellen-/Feld-Transformationen müssen zwischen `frontend/utils/cleanCodeNaming.ts` und `src-tauri/src/codegen/templates/naming.rs` (`to_clean_snake`) identisch bleiben (inkl. reservierter SQL-/Programmiersprachen-Schlüsselwörter).
 2. **Mehrsprachigkeit & Barrierefreiheit:** Keine hartcodierten Texte in `title="..."` oder `aria-label="..."` von Buttons — immer `t(...)` nutzen und `tests/i18nConsistency.test.ts` ausführen.
 3. **Verlustfreie Regenerierung:** Neue generierte Templates müssen strikt zwischen `FileOwnership::Generated` (`Generated/`) und `FileOwnership::CustomScaffold` (`Custom/`) trennen und fail-closed Auth ohne hartcodierte Secrets nutzen.
 4. **Tests & Quality Gate ausführen:**

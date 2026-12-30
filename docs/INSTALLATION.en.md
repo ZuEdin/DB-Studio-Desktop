@@ -140,7 +140,7 @@ Use `npm run tauri -- dev` for development. The browser Access importer works in
 | Target | Additional requirements |
 | --- | --- |
 | Browser end-to-end tests | Run `npx playwright install chromium` once, then `npm run test:e2e`. See the [CI workflow](../.github/workflows/desktop.yml) for the full demo environment. |
-| Native Access integration on Windows | Windows PowerShell and a compatible ACE/Jet OLEDB provider for the file format and process architecture. Native export also uses ADOX. [Implementation](../src-tauri/src/db/access_oledb.rs) |
+| Native Access integration on Windows | Windows PowerShell and a compatible ACE/Jet OLEDB provider for the file format and process architecture. Native export also uses ADOX. [Implementation](../src-tauri/src/db/access_oledb/mod.rs) |
 | Generated React or Vue frontend | Open the exported folder containing its own `package.json`. Use `npm ci` with a lockfile or `npm install` without one. Run `npm run build` and use `npm run dev` for local development. Check the generated `start` script for Angular. |
 | Generated APIs | Python and pip for the demo below. Other templates may need Node.js and npm, a matching .NET SDK, or PHP and Composer. Use the versions specified in the export. |
 

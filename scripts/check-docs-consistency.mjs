@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const root = process.cwd();
-const cliSource = readFileSync(resolve(root, 'src-tauri/src/bin/dbstudio_cli.rs'), 'utf8');
+const cliSource = readFileSync(resolve(root, 'src-tauri/src/bin/dbstudio_cli/commands.rs'), 'utf8');
 const cliSubcommands = new Set(
   Array.from(cliSource.matchAll(/^\s*"([a-z0-9-]+)"\s*=>\s*\{/gm)).map((m) => m[1])
 );
