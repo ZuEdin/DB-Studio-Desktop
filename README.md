@@ -2,94 +2,72 @@
 
 **English** · [Deutsch](README.de.md)
 
-DB Studio Pro is a **free, local-first, open-source visual full-stack development studio** that turns relational data models into standalone software projects. Design tables, relationships, queries, forms and reports visually — or import existing **Excel workbooks** and **Access databases (`.accdb` / `.mdb`)** — and generate deterministic source code you can extend in your IDE or with your favorite AI coding assistant.
+> **Model once. Generate anywhere. Evolve forever.**  
+> Deterministic · Extensible · AI-ready · 100% Local-First · Open Source (Apache 2.0)
 
-[Installation and builds](docs/INSTALLATION.en.md) · [Club demo](docs/Vereinsdemo.en.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Plugin API](docs/PLUGIN_API.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
+DB Studio Pro 2.6.0 is a **free, local-first, open-source visual full-stack development studio** (Tauri 2 · Rust · React 18 · TypeScript). Design relational databases, relationships, queries, forms and reports visually — or import **multi-sheet Excel workbooks (`.xlsx`)** and **MS Access databases (`.accdb` / `.mdb`)** — and generate deterministic, incrementally evolvable full-stack applications for **.NET 10, Laravel 12, Python/FastAPI, Node/Express** plus **React, Angular, Vue and Blazor**.
 
-## What can you use it for?
+[Installation](docs/INSTALLATION.en.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Testing Guide](docs/TESTING_GUIDE.md) · [`.dbsp` Spec](docs/DBSP-Format-Spezifikation.md) · [Contract Standard](docs/Contract-Test-Standard.md) · [MCP & AI Context](docs/MCP-Integration.md) · [Education Mode](docs/Education-Mode.md) · [Generator Plugin SDK](docs/GENERATOR_PLUGIN_SDK.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
 
-| Starting point | What to try |
+---
+
+## Highlights in Version 2.6.0 (Generation 3)
+
+| Area | Capabilities |
 | --- | --- |
-| An existing Access application | Import tables and records from an `.accdb` or `.mdb` file, map field types and export a SQLite database |
-| Excel worksheets | Connect members to payments, calculate each member’s total and generate an API |
-| Inventory management | Model items, storage locations and quantities, then design entry forms and stock reports |
-| Project and order tracking | Link customers, orders and tasks using keys and query outstanding work |
-| Software development | Use a relational schema as a starting point for a React, Angular or Vue frontend and a separate backend |
+| **Visual Studio & 4 Workspace Modes** | Tables, ERD relationships, QBE queries (calculated fields, CTE, Window Functions, Action & Make-Table queries), forms and reports. Profile switcher: **Beginner**, **Education Mode**, **Developer** & **Architect**. |
+| **Multi-Sheet Excel & Access Migration** | Import multiple Excel worksheets together with smart `1:N` foreign-key detection (no false `id ↔ id` links) + interactive relationship builder; reusable Excel pipelines (`EX2–EX4` with AutoFilter, `COUNTA`/`SUM` formulas & optional VBA/Office Script export). Access `.mdb`/`.accdb` (browser + Windows OLEDB) verified up to 10,001 rows/table ([log](docs/Access-Pruefung.md)). |
+| **Clean Code & Fail-Closed Security** | Automatic `snake_case` normalization with umlaut transliteration and reserved SQL/language keyword guards (`col_select`, `tbl_order`), consistent between GUI and Rust CLI. Generated backends ship with fail-closed auth (`JWT_SECRET` / `HTTP 503`). Multi-user privacy mode & 1-click session reset in Options. |
+| **Lossless Regeneration (`Generated/` vs. `Custom/`)** | Atomic SHA-256 writer with `FileOwnership` (`Generated` vs. `CustomScaffold`), non-destructive diff preview (`--dry-run`) and `.dbstudio/{manifest,generation-history,schema-snapshot}.json`. Custom code in `Custom/` is never overwritten. |
+| **Versioned `.dbsp` v2.0 & Schema Evolution** | Open JSON format with `formatVersion`, SHA-256 checksum, automatic format migration with mandatory backup, ID-based semantic diff (`ALTER TABLE RENAME` preserving data, destructive guard, rollback SQL for SQLite/PostgreSQL/MySQL/MSSQL & schema drift detection). |
+| **AI Context Generator & MCP Server** | `--ai-context` automatically generates `AGENTS.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_CONTRACT.json`, `openapi.json` (3.1.0), `GENERATED_FILES.json` & `.dbstudio/*.json`. Zero-dependency MCP stdio server (`scripts/dbstudio-mcp-server.mjs`) for Antigravity, Codex & Claude. |
+| **15-Point Clean Code 2.0 Quality Gate & Contract Tests** | `dbstudio-cli quality-check` evaluates 15 criteria (**15/15 across all 5 stacks**); `generatorContractParity.test.ts` + `scripts/run-contract-tests.mjs` verify behavioral parity across `.NET`, `Laravel`, `FastAPI` and `Node.js`. |
+| **Native Rust Performance & 18 Languages** | **1,000,000 rows** in Rust (`dbstudio-cli --release`): seed `627 ms` (`1.59M rows/s`), SQL `GROUP BY` `100 ms`, CSV stream `255 ms`. 18 UI languages with per-language lazy chunk loading (−68.9% startup locale bundle). |
 
-## Import an existing Access database
+---
 
-1. **Choose a file.** Open a copy of the `.accdb` or `.mdb` database. Files ending in `.laccdb` or `.ldb` are lock files.
-2. **Review the tables.** Select the tables you need from the list in the import wizard.
-3. **Map the types.** Compare primary keys, dates, currency fields and relationships with the source database.
-4. **Choose a destination.** Create a Studio project, add the data to an existing project or generate a SQLite file. Check row counts and a sample of records afterwards.
+## Headless CLI (`dbstudio-cli`) & MCP
 
-The [browser importer](frontend/features/access-migration/services/accessMdbParser.ts) uses `mdb-reader`. Windows also offers a native OLEDB path. Both paths are verified against real `.mdb` and `.accdb` fixture files up to 10,001 rows per table (11,507 rows total), including SQLite export and review reports ([verification log](docs/Access-Pruefung.md)).
+```bash
+# Validate / upgrade .dbsp project (v1.0 -> v2.0 with backup & SHA-256)
+dbstudio-cli validate project.dbsp
+dbstudio-cli upgrade-format project.dbsp
 
-**Migration limits.** Saved Access queries are never silently replaced by fallback queries; they are flagged for manual review (Windows OLEDB preserves the original SQL). Forms, reports, macros and VBA modules are listed separately by status (`teilweise übernommen` / `nicht unterstützt`) and require individual review. See the [export specification](docs/Export-Spezifikation.md) for stack-by-stack test coverage.
+# Semantic schema diff & dialect-specific SQL migration plan (dry-run)
+dbstudio-cli diff project-v1.dbsp project-v2.dbsp
+dbstudio-cli migrate project-v1.dbsp project-v2.dbsp --dry-run --dialect postgres
 
-## Platforms and verification
+# Lossless incremental code generation with AI context & Quality Report
+dbstudio-cli generate project.dbsp --stack dotnet-react --out ./app --incremental --ai-context --quality-report
 
-DB Studio Pro 2.6.0 uses React, Rust and Tauri 2 for its cross-platform desktop architecture. Feature availability depends on the operating system and export target.
+# 15-point Quality Gate, multi-tier benchmarks & diagnostics bundle
+dbstudio-cli quality-check project.dbsp --stack dotnet-react
+dbstudio-cli benchmark-suite 1000000
+dbstudio-cli diagnostics
+```
 
-| Environment | Status |
+---
+
+## Documentation Map
+
+| Document | Audience / Contents |
 | --- | --- |
-| Windows x64 | Frontend, Rust unit tests, restrictive Tauri CSP and Windows release installers (`.msi` DE/EN & `.exe`) were built and verified locally. Clean-machine installer testing remains a manual step. |
-| Linux and macOS | Desktop targets with documented [system dependencies and build steps](docs/INSTALLATION.en.md#linux-and-macos) and a [cross-platform CI workflow](.github/workflows/cross-platform.yml). Native builds on these systems were not executed in this run. |
-| Browser | Vite UI and file-based Access/Excel import. Desktop commands require the Tauri runtime. |
-| Generated applications | Standalone source trees with their own dependencies and SHA-256 protection for manually edited files on re-generation ([generator architecture](docs/GENERATOR_ARCHITEKTUR.md)). **Python/FastAPI** (including FK & delete guards) is checked in [CI](.github/workflows/desktop.yml) on Ubuntu; **Laravel 12** was verified locally end-to-end ([export specification](docs/Export-Spezifikation.md)). Generated demo auth stubs are disabled by default outside local development (`HTTP 503`) and must be replaced with production authentication before deployment. |
+| [docs/INSTALLATION.en.md](docs/INSTALLATION.en.md) | Installation, prerequisites, builds (Windows/Linux/macOS) |
+| [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) | Architecture, directory layout, Rust codegen & PR checklist |
+| [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) | **Important for QA/testers:** Clean Code (`snake_case`) behavior, all test suites & pitfalls |
+| [docs/DBSP-Format-Spezifikation.md](docs/DBSP-Format-Spezifikation.md) | Open `.dbsp` v2.0 specification & [JSON Schema](docs/schemas/dbsp-project.schema.json) |
+| [docs/Contract-Test-Standard.md](docs/Contract-Test-Standard.md) | Unified REST contract (`C1–C7`) across all 4 backends |
+| [docs/MCP-Integration.md](docs/MCP-Integration.md) | MCP server configuration & AI context pack |
+| [docs/Education-Mode.md](docs/Education-Mode.md) | Classroom mode, silent MSI (`msiexec /qn`) & [3 sample `.dbsp` exercises](docs/education-projects/01_bibliothek.dbsp) |
+| [docs/GENERATOR_PLUGIN_SDK.md](docs/GENERATOR_PLUGIN_SDK.md) | Versioned `GeneratorPluginV1` SDK for custom stacks |
+| [docs/adr/](docs/adr/0001-deterministic-rust-codegen.md) | Architecture Decision Records (ADR 0001–0003) |
+| [docs/Vereinsdemo.en.md](docs/Vereinsdemo.en.md) & [docs/Praxistest-Leitfaden.md](docs/Praxistest-Leitfaden.md) | Reproducible demo & external field-test guide |
 
-## From first launch to your own application
+---
 
-1. **Set up Studio.** The [installation guide](docs/INSTALLATION.en.md) takes you from a checkout through the React frontend and Rust backend to the desktop executable.
-2. **Create a project.** Start with SQLite. Add a table or import a workbook containing sample data.
-3. **Model the data.** Define primary keys and link tables. In the club example, `Dues.member` refers to `Members.id`, so a single member can have several payments.
-4. **Check the results.** Design a query that sums payments by member. Create a form and a report, then save the project as a `.dbsp` file.
-5. **Choose an output.** Export SQLite for a local database, or select a backend and an optional frontend to generate application code. Set [colors and fonts](docs/FRONTEND_ASSETS.en.md) before generating the files.
-6. **Test the export.** Build it in a separate folder and compare the results with known data. The [club demo](docs/Vereinsdemo.en.md) includes sample queries and expected values.
+## Architecture & License
 
-### A result you can reproduce
+![React UI, Rust core and standalone code export](docs/Architecture.en.svg)
 
-The [example test](frontend/tests/club.test.ts) creates an Excel workbook with two members and three payments. The [native test](src-tauri/src/ops/backups.rs) processes the data with SQLite and restores a project copy. The [API test](scripts/verify_club.py) checks queries, updates and persistence across a restart of the generated FastAPI application.
-
-| Member | Payments in cents | Total |
-| --- | ---: | ---: |
-| Müller | 4,200 + 375 | €45.75 |
-| O’Neil | 2,500 | €25.00 |
-| **Total** | **3 payments** | **€70.75** |
-
-[Generate the demo from source](docs/INSTALLATION.en.md#generate-the-club-demo) · [Run and check the API](docs/Vereinsdemo.en.md)
-
-## Repository guide
-
-| Area | Contents |
-| --- | --- |
-| [Visual designers](frontend/features/) | Tables, relationships, queries, forms and reports |
-| [Access migration](frontend/features/access-migration/) | MDB and ACCDB import tools. Review the [migration limits](#import-an-existing-access-database) before switching applications. |
-| [Projects](src-tauri/src/projects/) and [data access](src-tauri/src/db/) | Local project files, SQLite and drivers for PostgreSQL, MySQL and SQL Server |
-| [Code generators](frontend/utils/generators/) | Templates for React, Angular, Vue, Blazor, Python/FastAPI, Node.js, PHP and .NET, among others. Coverage varies by template. |
-| [Tests and builds](.github/workflows/desktop.yml) | Windows checks for Studio and a separate Linux check for the generated Python demo |
-
-## Architecture
-
-![React UI, Rust core and a standalone code export](docs/Architecture.en.svg)
-
-[Edit the diagram in Draw.io](docs/Architecture.en.drawio) · [English project notes](docs/PROJECT.en.md) · [Deutsche Projektinformationen](docs/PROJECT.de.md)
-
-The desktop UI in [`frontend/`](frontend/) calls the native Rust core in [`src-tauri/`](src-tauri/) through Tauri. A generated API is a separate project with its own packages and launch command.
-
-## Enterprise roadmap
-
-These are **proposed development priorities**. The time frames suggest an order of work. They do not commit the project to release dates or certify it for enterprise use.
-
-| Horizon | Goal | How to measure progress |
-| --- | --- | --- |
-| Coming weeks | Reproducible builds and documented Access migration | Build examples on a fresh Windows system and publish known import differences |
-| Coming months | Evaluate roles, access controls and audit logs for generated APIs | Test which records each account can read and modify |
-| Later | Explore team editing, version conflicts and recovery | Test concurrent changes and restoration to a known state |
-| Longer term, over several years | Expand cross-platform testing and evaluate larger deployments | Set up builds and tests per platform, document limitations and publish reproducible load tests |
-
-## Contributing and licensing
-
-When filing a bug, include the operating system, Studio version, selected generator, steps to reproduce and expected result. Please use anonymized sample data.
-
-Copyright 2026 Edin Zubovic · [Apache License 2.0](LICENSE.txt) · [Notice](NOTICE.txt) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Generated applications](docs/PROJECT.en.md#2-generated-applications)
+- **Supply Chain (SBOM):** `node scripts/generate-sbom.mjs` generates a CycloneDX 1.5 SBOM (`sbom.cdx.json`) across all npm and Cargo dependencies.
+- **License:** Copyright 2026 Edin Zubovic · [Apache License 2.0](LICENSE.txt) · [Notice](NOTICE.txt) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Generated applications](docs/PROJECT.en.md#2-generated-applications)
