@@ -1,0 +1,57 @@
+{
+  "formatVersion": "2.0",
+  "generatorVersion": "2.6.0",
+  "templateVersion": "2.6.0",
+  "id": "edu_02_werkzeugvermietung",
+  "name": "Uebung_02_Werkzeugvermietung",
+  "data": {
+    "tables": [
+      {
+        "id": "t_kunden",
+        "name": "kunden",
+        "caption": "Kunden",
+        "fields": [
+          { "id": "f_k_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_k_name", "name": "nachname", "type": "VARCHAR", "length": 80, "allowNull": false },
+          { "id": "f_k_ort", "name": "ort", "type": "VARCHAR", "length": 80 }
+        ],
+        "data": [
+          { "id": 1, "nachname": "Bauer", "ort": "Linz" },
+          { "id": 2, "nachname": "Hofer", "ort": "Graz" }
+        ]
+      },
+      {
+        "id": "t_werkzeuge",
+        "name": "werkzeuge",
+        "caption": "Werkzeuge",
+        "fields": [
+          { "id": "f_w_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_w_bez", "name": "bezeichnung", "type": "VARCHAR", "length": 120, "allowNull": false },
+          { "id": "f_w_preis", "name": "tagespreis_eur", "type": "CURRENCY", "allowNull": false }
+        ],
+        "data": [
+          { "id": 1, "bezeichnung": "Bohrhammer SDS-Plus", "tagespreis_eur": 24.5 },
+          { "id": 2, "bezeichnung": "Kappsäge 1800W", "tagespreis_eur": 19.0 }
+        ]
+      },
+      {
+        "id": "t_vermietungen",
+        "name": "vermietungen",
+        "caption": "Vermietungen",
+        "fields": [
+          { "id": "f_v_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_v_kid", "name": "kunde_id", "type": "INTEGER", "allowNull": false, "isIndexed": true },
+          { "id": "f_v_wid", "name": "werkzeug_id", "type": "INTEGER", "allowNull": false, "isIndexed": true },
+          { "id": "f_v_tage", "name": "miettage", "type": "INTEGER", "allowNull": false }
+        ],
+        "data": [
+          { "id": 1, "kunde_id": 1, "werkzeug_id": 1, "miettage": 3 }
+        ]
+      }
+    ],
+    "relationships": [
+      { "id": "r_k_v", "fromTableId": "t_kunden", "fromFieldId": "f_k_id", "toTableId": "t_vermietungen", "toFieldId": "f_v_kid", "type": "1:N", "onDelete": "RESTRICT" },
+      { "id": "r_w_v", "fromTableId": "t_werkzeuge", "fromFieldId": "f_w_id", "toTableId": "t_vermietungen", "toFieldId": "f_v_wid", "type": "1:N", "onDelete": "RESTRICT" }
+    ]
+  }
+}

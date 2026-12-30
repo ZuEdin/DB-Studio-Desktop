@@ -706,6 +706,106 @@ pub fn generate_migration_plan(
   }
 }
 
+/// Generic model-vs-live-schema comparison reusable across SQLite, PostgreSQL, MySQL and MSSQL.
+pub fn compare_model_against_live_schema(
+  project: &DbspProject,
+  source_label: &str,
+  live_tables: &HashMap<String, HashSet<String>>,
+) -> SchemaDriftReport {
+  let mut items = Vec::new();
+  let mut model_table_names = HashSet::new();
+
+  for tbl in &project.data.tables {
+    let tname = to_clean_snake(&tbl.name, "tbl");
+    model_table_names.insert(tname.clone());
+    match live_tables.get(&tname) {
+      None => items.push(SchemaDriftItem {
+        kind: "missing_table".into(),
+        table_name: tname.clone(),
+        column_name: None,
+        detail: format!("Tabelle „{tname}“ existiert im .dbsp-Modell, fehlt aber in der Zieldatenbank."),
+      }),
+      Some(live_cols) => {
+        let mut model_cols = HashSet::new();
+        for f in &tbl.fields {
+          let cname = to_clean_snake(&f.name, "col");
+          model_cols.insert(cname.clone());
+          if !live_cols.contains(&cname) {
+            items.push(SchemaDriftItem {
+              kind: "missing_column".into(),
+              table_name: tname.clone(),
+              column_name: Some(cname.clone()),
+              detail: format!("Spalte „{tname}.{cname}“ fehlt in der Live-Tabelle."),
+            });
+          }
+        }
+        for lc in live_cols {
+          if !model_cols.contains(lc) {
+            items.push(SchemaDriftItem {
+              kind: "extra_column".into(),
+              table_name: tname.clone(),
+              column_name: Some(lc.clone()),
+              detail: format!("Unerwartete Spalte „{tname}.{lc}“ existiert in der Live-Datenbank, aber nicht im .dbsp-Modell."),
+            });
+          }
+        }
+      }
+    }
+  }
+
+  for lt in live_tables.keys() {
+    if !model_table_names.contains(lt) {
+      items.push(SchemaDriftItem {
+        kind: "extra_table".into(),
+        table_name: lt.clone(),
+        column_name: None,
+        detail: format!("Unerwartete Tabelle „{lt}“ existiert in der Live-Datenbank, aber nicht im .dbsp-Modell."),
+      });
+    }
+  }
+
+  SchemaDriftReport {
+    in_sync: items.is_empty(),
+    sqlite_path: source_label.to_string(),
+    items,
+  }
+}
+
+/// Builds the dialect-specific `information_schema.columns` introspection query for PostgreSQL, MySQL and MSSQL.
+pub fn build_information_schema_drift_query(dialect: SqlDialect, schema_name: &str) -> String {
+  let safe_schema = schema_name.replace('\'', "''");
+  match dialect {
+    SqlDialect::Postgres => format!(
+      "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = '{safe_schema}' AND table_name NOT LIKE '_dbstudio_%' ORDER BY table_name, ordinal_position;"
+    ),
+    SqlDialect::Mysql => format!(
+      "SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = '{safe_schema}' AND TABLE_NAME NOT LIKE '_dbstudio_%' ORDER BY TABLE_NAME, ORDINAL_POSITION;"
+    ),
+    SqlDialect::Mssql => format!(
+      "SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '{safe_schema}' AND TABLE_NAME NOT LIKE '_dbstudio_%' ORDER BY TABLE_NAME, ORDINAL_POSITION;"
+    ),
+    SqlDialect::Sqlite => "SELECT m.name AS table_name, p.name AS column_name FROM sqlite_master m JOIN pragma_table_info(m.name) p WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%' AND m.name NOT LIKE '_dbstudio_%';".to_string(),
+  }
+}
+
+/// Computes a SchemaDriftReport from `(table_name, column_name)` pairs fetched from `information_schema.columns`.
+pub fn detect_drift_from_information_schema_rows(
+  project: &DbspProject,
+  dialect: SqlDialect,
+  rows: &[(String, String)],
+) -> SchemaDriftReport {
+  let mut live_tables: HashMap<String, HashSet<String>> = HashMap::new();
+  for (tbl, col) in rows {
+    let t = tbl.trim().to_lowercase();
+    let c = col.trim().to_lowercase();
+    if t.is_empty() || t.starts_with("_dbstudio_") {
+      continue;
+    }
+    live_tables.entry(t).or_default().insert(c);
+  }
+  compare_model_against_live_schema(project, &format!("live:{:?}", dialect).to_lowercase(), &live_tables)
+}
+
 /// Detects schema drift between a .dbsp project model and a live SQLite database file.
 pub fn detect_sqlite_schema_drift(
   project: &DbspProject,
@@ -739,63 +839,11 @@ pub fn detect_sqlite_schema_drift(
     }
   }
 
-  let mut items = Vec::new();
-  let mut model_table_names = HashSet::new();
-
-  for tbl in &project.data.tables {
-    let tname = to_clean_snake(&tbl.name, "tbl");
-    model_table_names.insert(tname.clone());
-    match live_tables.get(&tname) {
-      None => items.push(SchemaDriftItem {
-        kind: "missing_table".into(),
-        table_name: tname.clone(),
-        column_name: None,
-        detail: format!("Tabelle „{tname}“ existiert im .dbsp-Modell, fehlt aber in SQLite."),
-      }),
-      Some(live_cols) => {
-        let mut model_cols = HashSet::new();
-        for f in &tbl.fields {
-          let cname = to_clean_snake(&f.name, "col");
-          model_cols.insert(cname.clone());
-          if !live_cols.contains(&cname) {
-            items.push(SchemaDriftItem {
-              kind: "missing_column".into(),
-              table_name: tname.clone(),
-              column_name: Some(cname.clone()),
-              detail: format!("Spalte „{tname}.{cname}“ fehlt in der Live-SQLite-Tabelle."),
-            });
-          }
-        }
-        for lc in live_cols {
-          if !model_cols.contains(lc) {
-            items.push(SchemaDriftItem {
-              kind: "extra_column".into(),
-              table_name: tname.clone(),
-              column_name: Some(lc.clone()),
-              detail: format!("Unerwartete Spalte „{tname}.{lc}“ existiert in SQLite, aber nicht im .dbsp-Modell."),
-            });
-          }
-        }
-      }
-    }
-  }
-
-  for lt in live_tables.keys() {
-    if !model_table_names.contains(lt) {
-      items.push(SchemaDriftItem {
-        kind: "extra_table".into(),
-        table_name: lt.clone(),
-        column_name: None,
-        detail: format!("Unerwartete Tabelle „{lt}“ existiert in SQLite, aber nicht im .dbsp-Modell."),
-      });
-    }
-  }
-
-  Ok(SchemaDriftReport {
-    in_sync: items.is_empty(),
-    sqlite_path: sqlite_path.display().to_string(),
-    items,
-  })
+  Ok(compare_model_against_live_schema(
+    project,
+    &sqlite_path.display().to_string(),
+    &live_tables,
+  ))
 }
 
 #[cfg(test)]
@@ -914,5 +962,39 @@ mod tests {
     assert!(report.items.iter().any(|i| i.kind == "extra_column" && i.column_name.as_deref() == Some("extra_col")));
     assert!(report.items.iter().any(|i| i.kind == "missing_table" && i.table_name == "rechnungen"));
     assert!(report.items.iter().any(|i| i.kind == "extra_table" && i.table_name == "schatten_tabelle"));
+  }
+
+  #[test]
+  fn detects_drift_from_postgres_mysql_mssql_information_schema_rows() {
+    let project = parse_dbsp_str(r#"{
+      "formatVersion": "2.0",
+      "id": "p_pg",
+      "name": "PgDrift",
+      "data": {
+        "tables": [
+          {
+            "id": "t1",
+            "name": "Kunden",
+            "fields": [
+              { "id": "f1", "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+              { "id": "f2", "name": "email", "type": "VARCHAR" }
+            ]
+          }
+        ]
+      }
+    }"#).unwrap();
+
+    assert!(build_information_schema_drift_query(SqlDialect::Postgres, "public").contains("information_schema.columns"));
+    assert!(build_information_schema_drift_query(SqlDialect::Mysql, "app_db").contains("TABLE_SCHEMA = 'app_db'"));
+    assert!(build_information_schema_drift_query(SqlDialect::Mssql, "dbo").contains("INFORMATION_SCHEMA.COLUMNS"));
+
+    let rows = vec![
+      ("kunden".to_string(), "id".to_string()),
+      ("kunden".to_string(), "legacy_code".to_string()),
+    ];
+    let drift = detect_drift_from_information_schema_rows(&project, SqlDialect::Postgres, &rows);
+    assert!(!drift.in_sync);
+    assert!(drift.items.iter().any(|i| i.kind == "missing_column" && i.column_name.as_deref() == Some("email")));
+    assert!(drift.items.iter().any(|i| i.kind == "extra_column" && i.column_name.as_deref() == Some("legacy_code")));
   }
 }

@@ -1,0 +1,57 @@
+{
+  "formatVersion": "2.0",
+  "generatorVersion": "2.6.0",
+  "templateVersion": "2.6.0",
+  "id": "edu_03_schulverwaltung",
+  "name": "Uebung_03_Schulverwaltung",
+  "data": {
+    "tables": [
+      {
+        "id": "t_klassen",
+        "name": "klassen",
+        "caption": "Klassen",
+        "fields": [
+          { "id": "f_kl_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_kl_bez", "name": "bezeichnung", "type": "VARCHAR", "length": 20, "allowNull": false, "isUnique": true }
+        ],
+        "data": [
+          { "id": 1, "bezeichnung": "3AHIT" },
+          { "id": 2, "bezeichnung": "4BHIT" }
+        ]
+      },
+      {
+        "id": "t_schueler",
+        "name": "schueler",
+        "caption": "Schüler",
+        "fields": [
+          { "id": "f_s_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_s_name", "name": "nachname", "type": "VARCHAR", "length": 80, "allowNull": false },
+          { "id": "f_s_klid", "name": "klasse_id", "type": "INTEGER", "allowNull": false, "isIndexed": true }
+        ],
+        "data": [
+          { "id": 1, "nachname": "Wagner", "klasse_id": 1 },
+          { "id": 2, "nachname": "Berger", "klasse_id": 2 }
+        ]
+      },
+      {
+        "id": "t_noten",
+        "name": "noten",
+        "caption": "Noten",
+        "fields": [
+          { "id": "f_n_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_n_sid", "name": "schueler_id", "type": "INTEGER", "allowNull": false, "isIndexed": true },
+          { "id": "f_n_fach", "name": "fach", "type": "VARCHAR", "length": 60, "allowNull": false },
+          { "id": "f_n_wert", "name": "note", "type": "INTEGER", "allowNull": false }
+        ],
+        "data": [
+          { "id": 1, "schueler_id": 1, "fach": "Datenbanken", "note": 1 },
+          { "id": 2, "schueler_id": 2, "fach": "Softwareentwicklung", "note": 2 }
+        ]
+      }
+    ],
+    "relationships": [
+      { "id": "r_kl_s", "fromTableId": "t_klassen", "fromFieldId": "f_kl_id", "toTableId": "t_schueler", "toFieldId": "f_s_klid", "type": "1:N", "onDelete": "RESTRICT" },
+      { "id": "r_s_n", "fromTableId": "t_schueler", "fromFieldId": "f_s_id", "toTableId": "t_noten", "toFieldId": "f_n_sid", "type": "1:N", "onDelete": "CASCADE" }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ZuEdin/DB-Studio-Desktop/docs/schemas/generator-plugin-v1.schema.json",
+  "title": "DB Studio Generator Plugin Manifest (GeneratorPluginV1)",
+  "type": "object",
+  "required": ["apiVersion", "id", "name", "version", "stackId", "targetLanguage", "entryPoint"],
+  "properties": {
+    "apiVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string", "minLength": 2 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "stackId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "targetLanguage": { "type": "string" },
+    "entryPoint": { "type": "string" },
+    "supportsIncrementalLayers": { "type": "boolean", "default": true },
+    "supportsFailClosedAuth": { "type": "boolean", "default": true },
+    "supportedDialects": {
+      "type": "array",
+      "items": { "enum": ["sqlite", "postgres", "mysql", "mssql"] }
+    }
+  }
+}

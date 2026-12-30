@@ -1,0 +1,60 @@
+{
+  "formatVersion": "2.0",
+  "generatorVersion": "2.6.0",
+  "templateVersion": "2.6.0",
+  "id": "edu_01_bibliothek",
+  "name": "Uebung_01_Bibliothek",
+  "data": {
+    "tables": [
+      {
+        "id": "t_buecher",
+        "name": "buecher",
+        "caption": "Bücher",
+        "fields": [
+          { "id": "f_b_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_b_isbn", "name": "isbn", "type": "VARCHAR", "length": 20, "allowNull": false, "isUnique": true },
+          { "id": "f_b_titel", "name": "titel", "type": "VARCHAR", "length": 150, "allowNull": false },
+          { "id": "f_b_autor", "name": "autor", "type": "VARCHAR", "length": 120, "allowNull": false }
+        ],
+        "data": [
+          { "id": 1, "isbn": "978-3-8362-8745-6", "titel": "Relationale Datenbanken kompakt", "autor": "M. Steiner" },
+          { "id": 2, "isbn": "978-3-446-47000-1", "titel": "SQL in der Praxis", "autor": "K. Weber" }
+        ]
+      },
+      {
+        "id": "t_leser",
+        "name": "leser",
+        "caption": "Leser",
+        "fields": [
+          { "id": "f_l_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_l_name", "name": "nachname", "type": "VARCHAR", "length": 80, "allowNull": false },
+          { "id": "f_l_vorname", "name": "vorname", "type": "VARCHAR", "length": 80, "allowNull": false },
+          { "id": "f_l_klasse", "name": "klasse", "type": "VARCHAR", "length": 20 }
+        ],
+        "data": [
+          { "id": 1, "nachname": "Gruber", "vorname": "Lukas", "klasse": "3AHIT" },
+          { "id": 2, "nachname": "Moser", "vorname": "Hannah", "klasse": "3AHIT" }
+        ]
+      },
+      {
+        "id": "t_ausleihen",
+        "name": "ausleihen",
+        "caption": "Ausleihen",
+        "fields": [
+          { "id": "f_a_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true, "isAutoIncrement": true },
+          { "id": "f_a_buch_id", "name": "buch_id", "type": "INTEGER", "allowNull": false, "isIndexed": true },
+          { "id": "f_a_leser_id", "name": "leser_id", "type": "INTEGER", "allowNull": false, "isIndexed": true },
+          { "id": "f_a_von", "name": "ausgeliehen_am", "type": "DATE", "allowNull": false },
+          { "id": "f_a_zurueck", "name": "zurueckgegeben", "type": "BOOLEAN", "defaultValue": false }
+        ],
+        "data": [
+          { "id": 1, "buch_id": 1, "leser_id": 1, "ausgeliehen_am": "2026-12-10", "zurueckgegeben": false }
+        ]
+      }
+    ],
+    "relationships": [
+      { "id": "r_buch_ausleihe", "fromTableId": "t_buecher", "fromFieldId": "f_b_id", "toTableId": "t_ausleihen", "toFieldId": "f_a_buch_id", "type": "1:N", "onDelete": "RESTRICT" },
+      { "id": "r_leser_ausleihe", "fromTableId": "t_leser", "fromFieldId": "f_l_id", "toTableId": "t_ausleihen", "toFieldId": "f_a_leser_id", "type": "1:N", "onDelete": "RESTRICT" }
+    ]
+  }
+}
