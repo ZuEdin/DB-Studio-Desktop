@@ -1,6 +1,8 @@
 # Testing Guide (Leitfaden für Tester & QA)
 
-Stand: DB Studio Pro 2.6.0
+[English](TESTING_GUIDE.en.md) · **Deutsch**
+
+Stand: DB Studio Pro 2.6.0 (Public Beta)
 
 Dieses Dokument richtet sich an **QA-Tester, externe Prüfer und Entwickler**, die automatisierte oder manuelle Tests in DB Studio Pro ausführen.
 
@@ -40,8 +42,8 @@ Wenn ein Test oder ein Benutzer eine Tabelle oder Spalte mit Großbuchstaben, Um
 | Suite | Befehl | Was wird geprüft? |
 | --- | --- | --- |
 | **TypeScript Lint** | `npm run lint` | Typprüfung (`tsc --noEmit`) für das gesamte Frontend |
-| **Frontend Unit & Integration (Vitest)** | `npm --prefix frontend test -- --run` | 39+ Testdateien (Clean Code, SQL-Typen, Aktionsabfragen, Excel Multi-Sheet, 18 Sprachen, Generator-Parität, Security-Hardening) |
-| **Rust Core Unit Tests** | `cargo test --manifest-path src-tauri/Cargo.toml --locked --lib` | 41+ Tests (Atomares Speichern, Backups, SQLite, Access-Edge-Cases, `.dbsp` v2.0, Schema-Evolution, Inkrementeller Writer, Quality Gate, KI-Kontext) |
+| **Frontend Unit & Integration (Vitest)** | `npm --prefix frontend test -- --run` | 40+ Testdateien (Clean Code, SQL-Typen, Aktionsabfragen, Excel Multi-Sheet, 18 Sprachen, Generator-Parität, Security-Hardening) |
+| **Rust Core Unit Tests** | `cargo test --manifest-path src-tauri/Cargo.toml --locked --lib` | 53+ Tests (Atomares Speichern, Backups, SQLite, SQL-Safety-Guards, Access-Edge-Cases, `.dbsp` v2.0, Schema-Evolution, Inkrementeller Writer, Quality Gate, KI-Kontext) |
 | **Playwright E2E (Browser)** | `npm run test:e2e` | End-to-End-UI-Abläufe (Smoke, Optionen, Ribbon, Aktionsabfragen, Rollen, Sprachen) |
 | **Cross-Stack Contract Parity** | `npm --prefix frontend test -- --run tests/generatorContractParity.test.ts` | Fachliche Parität über `.NET 10`, `Laravel 12`, `Python/FastAPI` & `Node/Express` |
 | **Live-HTTP Contract Runner** | `node scripts/run-contract-tests.mjs --parent kunden --child bestellungen --base-url http://127.0.0.1:5050` | Live-Prüfung einer laufenden generierten REST-API |

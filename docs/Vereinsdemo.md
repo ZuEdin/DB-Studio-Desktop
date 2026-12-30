@@ -1,5 +1,7 @@
 # Vereinsdemo mit SQLite und FastAPI
 
+**Deutsch** · [English](Vereinsdemo.en.md)
+
 Das Paket enthält eine kleine Vereinsverwaltung mit synthetischen Testdaten. Die API läuft unabhängig von DB Studio. Für die grafische Ansicht lässt sich die wiederhergestellte Datei `Club.dbsp` in DB Studio öffnen. Die Excel-Quelle liegt als `Club.xlsx` bei.
 
 ## Start unter Windows

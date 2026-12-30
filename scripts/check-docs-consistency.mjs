@@ -17,6 +17,8 @@ const cliSubcommands = new Set(
 const docFiles = [
   resolve(root, 'README.md'),
   resolve(root, 'README.de.md'),
+  resolve(root, 'CONTRIBUTING.md'),
+  resolve(root, 'CONTRIBUTING.de.md'),
   ...readdirSync(resolve(root, 'docs'))
     .filter((f) => f.endsWith('.md'))
     .map((f) => resolve(root, 'docs', f)),

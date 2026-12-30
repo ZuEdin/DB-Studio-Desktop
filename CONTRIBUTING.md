@@ -1,17 +1,19 @@
-# Mitwirken an DB Studio Pro (Contributing Guide)
+# Contributing to DB Studio Pro
 
-Vielen Dank für dein Interesse an **DB Studio Pro Desktop**! Beiträge in Form von Fehlerberichten, Tests, Dokumentationsverbesserungen, Übersetzungen und Pull Requests sind herzlich willkommen.
+**English** · [Deutsch](CONTRIBUTING.de.md)
+
+Thank you for your interest in **DB Studio Pro Desktop**! Contributions in the form of bug reports, tests, documentation improvements, translations, and pull requests are very welcome.
 
 ---
 
-## 1. Voraussetzungen für die lokale Entwicklung
+## 1. Local Development Prerequisites
 
-- **Node.js 22+** (CI nutzt Node 24) und `npm`
-- **Rust (stable)** über `rustup` inkl. `cargo`
-- **Windows:** WebView2 Runtime, Visual Studio C++ Build Tools (für `src-tauri`)
-- **Linux / macOS:** siehe [docs/INSTALLATION.md](docs/INSTALLATION.md) / [docs/INSTALLATION.en.md](docs/INSTALLATION.en.md)
+- **Node.js 22+** (CI uses Node 24) and `npm`
+- **Rust (stable)** via `rustup` including `cargo`
+- **Windows:** WebView2 Runtime, Visual Studio C++ Build Tools (for `src-tauri`)
+- **Linux / macOS:** see [docs/INSTALLATION.en.md](docs/INSTALLATION.en.md)
 
-## 2. Repository einrichten
+## 2. Repository Setup
 
 ```bash
 git clone https://github.com/ZuEdin/DB-Studio-Desktop.git
@@ -20,57 +22,57 @@ npm ci
 npm --prefix frontend ci
 ```
 
-Entwicklungsserver (Browser-UI) oder Desktop-App starten:
+Start the browser dev server or the full desktop app:
 
 ```bash
-# Nur React-Oberfläche (Vite)
+# React UI only (Vite)
 npm run dev
 
-# Vollständige Tauri-Desktop-App (Frontend + Rust-Backend)
+# Full Tauri desktop app (Frontend + Rust backend)
 npm run tauri -- dev
 ```
 
-## 3. Pflichtprüfungen vor jedem Pull Request
+## 3. Required Checks Before Opening a Pull Request
 
-Bitte stelle sicher, dass folgende Befehle lokal ohne Fehler durchlaufen:
+Please make sure the following commands pass locally without errors:
 
 ```bash
-# 1. TypeScript-Typprüfung
+# 1. TypeScript type checking
 npm run lint
 
-# 2. Frontend-Unit-Tests (Vitest)
+# 2. Frontend unit tests (Vitest)
 npm test
 
-# 3. Rust-Unit-Tests (src-tauri)
+# 3. Rust unit tests (src-tauri)
 cargo test --manifest-path src-tauri/Cargo.toml --locked --lib
 
-# 4. Produktions-Build des Frontends
+# 4. Production frontend build
 npm run build
 ```
 
-Optional für E2E-Tests mit Playwright:
+Optional Playwright E2E tests:
 
 ```bash
 npm run test:e2e
 ```
 
-> **Test-Regel bei Fehlern:** Schreibe bei einem Bug nach Möglichkeit zuerst einen minimalen Test, der den Fehler reproduziert, behebe ihn dann und behalte den Test dauerhaft in der Suite.
+> **Bug-fix rule:** Whenever possible, start by writing a minimal test that reproduces the bug, then fix it and keep the test permanently in the suite. See [docs/TESTING_GUIDE.en.md](docs/TESTING_GUIDE.en.md) for Clean Code naming details.
 
-## 4. Richtlinien für Pull Requests
+## 4. Pull Request Guidelines
 
-- **Kleine, fokussierte Änderungen:** Bitte mische keine großen Refactorings mit neuen Funktionen.
-- **Keine sensiblen Daten:** Committe niemals echte Kundendatenbanken, Passwörter, lokale `.env`-Dateien oder persönliche Dateipfade. Verwende für Tests ausschließlich synthetische Daten.
-- **Datenintegrität hat Vorrang:** Änderungen an Import-Pfaden (Access, Excel, SQL), Projektspeicherung (`save_local_project`, `backups.rs`) oder Code-Generatoren müssen nachweisbare Tests enthalten.
-- **i18n beachten:** Neue UI-Texte in `frontend/locales/` pflegen (mindestens `de` und `en`). Der Test `frontend/tests/i18nConsistency.test.ts` prüft statische `t(...)`-Schlüssel automatisch.
+- **Small, focused changes:** Avoid mixing large refactorings with new features.
+- **No sensitive data:** Never commit real customer databases, passwords, local `.env` files, or personal file paths. Use synthetic data only for tests.
+- **Data integrity first:** Changes to import pipelines (Access, Excel, SQL), project persistence (`save_local_project`, `backups.rs`), or code generators must include verifiable tests.
+- **Keep i18n consistent:** Maintain new UI strings in `frontend/locales/` (at least `en` and `de`). `frontend/tests/i18nConsistency.test.ts` checks static `t(...)` keys automatically.
 
-## 5. Fehlerberichte & Feature-Vorschläge
+## 5. Bug Reports & Feature Requests
 
-Bitte gib bei Fehlerberichten nach Möglichkeit an:
-1. Betriebssystem & DB-Studio-Version
-2. Gewählter Workflow / Generator (z. B. Access-Import, Python/FastAPI, Laravel 12, .NET 10)
-3. Schritte zum Reproduzieren (mit anonymisierten/synthetischen Beispieldaten)
-4. Erwartetes vs. tatsächliches Verhalten (inkl. Fehlermeldung oder Prüfbericht)
+When reporting a bug, please include:
+1. Operating system & DB Studio version
+2. Selected workflow / generator (e.g., Access import, Python/FastAPI, Laravel 12, .NET 10)
+3. Steps to reproduce (using anonymized/synthetic sample data)
+4. Expected vs. actual behavior (including error messages or audit reports)
 
-## 6. Lizenz
+## 6. License
 
-Mit dem Einreichen eines Pull Requests erklärst du dich einverstanden, dass dein Beitrag unter der **Apache License 2.0** ([LICENSE.txt](LICENSE.txt)) veröffentlicht wird. Siehe auch [NOTICE.txt](NOTICE.txt) und [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+By submitting a pull request, you agree that your contribution will be licensed under the **Apache License 2.0** ([LICENSE.txt](LICENSE.txt)). See also [NOTICE.txt](NOTICE.txt) and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

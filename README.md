@@ -7,7 +7,7 @@
 
 DB Studio Pro **2.6.0 (Public Beta)** is a **free, local-first, open-source visual full-stack development studio** (Tauri 2 · Rust · React 18 · TypeScript). Design relational databases, relationships, queries, forms and reports visually — or import **multi-sheet Excel workbooks (`.xlsx`)** and **MS Access databases (`.accdb` / `.mdb`)** — and generate deterministic, incrementally evolvable full-stack applications for **.NET 10, Laravel 12, Python/FastAPI, Node/Express** plus **React, Angular, Vue and Blazor**.
 
-[Installation](docs/INSTALLATION.en.md) · [Developer Guide](docs/DEVELOPER_GUIDE.md) · [Testing Guide](docs/TESTING_GUIDE.md) · [`.dbsp` Spec](docs/DBSP-Format-Spezifikation.md) · [Contract Standard](docs/Contract-Test-Standard.md) · [MCP & AI Context](docs/MCP-Integration.md) · [Education Mode](docs/Education-Mode.md) · [Generator Plugin SDK](docs/GENERATOR_PLUGIN_SDK.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
+[Installation](docs/INSTALLATION.en.md) · [Developer Guide](docs/DEVELOPER_GUIDE.en.md) · [Testing Guide](docs/TESTING_GUIDE.en.md) · [`.dbsp` Spec (DE)](docs/DBSP-Format-Spezifikation.md) · [Contract Standard (DE)](docs/Contract-Test-Standard.md) · [MCP & AI Context (DE)](docs/MCP-Integration.md) · [Education Mode (DE)](docs/Education-Mode.md) · [Generator Plugin SDK (DE)](docs/GENERATOR_PLUGIN_SDK.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
 
 ---
 
@@ -16,7 +16,7 @@ DB Studio Pro **2.6.0 (Public Beta)** is a **free, local-first, open-source visu
 | Area | Capabilities |
 | --- | --- |
 | **Visual Studio & 4 Workspace Modes** | Tables, ERD relationships, QBE queries (calculated fields, CTE, Window Functions, Action & Make-Table queries), forms and reports. Profile switcher: **Beginner**, **Education Mode**, **Developer** & **Architect**. |
-| **Multi-Sheet Excel & Access Migration** | Import multiple Excel worksheets together with smart `1:N` foreign-key detection (no false `id ↔ id` links) + interactive relationship builder; reusable Excel pipelines (`EX2–EX4` with AutoFilter, `COUNTA`/`SUM` formulas & optional VBA/Office Script export). Access `.mdb`/`.accdb` (browser + Windows OLEDB) verified up to 10,001 rows/table ([log](docs/Access-Pruefung.md)). |
+| **Multi-Sheet Excel & Access Migration** | Import multiple Excel worksheets together with smart `1:N` foreign-key detection (no false `id ↔ id` links) + interactive relationship builder; reusable Excel pipelines (`EX2–EX4` with AutoFilter, `COUNTA`/`SUM` formulas & optional VBA/Office Script export). Access `.mdb`/`.accdb` (browser + Windows OLEDB) verified up to 10,001 rows/table ([log (DE)](docs/Access-Pruefung.md)). |
 | **Clean Code & Fail-Closed Security** | Automatic `snake_case` normalization with umlaut transliteration and reserved SQL/language keyword guards (`col_select`, `tbl_order`), consistent between GUI and Rust CLI. Generated backends ship with fail-closed auth (`JWT_SECRET` / `HTTP 503`). Multi-user privacy mode & 1-click session reset in Options. |
 | **Lossless Regeneration (`Generated/` vs. `Custom/`)** | Atomic SHA-256 writer with `FileOwnership` (`Generated` vs. `CustomScaffold`), non-destructive diff preview (`--dry-run`) and `.dbstudio/{manifest,generation-history,schema-snapshot}.json`. Custom code in `Custom/` is never overwritten. |
 | **Versioned `.dbsp` v2.0 & Schema Evolution** | Open JSON format with `formatVersion`, SHA-256 checksum, automatic format migration with mandatory backup, ID-based semantic diff (`ALTER TABLE RENAME` preserving data, destructive guard, rollback SQL for SQLite/PostgreSQL/MySQL/MSSQL & schema drift detection). |
@@ -53,15 +53,15 @@ dbstudio-cli diagnostics
 | Document | Audience / Contents |
 | --- | --- |
 | [docs/INSTALLATION.en.md](docs/INSTALLATION.en.md) | Installation, prerequisites, builds (Windows/Linux/macOS) |
-| [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) | Architecture, directory layout, Rust codegen & PR checklist |
-| [docs/TESTING_GUIDE.md](docs/TESTING_GUIDE.md) | **Important for QA/testers:** Clean Code (`snake_case`) behavior, all test suites & pitfalls |
-| [docs/DBSP-Format-Spezifikation.md](docs/DBSP-Format-Spezifikation.md) | Open `.dbsp` v2.0 specification & [JSON Schema](docs/schemas/dbsp-project.schema.json) |
-| [docs/Contract-Test-Standard.md](docs/Contract-Test-Standard.md) | Unified REST contract (`C1–C7`) across all 4 backends |
-| [docs/MCP-Integration.md](docs/MCP-Integration.md) | MCP server configuration & AI context pack |
-| [docs/Education-Mode.md](docs/Education-Mode.md) | Classroom mode, silent MSI (`msiexec /qn`) & [3 sample `.dbsp` exercises](docs/education-projects/01_bibliothek.dbsp) |
-| [docs/GENERATOR_PLUGIN_SDK.md](docs/GENERATOR_PLUGIN_SDK.md) | Versioned `GeneratorPluginV1` SDK for custom stacks |
-| [docs/adr/](docs/adr/0001-deterministic-rust-codegen.md) | Architecture Decision Records (ADR 0001–0003) |
-| [docs/Vereinsdemo.en.md](docs/Vereinsdemo.en.md) & [docs/Praxistest-Leitfaden.md](docs/Praxistest-Leitfaden.md) | Reproducible demo & external field-test guide |
+| [docs/DEVELOPER_GUIDE.en.md](docs/DEVELOPER_GUIDE.en.md) | Architecture, directory layout, Rust codegen & PR checklist |
+| [docs/TESTING_GUIDE.en.md](docs/TESTING_GUIDE.en.md) | **Important for QA/testers:** Clean Code (`snake_case`) behavior, all test suites & pitfalls |
+| [docs/DBSP-Format-Spezifikation.md](docs/DBSP-Format-Spezifikation.md) *(DE)* | Open `.dbsp` v2.0 specification & [JSON Schema](docs/schemas/dbsp-project.schema.json) |
+| [docs/Contract-Test-Standard.md](docs/Contract-Test-Standard.md) *(DE)* | Unified REST contract (`C1–C7`) across all 4 backends |
+| [docs/MCP-Integration.md](docs/MCP-Integration.md) *(DE)* | MCP server configuration & AI context pack |
+| [docs/Education-Mode.md](docs/Education-Mode.md) *(DE)* | Classroom mode, silent MSI (`msiexec /qn`) & [3 sample `.dbsp` exercises](docs/education-projects/01_bibliothek.dbsp) |
+| [docs/GENERATOR_PLUGIN_SDK.md](docs/GENERATOR_PLUGIN_SDK.md) *(DE)* | Versioned `GeneratorPluginV1` SDK for custom stacks |
+| [docs/adr/](docs/adr/0001-deterministic-rust-codegen.md) *(DE)* | Architecture Decision Records (ADR 0001–0003) |
+| [docs/Vereinsdemo.en.md](docs/Vereinsdemo.en.md) & [docs/Praxistest-Leitfaden.md](docs/Praxistest-Leitfaden.md) *(DE)* | Reproducible demo & external field-test guide |
 
 ---
 

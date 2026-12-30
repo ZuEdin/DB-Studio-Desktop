@@ -1,5 +1,7 @@
 # DB Studio Pro – License and project information
 
+**English** · [Deutsch](PROJECT.de.md)
+
 Copyright 2026 Edin Zubovic
 
 ## 1. Apache License 2.0

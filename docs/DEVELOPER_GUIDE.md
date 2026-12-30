@@ -1,6 +1,8 @@
 # Entwicklerdokumentation (Developer Guide)
 
-Stand: DB Studio Pro 2.6.0 · Tauri 2 · Rust · React 18 · TypeScript
+[English](DEVELOPER_GUIDE.en.md) · **Deutsch**
+
+Stand: DB Studio Pro 2.6.0 (Public Beta) · Tauri 2 · Rust · React 18 · TypeScript
 
 Dieses Dokument erklärt den technischen Aufbau von **DB Studio Pro Desktop**, die Trennung zwischen React-Frontend und Rust-Backend sowie die wichtigsten Einstiegspunkte für eigene Erweiterungen.
 
@@ -64,7 +66,7 @@ Siehe auch die Architekturdiagramme [docs/Architektur.svg](Architektur.svg) und 
 ## 3. Wichtige Architektur-Prinzipien
 
 ### A) Atomares Speichern & Backups
-- Projektdateien (`.dbsp`) werden in `src-tauri/src/projects/commands.rs` über `write_atomic` (`.tmp.<pid>` + `sync_all()` + `rename`) geschrieben. Bei einem OS-Schreibfehler bleibt das Original unverändert.
+- Projektdateien (`.dbsp`) werden in `src-tauri/src/projects/commands/` über `write_atomic` (`.tmp.<pid>` + `sync_all()` + `rename`) geschrieben. Bei einem OS-Schreibfehler bleibt das Original unverändert.
 - Vor kritischen Änderungen (z. B. Access-Import in bestehendes Projekt) erstellt `src-tauri/src/ops/backups.rs` verifizierte SHA-256-Snapshots, die als separate Kopie wiederhergestellt werden können.
 
 ### B) Deterministische Generatoren & Überschreibungsschutz
