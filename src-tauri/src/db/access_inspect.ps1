@@ -531,7 +531,7 @@ try {
     $warnings.Add('Formularlayout nicht vollstaendig lesbar.')
   }
 }
-finally { if ($accApp) { $accApp.Quit() } }
+finally { if ($accApp) { try { $accApp.Quit() } catch {} } }
 }
 
 if ($ambiguousMidnightCols.Count -gt 0) {

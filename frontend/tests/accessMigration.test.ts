@@ -221,8 +221,8 @@ it('C2: classifies forms, reports, macros and VBA modules separately in review a
 
   const reviewProject = accessReview(meta, ['Orders'], { target: 'Projekt', counts: { Orders: { written: 1, reopened: 1 } } });
   expect(reviewProject.forms).toEqual([
-    { name: 'frmOrders', sourceTable: 'Orders', status: 'teilweise übernommen' },
-    { name: 'frmSwitchboard', sourceTable: null, status: 'nicht unterstützt' },
+    { name: 'frmOrders', sourceTable: 'Orders', status: 'teilweise übernommen', controlsCount: 1, importSource: null, vbaEventsCount: 0 },
+    { name: 'frmSwitchboard', sourceTable: null, status: 'nicht unterstützt', controlsCount: 0, importSource: null, vbaEventsCount: 0 },
   ]);
   expect(reviewProject.reports).toEqual([
     { name: 'rptOrders', sourceTable: 'Orders', status: 'teilweise übernommen' },

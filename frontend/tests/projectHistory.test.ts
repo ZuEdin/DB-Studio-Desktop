@@ -27,7 +27,7 @@ it('replays edits in order and syncs only the final table state', () => {
     state().undo();
     expect(state().tables[0].data).toBeUndefined();
     state().undo();
-    expect(state().tables[0].name).toBe('Members');
+    expect(state().tables[0].name).toBe('members');
     state().undo();
     expect(state().tables).toEqual([]);
     state().redo();

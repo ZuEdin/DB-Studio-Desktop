@@ -45,7 +45,7 @@ export const getActiveDriverStatus = () => {
     driver: activeDriver,
     registeredConfig: registeredDriverConfig,
     isReady: Boolean(db || tauriDbConnection),
-    isTauri: isTauriRuntime(),
+    isTauri: isTauriRuntime() || (typeof window !== 'undefined' && Boolean(window.__TAURI__)),
     isElectron: typeof window !== 'undefined' && (!!window.ipcRenderer || (window.process && window.process.versions && !!window.process.versions.electron))
   };
 };
