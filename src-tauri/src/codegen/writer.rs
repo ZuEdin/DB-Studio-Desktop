@@ -129,6 +129,45 @@ fn sha256_hex(bytes: &[u8]) -> String {
   out
 }
 
+fn is_symlink_or_reparse_point(meta: &fs::Metadata) -> bool {
+  if meta.file_type().is_symlink() {
+    return true;
+  }
+  #[cfg(windows)]
+  {
+    use std::os::windows::fs::MetadataExt;
+    // FILE_ATTRIBUTE_REPARSE_POINT (0x0400) catches NTFS Junctions as well as Symlinks
+    if (meta.file_attributes() & 0x0400) != 0 {
+      return true;
+    }
+  }
+  false
+}
+
+fn ensure_no_symlink_in_path(root: &Path, clean_rel: &Path) -> Result<(), String> {
+  if let Ok(root_meta) = fs::symlink_metadata(root) {
+    if is_symlink_or_reparse_point(&root_meta) {
+      return Err(format!(
+        "Symlink/Junction-Schutz: Ziel-Root darf kein Symlink/Junction sein ({}).",
+        root.display()
+      ));
+    }
+  }
+  let mut cursor = root.to_path_buf();
+  for comp in clean_rel.components() {
+    cursor.push(comp);
+    if let Ok(meta) = fs::symlink_metadata(&cursor) {
+      if is_symlink_or_reparse_point(&meta) {
+        return Err(format!(
+          "Symlink/Junction-Schutz: Pfad enthält einen unzulässigen Symlink/Reparse-Point ({}).",
+          cursor.display()
+        ));
+      }
+    }
+  }
+  Ok(())
+}
+
 fn safe_join(root: &Path, rel: &str) -> Result<PathBuf, String> {
   let normalized = rel.replace('\\', "/");
   let rel_path = Path::new(&normalized);
@@ -148,6 +187,7 @@ fn safe_join(root: &Path, rel: &str) -> Result<PathBuf, String> {
   if clean.as_os_str().is_empty() {
     return Err("Leerer Dateipfad in generierten Dateien.".to_string());
   }
+  ensure_no_symlink_in_path(root, &clean)?;
   Ok(root.join(clean))
 }
 
@@ -215,8 +255,9 @@ pub fn preview_project_tree_diff(
           "update"
         }
       } else {
-        update_count += 1;
-        "update"
+        // Unknown Ownership = Protected by Default (missing manifest or untracked file)
+        conflict_modified_count += 1;
+        "conflict_unknown_existing"
       }
     };
 
@@ -306,10 +347,12 @@ pub fn write_project_tree_incremental(
     } else if incremental
       && !force_overwrite
       && existing_hash_opt.is_some()
-      && previous_hash_for(&previous_manifest, &rel_key)
-        .is_some_and(|prev| existing_hash_opt.as_deref() != Some(prev))
+      && match previous_hash_for(&previous_manifest, &rel_key) {
+        None => true, // Unknown Ownership = Protected by Default
+        Some(prev) => existing_hash_opt.as_deref() != Some(prev),
+      }
     {
-      // Generated file was manually edited since last generation -> protect user's work!
+      // Generated file was manually edited OR is untracked (missing manifest) -> protect user's work!
       conflict_skipped_files += 1;
       let keep_hash = existing_hash_opt.unwrap_or_else(|| hash.clone());
       new_hashes.insert(rel_key.clone(), keep_hash.clone());
@@ -471,5 +514,53 @@ mod tests {
       "// manual hotfix in generated file"
     );
     assert!(dir.path().join("Generated/Models/Order.g.cs").exists());
+  }
+
+  #[test]
+  fn missing_manifest_treats_existing_files_as_protected_conflict() {
+    let dir = tempdir().unwrap();
+    // Pre-existing file with NO .dbstudio/manifest.json
+    fs::create_dir_all(dir.path().join("backend")).unwrap();
+    fs::write(dir.path().join("backend/Program.cs"), "// existing hand-written app").unwrap();
+
+    let planned = vec![
+      GeneratedFileEntry::generated("backend/Program.cs", "// newly generated"),
+      GeneratedFileEntry::generated("backend/NewFile.cs", "// brand new"),
+    ];
+
+    let preview = preview_project_tree_diff(dir.path(), &planned).unwrap();
+    assert_eq!(preview.conflict_modified_count, 1);
+    assert_eq!(preview.create_count, 1);
+    assert!(preview.items.iter().any(|i| i.path == "backend/Program.cs" && i.action == "conflict_unknown_existing"));
+
+    let report = write_project_tree_incremental(dir.path(), &planned, "dotnet-react", None, true, false, false).unwrap();
+    assert_eq!(report.conflict_skipped_files, 1);
+    assert_eq!(report.written_files, 1);
+    assert_eq!(
+      fs::read_to_string(dir.path().join("backend/Program.cs")).unwrap(),
+      "// existing hand-written app"
+    );
+  }
+
+  #[test]
+  fn safe_join_rejects_symlink_or_junction_escape() {
+    let target = tempdir().unwrap();
+    let outside = tempdir().unwrap();
+    let link_path = target.path().join("linked_dir");
+
+    #[cfg(windows)]
+    let created = std::process::Command::new("cmd")
+      .args(["/C", "mklink", "/J", link_path.to_str().unwrap(), outside.path().to_str().unwrap()])
+      .status()
+      .map(|s| s.success())
+      .unwrap_or(false);
+
+    #[cfg(unix)]
+    let created = std::os::unix::fs::symlink(outside.path(), &link_path).is_ok();
+
+    if created {
+      let err = safe_join(target.path(), "linked_dir/escape.txt").unwrap_err();
+      assert!(err.contains("Symlink/Junction-Schutz"), "Unexpected error: {err}");
+    }
   }
 }

@@ -40,6 +40,44 @@ fn rel_key(rel: &Path) -> String {
   rel.to_string_lossy().replace('\\', "/")
 }
 
+fn is_symlink_or_reparse_point(meta: &fs::Metadata) -> bool {
+  if meta.file_type().is_symlink() {
+    return true;
+  }
+  #[cfg(windows)]
+  {
+    use std::os::windows::fs::MetadataExt;
+    if (meta.file_attributes() & 0x0400) != 0 {
+      return true;
+    }
+  }
+  false
+}
+
+fn ensure_no_symlink_escape(root: &Path, rel: &Path) -> Result<(), String> {
+  if let Ok(meta) = fs::symlink_metadata(root) {
+    if is_symlink_or_reparse_point(&meta) {
+      return Err(format!(
+        "Symlink/Junction-Schutz: Zielordner darf kein Symlink/Junction sein ({}).",
+        root.display()
+      ));
+    }
+  }
+  let mut cursor = root.to_path_buf();
+  for comp in rel.components() {
+    cursor.push(comp);
+    if let Ok(meta) = fs::symlink_metadata(&cursor) {
+      if is_symlink_or_reparse_point(&meta) {
+        return Err(format!(
+          "Symlink/Junction-Schutz: Zielpfad enthält einen unzulässigen Symlink/Reparse-Point ({}).",
+          cursor.display()
+        ));
+      }
+    }
+  }
+  Ok(())
+}
+
 fn normalize_rel_path(raw: &str) -> Result<PathBuf, String> {
   let clean = raw.replace('\\', "/");
   let mut out = PathBuf::new();
@@ -121,6 +159,7 @@ pub fn write_generated_project_tree(
   let mut conflicts: Vec<PathBuf> = Vec::new();
   for entry in &entries {
     let rel = normalize_rel_path(&entry.path)?;
+    ensure_no_symlink_escape(&root, &rel)?;
     let dest = root.join(&rel);
     if dest.exists() {
       conflicts.push(rel.clone());
