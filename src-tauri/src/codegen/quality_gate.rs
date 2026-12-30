@@ -305,14 +305,14 @@ mod tests {
       let files = generate_stack_files(&project, stack);
       let report = evaluate_generated_quality_gate(&project, stack, &files);
       assert_eq!(report.total_count, 15);
-      assert!(
-        report.score_percent >= 90,
-        "Stack {} scored only {}% ({}/{})",
+      assert_eq!(
+        report.passed_count, 15,
+        "Stack {} scored only {}/15: {:?}",
         stack.as_str(),
-        report.score_percent,
         report.passed_count,
-        report.total_count
+        report.criteria.iter().filter(|c| !c.passed).collect::<Vec<_>>()
       );
+      assert!(files.iter().any(|f| f.path == "frontend/src/generated/apiClient.ts"));
       let md = render_quality_report_markdown(&report);
       assert!(md.contains("Generated Code Quality Report"));
     }
