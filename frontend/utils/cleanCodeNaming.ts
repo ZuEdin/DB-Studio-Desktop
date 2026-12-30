@@ -11,9 +11,28 @@ export function transliterateGerman(input: string): string {
     .replace(/ß/g, 'ss');
 }
 
+export const RESERVED_IDENTIFIERS = new Set<string>([
+  // SQL reserved keywords
+  'select', 'from', 'where', 'order', 'group', 'having', 'limit', 'offset', 'join', 'inner', 'left', 'right',
+  'outer', 'on', 'as', 'and', 'or', 'not', 'in', 'is', 'null', 'true', 'false', 'table', 'column', 'index',
+  'view', 'trigger', 'create', 'alter', 'drop', 'insert', 'into', 'values', 'update', 'set', 'delete',
+  'primary', 'foreign', 'key', 'references', 'constraint', 'check', 'default', 'unique', 'distinct', 'union',
+  'case', 'when', 'then', 'else', 'end', 'user', 'role', 'grant', 'revoke', 'begin', 'commit', 'rollback',
+  // Programming language keywords (C#, TypeScript, Python, PHP)
+  'class', 'interface', 'struct', 'enum', 'namespace', 'function', 'def', 'return', 'import', 'export',
+  'public', 'private', 'protected', 'static', 'void', 'const', 'let', 'var', 'new', 'this', 'super',
+  'switch', 'break', 'continue', 'for', 'while', 'do', 'try', 'catch', 'finally', 'throw', 'async', 'await',
+  'yield', 'lambda', 'pass', 'with', 'global', 'nonlocal', 'typeof', 'instanceof', 'package',
+]);
+
+export function isReservedIdentifier(name: string): boolean {
+  return RESERVED_IDENTIFIERS.has(String(name || '').trim().toLowerCase());
+}
+
 /**
  * Converts arbitrary user input (camelCase, PascalCase, spaces, German umlauts, symbols)
  * into clean, SQL-safe snake_case (e.g. "userId" -> "user_id", "Betrag (€)" -> "betrag").
+ * Automatically prefixes leading digits and reserved SQL/programming keywords.
  */
 export function toCleanSnakeCase(raw: string, fallbackPrefix = 'col'): string {
   const transliterated = transliterateGerman(raw).trim();
@@ -32,7 +51,7 @@ export function toCleanSnakeCase(raw: string, fallbackPrefix = 'col'): string {
     .replace(/^_+|_+$/g, '');
 
   if (!cleaned) return fallbackPrefix;
-  if (/^[0-9]/.test(cleaned)) {
+  if (/^[0-9]/.test(cleaned) || isReservedIdentifier(cleaned)) {
     cleaned = `${fallbackPrefix}_${cleaned}`;
   }
   return cleaned;

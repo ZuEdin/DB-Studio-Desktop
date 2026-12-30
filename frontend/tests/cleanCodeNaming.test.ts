@@ -15,7 +15,43 @@ describe('cleanCodeNaming', () => {
     expect(toCleanSnakeCase('Mitgliedsbeiträge')).toBe('mitgliedsbeitraege');
     expect(toCleanSnakeCase('Straße')).toBe('strasse');
     expect(toCleanSnakeCase('HTTPStatus')).toBe('http_status');
+    expect(toCleanSnakeCase('HTTPResponse')).toBe('http_response');
     expect(toCleanSnakeCase('123test', 'col')).toBe('col_123test');
+    expect(toCleanSnakeCase('123Kunden', 'tbl')).toBe('tbl_123_kunden');
+    expect(toCleanSnakeCase('Müller')).toBe('mueller');
+  });
+
+  it('guards reserved SQL and programming language keywords and stays idempotent', () => {
+    expect(toCleanSnakeCase('SELECT', 'col')).toBe('col_select');
+    expect(toCleanSnakeCase('order', 'tbl')).toBe('tbl_order');
+    expect(toCleanSnakeCase('class', 'col')).toBe('col_class');
+    expect(toCleanSnakeCase('default', 'col')).toBe('col_default');
+    expect(toCleanSnakeCase('return', 'col')).toBe('col_return');
+    // Idempotence: normalizing twice yields the exact same identifier
+    expect(toCleanSnakeCase(toCleanSnakeCase('SELECT', 'col'), 'col')).toBe('col_select');
+    expect(toCleanSnakeCase(toCleanSnakeCase('FirstName', 'col'), 'col')).toBe('first_name');
+  });
+
+  it('resolves identifier collisions cleanly when FirstName and first_name coexist', () => {
+    const res = normalizeProjectToCleanCode(
+      [
+        {
+          id: 't_col',
+          name: 'Kunden',
+          fields: [
+            { id: 'f1', name: 'FirstName', type: 'VARCHAR' },
+            { id: 'f2', name: 'first_name', type: 'VARCHAR' },
+          ],
+          data: [{ FirstName: 'Anna', first_name: 'Lukas' }],
+        } as any,
+      ],
+      [],
+      [],
+      [],
+      []
+    );
+    expect(res.tables[0].fields.map((f) => f.name)).toEqual(['first_name', 'first_name_2']);
+    expect(res.tables[0].data[0]).toEqual({ first_name: 'Anna', first_name_2: 'Lukas' });
   });
 
   it('derives consistent PascalCase and camelCase from any input', () => {

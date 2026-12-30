@@ -9,7 +9,17 @@ permissions:
   contents: read
 
 jobs:
+  rust-unit-tests:
+    name: Rust unit tests (independent)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
+
   desktop:
+    name: Frontend, Roundtrip, E2E & Tauri Build
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -28,9 +38,6 @@ jobs:
         env:
           CLUB_EXPORT: ${{ runner.temp }}/club
       - run: rustup default stable
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
-        env:
-          CLUB_EXPORT: ${{ runner.temp }}/club
       - name: Check native Excel data and restore the SQLite round trip
         run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib club_excel_sqlite_restore -- --ignored
         env:

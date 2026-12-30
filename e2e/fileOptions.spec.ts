@@ -8,9 +8,12 @@ test.beforeEach(async ({ page }) => {
 
 test('File options display English provider, add-in and shortcut labels', async ({ page }) => {
   await page.getByText('Options', { exact: true }).click();
-  await expect(page.getByText('External template and schema providers')).toBeVisible();
-  await expect(page.getByText('Audit log and change tracker')).toBeVisible();
+  await expect(page.getByText('General & Security').first()).toBeVisible();
   await expect(page.getByText('Ctrl + S', { exact: true })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/Vorlagen|Strg|Datenbank|Abhängigkeiten|Allgemein & Sicherheit/);
+  await page.getByRole('button', { name: /Add-Ins & Plugins/i }).click();
+  await expect(page.getByText('Audit log and change tracker')).toBeVisible();
+  await expect(page.getByText('Schema and database inspector')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/Vorlagen|Strg|Datenbank|Abhängigkeiten/);
 });
 

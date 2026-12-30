@@ -37,32 +37,32 @@ interface OptionNavItem {
   group: 'app' | 'system';
 }
 
-const OPTION_SECTIONS: OptionNavItem[] = [
+const getOptionSections = (isGerman: boolean): OptionNavItem[] => [
   {
     id: 'general',
-    label: 'Allgemein & Sicherheit',
-    subtitle: 'Auto-Save, Zustimmung & Kürzel',
+    label: isGerman ? 'Allgemein & Sicherheit' : 'General & Security',
+    subtitle: isGerman ? 'Auto-Save, Zustimmung & Kürzel' : 'Auto-Save, Disclaimer & Shortcuts',
     icon: SlidersHorizontal,
     group: 'app',
   },
   {
     id: 'clean_code',
     label: 'Clean Code',
-    subtitle: 'snake_case & Namensrichtlinien',
+    subtitle: isGerman ? 'snake_case & Namensrichtlinien' : 'snake_case & Naming Conventions',
     icon: Sparkles,
     group: 'app',
   },
   {
     id: 'plugins',
     label: 'Add-Ins & Plugins',
-    subtitle: 'Lokale Erweiterungen verwalten',
+    subtitle: isGerman ? 'Lokale Erweiterungen verwalten' : 'Manage local extensions',
     icon: Puzzle,
     group: 'app',
   },
   {
     id: 'system_updates',
-    label: 'SDKs, Updates & Diagnose',
-    subtitle: 'Runtimes, Port-Killer & Autostart',
+    label: isGerman ? 'SDKs, Updates & Diagnose' : 'SDKs, Updates & Diagnostics',
+    subtitle: isGerman ? 'Runtimes, Port-Killer & Autostart' : 'Runtimes, Port Killer & Autostart',
     icon: Cpu,
     group: 'system',
   },
@@ -70,6 +70,8 @@ const OPTION_SECTIONS: OptionNavItem[] = [
 
 export const OptionenTab: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const isGerman = (i18n.language || 'de').toLowerCase().startsWith('de');
+  const optionSections = getOptionSections(isGerman);
   const ui = useUIStore();
   const [activeSection, setActiveSection] = useState<OptionSectionId>('general');
   const {
@@ -83,9 +85,9 @@ export const OptionenTab: React.FC = () => {
     ui.addToast(t('backstage.options.saved_toast'), 'success');
   };
 
-  const currentMeta = OPTION_SECTIONS.find((s) => s.id === activeSection) || OPTION_SECTIONS[0];
-  const appItems = OPTION_SECTIONS.filter((s) => s.group === 'app');
-  const systemItems = OPTION_SECTIONS.filter((s) => s.group === 'system');
+  const currentMeta = optionSections.find((s) => s.id === activeSection) || optionSections[0];
+  const appItems = optionSections.filter((s) => s.group === 'app');
+  const systemItems = optionSections.filter((s) => s.group === 'system');
 
   const renderNavButton = (item: OptionNavItem) => {
     const Icon = item.icon;
@@ -131,7 +133,7 @@ export const OptionenTab: React.FC = () => {
 
           <div className="space-y-1">
             <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-              Anwendung
+              {isGerman ? 'Anwendung' : 'Application'}
             </div>
             {appItems.map(renderNavButton)}
           </div>
@@ -140,7 +142,7 @@ export const OptionenTab: React.FC = () => {
 
           <div className="space-y-1">
             <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-amber-400/80">
-              System &amp; Wartung
+              {isGerman ? 'System & Wartung' : 'System & Maintenance'}
             </div>
             {systemItems.map(renderNavButton)}
           </div>

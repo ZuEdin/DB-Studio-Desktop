@@ -58,9 +58,9 @@ test.describe('DB Studio Pro Smoke E2E', () => {
     await tableNameInput.fill('Bauprojekte');
     await page.getByRole('button', { name: 'Feld hinzufügen', exact: true }).click();
 
-    // Tabelle speichern (Ctrl+S) -> erscheint in Sidebar
+    // Tabelle speichern (Ctrl+S) -> erscheint in Sidebar (Clean Code normalisiert zu snake_case)
     await page.keyboard.press('Control+s');
-    await expect(page.locator('aside.app-sidebar')).toContainText('Bauprojekte');
+    await expect(page.locator('aside.app-sidebar')).toContainText('bauprojekte');
 
     // 10 Testdatensätze über Tabellen-Entwurf Ribbon erzeugen und speichern
     await page.getByTitle('Generiert 10 realistische Testdatensätze für die aktuelle Tabelle').click();
@@ -73,8 +73,8 @@ test.describe('DB Studio Pro Smoke E2E', () => {
     const queryCanvas = page.locator('.app-workspace-content div.bg-slate-200').last();
     await expect(queryCanvas).toContainText('Visueller Query Designer');
 
-    // Tabelle "Bauprojekte" per Drag & Drop in den Query Canvas ziehen
-    const sidebarTableItem = page.locator('aside.app-sidebar').getByText('Bauprojekte', { exact: true });
+    // Tabelle "bauprojekte" per Drag & Drop in den Query Canvas ziehen
+    const sidebarTableItem = page.locator('aside.app-sidebar').getByText('bauprojekte').first();
     await sidebarTableItem.dragTo(queryCanvas);
 
     // Sternchen (*) aus dem TableNode ins QBE-Grid ziehen
@@ -84,7 +84,7 @@ test.describe('DB Studio Pro Smoke E2E', () => {
     await wildcardField.dragTo(gridDropZone);
 
     // Prüfen, ob Spalten im QBE-Grid angekommen sind, Abfrage speichern & ausführen
-    await expect(page.locator('table').filter({ hasText: 'Feld:' })).toContainText('Bauprojekte');
+    await expect(page.locator('table').filter({ hasText: 'Feld:' })).toContainText(/bauprojekte/i);
     await page.keyboard.press('Control+s');
     await expect(page.locator('aside.app-sidebar')).toContainText('NeueAbfrage');
 

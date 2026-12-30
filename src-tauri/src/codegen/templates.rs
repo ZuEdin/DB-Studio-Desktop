@@ -35,19 +35,90 @@ impl StackTarget {
   }
 }
 
-fn to_snake(input: &str) -> String {
-  let mut out = String::new();
-  for (i, ch) in input.chars().enumerate() {
-    if ch.is_ascii_alphanumeric() {
-      if ch.is_uppercase() && i > 0 && !out.ends_with('_') {
-        out.push('_');
+const RESERVED_IDENTIFIERS: &[&str] = &[
+  // SQL reserved keywords
+  "select", "from", "where", "order", "group", "having", "limit", "offset", "join", "inner", "left", "right",
+  "outer", "on", "as", "and", "or", "not", "in", "is", "null", "true", "false", "table", "column", "index",
+  "view", "trigger", "create", "alter", "drop", "insert", "into", "values", "update", "set", "delete",
+  "primary", "foreign", "key", "references", "constraint", "check", "default", "unique", "distinct", "union",
+  "case", "when", "then", "else", "end", "user", "role", "grant", "revoke", "begin", "commit", "rollback",
+  // Programming language keywords (C#, TypeScript, Python, PHP)
+  "class", "interface", "struct", "enum", "namespace", "function", "def", "return", "import", "export",
+  "public", "private", "protected", "static", "void", "const", "let", "var", "new", "this", "super",
+  "switch", "break", "continue", "for", "while", "do", "try", "catch", "finally", "throw", "async", "await",
+  "yield", "lambda", "pass", "with", "global", "nonlocal", "typeof", "instanceof", "package",
+];
+
+fn is_reserved_identifier(name: &str) -> bool {
+  RESERVED_IDENTIFIERS.contains(&name)
+}
+
+fn transliterate_german(input: &str) -> String {
+  let mut out = String::with_capacity(input.len());
+  for ch in input.chars() {
+    match ch {
+      'Ä' => out.push_str("Ae"),
+      'Ö' => out.push_str("Oe"),
+      'Ü' => out.push_str("Ue"),
+      'ä' => out.push_str("ae"),
+      'ö' => out.push_str("oe"),
+      'ü' => out.push_str("ue"),
+      'ß' => out.push_str("ss"),
+      other => out.push(other),
+    }
+  }
+  out
+}
+
+pub fn to_clean_snake(input: &str, fallback_prefix: &str) -> String {
+  let transliterated = transliterate_german(input);
+  let trimmed = transliterated.trim();
+  if trimmed.is_empty() {
+    return fallback_prefix.to_string();
+  }
+
+  let chars: Vec<char> = trimmed.chars().collect();
+  let mut with_boundaries = String::with_capacity(chars.len() + 8);
+  for i in 0..chars.len() {
+    let ch = chars[i];
+    if i > 0 && ch.is_ascii_uppercase() {
+      let prev = chars[i - 1];
+      let next_is_lower = chars.get(i + 1).is_some_and(|c| c.is_ascii_lowercase());
+      if prev.is_ascii_lowercase()
+        || prev.is_ascii_digit()
+        || (prev.is_ascii_uppercase() && next_is_lower)
+      {
+        with_boundaries.push('_');
       }
+    }
+    with_boundaries.push(ch);
+  }
+
+  let mut out = String::with_capacity(with_boundaries.len());
+  for ch in with_boundaries.chars() {
+    if ch.is_ascii_alphanumeric() {
       out.push(ch.to_ascii_lowercase());
     } else if !out.ends_with('_') {
       out.push('_');
     }
   }
-  out.trim_matches('_').to_string()
+  let cleaned = out.trim_matches('_').to_string();
+  if cleaned.is_empty() {
+    return fallback_prefix.to_string();
+  }
+  if cleaned.chars().next().is_some_and(|c| c.is_ascii_digit()) || is_reserved_identifier(&cleaned) {
+    format!("{fallback_prefix}_{cleaned}")
+  } else {
+    cleaned
+  }
+}
+
+fn to_snake(input: &str) -> String {
+  to_clean_snake(input, "tbl")
+}
+
+fn to_col_snake(input: &str) -> String {
+  to_clean_snake(input, "col")
 }
 
 fn to_pascal(input: &str) -> String {
@@ -85,7 +156,7 @@ fn generate_schema_sql(project: &DbspProject) -> String {
       .fields
       .iter()
       .map(|f| {
-        let cname = to_snake(&f.name);
+        let cname = to_col_snake(&f.name);
         let stype = sql_type(f);
         let pk = if f.is_primary_key.unwrap_or(false) { " PRIMARY KEY" } else { "" };
         let ai = if f.is_auto_increment.unwrap_or(false) && stype == "INTEGER" { " AUTOINCREMENT" } else { "" };
@@ -345,5 +416,17 @@ mod tests {
       assert_eq!(second.written_files, 0);
       assert_eq!(second.skipped_unchanged, files.len());
     }
+  }
+
+  #[test]
+  fn clean_snake_matches_frontend_clean_code_naming_rules() {
+    assert_eq!(to_clean_snake("KundenÜbersicht", "tbl"), "kunden_uebersicht");
+    assert_eq!(to_clean_snake("Straße & Hausnr.", "col"), "strasse_hausnr");
+    assert_eq!(to_clean_snake("HTTPResponse", "col"), "http_response");
+    assert_eq!(to_clean_snake("123Kunden", "tbl"), "tbl_123_kunden");
+    assert_eq!(to_clean_snake("Select", "col"), "col_select");
+    assert_eq!(to_clean_snake("Order", "tbl"), "tbl_order");
+    assert_eq!(to_clean_snake("class", "col"), "col_class");
+    assert_eq!(to_clean_snake("return", "col"), "col_return");
   }
 }
