@@ -21,6 +21,7 @@ import { useDataFilter } from '../../hooks/useDataFilter';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { QueryCostPlanModal } from './components/QueryCostPlanModal';
 import { PivotMatrixView } from './components/PivotMatrixView';
+import { ExcelPipelineExportModal } from './components/ExcelPipelineExportModal';
 
 interface QueryResultsViewProps {
   query: Query;
@@ -28,8 +29,10 @@ interface QueryResultsViewProps {
 }
 
 export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, results }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isGerman = (i18n.language || 'de').toLowerCase().startsWith('de');
   const [showCostPlan, setShowCostPlan] = useState(false);
+  const [showExcelPipelineModal, setShowExcelPipelineModal] = useState(false);
   const tables = useProjectStore((state) => state.tables);
   const backendConfig = useProjectStore((state) => state.backendConfig);
   const dbType = backendConfig?.dbType || DbType.SQLite;
@@ -212,6 +215,13 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
                 <FileSpreadsheet size={14} /> {t('queries.common.excel')}
               </button>
               <button
+                type="button"
+                onClick={() => setShowExcelPipelineModal(true)}
+                className="flex items-center gap-1.5 bg-teal-700 hover:bg-teal-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-white shadow-2xs cursor-pointer"
+              >
+                <Download size={14} /> {isGerman ? 'Excel-Pipeline' : 'Excel Pipeline'}
+              </button>
+              <button
                 onClick={exportPDF}
                 className="flex items-center gap-1.5 bg-rose-700 hover:bg-rose-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-white shadow-2xs"
                 title={t('queries.results.export_pdf_tooltip')}
@@ -392,6 +402,15 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
           query={query}
           tables={tables}
           dbType={dbType}
+        />
+      )}
+
+      {showExcelPipelineModal && (
+        <ExcelPipelineExportModal
+          queryName={query.name}
+          columns={dataKeys}
+          rows={filteredData}
+          onClose={() => setShowExcelPipelineModal(false)}
         />
       )}
     </div>
