@@ -3,7 +3,7 @@ use app_lib::codegen::dbsp_schema::{
   migrate_dbsp_file_with_backup, parse_dbsp_file, parse_dbsp_str, validate_dbsp_project,
 };
 use app_lib::codegen::quality_gate::{
-  evaluate_generated_quality_gate, render_quality_report_markdown,
+  evaluate_generated_quality_gate, render_quality_report_markdown, run_level2_static_analyzers,
 };
 use app_lib::codegen::schema_evolution::{
   compute_semantic_diff, detect_sqlite_schema_drift, generate_migration_plan, SqlDialect,
@@ -33,7 +33,7 @@ fn print_usage() {
        dbstudio-cli migrate <project.dbsp> --dry-run --db <live.sqlite>\n\
        dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force] [--quality-report] [--ai-context]\n\
        dbstudio-cli ai-context <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir>\n\
-       dbstudio-cli quality-check <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> [--out <dir>]\n\
+       dbstudio-cli quality-check <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> [--out <dir>] [--run-analyzers]\n\
        dbstudio-cli benchmark [rows]\n\
        dbstudio-cli benchmark-suite [max_rows]\n\
        dbstudio-cli diagnostics [--out <diagnostics.json>]\n"
@@ -294,23 +294,40 @@ fn run_cli(args: &[String]) -> Result<(), String> {
     }
     "quality-check" => {
       if args.len() < 3 {
-        return Err("Verwendung: dbstudio-cli quality-check <project.dbsp> --stack <...>".into());
+        return Err("Verwendung: dbstudio-cli quality-check <project.dbsp> --stack <...> [--out <dir>] [--run-analyzers]".into());
       }
       let dbsp_path = &args[2];
       let mut stack = String::from("python-react");
       let mut out_dir: Option<String> = None;
+      let mut run_analyzers = false;
       let mut i = 3;
       while i < args.len() {
         match args[i].as_str() {
           "--stack" if i + 1 < args.len() => { stack = args[i + 1].clone(); i += 2; }
           "--out" if i + 1 < args.len() => { out_dir = Some(args[i + 1].clone()); i += 2; }
+          "--run-analyzers" => { run_analyzers = true; i += 1; }
           _ => { i += 1; }
         }
       }
       let project = parse_dbsp_file(Path::new(dbsp_path))?;
       let target = StackTarget::parse(&stack)?;
       let files = generate_stack_files(&project, target);
-      let q_report = evaluate_generated_quality_gate(&project, target, &files);
+      let mut q_report = evaluate_generated_quality_gate(&project, target, &files);
+      if run_analyzers {
+        let temp_dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let analyze_root = match &out_dir {
+          Some(d) => Path::new(d).to_path_buf(),
+          None => {
+            let _ = write_project_tree_core(temp_dir.path(), &files, false)?;
+            temp_dir.path().to_path_buf()
+          }
+        };
+        q_report.static_analyzers = run_level2_static_analyzers(&analyze_root, target);
+        q_report.gate_level = "Level 1 + Level 2 – Structural & Static Analysis".to_string();
+        if q_report.static_analyzers.iter().any(|a| a.status == "failed") {
+          q_report.status = "FAIL".to_string();
+        }
+      }
       if let Some(dir) = out_dir {
         let p = Path::new(&dir);
         let _ = fs::create_dir_all(p.join(".dbstudio"));

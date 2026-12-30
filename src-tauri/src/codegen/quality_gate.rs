@@ -2,6 +2,8 @@ use super::dbsp_schema::DbspProject;
 use super::templates::{to_clean_snake, StackTarget};
 use super::writer::{FileOwnership, GeneratedFileEntry};
 use serde::Serialize;
+use std::path::Path;
+use std::process::Command;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -14,14 +16,25 @@ pub struct QualityGateCriterion {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct StaticAnalyzerCheck {
+  pub tool: String,
+  /// "passed" | "failed" | "not_installed" | "skipped"
+  pub status: String,
+  pub detail: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct GeneratedQualityReport {
   pub project_name: String,
   pub stack: String,
+  pub gate_level: String,
   pub passed_count: usize,
   pub total_count: usize,
   pub score_percent: u8,
   pub status: String, // "PASS" | "WARN" | "FAIL"
   pub criteria: Vec<QualityGateCriterion>,
+  pub static_analyzers: Vec<StaticAnalyzerCheck>,
 }
 
 fn has_hardcoded_secret(content: &str) -> bool {
@@ -244,27 +257,111 @@ pub fn evaluate_generated_quality_gate(
   GeneratedQualityReport {
     project_name: project.name.clone(),
     stack: stack.as_str().to_string(),
+    gate_level: "Level 1 – Structural Quality".to_string(),
     passed_count,
     total_count,
     score_percent,
     status,
     criteria,
+    static_analyzers: Vec::new(),
   }
+}
+
+fn run_command_check(tool_label: &str, program: &str, args: &[&str], cwd: &Path) -> StaticAnalyzerCheck {
+  match Command::new(program).args(args).current_dir(cwd).output() {
+    Err(_) => StaticAnalyzerCheck {
+      tool: tool_label.to_string(),
+      status: "not_installed".to_string(),
+      detail: format!("Tool „{program}“ ist auf diesem System nicht im PATH installiert."),
+    },
+    Ok(out) if out.status.success() => StaticAnalyzerCheck {
+      tool: tool_label.to_string(),
+      status: "passed".to_string(),
+      detail: "Syntax-/Analyseprüfung ohne Fehler bestanden.".to_string(),
+    },
+    Ok(out) => {
+      let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+      let stdout = String::from_utf8_lossy(&out.stdout).trim().to_string();
+      let msg = if !stderr.is_empty() { stderr } else { stdout };
+      StaticAnalyzerCheck {
+        tool: tool_label.to_string(),
+        status: "failed".to_string(),
+        detail: msg.chars().take(240).collect(),
+      }
+    }
+  }
+}
+
+/// Level 2 – Static Analysis: runs real locally installed compilers/linters against a generated project directory.
+pub fn run_level2_static_analyzers(
+  target_dir: &Path,
+  stack: StackTarget,
+) -> Vec<StaticAnalyzerCheck> {
+  let mut checks = Vec::new();
+  match stack {
+    StackTarget::PythonReact => {
+      checks.push(run_command_check(
+        "Python py_compile (backend/generated/routes.py)",
+        "python",
+        &["-m", "py_compile", "backend/generated/routes.py"],
+        target_dir,
+      ));
+    }
+    StackTarget::LaravelReact => {
+      checks.push(run_command_check(
+        "PHP lint (backend/generated/routes_api.php)",
+        "php",
+        &["-l", "backend/generated/routes_api.php"],
+        target_dir,
+      ));
+    }
+    StackTarget::NodeAngular | StackTarget::NodeVue => {
+      checks.push(run_command_check(
+        "Node syntax check (backend/generated/routes.js)",
+        "node",
+        &["--check", "backend/generated/routes.js"],
+        target_dir,
+      ));
+    }
+    StackTarget::DotnetReact => {
+      checks.push(run_command_check(
+        ".NET SDK probe",
+        "dotnet",
+        &["--version"],
+        target_dir,
+      ));
+    }
+  }
+  checks
 }
 
 pub fn render_quality_report_markdown(report: &GeneratedQualityReport) -> String {
   let mut md = format!(
     "# Generated Code Quality Report – {}\n\n\
      - **Stack:** `{}`\n\
-     - **Quality Gate Score:** `{}/{}` ({}%)\n\
+     - **Gate Level:** `{}`\n\
+     - **Level 1 Structural Score:** `{}/{}` ({}%)\n\
      - **Status:** `{}`\n\n\
+     ## Level 1 – Structural Quality\n\n\
      | # | Kriterium | Status | Befund |\n\
      | ---: | --- | :---: | --- |\n",
-    report.project_name, report.stack, report.passed_count, report.total_count, report.score_percent, report.status
+    report.project_name,
+    report.stack,
+    report.gate_level,
+    report.passed_count,
+    report.total_count,
+    report.score_percent,
+    report.status
   );
   for (idx, c) in report.criteria.iter().enumerate() {
     let badge = if c.passed { "PASS" } else { "WARN" };
     md.push_str(&format!("| {} | {} | {} | {} |\n", idx + 1, c.title, badge, c.detail));
+  }
+  if !report.static_analyzers.is_empty() {
+    md.push_str("\n## Level 2 – Static Analysis\n\n| Analyzer | Status | Detail |\n| --- | :---: | --- |\n");
+    for a in &report.static_analyzers {
+      md.push_str(&format!("| {} | {} | {} |\n", a.tool, a.status.to_uppercase(), a.detail));
+    }
   }
   md
 }

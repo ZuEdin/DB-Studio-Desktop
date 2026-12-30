@@ -83,8 +83,8 @@ test.describe('DB Studio Pro Smoke E2E', () => {
     const gridDropZone = page.getByText('Ziehen Sie Felder aus den obigen Tabellen hierher.');
     await wildcardField.dragTo(gridDropZone);
 
-    // Prüfen, ob Spalten im QBE-Grid angekommen sind, Abfrage speichern & ausführen
-    await expect(page.locator('table').filter({ hasText: 'Feld:' })).toContainText(/bauprojekte/i);
+    // Prüfen, ob Spalten im QBE-Grid angekommen sind, Abfrage speichern & ausführen (QBE zeigt lesbare Caption)
+    await expect(page.locator('table').filter({ hasText: 'Feld:' })).toContainText('Bauprojekte');
     await page.keyboard.press('Control+s');
     await expect(page.locator('aside.app-sidebar')).toContainText('NeueAbfrage');
 

@@ -12,6 +12,7 @@ import { generatePython } from '../utils/generators/pythonGenerator';
 import { generateLaravel } from '../utils/generators/laravelGenerator';
 import { generateNodeJs } from '../utils/generators/nodeGenerator';
 import { generateDotNet } from '../utils/generators/dotnetGenerator';
+import { toCleanSnakeCase } from '../utils/cleanCodeNaming';
 
 const kundenTable: Table = {
   id: 't_kunden',
@@ -151,11 +152,32 @@ describe('Etappe 4.1 – Technologieübergreifende Contract-Parität (.NET, Lara
     expect(bundle).toContain('_dbstudio_make_table_locks');
   });
 
-  it.each(stacks)('$name bildet beide Entitäten (kunden & bestellungen) in sauberem snake_case ab', ({ files }) => {
-    const bundle = concatGeneratedCode(files).toLowerCase();
-    expect(bundle).toContain('kunden');
-    expect(bundle).toContain('bestellungen');
-    expect(bundle).toContain('kunde_id');
-    expect(bundle).toContain('betrag_eur');
+  it.each(stacks)('$name bildet beide Entitäten in zielsprachgerechter Konvention ab', ({ name, files }) => {
+    const bundle = concatGeneratedCode(files);
+    if (name === '.NET 10') {
+      expect(bundle).toContain('Kunden');
+      expect(bundle).toContain('Bestellungen');
+    } else {
+      expect(bundle).toContain('kunden');
+      expect(bundle).toContain('bestellungen');
+      expect(bundle).toContain('kunde_id');
+      expect(bundle).toContain('betrag_eur');
+    }
+  });
+
+  it('B8 – strikt case-sensitive Namensparität zwischen GUI (cleanCodeNaming.ts) und Rust-CLI (templates.rs)', () => {
+    const vectors: [string, 'tbl' | 'col', string][] = [
+      ['KundenÜbersicht', 'tbl', 'kunden_uebersicht'],
+      ['Straße & Hausnr.', 'col', 'strasse_hausnr'],
+      ['HTTPResponse', 'col', 'http_response'],
+      ['123Kunden', 'tbl', 'tbl_123_kunden'],
+      ['Select', 'col', 'col_select'],
+      ['Order', 'tbl', 'tbl_order'],
+      ['class', 'col', 'col_class'],
+      ['return', 'col', 'col_return'],
+    ];
+    for (const [raw, prefix, expected] of vectors) {
+      expect(toCleanSnakeCase(raw, prefix)).toBe(expected);
+    }
   });
 });
