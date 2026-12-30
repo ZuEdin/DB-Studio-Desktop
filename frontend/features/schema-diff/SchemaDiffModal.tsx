@@ -5,6 +5,7 @@ import { computeSchemaDiff } from './schemaDiffService';
 import { SchemaDiffInspector } from './components/SchemaDiffInspector';
 import { MigrationPreFlightCard } from './components/MigrationPreFlightCard';
 import { MigrationCodeViewer } from './components/MigrationCodeViewer';
+import { SchemaEvolutionTab } from './components/SchemaEvolutionTab';
 import { 
   X, 
   GitCommit, 
@@ -42,8 +43,9 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
   onSnapshot,
   onClose
 }) => {
-  const { t } = useTranslation();
-  const [activeView, setActiveView] = useState<'diff' | 'preflight' | 'scripts' | 'simulation'>('diff');
+  const { t, i18n } = useTranslation();
+  const isGerman = (i18n.language || 'de').toLowerCase().startsWith('de');
+  const [activeView, setActiveView] = useState<'diff' | 'preflight' | 'scripts' | 'simulation' | 'evolution'>('diff');
   const [selectedDbType, setSelectedDbType] = useState<DbType>(initialDbType || DbType.PostgreSQL);
   const [diffDirection, setDiffDirection] = useState<'UP' | 'DOWN'>('UP'); // 2-Wege: UP (Current vs Prev) or DOWN (Prev vs Current)
   const [snapshotSuccess, setSnapshotSuccess] = useState(false);
@@ -283,6 +285,17 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
               <Terminal size={13} />
               <span>{t('mid_mod.schema_diff.tab_simulation')}</span>
             </button>
+            <button
+              onClick={() => setActiveView('evolution')}
+              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-t-xl transition-all border-t border-x cursor-pointer ${
+                activeView === 'evolution'
+                  ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                  : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+              }`}
+            >
+              <GitCommit size={13} />
+              <span>{isGerman ? 'Evolution & Drift' : 'Evolution & Drift'}</span>
+            </button>
           </div>
         </div>
 
@@ -346,6 +359,14 @@ export const SchemaDiffModal: React.FC<SchemaDiffModalProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {activeView === 'evolution' && (
+            <SchemaEvolutionTab
+              oldTables={diffDirection === 'UP' ? (lastSnapshot || []) : currentTables}
+              newTables={diffDirection === 'UP' ? currentTables : (lastSnapshot || [])}
+              dbType={selectedDbType}
+            />
           )}
         </div>
 

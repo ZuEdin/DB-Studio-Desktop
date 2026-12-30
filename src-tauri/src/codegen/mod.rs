@@ -7,10 +7,18 @@ pub mod templates;
 pub mod writer;
 
 use ai_context::generate_ai_context_files;
-use dbsp_schema::{parse_dbsp_file, parse_dbsp_str, validate_dbsp_project, DbspValidationReport};
+use dbsp_schema::{
+  migrate_dbsp_file_with_backup, parse_dbsp_file, parse_dbsp_str, validate_dbsp_project,
+  DbspFormatMigrationReport, DbspValidationReport,
+};
 use quality_gate::{
   evaluate_generated_quality_gate, render_quality_report_markdown, GeneratedQualityReport,
 };
+use schema_evolution::{
+  compute_semantic_diff, detect_sqlite_schema_drift, generate_migration_plan, MigrationPlan,
+  SchemaDriftReport, SemanticSchemaDiff, SqlDialect,
+};
+use serde::Serialize;
 use std::path::Path;
 use templates::{generate_stack_files, StackTarget};
 use writer::{
@@ -194,4 +202,40 @@ pub fn codegen_generate_from_json(
     false,
     false,
   )
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SchemaEvolutionPlanResponse {
+  pub diff: SemanticSchemaDiff,
+  pub plan: MigrationPlan,
+}
+
+#[tauri::command(async)]
+pub fn codegen_plan_schema_migration_json(
+  old_project_json: String,
+  new_project_json: String,
+  dialect: String,
+  allow_destructive: Option<bool>,
+) -> Result<SchemaEvolutionPlanResponse, String> {
+  let v1 = parse_dbsp_str(&old_project_json)?;
+  let v2 = parse_dbsp_str(&new_project_json)?;
+  let sql_dialect = SqlDialect::parse(&dialect)?;
+  let diff = compute_semantic_diff(&v1, &v2);
+  let plan = generate_migration_plan(&v2, &diff, sql_dialect, allow_destructive.unwrap_or(false), true);
+  Ok(SchemaEvolutionPlanResponse { diff, plan })
+}
+
+#[tauri::command(async)]
+pub fn codegen_detect_sqlite_drift_json(
+  project_json: String,
+  sqlite_path: String,
+) -> Result<SchemaDriftReport, String> {
+  let project = parse_dbsp_str(&project_json)?;
+  detect_sqlite_schema_drift(&project, Path::new(&sqlite_path))
+}
+
+#[tauri::command(async)]
+pub fn codegen_upgrade_dbsp_file(dbsp_path: String) -> Result<DbspFormatMigrationReport, String> {
+  migrate_dbsp_file_with_backup(Path::new(&dbsp_path))
 }

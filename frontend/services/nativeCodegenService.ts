@@ -310,6 +310,267 @@ export async function generateFromJsonNative(
   });
 }
 
+export type SqlDialectTarget = 'sqlite' | 'postgres' | 'mysql' | 'mssql';
+
+export interface SchemaChangeItem {
+  kind:
+    | 'create_table'
+    | 'drop_table'
+    | 'rename_table'
+    | 'add_column'
+    | 'drop_column'
+    | 'rename_column'
+    | 'alter_column_type'
+    | 'add_index'
+    | 'drop_index'
+    | 'add_relationship'
+    | 'drop_relationship'
+    | string;
+  table_id?: string;
+  table_name?: string;
+  field_id?: string;
+  column_name?: string;
+  old_name?: string;
+  new_name?: string;
+  old_type?: string;
+  new_type?: string;
+  field_type?: string;
+  field_count?: number;
+  nullable?: boolean;
+  has_default?: boolean;
+  unique?: boolean;
+  from_table?: string;
+  to_table?: string;
+}
+
+export interface SemanticSchemaDiff {
+  changes: SchemaChangeItem[];
+  destructiveCount: number;
+  warningCount: number;
+  warnings: string[];
+  summary: string;
+}
+
+export interface MigrationPlan {
+  dialect: SqlDialectTarget;
+  dryRun: boolean;
+  allowDestructive: boolean;
+  blockedDestructive: boolean;
+  changeCount: number;
+  warnings: string[];
+  upSql: string;
+  downSql: string;
+}
+
+export interface SchemaEvolutionPlanResponse {
+  diff: SemanticSchemaDiff;
+  plan: MigrationPlan;
+}
+
+export interface SchemaDriftItem {
+  kind: 'missing_table' | 'extra_table' | 'missing_column' | 'extra_column' | string;
+  tableName: string;
+  columnName?: string | null;
+  detail: string;
+}
+
+export interface SchemaDriftReport {
+  inSync: boolean;
+  sqlitePath: string;
+  items: SchemaDriftItem[];
+}
+
+export interface DbspFormatMigrationReport {
+  upgraded: boolean;
+  fromVersion: string;
+  toVersion: string;
+  backupPath?: string | null;
+  checksumSha256: string;
+  assignedMissingIds: number;
+}
+
+export function mapDbTypeToSqlDialect(dbType?: string): SqlDialectTarget {
+  const lower = (dbType || '').toLowerCase();
+  if (lower.includes('sqlite')) return 'sqlite';
+  if (lower.includes('mysql') || lower.includes('maria')) return 'mysql';
+  if (lower.includes('mssql') || lower.includes('sql server') || lower === 'sql') return 'mssql';
+  return 'postgres';
+}
+
+export function planSchemaMigrationFallback(
+  oldTables: Array<{ id: string; name: string; fields: Array<{ id: string; name: string; type: string }> }>,
+  newTables: Array<{ id: string; name: string; fields: Array<{ id: string; name: string; type: string }> }>,
+  dialect: SqlDialectTarget,
+  allowDestructive: boolean
+): SchemaEvolutionPlanResponse {
+  const changes: SchemaChangeItem[] = [];
+  const warnings: string[] = [];
+  let destructiveCount = 0;
+
+  const oldById = new Map(oldTables.map((t) => [t.id, t]));
+  const newById = new Map(newTables.map((t) => [t.id, t]));
+
+  for (const nt of newTables) {
+    const ot = oldById.get(nt.id);
+    if (!ot) {
+      changes.push({ kind: 'create_table', table_id: nt.id, table_name: nt.name, field_count: nt.fields.length });
+      continue;
+    }
+    if (ot.name !== nt.name) {
+      changes.push({ kind: 'rename_table', table_id: nt.id, old_name: ot.name, new_name: nt.name });
+    }
+    const oldFields = new Map(ot.fields.map((f) => [f.id, f]));
+    const newFields = new Map(nt.fields.map((f) => [f.id, f]));
+    for (const nf of nt.fields) {
+      const of = oldFields.get(nf.id);
+      if (!of) {
+        changes.push({
+          kind: 'add_column',
+          table_name: nt.name,
+          field_id: nf.id,
+          column_name: nf.name,
+          field_type: nf.type,
+        });
+      } else {
+        if (of.name !== nf.name) {
+          changes.push({
+            kind: 'rename_column',
+            table_name: nt.name,
+            field_id: nf.id,
+            old_name: of.name,
+            new_name: nf.name,
+          });
+        }
+        if (of.type !== nf.type) {
+          changes.push({
+            kind: 'alter_column_type',
+            table_name: nt.name,
+            field_id: nf.id,
+            column_name: nf.name,
+            old_type: of.type,
+            new_type: nf.type,
+          });
+        }
+      }
+    }
+    for (const of of ot.fields) {
+      if (!newFields.has(of.id)) {
+        destructiveCount += 1;
+        changes.push({ kind: 'drop_column', table_name: nt.name, field_id: of.id, column_name: of.name });
+        warnings.push(`Destruktive Änderung: Spalte "${nt.name}"."${of.name}" wird entfernt.`);
+      }
+    }
+  }
+
+  for (const ot of oldTables) {
+    if (!newById.has(ot.id)) {
+      destructiveCount += 1;
+      changes.push({ kind: 'drop_table', table_id: ot.id, table_name: ot.name });
+      warnings.push(`Destruktive Änderung: Tabelle "${ot.name}" wird entfernt.`);
+    }
+  }
+
+  const blockedDestructive = destructiveCount > 0 && !allowDestructive;
+  const upLines = [
+    `-- DB Studio Schema Evolution (${dialect.toUpperCase()} Browser-Preview)`,
+    'BEGIN TRANSACTION;',
+    ...changes.map((c) => {
+      if (c.kind === 'rename_table') return `ALTER TABLE "${c.old_name}" RENAME TO "${c.new_name}";`;
+      if (c.kind === 'rename_column') return `ALTER TABLE "${c.table_name}" RENAME COLUMN "${c.old_name}" TO "${c.new_name}";`;
+      if (c.kind === 'create_table') return `-- CREATE TABLE "${c.table_name}" (${c.field_count ?? 0} Spalten);`;
+      if (c.kind === 'add_column') return `ALTER TABLE "${c.table_name}" ADD COLUMN "${c.column_name}" ${c.field_type || 'TEXT'};`;
+      if (c.kind === 'drop_column') {
+        return allowDestructive
+          ? `ALTER TABLE "${c.table_name}" DROP COLUMN "${c.column_name}";`
+          : `-- BLOCKED (Destructive): ALTER TABLE "${c.table_name}" DROP COLUMN "${c.column_name}";`;
+      }
+      if (c.kind === 'drop_table') {
+        return allowDestructive
+          ? `DROP TABLE IF EXISTS "${c.table_name}";`
+          : `-- BLOCKED (Destructive): DROP TABLE IF EXISTS "${c.table_name}";`;
+      }
+      return `-- ${c.kind} on ${c.table_name ?? ''}`;
+    }),
+    'COMMIT;',
+  ];
+
+  const downLines = [
+    `-- DB Studio Rollback Plan (${dialect.toUpperCase()} Browser-Preview)`,
+    'BEGIN TRANSACTION;',
+    ...changes
+      .slice()
+      .reverse()
+      .map((c) => {
+        if (c.kind === 'rename_table') return `ALTER TABLE "${c.new_name}" RENAME TO "${c.old_name}";`;
+        if (c.kind === 'rename_column') return `ALTER TABLE "${c.table_name}" RENAME COLUMN "${c.new_name}" TO "${c.old_name}";`;
+        if (c.kind === 'create_table') return `DROP TABLE IF EXISTS "${c.table_name}";`;
+        return `-- Rollback ${c.kind} (${c.table_name ?? ''})`;
+      }),
+    'COMMIT;',
+  ];
+
+  return {
+    diff: {
+      changes,
+      destructiveCount,
+      warningCount: warnings.length,
+      warnings,
+      summary: `${changes.length} Änderungen (${destructiveCount} destruktiv)`,
+    },
+    plan: {
+      dialect,
+      dryRun: true,
+      allowDestructive,
+      blockedDestructive,
+      changeCount: changes.length,
+      warnings,
+      upSql: upLines.join('\n'),
+      downSql: downLines.join('\n'),
+    },
+  };
+}
+
+export async function planSchemaMigrationJsonNative(
+  oldProjectJson: string,
+  newProjectJson: string,
+  dialect: SqlDialectTarget,
+  allowDestructive: boolean,
+  fallbackOldTables: Array<{ id: string; name: string; fields: Array<{ id: string; name: string; type: string }> }> = [],
+  fallbackNewTables: Array<{ id: string; name: string; fields: Array<{ id: string; name: string; type: string }> }> = []
+): Promise<SchemaEvolutionPlanResponse> {
+  if (!isTauriRuntime()) {
+    return planSchemaMigrationFallback(fallbackOldTables, fallbackNewTables, dialect, allowDestructive);
+  }
+  return invokeIpc<SchemaEvolutionPlanResponse>('codegen_plan_schema_migration_json', {
+    oldProjectJson,
+    newProjectJson,
+    dialect,
+    allowDestructive,
+  });
+}
+
+export async function detectSqliteDriftJsonNative(
+  projectJson: string,
+  sqlitePath: string
+): Promise<SchemaDriftReport> {
+  if (!isTauriRuntime()) {
+    throw new Error('Live-SQLite-Drift-Check ist nur im Tauri Desktop-Modus verfügbar.');
+  }
+  return invokeIpc<SchemaDriftReport>('codegen_detect_sqlite_drift_json', {
+    projectJson,
+    sqlitePath,
+  });
+}
+
+export async function upgradeDbspFileNative(
+  dbspPath: string
+): Promise<DbspFormatMigrationReport> {
+  if (!isTauriRuntime()) {
+    throw new Error('.dbsp-Format-Upgrade ist nur im Tauri Desktop-Modus verfügbar.');
+  }
+  return invokeIpc<DbspFormatMigrationReport>('codegen_upgrade_dbsp_file', { dbspPath });
+}
+
 /**
  * Non-blocking helper for remaining TypeScript generators (Phase H4.2):
  * yields to the browser paint loop between chunks and streams the resulting
