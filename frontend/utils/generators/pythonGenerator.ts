@@ -567,7 +567,7 @@ async def get_${camelName}(request: Request, page: int = 1, page_size: int = 20,
       routerIncludes += `\n${actionQueryGen.routerInclude}`;
   }
 
-  let mainContent = `from fastapi import FastAPI
+  let mainContent = `from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
@@ -591,7 +591,12 @@ app.add_middleware(
 # Health endpoint
 @app.get("/api/health", tags=["System"])
 async def health_check():
-    return {"status": "healthy", "service": "${config.projectName}"}
+    return {"status": "ok", "service": "${config.projectName}"}
+${config.authConfig?.useUserLogin ? `
+@app.post("/api/auth/login")
+async def login():
+    raise HTTPException(status_code=503, detail="No authentication provider configured")
+` : ''}
 ${config.dbType === DbType.SQLite ? `
 @app.on_event("shutdown")
 async def shutdown_event():

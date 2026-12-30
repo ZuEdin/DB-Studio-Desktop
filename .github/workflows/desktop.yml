@@ -9,6 +9,25 @@ permissions:
   contents: read
 
 jobs:
+  rust-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo install cargo-audit --version 0.23.0 --locked
+      - name: Scan locked Rust dependencies
+        run: |
+          cargo audit --file src-tauri/Cargo.lock --json > rust-audit.json || {
+            jq -e '.vulnerabilities.count > 0' rust-audit.json > /dev/null || exit 1
+            echo "::warning::RustSec findings require review. See rust-audit.json."
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-audit
+          path: rust-audit.json
+          if-no-files-found: error
+
   rust-unit-tests:
     name: Rust unit tests & CLI Quality Gate (independent)
     runs-on: windows-latest
@@ -16,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib --bins
       - name: Build dbstudio-cli & verify diagnostics
         run: cargo run --manifest-path src-tauri/Cargo.toml --locked --bin dbstudio-cli -- diagnostics
 

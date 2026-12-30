@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -128,7 +128,7 @@ pub struct DbspQuery {
   pub sql: Option<String>,
   pub raw_sql: Option<String>,
   #[serde(flatten)]
-  pub extra: HashMap<String, Value>,
+  pub extra: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

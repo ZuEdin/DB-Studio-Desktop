@@ -9,6 +9,7 @@ describe('nativeCodegenService – Quality Gate & Stack Mapping (U2)', () => {
     expect(mapBackendConfigToRustStack('python', 'react')).toBe('python-react');
     expect(mapBackendConfigToRustStack('php', 'react')).toBe('laravel-react');
     expect(mapBackendConfigToRustStack('csharp', 'react')).toBe('dotnet-react');
+    expect(mapBackendConfigToRustStack('nodejs')).toBe('node-vue');
     expect(mapBackendConfigToRustStack('node', 'vue')).toBe('node-vue');
     expect(mapBackendConfigToRustStack('node', 'angular')).toBe('node-angular');
   });

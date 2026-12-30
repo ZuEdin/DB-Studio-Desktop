@@ -125,12 +125,17 @@ pub fn codegen_generate_ai_context(
   )
 }
 
-fn assemble_project_files(
+pub fn assemble_project_files(
   project: &dbsp_schema::DbspProject,
   target: StackTarget,
   include_ai_context: bool,
   include_quality_report: bool,
 ) -> Result<Vec<GeneratedFileEntry>, String> {
+  let validation = validate_dbsp_project(project);
+  if !validation.valid {
+    return Err(validation.issues.iter().filter(|i| i.severity == "error")
+      .map(|i| format!("{}: {}", i.path, i.message)).collect::<Vec<_>>().join("; "));
+  }
   let mut files = generate_stack_files(project, target)?;
   if include_ai_context {
     let ctx_files = generate_ai_context_files(project, target, &files);
@@ -138,6 +143,10 @@ fn assemble_project_files(
   }
   if include_quality_report {
     let report = evaluate_generated_quality_gate(project, target, &files);
+    files.push(GeneratedFileEntry::generated(
+      ".dbstudio/quality-report.json",
+      serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?,
+    ));
     files.push(GeneratedFileEntry::generated(
       "QUALITY_REPORT.md",
       render_quality_report_markdown(&report),

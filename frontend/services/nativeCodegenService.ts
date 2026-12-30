@@ -104,6 +104,7 @@ export function mapBackendConfigToRustStack(
   }
   if (fe.includes('vue')) return 'node-vue';
   if (fe.includes('angular')) return 'node-angular';
+  if (lang.includes('node')) return 'node-vue';
   return 'dotnet-react';
 }
 

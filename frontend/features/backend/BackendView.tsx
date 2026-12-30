@@ -160,7 +160,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
   const [isAiProcessing, setIsAiProcessing] = useState(false);
   const [fileTree, setFileTree] = useState<TreeNode[]>([]);
   
-  const { customComponents = [] } = useProjectStore();
+  const { customComponents = [], projectId, projectName, layout, tableGroups } = useProjectStore();
   
   // Modals (Local only for Git Push & Quality Gate, others are global via Ribbon)
   const [showGitModal, setShowGitModal] = useState(false);
@@ -478,7 +478,12 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
 
       {showQualityPanel && (
           <CodegenQualityPanel
-            projectName={localConfig.projectName || 'Projekt'}
+            projectId={projectId}
+            projectName={projectName || localConfig.projectName || 'Projekt'}
+            forms={forms}
+            reports={reports}
+            layout={layout}
+            tableGroups={tableGroups}
             tables={tables}
             relationships={relationships}
             queries={queries}

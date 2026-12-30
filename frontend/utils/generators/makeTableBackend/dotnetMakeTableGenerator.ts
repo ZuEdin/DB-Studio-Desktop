@@ -198,7 +198,55 @@ namespace ${safeNamespace}.Controllers
             if (spec.GetProperty("hasBlockingRelationships").GetBoolean() && spec.GetProperty("mode").GetString() is "replace" or "recreate")
                 return Conflict(new { reason_code = "relations" });
 
-            return Ok(new { before = 0, incoming = 0, after = 0, destructive = spec.GetProperty("mode").GetString() is "replace" or "recreate", rows = Array.Empty<object>() });
+            var sql = spec.GetProperty("sourceSql").GetString()?.Trim() ?? "";
+            if (!Regex.IsMatch(sql, @"^SELECT\\s", RegexOptions.IgnoreCase) || sql.Contains(';'))
+                return UnprocessableEntity(new { reason_code = "source" });
+            await _db.Database.OpenConnectionAsync();
+            await using var cmd = _db.Database.GetDbConnection().CreateCommand();
+            var defaults = spec.GetProperty("parameterDefaults");
+            foreach (var key in spec.GetProperty("requiredParams").EnumerateArray())
+            {
+                var name = key.GetString()!;
+                var p = cmd.CreateParameter();
+                p.ParameterName = "@p" + cmd.Parameters.Count;
+                p.Value = body?.Parameters?.GetValueOrDefault(name)?.ToString() ?? defaults.GetProperty(name).ToString();
+                cmd.Parameters.Add(p);
+                sql = sql.Replace(name, p.ParameterName);
+            }
+            cmd.CommandText = "SELECT * FROM (" + sql + ") AS preview_source";
+            var rows = new List<Dictionary<string, object?>>();
+            var incoming = 0;
+            await using (var reader = await cmd.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    if (++incoming > 20) continue;
+                    var row = new Dictionary<string, object?>();
+                    for (int i = 0; i < reader.FieldCount; i++)
+                        row[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                    rows.Add(row);
+                }
+            }
+            var mode = spec.GetProperty("mode").GetString();
+            long before = 0;
+            if (_db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
+            {
+                var target = spec.GetProperty("targetName").GetString()!;
+                cmd.Parameters.Clear();
+                var table = cmd.CreateParameter();
+                table.ParameterName = "@target";
+                table.Value = target;
+                cmd.Parameters.Add(table);
+                cmd.CommandText = "SELECT 1 FROM sqlite_master WHERE type='table' AND name=@target";
+                if (await cmd.ExecuteScalarAsync() != null)
+                {
+                    cmd.Parameters.Clear();
+                    cmd.CommandText = "SELECT COUNT(*) FROM " + '"' + target.Replace(new string('"', 1), new string('"', 2)) + '"';
+                    before = Convert.ToInt64(await cmd.ExecuteScalarAsync());
+                }
+            }
+            return Ok(new { before, incoming, after = mode == "append" ? before + incoming : incoming,
+                destructive = mode is "replace" or "recreate", rows });
         }
 
         [HttpPost("{id}/execute")]
@@ -293,7 +341,7 @@ namespace ${safeNamespace}.Controllers
             {
                 var key = p.GetString() ?? "";
                 var hasProvided = provided != null && provided.TryGetValue(key, out var val) && !string.IsNullOrWhiteSpace(val?.ToString());
-                var hasDefault = defaults.ValueKind == JsonValueKind.Object && defaults.TryGetProperty(key, out var dVal) && !string.IsNullOrWhiteSpace(dVal.GetString());
+                var hasDefault = defaults.ValueKind == JsonValueKind.Object && defaults.TryGetProperty(key, out var dVal) && !string.IsNullOrWhiteSpace(dVal.ToString());
                 if (!hasProvided && !hasDefault) return key;
             }
             return null;

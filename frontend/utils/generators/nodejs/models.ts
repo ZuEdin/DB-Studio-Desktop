@@ -104,6 +104,10 @@ export const generateSequelizeModels = (tables: Table[], relationships: Relation
         validateBlock = '';
     }
 
+    if (dialect === 'sqlite') {
+        const options = 'tableName: ' + JSON.stringify(table.name) + ', timestamps: false';
+        validateBlock = validateBlock ? validateBlock.replace(', {', ', { ' + options + ',') : ', { ' + options + ' }';
+    }
     if (validateBlock) {
         content += `\ndb.${modelName} = sequelize.define('${modelName}', {\n${fields}\n}${validateBlock});\n`;
     } else {
@@ -130,7 +134,7 @@ export const generateSequelizeModels = (tables: Table[], relationships: Relation
           if (rel.onUpdate && rel.onUpdate !== 'NO ACTION') opts += `, onUpdate: '${rel.onUpdate}'`;
           opts += ' }';
 
-          if (rel.type === '1:n') {
+          if (rel.type.toLowerCase() === '1:n') {
               content += `db.${parentModel}.hasMany(db.${childModel}, ${opts});\n`;
               content += `db.${childModel}.belongsTo(db.${parentModel}, ${opts});\n`;
           } else {

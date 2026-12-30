@@ -284,6 +284,7 @@ ${postAuditCode}
     } 
     catch (e) { 
         await t.rollback();
+        if (e.name === 'SequelizeForeignKeyConstraintError') return res.status(400).json({ error: 'Foreign key constraint' });
         console.error('Error creating ${routeName}:', e); 
         res.status(500).json({ error: e.message }); 
     }
@@ -305,6 +306,7 @@ ${putAuditCode}
     } 
     catch (e) { 
         await t.rollback();
+        if (e.name === 'SequelizeForeignKeyConstraintError') return res.status(400).json({ error: 'Foreign key constraint' });
         console.error('Error updating ${routeName}:', e); 
         res.status(500).json({ error: e.message }); 
     }
@@ -329,6 +331,7 @@ app.delete('/api/${routeName}/:id', async (req, res) => {
     } 
     catch (e) { 
         await t.rollback();
+        if (e.name === 'SequelizeForeignKeyConstraintError') return res.status(409).json({ error: 'Foreign key constraint' });
         console.error('Error deleting ${routeName}:', e); 
         res.status(500).json({ error: e.message }); 
     }
@@ -571,6 +574,7 @@ const upload = require('./services/storageService');
 ${integrations.sso.length > 0 ? "const passport = require('passport');" : ""}
 
 const app = express();
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
 const isDemoAuthAllowed = () =>
     process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEMO_AUTH === 'true';
@@ -721,7 +725,7 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
 const PORT = process.env.PORT || ${config.port};
 
 function startServer(portToUse) {
-    const server = app.listen(portToUse, () => console.log(\`Server running on port \${portToUse}\`));
+    const server = app.listen(portToUse, process.env.HOST, () => console.log(\`Server running on port \${portToUse}\`));
     server.on('error', (err) => {
         if (err.code === 'EADDRINUSE') {
             console.warn(\`Port \${portToUse} is already in use. Retrying on port \${Number(portToUse) + 1}...\`);
@@ -733,7 +737,7 @@ function startServer(portToUse) {
 }
 
 // Sync Database and Start Server
-db.sequelize.sync({ alter: true })
+db.sequelize.sync(${config.dbType === DbType.SQLite ? '' : '{ alter: true }'})
     .then(async () => {
         console.log('Database synced successfully.');
         try {
@@ -743,7 +747,7 @@ db.sequelize.sync({ alter: true })
                 try {
                     const count = await db.${modelName}.count();
                     if (count === 0) {
-                        const seedRows = ${JSON.stringify(t.data)};
+                        const seedRows = ${JSON.stringify(t.data.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [toCamelCase(key), value]))))};
                         for (let i = 0; i < seedRows.length; i += 100) {
                             await db.${modelName}.bulkCreate(seedRows.slice(i, i + 100), { ignoreDuplicates: true, validate: false });
                         }

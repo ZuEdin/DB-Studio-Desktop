@@ -354,15 +354,14 @@ pub fn write_project_tree_incremental(
     {
       // Generated file was manually edited OR is untracked (missing manifest) -> protect user's work!
       conflict_skipped_files += 1;
-      let keep_hash = existing_hash_opt.unwrap_or_else(|| hash.clone());
-      new_hashes.insert(rel_key.clone(), keep_hash.clone());
-      new_records.insert(
-        rel_key,
-        ManifestFileRecord {
-          sha256: keep_hash,
+      // Never promote manual edits to a generated baseline on subsequent runs.
+      if let Some(prev) = previous_hash_for(&previous_manifest, &rel_key) {
+        new_hashes.insert(rel_key.clone(), prev.to_owned());
+        new_records.insert(rel_key, ManifestFileRecord {
+          sha256: prev.to_owned(),
           ownership: entry.ownership,
-        },
-      );
+        });
+      }
       continue;
     } else {
       if let Some(parent) = full_path.parent() {

@@ -131,17 +131,28 @@ router.get('/', (req, res) => {
   res.json({ items });
 });
 
-router.post('/:id/preview', (req, res) => {
+router.post('/:id/preview', async (req, res) => {
   const spec = SPEC_BY_ID.get(req.params.id);
   if (!spec) return res.status(404).json({ reason_code: 'missing' });
   const actor = extractActor(req);
   if (!effectiveRights(spec, actor).execute) return res.status(403).json({ reason_code: 'denied' });
   try {
-    bindParameters(spec, req.body?.parameters);
+    const { sql, values } = bindParameters(spec, req.body?.parameters);
     if (spec.hasBlockingRelationships && (spec.mode === 'replace' || spec.mode === 'recreate')) {
       return res.status(409).json({ reason_code: 'relations' });
     }
-    return res.json({ before: 0, incoming: 0, after: 0, destructive: spec.mode === 'replace' || spec.mode === 'recreate', rows: [] });
+    const { sequelize, Sequelize } = require('../models');
+    if (!/^SELECT\\s/i.test(sql.trim()) || sql.includes(';')) return res.status(422).json({ reason_code: 'source' });
+    const options = { replacements: values, type: Sequelize.QueryTypes.SELECT };
+    const source = ' FROM (' + sql + ') AS preview_source';
+    const incoming = Number((await sequelize.query('SELECT COUNT(*) AS n' + source, options))[0].n);
+    const rows = await sequelize.query((sequelize.getDialect() === 'mssql' ? 'SELECT TOP 20 *' + source : 'SELECT *' + source + ' LIMIT 20'), options);
+    const qi = sequelize.getQueryInterface();
+    const before = (await qi.showAllTables()).includes(spec.targetName)
+      ? Number((await sequelize.query('SELECT COUNT(*) AS n FROM ' + qi.quoteIdentifier(spec.targetName), { type: Sequelize.QueryTypes.SELECT }))[0].n)
+      : 0;
+    return res.json({ before, incoming, after: spec.mode === 'append' ? before + incoming : incoming,
+      destructive: spec.mode === 'replace' || spec.mode === 'recreate', rows });
   } catch (err) {
     return res.status(err.status || 422).json({ reason_code: err.reasonCode || 'invalid' });
   }

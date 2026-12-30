@@ -510,7 +510,7 @@ ${deleteChecks ? deleteChecks + '\n' : ''}        try {
     apiRoutes += `use App\\Http\\Controllers\\${controllerName};\n`;
   });
 
-  apiRoutes += `\nRoute::get('health', fn () => response()->json(['status' => 'healthy', 'service' => '${config.projectName}']));\n`;
+  apiRoutes += `\nRoute::get('health', fn () => response()->json(['status' => 'ok', 'service' => '${config.projectName}']));\n`;
   apiRoutes += `\n// Auto-generated Resources\n`;
   tables.forEach(table => {
     const modelName = toPascalCase(table.name);

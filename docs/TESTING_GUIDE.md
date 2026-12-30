@@ -44,7 +44,7 @@ Wenn ein Test oder ein Benutzer eine Tabelle oder Spalte mit Großbuchstaben, Um
 | **Rust Core Unit Tests** | `cargo test --manifest-path src-tauri/Cargo.toml --locked --lib` | 41+ Tests (Atomares Speichern, Backups, SQLite, Access-Edge-Cases, `.dbsp` v2.0, Schema-Evolution, Inkrementeller Writer, Quality Gate, KI-Kontext) |
 | **Playwright E2E (Browser)** | `npm run test:e2e` | End-to-End-UI-Abläufe (Smoke, Optionen, Ribbon, Aktionsabfragen, Rollen, Sprachen) |
 | **Cross-Stack Contract Parity** | `npm --prefix frontend test -- --run tests/generatorContractParity.test.ts` | Fachliche Parität über `.NET 10`, `Laravel 12`, `Python/FastAPI` & `Node/Express` |
-| **Live-HTTP Contract Runner** | `node scripts/run-contract-tests.mjs --base-url http://127.0.0.1:5050` | Live-Prüfung einer laufenden generierten REST-API |
+| **Live-HTTP Contract Runner** | `node scripts/run-contract-tests.mjs --parent kunden --child bestellungen --base-url http://127.0.0.1:5050` | Live-Prüfung einer laufenden generierten REST-API |
 | **Clean Code 2.0 Quality Gate** | `dbstudio-cli quality-check <proj.dbsp> --stack dotnet-react` | 15-Punkte-Qualitätsbericht für generierten Code |
 
 ---

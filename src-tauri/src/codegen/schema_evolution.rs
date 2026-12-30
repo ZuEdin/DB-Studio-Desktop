@@ -278,9 +278,18 @@ pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSche
       None => {
         changes.push(SchemaChange::CreateTable {
           table_id: t2.id.clone(),
-          table_name: t2_name,
+          table_name: t2_name.clone(),
           field_count: t2.fields.len(),
         });
+        for f in &t2.fields {
+          if f.is_indexed.unwrap_or(false) || f.is_unique.unwrap_or(false) {
+            changes.push(SchemaChange::AddIndex {
+              table_name: t2_name.clone(),
+              column_name: to_clean_snake(&f.name, "col"),
+              unique: f.is_unique.unwrap_or(false),
+            });
+          }
+        }
       }
       Some(t1) => {
         let t1_name = to_clean_snake(&t1.name, "tbl");
@@ -349,7 +358,7 @@ pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSche
                 changes.push(SchemaChange::RenameColumn {
                   table_name: t2_name.clone(),
                   field_id: f2.id.clone(),
-                  old_name: c1_name,
+                  old_name: c1_name.clone(),
                   new_name: c2_name.clone(),
                 });
               }
@@ -368,17 +377,20 @@ pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSche
               }
               let idx1 = f1.is_indexed.unwrap_or(false) || f1.is_unique.unwrap_or(false);
               let idx2 = f2.is_indexed.unwrap_or(false) || f2.is_unique.unwrap_or(false);
-              if !idx1 && idx2 {
+              let rebuild = t1_name != t2_name || c1_name != c2_name
+                || f1.is_unique.unwrap_or(false) != f2.is_unique.unwrap_or(false);
+              if idx1 && (!idx2 || rebuild) {
+                changes.push(SchemaChange::DropIndex {
+                  table_name: t1_name.clone(),
+                  column_name: c1_name,
+                  unique: f1.is_unique.unwrap_or(false),
+                });
+              }
+              if idx2 && (!idx1 || rebuild) {
                 changes.push(SchemaChange::AddIndex {
                   table_name: t2_name.clone(),
                   column_name: c2_name,
                   unique: f2.is_unique.unwrap_or(false),
-                });
-              } else if idx1 && !idx2 {
-                changes.push(SchemaChange::DropIndex {
-                  table_name: t2_name.clone(),
-                  column_name: c2_name,
-                  unique: f1.is_unique.unwrap_or(false),
                 });
               }
             }
@@ -688,13 +700,24 @@ pub fn generate_migration_plan(
         let qc = quote_ident(column_name, dialect);
         let uniq = if *unique { "UNIQUE " } else { "" };
         up_lines.push(format!("CREATE {uniq}INDEX {qi} ON {qt} ({qc});"));
-        down_lines.push(format!("DROP INDEX IF EXISTS {qi};"));
+        let on = if matches!(dialect, SqlDialect::Mysql | SqlDialect::Mssql) {
+          format!(" ON {qt}")
+        } else { String::new() };
+        let guard = if dialect == SqlDialect::Mysql { "" } else { "IF EXISTS " };
+        down_lines.push(format!("DROP INDEX {guard}{qi}{on};"));
       }
-      SchemaChange::DropIndex { table_name, column_name, .. } => {
+      SchemaChange::DropIndex { table_name, column_name, unique } => {
         let idx_name = format!("idx_{table_name}_{column_name}");
         let qi = quote_ident(&idx_name, dialect);
-        up_lines.push(format!("DROP INDEX IF EXISTS {qi};"));
-        down_lines.push(format!("-- Index {qi} bei Bedarf neu anlegen."));
+        let qt = quote_ident(table_name, dialect);
+        let qc = quote_ident(column_name, dialect);
+        let uniq = if *unique { "UNIQUE " } else { "" };
+        let on = if matches!(dialect, SqlDialect::Mysql | SqlDialect::Mssql) {
+          format!(" ON {qt}")
+        } else { String::new() };
+        let guard = if dialect == SqlDialect::Mysql { "" } else { "IF EXISTS " };
+        up_lines.push(format!("DROP INDEX {guard}{qi}{on};"));
+        down_lines.push(format!("CREATE {uniq}INDEX {qi} ON {qt} ({qc});"));
       }
       SchemaChange::AddRelationship {
         from_table,
@@ -728,6 +751,8 @@ pub fn generate_migration_plan(
   }
 
   up_lines.push("COMMIT;".to_string());
+  // Undo the operations in reverse order, keeping the header and BEGIN first.
+  down_lines[2..].reverse();
   down_lines.push("COMMIT;".to_string());
 
   Ok(MigrationPlan {
@@ -1055,6 +1080,37 @@ mod tests {
     assert!(!drift.in_sync);
     assert!(drift.items.iter().any(|i| i.kind == "missing_column" && i.column_name.as_deref() == Some("email")));
     assert!(drift.items.iter().any(|i| i.kind == "extra_column" && i.column_name.as_deref() == Some("legacy_code")));
+  }
+
+  #[test]
+  fn sqlite_rollback_reverses_dependent_changes_and_preserves_rows() {
+    let old = parse_dbsp_str(r#"{"id":"p","name":"Demo","data":{"tables":[
+      {"id":"t","name":"clients","fields":[{"id":"a","name":"title","type":"TEXT","isUnique":true}]}
+    ]}}"#).unwrap();
+    let new = parse_dbsp_str(r#"{"id":"p","name":"Demo","data":{"tables":[
+      {"id":"t","name":"customers","fields":[
+        {"id":"a","name":"label","type":"TEXT","isIndexed":true},
+        {"id":"b","name":"fee","type":"MONEY","isIndexed":true,"defaultValue":"1.23"}]},
+      {"id":"u","name":"payments","fields":[{"id":"c","name":"amount","type":"CURRENCY"}]}
+    ]}}"#).unwrap();
+    let diff = compute_semantic_diff(&old, &new);
+    let plan = generate_migration_plan(&new, &diff, SqlDialect::Sqlite, false, true).unwrap();
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch("CREATE TABLE clients(title TEXT); CREATE UNIQUE INDEX idx_clients_title ON clients(title); INSERT INTO clients VALUES ('Müller'), ('Bauer');").unwrap();
+    for _ in 0..2 {
+      db.execute_batch(&plan.up_sql).unwrap();
+      assert_eq!(db.query_row("SELECT SUM(fee) FROM customers", [], |r| r.get::<_, i64>(0)).unwrap(), 24600);
+      assert_eq!(db.query_row("SELECT COUNT(*) FROM pragma_index_list('customers')", [], |r| r.get::<_, i64>(0)).unwrap(), 2);
+      db.execute_batch(&plan.down_sql).unwrap();
+      assert_eq!(db.query_row("SELECT group_concat(title) FROM clients", [], |r| r.get::<_, String>(0)).unwrap(), "Müller,Bauer");
+      assert_eq!(db.query_row("SELECT COUNT(*) FROM sqlite_master WHERE type IN ('table','index')", [], |r| r.get::<_, i64>(0)).unwrap(), 2);
+      assert!(db.execute("INSERT INTO clients VALUES ('Bauer')", []).is_err());
+    }
+    // A conflicting index must permit transaction rollback without partial renames.
+    db.execute_batch("CREATE INDEX idx_customers_fee ON clients(title)").unwrap();
+    assert!(db.execute_batch(&plan.up_sql).is_err());
+    db.execute_batch("ROLLBACK").unwrap();
+    assert_eq!(db.query_row("SELECT COUNT(title) FROM clients", [], |r| r.get::<_, i64>(0)).unwrap(), 2);
   }
 
   #[test]

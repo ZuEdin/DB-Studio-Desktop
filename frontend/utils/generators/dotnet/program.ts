@@ -101,7 +101,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Note: "AllowedHosts" is configured in appsettings.json. 
 // By default it is set to "*" (all).
 // We explicitly bind to all interfaces here to ensure accessibility (e.g. from LAN).
-if (builder.Environment.IsDevelopment())
+if (!string.IsNullOrWhiteSpace(builder.Configuration["urls"]))
+{
+    builder.WebHost.UseUrls(builder.Configuration["urls"]!);
+}
+else if (builder.Environment.IsDevelopment())
 {
     builder.WebHost.UseUrls("http://*:${config.port};https://*:${config.port + 1}");
 }
@@ -151,6 +155,18 @@ ${config.multiTenancy?.enabled ? `app.UseMiddleware<TenantMiddleware>();` : ''}
 ${corsPolicy}
 
 ${authAppUse}
+${normalizedDb === DbType.SQLite ? `app.Use(async (context, next) =>
+{
+    try { await next(); }
+    catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException sql &&
+        (sql.SqliteExtendedErrorCode == 787 ||
+         (sql.SqliteExtendedErrorCode == 1811 && sql.Message.Contains("FOREIGN KEY constraint failed"))))
+    {
+        context.Response.StatusCode = HttpMethods.IsDelete(context.Request.Method) ? 409 : 400;
+        await context.Response.WriteAsJsonAsync(new { detail = "Foreign key constraint" });
+    }
+});` : ''}
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapControllers();
 ${isBlazor ? 'app.MapFallbackToFile("index.html");' : 'app.MapFallbackToFile("index.html");'}
 

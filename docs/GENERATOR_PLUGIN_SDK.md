@@ -43,5 +43,5 @@ export function generate(dbspProject: unknown): GeneratorPluginFile[] {
 ```
 
 ## 3. Qualitätssicherung
-- Contract-Parität über `node scripts/run-contract-tests.mjs --base-url <url>` prüfen.
+- Contract-Parität über `node scripts/run-contract-tests.mjs --parent kunden --child bestellungen --base-url <url>` prüfen.
 - Determinismus sicherstellen (keine Zeitstempel oder Zufalls-UUIDs in generierten Quelldateien).

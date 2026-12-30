@@ -27,12 +27,47 @@ Dieser Standard definiert das **verbindliche fachliche Verhalten** jeder von DB 
 npm --prefix frontend test -- --run tests/generatorContractParity.test.ts
 ```
 
-### B) Live-HTTP-Contract-Runner gegen eine laufende generierte App
+### B) Live-Test einer laufenden generierten App
+
+Nur gegen eine entbehrliche Testdatenbank ausführen. Der Test sendet POST und DELETE. Er erwartet einen Kunden mit ID 1, eine zugehörige Bestellung, eine Tabellenerstellungsabfrage und eine Aktionsabfrage. Für andere Feldnamen und Zugangsdaten stehen `--fk-field`, `--parent-id` und `--token` zur Verfügung.
+
 ```bash
-node scripts/run-contract-tests.mjs --base-url http://127.0.0.1:5050
+node scripts/run-contract-tests.mjs --parent kunden --child bestellungen --base-url http://127.0.0.1:5050
 ```
 
-### C) Clean Code 2.0 Quality Gate (15 Kriterien)
+### C) Lokale Testmatrix mit vier SQLite-Backends
+
+Die folgenden Schritte erzeugen vier Testprojekte aus den TypeScript-Generatoren. In PowerShell ein neues Verzeichnis für jeden frischen Durchlauf verwenden. Die Testdaten enthalten zwei Kunden und eine Bestellung über 149,90 Euro. Es werden nur die generierten Testprojekte gestartet.
+
+```powershell
+$env:CONTRACT_EXPORT = Join-Path (Get-Location) 'contract-run.local'
+npm --prefix frontend test -- --run tests/generatorContractParity.test.ts
+$root = $env:CONTRACT_EXPORT
+py -3.12 -m venv "$root/venv"
+$env:CONTRACT_PYTHON = "$root/venv/Scripts/python.exe"
+& $env:CONTRACT_PYTHON -m pip install -r "$root/python/Backend/ContractParityApp/requirements.txt"
+dotnet build "$root/dotnet/Backend/ContractParityApp"
+Push-Location "$root/node/Backend/ContractParityApp"
+npm pkg set allowScripts.sqlite3=true --json
+npm install --no-audit --no-fund
+Pop-Location
+Push-Location "$root/laravel/Backend/ContractParityApp"
+php -d extension=fileinfo -d extension=pdo_sqlite C:/ProgramData/ComposerSetup/bin/composer.phar install --no-plugins --no-scripts
+Copy-Item .env.example .env
+php -d extension=fileinfo -d extension=pdo_sqlite artisan key:generate
+New-Item database/database.sqlite -ItemType File
+php -d extension=fileinfo -d extension=pdo_sqlite artisan migrate --seed --no-interaction
+Pop-Location
+node scripts/run-contract-matrix.mjs "$root"
+```
+
+Der Composer-Pfad gilt für die lokale Windows-Installation. Die Matrix startet die vier Prozesse nacheinander auf freien Loopback-Ports und beendet sie nach den Prüfungen. Die JSON-Ausgabe enthält HTTP-Status und Dauer je Fall. Bei Fehlern liefert der Prozess einen von null verschiedenen Exitcode.
+
+**Prüfumfang der 28 Fälle.** C1 prüft den Statuswert, C2 die zwei Listen mit verknüpften Daten, C3 und C4 die Ablehnung sowie unveränderte Datensätze. C5 prüft den gesperrten Demo-Login und die verweigerte anonyme Aktionsvorschau. C6 prüft die Liste und Bestellung 10 samt Betrag in der Vorschau. C7 prüft den Fehlergrund `preview_required`, die Aktionsvorschau und unveränderte Bestellungen. Für die autorisierten Testaufrufe setzt die Matrix den Rollenheader des lokalen Beispiels.
+
+Der Standard in Abschnitt 1 geht weiter. Offen bleiben die Unterscheidung 401/403 mit echtem Identitätsanbieter, die vollständige Backup- und Restore-Kette sowie die serverseitige Bindung einer `dryRunId` an die tatsächliche Transaktion. Der Rollenheader allein ist kein Nachweis einer authentifizierten Rolle. Die separat erzeugten Rust-Backends sind nicht Gegenstand dieser HTTP-Matrix.
+
+### D) Clean Code 2.0 Quality Gate (15 Kriterien)
 ```bash
-dbstudio-cli quality-check projekt.dbsp --stack dotnet-react
+dbstudio-cli quality-check projekt.dbsp --stack dotnet-react --run-analyzers
 ```

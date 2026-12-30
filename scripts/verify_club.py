@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as work:
     from main import app
 
     with TestClient(app) as client:
-        assert client.get("/api/health").json()["status"] == "healthy"
+        assert client.get("/api/health").json()["status"] == "ok"
         verify_rows(client, "members", members)
         verify_rows(client, "dues", dues)
         with closing(sqlite3.connect(db_path)) as db:

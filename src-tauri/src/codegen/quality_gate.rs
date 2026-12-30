@@ -269,10 +269,10 @@ pub fn evaluate_generated_quality_gate(
 
 fn run_command_check(tool_label: &str, program: &str, args: &[&str], cwd: &Path) -> StaticAnalyzerCheck {
   match Command::new(program).args(args).current_dir(cwd).output() {
-    Err(_) => StaticAnalyzerCheck {
+    Err(err) => StaticAnalyzerCheck {
       tool: tool_label.to_string(),
-      status: "not_installed".to_string(),
-      detail: format!("Tool „{program}“ ist auf diesem System nicht im PATH installiert."),
+      status: if err.kind() == std::io::ErrorKind::NotFound { "not_installed" } else { "failed" }.into(),
+      detail: format!("{program}: {err}"),
     },
     Ok(out) if out.status.success() => StaticAnalyzerCheck {
       tool: tool_label.to_string(),
@@ -298,40 +298,30 @@ pub fn run_level2_static_analyzers(
   stack: StackTarget,
 ) -> Vec<StaticAnalyzerCheck> {
   let mut checks = Vec::new();
-  match stack {
-    StackTarget::PythonReact => {
-      checks.push(run_command_check(
-        "Python py_compile (backend/generated/routes.py)",
-        "python",
-        &["-m", "py_compile", "backend/generated/routes.py"],
-        target_dir,
-      ));
-    }
-    StackTarget::LaravelReact => {
-      checks.push(run_command_check(
-        "PHP lint (backend/generated/routes_api.php)",
-        "php",
-        &["-l", "backend/generated/routes_api.php"],
-        target_dir,
-      ));
-    }
-    StackTarget::NodeAngular | StackTarget::NodeVue => {
-      checks.push(run_command_check(
-        "Node syntax check (backend/generated/routes.js)",
-        "node",
-        &["--check", "backend/generated/routes.js"],
-        target_dir,
-      ));
-    }
-    StackTarget::DotnetReact => {
-      checks.push(run_command_check(
-        ".NET SDK probe",
-        "dotnet",
-        &["--version"],
-        target_dir,
-      ));
-    }
+  let (program, flags, paths): (&str, &[&str], &[&str]) = match stack {
+    StackTarget::PythonReact => ("python", &["-m", "py_compile"], &[
+      "backend/main.py", "backend/generated/auth.py", "backend/generated/routes.py",
+      "backend/custom/business_rules.py",
+    ]),
+    StackTarget::LaravelReact => ("php", &["-l"], &[
+      "backend/routes/api.php", "backend/generated/routes_api.php",
+      "backend/generated/Auth/JwtGuardMiddleware.php", "backend/Custom/routes_custom.php",
+    ]),
+    StackTarget::NodeAngular | StackTarget::NodeVue => ("node", &["--check"], &[
+      "backend/server.js", "backend/generated/auth.js", "backend/generated/routes.js",
+      "backend/custom/businessRules.js",
+    ]),
+    StackTarget::DotnetReact => ("dotnet", &["build", "--nologo", "--verbosity", "quiet", "-warnaserror"], &["backend/App.csproj"]),
+  };
+  for path in paths {
+    let mut args = flags.to_vec();
+    args.push(path);
+    checks.push(run_command_check(&format!("{program} {path}"), program, &args, target_dir));
   }
+  let tsc = if cfg!(windows) { "tsc.cmd" } else { "tsc" };
+  checks.push(run_command_check("TypeScript API client", tsc,
+    &["--noEmit", "--strict", "--typeRoots", "./frontend/types", "--target", "ES2022", "--module", "ESNext", "frontend/src/generated/apiClient.ts"],
+    target_dir));
   checks
 }
 

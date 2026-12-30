@@ -12,7 +12,7 @@ import {
   Play,
   X,
 } from 'lucide-react';
-import type { BackendConfig, Query, Relationship, Table, VirtualFile } from '../../../types/index';
+import type { BackendConfig, Query, Relationship, Table, VirtualFile, Project } from '../../../types/index';
 import { isTauriRuntime } from '../../../services/tauriIpc';
 import {
   evaluateQualityGateJsonNative,
@@ -25,7 +25,12 @@ import {
 } from '../../../services/nativeCodegenService';
 
 interface CodegenQualityPanelProps {
+  projectId: string | null;
   projectName: string;
+  forms: Project['data']['forms'];
+  reports: Project['data']['reports'];
+  layout: Project['data']['layout'];
+  tableGroups: Project['data']['tableGroups'];
   tables: Table[];
   relationships: Relationship[];
   queries: Query[];
@@ -44,7 +49,7 @@ const STACK_OPTIONS: Array<{ value: RustCodegenStack; label: string }> = [
 ];
 
 export const CodegenQualityPanel: React.FC<CodegenQualityPanelProps> = ({
-  projectName,
+  projectId, projectName, forms, reports, layout, tableGroups,
   tables,
   relationships,
   queries,
@@ -75,15 +80,21 @@ export const CodegenQualityPanel: React.FC<CodegenQualityPanelProps> = ({
     const cleanName = projectName || config.projectName || 'DBStudioProject';
     return JSON.stringify({
       formatVersion: '2.0',
-      id: `proj_${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+      id: projectId || `proj_${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
       name: cleanName,
       data: {
         tables,
         relationships,
         queries,
+        forms, reports, layout, tableGroups,
+        // Only include configuration fields in the Rust DBSP schema.
+        backendConfig: {
+          projectName: config.projectName, language: config.language, dbType: config.dbType,
+          port: config.port, frontendFramework: config.frontendFramework,
+        },
       },
     });
-  }, [projectName, config.projectName, tables, relationships, queries]);
+  }, [projectId, projectName, config, tables, relationships, queries, forms, reports, layout, tableGroups]);
 
   useEffect(() => {
     let active = true;

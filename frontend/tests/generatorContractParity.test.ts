@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import {
   DbType,
   type BackendConfig,
@@ -133,6 +135,25 @@ describe('Etappe 4.1 – Technologieübergreifende Contract-Parität (.NET, Lara
       files: generateDotNet(tables, relationships, queries, { ...baseConfig, language: 'dotnet' }),
     },
   ];
+
+  if (process.env.CONTRACT_EXPORT) {
+    it('exports isolated applications for the live HTTP tests', () => {
+      const root = process.env.CONTRACT_EXPORT!;
+      mkdirSync(root, { recursive: true });
+      writeFileSync(join(root, 'ContractParityApp.dbsp'), JSON.stringify({
+        formatVersion: '2.0', id: 'contract-parity', name: baseConfig.projectName,
+        data: { tables, relationships, queries, forms: [], reports: [] },
+      }));
+      stacks.forEach(({ files }, i) => {
+        const dir = join(root, ['python', 'laravel', 'node', 'dotnet'][i]);
+        for (const file of files) {
+          const path = join(dir, file.path);
+          mkdirSync(dirname(path), { recursive: true });
+          writeFileSync(path, file.content);
+        }
+      });
+    });
+  }
 
   it.each(stacks)('$name stellt alle Vertrags-Endpunkte (Make-Table, Target-Data, Backups, History & Action-Queries) bereit', ({ files }) => {
     const bundle = concatGeneratedCode(files);

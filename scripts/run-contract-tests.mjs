@@ -1,135 +1,104 @@
 #!/usr/bin/env node
-/**
- * DB Studio Full Live HTTP Contract Test Runner C1-C7 (Block 3 / B6)
- * Usage:
- *   node scripts/run-contract-tests.mjs --base-url http://127.0.0.1:5050 \
- *     [--parent kunden] [--parent-id 1] [--child bestellungen] [--fk-field kunde_id] [--token <jwt>]
- */
-const args = process.argv.slice(2);
-const getArg = (flag, fallback) => {
-  const idx = args.indexOf(flag);
-  return idx >= 0 && args[idx + 1] ? args[idx + 1] : fallback;
-};
+// Run only against a disposable, freshly seeded export. C3 and C4 attempt writes.
+import assert from 'node:assert/strict';
+import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
 
-const baseUrl = getArg('--base-url', 'http://127.0.0.1:5050').replace(/\/+$/, '');
-const parentEntity = getArg('--parent', '');
-const parentId = getArg('--parent-id', '1');
-const childEntity = getArg('--child', '');
-const fkField = getArg('--fk-field', 'kunde_id');
-const token = getArg('--token', '');
-
-const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
-const results = [];
-
-async function check(id, name, fn) {
-  const started = Date.now();
-  try {
-    const detail = await fn();
-    results.push({ id, name, passed: true, durationMs: Date.now() - started, detail });
-  } catch (err) {
-    results.push({ id, name, passed: false, durationMs: Date.now() - started, detail: String(err?.message || err) });
-  }
-}
-
-// C1: Health & Metadata
-await check('C1', 'Health Endpoint (/api/health)', async () => {
-  const res = await fetch(`${baseUrl}/api/health`);
-  if (!res.ok) throw new Error(`Expected 200, got HTTP ${res.status}`);
-  const body = await res.json().catch(() => ({}));
-  return `HTTP ${res.status} (${body.status || 'ok'})`;
-});
-
-// C2: Clean-Code Entity Routes
-if (parentEntity) {
-  await check('C2', `Entity List (/api/${parentEntity})`, async () => {
-    const res = await fetch(`${baseUrl}/api/${parentEntity}`, { headers: authHeaders });
-    if (!res.ok) throw new Error(`Expected 200, got HTTP ${res.status}`);
-    const data = await res.json();
-    const count = Array.isArray(data) ? data.length : Array.isArray(data?.data) ? data.data.length : 0;
-    return `HTTP ${res.status} (${count} rows)`;
-  });
-}
-
-// C3: Input Validation (invalid FK must be rejected with 400/422, never 500)
-if (childEntity) {
-  await check('C3', `Input Validation invalid FK (POST /api/${childEntity})`, async () => {
-    const res = await fetch(`${baseUrl}/api/${childEntity}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ [fkField]: 99999999 }),
-    });
-    if (![400, 401, 403, 422].includes(res.status)) {
-      throw new Error(`Expected 400/422 (or 401/403 if auth required), got HTTP ${res.status}`);
-    }
-    return `Rejected safely with HTTP ${res.status}`;
-  });
-}
-
-// C4: Referential Integrity (deleting parent with existing children must return 409 Conflict)
-if (parentEntity && parentId) {
-  await check('C4', `Referential Integrity Delete Guard (DELETE /api/${parentEntity}/${parentId})`, async () => {
-    const res = await fetch(`${baseUrl}/api/${parentEntity}/${parentId}`, {
-      method: 'DELETE',
-      headers: authHeaders,
-    });
-    if (![409, 400, 401, 403].includes(res.status)) {
-      throw new Error(`Expected 409 Conflict (or auth guard), got HTTP ${res.status}`);
-    }
-    return `Protected with HTTP ${res.status}`;
-  });
-}
-
-// C5: Fail-Closed Auth Guard (unauthenticated call to protected make-table or auth endpoint)
-await check('C5', 'Fail-Closed Auth Check (unauthenticated /api/auth/login or /api/make-table)', async () => {
-  const res = await fetch(`${baseUrl}/api/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'probe', password: 'wrong' }),
-  });
-  if (![401, 403, 404, 503].includes(res.status)) {
-    throw new Error(`Auth endpoint should fail-closed (401/403/503/404), got HTTP ${res.status}`);
-  }
-  return `Fail-closed HTTP ${res.status}`;
-});
-
-// C6: Make-Table Contract (registry + optional preview/history)
-await check('C6', 'Make-Table Contract (/api/make-table)', async () => {
-  const res = await fetch(`${baseUrl}/api/make-table`, { headers: authHeaders });
-  if (![200, 401, 403, 503].includes(res.status)) {
-    throw new Error(`Unexpected HTTP ${res.status}`);
-  }
-  if (res.ok) {
-    const body = await res.json().catch(() => ({}));
-    const list = Array.isArray(body) ? body : Array.isArray(body?.queries) ? body.queries : [];
-    if (list.length > 0 && list[0]?.id) {
-      const prevRes = await fetch(`${baseUrl}/api/make-table/${list[0].id}/preview`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ parameters: {} }),
+export async function contracts(baseUrl, options = {}) {
+  const { parent = 'kunden', child = 'bestellungen', token, stack } = options;
+  const id = Number(options['parent-id'] ?? 1);
+  const fk = options['fk-field'] ?? (['node', 'dotnet'].includes(stack) ? 'kundeId' : 'kunde_id');
+  const results = [];
+  const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+  const authorized = { ...headers, ...(token ? { Authorization: 'Bearer ' + token } : {}) };
+  if (stack) authorized['X-User-Role'] = 'Admin';
+  async function check(id, name, test) {
+    const start = Date.now();
+    const calls = [];
+    async function request(path, method = 'GET', body, statuses = [200], auth = authorized) {
+      const response = await fetch(baseUrl + '/api/' + path, {
+        method, headers: auth, body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
       });
-      return `HTTP 200 (${list.length} queries, preview HTTP ${prevRes.status})`;
+      calls.push(method + ' ' + path + ' ' + response.status);
+      const text = await response.text();
+      assert.ok(statuses.includes(response.status), calls.at(-1) + ', expected ' + statuses.join('/'));
+      return text ? JSON.parse(text) : null;
     }
-    return `HTTP 200 (${list.length} queries)`;
+    try {
+      await test(request);
+      results.push({ id, name, passed: true, calls, durationMs: Date.now() - start });
+    } catch (e) {
+      results.push({ id, name, passed: false, calls, durationMs: Date.now() - start, detail: e.message.slice(0, 350) });
+    }
   }
-  return `Guarded HTTP ${res.status}`;
-});
-
-// C7: Action-Queries Contract (/api/action-queries)
-await check('C7', 'Action-Queries Contract (/api/action-queries)', async () => {
-  const res = await fetch(`${baseUrl}/api/action-queries`, { headers: authHeaders });
-  if (![200, 401, 403, 503].includes(res.status)) {
-    throw new Error(`Unexpected HTTP ${res.status}`);
+  function list(data) {
+    const rows = Array.isArray(data) ? data : data?.data ?? data?.items ?? data?.queries;
+    assert.ok(Array.isArray(rows), 'Expected a JSON list');
+    return rows;
   }
-  return `HTTP ${res.status}`;
-});
+  const key = row => Number(row.id ?? row.Id);
+  const parentKey = row => Number(row[fk] ?? row.kunde_id ?? row.kundeId);
+  await check('C1', 'Health', async get => assert.equal((await get('health')).status, 'ok'));
+  await check('C2', 'Seeded entity routes', async get => {
+    assert.ok(list(await get(parent)).some(row => key(row) === id), 'Missing parent');
+    assert.ok(list(await get(child)).some(row => parentKey(row) === id), 'Missing child');
+  });
+  await check('C3', 'Invalid foreign key', async get => {
+    const before = list(await get(child));
+    const payload = stack ? { id: 98765, [fk === 'kundeId' ? 'betragEur' : 'betrag_eur']: 10 } : {};
+    await get(child, 'POST', { ...payload, [fk]: 99999999 }, [400, 422]);
+    assert.deepEqual(list(await get(child)), before);
+  });
+  await check('C4', 'Delete guard', async get => {
+    const parents = list(await get(parent));
+    const children = list(await get(child));
+    assert.ok(parents.some(row => key(row) === id) && children.some(row => parentKey(row) === id),
+      'No referenced parent. Refusing DELETE.');
+    await get(parent + '/' + id, 'DELETE', undefined, [409]);
+    assert.deepEqual(list(await get(parent)), parents);
+    assert.deepEqual(list(await get(child)), children);
+  });
+  await check('C5', 'Disabled demo login and protected action', async get => {
+    await get('auth/login', 'POST', { username: 'probe', password: 'wrong' }, [503], headers);
+    const action = list(await get('action-queries'))[0];
+    assert.ok(action?.id);
+    await get('action-queries/' + encodeURIComponent(action.id) + '/preview', 'POST', {}, [401, 403], headers);
+  });
+  await check('C6', 'Make-table registry and populated preview', async get => {
+    const query = list(await get('make-table'))[0];
+    assert.ok(query?.id, 'Missing make-table query');
+    const preview = await get('make-table/' + encodeURIComponent(query.id) + '/preview', 'POST', { parameters: {} });
+    assert.ok(preview.incoming > 0 && preview.rows?.length > 0, 'Empty preview');
+    if (stack) {
+      assert.equal(preview.incoming, 1);
+      assert.equal(key(preview.rows[0]), 10);
+      assert.equal(Number(preview.rows[0].betrag_eur), 149.9);
+    }
+  });
+  await check('C7', 'Action preview and mandatory dry run', async get => {
+    const query = list(await get('action-queries'))[0];
+    assert.ok(query?.id, 'Missing action');
+    const path = 'action-queries/' + encodeURIComponent(query.id);
+    const before = list(await get(child));
+    if (stack) {
+      const denial = await get(path + '/execute', 'POST', { dryRunVerified: false }, [422]);
+      assert.equal(denial.reason_code ?? denial.detail?.reason_code, 'preview_required');
+    }
+    const preview = await get(path + '/preview', 'POST', { parameters: {} });
+    assert.equal(preview.dryRunOk, true);
+    assert.equal(preview.id, query.id);
+    assert.equal(preview.type, query.type);
+    assert.deepEqual(list(await get(child)), before);
+  });
+  const passed = results.filter(r => r.passed).length;
+  return { baseUrl, stack, passed, total: results.length, allPassed: passed === 7, results };
+}
 
-const passed = results.filter((r) => r.passed).length;
-const summary = {
-  baseUrl,
-  passed,
-  total: results.length,
-  allPassed: passed === results.length,
-  results,
-};
-console.log(JSON.stringify(summary, null, 2));
-process.exit(summary.allPassed ? 0 : 1);
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { values } = parseArgs({ options: Object.fromEntries(
+    ['base-url', 'parent', 'child', 'parent-id', 'fk-field', 'token'].map(k => [k, { type: 'string' }])) });
+  if (!values.parent || !values.child) throw new Error('Specify --parent and --child for a disposable database.');
+  const result = await contracts((values['base-url'] ?? 'http://127.0.0.1:5050').replace(/\/+$/, ''), values);
+  console.log(JSON.stringify(result, null, 2));
+  if (!result.allPassed) process.exitCode = 1;
+}
