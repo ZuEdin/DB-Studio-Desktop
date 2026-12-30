@@ -61,10 +61,14 @@ jobs:
       - run: npm run tauri -- build --no-bundle
       - name: Generate CycloneDX 1.5 SBOM
         run: node scripts/generate-sbom.mjs --out sbom.cdx.json
+      - name: Run npm vulnerability audit report (high/critical)
+        run: npm --prefix frontend audit --omit=dev --json > npm-audit-report.json || true
       - uses: actions/upload-artifact@v4
         with:
           name: sbom-cyclonedx
-          path: sbom.cdx.json
+          path: |
+            sbom.cdx.json
+            npm-audit-report.json
           if-no-files-found: error
           retention-days: 14
 

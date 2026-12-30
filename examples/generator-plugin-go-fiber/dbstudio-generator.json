@@ -1,0 +1,12 @@
+{
+  "apiVersion": "1.0",
+  "id": "go-fiber-example",
+  "name": "Go Fiber Example Generator",
+  "version": "1.0.0",
+  "stackId": "go-fiber",
+  "targetLanguage": "go",
+  "entryPoint": "./generate.mjs",
+  "supportsIncrementalLayers": true,
+  "supportsFailClosedAuth": true,
+  "supportedDialects": ["postgres", "sqlite"]
+}
