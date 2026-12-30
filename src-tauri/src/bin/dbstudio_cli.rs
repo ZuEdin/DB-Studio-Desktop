@@ -1,4 +1,4 @@
-use app_lib::codegen::ai_context::generate_ai_context_files;
+use app_lib::codegen::ai_context::{generate_ai_context_files, refresh_custom_context_in_dir};
 use app_lib::codegen::dbsp_schema::{
   migrate_dbsp_file_with_backup, parse_dbsp_file, parse_dbsp_str, validate_dbsp_project,
 };
@@ -33,6 +33,7 @@ fn print_usage() {
        dbstudio-cli migrate <project.dbsp> --dry-run --db <live.sqlite>\n\
        dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force] [--quality-report] [--ai-context]\n\
        dbstudio-cli ai-context <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir>\n\
+       dbstudio-cli refresh-context <app-dir>\n\
        dbstudio-cli quality-check <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> [--out <dir>] [--run-analyzers]\n\
        dbstudio-cli benchmark [rows]\n\
        dbstudio-cli benchmark-suite [max_rows]\n\
@@ -289,6 +290,14 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         false,
         false,
       )?;
+      println!("{}", serde_json::to_string_pretty(&report).unwrap());
+      Ok(())
+    }
+    "refresh-context" => {
+      if args.len() < 3 {
+        return Err("Verwendung: dbstudio-cli refresh-context <app-dir>".into());
+      }
+      let report = refresh_custom_context_in_dir(Path::new(&args[2]))?;
       println!("{}", serde_json::to_string_pretty(&report).unwrap());
       Ok(())
     }
