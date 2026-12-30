@@ -10,13 +10,15 @@ permissions:
 
 jobs:
   rust-unit-tests:
-    name: Rust unit tests (independent)
+    name: Rust unit tests & CLI Quality Gate (independent)
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --nocapture
+      - name: Build dbstudio-cli & verify diagnostics
+        run: cargo run --manifest-path src-tauri/Cargo.toml --locked --bin dbstudio-cli -- diagnostics
 
   desktop:
     name: Frontend, Roundtrip, E2E & Tauri Build
@@ -57,6 +59,14 @@ jobs:
         env:
           CLUB_EXPORT: ${{ runner.temp }}/club/standalone
       - run: npm run tauri -- build --no-bundle
+      - name: Generate CycloneDX 1.5 SBOM
+        run: node scripts/generate-sbom.mjs --out sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 14
 
   standalone:
     needs: desktop

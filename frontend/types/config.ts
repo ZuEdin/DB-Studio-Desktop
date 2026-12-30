@@ -24,6 +24,13 @@ export interface CleanCodeConfig {
   preserveLiveDbNames: boolean;
 }
 
+export interface PrivacyConfig {
+  /** Blendet zuletzt geöffnete Projekte auf der Startseite aus (ideal für Mehrbenutzer-PCs & Schulen) */
+  hideRecentProjectsOnStart: boolean;
+  /** Löscht Sitzungs-Verlauf beim Schließen eines Projekts */
+  clearSessionOnClose: boolean;
+}
+
 export interface AppConfig {
   mode: AppMode;
   storage: StorageTarget;
@@ -31,6 +38,7 @@ export interface AppConfig {
   isConfigured: boolean;
   externalTemplateProviders?: ExternalTemplateProvider[];
   cleanCode?: CleanCodeConfig;
+  privacy?: PrivacyConfig;
 }
 
 export interface ConfigStore {

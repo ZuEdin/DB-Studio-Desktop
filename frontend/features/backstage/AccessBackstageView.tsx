@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Project, DbType } from '../../types/index';
 import { useProjectStore } from '../../stores/useProjectStore';
 import { useUIStore } from '../../stores/useUIStore';
+import { useConfigStore } from '../../stores/useConfigStore';
+import { useWorkspaceTabsStore } from '../../stores/useWorkspaceTabsStore';
 import { getAllProjects, requireFullProject, deleteProjectFromStorage, saveProjectToStorage, updateProjectScope } from '../../services/storageService';
 import { isTauriRuntime } from '../../services/tauriIpc';
 import { exitDesktopApp } from '../../services/windowControlService';
@@ -48,6 +50,10 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
 
   const hasActiveProject = Boolean(store.projectId);
+  const hideRecentOnStart = useConfigStore((s) => s.config.privacy?.hideRecentProjectsOnStart ?? false);
+  const workspaceProfile = useWorkspaceTabsStore((s) => s.workspaceProfile);
+  const visibleStartProjects =
+    hideRecentOnStart || workspaceProfile === 'education' ? [] : projects;
 
   // Load all projects from IndexedDB
   const refreshProjects = async () => {
@@ -592,8 +598,8 @@ export const AccessBackstageView: React.FC<AccessBackstageViewProps> = ({
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#2b2b2b]">
         {activeSubTab === 'startseite' && (
           <StartseiteTab
-            projects={projects}
-            pinnedIds={pinnedIds}
+            projects={visibleStartProjects}
+            pinnedIds={hideRecentOnStart || workspaceProfile === 'education' ? [] : pinnedIds}
             onTogglePin={handleTogglePin}
             onOpenNewModal={() => setIsNewModalOpen(true)}
             onOpenProject={handleOpenProject}

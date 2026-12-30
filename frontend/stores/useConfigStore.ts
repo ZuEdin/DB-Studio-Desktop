@@ -26,6 +26,37 @@ export const DEFAULT_CLEAN_CODE_CONFIG = {
   preserveLiveDbNames: true,
 };
 
+export const DEFAULT_PRIVACY_CONFIG = {
+  hideRecentProjectsOnStart: false,
+  clearSessionOnClose: false,
+};
+
+/**
+ * Clears local session history (lastProjectId, pinned projects, lastView_* keys)
+ * without touching any .dbsp project files on disk.
+ */
+export function clearLocalPrivacySession(): number {
+  let removed = 0;
+  try {
+    const keysToRemove: string[] = ['lastProjectId', 'access_pinned_projects'];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('lastView_')) {
+        keysToRemove.push(k);
+      }
+    }
+    for (const key of keysToRemove) {
+      if (localStorage.getItem(key) !== null) {
+        localStorage.removeItem(key);
+        removed += 1;
+      }
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  return removed;
+}
+
 const initialConfig: AppConfig = {
   mode: 'DEMO',
   storage: 'local',
@@ -33,6 +64,7 @@ const initialConfig: AppConfig = {
   isConfigured: false,
   externalTemplateProviders: DEFAULT_TEMPLATE_PROVIDERS,
   cleanCode: DEFAULT_CLEAN_CODE_CONFIG,
+  privacy: DEFAULT_PRIVACY_CONFIG,
 };
 
 export const useConfigStore = create<ConfigStore>()(
@@ -48,6 +80,9 @@ export const useConfigStore = create<ConfigStore>()(
           cleanCode: patch.cleanCode
             ? { ...(state.config.cleanCode || DEFAULT_CLEAN_CODE_CONFIG), ...patch.cleanCode }
             : (state.config.cleanCode || DEFAULT_CLEAN_CODE_CONFIG),
+          privacy: patch.privacy
+            ? { ...(state.config.privacy || DEFAULT_PRIVACY_CONFIG), ...patch.privacy }
+            : (state.config.privacy || DEFAULT_PRIVACY_CONFIG),
         }
       })),
       resetConfig: () => set({ config: initialConfig })

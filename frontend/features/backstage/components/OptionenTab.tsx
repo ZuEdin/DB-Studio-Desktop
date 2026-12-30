@@ -20,6 +20,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useDisclaimerStore } from '../../../stores/useDisclaimerStore';
+import { useConfigStore, clearLocalPrivacySession, DEFAULT_PRIVACY_CONFIG } from '../../../stores/useConfigStore';
+import { useProjectStore } from '../../../stores/useProjectStore';
 import { LanguageSelector } from '../../../components/LanguageSelector';
 import { CleanCodeSettingsPanel } from './CleanCodeSettingsPanel';
 import { OrphanedBackupsPanel } from './OrphanedBackupsPanel';
@@ -73,6 +75,9 @@ export const OptionenTab: React.FC = () => {
   const isGerman = (i18n.language || 'de').toLowerCase().startsWith('de');
   const optionSections = getOptionSections(isGerman);
   const ui = useUIStore();
+  const privacy = useConfigStore((s) => s.config.privacy || DEFAULT_PRIVACY_CONFIG);
+  const updateConfig = useConfigStore((s) => s.updateConfig);
+  const closeProject = useProjectStore((s) => s.closeProject);
   const [activeSection, setActiveSection] = useState<OptionSectionId>('general');
   const {
     status: disclaimerStatus,
@@ -218,6 +223,62 @@ export const OptionenTab: React.FC = () => {
 
               {/* Verwaiste lokale Tabellensicherungen (DSGVO-Aufräumen) */}
               <OrphanedBackupsPanel />
+
+              {/* Mehrbenutzer-Datenschutz & Privat-Reset (A0) */}
+              <div className="p-5 rounded-xl bg-[#333333] border border-[#444444] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck size={16} className="text-sky-400" />
+                    <h3 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
+                      {isGerman ? 'Mehrbenutzer-Datenschutz & Sitzung' : 'Multi-User Privacy & Session'}
+                    </h3>
+                  </div>
+                </div>
+                <label className="flex items-start justify-between gap-3 text-xs cursor-pointer">
+                  <div>
+                    <span className="font-medium text-white">
+                      {isGerman
+                        ? 'Zuletzt geöffnete Projekte auf der Startseite ausblenden'
+                        : 'Hide recently opened projects on the start screen'}
+                    </span>
+                    <p className="text-[11px] text-neutral-400 mt-0.5">
+                      {isGerman
+                        ? 'Verhindert auf geteilten PCs / Schulrechnern, dass der nächste Benutzer sieht, welche .dbsp-Datei zuvor geöffnet war (im Education Mode automatisch aktiv).'
+                        : 'Prevents the next user on shared PCs from seeing which .dbsp file was opened previously (enabled automatically in Education Mode).'}
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={privacy.hideRecentProjectsOnStart}
+                    onChange={(e) =>
+                      updateConfig({
+                        privacy: { ...privacy, hideRecentProjectsOnStart: e.target.checked },
+                      })
+                    }
+                    className="mt-1 h-4 w-4 accent-indigo-500 cursor-pointer shrink-0"
+                  />
+                </label>
+                <div className="pt-1 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearLocalPrivacySession();
+                      closeProject();
+                      ui.addToast(
+                        isGerman
+                          ? 'Sitzung & Verlaufsliste geleert (lokale .dbsp-Dateien bleiben erhalten).'
+                          : 'Session and recent history cleared (local .dbsp files remain intact).',
+                        'info'
+                      );
+                    }}
+                    className="px-3 py-1.5 rounded bg-sky-950/60 hover:bg-sky-900/60 text-sky-200 border border-sky-500/40 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    {isGerman
+                      ? 'Sitzung & Verlaufsliste leeren (Privat-Reset)'
+                      : 'Clear Session & Recent History (Privacy Reset)'}
+                  </button>
+                </div>
+              </div>
 
               {/* Code-Generierung & Haftungsausschluss-Zustimmung */}
               <div className="p-5 rounded-xl bg-[#333333] border border-[#444444] space-y-4">
