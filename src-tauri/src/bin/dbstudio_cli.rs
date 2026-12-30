@@ -1,6 +1,9 @@
 use app_lib::codegen::dbsp_schema::{
   migrate_dbsp_file_with_backup, parse_dbsp_file, parse_dbsp_str, validate_dbsp_project,
 };
+use app_lib::codegen::quality_gate::{
+  evaluate_generated_quality_gate, render_quality_report_markdown,
+};
 use app_lib::codegen::schema_evolution::{
   compute_semantic_diff, detect_sqlite_schema_drift, generate_migration_plan, SqlDialect,
 };
@@ -27,7 +30,8 @@ fn print_usage() {
        dbstudio-cli diff <v1.dbsp> <v2.dbsp>\n\
        dbstudio-cli migrate <v1.dbsp> <v2.dbsp> [--dry-run] [--dialect sqlite|postgres|mysql|mssql] [--allow-destructive] [--out <migration.sql>]\n\
        dbstudio-cli migrate <project.dbsp> --dry-run --db <live.sqlite>\n\
-       dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force]\n\
+       dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force] [--quality-report]\n\
+       dbstudio-cli quality-check <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> [--out <dir>]\n\
        dbstudio-cli benchmark [rows]\n"
   );
 }
@@ -194,6 +198,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         let mut incremental = false;
         let mut dry_run = false;
         let mut force_overwrite = false;
+        let mut emit_quality_report = false;
         let mut i = 3;
         while i < args.len() {
           match args[i].as_str() {
@@ -202,6 +207,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
             "--incremental" => { incremental = true; i += 1; }
             "--dry-run" => { dry_run = true; i += 1; }
             "--force" => { force_overwrite = true; i += 1; }
+            "--quality-report" => { emit_quality_report = true; i += 1; }
             _ => { i += 1; }
           }
         }
@@ -228,7 +234,57 @@ fn run_cli(args: &[String]) -> Result<(), String> {
           force_overwrite,
           false,
         )?;
+        if emit_quality_report {
+          let q_report = evaluate_generated_quality_gate(&project, target, &files);
+          let out_path = Path::new(&out_dir);
+          let _ = fs::write(
+            out_path.join(".dbstudio").join("quality-report.json"),
+            serde_json::to_string_pretty(&q_report).unwrap_or_default(),
+          );
+          let _ = fs::write(
+            out_path.join("QUALITY_REPORT.md"),
+            render_quality_report_markdown(&q_report),
+          );
+        }
         println!("{}", serde_json::to_string_pretty(&report).unwrap());
+        Ok(())
+      }
+    }
+    "quality-check" => {
+      if args.len() < 3 {
+        return Err("Verwendung: dbstudio-cli quality-check <project.dbsp> --stack <...>".into());
+      }
+      let dbsp_path = &args[2];
+      let mut stack = String::from("python-react");
+      let mut out_dir: Option<String> = None;
+      let mut i = 3;
+      while i < args.len() {
+        match args[i].as_str() {
+          "--stack" if i + 1 < args.len() => { stack = args[i + 1].clone(); i += 2; }
+          "--out" if i + 1 < args.len() => { out_dir = Some(args[i + 1].clone()); i += 2; }
+          _ => { i += 1; }
+        }
+      }
+      let project = parse_dbsp_file(Path::new(dbsp_path))?;
+      let target = StackTarget::parse(&stack)?;
+      let files = generate_stack_files(&project, target);
+      let q_report = evaluate_generated_quality_gate(&project, target, &files);
+      if let Some(dir) = out_dir {
+        let p = Path::new(&dir);
+        let _ = fs::create_dir_all(p.join(".dbstudio"));
+        let _ = fs::write(
+          p.join(".dbstudio").join("quality-report.json"),
+          serde_json::to_string_pretty(&q_report).unwrap_or_default(),
+        );
+        let _ = fs::write(
+          p.join("QUALITY_REPORT.md"),
+          render_quality_report_markdown(&q_report),
+        );
+      }
+      println!("{}", serde_json::to_string_pretty(&q_report).unwrap());
+      if q_report.status == "FAIL" {
+        Err("Generated Code Quality Gate fehlgeschlagen.".into())
+      } else {
         Ok(())
       }
     }

@@ -1,9 +1,11 @@
 pub mod dbsp_schema;
+pub mod quality_gate;
 pub mod schema_evolution;
 pub mod templates;
 pub mod writer;
 
 use dbsp_schema::{parse_dbsp_file, parse_dbsp_str, validate_dbsp_project, DbspValidationReport};
+use quality_gate::{evaluate_generated_quality_gate, GeneratedQualityReport};
 use std::path::Path;
 use templates::{generate_stack_files, StackTarget};
 use writer::{
@@ -74,4 +76,15 @@ pub fn codegen_preview_incremental_diff(
   let target = StackTarget::parse(&stack)?;
   let files = generate_stack_files(&project, target);
   preview_project_tree_diff(Path::new(&target_dir), &files)
+}
+
+#[tauri::command(async)]
+pub fn codegen_evaluate_quality_gate(
+  dbsp_path: String,
+  stack: String,
+) -> Result<GeneratedQualityReport, String> {
+  let project = parse_dbsp_file(Path::new(&dbsp_path))?;
+  let target = StackTarget::parse(&stack)?;
+  let files = generate_stack_files(&project, target);
+  Ok(evaluate_generated_quality_gate(&project, target, &files))
 }
