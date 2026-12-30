@@ -1,3 +1,4 @@
+use app_lib::codegen::ai_context::generate_ai_context_files;
 use app_lib::codegen::dbsp_schema::{
   migrate_dbsp_file_with_backup, parse_dbsp_file, parse_dbsp_str, validate_dbsp_project,
 };
@@ -30,7 +31,8 @@ fn print_usage() {
        dbstudio-cli diff <v1.dbsp> <v2.dbsp>\n\
        dbstudio-cli migrate <v1.dbsp> <v2.dbsp> [--dry-run] [--dialect sqlite|postgres|mysql|mssql] [--allow-destructive] [--out <migration.sql>]\n\
        dbstudio-cli migrate <project.dbsp> --dry-run --db <live.sqlite>\n\
-       dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force] [--quality-report]\n\
+       dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force] [--quality-report] [--ai-context]\n\
+       dbstudio-cli ai-context <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir>\n\
        dbstudio-cli quality-check <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> [--out <dir>]\n\
        dbstudio-cli benchmark [rows]\n"
   );
@@ -199,6 +201,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         let mut dry_run = false;
         let mut force_overwrite = false;
         let mut emit_quality_report = false;
+        let mut emit_ai_context = false;
         let mut i = 3;
         while i < args.len() {
           match args[i].as_str() {
@@ -208,6 +211,7 @@ fn run_cli(args: &[String]) -> Result<(), String> {
             "--dry-run" => { dry_run = true; i += 1; }
             "--force" => { force_overwrite = true; i += 1; }
             "--quality-report" => { emit_quality_report = true; i += 1; }
+            "--ai-context" => { emit_ai_context = true; i += 1; }
             _ => { i += 1; }
           }
         }
@@ -218,7 +222,11 @@ fn run_cli(args: &[String]) -> Result<(), String> {
           return Err("Projektvalidierung fehlgeschlagen.".into());
         }
         let target = StackTarget::parse(&stack)?;
-        let files = generate_stack_files(&project, target);
+        let mut files = generate_stack_files(&project, target);
+        if emit_ai_context {
+          let ctx_files = generate_ai_context_files(&project, target, &files);
+          files.extend(ctx_files);
+        }
         if dry_run {
           let preview = preview_project_tree_diff(Path::new(&out_dir), &files)?;
           println!("{}", serde_json::to_string_pretty(&preview).unwrap());
@@ -249,6 +257,38 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         println!("{}", serde_json::to_string_pretty(&report).unwrap());
         Ok(())
       }
+    }
+    "ai-context" => {
+      if args.len() < 3 {
+        return Err("Verwendung: dbstudio-cli ai-context <project.dbsp> --stack <...> --out <dir>".into());
+      }
+      let dbsp_path = &args[2];
+      let mut stack = String::from("python-react");
+      let mut out_dir = String::from("./generated-app");
+      let mut i = 3;
+      while i < args.len() {
+        match args[i].as_str() {
+          "--stack" if i + 1 < args.len() => { stack = args[i + 1].clone(); i += 2; }
+          "--out" if i + 1 < args.len() => { out_dir = args[i + 1].clone(); i += 2; }
+          _ => { i += 1; }
+        }
+      }
+      let project = parse_dbsp_file(Path::new(dbsp_path))?;
+      let target = StackTarget::parse(&stack)?;
+      let app_files = generate_stack_files(&project, target);
+      let ctx_files = generate_ai_context_files(&project, target, &app_files);
+      let snapshot = serde_json::to_value(&project.data).ok();
+      let report = write_project_tree_incremental(
+        Path::new(&out_dir),
+        &ctx_files,
+        target.as_str(),
+        snapshot.as_ref(),
+        true,
+        false,
+        false,
+      )?;
+      println!("{}", serde_json::to_string_pretty(&report).unwrap());
+      Ok(())
     }
     "quality-check" => {
       if args.len() < 3 {

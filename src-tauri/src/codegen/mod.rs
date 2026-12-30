@@ -1,9 +1,11 @@
+pub mod ai_context;
 pub mod dbsp_schema;
 pub mod quality_gate;
 pub mod schema_evolution;
 pub mod templates;
 pub mod writer;
 
+use ai_context::generate_ai_context_files;
 use dbsp_schema::{parse_dbsp_file, parse_dbsp_str, validate_dbsp_project, DbspValidationReport};
 use quality_gate::{evaluate_generated_quality_gate, GeneratedQualityReport};
 use std::path::Path;
@@ -87,4 +89,26 @@ pub fn codegen_evaluate_quality_gate(
   let target = StackTarget::parse(&stack)?;
   let files = generate_stack_files(&project, target);
   Ok(evaluate_generated_quality_gate(&project, target, &files))
+}
+
+#[tauri::command(async)]
+pub fn codegen_generate_ai_context(
+  dbsp_path: String,
+  stack: String,
+  target_dir: String,
+) -> Result<WriteTreeReport, String> {
+  let project = parse_dbsp_file(Path::new(&dbsp_path))?;
+  let target = StackTarget::parse(&stack)?;
+  let app_files = generate_stack_files(&project, target);
+  let ctx_files = generate_ai_context_files(&project, target, &app_files);
+  let snapshot = serde_json::to_value(&project.data).ok();
+  write_project_tree_incremental(
+    Path::new(&target_dir),
+    &ctx_files,
+    target.as_str(),
+    snapshot.as_ref(),
+    true,
+    false,
+    false,
+  )
 }
