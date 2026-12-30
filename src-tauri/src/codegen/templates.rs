@@ -139,7 +139,9 @@ fn to_pascal(input: &str) -> String {
 fn sql_type(field: &DbspField) -> &'static str {
   match field.field_type.to_uppercase().as_str() {
     "INTEGER" | "INT" | "BIGINT" | "SMALLINT" | "TINYINT" => "INTEGER",
-    "DECIMAL" | "DOUBLE" | "FLOAT" | "NUMERIC" | "CURRENCY" | "REAL" => "REAL",
+    // Commercial fixed-point types use NUMERIC instead of binary IEEE-754 REAL to avoid rounding drift
+    "DECIMAL" | "NUMERIC" | "CURRENCY" | "MONEY" | "SMALLMONEY" => "NUMERIC",
+    "DOUBLE" | "FLOAT" | "REAL" => "REAL",
     "BOOLEAN" | "BOOL" => "INTEGER",
     _ => "TEXT",
   }
@@ -288,7 +290,7 @@ fn generate_dotnet(project: &DbspProject, files: &mut Vec<GeneratedFileEntry>) {
         let fp = to_pascal(&f.name);
         let cs_type = match sql_type(f) {
           "INTEGER" => "long",
-          "REAL" => "decimal",
+          "NUMERIC" | "REAL" => "decimal",
           _ => "string?",
         };
         format!("    public {cs_type} {fp} {{ get; set; }}\n")

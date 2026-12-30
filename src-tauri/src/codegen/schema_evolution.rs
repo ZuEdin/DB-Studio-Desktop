@@ -3,7 +3,7 @@ use super::templates::to_clean_snake;
 use rusqlite::Connection;
 use serde::Serialize;
 use serde_json::Value;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -149,7 +149,9 @@ fn map_sql_type(field: &DbspField, dialect: SqlDialect) -> String {
   match dialect {
     SqlDialect::Sqlite => match upper.as_str() {
       "INTEGER" | "INT" | "BIGINT" | "SMALLINT" | "TINYINT" | "BOOLEAN" | "BOOL" => "INTEGER".into(),
-      "DECIMAL" | "DOUBLE" | "FLOAT" | "NUMERIC" | "CURRENCY" | "REAL" => "REAL".into(),
+      // Commercial fixed-point types use NUMERIC instead of binary IEEE-754 REAL to avoid rounding drift
+      "DECIMAL" | "NUMERIC" | "CURRENCY" | "MONEY" | "SMALLMONEY" => "NUMERIC".into(),
+      "DOUBLE" | "FLOAT" | "REAL" => "REAL".into(),
       "BLOB" | "BINARY" | "VARBINARY" => "BLOB".into(),
       _ => "TEXT".into(),
     },
@@ -227,14 +229,30 @@ fn field_lookup_key(f: &DbspField) -> String {
   }
 }
 
+fn change_sort_key(change: &SchemaChange) -> (u8, String, String) {
+  match change {
+    SchemaChange::DropRelationship { to_table, relationship_id, .. } => (0, to_table.clone(), relationship_id.clone()),
+    SchemaChange::DropIndex { table_name, column_name, .. } => (1, table_name.clone(), column_name.clone()),
+    SchemaChange::CreateTable { table_name, table_id, .. } => (2, table_name.clone(), table_id.clone()),
+    SchemaChange::RenameTable { old_name, new_name, .. } => (3, old_name.clone(), new_name.clone()),
+    SchemaChange::AddColumn { table_name, column_name, .. } => (4, table_name.clone(), column_name.clone()),
+    SchemaChange::RenameColumn { table_name, old_name, .. } => (5, table_name.clone(), old_name.clone()),
+    SchemaChange::AlterColumnType { table_name, column_name, .. } => (6, table_name.clone(), column_name.clone()),
+    SchemaChange::AddIndex { table_name, column_name, .. } => (7, table_name.clone(), column_name.clone()),
+    SchemaChange::AddRelationship { to_table, to_field, .. } => (8, to_table.clone(), to_field.clone()),
+    SchemaChange::DropColumn { table_name, column_name, .. } => (9, table_name.clone(), column_name.clone()),
+    SchemaChange::DropTable { table_name, table_id } => (10, table_name.clone(), table_id.clone()),
+  }
+}
+
 pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSchemaDiff {
   let mut changes: Vec<SchemaChange> = Vec::new();
   let mut warnings: Vec<String> = Vec::new();
   let mut destructive_count = 0usize;
 
-  let v1_tables: HashMap<String, &DbspTable> =
+  let v1_tables: BTreeMap<String, &DbspTable> =
     v1.data.tables.iter().map(|t| (table_lookup_key(t), t)).collect();
-  let v2_tables: HashMap<String, &DbspTable> =
+  let v2_tables: BTreeMap<String, &DbspTable> =
     v2.data.tables.iter().map(|t| (table_lookup_key(t), t)).collect();
 
   // 1. Removed tables
@@ -273,9 +291,9 @@ pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSche
           });
         }
 
-        let f1_map: HashMap<String, &DbspField> =
+        let f1_map: BTreeMap<String, &DbspField> =
           t1.fields.iter().map(|f| (field_lookup_key(f), f)).collect();
-        let f2_map: HashMap<String, &DbspField> =
+        let f2_map: BTreeMap<String, &DbspField> =
           t2.fields.iter().map(|f| (field_lookup_key(f), f)).collect();
 
         for (fkey, f1) in &f1_map {
@@ -393,8 +411,8 @@ pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSche
     })
     .collect();
 
-  let r1_ids: HashSet<&str> = v1.data.relationships.iter().map(|r| r.id.as_str()).collect();
-  let r2_ids: HashSet<&str> = v2.data.relationships.iter().map(|r| r.id.as_str()).collect();
+  let r1_ids: BTreeSet<&str> = v1.data.relationships.iter().map(|r| r.id.as_str()).collect();
+  let r2_ids: BTreeSet<&str> = v2.data.relationships.iter().map(|r| r.id.as_str()).collect();
 
   for r1 in &v1.data.relationships {
     if !r2_ids.contains(r1.id.as_str()) {
@@ -441,6 +459,10 @@ pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSche
       });
     }
   }
+
+  // Guarantee 100% deterministic, dependency-ordered output across runs
+  changes.sort_by_key(change_sort_key);
+  warnings.sort();
 
   let warning_count = warnings.len();
   let summary = format!(
@@ -996,5 +1018,68 @@ mod tests {
     assert!(!drift.in_sync);
     assert!(drift.items.iter().any(|i| i.kind == "missing_column" && i.column_name.as_deref() == Some("email")));
     assert!(drift.items.iter().any(|i| i.kind == "extra_column" && i.column_name.as_deref() == Some("legacy_code")));
+  }
+
+  #[test]
+  fn migration_plan_is_100_percent_deterministic_and_uses_numeric_for_sqlite_currency() {
+    let v1 = parse_dbsp_str(r#"{
+      "formatVersion": "2.0",
+      "id": "p_det",
+      "name": "DetShop",
+      "data": {
+        "tables": [
+          { "id": "t_a", "name": "Kunden", "fields": [{ "id": "f1", "name": "id", "type": "INTEGER", "isPrimaryKey": true }] },
+          { "id": "t_b", "name": "Alt", "fields": [{ "id": "f2", "name": "id", "type": "INTEGER", "isPrimaryKey": true }] }
+        ]
+      }
+    }"#).unwrap();
+
+    let v2 = parse_dbsp_str(r#"{
+      "formatVersion": "2.0",
+      "id": "p_det",
+      "name": "DetShop",
+      "data": {
+        "tables": [
+          {
+            "id": "t_a",
+            "name": "Kunden",
+            "fields": [
+              { "id": "f1", "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+              { "id": "f3", "name": "guthaben_eur", "type": "CURRENCY" },
+              { "id": "f4", "name": "rabatt_pct", "type": "DECIMAL" }
+            ]
+          },
+          {
+            "id": "t_c",
+            "name": "Bestellungen",
+            "fields": [
+              { "id": "f5", "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+              { "id": "f6", "name": "kunde_id", "type": "INTEGER", "isIndexed": true },
+              { "id": "f7", "name": "betrag", "type": "CURRENCY" }
+            ]
+          }
+        ],
+        "relationships": [
+          { "id": "r1", "fromTableId": "t_a", "fromFieldId": "f1", "toTableId": "t_c", "toFieldId": "f6", "type": "1:N" }
+        ]
+      }
+    }"#).unwrap();
+
+    let baseline_diff = compute_semantic_diff(&v1, &v2);
+    let baseline_plan = generate_migration_plan(&v2, &baseline_diff, SqlDialect::Sqlite, false, true);
+
+    // B3: SQLite CURRENCY & DECIMAL must map to NUMERIC, never binary REAL
+    assert!(baseline_plan.up_sql.contains("\"guthaben_eur\" NUMERIC"));
+    assert!(baseline_plan.up_sql.contains("\"rabatt_pct\" NUMERIC"));
+    assert!(baseline_plan.up_sql.contains("\"betrag\" NUMERIC"));
+    assert!(!baseline_plan.up_sql.contains("REAL"));
+
+    // B4: 50 consecutive runs must produce byte-identical up_sql & down_sql
+    for _ in 0..50 {
+      let d = compute_semantic_diff(&v1, &v2);
+      let p = generate_migration_plan(&v2, &d, SqlDialect::Sqlite, false, true);
+      assert_eq!(p.up_sql, baseline_plan.up_sql);
+      assert_eq!(p.down_sql, baseline_plan.down_sql);
+    }
   }
 }
