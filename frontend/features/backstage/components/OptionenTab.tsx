@@ -28,6 +28,7 @@ import { OrphanedBackupsPanel } from './OrphanedBackupsPanel';
 import { SharedRuntimesPanel } from './SharedRuntimesPanel';
 import { SystemHealthPanel } from './SystemHealthPanel';
 import { AddInsManagerPanel } from './AddInsManagerPanel';
+import { McpSettingsPanel } from './McpSettingsPanel';
 
 type OptionSectionId = 'general' | 'clean_code' | 'plugins' | 'system_updates';
 
@@ -403,7 +404,12 @@ export const OptionenTab: React.FC = () => {
 
           {activeSection === 'clean_code' && <CleanCodeSettingsPanel />}
 
-          {activeSection === 'plugins' && <AddInsManagerPanel />}
+          {activeSection === 'plugins' && (
+            <>
+              <AddInsManagerPanel />
+              <McpSettingsPanel />
+            </>
+          )}
 
           {activeSection === 'system_updates' && (
             <>

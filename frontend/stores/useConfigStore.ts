@@ -31,6 +31,13 @@ export const DEFAULT_PRIVACY_CONFIG = {
   clearSessionOnClose: false,
 };
 
+export const DEFAULT_MCP_CONFIG = {
+  allowedRoots: '',
+  readOnly: true,
+  timeoutMs: 60000,
+  cliPath: '',
+};
+
 /**
  * Clears local session history (lastProjectId, pinned projects, lastView_* keys)
  * without touching any .dbsp project files on disk.
@@ -65,6 +72,7 @@ const initialConfig: AppConfig = {
   externalTemplateProviders: DEFAULT_TEMPLATE_PROVIDERS,
   cleanCode: DEFAULT_CLEAN_CODE_CONFIG,
   privacy: DEFAULT_PRIVACY_CONFIG,
+  mcp: DEFAULT_MCP_CONFIG,
 };
 
 export const useConfigStore = create<ConfigStore>()(
@@ -83,6 +91,9 @@ export const useConfigStore = create<ConfigStore>()(
           privacy: patch.privacy
             ? { ...(state.config.privacy || DEFAULT_PRIVACY_CONFIG), ...patch.privacy }
             : (state.config.privacy || DEFAULT_PRIVACY_CONFIG),
+          mcp: patch.mcp
+            ? { ...(state.config.mcp || DEFAULT_MCP_CONFIG), ...patch.mcp }
+            : (state.config.mcp || DEFAULT_MCP_CONFIG),
         }
       })),
       resetConfig: () => set({ config: initialConfig })

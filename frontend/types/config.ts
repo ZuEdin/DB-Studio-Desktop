@@ -31,6 +31,17 @@ export interface PrivacyConfig {
   clearSessionOnClose: boolean;
 }
 
+export interface McpConfig {
+  /** Freigegebene Workspace-Verzeichnisse (kommagetrennt) für DBSTUDIO_MCP_ALLOWED_ROOTS */
+  allowedRoots: string;
+  /** Read-Only-Modus blockiert schreibende Agenten-Befehle (DBSTUDIO_MCP_READ_ONLY=true) */
+  readOnly: boolean;
+  /** CLI-Ausführungslimit in Millisekunden (DBSTUDIO_MCP_TIMEOUT_MS) */
+  timeoutMs: number;
+  /** Optionaler expliziter Pfad zur dbstudio-cli-Binary (leer = Auto-Erkennung) */
+  cliPath: string;
+}
+
 export interface AppConfig {
   mode: AppMode;
   storage: StorageTarget;
@@ -39,6 +50,7 @@ export interface AppConfig {
   externalTemplateProviders?: ExternalTemplateProvider[];
   cleanCode?: CleanCodeConfig;
   privacy?: PrivacyConfig;
+  mcp?: McpConfig;
 }
 
 export interface ConfigStore {
