@@ -34,7 +34,11 @@ export default defineConfig({
         manualChunks(id) {
           if (id === '\0virtual:offline-assets') return 'offline-assets';
           const norm = id.replace(/\\/g, '/');
-          if (norm.includes('/frontend/locales/')) return 'app-locales';
+          if (norm.includes('/frontend/locales/generated/')) {
+            const match = norm.match(/\/frontend\/locales\/generated\/([^/]+)\.(?:ts|js)$/);
+            if (match) return `locale-${match[1]}`;
+          }
+          if (norm.includes('/frontend/locales/')) return 'app-locales-core';
           if (norm.includes('/frontend/utils/generators/')) return 'code-generators';
           if (norm.includes('/frontend/utils/backendGenerators.ts')) return 'code-generators';
           if (!norm.includes('node_modules')) return undefined;

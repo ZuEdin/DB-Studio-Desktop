@@ -34,7 +34,9 @@ fn print_usage() {
        dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir> [--incremental] [--dry-run] [--force] [--quality-report] [--ai-context]\n\
        dbstudio-cli ai-context <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir>\n\
        dbstudio-cli quality-check <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> [--out <dir>]\n\
-       dbstudio-cli benchmark [rows]\n"
+       dbstudio-cli benchmark [rows]\n\
+       dbstudio-cli benchmark-suite [max_rows]\n\
+       dbstudio-cli diagnostics [--out <diagnostics.json>]\n"
   );
 }
 
@@ -331,6 +333,87 @@ fn run_cli(args: &[String]) -> Result<(), String> {
     "benchmark" => {
       let rows = args.get(2).and_then(|s| s.parse::<usize>().ok()).unwrap_or(10_000);
       run_benchmark(rows)
+    }
+    "benchmark-suite" => {
+      let max_rows = args.get(2).and_then(|s| s.parse::<usize>().ok()).unwrap_or(100_000);
+      let all_tiers = [1_000usize, 10_000, 100_000, 1_000_000];
+      let tiers: Vec<usize> = all_tiers.into_iter().filter(|&n| n <= max_rows).collect();
+      let mut results = Vec::new();
+      for rows in tiers {
+        let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let fields = vec![
+          MockFieldSpec { name: "id".into(), field_type: "INTEGER".into(), length: None, is_auto_increment: Some(true), renderer_type: None },
+          MockFieldSpec { name: "vorname".into(), field_type: "VARCHAR".into(), length: Some(60), is_auto_increment: Some(false), renderer_type: None },
+          MockFieldSpec { name: "nachname".into(), field_type: "VARCHAR".into(), length: Some(60), is_auto_increment: Some(false), renderer_type: None },
+          MockFieldSpec { name: "bezahlt_eur".into(), field_type: "CURRENCY".into(), length: None, is_auto_increment: Some(false), renderer_type: None },
+          MockFieldSpec { name: "status".into(), field_type: "VARCHAR".into(), length: Some(30), is_auto_increment: Some(false), renderer_type: None },
+        ];
+        let seeded = seed_mock_rows_in_dir(dir.path(), "suite", "mitglieder", &fields, rows, "de", Some(2026))?;
+        let t_sql = Instant::now();
+        let sql_res = execute_project_sql_in_dir(
+          dir.path(),
+          "suite",
+          "SELECT status, COUNT(*) AS cnt, ROUND(SUM(bezahlt_eur), 2) AS total FROM \"mitglieder\" GROUP BY status ORDER BY cnt DESC",
+          Some(100),
+        )?;
+        let sql_ms = t_sql.elapsed().as_millis();
+        let t_csv = Instant::now();
+        let csv_path = dir.path().join("tier.csv");
+        stream_export_project_csv_in_dir(dir.path(), "suite", "mitglieder", csv_path.to_str().unwrap(), Some(";".into()))?;
+        let csv_ms = t_csv.elapsed().as_millis();
+        let rows_per_sec = if seeded.duration_ms > 0 {
+          (rows as u128 * 1000) / seeded.duration_ms
+        } else {
+          rows as u128 * 1000
+        };
+        results.push(serde_json::json!({
+          "rows": rows,
+          "seedMs": seeded.duration_ms,
+          "seedRowsPerSec": rows_per_sec,
+          "cteGroupByMs": sql_ms,
+          "groups": sql_res.rows.len(),
+          "csvStreamMs": csv_ms
+        }));
+      }
+      println!("{}", serde_json::to_string_pretty(&serde_json::json!({
+        "maxRowsRequested": max_rows,
+        "tiers": results
+      })).unwrap());
+      Ok(())
+    }
+    "diagnostics" => {
+      let mut out_file: Option<String> = None;
+      let mut i = 2;
+      while i + 1 < args.len() {
+        if args[i] == "--out" {
+          out_file = Some(args[i + 1].clone());
+          i += 2;
+        } else {
+          i += 1;
+        }
+      }
+      let diag = serde_json::json!({
+        "tool": "dbstudio-cli",
+        "version": "2.6.0",
+        "dbspFormatVersion": "2.0",
+        "os": std::env::consts::OS,
+        "arch": std::env::consts::ARCH,
+        "supportedStacks": ["python-react", "laravel-react", "dotnet-react", "node-angular", "node-vue"],
+        "supportedDialects": ["sqlite", "postgres", "mysql", "mssql"],
+        "errorCodeCatalog": {
+          "E_DBSP_PARSE": "Malformed .dbsp JSON",
+          "E_DBSP_CHECKSUM": "SHA-256 checksum mismatch (possible file corruption)",
+          "E_MIGRATE_DESTRUCTIVE": "Destructive drop blocked without --allow-destructive",
+          "E_SCHEMA_DRIFT": "Live database schema differs from .dbsp model",
+          "E_QUALITY_GATE": "Generated Code Quality Gate below threshold"
+        }
+      });
+      let json_str = serde_json::to_string_pretty(&diag).unwrap();
+      if let Some(p) = out_file {
+        fs::write(&p, &json_str).map_err(|e| format!("Konnte Diagnosepaket nicht schreiben ({p}): {e}"))?;
+      }
+      println!("{json_str}");
+      Ok(())
     }
     _ => {
       print_usage();

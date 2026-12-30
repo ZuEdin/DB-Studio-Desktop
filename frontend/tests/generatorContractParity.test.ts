@@ -84,9 +84,7 @@ const cleanupDeleteQuery: DeleteQuery = {
   type: 'DELETE',
   name: 'NullBestellungenLoeschen',
   targetTableId: 't_bestellungen',
-  targetTableName: 'bestellungen',
-  criteria: [{ fieldName: 'betrag_eur', operator: '=', value: '0' }],
-  allowAllRows: false,
+  criteria: [{ id: 'c_del_1', fieldId: 'f_betrag', operator: '=', value: '0' }],
 };
 
 const baseConfig: BackendConfig = {
