@@ -1,7 +1,15 @@
 import { create } from 'zustand';
 import { ViewType } from '../types/index';
 
-export type WorkspaceProfile = 'all' | 'standard' | 'construction' | 'fullstack';
+export type WorkspaceProfile =
+  | 'all'
+  | 'beginner'
+  | 'education'
+  | 'developer'
+  | 'architect'
+  | 'standard'
+  | 'construction'
+  | 'fullstack';
 
 export type WorkspaceTabKind =
   | 'table'
@@ -30,7 +38,16 @@ const PROFILE_STORAGE_KEY = 'dbstudio-workspace-profile';
 const loadInitialProfile = (): WorkspaceProfile => {
   try {
     const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
-    if (saved === 'all' || saved === 'standard' || saved === 'construction' || saved === 'fullstack') {
+    if (
+      saved === 'all' ||
+      saved === 'beginner' ||
+      saved === 'education' ||
+      saved === 'developer' ||
+      saved === 'architect' ||
+      saved === 'standard' ||
+      saved === 'construction' ||
+      saved === 'fullstack'
+    ) {
       return saved;
     }
   } catch {
@@ -104,9 +121,15 @@ export const isRibbonTabVisibleInProfile = (
   tabId: string,
   profile: WorkspaceProfile
 ): boolean => {
-  if (profile === 'all' || profile === 'fullstack') return true;
+  if (profile === 'all' || profile === 'architect' || profile === 'fullstack') return true;
+  if (profile === 'beginner' || profile === 'education') {
+    return ['file', 'home', 'create', 'external'].includes(tabId);
+  }
   if (profile === 'standard') {
     return ['file', 'home', 'create', 'external', 'projekte'].includes(tabId);
+  }
+  if (profile === 'developer') {
+    return ['file', 'home', 'create', 'external', 'projekte', 'deploy'].includes(tabId);
   }
   if (profile === 'construction') {
     return ['file', 'home', 'create', 'external', 'projekte', 'security'].includes(tabId);

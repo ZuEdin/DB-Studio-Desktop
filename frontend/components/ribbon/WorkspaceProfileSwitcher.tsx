@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sliders, Check, ChevronDown, Database, HardHat, Code2, Layers } from 'lucide-react';
+import { Sliders, Check, ChevronDown, Database, HardHat, Code2, Layers, GraduationCap, Compass, Cpu } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { WorkspaceProfile, useWorkspaceTabsStore } from '../../stores/useWorkspaceTabsStore';
 import { useUIStore } from '../../stores/useUIStore';
@@ -17,6 +17,46 @@ interface ProfileOption {
 }
 
 const PROFILE_OPTIONS: ProfileOption[] = [
+  {
+    id: 'beginner',
+    shortKey: 'profiles.beginner_short',
+    shortFallback: 'Beginner',
+    labelKey: 'profiles.beginner',
+    labelFallback: 'Beginner (Einstieg)',
+    descKey: 'profiles.beginner_desc',
+    descFallback: 'Tabellen, Abfragen, Formulare, Berichte & Vorlagen',
+    icon: Compass
+  },
+  {
+    id: 'education',
+    shortKey: 'profiles.education_short',
+    shortFallback: 'Schule & Lehre',
+    labelKey: 'profiles.education',
+    labelFallback: 'Education Mode (Schule & Ausbildung)',
+    descKey: 'profiles.education_desc',
+    descFallback: 'Blendet Docker/FTP/AD/GAEB aus – Fokus auf SQL & Modellierung',
+    icon: GraduationCap
+  },
+  {
+    id: 'developer',
+    shortKey: 'profiles.developer_short',
+    shortFallback: 'Developer',
+    labelKey: 'profiles.developer',
+    labelFallback: 'Developer (SQL, APIs & Generatoren)',
+    descKey: 'profiles.developer_desc',
+    descFallback: 'SQL, Code-Generatoren, Git, Deployment & Debugging',
+    icon: Code2
+  },
+  {
+    id: 'architect',
+    shortKey: 'profiles.architect_short',
+    shortFallback: 'Architect',
+    labelKey: 'profiles.architect',
+    labelFallback: 'Architect (Alle Tools & Governance)',
+    descKey: 'profiles.architect_desc',
+    descFallback: 'Migrationen, Verträge, Security, CLI, Plugins & Benchmarks',
+    icon: Cpu
+  },
   {
     id: 'standard',
     shortKey: 'profiles.standard_short',
@@ -38,16 +78,6 @@ const PROFILE_OPTIONS: ProfileOption[] = [
     icon: HardHat
   },
   {
-    id: 'fullstack',
-    shortKey: 'profiles.fullstack_short',
-    shortFallback: 'Full-Stack',
-    labelKey: 'profiles.fullstack',
-    labelFallback: 'Agentur & Full-Stack (CMS/Code-Gen)',
-    descKey: 'profiles.fullstack_desc',
-    descFallback: 'Inkl. Pages/SDUI, API-Routing & App-Generator',
-    icon: Code2
-  },
-  {
     id: 'all',
     shortKey: 'profiles.all_short',
     shortFallback: 'Alle Tools',
@@ -66,7 +96,7 @@ export const WorkspaceProfileSwitcher: React.FC = () => {
   const setWorkspaceProfile = useWorkspaceTabsStore((s) => s.setWorkspaceProfile);
   const addToast = useUIStore((s) => s.addToast);
 
-  const current = PROFILE_OPTIONS.find((p) => p.id === workspaceProfile) || PROFILE_OPTIONS[3];
+  const current = PROFILE_OPTIONS.find((p) => p.id === workspaceProfile) || PROFILE_OPTIONS[PROFILE_OPTIONS.length - 1];
   const CurrentIcon = current.icon;
 
   const handleSelect = (opt: ProfileOption) => {
