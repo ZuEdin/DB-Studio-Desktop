@@ -8,7 +8,9 @@ pub mod writer;
 
 use ai_context::generate_ai_context_files;
 use dbsp_schema::{parse_dbsp_file, parse_dbsp_str, validate_dbsp_project, DbspValidationReport};
-use quality_gate::{evaluate_generated_quality_gate, GeneratedQualityReport};
+use quality_gate::{
+  evaluate_generated_quality_gate, render_quality_report_markdown, GeneratedQualityReport,
+};
 use std::path::Path;
 use templates::{generate_stack_files, StackTarget};
 use writer::{
@@ -109,6 +111,86 @@ pub fn codegen_generate_ai_context(
     target.as_str(),
     snapshot.as_ref(),
     true,
+    false,
+    false,
+  )
+}
+
+fn assemble_project_files(
+  project: &dbsp_schema::DbspProject,
+  target: StackTarget,
+  include_ai_context: bool,
+  include_quality_report: bool,
+) -> Vec<GeneratedFileEntry> {
+  let mut files = generate_stack_files(project, target);
+  if include_ai_context {
+    let ctx_files = generate_ai_context_files(project, target, &files);
+    files.extend(ctx_files);
+  }
+  if include_quality_report {
+    let report = evaluate_generated_quality_gate(project, target, &files);
+    files.push(GeneratedFileEntry::generated(
+      "QUALITY_REPORT.md",
+      render_quality_report_markdown(&report),
+    ));
+  }
+  files
+}
+
+#[tauri::command(async)]
+pub fn codegen_evaluate_quality_gate_json(
+  project_json: String,
+  stack: String,
+) -> Result<GeneratedQualityReport, String> {
+  let project = parse_dbsp_str(&project_json)?;
+  let target = StackTarget::parse(&stack)?;
+  let files = generate_stack_files(&project, target);
+  Ok(evaluate_generated_quality_gate(&project, target, &files))
+}
+
+#[tauri::command(async)]
+pub fn codegen_preview_incremental_diff_json(
+  project_json: String,
+  stack: String,
+  target_dir: String,
+  include_ai_context: Option<bool>,
+  include_quality_report: Option<bool>,
+) -> Result<IncrementalDiffPreview, String> {
+  let project = parse_dbsp_str(&project_json)?;
+  let target = StackTarget::parse(&stack)?;
+  let files = assemble_project_files(
+    &project,
+    target,
+    include_ai_context.unwrap_or(false),
+    include_quality_report.unwrap_or(false),
+  );
+  preview_project_tree_diff(Path::new(&target_dir), &files)
+}
+
+#[tauri::command(async)]
+pub fn codegen_generate_from_json(
+  project_json: String,
+  stack: String,
+  target_dir: String,
+  include_ai_context: Option<bool>,
+  include_quality_report: Option<bool>,
+  incremental: Option<bool>,
+) -> Result<WriteTreeReport, String> {
+  let project = parse_dbsp_str(&project_json)?;
+  let target = StackTarget::parse(&stack)?;
+  let files = assemble_project_files(
+    &project,
+    target,
+    include_ai_context.unwrap_or(false),
+    include_quality_report.unwrap_or(false),
+  );
+  let snapshot = serde_json::to_value(&project.data).ok();
+  write_project_tree_incremental(
+    Path::new(&target_dir),
+    &files,
+    target.as_str(),
+    snapshot.as_ref(),
+    incremental.unwrap_or(true),
     false,
     false,
   )

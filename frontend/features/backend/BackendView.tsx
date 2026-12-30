@@ -3,7 +3,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table, BackendConfig, VirtualFile, Relationship, Query, Form, Report, IntegrationsConfig, EnvironmentConfig, DbType, WhitelabelConfig, MultiTenancyConfig, LicensingConfig, CustomPage } from '../../types/index';
 import { OfflineCodeEditor } from './components/OfflineCodeEditor';
-import { FileCode, Download, Wand2, Folder, FolderOpen, ChevronRight, ChevronDown, RefreshCw, UploadCloud, GitBranch, CloudLightning, Globe, GitCommit, Briefcase, AlertCircle } from 'lucide-react';
+import { FileCode, Download, Wand2, Folder, FolderOpen, ChevronRight, ChevronDown, RefreshCw, UploadCloud, GitBranch, CloudLightning, Globe, GitCommit, Briefcase, AlertCircle, ShieldCheck } from 'lucide-react';
+import { CodegenQualityPanel } from './components/CodegenQualityPanel';
 import { generateBackendCode } from '../../utils/backendGenerators';
 import { generateDeploymentScripts } from '../../utils/generators/deploymentGenerator';
 import { sanitizeProjectName } from '../../utils/nameUtils';
@@ -151,7 +152,8 @@ const FileTreeItem: React.FC<{
 };
 
 export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships, queries, forms = [], reports = [], pages = [], exportTrigger, generateTrigger, config, showMessage, onOpenDeployment }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isGerman = (i18n.language || 'de').toLowerCase().startsWith('de');
   const [generatedFiles, setGeneratedFiles] = useState<VirtualFile[]>([]);
   const [selectedFile, setSelectedFile] = useState<VirtualFile | null>(null);
   const [aiPrompt, setAiPrompt] = useState('');
@@ -160,8 +162,9 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
   
   const { customComponents = [] } = useProjectStore();
   
-  // Modals (Local only for Git Push, others are global via Ribbon)
+  // Modals (Local only for Git Push & Quality Gate, others are global via Ribbon)
   const [showGitModal, setShowGitModal] = useState(false);
+  const [showQualityPanel, setShowQualityPanel] = useState(false);
   
   const [localConfig, setLocalConfig] = useState(config);
   const lastExportTriggerRef = useRef<number>(exportTrigger);
@@ -371,6 +374,14 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
         
         {/* Operations Section */}
         <div className="p-3 border-t border-slate-200 bg-slate-100 space-y-2">
+            <button
+                type="button"
+                onClick={() => setShowQualityPanel(true)}
+                className="w-full flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded shadow text-xs font-bold transition-colors cursor-pointer"
+            >
+                <ShieldCheck size={14} /> {isGerman ? 'Quality-Gate & Diff' : 'Quality Gate & Diff'}
+            </button>
+
             <button 
                 onClick={handleExportZip}
                 className="w-full flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded shadow text-xs font-bold transition-colors cursor-pointer"
@@ -462,6 +473,19 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
             files={generatedFiles} 
             onClose={() => setShowGitModal(false)}
             onSuccess={() => showMessage(t('backend.backendView.gitPushSuccessTitle'), t('backend.backendView.gitPushSuccessMsg'), 'success')}
+          />
+      )}
+
+      {showQualityPanel && (
+          <CodegenQualityPanel
+            projectName={localConfig.projectName || 'Projekt'}
+            tables={tables}
+            relationships={relationships}
+            queries={queries}
+            config={localConfig}
+            generatedFiles={generatedFiles}
+            onClose={() => setShowQualityPanel(false)}
+            showMessage={showMessage}
           />
       )}
     </div>
