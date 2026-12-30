@@ -1,12 +1,45 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn unix_timestamp_secs() -> u64 {
+  SystemTime::now()
+    .duration_since(UNIX_EPOCH)
+    .map(|d| d.as_secs())
+    .unwrap_or(0)
+}
+
+pub const CURRENT_DBSP_FORMAT_VERSION: &str = "2.0";
+pub const CURRENT_GENERATOR_VERSION: &str = "2.6.0";
+pub const CURRENT_TEMPLATE_VERSION: &str = "2.6.0";
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DbspMigrationEntry {
+  pub from_version: String,
+  pub to_version: String,
+  pub migrated_at: String,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub backup_path: Option<String>,
+}
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DbspProject {
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub format_version: Option<String>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub generator_version: Option<String>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub template_version: Option<String>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub checksum_sha256: Option<String>,
+  #[serde(default, skip_serializing_if = "Vec::is_empty")]
+  pub migration_history: Vec<DbspMigrationEntry>,
   pub id: String,
   pub name: String,
   pub last_modified: Option<f64>,
@@ -39,6 +72,8 @@ pub struct DbspProjectData {
 pub struct DbspTable {
   pub id: String,
   pub name: String,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub caption: Option<String>,
   #[serde(default)]
   pub fields: Vec<DbspField>,
   #[serde(default)]
@@ -50,11 +85,19 @@ pub struct DbspTable {
 pub struct DbspField {
   pub id: String,
   pub name: String,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub caption: Option<String>,
   #[serde(rename = "type")]
   pub field_type: String,
   pub is_primary_key: Option<bool>,
   pub is_auto_increment: Option<bool>,
   pub allow_null: Option<bool>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub default_value: Option<Value>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub is_unique: Option<bool>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub is_indexed: Option<bool>,
   pub length: Option<u32>,
   pub precision: Option<u32>,
   pub scale: Option<u32>,
@@ -110,6 +153,8 @@ pub struct DbspValidationIssue {
 #[serde(rename_all = "camelCase")]
 pub struct DbspValidationReport {
   pub valid: bool,
+  pub format_version: String,
+  pub checksum_status: String, // "verified" | "missing" | "mismatch"
   pub project_id: String,
   pub project_name: String,
   pub table_count: usize,
@@ -118,6 +163,125 @@ pub struct DbspValidationReport {
   pub form_count: usize,
   pub report_count: usize,
   pub issues: Vec<DbspValidationIssue>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DbspFormatMigrationReport {
+  pub upgraded: bool,
+  pub from_version: String,
+  pub to_version: String,
+  pub backup_path: Option<String>,
+  pub checksum_sha256: String,
+  pub assigned_missing_ids: usize,
+}
+
+pub fn compute_data_checksum(data: &DbspProjectData) -> String {
+  let bytes = serde_json::to_vec(data).unwrap_or_default();
+  let mut hasher = Sha256::new();
+  hasher.update(&bytes);
+  format!("{:x}", hasher.finalize())
+}
+
+pub fn effective_format_version(project: &DbspProject) -> String {
+  project
+    .format_version
+    .as_deref()
+    .map(str::trim)
+    .filter(|v| !v.is_empty())
+    .unwrap_or("1.0")
+    .to_string()
+}
+
+/// Upgrades a .dbsp project to CURRENT_DBSP_FORMAT_VERSION (2.0), ensures stable internal IDs,
+/// stamps generator/template versions, recalculates checksumSha256 and records migrationHistory.
+pub fn migrate_dbsp_project(
+  project: &DbspProject,
+  backup_path: Option<String>,
+) -> (DbspProject, DbspFormatMigrationReport) {
+  let from_version = effective_format_version(project);
+  let mut next = project.clone();
+  let mut assigned_missing_ids = 0usize;
+
+  for (t_idx, table) in next.data.tables.iter_mut().enumerate() {
+    if table.id.trim().is_empty() {
+      table.id = format!("tbl_{}_{}", t_idx + 1, table.name.to_lowercase());
+      assigned_missing_ids += 1;
+    }
+    for (f_idx, field) in table.fields.iter_mut().enumerate() {
+      if field.id.trim().is_empty() {
+        field.id = format!("{}_fld_{}", table.id, f_idx + 1);
+        assigned_missing_ids += 1;
+      }
+    }
+  }
+
+  let needs_upgrade = from_version != CURRENT_DBSP_FORMAT_VERSION
+    || next.checksum_sha256.is_none()
+    || assigned_missing_ids > 0;
+
+  let checksum = compute_data_checksum(&next.data);
+  next.format_version = Some(CURRENT_DBSP_FORMAT_VERSION.to_string());
+  if next.generator_version.is_none() {
+    next.generator_version = Some(CURRENT_GENERATOR_VERSION.to_string());
+  }
+  if next.template_version.is_none() {
+    next.template_version = Some(CURRENT_TEMPLATE_VERSION.to_string());
+  }
+  next.checksum_sha256 = Some(checksum.clone());
+
+  if needs_upgrade {
+    next.migration_history.push(DbspMigrationEntry {
+      from_version: from_version.clone(),
+      to_version: CURRENT_DBSP_FORMAT_VERSION.to_string(),
+      migrated_at: format!("unix:{}", unix_timestamp_secs()),
+      backup_path: backup_path.clone(),
+    });
+  }
+
+  let report = DbspFormatMigrationReport {
+    upgraded: needs_upgrade,
+    from_version,
+    to_version: CURRENT_DBSP_FORMAT_VERSION.to_string(),
+    backup_path,
+    checksum_sha256: checksum,
+    assigned_missing_ids,
+  };
+  (next, report)
+}
+
+pub fn migrate_dbsp_file_with_backup(path: &Path) -> Result<DbspFormatMigrationReport, String> {
+  let raw = fs::read_to_string(path)
+    .map_err(|e| format!("Konnte .dbsp-Datei nicht lesen ({}): {e}", path.display()))?;
+  let project = parse_dbsp_str(&raw)?;
+  let stem = path
+    .file_stem()
+    .and_then(|s| s.to_str())
+    .unwrap_or("project");
+  let stamp = unix_timestamp_secs();
+  let backup_name = format!("{stem}.bak.{stamp}.dbsp");
+  let backup_file = path.with_file_name(backup_name);
+
+  let (migrated, report) = migrate_dbsp_project(&project, Some(backup_file.display().to_string()));
+  if !report.upgraded {
+    return Ok(DbspFormatMigrationReport {
+      backup_path: None,
+      ..report
+    });
+  }
+
+  fs::write(&backup_file, &raw).map_err(|e| {
+    format!(
+      "Konnte Pre-Migration-Backup nicht schreiben ({}): {e}",
+      backup_file.display()
+    )
+  })?;
+  let serialized = serde_json::to_string_pretty(&migrated)
+    .map_err(|e| format!("Konnte migriertes .dbsp nicht serialisieren: {e}"))?;
+  fs::write(path, serialized)
+    .map_err(|e| format!("Konnte migrierte .dbsp-Datei nicht schreiben ({}): {e}", path.display()))?;
+
+  Ok(report)
 }
 
 pub fn parse_dbsp_str(raw: &str) -> Result<DbspProject, String> {
@@ -261,9 +425,41 @@ pub fn validate_dbsp_project(project: &DbspProject) -> DbspValidationReport {
     }
   }
 
+  let format_version = effective_format_version(project);
+  if format_version != "1.0" && format_version != CURRENT_DBSP_FORMAT_VERSION {
+    issues.push(DbspValidationIssue {
+      severity: "warning".into(),
+      path: "formatVersion".into(),
+      message: format!(
+        "Unbekannte Formatversion „{format_version}“ (unterstützt: 1.0, {CURRENT_DBSP_FORMAT_VERSION})."
+      ),
+    });
+  }
+
+  let checksum_status = match project.checksum_sha256.as_deref() {
+    None => "missing".to_string(),
+    Some(expected) => {
+      let actual = compute_data_checksum(&project.data);
+      if expected.eq_ignore_ascii_case(&actual) {
+        "verified".to_string()
+      } else {
+        issues.push(DbspValidationIssue {
+          severity: "error".into(),
+          path: "checksumSha256".into(),
+          message: format!(
+            "SHA-256-Prüfsumme stimmt nicht überein (erwartet {expected}, berechnet {actual}). Datei könnte beschädigt sein."
+          ),
+        });
+        "mismatch".to_string()
+      }
+    }
+  };
+
   let valid = !issues.iter().any(|i| i.severity == "error");
   DbspValidationReport {
     valid,
+    format_version,
+    checksum_status,
     project_id: project.id.clone(),
     project_name: project.name.clone(),
     table_count: project.data.tables.len(),
@@ -272,5 +468,67 @@ pub fn validate_dbsp_project(project: &DbspProject) -> DbspValidationReport {
     form_count: project.data.forms.len(),
     report_count: project.data.reports.len(),
     issues,
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use tempfile::tempdir;
+
+  #[test]
+  fn upgrades_legacy_v1_dbsp_with_backup_and_verifies_checksum() {
+    let dir = tempdir().unwrap();
+    let file_path = dir.path().join("legacy.dbsp");
+    let raw = r#"{
+      "id": "p_legacy",
+      "name": "LegacyApp",
+      "data": {
+        "tables": [
+          {
+            "id": "",
+            "name": "Kunden",
+            "fields": [
+              { "id": "", "name": "id", "type": "INTEGER", "isPrimaryKey": true }
+            ]
+          }
+        ]
+      }
+    }"#;
+    fs::write(&file_path, raw).unwrap();
+
+    let report = migrate_dbsp_file_with_backup(&file_path).unwrap();
+    assert!(report.upgraded);
+    assert_eq!(report.from_version, "1.0");
+    assert_eq!(report.to_version, CURRENT_DBSP_FORMAT_VERSION);
+    assert_eq!(report.assigned_missing_ids, 2);
+    let backup = Path::new(report.backup_path.as_ref().unwrap());
+    assert!(backup.exists());
+
+    let upgraded = parse_dbsp_file(&file_path).unwrap();
+    let validation = validate_dbsp_project(&upgraded);
+    assert!(validation.valid);
+    assert_eq!(validation.format_version, "2.0");
+    assert_eq!(validation.checksum_status, "verified");
+    assert_eq!(upgraded.migration_history.len(), 1);
+  }
+
+  #[test]
+  fn detects_corrupted_checksum_on_validation() {
+    let raw = r#"{
+      "formatVersion": "2.0",
+      "checksumSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "id": "p_bad",
+      "name": "CorruptApp",
+      "data": {
+        "tables": [
+          { "id": "t1", "name": "items", "fields": [{ "id": "f1", "name": "id", "type": "INTEGER", "isPrimaryKey": true }] }
+        ]
+      }
+    }"#;
+    let project = parse_dbsp_str(raw).unwrap();
+    let report = validate_dbsp_project(&project);
+    assert!(!report.valid);
+    assert_eq!(report.checksum_status, "mismatch");
   }
 }

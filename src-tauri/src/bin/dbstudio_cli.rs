@@ -1,4 +1,9 @@
-use app_lib::codegen::dbsp_schema::{parse_dbsp_file, parse_dbsp_str, validate_dbsp_project};
+use app_lib::codegen::dbsp_schema::{
+  migrate_dbsp_file_with_backup, parse_dbsp_file, parse_dbsp_str, validate_dbsp_project,
+};
+use app_lib::codegen::schema_evolution::{
+  compute_semantic_diff, detect_sqlite_schema_drift, generate_migration_plan, SqlDialect,
+};
 use app_lib::codegen::templates::{generate_stack_files, StackTarget};
 use app_lib::codegen::writer::write_project_tree_core;
 use app_lib::db::excel_native::export_project_table_to_xlsx_in_dir;
@@ -6,6 +11,7 @@ use app_lib::db::mock_data::{seed_mock_rows_in_dir, MockFieldSpec};
 use app_lib::db::sqlite::execute_project_sql_in_dir;
 use app_lib::db::streaming::{stream_export_project_csv_in_dir, stream_export_project_json_in_dir};
 use std::env;
+use std::fs;
 use std::path::Path;
 use std::process;
 use std::time::Instant;
@@ -15,6 +21,10 @@ fn print_usage() {
     "DB Studio Pro Headless CLI\n\n\
      Usage:\n\
        dbstudio-cli validate <project.dbsp>\n\
+       dbstudio-cli upgrade-format <project.dbsp>\n\
+       dbstudio-cli diff <v1.dbsp> <v2.dbsp>\n\
+       dbstudio-cli migrate <v1.dbsp> <v2.dbsp> [--dry-run] [--dialect sqlite|postgres|mysql|mssql] [--allow-destructive] [--out <migration.sql>]\n\
+       dbstudio-cli migrate <project.dbsp> --dry-run --db <live.sqlite>\n\
        dbstudio-cli generate <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir>\n\
        dbstudio-cli benchmark [rows]\n"
   );
@@ -96,6 +106,81 @@ fn run_cli(args: &[String]) -> Result<(), String> {
         println!("{}", serde_json::to_string_pretty(&report).unwrap());
         if report.valid { Ok(()) } else { Err("Projektvalidierung fehlgeschlagen.".into()) }
       }
+    }
+    "upgrade-format" => {
+      if args.len() < 3 {
+        Err("Fehlender Pfad zur .dbsp-Datei.".into())
+      } else {
+        let report = migrate_dbsp_file_with_backup(Path::new(&args[2]))?;
+        println!("{}", serde_json::to_string_pretty(&report).unwrap());
+        Ok(())
+      }
+    }
+    "diff" => {
+      if args.len() < 4 {
+        Err("Verwendung: dbstudio-cli diff <v1.dbsp> <v2.dbsp>".into())
+      } else {
+        let v1 = parse_dbsp_file(Path::new(&args[2]))?;
+        let v2 = parse_dbsp_file(Path::new(&args[3]))?;
+        let diff = compute_semantic_diff(&v1, &v2);
+        println!("{}", serde_json::to_string_pretty(&diff).unwrap());
+        Ok(())
+      }
+    }
+    "migrate" => {
+      if args.len() < 3 {
+        return Err("Fehlender Pfad zur .dbsp-Datei.".into());
+      }
+      let mut positional: Vec<String> = Vec::new();
+      let mut dialect_str = String::from("sqlite");
+      let mut dry_run = false;
+      let mut allow_destructive = false;
+      let mut out_sql: Option<String> = None;
+      let mut db_path: Option<String> = None;
+
+      let mut i = 2;
+      while i < args.len() {
+        match args[i].as_str() {
+          "--dry-run" => { dry_run = true; i += 1; }
+          "--allow-destructive" => { allow_destructive = true; i += 1; }
+          "--dialect" if i + 1 < args.len() => { dialect_str = args[i + 1].clone(); i += 2; }
+          "--out" if i + 1 < args.len() => { out_sql = Some(args[i + 1].clone()); i += 2; }
+          "--db" if i + 1 < args.len() => { db_path = Some(args[i + 1].clone()); i += 2; }
+          other if !other.starts_with("--") => { positional.push(other.to_string()); i += 1; }
+          other => return Err(format!("Unbekanntes Flag für migrate: {other}")),
+        }
+      }
+
+      if positional.len() == 1 {
+        let project = parse_dbsp_file(Path::new(&positional[0]))?;
+        if let Some(sqlite_file) = db_path {
+          let drift = detect_sqlite_schema_drift(&project, Path::new(&sqlite_file))?;
+          println!("{}", serde_json::to_string_pretty(&drift).unwrap());
+          return if drift.in_sync { Ok(()) } else { Err("Schema-Drift zwischen .dbsp und SQLite erkannt.".into()) };
+        }
+        let report = validate_dbsp_project(&project);
+        println!("{}", serde_json::to_string_pretty(&report).unwrap());
+        return if report.valid { Ok(()) } else { Err("Projektvalidierung fehlgeschlagen.".into()) };
+      }
+
+      if positional.len() >= 2 {
+        let v1 = parse_dbsp_file(Path::new(&positional[0]))?;
+        let v2 = parse_dbsp_file(Path::new(&positional[1]))?;
+        let dialect = SqlDialect::parse(&dialect_str)?;
+        let diff = compute_semantic_diff(&v1, &v2);
+        let plan = generate_migration_plan(&v2, &diff, dialect, allow_destructive, dry_run);
+        if let Some(out_file) = out_sql {
+          fs::write(&out_file, &plan.up_sql)
+            .map_err(|e| format!("Konnte Migrations-SQL nicht schreiben ({out_file}): {e}"))?;
+        }
+        println!("{}", serde_json::to_string_pretty(&plan).unwrap());
+        if plan.blocked_destructive {
+          return Err("Migration enthält destruktive Änderungen. Verwende --allow-destructive zur expliziten Freigabe.".into());
+        }
+        return Ok(());
+      }
+
+      Err("Verwendung: dbstudio-cli migrate <v1.dbsp> <v2.dbsp> --dry-run".into())
     }
     "generate" => {
       if args.len() < 3 {

@@ -1,4 +1,5 @@
 pub mod dbsp_schema;
+pub mod schema_evolution;
 pub mod templates;
 pub mod writer;
 

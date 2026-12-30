@@ -2,10 +2,43 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ZuEdin/DB-Studio-Desktop/docs/schemas/dbsp-project.schema.json",
   "title": "DB Studio Pro Project (.dbsp)",
-  "description": "Kanonisches Datenmodell- und Layout-Schema für DB Studio Pro 2.6.0 Projektdateien.",
+  "description": "Kanonisches, versioniertes Datenmodell- und Layout-Schema für DB Studio Pro Projektdateien (Formatversion 2.0, abwärtskompatibel zu 1.0).",
   "type": "object",
   "required": ["id", "name", "data"],
   "properties": {
+    "formatVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "default": "2.0",
+      "description": "Eindeutige Formatversion des .dbsp-Schemas. Dateien ohne dieses Feld werden als 1.0 behandelt."
+    },
+    "generatorVersion": {
+      "type": "string",
+      "description": "Version von DB Studio / dbstudio-cli, mit der das Projekt zuletzt gespeichert oder generiert wurde."
+    },
+    "templateVersion": {
+      "type": "string",
+      "description": "Version der Code-Generator-Templates für reproduzierbare Exporte."
+    },
+    "checksumSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Optionale SHA-256-Prüfsumme über das kanonische data-Objekt zur Erkennung beschädigter Dateien."
+    },
+    "migrationHistory": {
+      "type": "array",
+      "description": "Chronologisches Protokoll automatischer Format-Upgrades.",
+      "items": {
+        "type": "object",
+        "required": ["fromVersion", "toVersion", "migratedAt"],
+        "properties": {
+          "fromVersion": { "type": "string" },
+          "toVersion": { "type": "string" },
+          "migratedAt": { "type": "string" },
+          "backupPath": { "type": "string" }
+        }
+      }
+    },
     "id": { "type": "string", "minLength": 1 },
     "name": { "type": "string", "minLength": 1 },
     "lastModified": { "type": "number" },
@@ -22,6 +55,7 @@
             "properties": {
               "id": { "type": "string", "minLength": 1 },
               "name": { "type": "string", "minLength": 1 },
+              "caption": { "type": "string" },
               "fields": {
                 "type": "array",
                 "minItems": 1,
@@ -31,10 +65,14 @@
                   "properties": {
                     "id": { "type": "string", "minLength": 1 },
                     "name": { "type": "string", "minLength": 1 },
+                    "caption": { "type": "string" },
                     "type": { "type": "string", "minLength": 1 },
                     "isPrimaryKey": { "type": "boolean" },
                     "isAutoIncrement": { "type": "boolean" },
                     "allowNull": { "type": "boolean" },
+                    "defaultValue": { "type": ["string", "number", "boolean", "null"] },
+                    "isUnique": { "type": "boolean" },
+                    "isIndexed": { "type": "boolean" },
                     "length": { "type": "integer", "minimum": 1 },
                     "precision": { "type": "integer", "minimum": 1 },
                     "scale": { "type": "integer", "minimum": 0 }

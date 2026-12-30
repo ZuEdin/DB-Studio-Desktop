@@ -1,0 +1,918 @@
+use super::dbsp_schema::{DbspField, DbspProject, DbspTable};
+use super::templates::to_clean_snake;
+use rusqlite::Connection;
+use serde::Serialize;
+use serde_json::Value;
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SqlDialect {
+  Sqlite,
+  Postgres,
+  Mysql,
+  Mssql,
+}
+
+impl SqlDialect {
+  pub fn parse(raw: &str) -> Result<Self, String> {
+    match raw.trim().to_lowercase().as_str() {
+      "sqlite" => Ok(Self::Sqlite),
+      "postgres" | "postgresql" | "pg" => Ok(Self::Postgres),
+      "mysql" | "mariadb" => Ok(Self::Mysql),
+      "mssql" | "sqlserver" | "tsql" => Ok(Self::Mssql),
+      other => Err(format!(
+        "Unbekannter SQL-Dialekt „{other}“. Unterstützt: sqlite, postgres, mysql, mssql"
+      )),
+    }
+  }
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum SchemaChange {
+  CreateTable {
+    table_id: String,
+    table_name: String,
+    field_count: usize,
+  },
+  DropTable {
+    table_id: String,
+    table_name: String,
+  },
+  RenameTable {
+    table_id: String,
+    old_name: String,
+    new_name: String,
+  },
+  AddColumn {
+    table_name: String,
+    field_id: String,
+    column_name: String,
+    field_type: String,
+    nullable: bool,
+    has_default: bool,
+  },
+  DropColumn {
+    table_name: String,
+    field_id: String,
+    column_name: String,
+  },
+  RenameColumn {
+    table_name: String,
+    field_id: String,
+    old_name: String,
+    new_name: String,
+  },
+  AlterColumnType {
+    table_name: String,
+    field_id: String,
+    column_name: String,
+    old_type: String,
+    new_type: String,
+  },
+  AddIndex {
+    table_name: String,
+    column_name: String,
+    unique: bool,
+  },
+  DropIndex {
+    table_name: String,
+    column_name: String,
+    unique: bool,
+  },
+  AddRelationship {
+    relationship_id: String,
+    from_table: String,
+    from_field: String,
+    to_table: String,
+    to_field: String,
+  },
+  DropRelationship {
+    relationship_id: String,
+    from_table: String,
+    to_table: String,
+  },
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SemanticSchemaDiff {
+  pub changes: Vec<SchemaChange>,
+  pub destructive_count: usize,
+  pub warning_count: usize,
+  pub warnings: Vec<String>,
+  pub summary: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MigrationPlan {
+  pub dialect: SqlDialect,
+  pub dry_run: bool,
+  pub allow_destructive: bool,
+  pub blocked_destructive: bool,
+  pub change_count: usize,
+  pub warnings: Vec<String>,
+  pub up_sql: String,
+  pub down_sql: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SchemaDriftItem {
+  pub kind: String, // "missing_table" | "extra_table" | "missing_column" | "extra_column"
+  pub table_name: String,
+  pub column_name: Option<String>,
+  pub detail: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SchemaDriftReport {
+  pub in_sync: bool,
+  pub sqlite_path: String,
+  pub items: Vec<SchemaDriftItem>,
+}
+
+fn quote_ident(ident: &str, dialect: SqlDialect) -> String {
+  match dialect {
+    SqlDialect::Mysql => format!("`{}`", ident.replace('`', "``")),
+    SqlDialect::Mssql => format!("[{}]", ident.replace(']', "]]")),
+    SqlDialect::Sqlite | SqlDialect::Postgres => format!("\"{}\"", ident.replace('"', "\"\"")),
+  }
+}
+
+fn map_sql_type(field: &DbspField, dialect: SqlDialect) -> String {
+  let upper = field.field_type.trim().to_uppercase();
+  match dialect {
+    SqlDialect::Sqlite => match upper.as_str() {
+      "INTEGER" | "INT" | "BIGINT" | "SMALLINT" | "TINYINT" | "BOOLEAN" | "BOOL" => "INTEGER".into(),
+      "DECIMAL" | "DOUBLE" | "FLOAT" | "NUMERIC" | "CURRENCY" | "REAL" => "REAL".into(),
+      "BLOB" | "BINARY" | "VARBINARY" => "BLOB".into(),
+      _ => "TEXT".into(),
+    },
+    SqlDialect::Postgres => match upper.as_str() {
+      "INTEGER" | "INT" => "INTEGER".into(),
+      "BIGINT" => "BIGINT".into(),
+      "SMALLINT" | "TINYINT" => "SMALLINT".into(),
+      "BOOLEAN" | "BOOL" => "BOOLEAN".into(),
+      "CURRENCY" => "NUMERIC(19,4)".into(),
+      "DECIMAL" | "NUMERIC" => {
+        format!("NUMERIC({},{})", field.precision.unwrap_or(18), field.scale.unwrap_or(2))
+      }
+      "DOUBLE" | "FLOAT" | "REAL" => "DOUBLE PRECISION".into(),
+      "DATE" => "DATE".into(),
+      "DATETIME" | "TIMESTAMP" => "TIMESTAMP".into(),
+      "VARCHAR" | "NVARCHAR" | "STRING" => format!("VARCHAR({})", field.length.unwrap_or(255)),
+      _ => "TEXT".into(),
+    },
+    SqlDialect::Mysql => match upper.as_str() {
+      "INTEGER" | "INT" => "INT".into(),
+      "BIGINT" => "BIGINT".into(),
+      "SMALLINT" | "TINYINT" => "SMALLINT".into(),
+      "BOOLEAN" | "BOOL" => "TINYINT(1)".into(),
+      "CURRENCY" => "DECIMAL(19,4)".into(),
+      "DECIMAL" | "NUMERIC" => {
+        format!("DECIMAL({},{})", field.precision.unwrap_or(18), field.scale.unwrap_or(2))
+      }
+      "DOUBLE" | "FLOAT" | "REAL" => "DOUBLE".into(),
+      "DATE" => "DATE".into(),
+      "DATETIME" | "TIMESTAMP" => "DATETIME".into(),
+      "VARCHAR" | "NVARCHAR" | "STRING" => format!("VARCHAR({})", field.length.unwrap_or(255)),
+      _ => "TEXT".into(),
+    },
+    SqlDialect::Mssql => match upper.as_str() {
+      "INTEGER" | "INT" => "INT".into(),
+      "BIGINT" => "BIGINT".into(),
+      "SMALLINT" | "TINYINT" => "SMALLINT".into(),
+      "BOOLEAN" | "BOOL" => "BIT".into(),
+      "CURRENCY" => "DECIMAL(19,4)".into(),
+      "DECIMAL" | "NUMERIC" => {
+        format!("DECIMAL({},{})", field.precision.unwrap_or(18), field.scale.unwrap_or(2))
+      }
+      "DOUBLE" | "FLOAT" | "REAL" => "FLOAT".into(),
+      "DATE" => "DATE".into(),
+      "DATETIME" | "TIMESTAMP" => "DATETIME2".into(),
+      "VARCHAR" | "NVARCHAR" | "STRING" => format!("NVARCHAR({})", field.length.unwrap_or(255)),
+      _ => "NVARCHAR(MAX)".into(),
+    },
+  }
+}
+
+fn format_default_literal(val: &Value) -> Option<String> {
+  match val {
+    Value::Null => None,
+    Value::Bool(b) => Some(if *b { "1".into() } else { "0".into() }),
+    Value::Number(n) => Some(n.to_string()),
+    Value::String(s) => Some(format!("'{}'", s.replace('\'', "''"))),
+    _ => None,
+  }
+}
+
+fn table_lookup_key(t: &DbspTable) -> String {
+  if !t.id.trim().is_empty() {
+    format!("id:{}", t.id)
+  } else {
+    format!("name:{}", to_clean_snake(&t.name, "tbl"))
+  }
+}
+
+fn field_lookup_key(f: &DbspField) -> String {
+  if !f.id.trim().is_empty() {
+    format!("id:{}", f.id)
+  } else {
+    format!("name:{}", to_clean_snake(&f.name, "col"))
+  }
+}
+
+pub fn compute_semantic_diff(v1: &DbspProject, v2: &DbspProject) -> SemanticSchemaDiff {
+  let mut changes: Vec<SchemaChange> = Vec::new();
+  let mut warnings: Vec<String> = Vec::new();
+  let mut destructive_count = 0usize;
+
+  let v1_tables: HashMap<String, &DbspTable> =
+    v1.data.tables.iter().map(|t| (table_lookup_key(t), t)).collect();
+  let v2_tables: HashMap<String, &DbspTable> =
+    v2.data.tables.iter().map(|t| (table_lookup_key(t), t)).collect();
+
+  // 1. Removed tables
+  for (key, t1) in &v1_tables {
+    if !v2_tables.contains_key(key) {
+      let tname = to_clean_snake(&t1.name, "tbl");
+      destructive_count += 1;
+      warnings.push(format!(
+        "DESTRUKTIV: Tabelle „{tname}“ wird entfernt. Explizite Freigabe (--allow-destructive) erforderlich."
+      ));
+      changes.push(SchemaChange::DropTable {
+        table_id: t1.id.clone(),
+        table_name: tname,
+      });
+    }
+  }
+
+  // 2. Added & modified tables
+  for (key, t2) in &v2_tables {
+    let t2_name = to_clean_snake(&t2.name, "tbl");
+    match v1_tables.get(key) {
+      None => {
+        changes.push(SchemaChange::CreateTable {
+          table_id: t2.id.clone(),
+          table_name: t2_name,
+          field_count: t2.fields.len(),
+        });
+      }
+      Some(t1) => {
+        let t1_name = to_clean_snake(&t1.name, "tbl");
+        if t1_name != t2_name {
+          changes.push(SchemaChange::RenameTable {
+            table_id: t2.id.clone(),
+            old_name: t1_name.clone(),
+            new_name: t2_name.clone(),
+          });
+        }
+
+        let f1_map: HashMap<String, &DbspField> =
+          t1.fields.iter().map(|f| (field_lookup_key(f), f)).collect();
+        let f2_map: HashMap<String, &DbspField> =
+          t2.fields.iter().map(|f| (field_lookup_key(f), f)).collect();
+
+        for (fkey, f1) in &f1_map {
+          if !f2_map.contains_key(fkey) {
+            let cname = to_clean_snake(&f1.name, "col");
+            destructive_count += 1;
+            warnings.push(format!(
+              "DESTRUKTIV: Spalte „{t2_name}.{cname}“ wird entfernt. Explizite Freigabe (--allow-destructive) erforderlich."
+            ));
+            changes.push(SchemaChange::DropColumn {
+              table_name: t2_name.clone(),
+              field_id: f1.id.clone(),
+              column_name: cname,
+            });
+          }
+        }
+
+        for (fkey, f2) in &f2_map {
+          let c2_name = to_clean_snake(&f2.name, "col");
+          match f1_map.get(fkey) {
+            None => {
+              let nullable = f2.allow_null.unwrap_or(true);
+              let has_default = f2
+                .default_value
+                .as_ref()
+                .and_then(format_default_literal)
+                .is_some();
+              if !nullable && !has_default && !f2.is_primary_key.unwrap_or(false) {
+                warnings.push(format!(
+                  "PFLICHTFELD: Neues Feld „{t2_name}.{c2_name}“ ist NOT NULL ohne Defaultwert – Migrationsstrategie/Backfill vor Produktiveinsatz festlegen."
+                ));
+              }
+              changes.push(SchemaChange::AddColumn {
+                table_name: t2_name.clone(),
+                field_id: f2.id.clone(),
+                column_name: c2_name.clone(),
+                field_type: f2.field_type.clone(),
+                nullable,
+                has_default,
+              });
+              if f2.is_indexed.unwrap_or(false) || f2.is_unique.unwrap_or(false) {
+                changes.push(SchemaChange::AddIndex {
+                  table_name: t2_name.clone(),
+                  column_name: c2_name,
+                  unique: f2.is_unique.unwrap_or(false),
+                });
+              }
+            }
+            Some(f1) => {
+              let c1_name = to_clean_snake(&f1.name, "col");
+              if c1_name != c2_name {
+                changes.push(SchemaChange::RenameColumn {
+                  table_name: t2_name.clone(),
+                  field_id: f2.id.clone(),
+                  old_name: c1_name,
+                  new_name: c2_name.clone(),
+                });
+              }
+              if !f1.field_type.eq_ignore_ascii_case(&f2.field_type) {
+                warnings.push(format!(
+                  "TYPÄNDERUNG: „{t2_name}.{c2_name}“ ändert Typ von {} zu {} – bestehende Daten vor Migration validieren.",
+                  f1.field_type, f2.field_type
+                ));
+                changes.push(SchemaChange::AlterColumnType {
+                  table_name: t2_name.clone(),
+                  field_id: f2.id.clone(),
+                  column_name: c2_name.clone(),
+                  old_type: f1.field_type.clone(),
+                  new_type: f2.field_type.clone(),
+                });
+              }
+              let idx1 = f1.is_indexed.unwrap_or(false) || f1.is_unique.unwrap_or(false);
+              let idx2 = f2.is_indexed.unwrap_or(false) || f2.is_unique.unwrap_or(false);
+              if !idx1 && idx2 {
+                changes.push(SchemaChange::AddIndex {
+                  table_name: t2_name.clone(),
+                  column_name: c2_name,
+                  unique: f2.is_unique.unwrap_or(false),
+                });
+              } else if idx1 && !idx2 {
+                changes.push(SchemaChange::DropIndex {
+                  table_name: t2_name.clone(),
+                  column_name: c2_name,
+                  unique: f1.is_unique.unwrap_or(false),
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Relationships
+  let t2_name_by_id: HashMap<&str, String> = v2
+    .data
+    .tables
+    .iter()
+    .map(|t| (t.id.as_str(), to_clean_snake(&t.name, "tbl")))
+    .collect();
+  let t1_name_by_id: HashMap<&str, String> = v1
+    .data
+    .tables
+    .iter()
+    .map(|t| (t.id.as_str(), to_clean_snake(&t.name, "tbl")))
+    .collect();
+  let f2_name_by_id: HashMap<(&str, &str), String> = v2
+    .data
+    .tables
+    .iter()
+    .flat_map(|t| {
+      t.fields
+        .iter()
+        .map(move |f| ((t.id.as_str(), f.id.as_str()), to_clean_snake(&f.name, "col")))
+    })
+    .collect();
+
+  let r1_ids: HashSet<&str> = v1.data.relationships.iter().map(|r| r.id.as_str()).collect();
+  let r2_ids: HashSet<&str> = v2.data.relationships.iter().map(|r| r.id.as_str()).collect();
+
+  for r1 in &v1.data.relationships {
+    if !r2_ids.contains(r1.id.as_str()) {
+      changes.push(SchemaChange::DropRelationship {
+        relationship_id: r1.id.clone(),
+        from_table: t1_name_by_id
+          .get(r1.from_table_id.as_str())
+          .cloned()
+          .unwrap_or_else(|| r1.from_table_id.clone()),
+        to_table: t1_name_by_id
+          .get(r1.to_table_id.as_str())
+          .cloned()
+          .unwrap_or_else(|| r1.to_table_id.clone()),
+      });
+    }
+  }
+  for r2 in &v2.data.relationships {
+    if !r1_ids.contains(r2.id.as_str()) {
+      let from_table = t2_name_by_id
+        .get(r2.from_table_id.as_str())
+        .cloned()
+        .unwrap_or_else(|| r2.from_table_id.clone());
+      let to_table = t2_name_by_id
+        .get(r2.to_table_id.as_str())
+        .cloned()
+        .unwrap_or_else(|| r2.to_table_id.clone());
+      let from_field = f2_name_by_id
+        .get(&(r2.from_table_id.as_str(), r2.from_field_id.as_str()))
+        .cloned()
+        .unwrap_or_else(|| r2.from_field_id.clone());
+      let to_field = f2_name_by_id
+        .get(&(r2.to_table_id.as_str(), r2.to_field_id.as_str()))
+        .cloned()
+        .unwrap_or_else(|| r2.to_field_id.clone());
+      warnings.push(format!(
+        "BEZIEHUNG: Neue FK-Beziehung {to_table}.{to_field} -> {from_table}.{from_field} – Bestandsdaten vor Aktivierung auf verwaiste Fremdschlüssel prüfen."
+      ));
+      changes.push(SchemaChange::AddRelationship {
+        relationship_id: r2.id.clone(),
+        from_table,
+        from_field,
+        to_table,
+        to_field,
+      });
+    }
+  }
+
+  let warning_count = warnings.len();
+  let summary = format!(
+    "{} semantische Änderung(en), {} destruktiv, {} Warnung(en)",
+    changes.len(),
+    destructive_count,
+    warning_count
+  );
+
+  SemanticSchemaDiff {
+    changes,
+    destructive_count,
+    warning_count,
+    warnings,
+    summary,
+  }
+}
+
+pub fn generate_migration_plan(
+  v2: &DbspProject,
+  diff: &SemanticSchemaDiff,
+  dialect: SqlDialect,
+  allow_destructive: bool,
+  dry_run: bool,
+) -> MigrationPlan {
+  let blocked_destructive = diff.destructive_count > 0 && !allow_destructive;
+  let mut up_lines = vec![
+    format!("-- DB Studio Schema Evolution Migration ({:?})", dialect),
+    format!("-- Summary: {}", diff.summary),
+    if dry_run {
+      "-- Mode: DRY-RUN (keine Datenbank wurde verändert)".to_string()
+    } else {
+      "-- Mode: APPLY".to_string()
+    },
+    "BEGIN TRANSACTION;".to_string(),
+  ];
+  let mut down_lines = vec![
+    format!("-- DB Studio Rollback Plan ({:?})", dialect),
+    "BEGIN TRANSACTION;".to_string(),
+  ];
+
+  let v2_by_id: HashMap<&str, &DbspTable> =
+    v2.data.tables.iter().map(|t| (t.id.as_str(), t)).collect();
+
+  for change in &diff.changes {
+    match change {
+      SchemaChange::CreateTable { table_id, table_name, .. } => {
+        let qt = quote_ident(table_name, dialect);
+        if let Some(tbl) = v2_by_id.get(table_id.as_str()) {
+          let cols: Vec<String> = tbl
+            .fields
+            .iter()
+            .map(|f| {
+              let qc = quote_ident(&to_clean_snake(&f.name, "col"), dialect);
+              let st = map_sql_type(f, dialect);
+              let pk = if f.is_primary_key.unwrap_or(false) { " PRIMARY KEY" } else { "" };
+              let nn = if !f.allow_null.unwrap_or(true) && !f.is_primary_key.unwrap_or(false) {
+                " NOT NULL"
+              } else {
+                ""
+              };
+              let def = f
+                .default_value
+                .as_ref()
+                .and_then(format_default_literal)
+                .map(|d| format!(" DEFAULT {d}"))
+                .unwrap_or_default();
+              format!("  {qc} {st}{pk}{nn}{def}")
+            })
+            .collect();
+          up_lines.push(format!("CREATE TABLE {qt} (\n{}\n);", cols.join(",\n")));
+        }
+        down_lines.push(format!("DROP TABLE IF EXISTS {qt};"));
+      }
+      SchemaChange::DropTable { table_name, .. } => {
+        let qt = quote_ident(table_name, dialect);
+        if allow_destructive {
+          up_lines.push(format!("DROP TABLE IF EXISTS {qt};"));
+        } else {
+          up_lines.push(format!(
+            "-- BLOCKED (erfordert --allow-destructive): DROP TABLE IF EXISTS {qt};"
+          ));
+        }
+        down_lines.push(format!(
+          "-- MANUELLES ROLLBACK: Tabelle {qt} aus Pre-Migration-Backup wiederherstellen."
+        ));
+      }
+      SchemaChange::RenameTable { old_name, new_name, .. } => {
+        let q_old = quote_ident(old_name, dialect);
+        let q_new = quote_ident(new_name, dialect);
+        match dialect {
+          SqlDialect::Mssql => {
+            up_lines.push(format!("EXEC sp_rename '{old_name}', '{new_name}';"));
+            down_lines.push(format!("EXEC sp_rename '{new_name}', '{old_name}';"));
+          }
+          _ => {
+            up_lines.push(format!("ALTER TABLE {q_old} RENAME TO {q_new};"));
+            down_lines.push(format!("ALTER TABLE {q_new} RENAME TO {q_old};"));
+          }
+        }
+      }
+      SchemaChange::AddColumn {
+        table_name,
+        column_name,
+        field_id,
+        nullable,
+        ..
+      } => {
+        let qt = quote_ident(table_name, dialect);
+        let qc = quote_ident(column_name, dialect);
+        let field_opt = v2
+          .data
+          .tables
+          .iter()
+          .find(|t| to_clean_snake(&t.name, "tbl") == *table_name)
+          .and_then(|t| t.fields.iter().find(|f| f.id == *field_id));
+        let st = field_opt
+          .map(|f| map_sql_type(f, dialect))
+          .unwrap_or_else(|| "TEXT".into());
+        let def = field_opt
+          .and_then(|f| f.default_value.as_ref())
+          .and_then(format_default_literal)
+          .map(|d| format!(" DEFAULT {d}"))
+          .unwrap_or_default();
+        let nn = if !nullable && !def.is_empty() { " NOT NULL" } else { "" };
+        up_lines.push(format!("ALTER TABLE {qt} ADD COLUMN {qc} {st}{nn}{def};"));
+        down_lines.push(format!("ALTER TABLE {qt} DROP COLUMN {qc};"));
+      }
+      SchemaChange::DropColumn { table_name, column_name, .. } => {
+        let qt = quote_ident(table_name, dialect);
+        let qc = quote_ident(column_name, dialect);
+        if allow_destructive {
+          up_lines.push(format!("ALTER TABLE {qt} DROP COLUMN {qc};"));
+        } else {
+          up_lines.push(format!(
+            "-- BLOCKED (erfordert --allow-destructive): ALTER TABLE {qt} DROP COLUMN {qc};"
+          ));
+        }
+        down_lines.push(format!(
+          "-- MANUELLES ROLLBACK: Spalte {qt}.{qc} aus Pre-Migration-Backup wiederherstellen."
+        ));
+      }
+      SchemaChange::RenameColumn { table_name, old_name, new_name, .. } => {
+        let qt = quote_ident(table_name, dialect);
+        let q_old = quote_ident(old_name, dialect);
+        let q_new = quote_ident(new_name, dialect);
+        match dialect {
+          SqlDialect::Mssql => {
+            up_lines.push(format!(
+              "EXEC sp_rename '{table_name}.{old_name}', '{new_name}', 'COLUMN';"
+            ));
+            down_lines.push(format!(
+              "EXEC sp_rename '{table_name}.{new_name}', '{old_name}', 'COLUMN';"
+            ));
+          }
+          _ => {
+            up_lines.push(format!(
+              "ALTER TABLE {qt} RENAME COLUMN {q_old} TO {q_new};"
+            ));
+            down_lines.push(format!(
+              "ALTER TABLE {qt} RENAME COLUMN {q_new} TO {q_old};"
+            ));
+          }
+        }
+      }
+      SchemaChange::AlterColumnType {
+        table_name,
+        column_name,
+        old_type,
+        new_type,
+        field_id,
+      } => {
+        let qt = quote_ident(table_name, dialect);
+        let qc = quote_ident(column_name, dialect);
+        let new_sql = v2
+          .data
+          .tables
+          .iter()
+          .find(|t| to_clean_snake(&t.name, "tbl") == *table_name)
+          .and_then(|t| t.fields.iter().find(|f| f.id == *field_id))
+          .map(|f| map_sql_type(f, dialect))
+          .unwrap_or_else(|| new_type.clone());
+        match dialect {
+          SqlDialect::Postgres => {
+            up_lines.push(format!(
+              "ALTER TABLE {qt} ALTER COLUMN {qc} TYPE {new_sql} USING {qc}::{new_sql};"
+            ));
+          }
+          SqlDialect::Mysql => {
+            up_lines.push(format!("ALTER TABLE {qt} MODIFY COLUMN {qc} {new_sql};"));
+          }
+          SqlDialect::Mssql => {
+            up_lines.push(format!("ALTER TABLE {qt} ALTER COLUMN {qc} {new_sql};"));
+          }
+          SqlDialect::Sqlite => {
+            up_lines.push(format!(
+              "-- SQLite Typänderung ({old_type} -> {new_type}): Tabelle {qt} neu erstellen, Daten per CAST({qc} AS {new_sql}) kopieren und umbenennen."
+            ));
+          }
+        }
+        down_lines.push(format!(
+          "-- ROLLBACK Typänderung {qt}.{qc}: zurück auf {old_type} konvertieren."
+        ));
+      }
+      SchemaChange::AddIndex { table_name, column_name, unique } => {
+        let idx_name = format!("idx_{table_name}_{column_name}");
+        let qi = quote_ident(&idx_name, dialect);
+        let qt = quote_ident(table_name, dialect);
+        let qc = quote_ident(column_name, dialect);
+        let uniq = if *unique { "UNIQUE " } else { "" };
+        up_lines.push(format!("CREATE {uniq}INDEX {qi} ON {qt} ({qc});"));
+        down_lines.push(format!("DROP INDEX IF EXISTS {qi};"));
+      }
+      SchemaChange::DropIndex { table_name, column_name, .. } => {
+        let idx_name = format!("idx_{table_name}_{column_name}");
+        let qi = quote_ident(&idx_name, dialect);
+        up_lines.push(format!("DROP INDEX IF EXISTS {qi};"));
+        down_lines.push(format!("-- Index {qi} bei Bedarf neu anlegen."));
+      }
+      SchemaChange::AddRelationship {
+        from_table,
+        from_field,
+        to_table,
+        to_field,
+        ..
+      } => {
+        let fk_name = format!("fk_{to_table}_{to_field}");
+        let qfk = quote_ident(&fk_name, dialect);
+        let q_to = quote_ident(to_table, dialect);
+        let q_to_f = quote_ident(to_field, dialect);
+        let q_from = quote_ident(from_table, dialect);
+        let q_from_f = quote_ident(from_field, dialect);
+        up_lines.push(format!(
+          "-- Bestandsdaten-Check: SELECT COUNT(*) FROM {q_to} WHERE {q_to_f} IS NOT NULL AND {q_to_f} NOT IN (SELECT {q_from_f} FROM {q_from});"
+        ));
+        if dialect != SqlDialect::Sqlite {
+          up_lines.push(format!(
+            "ALTER TABLE {q_to} ADD CONSTRAINT {qfk} FOREIGN KEY ({q_to_f}) REFERENCES {q_from} ({q_from_f});"
+          ));
+          down_lines.push(format!("ALTER TABLE {q_to} DROP CONSTRAINT {qfk};"));
+        }
+      }
+      SchemaChange::DropRelationship { relationship_id, to_table, .. } => {
+        up_lines.push(format!(
+          "-- Beziehung {relationship_id} auf Tabelle {to_table} entfernt."
+        ));
+      }
+    }
+  }
+
+  up_lines.push("COMMIT;".to_string());
+  down_lines.push("COMMIT;".to_string());
+
+  MigrationPlan {
+    dialect,
+    dry_run,
+    allow_destructive,
+    blocked_destructive,
+    change_count: diff.changes.len(),
+    warnings: diff.warnings.clone(),
+    up_sql: up_lines.join("\n"),
+    down_sql: down_lines.join("\n"),
+  }
+}
+
+/// Detects schema drift between a .dbsp project model and a live SQLite database file.
+pub fn detect_sqlite_schema_drift(
+  project: &DbspProject,
+  sqlite_path: &Path,
+) -> Result<SchemaDriftReport, String> {
+  let conn = Connection::open(sqlite_path)
+    .map_err(|e| format!("Konnte SQLite-Datenbank nicht öffnen ({}): {e}", sqlite_path.display()))?;
+
+  let mut live_tables: HashMap<String, HashSet<String>> = HashMap::new();
+  {
+    let mut stmt = conn
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_dbstudio_%'")
+      .map_err(|e| e.to_string())?;
+    let names: Vec<String> = stmt
+      .query_map([], |row| row.get::<_, String>(0))
+      .map_err(|e| e.to_string())?
+      .filter_map(Result::ok)
+      .collect();
+
+    for name in names {
+      let mut cols = HashSet::new();
+      let pragma = format!("PRAGMA table_info(\"{}\")", name.replace('"', "\"\""));
+      let mut p_stmt = conn.prepare(&pragma).map_err(|e| e.to_string())?;
+      let col_names = p_stmt
+        .query_map([], |row| row.get::<_, String>(1))
+        .map_err(|e| e.to_string())?;
+      for c in col_names.flatten() {
+        cols.insert(c.to_lowercase());
+      }
+      live_tables.insert(name.to_lowercase(), cols);
+    }
+  }
+
+  let mut items = Vec::new();
+  let mut model_table_names = HashSet::new();
+
+  for tbl in &project.data.tables {
+    let tname = to_clean_snake(&tbl.name, "tbl");
+    model_table_names.insert(tname.clone());
+    match live_tables.get(&tname) {
+      None => items.push(SchemaDriftItem {
+        kind: "missing_table".into(),
+        table_name: tname.clone(),
+        column_name: None,
+        detail: format!("Tabelle „{tname}“ existiert im .dbsp-Modell, fehlt aber in SQLite."),
+      }),
+      Some(live_cols) => {
+        let mut model_cols = HashSet::new();
+        for f in &tbl.fields {
+          let cname = to_clean_snake(&f.name, "col");
+          model_cols.insert(cname.clone());
+          if !live_cols.contains(&cname) {
+            items.push(SchemaDriftItem {
+              kind: "missing_column".into(),
+              table_name: tname.clone(),
+              column_name: Some(cname.clone()),
+              detail: format!("Spalte „{tname}.{cname}“ fehlt in der Live-SQLite-Tabelle."),
+            });
+          }
+        }
+        for lc in live_cols {
+          if !model_cols.contains(lc) {
+            items.push(SchemaDriftItem {
+              kind: "extra_column".into(),
+              table_name: tname.clone(),
+              column_name: Some(lc.clone()),
+              detail: format!("Unerwartete Spalte „{tname}.{lc}“ existiert in SQLite, aber nicht im .dbsp-Modell."),
+            });
+          }
+        }
+      }
+    }
+  }
+
+  for lt in live_tables.keys() {
+    if !model_table_names.contains(lt) {
+      items.push(SchemaDriftItem {
+        kind: "extra_table".into(),
+        table_name: lt.clone(),
+        column_name: None,
+        detail: format!("Unerwartete Tabelle „{lt}“ existiert in SQLite, aber nicht im .dbsp-Modell."),
+      });
+    }
+  }
+
+  Ok(SchemaDriftReport {
+    in_sync: items.is_empty(),
+    sqlite_path: sqlite_path.display().to_string(),
+    items,
+  })
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use crate::codegen::dbsp_schema::parse_dbsp_str;
+  use tempfile::tempdir;
+
+  #[test]
+  fn semantic_diff_preserves_renames_via_stable_ids_and_guards_destructive_drops() {
+    let v1 = parse_dbsp_str(r#"{
+      "formatVersion": "2.0",
+      "id": "p1",
+      "name": "Shop",
+      "data": {
+        "tables": [
+          {
+            "id": "t_cust",
+            "name": "Kunden",
+            "fields": [
+              { "id": "f_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+              { "id": "f_name", "name": "Vorname", "type": "VARCHAR", "length": 80 },
+              { "id": "f_old", "name": "AltFeld", "type": "TEXT" }
+            ]
+          }
+        ]
+      }
+    }"#).unwrap();
+
+    let v2 = parse_dbsp_str(r#"{
+      "formatVersion": "2.0",
+      "id": "p1",
+      "name": "Shop",
+      "data": {
+        "tables": [
+          {
+            "id": "t_cust",
+            "name": "KundenStamm",
+            "fields": [
+              { "id": "f_id", "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+              { "id": "f_name", "name": "Rufname", "type": "VARCHAR", "length": 80 },
+              { "id": "f_req", "name": "Steuernummer", "type": "VARCHAR", "allowNull": false, "isIndexed": true }
+            ]
+          }
+        ]
+      }
+    }"#).unwrap();
+
+    let diff = compute_semantic_diff(&v1, &v2);
+    assert_eq!(diff.destructive_count, 1); // f_old dropped
+    assert!(diff.changes.iter().any(|c| matches!(
+      c,
+      SchemaChange::RenameTable { old_name, new_name, .. }
+      if old_name == "kunden" && new_name == "kunden_stamm"
+    )));
+    assert!(diff.changes.iter().any(|c| matches!(
+      c,
+      SchemaChange::RenameColumn { old_name, new_name, .. }
+      if old_name == "vorname" && new_name == "rufname"
+    )));
+    assert!(diff.warnings.iter().any(|w| w.contains("PFLICHTFELD")));
+
+    let safe_plan = generate_migration_plan(&v2, &diff, SqlDialect::Postgres, false, true);
+    assert!(safe_plan.blocked_destructive);
+    assert!(safe_plan.up_sql.contains("ALTER TABLE \"kunden\" RENAME TO \"kunden_stamm\";"));
+    assert!(safe_plan.up_sql.contains("ALTER TABLE \"kunden_stamm\" RENAME COLUMN \"vorname\" TO \"rufname\";"));
+    assert!(safe_plan.up_sql.contains("-- BLOCKED (erfordert --allow-destructive): ALTER TABLE \"kunden_stamm\" DROP COLUMN \"alt_feld\";"));
+    assert!(safe_plan.up_sql.contains("CREATE INDEX \"idx_kunden_stamm_steuernummer\""));
+
+    let forced_plan = generate_migration_plan(&v2, &diff, SqlDialect::Postgres, true, true);
+    assert!(!forced_plan.blocked_destructive);
+    assert!(forced_plan.up_sql.contains("\nALTER TABLE \"kunden_stamm\" DROP COLUMN \"alt_feld\";"));
+  }
+
+  #[test]
+  fn detects_drift_against_live_sqlite_database() {
+    let dir = tempdir().unwrap();
+    let db_path = dir.path().join("live.sqlite");
+    let conn = Connection::open(&db_path).unwrap();
+    conn
+      .execute_batch(
+        "CREATE TABLE kunden (id INTEGER PRIMARY KEY, extra_col TEXT);
+         CREATE TABLE schatten_tabelle (id INTEGER PRIMARY KEY);",
+      )
+      .unwrap();
+    drop(conn);
+
+    let project = parse_dbsp_str(r#"{
+      "formatVersion": "2.0",
+      "id": "p_drift",
+      "name": "DriftTest",
+      "data": {
+        "tables": [
+          {
+            "id": "t1",
+            "name": "Kunden",
+            "fields": [
+              { "id": "f1", "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+              { "id": "f2", "name": "email", "type": "VARCHAR" }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Rechnungen",
+            "fields": [
+              { "id": "f3", "name": "id", "type": "INTEGER", "isPrimaryKey": true }
+            ]
+          }
+        ]
+      }
+    }"#).unwrap();
+
+    let report = detect_sqlite_schema_drift(&project, &db_path).unwrap();
+    assert!(!report.in_sync);
+    assert!(report.items.iter().any(|i| i.kind == "missing_column" && i.column_name.as_deref() == Some("email")));
+    assert!(report.items.iter().any(|i| i.kind == "extra_column" && i.column_name.as_deref() == Some("extra_col")));
+    assert!(report.items.iter().any(|i| i.kind == "missing_table" && i.table_name == "rechnungen"));
+    assert!(report.items.iter().any(|i| i.kind == "extra_table" && i.table_name == "schatten_tabelle"));
+  }
+}
