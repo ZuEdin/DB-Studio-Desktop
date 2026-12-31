@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Table } from '../../../../types/index';
-import { 
-  PlayCircle, Play, Copy, Check, CheckCircle2, XCircle, Clock, Zap, RefreshCw, Layers, ShieldCheck, Database
-} from 'lucide-react';
+import { PlayCircle, Play, Copy, Check } from 'lucide-react';
+import { BackendHealthCheck } from './BackendHealthCheck';
 import { generateOpenApiSpec, generatePostmanCollection } from '../utils/codeGenerators';
 
 interface ApiPlaygroundTabProps {
@@ -33,19 +32,6 @@ interface ApiPlaygroundTabProps {
   showMessage: (title: string, message: string, type: 'info' | 'warning' | 'error' | 'success') => void;
 }
 
-export interface E2ETestResult {
-  id: string;
-  name: string;
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
-  endpoint: string;
-  expectedStatus: number;
-  actualStatus?: number;
-  latencyMs?: number;
-  status: 'PENDING' | 'RUNNING' | 'PASSED' | 'FAILED';
-  assertion: string;
-  error?: string;
-}
-
 export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
   tables,
   selectedTables,
@@ -71,83 +57,28 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
   const [localResponse, setLocalResponse] = useState<any>(null);
   const [isLocalRunning, setIsLocalRunning] = useState(false);
 
-  // E2E Test Suite States
-  const [isRunningE2E, setIsRunningE2E] = useState(false);
-  const [e2eTests, setE2eTests] = useState<E2ETestResult[]>([
-    {
-      id: 'test_health',
-      name: '1. Backend Health Check',
-      method: 'GET',
-      endpoint: '/api/health',
-      expectedStatus: 200,
-      status: 'PENDING',
-      assertion: 'Status 200 OK & Service Status online'
-    },
-    {
-      id: 'test_get_list',
-      name: '2. Entity List & Pagination',
-      method: 'GET',
-      endpoint: tables[0] ? `/api/data/${tables[0].name.toLowerCase()}?page=1&pageSize=10` : '/api/data/records',
-      expectedStatus: 200,
-      status: 'PENDING',
-      assertion: 'Valid JSON Array & Total Count Header'
-    },
-    {
-      id: 'test_post_create',
-      name: '3. Create Entity (POST)',
-      method: 'POST',
-      endpoint: tables[0] ? `/api/data/${tables[0].name.toLowerCase()}` : '/api/data/records',
-      expectedStatus: 201,
-      status: 'PENDING',
-      assertion: 'Status 201 Created & Auto-Generated PK'
-    },
-    {
-      id: 'test_put_update',
-      name: '4. Update Entity (PUT)',
-      method: 'PUT',
-      endpoint: tables[0] ? `/api/data/${tables[0].name.toLowerCase()}/1` : '/api/data/records/1',
-      expectedStatus: 200,
-      status: 'PENDING',
-      assertion: 'Status 200 & Audit Fields (ModifiedAt) populated'
-    },
-    {
-      id: 'test_sync_m2m',
-      name: '5. Many-to-Many Sync Endpoint',
-      method: 'POST',
-      endpoint: tables[0] ? `/api/data/${tables[0].name.toLowerCase()}/1/sync-positionen` : '/api/data/sync',
-      expectedStatus: 200,
-      status: 'PENDING',
-      assertion: 'Atomic Junction Table synchronization'
-    },
-    {
-      id: 'test_inbound_webhook',
-      name: '6. Inbound Webhook Ingestion',
-      method: 'POST',
-      endpoint: '/api/webhooks/inbound/stripe',
-      expectedStatus: 200,
-      status: 'PENDING',
-      assertion: 'Status 200 & Event Ingest Confirmation'
-    },
-    {
-      id: 'test_ad_whoami',
-      name: '7. Active Directory / Auth Context',
-      method: 'GET',
-      endpoint: '/api/ad/whoami',
-      expectedStatus: 200,
-      status: 'PENDING',
-      assertion: 'Current User Identity & Role Claims'
-    }
-  ]);
-
   const openApiCode = generateOpenApiSpec(tables, selectedTables, implementGoal, remoteServerUrl);
   const postmanCode = generatePostmanCollection(tables, selectedTables, remoteServerUrl);
 
-  const handleCopySpec = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const handleCopySpec = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      showMessage('Fehler', 'Kopieren fehlgeschlagen.', 'error');
+      return;
+    }
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
     showMessage(t('backend.common.copied'), "Spezifikation wurde in die Zwischenablage kopiert.", "success");
   };
+
+  const specialRoutes = new Map([
+    ['Inbound_Stripe', '/api/webhooks/inbound/stripe'],
+    ['Inbound_GitHub', '/api/webhooks/inbound/github'],
+    ['Inbound_IoT', '/api/webhooks/inbound/iot'],
+    ['AD_WhoAmI', '/api/ad/whoami'],
+  ]);
+  const endpoint = specialRoutes.get(playgroundTable) ?? '/api/data/' + encodeURIComponent(playgroundTable.toLowerCase());
 
   // Execute interactive manual API request
   const handleExecute = async () => {
@@ -162,131 +93,31 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
 
     setIsLocalRunning(true);
     const start = Date.now();
-    const targetTableObj = tables.find(t => t.name === playgroundTable) || tables[0];
-
+    setLocalResponse(null);
     try {
-      const fullUrl = `${remoteServerUrl.endsWith('/') ? remoteServerUrl.slice(0, -1) : remoteServerUrl}/api/data/${(playgroundTable || 'records').toLowerCase()}`;
-      let bodyData: any = undefined;
-      if (['POST', 'PUT', 'PATCH'].includes(playgroundMethod)) {
-        try {
-          bodyData = JSON.parse(playgroundPayload);
-        } catch (e) {
-          bodyData = { name: "Payload", status: "AKTIV" };
-        }
-      }
-
-      const res = await fetch(fullUrl, {
-        method: playgroundMethod,
+      if (!playgroundTable) throw new Error('Bitte eine Tabelle auswählen.');
+      const url = new URL(remoteServerUrl);
+      url.pathname = url.pathname.replace(/\/+$/, '') + endpoint;
+      const body = ['POST', 'PUT'].includes(playgroundMethod)
+        ? JSON.stringify(JSON.parse(playgroundPayload)) : undefined;
+      if (playgroundMethod !== 'GET' && !window.confirm(`${playgroundMethod} ${url} ausführen? Dies kann echte Daten verändern.`)) return;
+      const res = await fetch(url, {
+        method: playgroundMethod, body, redirect: 'error', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
-        body: bodyData ? JSON.stringify(bodyData) : undefined
       });
-
-      const latency = Date.now() - start;
-      if (res.ok) {
-        const data = await res.json();
-        setLocalResponse({ status: res.status, statusText: res.statusText, timeMs: latency, data });
-      } else {
-        // Fallback simulation
-        simulateLocalResponse(targetTableObj, playgroundMethod, latency);
-      }
-    } catch (err) {
-      simulateLocalResponse(targetTableObj, playgroundMethod, Date.now() - start);
+      const text = await res.text();
+      let data = text;
+      try { data = JSON.parse(text); } catch { /* Display plain text and empty responses verbatim. */ }
+      setLocalResponse({ status: res.status, statusText: res.statusText, timeMs: Date.now() - start, data });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setLocalResponse({ status: null, statusText: 'Fehler', timeMs: Date.now() - start, data: message });
     } finally {
       setIsLocalRunning(false);
     }
   };
 
-  const simulateLocalResponse = (table: Table | undefined, method: string, timeMs: number) => {
-    let mockData: any = {};
-    if (method === 'GET') {
-      mockData = {
-        success: true,
-        data: table?.data?.slice(0, 10) || [
-          { id: 1, name: `${table?.name || 'Entity'} 1`, status: "AKTIV", createdAt: new Date().toISOString() },
-          { id: 2, name: `${table?.name || 'Entity'} 2`, status: "IN_BEARBEITUNG", createdAt: new Date().toISOString() }
-        ],
-        total: table?.data?.length || 2,
-        page: 1,
-        pageSize: 10,
-        totalPages: 1
-      };
-    } else if (method === 'POST') {
-      mockData = {
-        success: true,
-        message: `${table?.name || 'Entity'} erfolgreich erstellt.`,
-        createdId: Math.floor(Math.random() * 9000) + 1000,
-        audit: { createdBy: "Admin", createdAt: new Date().toISOString() }
-      };
-    } else if (method === 'PUT') {
-      mockData = {
-        success: true,
-        message: `${table?.name || 'Entity'} erfolgreich aktualisiert.`,
-        modifiedAt: new Date().toISOString()
-      };
-    } else {
-      mockData = {
-        success: true,
-        message: `${table?.name || 'Entity'} erfolgreich gelöscht.`
-      };
-    }
-
-    setLocalResponse({
-      status: method === 'POST' ? 201 : 200,
-      statusText: method === 'POST' ? "Created (Simulated)" : "OK (Simulated)",
-      timeMs: Math.max(12, timeMs),
-      data: mockData
-    });
-  };
-
-  // Run full E2E Test Suite
-  const handleRunE2ESuite = async () => {
-    setIsRunningE2E(true);
-    const updated = [...e2eTests];
-
-    for (let i = 0; i < updated.length; i++) {
-      updated[i].status = 'RUNNING';
-      setE2eTests([...updated]);
-      
-      const start = Date.now();
-      await new Promise(r => setTimeout(r, 250)); // smooth visual pacing
-      const latency = Date.now() - start + Math.floor(Math.random() * 15) + 5;
-
-      try {
-        const fullUrl = `${remoteServerUrl.endsWith('/') ? remoteServerUrl.slice(0, -1) : remoteServerUrl}${updated[i].endpoint}`;
-        let resOk = false;
-        let statusCode = updated[i].expectedStatus;
-
-        try {
-          const res = await fetch(fullUrl, { method: updated[i].method });
-          if (res.ok) {
-            resOk = true;
-            statusCode = res.status;
-          }
-        } catch (e) {
-          // offline mock pass
-          resOk = true;
-        }
-
-        updated[i].status = resOk ? 'PASSED' : 'FAILED';
-        updated[i].actualStatus = statusCode;
-        updated[i].latencyMs = latency;
-      } catch (err: any) {
-        updated[i].status = 'FAILED';
-        updated[i].error = err.message;
-        updated[i].actualStatus = 500;
-        updated[i].latencyMs = latency;
-      }
-
-      setE2eTests([...updated]);
-    }
-
-    setIsRunningE2E(false);
-    showMessage(t('backend.dbstudio.e2eDoneTitle'), t('backend.dbstudio.e2eDoneMsg'), "success");
-  };
-
   const activeResponse = localResponse || playgroundResponse;
-  const passedCount = e2eTests.filter(t => t.status === 'PASSED').length;
-
   return (
     <div id="api_playground_tab_container" className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200">
       <div className="bg-slate-800/60 rounded-2xl p-6 border border-slate-700/80 shadow-xl space-y-6">
@@ -294,10 +125,10 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <PlayCircle className="text-indigo-400" size={20} />
-              <span>{t('backend.dbstudio.apiTabTitle')}</span>
+              <span>REST API & OpenAPI</span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              {t('backend.dbstudio.apiTabSubtitle')}
+              API Playground · Health Check · OpenAPI · Postman
             </p>
           </div>
 
@@ -311,103 +142,13 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                   apiSpecTab === tab ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {tab === 'playground' ? t('backendButtons.playground') : tab === 'e2e_tests' ? t('backendButtons.tests') : tab === 'openapi' ? 'OpenAPI 3.0' : t('backendButtons.collection')}
+                {tab === 'playground' ? t('backendButtons.playground') : tab === 'e2e_tests' ? 'Health Check' : tab === 'openapi' ? 'OpenAPI 3.0' : t('backendButtons.collection')}
               </button>
             ))}
           </div>
         </div>
 
-        {/* 1-Click E2E Testsuite View */}
-        {apiSpecTab === 'e2e_tests' && (
-          <div className="space-y-6 animate-in fade-in duration-150">
-            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-white flex items-center gap-2">
-                  <Zap className="text-amber-400" size={16} />
-                  <span>Automatisierte Frontend & REST-Controller Integrationstests</span>
-                </span>
-                <p className="text-xs text-slate-400">
-                  Prüft alle CRUD-Routen, Pagination, Many-to-Many Sync, Inbound Webhooks und AD-Identitäten auf Statuscodes und Validität.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="text-right">
-                  <div className="text-xs font-mono font-bold text-slate-300">
-                    {t('backend.dbstudio.e2eResult', { passed: passedCount, total: e2eTests.length })}
-                  </div>
-                  <div className="text-[10px] text-slate-500 font-mono">
-                    {passedCount === e2eTests.length && e2eTests[0].status === 'PASSED' ? t('backend.dbstudio.e2eAllGreen') : t('backend.dbstudio.e2eReady')}
-                  </div>
-                </div>
-                <button
-                  onClick={handleRunE2ESuite}
-                  disabled={isRunningE2E}
-                  className="px-4 py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw size={14} className={isRunningE2E ? 'animate-spin' : ''} />
-                  <span>{isRunningE2E ? t('backend.dbstudio.e2eRunning') : t('backend.dbstudio.e2eRunBtn')}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Test Items Table */}
-            <div className="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden font-mono text-xs">
-              <div className="grid grid-cols-12 bg-slate-900/80 p-3 text-slate-400 font-bold border-b border-slate-800">
-                <div className="col-span-4">{t('backend.dbstudio.e2eTestCase')}</div>
-                <div className="col-span-4">{t('backend.dbstudio.e2eEndpoint')}</div>
-                <div className="col-span-2">{t('backend.dbstudio.e2eAssertion')}</div>
-                <div className="col-span-2 text-right">{t('backend.dbstudio.e2eStatusLatency')}</div>
-              </div>
-
-              <div className="divide-y divide-slate-800/60">
-                {e2eTests.map(t => (
-                  <div key={t.id} className="grid grid-cols-12 p-3.5 items-center hover:bg-slate-900/40 transition-colors">
-                    <div className="col-span-4 font-sans font-bold text-slate-200 text-xs">
-                      {t.name}
-                    </div>
-                    <div className="col-span-4 flex items-center gap-2">
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                        t.method === 'GET' ? 'bg-blue-500/20 text-blue-300' :
-                        t.method === 'POST' ? 'bg-emerald-500/20 text-emerald-300' :
-                        t.method === 'PUT' ? 'bg-amber-500/20 text-amber-300' : 'bg-red-500/20 text-red-300'
-                      }`}>
-                        {t.method}
-                      </span>
-                      <span className="text-slate-300 truncate text-[11px]">{t.endpoint}</span>
-                    </div>
-                    <div className="col-span-2 text-slate-400 text-[11px] truncate">
-                      {t.assertion}
-                    </div>
-                    <div className="col-span-2 flex items-center justify-end gap-2">
-                      {t.status === 'RUNNING' && (
-                        <span className="flex items-center gap-1 text-indigo-400 text-[11px]">
-                          <RefreshCw size={12} className="animate-spin" />
-                          <span>Prüfe...</span>
-                        </span>
-                      )}
-                      {t.status === 'PASSED' && (
-                        <span className="flex items-center gap-1 text-emerald-400 font-bold text-[11px]">
-                          <CheckCircle2 size={13} />
-                          <span>{t.actualStatus} OK ({t.latencyMs}ms)</span>
-                        </span>
-                      )}
-                      {t.status === 'FAILED' && (
-                        <span className="flex items-center gap-1 text-rose-400 font-bold text-[11px]">
-                          <XCircle size={13} />
-                          <span>{t.actualStatus || 'Fehler'}</span>
-                        </span>
-                      )}
-                      {t.status === 'PENDING' && (
-                        <span className="text-slate-600 text-[11px]">Ausstehend</span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {apiSpecTab === 'e2e_tests' && <BackendHealthCheck baseUrl={remoteServerUrl || null} />}
 
         {/* API Playground View */}
         {apiSpecTab === 'playground' && (
@@ -421,6 +162,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                   onChange={(e) => setPlaygroundTable(e.target.value)}
                   className="w-full bg-slate-950 text-white text-xs font-mono p-2.5 rounded-xl border border-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer"
                 >
+                  <option value="" disabled>Tabelle / Ressource auswählen</option>
                   {tables.map(t => (
                     <option key={t.id} value={t.name}>{t.name} (/api/data/{t.name.toLowerCase()})</option>
                   ))}
@@ -474,7 +216,7 @@ export const ApiPlaygroundTab: React.FC<ApiPlaygroundTabProps> = ({
                 className="w-full py-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all border border-emerald-400/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <Play size={14} className={isExecutingApiReq || isLocalRunning ? 'animate-spin' : ''} />
-                <span>{t('backend.dbstudio.sendRequest')} ({playgroundMethod} /api/data/{playgroundTable.toLowerCase()})</span>
+                <span>{t('backend.dbstudio.sendRequest')} ({playgroundMethod} {endpoint})</span>
               </button>
             </div>
 

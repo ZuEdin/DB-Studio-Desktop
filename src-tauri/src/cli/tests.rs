@@ -20,6 +20,25 @@ fn tree(root: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
 }
 
 #[test]
+fn quality_check_writes_diagnostics_before_rejecting_incomplete_angular() {
+  let dir = tempfile::tempdir().unwrap();
+  let input = dir.path().join("test.dbsp");
+  fs::write(&input, include_str!("../../../docs/education-projects/02_werkzeugvermietung.dbsp")).unwrap();
+  let error = run_cli(&[
+    "cli".into(), "quality-check".into(), input.display().to_string(),
+    "--stack".into(), "node-angular".into(), "--out".into(), dir.path().display().to_string(),
+  ]).unwrap_err();
+  assert!(error.contains("frontend/src/main.ts") && error.contains("@angular/core"));
+  let json = fs::read(dir.path().join(".dbstudio/quality-report.json")).unwrap();
+  let report: serde_json::Value = serde_json::from_slice(&json).unwrap();
+  assert_eq!(report["status"], "FAIL");
+  assert_eq!(report["frontend"]["build"], "not_run");
+  assert_eq!(report["frontend"]["start"], "not_run");
+  let markdown = fs::read_to_string(dir.path().join("QUALITY_REPORT.md")).unwrap();
+  assert!(markdown.contains("frontend/angular.json") && markdown.contains("FAIL"));
+}
+
+#[test]
 fn desktop_and_cli_reject_invalid_exports_without_writing() {
   let dir = tempfile::tempdir().unwrap();
   let input = dir.path().join("invalid.dbsp");
@@ -86,7 +105,7 @@ fn desktop_ipc_and_cli_export_identical_trees_and_protect_edits() {
   let path = fixture.path().join("test.dbsp");
   let input = path.to_str().unwrap();
   let mut project: serde_json::Value = serde_json::from_str(include_str!(
-    "../../../../docs/education-projects/02_werkzeugvermietung.dbsp"
+    "../../../docs/education-projects/02_werkzeugvermietung.dbsp"
   ))
   .unwrap();
   project["data"]["queries"] = serde_json::json!([{

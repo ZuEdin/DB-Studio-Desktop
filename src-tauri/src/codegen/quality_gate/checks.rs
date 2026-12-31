@@ -1,3 +1,4 @@
+use super::frontend::{assess_frontend, FrontendAssessment};
 use crate::codegen::dbsp_schema::DbspProject;
 use crate::codegen::templates::{to_clean_snake, StackTarget};
 use crate::codegen::writer::{FileOwnership, GeneratedFileEntry};
@@ -27,6 +28,7 @@ pub struct GeneratedQualityReport {
   pub project_name: String,
   pub stack: String,
   pub gate_level: String,
+  pub frontend: FrontendAssessment,
   pub passed_count: usize,
   pub total_count: usize,
   pub score_percent: u8,
@@ -47,7 +49,7 @@ fn has_hardcoded_secret(content: &str) -> bool {
   suspicious.iter().any(|pat| lower.contains(pat))
 }
 
-/// Evaluates a generated project tree against all 15 Clean Code 2.0 Quality Gate criteria.
+/// Static indicators only. Missing frontend prerequisites override the percentage.
 pub fn evaluate_generated_quality_gate(
   project: &DbspProject,
   stack: StackTarget,
@@ -68,7 +70,7 @@ pub fn evaluate_generated_quality_gate(
     title: "Naming Conventions".into(),
     passed: bad_names.is_empty(),
     detail: if bad_names.is_empty() {
-      "Alle Tabellen- und Spaltenbezeichner folgen sauberem snake_case mit Keyword-Schutz.".into()
+      "Normalisierte Tabellennamen enthalten keine Großbuchstaben oder Leerzeichen.".into()
     } else {
       format!("Ungültige Bezeichner erkannt: {}", bad_names.join(", "))
     },
@@ -83,10 +85,10 @@ pub fn evaluate_generated_quality_gate(
   let srp_ok = max_lines <= 600 && files.len() >= 5;
   criteria.push(QualityGateCriterion {
     id: "single_responsibility".into(),
-    title: "Single Responsibility".into(),
+    title: "File count and length".into(),
     passed: srp_ok,
     detail: format!(
-      "{} modular getrennte Dateien, längste Datei hat {} Zeilen (Limit: 600).",
+      "{} Dateien (Minimum 5), längste Datei hat {} Zeilen (Limit 600).",
       files.len(),
       max_lines
     ),
@@ -118,7 +120,7 @@ pub fn evaluate_generated_quality_gate(
     id: "dependency_injection".into(),
     title: "Dependency Injection".into(),
     passed: has_di_or_hooks,
-    detail: "Austauschbare Services/Hooks/Middleware-Einstiegspunkte im generierten Projekt vorhanden.".into(),
+    detail: "Suche nach Custom-Pfaden oder bekannten Hook- und Interface-Mustern.".into(),
   });
 
   // 5. Type Safety
@@ -138,18 +140,18 @@ pub fn evaluate_generated_quality_gate(
   });
 
   // 6. Error Handling
-  let has_error_handling = files.iter().any(|f| {
+  let has_error_handling = files.iter().filter(|f| f.path.starts_with("backend/")).any(|f| {
     f.content.contains("HTTPException")
       || f.content.contains("status(401)")
       || f.content.contains("status(503)")
-      || f.content.contains("503")
-      || f.content.contains("Results.Ok")
+      || f.content.contains("Results.Unauthorized")
+      || f.content.contains("abort(401")
   });
   criteria.push(QualityGateCriterion {
     id: "error_handling".into(),
     title: "Error Handling".into(),
     passed: has_error_handling,
-    detail: "Standardisierte HTTP-Statuscodes und Fehlerantworten im Backend definiert.".into(),
+    detail: "Suche nach Mustern für HTTP-Fehler im Backend.".into(),
   });
 
   // 7. Input Validation / Schema Enforcement
@@ -158,9 +160,9 @@ pub fn evaluate_generated_quality_gate(
     .any(|f| f.path == "database/schema.sql" && f.content.contains("CREATE TABLE"));
   criteria.push(QualityGateCriterion {
     id: "input_validation".into(),
-    title: "Input Validation".into(),
+    title: "SQL schema".into(),
     passed: has_schema_constraints,
-    detail: "Typisierte Datenbank-Constraints (PRIMARY KEY, NOT NULL) in database/schema.sql verankert.".into(),
+    detail: "Suche nach CREATE TABLE in database/schema.sql.".into(),
   });
 
   // 8. No Hardcoded Secrets
@@ -185,7 +187,7 @@ pub fn evaluate_generated_quality_gate(
     id: "testability".into(),
     title: "Testability".into(),
     passed: has_health_contract,
-    detail: "Health- und Contract-Endpunkte für automatisierte Tests vorhanden.".into(),
+    detail: "Suche nach einem Health-Pfad im Quelltext. Keine HTTP-Anfrage ausgeführt.".into(),
   });
 
   // 10. Documentation
@@ -196,7 +198,7 @@ pub fn evaluate_generated_quality_gate(
     id: "documentation".into(),
     title: "Documentation".into(),
     passed: has_readme,
-    detail: "README.md inkl. Architektur- und Layer-Separation-Doku generiert.".into(),
+    detail: "Suche nach Layer Separation in README.md.".into(),
   });
 
   // 11. Framework Best Practices
@@ -210,36 +212,27 @@ pub fn evaluate_generated_quality_gate(
     id: "framework_best_practices".into(),
     title: "Framework Best Practices".into(),
     passed: idiomatic,
-    detail: format!("Idiomatische Projektstruktur für Stack „{}“ erfüllt.", stack.as_str()),
+    detail: format!("Suche nach einem Backend-Framework-Merkmal für {}.", stack.as_str()),
   });
 
-  // 12. Static Code Analysis Readiness
-  let static_ready = files.iter().any(|f| {
-    f.path.ends_with(".ts")
-      || f.path.ends_with(".tsx")
-      || f.path.ends_with(".cs")
-      || f.path.ends_with(".py")
-      || f.path.ends_with(".php")
-  });
+  // 12. File extensions and a standalone API-client check cannot prove a frontend build.
+  let frontend = assess_frontend(stack, files);
   criteria.push(QualityGateCriterion {
-    id: "static_code_analysis".into(),
-    title: "Static Code Analysis".into(),
-    passed: static_ready,
-    detail: "Dateistruktur kompatibel mit tsc/ESLint, .NET Analyzer, Ruff und PHPStan.".into(),
+    id: "frontend_build_start".into(),
+    title: "Frontend build & start".into(),
+    passed: frontend.build == "passed" && frontend.start == "passed",
+    detail: "Build und Start der Frontend-App wurden nicht ausgeführt.".into(),
   });
 
-  // 13. Accessibility
-  let has_semantic_landmark = files
-    .iter()
-    .any(|f| f.content.contains("<main>") && f.content.contains("<h1>"));
+  // 13. A template string with HTML tags cannot establish frontend readiness.
   criteria.push(QualityGateCriterion {
-    id: "accessibility".into(),
-    title: "Accessibility".into(),
-    passed: has_semantic_landmark,
-    detail: if has_semantic_landmark {
-      "Semantische HTML-Landmarks (<main>, <h1>) im generierten Frontend vorhanden.".into()
+    id: "frontend_prerequisites".into(),
+    title: "Frontend prerequisites".into(),
+    passed: frontend.issues.is_empty(),
+    detail: if frontend.issues.is_empty() {
+      "Erwartete Dateien, Skripte und Paketdeklarationen vorhanden.".into()
     } else {
-      "Hinweis: Semantische <main>/<h1>-Landmarks im Frontend ergänzen (Angular-Template separat).".into()
+      frontend.issues.join(" · ")
     },
   });
 
@@ -251,7 +244,7 @@ pub fn evaluate_generated_quality_gate(
     id: "performance".into(),
     title: "Performance".into(),
     passed: bounded_queries,
-    detail: "Keine unbegrenzten SELECT *-Listenabfragen ohne LIMIT.".into(),
+    detail: "Dateiweise Suche nach SELECT * FROM ohne LIMIT im selben Dokument.".into(),
   });
 
   // 15. Security by Design (fail-closed DBSTUDIO_API_TOKEN)
@@ -264,18 +257,19 @@ pub fn evaluate_generated_quality_gate(
     id: "security_by_design".into(),
     title: "Security by Design".into(),
     passed: fail_closed_auth,
-    detail: "Fail-Closed Authentifizierungs-Guard (DBSTUDIO_API_TOKEN über Umgebungsvariable) generiert.".into(),
+    detail: "Suche nach DBSTUDIO_API_TOKEN und einem 401-Muster in derselben Backend-Datei.".into(),
   });
 
   let total_count = criteria.len();
   let passed_count = criteria.iter().filter(|c| c.passed).count();
   let score_percent = ((passed_count * 100) / total_count.max(1)) as u8;
-  let status = if passed_count == total_count {
-    "PASS"
-  } else if score_percent >= 80 {
-    "WARN"
-  } else {
+  let status = if !frontend.issues.is_empty() || score_percent < 80 {
     "FAIL"
+  } else if passed_count == total_count {
+    "PASS"
+  } else {
+    // Structural evidence alone cannot certify a working application.
+    "WARN"
   }
   .to_string();
 
@@ -283,6 +277,7 @@ pub fn evaluate_generated_quality_gate(
     project_name: project.name.clone(),
     stack: stack.as_str().to_string(),
     gate_level: "Level 1 – Structural Quality".to_string(),
+    frontend,
     passed_count,
     total_count,
     score_percent,

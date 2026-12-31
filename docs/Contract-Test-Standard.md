@@ -67,7 +67,17 @@ Der Composer-Pfad gilt für die lokale Windows-Installation. Die Matrix startet 
 
 Der Standard in Abschnitt 1 geht weiter. Offen bleiben die Unterscheidung 401/403 mit echtem Identitätsanbieter, die vollständige Backup- und Restore-Kette sowie die serverseitige Bindung einer `dryRunId` an die tatsächliche Transaktion. Der Rollenheader allein ist kein Nachweis einer authentifizierten Rolle. Die separat erzeugten Rust-Backends sind nicht Gegenstand dieser HTTP-Matrix.
 
-### D) Clean Code 2.0 Quality Gate (15 Kriterien)
+### D) CLI-Strukturprüfung und Grenzen
+
+14 Kriterien erfassen statische Befunde im frisch erzeugten Rust-Dateibaum. Das 15. Kriterium erfordert einen nachgewiesenen Frontend-Build und -Start. Ohne Ausführung steht es auf `NOT_RUN` und zählt nicht als erfüllt. Fehlt eine Frontend-Voraussetzung, lautet der Gesamtstatus unabhängig vom Prozentwert `FAIL`. Auch bei vollständiger Struktur bleibt der Status ohne Nachweis der Ausführbarkeit höchstens `WARN`. Die Browser-Vorschau bewertet separat die GUI-Dateien.
+
+Alle fünf CLI-Frontends sind experimentell. Aktuell ist bei jedem Stack ein Fehlercode zu erwarten. Mit `--out <Verzeichnis>` schreibt die CLI zusätzlich `.dbstudio/quality-report.json` und `QUALITY_REPORT.md`. Das Verzeichnis dient nur als Ausgabeziel. Änderungen an einem früheren Export werden dabei nicht geprüft.
+
+- `frontend.issues` benennt fehlende oder leere Dateien, ein ungültiges Paketmanifest, fehlende Abhängigkeiten sowie fehlende Build- und Startskripte.
+- `frontend.build` und `frontend.start` bleiben `not_run`. Die CLI installiert keine Frontend-Pakete und führt keine npm-Skripte aus.
+- `--run-analyzers` prüft zusätzlich den TypeScript-API-Client und je nach Stack Backend-Syntax oder den .NET-Backend-Build. Diese Ergebnisse stehen in `staticAnalyzers`.
+
+
 ```bash
 dbstudio-cli quality-check projekt.dbsp --stack dotnet-react --run-analyzers
 ```

@@ -1,3 +1,5 @@
+import { evaluateSafeExpression } from '../../../utils/safeExpressionParser';
+
 /**
  * Access-Grade Report Expression Evaluation Engine
  * Supports standard MS Access aggregate functions and dynamic page/date expressions:
@@ -127,14 +129,14 @@ export class ReportExpressionEngine {
         return isNaN(num) ? '0' : String(num);
       });
 
-      // Safe arithmetic evaluator
+      // Safe arithmetic evaluator (CSP-compliant, no eval / new Function)
       if (/^[0-9+\-*/().\s]+$/.test(sanitized)) {
-        // eslint-disable-next-line no-new-func
-        const fn = new Function(`return (${sanitized});`);
-        const res = fn();
+        const res = evaluateSafeExpression(sanitized);
         return typeof res === 'number' ? this.formatGermanNumber(res) : res;
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn('[ReportExpressionEngine] Math evaluation failed:', expr, err);
+    }
 
     return expr;
   }

@@ -6,6 +6,7 @@ import { resolveLookupOptions } from '../utils/cascadingLookupEngine';
 import { generateNextSequenceValue } from '../../../utils/sequenceHelper';
 import { logAuditTrail } from '../../../utils/auditTrail';
 import { useProjectStore } from '../../../stores/useProjectStore';
+import { useAuthStore } from '../../../stores/useAuthStore';
 import { isElementVisible, isElementReadOnly } from '../utils/formConditionEvaluator';
 import { saveFormDraft, clearFormDraft } from '../utils/formOfflineDrafts';
 import { eventBus } from '../../../services/eventBus';
@@ -866,13 +867,25 @@ export const useFormViewState = ({
     setSubformModal(null);
   };
 
+  const authUser = useAuthStore((s) => s.user);
+  const activeSessionRoles = useMemo(() => {
+    if (!authUser) return ['guest'];
+    const collected = [
+      ...(authUser.role ? [String(authUser.role).trim().toLowerCase()] : []),
+      ...(Array.isArray(authUser.roles)
+        ? authUser.roles.map((r) => String(r).trim().toLowerCase())
+        : []),
+    ].filter(Boolean);
+    return collected.length > 0 ? Array.from(new Set(collected)) : ['guest'];
+  }, [authUser]);
+
   const evalVisibility = (el: any) => {
     // Only in subforms: hide the child link field because it is automatically populated and bound to the master record
     if (isSubform && linkConfig && el.type === 'field' && el.fieldId === linkConfig.childFieldId) {
       return false;
     }
 
-    return isElementVisible(el, currentRecord, ['admin', 'kalkulator', 'bauleiter']);
+    return isElementVisible(el, currentRecord, activeSessionRoles);
   };
 
   const handleQuickCreateSave = (updatedTable: Table) => {

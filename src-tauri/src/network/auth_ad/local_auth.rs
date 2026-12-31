@@ -1,4 +1,4 @@
-use super::crypto::{hash_password, now_ms, verify_password};
+use super::crypto::{hash_password, needs_rehash, now_ms, verify_password};
 use crate::system::files_secrets::protect_secret_dpapi;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -112,14 +112,13 @@ pub fn auth_setup_admin(
     return Err("Ein Administrator existiert bereits.".to_string());
   }
   let ms = now_ms();
-  let salt = format!("s{ms}");
   let user = LocalUserAccount {
     id: format!("usr_{ms}"),
     username: username.trim().to_string(),
     email: email.trim().to_lowercase(),
     display_name: username.trim().to_string(),
     role: "admin".to_string(),
-    password_hash: hash_password(&password, &salt),
+    password_hash: hash_password(&password)?,
     created_at_ms: ms,
   };
   let pub_info = to_public(&user);
@@ -147,14 +146,13 @@ pub fn auth_register_user(
     return Err("Diese E-Mail-Adresse ist bereits registriert.".to_string());
   }
   let ms = now_ms();
-  let salt = format!("s{ms}");
   let user = LocalUserAccount {
     id: format!("usr_{ms}"),
     username: username.trim().to_string(),
     email: mail,
     display_name: username.trim().to_string(),
     role: role.unwrap_or_else(|| "editor".to_string()),
-    password_hash: hash_password(&password, &salt),
+    password_hash: hash_password(&password)?,
     created_at_ms: ms,
   };
   let pub_info = to_public(&user);
@@ -169,15 +167,18 @@ pub fn auth_login(
   email_or_username: String,
   password: String,
 ) -> Result<AuthLoginResult, String> {
-  let users = load_users(&app);
+  let mut users = load_users(&app);
   let key = email_or_username.trim().to_lowercase();
-  let user = users
+  let idx = users
     .iter()
-    .find(|u| u.email == key || u.username.to_lowercase() == key)
+    .position(|u| u.email == key || u.username.to_lowercase() == key)
     .ok_or_else(|| "Benutzer nicht gefunden.".to_string())?;
-  if !verify_password(&password, &user.password_hash) {
-    return Err("Ungültiges Passwort.".to_string());
-  }
+  let stored = users[idx].password_hash.clone();
+  verify_and_upgrade(&password, &stored, |hash| {
+    users[idx].password_hash = hash;
+    save_users(&app, &users)
+  })?;
+  let user = &users[idx];
   let token = protect_secret_dpapi(&format!("{}:{}", user.id, now_ms()))?;
   Ok(AuthLoginResult {
     success: true,
@@ -236,4 +237,42 @@ pub fn assign_team_project_member(
   let json = serde_json::to_string_pretty(&shares).map_err(|e| format!("Fehler: {e}"))?;
   fs::write(&path, json).map_err(|e| format!("Fehler beim Speichern: {e}"))?;
   Ok(shares)
+}
+
+fn verify_and_upgrade(
+  password: &str,
+  stored: &str,
+  save: impl FnOnce(String) -> Result<(), String>,
+) -> Result<(), String> {
+  if !verify_password(password, stored) {
+    return Err("Ungültiges Passwort.".into());
+  }
+  if needs_rehash(stored) && hash_password(password).and_then(save).is_err() {
+    // Keep an otherwise valid login usable and retry the upgrade on the next login.
+    log::warn!("Lokaler Passwort-Hash konnte nicht aktualisiert werden.");
+  }
+  Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use sha2::{Digest, Sha256};
+
+  #[test]
+  fn legacy_login_upgrades_only_after_verification_and_persists_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.hash");
+    let legacy = format!("s123:{:x}", Sha256::digest(b"s123:demo"));
+    fs::write(&path, &legacy).unwrap();
+    let save = |hash: String| fs::write(&path, hash).map_err(|e| e.to_string());
+    assert!(verify_and_upgrade("wrong", &legacy, save).is_err());
+    assert_eq!(fs::read_to_string(&path).unwrap(), legacy);
+    verify_and_upgrade("demo", &legacy, |_| Err("write failed".into())).unwrap();
+    assert_eq!(fs::read_to_string(&path).unwrap(), legacy);
+    verify_and_upgrade("demo", &legacy, save).unwrap();
+    let upgraded = fs::read_to_string(&path).unwrap();
+    assert!(upgraded.starts_with("$argon2id$"));
+    verify_and_upgrade("demo", &upgraded, |_| panic!("unexpected second upgrade")).unwrap();
+  }
 }

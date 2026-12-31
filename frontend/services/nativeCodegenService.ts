@@ -76,6 +76,12 @@ export interface GeneratedQualityReport {
   projectName: string;
   stack: string;
   gateLevel: string;
+  frontend?: {
+    support: string;
+    issues: string[];
+    build: string;
+    start: string;
+  };
   passedCount: number;
   totalCount: number;
   scorePercent: number;
@@ -188,12 +194,13 @@ export function evaluateQualityGateBrowserFallback(
   const passedCount = criteria.filter((c) => c.passed).length;
   const totalCount = criteria.length;
   const scorePercent = Math.round((passedCount / totalCount) * 100);
-  const status = scorePercent >= 85 ? 'PASS' : scorePercent >= 65 ? 'WARN' : 'FAIL';
+  // The browser only sees GUI files and cannot certify a native CLI export.
+  const status = scorePercent >= 65 ? 'WARN' : 'FAIL';
 
   return {
     projectName,
     stack,
-    gateLevel: 'Level 1 – Browser Preview',
+    gateLevel: 'Browser Preview · GUI files only',
     passedCount,
     totalCount,
     scorePercent,

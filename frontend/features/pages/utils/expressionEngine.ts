@@ -1,3 +1,5 @@
+import { evaluateSafeExpression } from '../../../utils/safeExpressionParser';
+
 /**
  * Low-Code Formula & Expression Engine for DB Studio Page Designer
  * Evaluates Excel-like expressions, math formulas, conditional logic, and aggregations.
@@ -63,12 +65,10 @@ export function evaluateExpression(
       return typeof val === 'number' ? String(val) : JSON.stringify(val);
     });
 
-    // Create function with injected scope
-    const keys = Object.keys(scope);
-    const values = Object.values(scope);
-    const fn = new Function(...keys, `return (${code});`);
-    return fn(...values);
+    // Evaluate expression safely with injected scope (CSP-compliant, no new Function)
+    return evaluateSafeExpression(code, scope);
   } catch (err) {
+    console.warn('[PageExpressionEngine] Evaluation fallback:', expression, err);
     return expression; // Return original on evaluation fallback
   }
 }

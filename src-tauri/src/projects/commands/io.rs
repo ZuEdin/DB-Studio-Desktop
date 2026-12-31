@@ -44,29 +44,13 @@ pub(super) fn write_atomic(target_path: &Path, content: &str) -> Result<(), Stri
         .map_err(|e| format!("Konnte Zielordner nicht anlegen ({}): {e}", parent.display()))?;
     }
   }
-  let tmp_name = format!(
-    "{}.tmp.{}",
-    target_path
-      .file_name()
-      .and_then(|n| n.to_str())
-      .unwrap_or("project"),
-    std::process::id()
-  );
-  let tmp_path = target_path.with_file_name(tmp_name);
-  {
-    let mut file = fs::File::create(&tmp_path)
-      .map_err(|e| format!("Temporäre Datei konnte nicht erstellt werden ({}): {e}", tmp_path.display()))?;
-    file
-      .write_all(content.as_bytes())
-      .map_err(|e| format!("Fehler beim Schreiben der temporären Datei: {e}"))?;
-    file
-      .sync_all()
-      .map_err(|e| format!("Fehler beim Synchronisieren auf Datenträger: {e}"))?;
-  }
-  if let Err(e) = fs::rename(&tmp_path, target_path) {
-    let _ = fs::remove_file(&tmp_path);
-    return Err(format!("Atomares Umbenennen fehlgeschlagen ({}): {e}", target_path.display()));
-  }
+  let parent = target_path.parent().ok_or("Zielordner fehlt.")?;
+  let mut tmp = tempfile::NamedTempFile::new_in(parent)
+    .map_err(|e| format!("Temporäre Datei konnte nicht erstellt werden: {e}"))?;
+  tmp.write_all(content.as_bytes()).map_err(|e| e.to_string())?;
+  tmp.as_file().sync_all().map_err(|e| e.to_string())?;
+  tmp.persist(target_path)
+    .map_err(|e| format!("Atomares Umbenennen fehlgeschlagen ({}): {e}", target_path.display()))?;
   Ok(())
 }
 

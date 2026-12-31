@@ -1,4 +1,5 @@
 import { Macro, MacroStep, ReportExportConfig } from '../../types/macro';
+import { evaluateSafeScript } from '../../utils/safeExpressionParser';
 import { exportDataToFile } from '../../utils/exportHelper';
 import { executeSelectQuery, executeActionQuery } from '../queries/utils/queryExecution';
 import { Table, Query, Report, Relationship } from '../../types/index';
@@ -248,25 +249,26 @@ export function executeMacroStep(step: MacroStep, context: MacroExecutionContext
     case 'EXECUTE_JS_SCRIPT': {
       if (step.jsCode) {
         try {
-          // JS Scripting Sandbox Execution (VBA replacement)
-          const scriptFn = new Function('context', `
-            try {
-              ${step.jsCode}
-            } catch(e) {
-              console.error("VBA/JS Script Error:", e);
-              if (context.showToast) context.showToast("Script Fehler: " + e.message, "error");
-            }
-          `);
-          scriptFn({
+          // CSP-safe Scripting Sandbox Execution (no eval / new Function)
+          evaluateSafeScript(step.jsCode, {
+            context: {
+              record: currentRecord || {},
+              tables,
+              queries,
+              params: params || {},
+              showToast: onShowToast,
+              navigate: onNavigate,
+            },
             record: currentRecord || {},
             tables,
             queries,
             params: params || {},
             showToast: onShowToast,
-            navigate: onNavigate
+            navigate: onNavigate,
           });
         } catch (err: any) {
-          if (onShowToast) onShowToast(`JS/VBA Syntax-Fehler: ${err.message}`, 'error');
+          console.error('VBA/JS Script Error:', err);
+          if (onShowToast) onShowToast(`JS/VBA Script-Fehler: ${err.message}`, 'error');
         }
       }
       break;

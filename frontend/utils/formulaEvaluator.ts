@@ -1,3 +1,5 @@
+import { evaluateSafeExpression } from './safeExpressionParser';
+
 /**
  * Advanced Form Formula & Expression Engine
  * Supports:
@@ -85,7 +87,7 @@ export function evaluateFormFormula(
   }
 
   try {
-    let expr = formula.trim();
+    let expr = formula.trim().replace(/^=\s*/, '');
 
     // 0. Handle Subtable Aggregations: SUM([Positionen.Gesamtpreis]), COUNT([Positionen.Id]), AVG(...), MIN(...), MAX(...)
     if (subtablesContext) {
@@ -255,18 +257,18 @@ export function evaluateFormFormula(
       return String(Math.floor(Number(num || 0)));
     });
 
-    // 9. Safe Math Evaluation
+    // 9. Safe Math Evaluation (CSP-safe, no eval / new Function)
     const safeExpr = expr.replace(/[^0-9.\-/*+()% <>=!&|?:]/g, '');
     if (!safeExpr) return '';
 
-    const fn = new Function(`"use strict"; return (${safeExpr});`);
-    const result = fn();
+    const result = evaluateSafeExpression(safeExpr);
 
     if (typeof result === 'number' && !isNaN(result)) {
       return Number.isInteger(result) ? result : Number(result.toFixed(2));
     }
     return result ?? '';
   } catch (err) {
+    console.warn('[FormulaEvaluator] Expression evaluation failed:', formula, err);
     return '';
   }
 }

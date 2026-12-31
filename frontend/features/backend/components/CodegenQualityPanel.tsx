@@ -100,6 +100,7 @@ export const CodegenQualityPanel: React.FC<CodegenQualityPanelProps> = ({
     let active = true;
     const runEval = async () => {
       setIsEvaluating(true);
+      setQualityReport(null);
       try {
         const report = await evaluateQualityGateJsonNative(
           serializedProjectJson,
@@ -212,8 +213,8 @@ export const CodegenQualityPanel: React.FC<CodegenQualityPanelProps> = ({
               </h2>
               <p className="text-xs text-slate-500">
                 {isGerman
-                  ? 'Prüft Clean-Code-2.0-Kriterien und zeigt vor dem Export genau an, welche Dateien geändert oder geschützt werden.'
-                  : 'Checks Clean Code 2.0 criteria and previews exactly which files will be created, updated, or preserved.'}
+                  ? 'Die Rust-Frontends sind experimentell. Die Strukturprüfung baut und startet keine Frontend-App.'
+                  : 'Rust-generated frontends are experimental. The structural check does not build or start the frontend.'}
               </p>
             </div>
           </div>
@@ -293,8 +294,8 @@ export const CodegenQualityPanel: React.FC<CodegenQualityPanelProps> = ({
                       ? 'Prüfe Projektstruktur...'
                       : 'Evaluating project structure...'
                     : qualityReport
-                    ? `${qualityReport.passedCount} / ${qualityReport.totalCount} (${qualityReport.scorePercent}%)`
-                    : '—'}
+                    ? `${isGerman ? 'Erfüllte Kriterien' : 'Criteria met'} · ${qualityReport.passedCount} / ${qualityReport.totalCount} (${qualityReport.scorePercent}%)`
+                    : isGerman ? 'Kein Prüfergebnis verfügbar' : 'No result available'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -314,6 +315,14 @@ export const CodegenQualityPanel: React.FC<CodegenQualityPanelProps> = ({
               </div>
             </div>
 
+            {qualityReport?.frontend && qualityReport.frontend.issues.length > 0 && (
+              <div className="rounded border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                <strong>{isGerman ? 'CLI-Frontend unvollständig' : 'Incomplete CLI frontend'}</strong>
+                <ul className="mt-1 list-disc pl-4">
+                  {qualityReport.frontend.issues.map(issue => <li key={issue}>{issue}</li>)}
+                </ul>
+              </div>
+            )}
             {showCriteria && qualityReport && (
               <div className="divide-y divide-slate-100 rounded border border-slate-200 max-h-56 overflow-y-auto">
                 {qualityReport.criteria.map((c) => (

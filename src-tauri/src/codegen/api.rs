@@ -213,6 +213,12 @@ fn action(project: &DbspProject, q: &DbspQuery) -> Option<(Value,Value)> {
   Some((preview,execute))
 }
 
+pub(super) const MAKE_TABLE_LIST: &str = "/api/make-table";
+
+pub(super) fn make_table_preview_path(id: &str) -> String {
+  format!("{MAKE_TABLE_LIST}/{id}/preview")
+}
+
 pub fn compile(project: &DbspProject) -> Result<String,String> {
   let mut routes = Routes::new();
   let mut seen = HashSet::new();
@@ -234,7 +240,7 @@ pub fn compile(project: &DbspProject) -> Result<String,String> {
     let item = json!({"id":q.id,"name":q.name,"type":q.query_type});
     if q.query_type=="MAKE_TABLE" {
       make.push(item);
-      routes.insert(format!("POST /api/make-table/{}/preview",q.id),make_preview(project,q).unwrap_or_else(||unsupported.clone()));
+      routes.insert(format!("POST {}", make_table_preview_path(&q.id)),make_preview(project,q).unwrap_or_else(||unsupported.clone()));
     } else {
       actions.push(item);
       let (preview,execute) = action(project,q).unwrap_or_else(||(unsupported.clone(),unsupported.clone()));
@@ -242,7 +248,7 @@ pub fn compile(project: &DbspProject) -> Result<String,String> {
       routes.insert(format!("POST /api/action-queries/{}/execute",q.id),execute);
     }
   }
-  routes.insert("GET /api/make-table".into(),response(json!({"items":make}),200));
+  routes.insert(format!("GET {MAKE_TABLE_LIST}"),response(json!({"items":make}),200));
   routes.insert("GET /api/action-queries".into(),response(json!({"items":actions}),200));
   serde_json::to_string(&routes).map_err(|e|e.to_string())
 }

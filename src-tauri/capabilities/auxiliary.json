@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "editor-auxiliary",
+  "description": "Local detached editor and console events only",
+  "windows": [
+    "detached-*",
+    "detached_*",
+    "runner-js-console"
+  ],
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-close"
+  ]
+}

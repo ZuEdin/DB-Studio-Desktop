@@ -151,3 +151,38 @@ fn clean_snake_matches_frontend_clean_code_naming_rules() {
   assert_eq!(to_clean_snake("class", "col"), "col_class");
   assert_eq!(to_clean_snake("return", "col"), "col_return");
 }
+
+#[test]
+fn make_table_client_matches_the_compiled_contract() {
+  let mut input: serde_json::Value = serde_json::from_str(SAMPLE_DBSP).unwrap();
+  input["data"]["queries"] = serde_json::json!([{
+    "id":"mt_7", "type":"MAKE_TABLE", "name":"Preview", "sourceType":"table",
+    "sourceId":"t_mitglieder", "targetName":"archive"
+  }]);
+  let project = parse_dbsp_str(&input.to_string()).unwrap();
+  for stack in [StackTarget::PythonReact, StackTarget::LaravelReact, StackTarget::DotnetReact,
+                StackTarget::NodeAngular, StackTarget::NodeVue] {
+    let files = generate_stack_files(&project, stack).unwrap();
+    let content = |path: &str| files.iter().find(|f| f.path == path).unwrap().content.as_str();
+    let routes: serde_json::Value = serde_json::from_str(content("backend/api.json")).unwrap();
+    let client = content("frontend/src/generated/apiClient.ts");
+    let preview = client.lines().find(|line| line.contains("previewMakeTable:")).unwrap();
+    let path = preview.split('`').nth(1).unwrap().replace("${encodeURIComponent(queryId)}", "mt_7");
+    assert!(preview.contains("method: 'POST'"));
+    let endpoint = &routes[format!("POST {path}")];
+    assert_eq!(endpoint["status"], 200);
+    let db = rusqlite::Connection::open_in_memory().unwrap();
+    db.execute_batch(content("database/schema.sql")).unwrap();
+    db.execute("INSERT INTO mitglieder(id, nachname) VALUES (1, 'Muster')", []).unwrap();
+    let body: String = db.query_row(endpoint["steps"][0].as_str().unwrap(), [], |row| row.get(0)).unwrap();
+    let response: serde_json::Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(response["incoming"], 1);
+    assert!(routes.get("GET /api/make-table").is_some());
+    assert!(!client.contains("executeMakeTable"));
+    if stack == StackTarget::PythonReact {
+      let console = content("frontend/src/generated/components/MakeTableConsole.tsx");
+      assert!(console.contains("apiClient.previewMakeTable(q.id)"));
+      assert!(!console.contains("Executed"));
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Bot, 
@@ -6,17 +6,12 @@ import {
   Settings, 
   ShieldAlert, 
   Zap, 
-  RefreshCw, 
   Terminal, 
-  Sparkles, 
-  Send, 
   Play, 
   CheckCircle2, 
-  Radio, 
   Activity, 
   AlertCircle,
   HelpCircle,
-  KeyRound
 } from 'lucide-react';
 
 interface Agent {
@@ -36,18 +31,9 @@ interface Agent {
 export const AiSwarmDashboard: React.FC = () => {
   const { t } = useTranslation();
   const [targetSchema, setTargetSchema] = useState(t('ai.swarm.default_schema_prompt'));
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
   const [selectedAgentId, setSelectedAgentId] = useState('architect');
-  const [apiKeyDefined, setApiKeyDefined] = useState(false);
   const [modelName, setModelName] = useState('gemini-2.5-pro');
   const [customTemperature, setCustomTemperature] = useState(0.2);
-
-  // Simulated Swarm Logs
-  const [logs, setLogs] = useState<string[]>([
-    '[System] Swarm-Engine initialisiert. Verbindung bereit (Verbindung offen gelassen).',
-    '[System] Wählen Sie ein Szenario und starten Sie die Design-Simulation...'
-  ]);
 
   const [agents, setAgents] = useState<Agent[]>([
     {
@@ -104,92 +90,14 @@ export const AiSwarmDashboard: React.FC = () => {
     }
   ]);
 
-  const addLog = (message: string) => {
-    setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${message}`]);
-  };
-
-  // Run visual multi-agent simulation step by step
-  const handleStartSimulation = () => {
-    if (isSimulating) return;
-    setIsSimulating(true);
-    setCurrentStep(1);
-    setLogs([]);
-    addLog(`[System] Swarm gestartet für Prompt: "${targetSchema}"`);
-
-    // Reset Agent States
-    setAgents(prev => prev.map(a => ({ ...a, status: 'IDLE', currentTask: 'Wartet auf Zuweisung...' })));
-  };
-
-  useEffect(() => {
-    if (!isSimulating) return;
-
-    let timer: NodeJS.Timeout;
-
-    if (currentStep === 1) {
-      setAgents(prev => prev.map(a => a.id === 'architect' ? { ...a, status: 'ANALYZING', currentTask: 'Analysiere Anforderungen & entwerfe Tabellen-Nodes...' } : a));
-      addLog('🤖 [Architect Agent] Analysiere Benutzeranforderung...');
-      timer = setTimeout(() => {
-        addLog('🤖 [Architect Agent] Logisches Modell erstellt: Tabellen "Kunde", "Fahrzeug", "Vertrag" und "Zahlung".');
-        setAgents(prev => prev.map(a => a.id === 'architect' ? { ...a, status: 'DONE', currentTask: 'Modell erstellt (Kunde, Fahrzeug, Vertrag, Zahlung).' } : a));
-        setCurrentStep(2);
-      }, 3000);
-    } else if (currentStep === 2) {
-      setAgents(prev => prev.map(a => a.id === 'validator' ? { ...a, status: 'ANALYZING', currentTask: 'Validiere Relationen und Referenzintegritäten...' } : a));
-      addLog('🤖 [Schema Validator] Prüfe Fremdschlüssel-Beziehungen...');
-      timer = setTimeout(() => {
-        addLog('🤖 [Schema Validator] Validierung abgeschlossen. Fremdschlüssel "Vertrag.kunde_id" verweist korrekt auf "Kunde.id". Keine zirkulären Pfade.');
-        setAgents(prev => prev.map(a => a.id === 'validator' ? { ...a, status: 'DONE', currentTask: 'Fremdschlüssel-Integrität zu 100% verifiziert.' } : a));
-        setCurrentStep(3);
-      }, 3000);
-    } else if (currentStep === 3) {
-      setAgents(prev => prev.map(a => a.id === 'perf_optimizer' ? { ...a, status: 'ANALYZING', currentTask: 'Simuliere Join-Szenarien und erstelle Index-Empfehlungen...' } : a));
-      addLog('🤖 [Performance Agent] Analysiere Abfrage-Szenarien...');
-      timer = setTimeout(() => {
-        addLog('🤖 [Performance Agent] Index-Empfehlungen generiert: CREATE INDEX idx_vertrag_kunde ON vertrag(kunde_id);');
-        setAgents(prev => prev.map(a => a.id === 'perf_optimizer' ? { ...a, status: 'DONE', currentTask: 'Indizes für Fremdschlüssel generiert.' } : a));
-        setCurrentStep(4);
-      }, 3000);
-    } else if (currentStep === 4) {
-      setAgents(prev => prev.map(a => a.id === 'security' ? { ...a, status: 'ANALYZING', currentTask: 'Analysiere Datenschutzklassen (PII) und DSGVO-Regularien...' } : a));
-      addLog('🤖 [Security Auditor] Scanne sensible Spalten...');
-      timer = setTimeout(() => {
-        addLog('⚠️ [Security Auditor] PII-Feld entdeckt: "Kunde.telefonnummer". Empfehlung: Feld trennen oder verschlüsseln.');
-        addLog('🤖 [Security Auditor] Audit erfolgreich beendet.');
-        setAgents(prev => prev.map(a => a.id === 'security' ? { ...a, status: 'DONE', currentTask: 'PII-Felder deklariert & Datenschutz auditierte.' } : a));
-        setCurrentStep(5);
-      }, 3000);
-    } else if (currentStep === 5) {
-      addLog('✨ [System] Swarm-Durchlauf erfolgreich abgeschlossen! Schema bereit zur Integration.');
-      setIsSimulating(false);
-    }
-
-    return () => clearTimeout(timer);
-  }, [isSimulating, currentStep]);
-
   const selectedAgent = agents.find(a => a.id === selectedAgentId);
 
   return (
     <div className="flex-1 bg-slate-900 text-slate-100 flex flex-col h-full overflow-hidden font-sans">
-      {/* Dashboard Header */}
-      <div className="px-6 py-4 bg-slate-950 border-b border-slate-800 shrink-0 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-purple-500/10 rounded-lg border border-purple-500/20 text-purple-400 animate-pulse">
-            <Sparkles size={20} />
-          </div>
-          <div>
-            <h1 className="text-base font-bold flex items-center gap-2 tracking-tight">
-              {t('ai.swarm.title')}
-            </h1>
-            <p className="text-xs text-slate-400">{t('ai.swarm.subtitle')}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono font-bold">
-            <Radio size={12} className="animate-pulse" />
-            {t('ai.swarm.open_endpoints')}
-          </span>
-        </div>
-      </div>
+      <header className="shrink-0 border-b border-amber-500 bg-amber-950 px-6 py-4 text-amber-100">
+        <h1 className="text-base font-bold">DEMO · {t('ai.swarm.title')}</h1>
+        <p className="text-sm">Simulation ohne KI-Verbindung. Eingaben werden weder gesendet noch analysiert.</p>
+      </header>
 
       {/* Main Content Pane */}
       <div className="flex-1 flex overflow-hidden">
@@ -301,24 +209,8 @@ export const AiSwarmDashboard: React.FC = () => {
                 <Terminal size={14} />
                 <span className="text-xs font-mono font-bold uppercase tracking-wider">{t('ai.swarm.terminal_title')}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[9px] font-mono text-slate-500 uppercase">{t('ai.swarm.live_trace')}</span>
-              </div>
             </div>
-            <div className="flex-1 p-4 overflow-y-auto font-mono text-xs text-slate-300 space-y-1.5 bg-black/40">
-              {logs.map((log, idx) => (
-                <div key={idx} className="leading-relaxed whitespace-pre-wrap">
-                  {log}
-                </div>
-              ))}
-              {isSimulating && (
-                <div className="flex items-center gap-1.5 text-purple-400 animate-pulse text-xs">
-                  <RefreshCw size={12} className="animate-spin" />
-                  <span>{t('ai.swarm.consulting')}</span>
-                </div>
-              )}
-            </div>
+            <p className="p-4 font-mono text-xs text-amber-200">Demo · Keine Agenten aktiv.</p>
           </div>
         </div>
 

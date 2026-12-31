@@ -23,12 +23,14 @@ DB Studio Pro **2.6.0 (Public Beta)** ist ein **kostenloses, lokal laufendes Ope
 | **Verlustfreie Regenerierung (`Generated/` vs. `Custom/`)** | Atomarer SHA-256-Writer mit `FileOwnership` (`Generated` vs. `CustomScaffold`), nicht-destruktiver Diff-Vorschau (`--dry-run`) und `.dbstudio/{manifest,generation-history,schema-snapshot}.json`. Eigener Code in `Custom/` wird niemals überschrieben. |
 | **Versioniertes `.dbsp` v2.0 & Schema-Evolution** | Offenes JSON-Format mit `formatVersion`, SHA-256-Prüfsumme, Migrationskette inkl. Pflicht-Backup sowie ID-basiertem semantischem Diff (`ALTER TABLE RENAME` mit Datenerhalt, Destructive-Guard, Rollback-SQL für SQLite/PostgreSQL/MySQL/MSSQL & Schema-Drift-Detection). |
 | **KI-Kontextgenerator & MCP-Server** | Option `--ai-context` erzeugt automatisch `AGENTS.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_CONTRACT.json`, `openapi.json` (3.1.0), `GENERATED_FILES.json` & `.dbstudio/*.json`. Zero-Dependency MCP-Server (`scripts/dbstudio-mcp-server.mjs`) für Antigravity, Codex & Claude. |
-| **15-Punkte Clean Code 2.0 Quality Gate & Contract Tests** | `dbstudio-cli quality-check` prüft alle 15 Qualitätskriterien (**15/15 über alle 5 Stacks**); `generatorContractParity.test.ts` + `scripts/run-contract-tests.mjs` sichern fachliche Parität über `.NET`, `Laravel`, `FastAPI` und `Node.js`. |
+| **CLI Quality Gate** | Das Gate umfasst 14 Strukturmerkmale und ein Kriterium für den Nachweis von Frontend-Build und -Start. Fehlende Frontend-Startdateien oder Paketdeklarationen führen zu `FAIL`. Build und Start werden separat als `not_run` ausgewiesen. |
 | **Native Rust-Performance & 18 Sprachen** | **1.000.000 Zeilen** in Rust (`dbstudio-cli --release`): Seed `627 ms` (`1,59 Mio. rows/s`), SQL `GROUP BY` `100 ms`, CSV-Stream `255 ms`. 18 Sprachen mit pro-Sprache-Lazy-Loading (−68,9 % Start-Locale-Bundle). |
 
 ---
 
 ## Headless CLI (`dbstudio-cli`) & MCP
+
+**Experimentelle CLI-Frontends.** Alle fünf Rust-Zielstacks erzeugen Frontend-Fragmente. Für React, Angular und Vue fehlen derzeit Startdateien und Paketdeklarationen. `quality-check` prüft den frisch erzeugten Dateibaum und meldet dafür einen Fehlercode. `--out` legt das Berichtsziel fest. Die optionalen Analyzer prüfen einzelne Dateien und das jeweilige Backend. Sie starten keine Frontend-App.
 
 ```bash
 # Projekt gegen .dbsp v2.0 + SHA-256 validieren / upgraden
@@ -42,7 +44,7 @@ dbstudio-cli migrate projekt-v1.dbsp projekt-v2.dbsp --dry-run --dialect postgre
 # Verlustfreie inkrementelle Generierung inkl. KI-Kontext & Quality Report
 dbstudio-cli generate projekt.dbsp --stack dotnet-react --out ./app --incremental --ai-context --quality-report
 
-# 15-Kriterien Quality Gate, Benchmark-Suite & Diagnosepaket
+# Strukturprüfung, Benchmark-Suite & Diagnosepaket
 dbstudio-cli quality-check projekt.dbsp --stack dotnet-react
 dbstudio-cli benchmark-suite 1000000
 dbstudio-cli diagnostics

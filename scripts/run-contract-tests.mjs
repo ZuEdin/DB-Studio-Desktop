@@ -1,8 +1,16 @@
 #!/usr/bin/env node
 // Run only against a disposable, freshly seeded export. C3 and C4 attempt writes.
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
+
+function signHs256Jwt(payload, secret) {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
+  return `${header}.${body}.${sig}`;
+}
 
 export async function contracts(baseUrl, options = {}) {
   const { parent = 'kunden', child = 'bestellungen', token, stack } = options;
@@ -10,8 +18,11 @@ export async function contracts(baseUrl, options = {}) {
   const fk = options['fk-field'] ?? (['node', 'dotnet'].includes(stack) ? 'kundeId' : 'kunde_id');
   const results = [];
   const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
-  const authorized = { ...headers, ...(token ? { Authorization: 'Bearer ' + token } : {}) };
-  if (stack) authorized['X-User-Role'] = 'Admin';
+  const jwtSecret = String(options.jwtSecret ?? process.env.JWT_SECRET ?? '').trim();
+  const bearerToken = token || (jwtSecret.length >= 16
+    ? signHs256Jwt({ sub: 'contract-admin', role: 'admin', exp: Math.floor(Date.now() / 1000) + 3600 }, jwtSecret)
+    : '');
+  const authorized = { ...headers, ...(bearerToken ? { Authorization: 'Bearer ' + bearerToken } : {}) };
   async function check(id, name, test) {
     const start = Date.now();
     const calls = [];
@@ -58,11 +69,14 @@ export async function contracts(baseUrl, options = {}) {
     assert.deepEqual(list(await get(parent)), parents);
     assert.deepEqual(list(await get(child)), children);
   });
-  await check('C5', 'Disabled demo login and protected action', async get => {
+  await check('C5', 'Disabled demo login, protected action & rejected header/dummy bypasses', async get => {
     await get('auth/login', 'POST', { username: 'probe', password: 'wrong' }, [503], headers);
     const action = list(await get('action-queries'))[0];
     assert.ok(action?.id);
-    await get('action-queries/' + encodeURIComponent(action.id) + '/preview', 'POST', {}, [401, 403], headers);
+    const previewPath = 'action-queries/' + encodeURIComponent(action.id) + '/preview';
+    await get(previewPath, 'POST', {}, [401, 403], headers);
+    await get(previewPath, 'POST', {}, [401, 403], { ...headers, 'X-User-Role': 'admin' });
+    await get(previewPath, 'POST', {}, [401, 403], { ...headers, Authorization: 'Bearer dummy-jwt-token-for-admin' });
   });
   await check('C6', 'Make-table registry and populated preview', async get => {
     const query = list(await get('make-table'))[0];
@@ -88,7 +102,15 @@ export async function contracts(baseUrl, options = {}) {
     assert.equal(preview.dryRunOk, true);
     assert.equal(preview.id, query.id);
     assert.equal(preview.type, query.type);
+    assert.equal(typeof preview.affectedRows, 'number');
     assert.deepEqual(list(await get(child)), before);
+    if (stack && query.type === 'DELETE' && preview.affectedRows > 0) {
+      const execRes = await get(path + '/execute', 'POST', { dryRunVerified: true, createRowBackup: true });
+      assert.equal(execRes.status, 'done');
+      assert.ok(execRes.backupLabel, 'Expected backupLabel for DELETE action');
+      const after = list(await get(child));
+      assert.equal(after.length, before.length - preview.affectedRows, 'Database row count must decrease by affectedRows');
+    }
   });
   const passed = results.filter(r => r.passed).length;
   return { baseUrl, stack, passed, total: results.length, allPassed: passed === 7, results };

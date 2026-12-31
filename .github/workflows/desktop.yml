@@ -76,9 +76,13 @@ jobs:
       - run: npm run tauri -- build --no-bundle
       - name: Generate CycloneDX 1.5 SBOM
         run: node scripts/generate-sbom.mjs --out sbom.cdx.json
-      - name: Run npm vulnerability audit report (high/critical)
+      - name: Run npm vulnerability audit gate (high/critical)
+        run: npm --prefix frontend audit --omit=dev --audit-level=high
+      - name: Export npm audit JSON report
+        if: always()
         run: npm --prefix frontend audit --omit=dev --json > npm-audit-report.json || true
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: sbom-cyclonedx
           path: |

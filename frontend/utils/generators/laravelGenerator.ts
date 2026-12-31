@@ -205,7 +205,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        ${config.authConfig?.useUserLogin ? `$middleware->api(prepend: [\\App\\Http\\Middleware\\JwtAuthMiddleware::class]);` : '//'}
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
@@ -558,6 +558,58 @@ class AuthController extends Controller
 }
 `;
     files.push({ name: `AuthController.php`, path: `${root}/app/Http/Controllers/AuthController.php`, content: authControllerContent, language: 'php' });
+    files.push({
+      name: 'JwtAuthMiddleware.php',
+      path: `${root}/app/Http/Middleware/JwtAuthMiddleware.php`,
+      language: 'php',
+      content: `<?php
+
+namespace App\\Http\\Middleware;
+
+use Closure;
+use Illuminate\\Http\\Request;
+
+class JwtAuthMiddleware
+{
+    private function b64UrlDecode(string $segment): string
+    {
+        $rem = strlen($segment) % 4;
+        if ($rem > 0) $segment .= str_repeat('=', 4 - $rem);
+        return (string) base64_decode(strtr($segment, '-_', '+/'), true);
+    }
+
+    public function handle(Request $request, Closure $next)
+    {
+        if ($request->isMethod('OPTIONS') || $request->is('api/health') || $request->is('api/auth/*')) {
+            return $next($request);
+        }
+        $secret = trim((string) env('JWT_SECRET', ''));
+        $auth = (string) $request->header('Authorization', '');
+        if (strlen($secret) < 16 || !str_starts_with($auth, 'Bearer ')) {
+            return response()->json(['detail' => 'Unauthorized'], 401);
+        }
+        $parts = explode('.', trim(substr($auth, 7)));
+        if (count($parts) !== 3) {
+            return response()->json(['detail' => 'Unauthorized'], 401);
+        }
+        $hdr = json_decode($this->b64UrlDecode($parts[0]), true);
+        if (!is_array($hdr) || ($hdr['alg'] ?? '') !== 'HS256') {
+            return response()->json(['detail' => 'Unauthorized'], 401);
+        }
+        $expected = hash_hmac('sha256', $parts[0] . '.' . $parts[1], $secret, true);
+        $actual = $this->b64UrlDecode($parts[2]);
+        if (!hash_equals($expected, $actual)) {
+            return response()->json(['detail' => 'Unauthorized'], 401);
+        }
+        $payload = json_decode($this->b64UrlDecode($parts[1]), true);
+        if (!is_array($payload) || (isset($payload['exp']) && (int) $payload['exp'] < time())) {
+            return response()->json(['detail' => 'Unauthorized'], 401);
+        }
+        return $next($request);
+    }
+}
+`,
+    });
     apiRoutes += `use App\\Http\\Controllers\\AuthController;\nRoute::post('auth/login', [AuthController::class, 'login']);\nRoute::post('auth/register', [AuthController::class, 'register']);\nRoute::post('auth/login-sso', [AuthController::class, 'loginSso']);\n`;
   }
 

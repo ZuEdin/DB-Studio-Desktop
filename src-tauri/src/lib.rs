@@ -2,6 +2,7 @@ pub mod codegen;
 pub mod db;
 mod network;
 mod ops;
+mod ipc_guard;
 mod plugins;
 mod projects;
 mod runtimes;
@@ -105,7 +106,7 @@ pub fn run() {
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_shell::init())
-    .invoke_handler(tauri::generate_handler![
+    .invoke_handler(ipc_guard::guard(tauri::generate_handler![
       health_check,
       get_api_ipc_routes,
       // projects
@@ -199,7 +200,6 @@ pub fn run() {
       system::autostart::get_windows_autostart,
       system::autostart::set_windows_autostart,
       system::tray::minimize_to_tray,
-      system::files_secrets::delete_secure_secret,
       system::fs_watcher::watch_path_changes,
       system::fs_watcher::unwatch_path_changes,
       // db
@@ -298,7 +298,7 @@ pub fn run() {
       system::window_control::open_detached_window,
       system::window_control::toggle_current_window_devtools,
       system::window_control::open_js_console_window
-    ])
+    ]))
     .setup(|app| {
       system::logger::install_panic_hook(app.handle());
       if cfg!(debug_assertions) {

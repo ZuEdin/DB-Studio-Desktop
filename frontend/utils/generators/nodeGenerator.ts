@@ -274,6 +274,26 @@ app.get('/api/${routeName}/:id', async (req, res) => {
 });
 
 app.post('/api/${routeName}', async (req, res) => {
+    const requiredFields = ${JSON.stringify(
+      t.fields
+        .filter(
+          (f) =>
+            f.allowNull === false &&
+            !f.isPrimaryKey &&
+            !f.isAutoIncrement &&
+            f.defaultValue === undefined &&
+            f !== createdByField &&
+            f !== modifiedByField &&
+            f !== createdDateField &&
+            f !== modifiedDateField &&
+            !nowDefaultFields.includes(f)
+        )
+        .map((f) => toCamelCase(f.name))
+    )};
+    const missingFields = requiredFields.filter((f) => req.body?.[f] === undefined || req.body?.[f] === null || req.body?.[f] === '');
+    if (missingFields.length > 0) {
+        return res.status(400).json({ error: 'Missing required fields', fields: missingFields });
+    }
     const t = await db.sequelize.transaction();
     try { 
 ${postAuditCode}
@@ -284,7 +304,12 @@ ${postAuditCode}
     } 
     catch (e) { 
         await t.rollback();
-        if (e.name === 'SequelizeForeignKeyConstraintError') return res.status(400).json({ error: 'Foreign key constraint' });
+        if (e.name === 'SequelizeValidationError' || e.name === 'SequelizeForeignKeyConstraintError' || /NOT NULL constraint failed/i.test(String(e.message || ''))) {
+            return res.status(400).json({ error: e.message || 'Validation failed' });
+        }
+        if (e.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({ error: e.message || 'Duplicate entry' });
+        }
         console.error('Error creating ${routeName}:', e); 
         res.status(500).json({ error: e.message }); 
     }
@@ -306,7 +331,12 @@ ${putAuditCode}
     } 
     catch (e) { 
         await t.rollback();
-        if (e.name === 'SequelizeForeignKeyConstraintError') return res.status(400).json({ error: 'Foreign key constraint' });
+        if (e.name === 'SequelizeValidationError' || e.name === 'SequelizeForeignKeyConstraintError' || /NOT NULL constraint failed/i.test(String(e.message || ''))) {
+            return res.status(400).json({ error: e.message || 'Validation failed' });
+        }
+        if (e.name === 'SequelizeUniqueConstraintError') {
+            return res.status(409).json({ error: e.message || 'Duplicate entry' });
+        }
         console.error('Error updating ${routeName}:', e); 
         res.status(500).json({ error: e.message }); 
     }
@@ -664,6 +694,38 @@ app.post('/api/auth/register', requireDemoAuth, (req, res) => {
 app.post('/api/auth/login-sso', requireDemoAuth, (req, res) => {
     const provider = req.body.provider || 'unknown';
     res.json({ token: "dummy-jwt-token-sso-" + provider, user: { username: provider + ' User', role: 'User' }, demo: true });
+});
+
+// Fail-closed HS256 JWT guard for all /api/* data endpoints (except /api/health and /api/auth/*)
+const _jwtCrypto = require('crypto');
+app.use('/api', (req, res, next) => {
+    if (req.method === 'OPTIONS' || req.path === '/health' || req.path.startsWith('/auth/')) {
+        return next();
+    }
+    const secret = String(process.env.JWT_SECRET || '').trim();
+    const auth = String(req.headers.authorization || '');
+    if (secret.length < 16 || !auth.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+    const parts = auth.slice(7).trim().split('.');
+    if (parts.length !== 3) return res.status(401).json({ error: 'Unauthorized' });
+    try {
+        const hdr = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+        if (hdr.alg !== 'HS256') return res.status(401).json({ error: 'Unauthorized' });
+        const expected = _jwtCrypto.createHmac('sha256', secret).update(\`\${parts[0]}.\${parts[1]}\`).digest();
+        const actual = Buffer.from(parts[2], 'base64url');
+        if (expected.length !== actual.length || !_jwtCrypto.timingSafeEqual(expected, actual)) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+        const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+        if (payload.exp !== undefined && Number(payload.exp) < Math.floor(Date.now() / 1000)) {
+            return res.status(401).json({ error: 'Token expired' });
+        }
+        req.user = payload;
+        return next();
+    } catch {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
 });
 }
 

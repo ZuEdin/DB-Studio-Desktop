@@ -1,4 +1,5 @@
 import React from 'react';
+import { navigationBadgeCount } from '../utils/navigationBadge';
 import { useTranslation } from 'react-i18next';
 import {
   ChevronDown,
@@ -74,8 +75,7 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
   const isCurrentlyDragged = draggedItemId === item.id;
   const parentFolderId = findParentFolderId(item.id, menuItems);
   const isInFolder = parentFolderId !== 'root';
-  const hasBadge = !!item.badgeCountQuery;
-  const simulatedCount = item.badgeCountQuery ? (item.badgeCountQuery.length % 7) + 2 : 0;
+  const badgeCount = useProjectStore(state => navigationBadgeCount(item.badgeCountQuery, state.tables));
   const isQuickMenuOpen = quickMoveMenuId === item.id;
 
   const handleRowClick = () => {
@@ -194,9 +194,9 @@ export const NavigationTreeItem: React.FC<NavigationTreeItemProps> = ({
           <span className="truncate text-xs font-medium">{item.title}</span>
           <span className="text-[10px] text-slate-400 font-mono italic">({item.route})</span>
 
-          {hasBadge && (
+          {item.badgeCountQuery?.trim() && (
             <span className="inline-flex items-center gap-1 ml-2 px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-red-500 text-white animate-pulse shadow-sm">
-              {simulatedCount}
+              <span title={badgeCount === null ? 'Zähler nicht verfügbar' : 'Geladene Projektzeilen'}>{badgeCount ?? '—'}</span>
             </span>
           )}
 

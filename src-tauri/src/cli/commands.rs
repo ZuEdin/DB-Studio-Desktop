@@ -29,6 +29,7 @@ fn print_usage() {
        dbstudio-cli ai-context <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> --out <dir>\n\
        dbstudio-cli refresh-context <app-dir>\n\
        dbstudio-cli quality-check <project.dbsp> --stack <python-react|laravel-react|dotnet-react|node-angular|node-vue> [--out <dir>] [--run-analyzers]\n\
+         Experimental frontend scaffolds. Missing prerequisites fail the structural check. No frontend build or start.\n\
        dbstudio-cli benchmark [rows]\n\
        dbstudio-cli benchmark-suite [max_rows]\n\
        dbstudio-cli diagnostics [--out <diagnostics.json>]\n"
@@ -252,19 +253,19 @@ pub(super) fn run_cli(args: &[String]) -> Result<(), String> {
           q_report.status = "FAIL".to_string();
         }
       }
+      let json = serde_json::to_string_pretty(&q_report).map_err(|e| e.to_string())?;
+      println!("{json}");
       if let Some(dir) = out_dir {
         let p = Path::new(&dir);
-        let _ = fs::create_dir_all(p.join(".dbstudio"));
-        let _ = fs::write(
-          p.join(".dbstudio").join("quality-report.json"),
-          serde_json::to_string_pretty(&q_report).unwrap_or_default(),
-        );
-        let _ = fs::write(
-          p.join("QUALITY_REPORT.md"),
-          render_quality_report_markdown(&q_report),
-        );
+        fs::create_dir_all(p.join(".dbstudio")).map_err(|e| e.to_string())?;
+        fs::write(p.join(".dbstudio/quality-report.json"), json)
+          .map_err(|e| format!("quality-report.json: {e}"))?;
+        fs::write(p.join("QUALITY_REPORT.md"), render_quality_report_markdown(&q_report))
+          .map_err(|e| format!("QUALITY_REPORT.md: {e}"))?;
       }
-      println!("{}", serde_json::to_string_pretty(&q_report).unwrap());
+      if !q_report.frontend.issues.is_empty() {
+        return Err(format!("Quality Gate: Frontend unvollständig. {}", q_report.frontend.issues.join(" · ")));
+      }
       if q_report.status == "FAIL" {
         Err("Generated Code Quality Gate fehlgeschlagen.".into())
       } else {

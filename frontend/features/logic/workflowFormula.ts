@@ -1,3 +1,5 @@
+import { evaluateSafeExpression } from '../../utils/safeExpressionParser';
+
 // Helper to evaluate simple Excel-like expressions or arithmetic
 export function evaluateWorkflowFormula(
   formula: string,
@@ -52,10 +54,7 @@ export function evaluateWorkflowFormula(
   });
 
   try {
-    const result = new Function(
-      'Math',
-      `try { return (${expr}); } catch (e) { return ${JSON.stringify(formula)}; }`
-    )(Math);
+    const result = evaluateSafeExpression(expr);
     return result !== undefined ? result : formula;
   } catch (err) {
     console.warn('[WorkflowEngine] Formula evaluation fallback:', formula, err);

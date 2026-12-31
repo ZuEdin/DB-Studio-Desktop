@@ -1,4 +1,5 @@
 import { FormElement } from '../../../types/form';
+import { evaluateSafeExpression } from '../../../utils/safeExpressionParser';
 
 /**
  * Form Dynamic Condition & Security Evaluator
@@ -8,7 +9,7 @@ import { FormElement } from '../../../types/form';
 export function isElementVisible(
   element: FormElement,
   record: Record<string, any>,
-  userRoles: string[] = ['admin', 'kalkulator', 'bauleiter']
+  userRoles: string[] = []
 ): boolean {
   // 1. Role-based check (allowedRoles & fieldRbac.readRoles)
   if (element.allowedRoles && element.allowedRoles.length > 0) {
@@ -67,11 +68,10 @@ export function isElementVisible(
         return JSON.stringify(val ?? '');
       });
 
-      const fn = new Function(`try { return Boolean(${expr}); } catch (e) { return true; }`);
-      const result = fn();
+      const result = Boolean(evaluateSafeExpression(expr));
       if (!result) return false;
-    } catch {
-      // If error in expression, stay visible by default
+    } catch (err) {
+      console.warn('[FormConditionEvaluator] visibleIf evaluation failed:', element.visibleIf, err);
     }
   }
 
@@ -81,7 +81,7 @@ export function isElementVisible(
 export function isElementReadOnly(
   element: FormElement,
   record: Record<string, any>,
-  userRoles: string[] = ['admin', 'kalkulator', 'bauleiter'],
+  userRoles: string[] = [],
   formReadOnly: boolean = false
 ): boolean {
   if (formReadOnly) return true;
@@ -102,11 +102,10 @@ export function isElementReadOnly(
         return JSON.stringify(val ?? '');
       });
 
-      const fn = new Function(`try { return Boolean(${expr}); } catch (e) { return false; }`);
-      const result = fn();
+      const result = Boolean(evaluateSafeExpression(expr));
       if (result) return true;
-    } catch {
-      // If error, do not force read only
+    } catch (err) {
+      console.warn('[FormConditionEvaluator] readOnlyIf evaluation failed:', element.readOnlyIf, err);
     }
   }
 

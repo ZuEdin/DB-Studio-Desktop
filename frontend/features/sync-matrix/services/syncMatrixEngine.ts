@@ -6,6 +6,7 @@
 import { ReplicationRule, SyncConflictRecord, SyncExecutionReport, SyncExecutionLogItem, ConflictStrategy } from '../types';
 import { HeterogeneousTypeMapper } from './heterogeneousTypeMapper';
 import { Table } from '../../../types';
+import { evaluateSafeScript } from '../../../utils/safeExpressionParser';
 
 export class SyncMatrixEngine {
   /**
@@ -132,8 +133,11 @@ export class SyncMatrixEngine {
 
     if (strategy === 'custom_eval' && customScript) {
       try {
-        const evalFn = new Function('local', 'remote', 'base', customScript);
-        const result = evalFn(conflict.localRow, conflict.remoteRow, conflict.baseRow);
+        const result = evaluateSafeScript(customScript, {
+          local: conflict.localRow,
+          remote: conflict.remoteRow,
+          base: conflict.baseRow,
+        });
         if (result && typeof result === 'object') {
           return { resolvedValue: { ...result, synced_at: new Date().toISOString() }, winner: 'merged' };
         }

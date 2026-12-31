@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
-use std::fs::{self, File};
+use std::fs;
 use std::io::{BufWriter, Write};
 use std::path::{Component, Path, PathBuf};
 use zip::write::SimpleFileOptions;
@@ -83,7 +83,7 @@ fn normalize_rel_path(raw: &str) -> Result<PathBuf, String> {
   let mut out = PathBuf::new();
   for comp in Path::new(&clean).components() {
     match comp {
-      Component::Normal(p) => out.push(p),
+      Component::Normal(p) if !p.to_string_lossy().contains(':') => out.push(p),
       Component::CurDir => {}
       _ => return Err(format!("Ungültiger relativer Pfad: {raw}")),
     }
@@ -105,8 +105,7 @@ pub fn write_zip_bundle(
       fs::create_dir_all(parent).map_err(|e| format!("{e}"))?;
     }
   }
-  let tmp = out.with_extension("zip.tmp");
-  let file = File::create(&tmp)
+  let file = tempfile::NamedTempFile::new_in(out.parent().ok_or("Zielordner fehlt.")?)
     .map_err(|e| format!("ZIP-Datei konnte nicht erstellt werden: {e}"))?;
   let writer = BufWriter::with_capacity(64 * 1024, file);
   let mut zip = ZipWriter::new(writer);
@@ -124,8 +123,8 @@ pub fn write_zip_bundle(
   }
 
   let buf = zip.finish().map_err(|e| format!("ZIP-Abschluss fehlgeschlagen: {e}"))?;
-  drop(buf);
-  fs::rename(&tmp, &out).map_err(|e| format!("ZIP-Umbenennen fehlgeschlagen: {e}"))?;
+  buf.into_inner().map_err(|e| format!("ZIP-Schreibfehler: {e}"))?
+    .persist(&out).map_err(|e| format!("ZIP-Umbenennen fehlgeschlagen: {e}"))?;
 
   Ok(ZipBundleResult {
     success: true,
@@ -147,6 +146,7 @@ pub fn write_generated_project_tree(
   let overwrite = allow_overwrite.unwrap_or(false);
   let smart_protect = protect_custom_files.unwrap_or(false);
   let manifest_path = root.join(".dbstudio-manifest.json");
+  crate::ipc_guard::check_local_path(&manifest_path)?;
   let existing_manifest: GenerationManifest = fs::read_to_string(&manifest_path)
     .ok()
     .and_then(|s| serde_json::from_str(&s).ok())
@@ -160,6 +160,7 @@ pub fn write_generated_project_tree(
   for entry in &entries {
     let rel = normalize_rel_path(&entry.path)?;
     ensure_no_symlink_escape(&root, &rel)?;
+    crate::ipc_guard::check_local_path(&root.join(&rel))?;
     let dest = root.join(&rel);
     if dest.exists() {
       conflicts.push(rel.clone());
@@ -194,6 +195,7 @@ pub fn write_generated_project_tree(
     for rel in &conflicts {
       let src = root.join(rel);
       let dst = bdir.join(rel);
+      crate::ipc_guard::check_local_path(&dst)?;
       if let Some(parent) = dst.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("Backup-Ordner konnte nicht angelegt werden: {e}"))?;
       }
@@ -221,6 +223,7 @@ pub fn write_generated_project_tree(
       if tracked_hash != Some(current_hash.as_str()) {
         // File was manually edited by the developer: preserve it and emit reference under .dbstudio-generated/
         let ref_dest = root.join(".dbstudio-generated").join(&rel);
+        crate::ipc_guard::check_local_path(&ref_dest)?;
         if let Some(parent) = ref_dest.parent() {
           fs::create_dir_all(parent).map_err(|e| format!("{e}"))?;
         }
@@ -235,9 +238,10 @@ pub fn write_generated_project_tree(
         fs::create_dir_all(parent).map_err(|e| format!("{e}"))?;
       }
     }
-    let tmp = dest.with_extension("gen.tmp");
-    fs::write(&tmp, new_bytes).map_err(|e| format!("{e}"))?;
-    fs::rename(&tmp, &dest).map_err(|e| format!("{e}"))?;
+    let mut tmp = tempfile::NamedTempFile::new_in(dest.parent().ok_or("Zielordner fehlt.")?)
+      .map_err(|e| e.to_string())?;
+    tmp.write_all(new_bytes).map_err(|e| e.to_string())?;
+    tmp.persist(&dest).map_err(|e| e.to_string())?;
     next_manifest.files.insert(key, sha256_hex(new_bytes));
     written_count += 1;
   }

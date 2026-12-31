@@ -276,7 +276,7 @@ export const DbstudioBackendView: React.FC<DbstudioBackendViewProps> = ({
             setPlaygroundPayload={setPlaygroundPayload}
             playgroundResponse={playgroundResponse}
             isExecutingApiReq={isExecutingApiReq}
-            executeApiRequest={handleTestServerConnection}
+            key={remoteServerUrl}
             showMessage={showMessage}
           />
         )}

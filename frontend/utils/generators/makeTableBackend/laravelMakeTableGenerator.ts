@@ -1,5 +1,6 @@
 import type { BackendConfig, Query, Relationship, Table, VirtualFile } from '../../../types/index';
 import { extractMakeTableSpecs, sqlColumnTypeForDialect, toBase64Utf8 } from './sharedSpec';
+import { LARAVEL_JWT_ACTOR_METHODS } from './jwtAuthSnippets';
 
 /**
  * Generates Laravel 12 controller, system-table migration, API routes, and console scheduler
@@ -126,23 +127,18 @@ class MakeTableController extends Controller
         return null;
     }
 
+${LARAVEL_JWT_ACTOR_METHODS}
+
     private function actor(Request $request): array
     {
-        $role = strtolower(trim((string) $request->header('X-User-Role', '')));
-        $id = trim((string) $request->header('X-User-Id', 'anonymous'));
-        $auth = (string) $request->header('Authorization', '');
-        if ($role === '' && str_starts_with($auth, 'Bearer ')) {
-            $token = trim(substr($auth, 7));
-            if (str_starts_with($token, 'dummy-jwt-token-for-')) {
-                $role = 'admin';
-                $id = str_replace('dummy-jwt-token-for-', '', $token) ?: 'admin';
-            }
-        }
-        return ['id' => $id, 'role' => $role ?: 'guest', 'is_admin' => in_array($role ?: 'guest', ['admin', 'administrator'], true)];
+        return $this->verifyJwtActor($request);
     }
 
     private function rights(array $spec, array $actor): array
     {
+        if (empty($actor['authenticated'])) {
+            return ['execute' => false, 'overwrite' => false, 'backups' => false, 'restore' => false];
+        }
         $grants = $spec['roleGrants'] ?? [];
         if (count($grants) === 0 || $actor['is_admin']) {
             return ['execute' => true, 'overwrite' => true, 'backups' => true, 'restore' => true];

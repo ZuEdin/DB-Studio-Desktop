@@ -252,7 +252,7 @@ export const NavigationInspector: React.FC<NavigationInspectorProps> = ({
                   {t('navigation.inspector.badges_title')}
                 </span>
                 <p className="text-[11px] text-purple-700 leading-relaxed">
-                  {t('navigation.inspector.badges_desc')}
+                  Vorschau mit geladenen Projektzeilen. Unterstützt COUNT(*) und optional WHERE Feld = 'Text' oder eine ganze Zahl. Bei fehlenden Daten oder anderen Abfragen erscheint —.
                 </p>
                 <div className="flex flex-col gap-1 mt-1">
                   <label className="text-[10px] font-bold text-purple-900 uppercase">{t('navigation.inspector.badge_query_label')}</label>

@@ -1,5 +1,6 @@
 import type { BackendConfig, Query, Relationship, Table, VirtualFile } from '../../../types/index';
 import { extractMakeTableSpecs, sqlColumnTypeForDialect, toBase64Utf8 } from './sharedSpec';
+import { DOTNET_JWT_ACTOR_METHODS } from './jwtAuthSnippets';
 
 /**
  * Generates .NET 10 / ASP.NET Core MakeTableController.cs implementing the unified REST contract
@@ -65,26 +66,13 @@ namespace ${safeNamespace}.Controllers
         private JsonElement? FindSpec(string id) =>
             LoadSpecs().FirstOrDefault(s => s.GetProperty("id").GetString() == id) is { ValueKind: JsonValueKind.Object } el ? el : null;
 
-        private (string Id, string Role, bool IsAdmin) ExtractActor()
-        {
-            var role = (Request.Headers["X-User-Role"].FirstOrDefault() ?? "").Trim().ToLowerInvariant();
-            var actorId = (Request.Headers["X-User-Id"].FirstOrDefault() ?? "anonymous").Trim();
-            var auth = Request.Headers["Authorization"].FirstOrDefault() ?? "";
-            if (string.IsNullOrEmpty(role) && auth.StartsWith("Bearer "))
-            {
-                var token = auth[7..].Trim();
-                if (token.StartsWith("dummy-jwt-token-for-"))
-                {
-                    role = "admin";
-                    actorId = token.Replace("dummy-jwt-token-for-", "");
-                }
-            }
-            if (string.IsNullOrEmpty(role)) role = "guest";
-            return (actorId, role, role is "admin" or "administrator");
-        }
+${DOTNET_JWT_ACTOR_METHODS}
 
-        private (bool Execute, bool Overwrite, bool Backups, bool Restore) EffectiveRights(JsonElement spec, (string Id, string Role, bool IsAdmin) actor)
+        private (string Id, string Role, bool IsAdmin, bool Authenticated) ExtractActor() => VerifyJwtActor();
+
+        private (bool Execute, bool Overwrite, bool Backups, bool Restore) EffectiveRights(JsonElement spec, (string Id, string Role, bool IsAdmin, bool Authenticated) actor)
         {
+            if (!actor.Authenticated) return (false, false, false, false);
             if (actor.IsAdmin || !spec.TryGetProperty("roleGrants", out var grants) || grants.GetArrayLength() == 0)
                 return (true, true, true, true);
             bool exec = false, over = false, back = false;

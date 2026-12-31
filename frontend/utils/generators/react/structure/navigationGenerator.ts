@@ -64,15 +64,9 @@ export const generateSidebar = (
                 const p = pages.find(x => x.id === item.targetId);
                 if (p) realRoute = `/custom/${toCamelCase(p.name)}`;
               }
-              const badgeHtml = item.badgeCountQuery ? `
-                  <span className="ml-auto inline-flex items-center justify-center px-1.5 py-0.5 text-[9px] font-bold leading-none text-white bg-red-500 rounded-full animate-pulse shadow-sm">
-                    {(${JSON.stringify(item.badgeCountQuery)}.length % 5) + 3}
-                  </span>
-              ` : '';
               return `${checkStart}
               <Link to="${realRoute}" onClick={() => { if (window.innerWidth < 1024) onClose(); }} className={\`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all \${isActive('${realRoute}')}\`}>
                   <${iconName} size={16}/> <span>{getLabel(${JSON.stringify(item)})}</span>
-                  ${badgeHtml}
               </Link>
               ${checkEnd}`;
           }

@@ -65,6 +65,8 @@ fn generate_types_and_api_client(project: &DbspProject, files: &mut Vec<Generate
     ));
   }
 
+  let list_path = super::api::MAKE_TABLE_LIST;
+  let preview_path = super::api::make_table_preview_path("${encodeURIComponent(queryId)}");
   let api_client = format!(
     "{interfaces}const API_ROOT = (typeof import.meta !== 'undefined' && (import.meta as {{ env?: Record<string, string> }}).env?.VITE_API_URL || '').replace(/\\/+$/, '');\n\n\
      async function request<T>(path: string, init: RequestInit = {{}}): Promise<T> {{\n\
@@ -78,8 +80,8 @@ fn generate_types_and_api_client(project: &DbspProject, files: &mut Vec<Generate
        return (await res.json()) as T;\n\
      }}\n\n\
      export const apiClient = {{\n\
-     {api_methods}  listMakeTables: (): Promise<unknown> => request<unknown>('/api/make-table'),\n\
-       executeMakeTable: (queryId: string): Promise<unknown> => request<unknown>(`/api/make-table/${{queryId}}/execute`, {{ method: 'POST' }}),\n\
+     {api_methods}  listMakeTables: (): Promise<unknown> => request<unknown>('{list_path}'),\n\
+       previewMakeTable: (queryId: string): Promise<unknown> => request<unknown>(`{preview_path}`, {{ method: 'POST' }}),\n\
      }};\n"
   );
 
@@ -190,8 +192,8 @@ fn generate_react_views(project: &DbspProject, files: &mut Vec<GeneratedFileEntr
     .data
     .queries
     .iter()
-    .filter(|q| q.query_type.eq_ignore_ascii_case("MAKE_TABLE"))
-    .map(|q| format!("{{ id: '{}', name: '{}' }}", q.id, q.name.replace('\'', "\\'")))
+    .filter(|q| q.query_type == "MAKE_TABLE")
+    .map(|q| serde_json::json!({"id": q.id, "name": q.name}).to_string())
     .collect();
 
   files.push(GeneratedFileEntry::generated(
@@ -199,7 +201,7 @@ fn generate_react_views(project: &DbspProject, files: &mut Vec<GeneratedFileEntr
     format!(
       "import React, {{ useState }} from 'react';\n\
        import {{ apiClient }} from '../apiClient';\n\n\
-       const QUERIES = [{}];\n\n\
+       const QUERIES: Array<{{ id: string; name: string }}> = [{}];\n\n\
        export const MakeTableConsole: React.FC = () => {{\n\
          const [status, setStatus] = useState('');\n\
          return (\n\
@@ -208,10 +210,10 @@ fn generate_react_views(project: &DbspProject, files: &mut Vec<GeneratedFileEntr
              {{QUERIES.map((q) => (\n\
                <div key={{q.id}}>\n\
                  <span>{{q.name}}</span>\n\
-                 <button type=\"button\" onClick={{async () => {{ await apiClient.executeMakeTable(q.id); setStatus(`Executed ${{q.name}}`); }}}}>Run</button>\n\
+                 <button type=\"button\" onClick={{async () => {{ try {{ setStatus(JSON.stringify(await apiClient.previewMakeTable(q.id), null, 2)); }} catch (error) {{ setStatus(String(error)); }} }}}}>Preview</button>\n\
                </div>\n\
              ))}}\n\
-             {{status && <p role=\"status\">{{status}}</p>}}\n\
+             {{status && <pre role=\"status\">{{status}}</pre>}}\n\
            </section>\n\
          );\n\
        }};\n",

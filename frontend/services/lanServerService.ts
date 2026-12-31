@@ -8,6 +8,8 @@ export interface LanServerStatus {
   httpsUrl?: string | null;
   tlsMode?: string | null;
   projectId?: string | null;
+  pairingToken?: string | null;
+  bindHost?: string | null;
 }
 
 export interface LanServerStartOptions {
@@ -15,6 +17,7 @@ export interface LanServerStartOptions {
   httpsPort?: number;
   certPath?: string;
   keyPath?: string;
+  bindLan?: boolean;
 }
 
 export async function getLanServerStatus(): Promise<LanServerStatus> {
@@ -44,6 +47,7 @@ export async function startLanTeamServer(
     httpsPort: options?.httpsPort ?? 3443,
     certPath: options?.certPath || null,
     keyPath: options?.keyPath || null,
+    bindLan: options?.bindLan ?? false,
   });
 }
 

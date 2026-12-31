@@ -1,3 +1,5 @@
+import { evaluateSafeExpression } from '../../../utils/safeExpressionParser';
+
 /**
  * Form Calculation Engine
  * Evaluates in-form arithmetic formulas and aggregate expressions across form records and linked subforms.
@@ -182,17 +184,15 @@ export function evaluateFormFormula(
       .replace(/FLOOR\(([^)]+)\)/gi, 'Math.floor($1)')
       .replace(/CEIL\(([^)]+)\)/gi, 'Math.ceil($1)');
 
-    // Safe execution sandbox
-    const result = new Function(
-      'Math',
-      `try { return (${sanitized}); } catch (e) { return 0; }`
-    )(Math);
+    // Safe CSP-compliant evaluation (no eval / new Function)
+    const result = evaluateSafeExpression(sanitized);
 
     if (typeof result === 'number' && !isNaN(result)) {
       return Math.round(result * 10000) / 10000;
     }
     return result;
   } catch (err) {
+    console.warn('[FormCalculationEngine] Formula evaluation failed:', expression, err);
     return 0;
   }
 }

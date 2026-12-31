@@ -1,6 +1,6 @@
 use serde_json::Value;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tauri::Manager;
 
 fn resolve_plugins_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -9,6 +9,7 @@ fn resolve_plugins_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     .app_data_dir()
     .map_err(|e| format!("AppData-Verzeichnis nicht gefunden: {e}"))?;
   let dir = base.join("plugins");
+  crate::ipc_guard::check_local_path(&dir)?;
   if !dir.exists() {
     fs::create_dir_all(&dir)
       .map_err(|e| format!("Plugins-Ordner konnte nicht erstellt werden: {e}"))?;
@@ -16,22 +17,57 @@ fn resolve_plugins_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
   Ok(dir)
 }
 
-fn sanitize_plugin_id(raw: &str) -> String {
-  let cleaned: String = raw
-    .chars()
-    .map(|c| {
-      if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
-        c
-      } else {
-        '-'
+// Trust is part of the application build. Neither the plugin nor IPC can
+// provision a publisher, grant a capability or choose an arbitrary program.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct TrustGrant {
+  id: String,
+  public_key: String,
+  permissions: Vec<String>,
+  #[serde(default)]
+  commands: Vec<AllowedCommand>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AllowedCommand {
+  program: String,
+  args: Vec<String>,
+}
+
+fn trust_policy() -> Result<Vec<TrustGrant>, String> {
+  serde_json::from_str(include_str!("plugin-trust.json"))
+    .map_err(|e| format!("Ungültige Plugin-Vertrauensliste: {e}"))
+}
+
+fn valid_id(id: &str) -> bool {
+  !id.is_empty() && id.len() <= 128 && !id.starts_with('.') && !id.ends_with('.')
+    && !id.contains("..")
+    && id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.'))
+}
+
+fn manifest_file(dir: &Path, id: &str) -> Result<PathBuf, String> {
+  if !valid_id(id) { return Err("Ungültige Plugin-ID.".into()); }
+  let path = dir.join(format!("{id}.dbplugin.json"));
+  crate::ipc_guard::check_local_path(&path)?;
+  Ok(path)
+}
+
+fn grant_for<'a>(plugin: &Value, policy: &'a [TrustGrant]) -> Result<&'a TrustGrant, String> {
+  let id = plugin["id"].as_str().ok_or("Plugin-ID fehlt.")?;
+  let key = decode_hex_32(plugin["publicKey"].as_str().ok_or("Ed25519-Schlüssel fehlt.")?)?;
+  let grant = policy.iter().find(|g| g.id == id && decode_hex_32(&g.public_key) == Ok(key))
+    .ok_or("Kein Vertrauensanker für Plugin-ID und Herausgeberschlüssel.")?;
+  if let Some(requested) = plugin.get("permissions") {
+    for (name, value) in requested.as_object().ok_or("Ungültiges Berechtigungsformat.")? {
+      if value.as_bool().ok_or("Plugin-Rechte müssen boolesch sein.")?
+        && !grant.permissions.contains(name) {
+        return Err(format!("Plugin-Recht nicht freigegeben: {name}"));
       }
-    })
-    .collect();
-  if cleaned.is_empty() {
-    "plugin".to_string()
-  } else {
-    cleaned
+    }
   }
+  Ok(grant)
 }
 
 #[tauri::command]
@@ -43,6 +79,7 @@ pub fn get_plugins_dir(app: tauri::AppHandle) -> Result<String, String> {
 #[tauri::command]
 pub fn list_installed_plugins(app: tauri::AppHandle) -> Result<Vec<Value>, String> {
   let dir = resolve_plugins_dir(&app)?;
+  let policy = trust_policy()?;
   let mut result = Vec::new();
   let entries = fs::read_dir(&dir)
     .map_err(|e| format!("Plugins-Ordner konnte nicht gelesen werden: {e}"))?;
@@ -56,12 +93,15 @@ pub fn list_installed_plugins(app: tauri::AppHandle) -> Result<Vec<Value>, Strin
       .file_name()
       .and_then(|n| n.to_str())
       .unwrap_or_default();
-    if !name.ends_with(".json") {
+    if !name.ends_with(".dbplugin.json") || crate::ipc_guard::check_local_path(&path).is_err() {
       continue;
     }
     if let Ok(content) = fs::read_to_string(&path) {
       if let Ok(parsed) = serde_json::from_str::<Value>(&content) {
-        result.push(parsed);
+        let id = parsed["id"].as_str().unwrap_or_default();
+        if name == format!("{id}.dbplugin.json") && verify_with_policy(&parsed, &policy).valid {
+          result.push(parsed);
+        }
       }
     }
   }
@@ -75,34 +115,27 @@ pub fn save_installed_plugin(app: tauri::AppHandle, plugin: Value) -> Result<Str
     .get("id")
     .and_then(|v| v.as_str())
     .ok_or_else(|| "Plugin-ID fehlt.".to_string())?;
-  let safe_id = sanitize_plugin_id(id);
-  let target = dir.join(format!("{safe_id}.dbplugin.json"));
-  let tmp = dir.join(format!("{safe_id}.dbplugin.json.tmp"));
-
+  let target = manifest_file(&dir, id)?;
+  let verification = verify_with_policy(&plugin, &trust_policy()?);
+  if !verification.valid {
+    return Err(format!("Plugin abgelehnt: {}", verification.warnings.join(" · ")));
+  }
+  let mut tmp = tempfile::NamedTempFile::new_in(&dir).map_err(|e| e.to_string())?;
   let serialized = serde_json::to_string_pretty(&plugin)
     .map_err(|e| format!("Plugin konnte nicht serialisiert werden: {e}"))?;
   {
     use std::io::Write;
-    let mut file = fs::File::create(&tmp)
-      .map_err(|e| format!("Plugin konnte nicht geschrieben werden: {e}"))?;
-    file
-      .write_all(serialized.as_bytes())
-      .map_err(|e| format!("Plugin konnte nicht geschrieben werden: {e}"))?;
-    file
-      .sync_all()
-      .map_err(|e| format!("Plugin konnte nicht synchronisiert werden: {e}"))?;
+    tmp.write_all(serialized.as_bytes()).map_err(|e| e.to_string())?;
+    tmp.as_file().sync_all().map_err(|e| e.to_string())?;
   }
-  fs::rename(&tmp, &target)
-    .map_err(|e| format!("Plugin-Datei konnte nicht finalisiert werden: {e}"))?;
-
+  tmp.persist(&target).map_err(|e| format!("Plugin-Datei konnte nicht finalisiert werden: {e}"))?;
   Ok(target.to_string_lossy().to_string())
 }
 
 #[tauri::command]
 pub fn delete_installed_plugin(app: tauri::AppHandle, plugin_id: String) -> Result<(), String> {
   let dir = resolve_plugins_dir(&app)?;
-  let safe_id = sanitize_plugin_id(&plugin_id);
-  let target = dir.join(format!("{safe_id}.dbplugin.json"));
+  let target = manifest_file(&dir, &plugin_id)?;
   if target.exists() {
     fs::remove_file(&target)
       .map_err(|e| format!("Plugin-Datei konnte nicht gelöscht werden: {e}"))?;
@@ -118,6 +151,7 @@ pub struct PluginVerificationResult {
   pub sha256: String,
   pub signature_match: Option<bool>,
   pub ed25519_verified: Option<bool>,
+  pub trusted: bool,
   pub warnings: Vec<String>,
 }
 
@@ -148,7 +182,7 @@ fn sha256_hex(input: &[u8]) -> String {
 
 fn decode_hex_32(hex_str: &str) -> Result<[u8; 32], String> {
   let clean = hex_str.trim();
-  if clean.len() != 64 {
+  if !clean.is_ascii() || clean.len() != 64 {
     return Err("Erwartet wird ein 64-stelliger Hex-String (32 Bytes).".to_string());
   }
   let mut out = [0u8; 32];
@@ -161,7 +195,7 @@ fn decode_hex_32(hex_str: &str) -> Result<[u8; 32], String> {
 
 fn decode_hex_64(hex_str: &str) -> Result<[u8; 64], String> {
   let clean = hex_str.trim();
-  if clean.len() != 128 {
+  if !clean.is_ascii() || clean.len() != 128 {
     return Err("Erwartet wird ein 128-stelliger Hex-Signatur-String (64 Bytes).".to_string());
   }
   let mut out = [0u8; 64];
@@ -221,12 +255,16 @@ pub fn sign_plugin_manifest(plugin: Value, secret_key_hex: String) -> Result<Val
 
 #[tauri::command]
 pub fn verify_plugin_manifest(plugin: Value) -> Result<PluginVerificationResult, String> {
-  use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+  Ok(verify_with_policy(&plugin, &trust_policy()?))
+}
+
+fn verify_with_policy(plugin: &Value, policy: &[TrustGrant]) -> PluginVerificationResult {
+  use ed25519_dalek::{Signature, VerifyingKey};
 
   let mut warnings = Vec::new();
   let id = plugin.get("id").and_then(|v| v.as_str()).unwrap_or("");
   let name = plugin.get("name").and_then(|v| v.as_str()).unwrap_or("");
-  if id.trim().is_empty() || name.trim().is_empty() {
+  if !valid_id(id) || name.trim().is_empty() {
     warnings.push("Plugin-Manifest enthält keine gültige ID oder keinen Namen.".to_string());
   }
 
@@ -256,7 +294,7 @@ pub fn verify_plugin_manifest(plugin: Value) -> Result<PluginVerificationResult,
         let sig_bytes = decode_hex_64(sig_hex)?;
         let vk = VerifyingKey::from_bytes(&pub_bytes).map_err(|e| format!("{e}"))?;
         let sig = Signature::from_bytes(&sig_bytes);
-        Ok(vk.verify(&canonical_bytes, &sig).is_ok())
+        Ok(vk.verify_strict(&canonical_bytes, &sig).is_ok())
       })()
       .unwrap_or(false);
       if !ok {
@@ -267,6 +305,12 @@ pub fn verify_plugin_manifest(plugin: Value) -> Result<PluginVerificationResult,
     _ => None,
   };
 
+  if ed25519_verified.is_none() {
+    warnings.push("Eine vollständige Ed25519-Signatur ist erforderlich.".into());
+  }
+  let grant = grant_for(plugin, policy);
+  if let Err(message) = &grant { warnings.push(message.clone()); }
+  let trusted = ed25519_verified == Some(true) && grant.is_ok();
   if let Some(perms) = plugin.get("permissions") {
     if perms.get("allowCliExecution").and_then(|v| v.as_bool()) == Some(true) {
       warnings.push("Dieses Plugin fordert CLI-/Prozess-Ausführung an.".to_string());
@@ -276,17 +320,37 @@ pub fn verify_plugin_manifest(plugin: Value) -> Result<PluginVerificationResult,
     }
   }
 
-  Ok(PluginVerificationResult {
-    valid: !id.trim().is_empty()
+  PluginVerificationResult {
+    trusted,
+    valid: valid_id(id)
       && !name.trim().is_empty()
       && signature_match != Some(false)
-      && ed25519_verified != Some(false),
+      && trusted,
     digest,
     sha256,
     signature_match,
     ed25519_verified,
     warnings,
-  })
+  }
+}
+
+fn authorize_command<'a>(
+  plugin: &Value, id: &str, program: &str, args: &[String], policy: &'a [TrustGrant],
+) -> Result<&'a AllowedCommand, String> {
+  if plugin["id"].as_str() != Some(id) || !verify_with_policy(plugin, policy).valid {
+    return Err("Plugin-Identität, Signatur oder Berechtigung ungültig.".into());
+  }
+  if plugin["enabled"].as_bool() != Some(true) {
+    return Err("Plugin ist deaktiviert.".into());
+  }
+  if plugin["permissions"]["allowCliExecution"].as_bool() != Some(true) {
+    return Err("CLI-Ausführung ist nicht freigegeben.".into());
+  }
+  let command = grant_for(plugin, policy)?.commands.iter()
+    .find(|c| c.program == program && c.args == args)
+    .ok_or("Programm oder Argumente sind nicht freigegeben.")?;
+  crate::ipc_guard::check_local_path(Path::new(&command.program))?;
+  Ok(command)
 }
 
 #[tauri::command]
@@ -297,8 +361,7 @@ pub fn execute_plugin_cli_command(
   args: Vec<String>,
 ) -> Result<String, String> {
   let dir = resolve_plugins_dir(&app)?;
-  let safe_id = sanitize_plugin_id(&plugin_id);
-  let target = dir.join(format!("{safe_id}.dbplugin.json"));
+  let target = manifest_file(&dir, &plugin_id)?;
   if !target.is_file() {
     return Err("Plugin ist nicht im %APPDATA%-Verzeichnis registriert.".to_string());
   }
@@ -307,20 +370,10 @@ pub fn execute_plugin_cli_command(
   let parsed: Value = serde_json::from_str(&raw)
     .map_err(|e| format!("Plugin-Manifest ungültig: {e}"))?;
 
-  if parsed.get("enabled").and_then(|v| v.as_bool()) != Some(true) {
-    return Err("Plugin ist deaktiviert.".to_string());
-  }
-  let allowed = parsed
-    .get("permissions")
-    .and_then(|p| p.get("allowCliExecution"))
-    .and_then(|v| v.as_bool())
-    .unwrap_or(false);
-  if !allowed {
-    return Err("Berechtigung 'allowCliExecution' wurde für dieses Plugin nicht erteilt.".to_string());
-  }
-
-  let mut cmd = std::process::Command::new(command.trim());
-  cmd.args(&args);
+  let policy = trust_policy()?;
+  let allowed = authorize_command(&parsed, &plugin_id, &command, &args, &policy)?;
+  let mut cmd = std::process::Command::new(&allowed.program);
+  cmd.args(&allowed.args);
   #[cfg(target_os = "windows")]
   {
     use std::os::windows::process::CommandExt;
@@ -344,30 +397,60 @@ mod tests {
   use serde_json::json;
 
   #[test]
-  fn sanitize_plugin_id_removes_traversal() {
-    assert_eq!(sanitize_plugin_id("../evil/plugin"), "---evil-plugin");
-    assert_eq!(sanitize_plugin_id("my_plugin-1"), "my_plugin-1");
+  fn ids_and_hex_fail_closed() {
+    for id in ["", "../evil", "a/b", "a:b", "a..b", "foo "] { assert!(!valid_id(id)); }
+    assert!(valid_id("org.example_plugin-1"));
+    assert!(decode_hex_32(&format!("aé{}", "0".repeat(61))).is_err());
+    assert!(decode_hex_64(&format!("aé{}", "0".repeat(125))).is_err());
+    trust_policy().unwrap();
   }
 
   #[test]
-  fn sign_and_verify_plugin_manifest_roundtrip() {
+  fn signature_requires_pinned_identity_and_permissions() {
     let keys = generate_plugin_signing_keypair();
-    let manifest = json!({
-      "id": "demo-plugin",
-      "name": "Demo Plugin",
-      "version": "1.0.0",
-      "permissions": { "allowProjectRead": true }
-    });
-    let signed = sign_plugin_manifest(manifest, keys.secret_key_hex).expect("sign failed");
-    let res = verify_plugin_manifest(signed.clone()).expect("verify failed");
-    assert!(res.valid);
-    assert_eq!(res.signature_match, Some(true));
-    assert_eq!(res.ed25519_verified, Some(true));
+    let policy = vec![TrustGrant {
+      id: "demo".into(), public_key: keys.public_key_hex.clone(),
+      permissions: vec!["allowProjectRead".into()], commands: vec![],
+    }];
+    let manifest = json!({"id":"demo","name":"Demo","permissions":{"allowProjectRead":true}});
+    let sign = |value| sign_plugin_manifest(value, keys.secret_key_hex.clone()).unwrap();
+    assert!(!verify_with_policy(&manifest, &policy).valid);
+    let mut signed = sign(manifest.clone());
+    let verified = verify_with_policy(&signed, &policy);
+    assert!(verified.valid && verified.trusted);
+    assert_eq!(verified.signature_match, Some(true));
+    let untrusted = verify_with_policy(&signed, &[]);
+    assert_eq!(untrusted.ed25519_verified, Some(true));
+    assert!(!untrusted.valid);
+    let other = generate_plugin_signing_keypair();
+    assert!(!verify_with_policy(&sign_plugin_manifest(manifest, other.secret_key_hex).unwrap(), &policy).valid);
+    signed["version"] = json!("9.9.9");
+    assert_eq!(verify_with_policy(&signed, &policy).ed25519_verified, Some(false));
+    signed["permissions"]["allowNetwork"] = json!(true);
+    assert!(!verify_with_policy(&sign(signed), &policy).valid);
+  }
 
-    let mut tampered = signed;
-    tampered["version"] = json!("9.9.9");
-    let tampered_res = verify_plugin_manifest(tampered).expect("verify failed");
-    assert!(!tampered_res.valid);
-    assert_eq!(tampered_res.ed25519_verified, Some(false));
+  #[test]
+  fn command_requires_signed_enabled_plugin_and_exact_native_grant() {
+    let keys = generate_plugin_signing_keypair();
+    let dir = tempfile::tempdir().unwrap();
+    let program = dir.path().join("tool.exe").to_string_lossy().to_string();
+    let args = vec!["--version".to_string()];
+    let policy = vec![TrustGrant {
+      id: "demo".into(), public_key: keys.public_key_hex.clone(),
+      permissions: vec!["allowCliExecution".into()],
+      commands: vec![AllowedCommand { program: program.clone(), args: args.clone() }],
+    }];
+    let signed = |enabled, cli| sign_plugin_manifest(json!({
+      "id":"demo","name":"Demo","enabled":enabled, "permissions":{"allowCliExecution":cli}
+    }), keys.secret_key_hex.clone()).unwrap();
+    let plugin = signed(true, true);
+    assert!(authorize_command(&plugin, "demo", &program, &args, &policy).is_ok());
+    assert!(authorize_command(&plugin, "demo", &program, &[], &policy).is_err());
+    assert!(authorize_command(&plugin, "other", &program, &args, &policy).is_err());
+    assert!(authorize_command(&plugin, "demo", "other.exe", &args, &policy).is_err());
+    assert!(authorize_command(&signed(false, true), "demo", &program, &args, &policy).is_err());
+    assert!(authorize_command(&signed(true, false), "demo", &program, &args, &policy).is_err());
+    assert!(authorize_command(&plugin, "demo", &program, &args, &[]).is_err());
   }
 }

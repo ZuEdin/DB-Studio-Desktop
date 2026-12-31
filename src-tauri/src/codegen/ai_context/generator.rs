@@ -247,7 +247,7 @@ pub fn generate_ai_context_files(
   let testing_guide = format!(
     "# Testing Guide – {}\n\n\
      ```bash\n\
-     # 1. Static Clean Code 2.0 Quality Gate\n\
+     # 1. Structural checks only. Experimental frontend scaffolds lack startup files and fail this gate.\n\
      dbstudio-cli quality-check project.dbsp --stack {stack_str}\n\n\
      # 2. Live HTTP Contract Tests\n\
      node scripts/run-contract-tests.mjs --base-url http://127.0.0.1:5050\n\

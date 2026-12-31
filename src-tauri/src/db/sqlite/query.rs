@@ -5,15 +5,41 @@ use rusqlite::{params_from_iter, Connection};
 use serde_json::{Map, Value};
 use std::path::Path;
 use tauri::AppHandle;
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+
+// SQLite also opens files through ATTACH and VACUUM INTO. Enforce this at
+// statement preparation time, including comments, bound paths and triggers.
+fn restrict_sql(conn: &mut Connection) -> Result<(), String> {
+  use rusqlite::config::DbConfig;
+  for flag in [DbConfig::SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE, DbConfig::SQLITE_DBCONFIG_ENABLE_ATTACH_WRITE] {
+    conn.set_db_config(flag, false).map_err(|e| e.to_string())?;
+  }
+  conn.set_db_config(DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true).map_err(|e| e.to_string())?;
+  conn.pragma_update(None, "trusted_schema", false).map_err(|e| e.to_string())?;
+  conn.authorizer(Some(|ctx: AuthContext<'_>| match ctx.action {
+    AuthAction::Unknown { .. } | AuthAction::Attach { .. } | AuthAction::Detach { .. } => Authorization::Deny,
+    AuthAction::Pragma { pragma_name, .. } if !matches!(
+      pragma_name.to_ascii_lowercase().as_str(),
+      "table_info" | "table_xinfo" | "table_list" | "foreign_key_list" | "foreign_key_check"
+      | "index_list" | "index_info" | "index_xinfo" | "database_list" | "integrity_check"
+      | "quick_check" | "foreign_keys" | "user_version" | "schema_version" | "page_count" | "page_size"
+    ) => Authorization::Deny,
+    AuthAction::Function { function_name } if matches!(
+      function_name.to_ascii_lowercase().as_str(), "load_extension" | "readfile" | "writefile"
+    ) => Authorization::Deny,
+    _ => Authorization::Allow,
+  })).map_err(|e| e.to_string())
+}
 
 #[tauri::command]
 pub fn sqlite_inspect_file(db_path: String) -> Result<Vec<SqliteTableMeta>, String> {
   if !Path::new(&db_path).exists() {
     return Err(format!("SQLite-Datei nicht gefunden: {db_path}"));
   }
-  let conn = Connection::open(&db_path)
+  let mut conn = Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
     .map_err(|e| format!("Konnte SQLite-Datei nicht öffnen: {e}"))?;
 
+  restrict_sql(&mut conn)?;
   let mut stmt = conn
     .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
     .map_err(|e| format!("Fehler beim Lesen der Tabellenliste: {e}"))?;
@@ -66,9 +92,10 @@ pub fn sqlite_execute_query(
   sql: String,
   params: Option<Vec<Value>>,
 ) -> Result<SqliteQueryResult, String> {
-  let conn = Connection::open(&db_path)
+  let mut conn = Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_CREATE)
     .map_err(|e| format!("Konnte SQLite-Datei nicht öffnen: {e}"))?;
 
+  restrict_sql(&mut conn)?;
   let trimmed = sql.trim();
   let upper = trimmed.to_uppercase();
   let is_select = upper.starts_with("SELECT") || upper.starts_with("PRAGMA") || upper.starts_with("WITH");
@@ -145,9 +172,10 @@ pub fn execute_project_sql_in_dir(
     return Err(format!("Projekt-SQLite-Datei noch nicht vorhanden: {}", db_path.display()));
   }
 
-  let conn = Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+  let mut conn = Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
     .map_err(|e| format!("Fehler beim Öffnen der Projekt-SQLite: {e}"))?;
 
+  restrict_sql(&mut conn)?;
   let mut stmt = conn.prepare(trimmed).map_err(|e| format!("SQL-Fehler: {e}"))?;
   let columns: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
   let cap = max_rows.unwrap_or(10_000).clamp(1, 100_000);

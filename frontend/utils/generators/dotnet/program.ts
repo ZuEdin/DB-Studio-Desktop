@@ -155,6 +155,47 @@ ${config.multiTenancy?.enabled ? `app.UseMiddleware<TenantMiddleware>();` : ''}
 ${corsPolicy}
 
 ${authAppUse}
+${config.authConfig?.useUserLogin ? `app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value ?? "";
+    if (HttpMethods.IsOptions(context.Request.Method) || !path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) || path.Equals("/api/health", StringComparison.OrdinalIgnoreCase) || path.StartsWith("/api/auth/", StringComparison.OrdinalIgnoreCase))
+    {
+        await next();
+        return;
+    }
+    var secret = (Environment.GetEnvironmentVariable("JWT_SECRET") ?? "").Trim();
+    var auth = context.Request.Headers["Authorization"].FirstOrDefault() ?? "";
+    if (secret.Length < 16 || !auth.StartsWith("Bearer "))
+    {
+        context.Response.StatusCode = 401;
+        await context.Response.WriteAsJsonAsync(new { detail = "Unauthorized" });
+        return;
+    }
+    var parts = auth[7..].Trim().Split('.');
+    if (parts.Length != 3)
+    {
+        context.Response.StatusCode = 401;
+        await context.Response.WriteAsJsonAsync(new { detail = "Unauthorized" });
+        return;
+    }
+    try
+    {
+        static byte[] Dec(string s) { var t = s.Replace('-', '+').Replace('_', '/'); var p = t.Length % 4; if (p > 0) t = t.PadRight(t.Length + (4 - p), '='); return Convert.FromBase64String(t); }
+        using var hdrDoc = JsonDocument.Parse(Dec(parts[0]));
+        if (!hdrDoc.RootElement.TryGetProperty("alg", out var alg) || alg.GetString() != "HS256") { context.Response.StatusCode = 401; return; }
+        using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(secret));
+        var expected = hmac.ComputeHash(System.Text.Encoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}"));
+        if (!System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(expected, Dec(parts[2]))) { context.Response.StatusCode = 401; return; }
+        using var payDoc = JsonDocument.Parse(Dec(parts[1]));
+        if (payDoc.RootElement.TryGetProperty("exp", out var exp) && exp.TryGetInt64(out var expSec) && expSec < DateTimeOffset.UtcNow.ToUnixTimeSeconds()) { context.Response.StatusCode = 401; return; }
+    }
+    catch
+    {
+        context.Response.StatusCode = 401;
+        return;
+    }
+    await next();
+});` : ''}
 ${normalizedDb === DbType.SQLite ? `app.Use(async (context, next) =>
 {
     try { await next(); }

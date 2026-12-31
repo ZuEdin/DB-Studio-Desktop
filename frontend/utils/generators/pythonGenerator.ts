@@ -593,6 +593,41 @@ app.add_middleware(
 async def health_check():
     return {"status": "ok", "service": "${config.projectName}"}
 ${config.authConfig?.useUserLogin ? `
+import base64 as _mw_b64
+import hashlib as _mw_hashlib
+import hmac as _mw_hmac
+import json as _mw_json
+import os as _mw_os
+import time as _mw_time
+from fastapi.responses import JSONResponse as _MWJsonResponse
+
+@app.middleware("http")
+async def require_jwt_auth_middleware(request, call_next):
+    path = request.url.path or ""
+    if request.method == "OPTIONS" or not path.startswith("/api/") or path == "/api/health" or path.startswith("/api/auth/"):
+        return await call_next(request)
+    secret = (_mw_os.getenv("JWT_SECRET") or "").strip()
+    auth = request.headers.get("authorization") or ""
+    if len(secret) < 16 or not auth.startswith("Bearer "):
+        return _MWJsonResponse({"detail": "Unauthorized"}, status_code=401)
+    parts = auth[7:].strip().split(".")
+    if len(parts) != 3:
+        return _MWJsonResponse({"detail": "Unauthorized"}, status_code=401)
+    try:
+        hdr = _mw_json.loads(_mw_b64.urlsafe_b64decode(parts[0] + "=" * (-len(parts[0]) % 4)).decode("utf-8"))
+        if hdr.get("alg") != "HS256":
+            return _MWJsonResponse({"detail": "Unauthorized"}, status_code=401)
+        expected = _mw_hmac.new(secret.encode("utf-8"), f"{parts[0]}.{parts[1]}".encode("ascii"), _mw_hashlib.sha256).digest()
+        actual = _mw_b64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4))
+        if not _mw_hmac.compare_digest(expected, actual):
+            return _MWJsonResponse({"detail": "Unauthorized"}, status_code=401)
+        payload = _mw_json.loads(_mw_b64.urlsafe_b64decode(parts[1] + "=" * (-len(parts[1]) % 4)).decode("utf-8"))
+        if payload.get("exp") is not None and float(payload["exp"]) < _mw_time.time():
+            return _MWJsonResponse({"detail": "Token expired"}, status_code=401)
+    except Exception:
+        return _MWJsonResponse({"detail": "Unauthorized"}, status_code=401)
+    return await call_next(request)
+
 @app.post("/api/auth/login")
 async def login():
     raise HTTPException(status_code=503, detail="No authentication provider configured")

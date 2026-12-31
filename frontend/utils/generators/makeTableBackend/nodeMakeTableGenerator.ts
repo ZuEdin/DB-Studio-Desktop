@@ -1,5 +1,6 @@
 import type { BackendConfig, Query, Relationship, Table, VirtualFile } from '../../../types/index';
 import { extractMakeTableSpecs, sqlColumnTypeForDialect } from './sharedSpec';
+import { NODE_JWT_ACTOR_HELPER } from './jwtAuthSnippets';
 
 /**
  * Generates Node.js / Express router & service for saved Make-Table queries
@@ -54,21 +55,16 @@ function quoteIdent(name) {
   return \`"\${name}"\`;
 }
 
+${NODE_JWT_ACTOR_HELPER}
+
 function extractActor(req) {
-  let role = String(req.headers['x-user-role'] || '').trim().toLowerCase();
-  let id = String(req.headers['x-user-id'] || 'anonymous').trim();
-  const auth = String(req.headers.authorization || '');
-  if (!role && auth.startsWith('Bearer ')) {
-    const token = auth.slice(7).trim();
-    if (token.startsWith('dummy-jwt-token-for-')) {
-      role = 'admin';
-      id = token.replace('dummy-jwt-token-for-', '') || 'admin';
-    }
-  }
-  return { id, role: role || 'guest', isAdmin: role === 'admin' || role === 'administrator' };
+  return verifyJwtActor(req);
 }
 
 function effectiveRights(spec, actor) {
+  if (!actor.authenticated) {
+    return { execute: false, overwrite: false, backups: false, restore: false };
+  }
   const grants = spec.roleGrants || [];
   if (!grants.length || actor.isAdmin) {
     return { execute: true, overwrite: true, backups: true, restore: true };

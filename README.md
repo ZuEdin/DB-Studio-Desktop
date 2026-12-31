@@ -23,12 +23,14 @@ DB Studio Pro **2.6.0 (Public Beta)** is a **free, local-first, open-source visu
 | **Lossless Regeneration (`Generated/` vs. `Custom/`)** | Atomic SHA-256 writer with `FileOwnership` (`Generated` vs. `CustomScaffold`), non-destructive diff preview (`--dry-run`) and `.dbstudio/{manifest,generation-history,schema-snapshot}.json`. Custom code in `Custom/` is never overwritten. |
 | **Versioned `.dbsp` v2.0 & Schema Evolution** | Open JSON format with `formatVersion`, SHA-256 checksum, automatic format migration with mandatory backup, ID-based semantic diff (`ALTER TABLE RENAME` preserving data, destructive guard, rollback SQL for SQLite/PostgreSQL/MySQL/MSSQL & schema drift detection). |
 | **AI Context Generator & MCP Server** | `--ai-context` automatically generates `AGENTS.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_CONTRACT.json`, `openapi.json` (3.1.0), `GENERATED_FILES.json` & `.dbstudio/*.json`. Zero-dependency MCP stdio server (`scripts/dbstudio-mcp-server.mjs`) for Antigravity, Codex & Claude. |
-| **15-Point Clean Code 2.0 Quality Gate & Contract Tests** | `dbstudio-cli quality-check` evaluates 15 criteria (**15/15 across all 5 stacks**); `generatorContractParity.test.ts` + `scripts/run-contract-tests.mjs` verify behavioral parity across `.NET`, `Laravel`, `FastAPI` and `Node.js`. |
+| **CLI quality gate** | The gate combines 14 structural indicators with one criterion for frontend build and startup evidence. Missing frontend entry files or package declarations trigger `FAIL`. Frontend build and startup are separately marked `not_run`. |
 | **Native Rust Performance & 18 Languages** | **1,000,000 rows** in Rust (`dbstudio-cli --release`): seed `627 ms` (`1.59M rows/s`), SQL `GROUP BY` `100 ms`, CSV stream `255 ms`. 18 UI languages with per-language lazy chunk loading (−68.9% startup locale bundle). |
 
 ---
 
 ## Headless CLI (`dbstudio-cli`) & MCP
+
+**Experimental CLI frontends.** All five Rust targets emit frontend fragments. React, Angular and Vue currently lack entry files and package declarations. `quality-check` inspects freshly generated files and returns a nonzero exit code for these omissions. `--out` selects the report destination. Optional analyzers check selected files and the backend. They do not start a frontend app.
 
 ```bash
 # Validate / upgrade .dbsp project (v1.0 -> v2.0 with backup & SHA-256)
@@ -42,7 +44,7 @@ dbstudio-cli migrate project-v1.dbsp project-v2.dbsp --dry-run --dialect postgre
 # Lossless incremental code generation with AI context & Quality Report
 dbstudio-cli generate project.dbsp --stack dotnet-react --out ./app --incremental --ai-context --quality-report
 
-# 15-point Quality Gate, multi-tier benchmarks & diagnostics bundle
+# Structural checks, multi-tier benchmarks & diagnostics bundle
 dbstudio-cli quality-check project.dbsp --stack dotnet-react
 dbstudio-cli benchmark-suite 1000000
 dbstudio-cli diagnostics

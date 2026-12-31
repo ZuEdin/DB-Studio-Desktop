@@ -14,7 +14,7 @@ describe('nativeCodegenService – Quality Gate & Stack Mapping (U2)', () => {
     expect(mapBackendConfigToRustStack('node', 'angular')).toBe('node-angular');
   });
 
-  it('evaluates a complete generated project tree as PASS in browser fallback', () => {
+  it('does not certify a frontend build even when every browser indicator matches', () => {
     const files = [
       { path: 'README.md', content: '# Demo Project' },
       { path: '.env.example', content: 'PORT=5000' },
@@ -23,7 +23,7 @@ describe('nativeCodegenService – Quality Gate & Stack Mapping (U2)', () => {
       { path: 'tests/api.test.ts', content: 'expect(true).toBe(true);' },
     ];
     const report = evaluateQualityGateBrowserFallback('Demo', 'python-react', files);
-    expect(report.status).toBe('PASS');
+    expect(report.status).toBe('WARN');
     expect(report.passedCount).toBe(report.totalCount);
     expect(report.scorePercent).toBe(100);
   });

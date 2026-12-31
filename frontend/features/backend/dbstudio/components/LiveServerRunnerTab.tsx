@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Zap, XCircle, PlayCircle, Terminal } from 'lucide-react';
-import { E2eTestSuiteRunner } from './E2eTestSuiteRunner';
+import { BackendHealthCheck } from './BackendHealthCheck';
 
 interface LiveServerRunnerTabProps {
   runnerStatus: 'RUNNING' | 'STOPPED' | 'ERROR' | string;
@@ -126,10 +126,8 @@ export const LiveServerRunnerTab: React.FC<LiveServerRunnerTabProps> = ({
           </div>
         </div>
 
-        {/* E2E Test-Suite & Backend Sandbox Runner */}
-        <E2eTestSuiteRunner
-          deployedPort={deployedPort}
-          runnerStatus={runnerStatus}
+        <BackendHealthCheck
+          baseUrl={runnerStatus === 'RUNNING' && deployedPort ? `http://127.0.0.1:${deployedPort}` : null}
           onAppendLog={(log) => setRunnerLogs((prev) => [...prev, log])}
         />
       </div>

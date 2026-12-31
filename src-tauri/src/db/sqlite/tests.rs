@@ -133,3 +133,20 @@ fn execute_project_sql_runs_cte_having_and_limit_on_10k_rows() {
   assert_eq!(res.columns, vec!["gruppe", "cnt", "total"]);
   assert!(execute_project_sql_in_dir(dir.path(), "perf_proj", "DELETE FROM \"umsatz\"", None).is_err());
 }
+
+#[test]
+fn ipc_sqlite_restricts_secondary_files_without_breaking_crud() {
+  let tmp = tempfile::tempdir().unwrap();
+  let db = tmp.path().join("allowed.sqlite").to_string_lossy().to_string();
+  let other = tmp.path().join("other.sqlite");
+  let query = |sql: &str| sqlite_execute_query(db.clone(), sql.into(), None);
+  query("CREATE TABLE t(id INTEGER PRIMARY KEY)").unwrap();
+  query("INSERT INTO t VALUES (7)").unwrap();
+  assert_eq!(query("SELECT id FROM t").unwrap().rows[0]["id"], 7);
+  assert_eq!(query("PRAGMA table_info(t)").unwrap().rows.len(), 1);
+  assert!(query("PRAGMA writable_schema=ON").is_err());
+  for sql in ["/* comment */ ATTACH DATABASE ? AS other", "VACUUM INTO ?"] {
+    assert!(sqlite_execute_query(db.clone(), sql.into(), Some(vec![json!(other)])).is_err(), "{sql}");
+    assert!(!other.exists());
+  }
+}

@@ -1,5 +1,6 @@
 mod analyzers;
 mod checks;
+mod frontend;
 mod report;
 
 #[cfg(test)]

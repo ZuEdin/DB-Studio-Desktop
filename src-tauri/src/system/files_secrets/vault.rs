@@ -1,7 +1,6 @@
 #[cfg(target_os = "linux")]
 use keyring_core as keyring;
 use serde::Serialize;
-use std::fs;
 use std::path::Path;
 
 const DPAPI_PREFIX: &str = "dpapi:v1:";
@@ -226,16 +225,14 @@ pub fn save_native_file_bytes(
   open_after_save: Option<bool>,
 ) -> Result<String, String> {
   let path = Path::new(&file_path);
-  if let Some(parent) = path.parent() {
-    if !parent.exists() {
-      fs::create_dir_all(parent)
-        .map_err(|e| format!("Konnte Zielordner nicht anlegen: {e}"))?;
-    }
-  }
-  fs::write(path, bytes)
-    .map_err(|e| format!("Datei konnte nicht gespeichert werden ({file_path}): {e}"))?;
+  use std::io::Write;
+  let parent = path.parent().ok_or("Zielordner fehlt.")?;
+  let mut tmp = tempfile::NamedTempFile::new_in(parent).map_err(|e| e.to_string())?;
+  tmp.write_all(&bytes).map_err(|e| e.to_string())?;
+  tmp.persist(path).map_err(|e| format!("Datei konnte nicht gespeichert werden: {e}"))?;
 
-  if open_after_save.unwrap_or(false) {
+  if open_after_save.unwrap_or(false) && path.extension().and_then(|s| s.to_str())
+    .is_some_and(|s| matches!(s.to_ascii_lowercase().as_str(), "pdf" | "png" | "jpg" | "jpeg" | "xlsx" | "docx" | "txt")) {
     let _ = open::that(path);
   }
 

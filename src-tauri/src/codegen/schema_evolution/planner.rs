@@ -15,6 +15,10 @@ pub fn generate_migration_plan(
   dry_run: bool,
 ) -> Result<MigrationPlan, String> {
   let blocked_destructive = diff.destructive_count > 0 && !allow_destructive;
+  let begin_tx = match dialect {
+    SqlDialect::Mysql => "START TRANSACTION;",
+    SqlDialect::Sqlite | SqlDialect::Postgres | SqlDialect::Mssql => "BEGIN TRANSACTION;",
+  };
   let mut up_lines = vec![
     format!("-- DB Studio Schema Evolution Migration ({:?})", dialect),
     format!("-- Summary: {}", diff.summary),
@@ -23,11 +27,11 @@ pub fn generate_migration_plan(
     } else {
       "-- Mode: APPLY".to_string()
     },
-    "BEGIN TRANSACTION;".to_string(),
+    begin_tx.to_string(),
   ];
   let mut down_lines = vec![
     format!("-- DB Studio Rollback Plan ({:?})", dialect),
-    "BEGIN TRANSACTION;".to_string(),
+    begin_tx.to_string(),
   ];
 
   let v2_by_id: HashMap<&str, &DbspTable> =
@@ -38,7 +42,14 @@ pub fn generate_migration_plan(
       SchemaChange::CreateTable { table_id, table_name, .. } => {
         let qt = quote_ident(table_name, dialect);
         if let Some(tbl) = v2_by_id.get(table_id.as_str()) {
-          let cols: Vec<String> = tbl
+          let pk_cols: Vec<String> = tbl
+            .fields
+            .iter()
+            .filter(|f| f.is_primary_key.unwrap_or(false))
+            .map(|f| quote_ident(&to_clean_snake(&f.name, "col"), dialect))
+            .collect();
+          let is_composite_pk = pk_cols.len() > 1;
+          let mut cols: Vec<String> = tbl
             .fields
             .iter()
             .map(|f| {
@@ -49,8 +60,9 @@ pub fn generate_migration_plan(
                 }
               }
               let st = map_sql_type(f, dialect);
-              let pk = if f.is_primary_key.unwrap_or(false) { " PRIMARY KEY" } else { "" };
-              let nn = if !f.allow_null.unwrap_or(true) && !f.is_primary_key.unwrap_or(false) {
+              let is_pk = f.is_primary_key.unwrap_or(false);
+              let pk = if is_pk && !is_composite_pk { " PRIMARY KEY" } else { "" };
+              let nn = if (is_pk && is_composite_pk) || (!f.allow_null.unwrap_or(true) && !is_pk) {
                 " NOT NULL"
               } else {
                 ""
@@ -64,6 +76,9 @@ pub fn generate_migration_plan(
               Ok(format!("  {qc} {st}{pk}{nn}{def}"))
             })
             .collect::<Result<_, String>>()?;
+          if is_composite_pk {
+            cols.push(format!("  PRIMARY KEY ({})", pk_cols.join(", ")));
+          }
           up_lines.push(format!("CREATE TABLE {qt} (\n{}\n);", cols.join(",\n")));
         }
         down_lines.push(format!("DROP TABLE IF EXISTS {qt};"));
@@ -127,7 +142,14 @@ pub fn generate_migration_plan(
           .map(|d| format!(" DEFAULT {d}"))
           .unwrap_or_default();
         let nn = if !nullable && !def.is_empty() { " NOT NULL" } else { "" };
-        up_lines.push(format!("ALTER TABLE {qt} ADD COLUMN {qc} {st}{nn}{def};"));
+        match dialect {
+          SqlDialect::Mssql => {
+            up_lines.push(format!("ALTER TABLE {qt} ADD {qc} {st}{nn}{def};"));
+          }
+          _ => {
+            up_lines.push(format!("ALTER TABLE {qt} ADD COLUMN {qc} {st}{nn}{def};"));
+          }
+        }
         down_lines.push(format!("ALTER TABLE {qt} DROP COLUMN {qc};"));
       }
       SchemaChange::DropColumn { table_name, column_name, .. } => {
@@ -256,7 +278,14 @@ pub fn generate_migration_plan(
           up_lines.push(format!(
             "ALTER TABLE {q_to} ADD CONSTRAINT {qfk} FOREIGN KEY ({q_to_f}) REFERENCES {q_from} ({q_from_f});"
           ));
-          down_lines.push(format!("ALTER TABLE {q_to} DROP CONSTRAINT {qfk};"));
+          match dialect {
+            SqlDialect::Mysql => {
+              down_lines.push(format!("ALTER TABLE {q_to} DROP FOREIGN KEY {qfk};"));
+            }
+            _ => {
+              down_lines.push(format!("ALTER TABLE {q_to} DROP CONSTRAINT {qfk};"));
+            }
+          }
         }
       }
       SchemaChange::DropRelationship { relationship_id, to_table, .. } => {

@@ -274,3 +274,55 @@ fn migration_plan_is_100_percent_deterministic_and_uses_fixed_point_for_sqlite_c
     assert_eq!(p.down_sql, baseline_plan.down_sql);
   }
 }
+
+#[test]
+fn composite_primary_key_executes_on_live_sqlite_and_dialects_match_syntax() {
+  let v2 = parse_dbsp_str(r#"{
+    "formatVersion":"2.0", "id":"p1", "name":"Mitglieder",
+    "data":{"tables":[{"id":"t_join","name":"MitgliedGruppe","fields":[
+      {"id":"f1","name":"mitglied_id","type":"INTEGER","isPrimaryKey":true},
+      {"id":"f2","name":"gruppe_id","type":"INTEGER","isPrimaryKey":true},
+      {"id":"f3","name":"rolle","type":"VARCHAR"}
+    ]}]}
+  }"#).unwrap();
+  let mut empty = v2.clone();
+  empty.data.tables.clear();
+  let diff = compute_semantic_diff(&empty, &v2);
+
+  // SQLite: composite PK must execute cleanly on a live SQLite connection
+  let sqlite_plan = generate_migration_plan(&v2, &diff, SqlDialect::Sqlite, false, false).unwrap();
+  assert!(sqlite_plan.up_sql.contains("PRIMARY KEY (\"mitglied_id\", \"gruppe_id\")"));
+  assert_eq!(sqlite_plan.up_sql.matches("PRIMARY KEY").count(), 1);
+  let conn = Connection::open_in_memory().unwrap();
+  conn.execute_batch(&sqlite_plan.up_sql).unwrap();
+  conn.execute_batch("INSERT INTO mitglied_gruppe (mitglied_id, gruppe_id) VALUES (1,1), (1,2)").unwrap();
+  assert!(conn.execute_batch("INSERT INTO mitglied_gruppe (mitglied_id, gruppe_id) VALUES (1,1)").is_err());
+  conn.execute_batch(&sqlite_plan.down_sql).unwrap();
+  let remaining: i64 = conn.query_row(
+    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='mitglied_gruppe'",
+    [], |row| row.get(0),
+  ).unwrap();
+  assert_eq!(remaining, 0);
+
+  let pg = generate_migration_plan(&v2, &diff, SqlDialect::Postgres, false, false).unwrap();
+  assert!(pg.up_sql.contains(r#"PRIMARY KEY ("mitglied_id", "gruppe_id")"#));
+  assert!(pg.down_sql.contains(r#"DROP TABLE IF EXISTS "mitglied_gruppe""#));
+
+  // MySQL / MariaDB: must use START TRANSACTION; and backtick composite PK
+  let mysql_plan = generate_migration_plan(&v2, &diff, SqlDialect::Mysql, false, false).unwrap();
+  assert!(mysql_plan.up_sql.contains("START TRANSACTION;"));
+  assert!(mysql_plan.down_sql.contains("START TRANSACTION;"));
+  assert!(!mysql_plan.up_sql.contains("BEGIN TRANSACTION;"));
+  assert!(mysql_plan.up_sql.contains("PRIMARY KEY (`mitglied_id`, `gruppe_id`)"));
+
+  // MSSQL: ADD column must omit COLUMN keyword
+  let mut v3 = v2.clone();
+  let mut added = v2.data.tables[0].fields[2].clone();
+  added.id = "f4".into();
+  added.name = "notiz".into();
+  v3.data.tables[0].fields.push(added);
+  let add_diff = compute_semantic_diff(&v2, &v3);
+  let mssql_plan = generate_migration_plan(&v3, &add_diff, SqlDialect::Mssql, false, false).unwrap();
+  assert!(mssql_plan.up_sql.contains("ALTER TABLE [mitglied_gruppe] ADD [notiz]"));
+  assert!(!mssql_plan.up_sql.contains("ADD COLUMN"));
+}

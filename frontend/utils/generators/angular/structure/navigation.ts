@@ -79,7 +79,6 @@ export const generateNavigationComponents = (
         <li class="nav-item" ${rolesCheckAttr}>
             <a routerLink="${route}" routerLinkActive="active" class="nav-link text-white d-flex align-items-center justify-content-between py-1.5 px-3">
                 <span>${item.title}</span>
-                ${item.badgeCountQuery ? `<span class="badge bg-danger rounded-pill">${(item.badgeCountQuery.length % 5) + 3}</span>` : ''}
             </a>
         </li>`;
                     }
@@ -338,7 +337,6 @@ export const generateNavigationComponents = (
                         return `
         <a routerLink="${route}" routerLinkActive="app-primary text-white font-medium shadow-sm" ${rolesCheckAttr} class="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700/70 hover:text-white transition-colors">
             <span class="truncate">${item.title}</span>
-            ${item.badgeCountQuery ? `<span class="ml-2 px-1.5 py-0.5 text-[10px] font-bold bg-red-500 text-white rounded-full animate-pulse">${(item.badgeCountQuery.length % 5) + 3}</span>` : ''}
         </a>`;
                     }
                 }).join('\n');

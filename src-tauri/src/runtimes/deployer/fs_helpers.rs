@@ -91,14 +91,13 @@ pub(super) fn write_generated_files(
   let mut files_written = 0usize;
   for file in files {
     let rel = PathBuf::from(&file.path);
-    if rel.is_absolute()
-      || rel
-        .components()
-        .any(|c| matches!(c, std::path::Component::ParentDir))
-    {
-      continue;
+    if rel.as_os_str().is_empty() || rel.components().any(|c| !matches!(
+      c, std::path::Component::Normal(_) | std::path::Component::CurDir
+    )) {
+      return Err("Ungültiger relativer Deployment-Pfad.".into());
     }
     let full_path = root.join(rel);
+    crate::ipc_guard::check_local_path(&full_path)?;
     if let Some(parent) = full_path.parent() {
       let _ = fs::create_dir_all(parent);
       // Wenn sich eine .csproj ändert (z. B. Wechsel von net9.0 auf net10.0), alte bin/obj-Artefakte entfernen

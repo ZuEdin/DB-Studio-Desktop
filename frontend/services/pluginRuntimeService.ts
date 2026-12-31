@@ -1,4 +1,5 @@
 import { eventBus } from './eventBus';
+import { evaluateSafeScript } from '../utils/safeExpressionParser';
 import { invokeIpc, isTauriRuntime } from './tauriIpc';
 import { usePluginStore } from '../stores/usePluginStore';
 import { useProjectStore } from '../stores/useProjectStore';
@@ -223,8 +224,7 @@ export function executePluginScript(
       cancelRequested = true;
       cancelReason = reason;
     });
-    const fn = new Function('ctx', script);
-    const result = fn(ctx);
+    const result = evaluateSafeScript(script, { ctx });
 
     if (result === false || cancelRequested) {
       if (payload && typeof payload === 'object') {

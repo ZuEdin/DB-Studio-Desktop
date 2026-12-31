@@ -1,5 +1,6 @@
 import { Form, FormEventHandler, Table } from '../../../types';
 import { evaluateFormFormula } from './formCalculationEngine';
+import { evaluateSafeExpression, evaluateSafeScript } from '../../../utils/safeExpressionParser';
 import { useUIStore } from '../../../stores/useUIStore';
 import { eventBus } from '../../../services/eventBus';
 
@@ -59,10 +60,8 @@ export function evaluateEventCondition(
       replaced = replaced.replaceAll(`[${k}]`, String(formattedVal));
     });
 
-    // Handle basic logical operators safely
-    // eslint-disable-next-line no-new-func
-    const fn = new Function(`return Boolean(${replaced});`);
-    return fn();
+    // Handle basic logical operators safely (CSP-compliant, no new Function)
+    return Boolean(evaluateSafeExpression(replaced));
   } catch (err) {
     console.warn('Condition evaluation error:', conditionExpr, err);
     return false;
@@ -235,14 +234,12 @@ export function executeFormEventHandlers(
         case 'js_script': {
           if (handler.jsCode) {
             try {
-              // eslint-disable-next-line no-new-func
-              const scriptFn = new Function('record', 'form', 'table', 'toast', handler.jsCode);
-              scriptFn(
-                result.updatedRecord,
+              evaluateSafeScript(handler.jsCode, {
+                record: result.updatedRecord,
                 form,
-                sourceTable,
-                (m: string, t?: any) => useUIStore.getState().addToast(m, t)
-              );
+                table: sourceTable,
+                toast: (m: string, t?: any) => useUIStore.getState().addToast(m, t),
+              });
               result.executedHandlers.push({
                 handlerId: handler.id,
                 name: handler.name,

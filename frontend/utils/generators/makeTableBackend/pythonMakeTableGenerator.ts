@@ -1,5 +1,6 @@
 import type { BackendConfig, Query, Relationship, Table, VirtualFile } from '../../../types/index';
 import { extractMakeTableSpecs, sqlColumnTypeForDialect } from './sharedSpec';
+import { PYTHON_JWT_ACTOR_HELPER } from './jwtAuthSnippets';
 
 /**
  * Generates FastAPI Make-Table router + transactional execution, locks, backups (_YYYYMMDD_HHMMSS),
@@ -85,19 +86,16 @@ def _quote_ident(name: str) -> str:
     return f'"{name}"'
 
 
-def _extract_actor(request: Request, x_user_role: Optional[str] = None, x_user_id: Optional[str] = None) -> Dict[str, Any]:
-    role = (x_user_role or request.headers.get("x-user-role") or "").strip().lower()
-    actor_id = (x_user_id or request.headers.get("x-user-id") or "anonymous").strip()
-    auth = request.headers.get("authorization", "")
-    if not role and auth.startswith("Bearer "):
-        token = auth[7:].strip()
-        if token.startswith("dummy-jwt-token-for-"):
-            role = "admin"
-            actor_id = token.replace("dummy-jwt-token-for-", "") or "admin"
-    return {"id": actor_id, "role": role or "guest", "is_admin": role in ("admin", "administrator")}
+${PYTHON_JWT_ACTOR_HELPER}
+
+
+def _extract_actor(request: Request, _x_user_role: Optional[str] = None, _x_user_id: Optional[str] = None) -> Dict[str, Any]:
+    return _verify_jwt_actor(request)
 
 
 def _effective_rights(spec: Dict[str, Any], actor: Dict[str, Any]) -> Dict[str, bool]:
+    if not actor.get("authenticated"):
+        return {"execute": False, "overwrite": False, "backups": False, "restore": False}
     grants = spec.get("roleGrants") or []
     if not grants or actor["is_admin"]:
         return {"execute": True, "overwrite": True, "backups": True, "restore": True}

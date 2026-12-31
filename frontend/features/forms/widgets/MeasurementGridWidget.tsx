@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Calculator, Plus, Trash2, Hash, ArrowUpDown, CheckCircle, AlertCircle } from 'lucide-react';
+import { evaluateSafeExpression } from '../../../utils/safeExpressionParser';
 
 export interface MeasurementRow {
   id: string;
@@ -36,10 +37,8 @@ const evaluateMathFormula = (formulaStr: string): { result: number; isValid: boo
       return { result: 0, isValid: false, error: 'Ungültige Zeichen im Rechenansatz' };
     }
 
-    // Evaluate safely using Function constructor for pure arithmetic
-    // eslint-disable-next-line no-new-func
-    const calcFunc = new Function(`return (${sanitized});`);
-    const val = calcFunc();
+    // Evaluate safely using CSP-compliant expression parser (no eval / new Function)
+    const val = evaluateSafeExpression(sanitized);
     if (typeof val === 'number' && !isNaN(val) && isFinite(val)) {
       return { result: Math.round(val * 1000) / 1000, isValid: true };
     }

@@ -1,4 +1,5 @@
 import { Form, Table, FormElement, FormValidationRule, CrossFieldValidation, FormValidationErrorItem } from '../../../types/index';
+import { evaluateSafeScript } from '../../../utils/safeExpressionParser';
 
 export const VALIDATION_PRESETS: Record<string, { label: string; pattern: string; defaultMessage: string; placeholder: string; example: string }> = {
   email: {
@@ -266,11 +267,14 @@ export function validateFormRecord(
       }
     }
 
-    // Custom JS
+    // Custom JS (CSP-safe script evaluator, no new Function)
     if (rule.type === 'custom_js' && rule.customJsCode) {
       try {
-        const evalFn = new Function('record', 'value', 'fieldName', rule.customJsCode);
-        const result = evalFn(record, val, fieldName);
+        const result = evaluateSafeScript(rule.customJsCode, {
+          record,
+          value: val,
+          fieldName,
+        });
         if (result === false || typeof result === 'string') {
           errors.push({
             id: rule.id || `rule_js_${rule.fieldId}`,
@@ -283,7 +287,17 @@ export function validateFormRecord(
           });
         }
       } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
         console.error('[ValidationEngine] Custom JS validation execution failed:', err);
+        errors.push({
+          id: rule.id || `rule_js_err_${rule.fieldId}`,
+          fieldId: rule.fieldId,
+          fieldName,
+          message: `Validierungsregel-Fehler (${fieldName}): ${msg}`,
+          ruleType: 'custom_js',
+          severity,
+          isCrossField: false,
+        });
       }
     }
   }
