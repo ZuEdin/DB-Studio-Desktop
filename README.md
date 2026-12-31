@@ -7,7 +7,9 @@
 
 DB Studio Pro **2.6.0 (Public Beta)** is a **free, local-first, open-source visual full-stack development studio** (Tauri 2 · Rust · React 18 · TypeScript). Design relational databases, relationships, queries, forms and reports visually — or import **multi-sheet Excel workbooks (`.xlsx`)** and **MS Access databases (`.accdb` / `.mdb`)** — and generate deterministic, incrementally evolvable full-stack applications for **.NET 10, Laravel 12, Python/FastAPI, Node/Express** plus **React, Angular, Vue and Blazor**.
 
-[Installation](docs/INSTALLATION.en.md) · [Developer Guide](docs/DEVELOPER_GUIDE.en.md) · [Testing Guide](docs/TESTING_GUIDE.en.md) · [`.dbsp` Spec (DE)](docs/DBSP-Format-Spezifikation.md) · [Contract Standard (DE)](docs/Contract-Test-Standard.md) · [MCP & AI Context (DE)](docs/MCP-Integration.md) · [Education Mode (DE)](docs/Education-Mode.md) · [Generator Plugin SDK (DE)](docs/GENERATOR_PLUGIN_SDK.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
+[Demo Video (YouTube)](https://youtu.be/MZgjgKaRVA0) · [Installation](docs/INSTALLATION.en.md) · [Developer Guide](docs/DEVELOPER_GUIDE.en.md) · [Testing Guide](docs/TESTING_GUIDE.en.md) · [`.dbsp` Spec (DE)](docs/DBSP-Format-Spezifikation.md) · [Contract Standard (DE)](docs/Contract-Test-Standard.md) · [MCP & AI Context (DE)](docs/MCP-Integration.md) · [Education Mode (DE)](docs/Education-Mode.md) · [Generator Plugin SDK (DE)](docs/GENERATOR_PLUGIN_SDK.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE.txt)
+
+[![Watch DB Studio Pro Demo on YouTube](https://img.youtube.com/vi/MZgjgKaRVA0/hqdefault.jpg)](https://youtu.be/MZgjgKaRVA0)
 
 ---
 
