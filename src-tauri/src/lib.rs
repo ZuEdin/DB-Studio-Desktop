@@ -96,6 +96,7 @@ pub fn run() {
     .manage(network::lan_server::LanServerState::default())
     .manage(system::sidecar::SidecarState::default())
     .manage(system::window_control::PreviousWindowBounds::default())
+    .manage(system::window_control::MainWindowStateCache::default())
     .manage(system::window_control::DetachedBootstrapStore::default())
     .manage(db::online_drivers::OnlinePoolRegistry::default())
     .manage(system::fs_watcher::FsWatcherRegistry::default())
@@ -308,15 +309,26 @@ pub fn run() {
         )?;
       }
       system::tray::setup_system_tray(app)?;
+      system::window_control::restore_main_window_state(app.handle());
       Ok(())
     })
     .on_window_event(|window, event| {
+      if window.label() == "main"
+        && matches!(event, tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_))
+      {
+        if let Some(main_win) = window.app_handle().get_webview_window("main") {
+          system::window_control::record_main_window_bounds(&main_win);
+        }
+      }
       if matches!(event, tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed) {
         let label = window.label();
         if label == "dbstudio_local_runner" {
           ops::process_manager::stop_all_runners(window.app_handle());
         } else if label == "main" {
           let app = window.app_handle();
+          if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+            system::window_control::save_main_window_state(app);
+          }
           ops::process_manager::stop_all_runners(app);
           network::lan_server::stop_lan_server_internal(app);
           system::sidecar::stop_sidecar_internal(app);

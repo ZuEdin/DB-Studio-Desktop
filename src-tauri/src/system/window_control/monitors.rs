@@ -74,6 +74,7 @@ fn is_window_spanning(window: &WebviewWindow, bounds: &MonitorBounds, monitor_co
 
 #[tauri::command]
 pub fn exit_app(app_handle: AppHandle) {
+  super::persistence::save_main_window_state(&app_handle);
   crate::ops::process_manager::stop_all_runners(&app_handle);
   crate::network::lan_server::stop_lan_server_internal(&app_handle);
   crate::system::sidecar::stop_sidecar_internal(&app_handle);
