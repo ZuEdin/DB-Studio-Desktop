@@ -205,7 +205,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
           return c ? c.name : t('sidebar.charts', 'Diagramm');
         }
         case 'workflow_designer': {
-          const w = workflows.find((x) => x.id === (view as any).workflowId);
+          const w = (workflows || []).find((x) => x.id === (view as any).workflowId);
           return w ? w.name : 'Workflow';
         }
         case 'page_designer':
@@ -274,7 +274,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
       if ('formId' in view && view.formId) return forms.find((x) => x.id === view.formId) || null;
       if ('reportId' in view && view.reportId) return reports.find((x) => x.id === view.reportId) || null;
       if ('chartId' in view && view.chartId) return charts?.find((x) => x.id === view.chartId) || null;
-      if ('workflowId' in view && view.workflowId) return workflows.find((x) => x.id === view.workflowId) || null;
+      if ('workflowId' in view && view.workflowId) return (workflows || []).find((x) => x.id === view.workflowId) || null;
       return null;
     },
     [tables, queries, forms, reports, charts, workflows]
@@ -345,7 +345,8 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     onUpdateRelationship,
     onMoveRelationshipNode,
     onUpdateRelationshipNodes,
-    setRelationships,
+    setRelationships: (next: React.SetStateAction<typeof relationships>) =>
+      setRelationships(typeof next === 'function' ? next(relationships) : next),
     executeQuery,
     saveTable,
     showConfirmation: (title: string, m: string, c: () => void, ct?: string, cc?: string) =>
@@ -357,7 +358,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     generateTrigger,
     showMessage,
     onOpenDeployment: () => {},
-    onUpdateWorkflow: (wf: any) => setWorkflows(workflows.map((w) => (w.id === wf.id ? wf : w))),
+    onUpdateWorkflow: (wf: any) => setWorkflows((workflows || []).map((w) => (w.id === wf.id ? wf : w))),
     activeLock: null
   };
 

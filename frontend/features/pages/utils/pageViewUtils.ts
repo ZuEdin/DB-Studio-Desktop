@@ -112,7 +112,7 @@ export const resolvePlaceholders = (text: string, context?: Record<string, any>,
         if (fullExpr.includes('|')) {
             const parts = fullExpr.split('|');
             mainKey = parts[0].trim();
-            pipeChain = parts.slice(1).map(p => p.trim()).filter(Boolean);
+            pipeChain = parts.slice(1).map((p: string) => p.trim()).filter(Boolean);
         }
 
         const cleanKey = stripAccessorPrefix(mainKey);

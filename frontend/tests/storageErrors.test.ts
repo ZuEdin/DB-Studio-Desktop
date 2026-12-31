@@ -18,7 +18,7 @@ beforeEach(() => vi.clearAllMocks());
 
 it('propagates save failures and blocks imports when a snapshot fails', async () => {
   vi.mocked(invokeIpc).mockRejectedValue(new Error('disk full'));
-  await expect(saveProjectToStorage({ id: 'A', data: { tables: [] } } as Project)).rejects.toThrow('disk full');
+  await expect(saveProjectToStorage({ id: 'A', data: { tables: [] } } as unknown as Project)).rejects.toThrow('disk full');
   expect(await backupBeforeChange('import')).toBe(false);
   expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining('disk full'), 'error');
 });

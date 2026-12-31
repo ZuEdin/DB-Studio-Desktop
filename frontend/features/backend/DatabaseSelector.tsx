@@ -584,7 +584,7 @@ export const DatabaseSelector: React.FC<ProjectSelectionViewProps> = ({ onSelect
         {activeSource === 'cloud' && !user?.isAuthenticated && !whoamiData?.username ? (
             <TeamCloudAuth
                 isAdConfigured={isAdConfigured}
-                onCheckAdSession={() => useAuthStore.getState().checkAdSession()}
+                onCheckAdSession={() => useAuthStore.getState().checkAdSession?.()}
                 isRegistering={isRegistering}
                 setIsRegistering={setIsRegistering}
                 loginEmail={loginEmail}

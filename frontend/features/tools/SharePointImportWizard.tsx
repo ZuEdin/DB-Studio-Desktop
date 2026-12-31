@@ -83,7 +83,7 @@ export const SharePointImportWizard: React.FC<SharePointImportWizardProps> = ({ 
               if (!newIntegrations.sso) newIntegrations.sso = [];
               if (!newIntegrations.webhooks) newIntegrations.webhooks = [];
 
-              onUpdateConfig({ ...backendConfig, integrations: newIntegrations });
+              onUpdateConfig({ ...backendConfig, integrations: newIntegrations as any });
           }
 
       } catch (e: any) {

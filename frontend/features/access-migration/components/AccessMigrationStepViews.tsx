@@ -132,7 +132,7 @@ export const AccessStepOneUpload: React.FC<StepOneProps> = ({
       className="border-2 border-dashed border-slate-700 hover:border-red-500/60 bg-slate-950/60 hover:bg-slate-950 rounded-2xl p-10 text-center cursor-pointer transition-all space-y-3"
     >
       <input
-        ref={fileInputRef}
+        ref={fileInputRef as React.RefObject<HTMLInputElement>}
         type="file"
         accept=".mdb,.accdb,.ldb,.laccdb"
         className="hidden"

@@ -85,7 +85,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
               updateSelectedNodeProps={updateSelectedNodeProps}
               forms={forms}
               tables={tables}
-              pages={pages}
+              pages={pages || []}
             />
           )}
           
@@ -106,7 +106,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
               updateSelectedNodeProps={updateSelectedNodeProps}
               queries={queries}
               tables={tables}
-              pages={pages}
+              pages={pages || []}
               forms={forms}
             />
           )}
@@ -116,7 +116,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             <SubpageContainerProperties
               selectedNode={selectedNode}
               updateSelectedNodeProps={updateSelectedNodeProps}
-              pages={pages}
+              pages={pages || []}
             />
           )}
 
@@ -407,7 +407,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                       className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs"
                     >
                       <option value="">-- Keine Hauptseite --</option>
-                      {pages.filter(p => p.id !== page.id && !p.isSubpage).map(p => (
+                      {(pages || []).filter(p => p.id !== page.id && !p.isSubpage).map(p => (
                         <option key={p.id} value={p.id}>{p.name}</option>
                       ))}
                     </select>
@@ -420,8 +420,8 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                     {(() => {
                       const relevantParentId = page.parentPageId;
                       const parentPages = relevantParentId 
-                        ? pages.filter(p => p.id === relevantParentId) 
-                        : pages.filter(p => p.id !== page.id);
+                        ? (pages || []).filter(p => p.id === relevantParentId) 
+                        : (pages || []).filter(p => p.id !== page.id);
                         
                       const embeddingContainers: { pageName: string, mapping: any[] }[] = [];
                       

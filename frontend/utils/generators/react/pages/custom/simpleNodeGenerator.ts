@@ -116,7 +116,7 @@ export const generateSimpleNode = (node: any, ctx: GeneratorContext): string => 
             const clickHandler = `() => {
               let targetId = 'new';
               ${node.props?.formMode === 'edit' ? `
-              targetId = ${ctx.currentContextVar ? `String(${ctx.currentContextVar}?.id || ${ctx.currentContextVar}?.\['id'\] || ${ctx.currentContextVar}?.\['${toCamelCase(tblObj?.fields?.find(f => f.isPrimaryKey)?.name || 'id')}'\] || '')` : `searchParams.get('selectedId')`} || 'new';
+              targetId = ${ctx.currentContextVar ? `String(${ctx.currentContextVar}?.id || ${ctx.currentContextVar}?.\['id'\] || ${ctx.currentContextVar}?.\['${toCamelCase(tblObj?.fields?.find((f: any) => f.isPrimaryKey)?.name || 'id')}'\] || '')` : `searchParams.get('selectedId')`} || 'new';
               ` : ''}
               
               const qParams = new URLSearchParams();
@@ -185,7 +185,7 @@ export const generateSimpleNode = (node: any, ctx: GeneratorContext): string => 
             const targetTableId = node.props?.targetTableId;
             const tObj = ctx.tables.find(t => t.id === targetTableId);
             const tblPascal = tObj ? toPascalCase(tObj.name) : '';
-            const pkField = tObj?.fields?.find(f => f.isPrimaryKey)?.name || 'id';
+            const pkField = tObj?.fields?.find((f: any) => f.isPrimaryKey)?.name || 'id';
 
             if (tObj) {
               ctx.imports.add('remove');

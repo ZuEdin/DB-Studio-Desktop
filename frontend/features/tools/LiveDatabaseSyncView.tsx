@@ -231,7 +231,7 @@ export const LiveDatabaseSyncView: React.FC<LiveDatabaseSyncViewProps> = ({ show
         if (!existsOnServer) {
           // Generate DDL for SQL Server
           const colDefs = localTbl.fields.map(f => {
-            let colType = f.type || 'VARCHAR(255)';
+            let colType: string = f.type || 'VARCHAR(255)';
             if (colType === 'INTEGER' || colType === 'INT') colType = 'INT';
             else if (colType === 'VARCHAR') colType = `NVARCHAR(${f.length || 255})`;
             else if (colType === 'DATETIME') colType = 'DATETIME';

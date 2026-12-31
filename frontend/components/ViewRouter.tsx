@@ -365,7 +365,7 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
             forms={forms}
             backendConfig={backendConfig}
             onUpdateBackendConfig={onUpdateBackendConfig!}
-            showMessage={showMessage}
+            showMessage={(titleOrMsg: string, message?: string, type?: any) => showMessage(titleOrMsg, message || '', type || 'info')}
           />
         );
       case 'theme_designer':
@@ -373,7 +373,7 @@ export const ViewRouter: React.FC<ViewRouterProps> = ({
           <ThemeDesigner 
              config={backendConfig}
              onUpdateConfig={onUpdateBackendConfig!}
-             showMessage={showMessage}
+             showMessage={(titleOrMsg: string, message?: string, type?: any) => showMessage(titleOrMsg, message || '', type || 'info')}
           />
         );
       case 'logic_designer':

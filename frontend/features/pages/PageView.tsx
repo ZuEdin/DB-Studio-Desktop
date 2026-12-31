@@ -82,7 +82,7 @@ export const PageView: React.FC<PageViewProps> = ({ page, onSetView }) => {
   };
 
   const handleNavigate = (pageId: string, initialParams?: Record<string, any>) => {
-      const targetP = pages.find(p => p.id === pageId);
+      const targetP = (pages || []).find(p => p.id === pageId);
       if (targetP) {
           if (initialParams) {
               setPageParams(initialParams);

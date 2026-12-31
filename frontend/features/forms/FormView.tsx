@@ -80,7 +80,7 @@ export const FormView: React.FC<FormViewProps> = (props) => {
       onTableChange={onTableChange}
       showConfirmation={showConfirmation}
       currentRecord={state.currentRecord}
-      isReadOnly={state.isReadOnly}
+      isReadOnly={Boolean(state.isReadOnly)}
       isCreating={state.isCreating}
       sourceTable={state.sourceTable}
       handleInputChange={state.handleInputChange}
@@ -263,7 +263,7 @@ export const FormView: React.FC<FormViewProps> = (props) => {
           data={state.data}
           currentIndex={state.currentIndex}
           setCurrentIndex={state.setCurrentIndex}
-          isReadOnly={state.isReadOnly}
+          isReadOnly={Boolean(state.isReadOnly)}
           startCreate={state.startCreate}
           globalSearchText={state.globalSearchText}
           setGlobalSearchText={state.setGlobalSearchText}

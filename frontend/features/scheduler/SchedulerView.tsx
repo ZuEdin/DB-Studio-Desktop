@@ -68,7 +68,7 @@ export const SchedulerView: React.FC<SchedulerViewProps> = ({
       if (!wf) return;
 
       const newNodes = wf.nodes.map(n => {
-          if (n.type === 'triggerNode' && (n.data?.triggerConfig?.event === 'onSchedule' || (n.data?.triggerConfig?.event as string) === 'schedule')) {
+          if (n.type === 'triggerNode' && n.data?.triggerConfig && (n.data.triggerConfig.event === 'onSchedule' || (n.data.triggerConfig.event as string) === 'schedule')) {
               return { ...n, data: { ...n.data, triggerConfig: { ...n.data.triggerConfig, cronExpression: cron } } };
           }
           return n;

@@ -537,7 +537,7 @@ export const LiveNode: React.FC<LiveNodeProps> = ({ node, context }) => {
                              targetParams.selectedId = params.selectedId;
                              targetParams.id = params.selectedId;
                          }
-                         const targetPage = pages.find(p => p.id === node.props.targetPageId);
+                         const targetPage = (pages || []).find(p => p.id === node.props.targetPageId);
                          const expected = targetPage?.expectedParams || [];
                          expected.forEach((pName: string) => {
                              const paramVal = params ? getNestedValueCaseInsensitive(params, pName) : undefined;

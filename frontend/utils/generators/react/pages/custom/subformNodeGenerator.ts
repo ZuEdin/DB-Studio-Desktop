@@ -218,7 +218,7 @@ export const generateSubformNode = (node: any, ctx: GeneratorContext): string =>
                   <tr className="border-t-2 border-slate-200 bg-slate-50 font-bold text-slate-900">
                       ${visibleFields.map((f: any, idx: number) => {
                           if (idx === 0) return `<td className="p-2.5 px-3">Gesamt:</td>`;
-                          if (numericFields.some(nf => nf.name === f.name)) {
+                          if (numericFields.some((nf: any) => nf.name === f.name)) {
                               const colName = toCamelCase(f.name);
                               return `<td className="p-2.5 px-3">{${listVar}.reduce((acc, curr) => acc + Number(curr['${f.name}'] ?? curr['${colName}'] ?? 0), 0).toLocaleString('de-DE', { minimumFractionDigits: 2 })}</td>`;
                           }

@@ -31,6 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup default stable
+      - name: Run cargo clippy (correctness & suspicious lints)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --locked --lib --bins -- -D clippy::correctness -D clippy::suspicious
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib --bins
       - name: Build dbstudio-cli & verify diagnostics
         run: cargo run --manifest-path src-tauri/Cargo.toml --locked --bin dbstudio-cli -- diagnostics
@@ -105,3 +107,52 @@ jobs:
       - run: python -m pip install -r requirements.txt httpx
       - run: python -m compileall -q .
       - run: python verify_club.py
+
+  live-contract-matrix:
+    name: Live HTTP Contract Matrix (GUI + Rust CLI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm --prefix frontend ci
+      - name: Export GUI contract apps (ContractParityApp)
+        run: npx --prefix frontend vitest run tests/generatorContractParity.test.ts
+        env:
+          CONTRACT_EXPORT: ${{ runner.temp }}/contract-gui
+      - name: Install Python, Node & .NET dependencies for GUI contract backends
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r "${{ runner.temp }}/contract-gui/python/Backend/ContractParityApp/requirements.txt"
+          npm --prefix "${{ runner.temp }}/contract-gui/node/Backend/ContractParityApp" install --no-audit --no-fund
+          dotnet build "${{ runner.temp }}/contract-gui/dotnet/Backend/ContractParityApp/ContractParityApp.csproj" --nologo
+      - name: Run live GUI HTTP contract matrix (C1-C7 on Python, Node & .NET)
+        run: node scripts/run-contract-matrix.mjs "${{ runner.temp }}/contract-gui" --stacks=python,node,dotnet
+      - name: Install Linux Tauri build libraries for dbstudio-cli
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
+      - name: Build dbstudio-cli & generate native contract backends
+        run: |
+          cargo build --manifest-path src-tauri/Cargo.toml --locked --bin dbstudio-cli
+          for stack in python-react node-angular node-vue dotnet-react; do
+            src-tauri/target/debug/dbstudio-cli generate "${{ runner.temp }}/contract-gui/ContractParityApp.dbsp" \
+              --stack "$stack" --out "${{ runner.temp }}/contract-cli/$stack" --incremental
+          done
+          npm --prefix "${{ runner.temp }}/contract-cli/node-angular/backend" install --no-audit --no-fund
+          npm --prefix "${{ runner.temp }}/contract-cli/node-vue/backend" install --no-audit --no-fund
+          dotnet build "${{ runner.temp }}/contract-cli/dotnet-react/backend/App.csproj" --nologo -warnaserror
+      - name: Run live Rust-CLI HTTP contract matrix (25 checks/stack)
+        run: node scripts/test-native-exports.mjs "${{ runner.temp }}/contract-cli" --stacks=python-react,node-angular,node-vue,dotnet-react

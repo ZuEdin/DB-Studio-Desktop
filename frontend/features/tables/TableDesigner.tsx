@@ -277,7 +277,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
       <TableDesignerToolbar
         tableName={tableName}
         fieldsCount={fields.length}
-        isReadOnly={isReadOnly}
+        isReadOnly={Boolean(isReadOnly)}
         onAddField={addField}
         onOpenAuditModal={() => setShowAuditModal(true)}
         onOpenTemplatesModal={() => setShowTemplatesModal(true)}
@@ -307,7 +307,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
             <input
               type="text"
               value={tableName}
-              disabled={isReadOnly}
+              disabled={Boolean(isReadOnly)}
               onChange={(e) => setTableName(e.target.value)}
               className="w-full border border-slate-300 rounded-lg p-2 font-mono text-sm disabled:bg-slate-100 disabled:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
@@ -319,7 +319,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
             <input
               type="text"
               value={tableDescription || ''}
-              disabled={isReadOnly}
+              disabled={Boolean(isReadOnly)}
               onChange={(e) => setTableDescription(e.target.value)}
               placeholder={t('tables.designer.description_placeholder')}
               className="w-full border border-slate-300 rounded-lg p-2 text-sm disabled:bg-slate-100 disabled:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
@@ -332,7 +332,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <strong>{db === 'SQL' ? 'SQL Server' : db}</strong>
-              {db === 'SQLite' && <label><input type="checkbox" checked={strict} disabled={isReadOnly}
+              {db === 'SQLite' && <label><input type="checkbox" checked={strict} disabled={Boolean(isReadOnly)}
                 onChange={e => onTableChange({...table, sqliteStrict: e.target.checked})} /> STRICT · ab SQLite 3.37</label>}
               {warnings.length > 0 && <details className="text-amber-800">
                 <summary className="cursor-pointer">{warnings.length} Hinweise zu Datentypen</summary>
@@ -348,7 +348,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
               onAddField={addField}
               onOpenSequenceModal={(f) => setSequenceModalField(f)}
               onOpenComputedModal={(f) => setComputedModalField(f)}
-              isReadOnly={isReadOnly}
+              isReadOnly={Boolean(isReadOnly)}
               draggedFieldIndex={draggedFieldIndex}
               onDragStart={handleDragStart}
               onDragOver={handleDragOver}
@@ -359,7 +359,7 @@ export const TableDesigner: React.FC<TableDesignerProps> = ({
               <FieldPropertiesPanel db={db} strict={strict}
                 field={selectedField}
                 availableFields={fields}
-                isReadOnly={isReadOnly}
+                isReadOnly={Boolean(isReadOnly)}
                 onUpdate={(updates) => updateField(selectedField.id, updates)}
               />
             )}

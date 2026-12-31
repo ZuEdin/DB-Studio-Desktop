@@ -462,8 +462,8 @@ ${nodeQueryFiltering}
           const targetTable = tables.find(t => t.id === dq.targetTableId);
           if (!targetTable) return;
           
-          let whereConditions = [];
-          let defaultReplacements = {};
+          let whereConditions: string[] = [];
+          let defaultReplacements: Record<string, any> = {};
           
           (dq.criteria || []).forEach((c, idx) => {
               const field = targetTable.fields.find(f => f.id === c.fieldId);
@@ -503,8 +503,8 @@ app.post('/api/actions/${routeName}', async (req, res) => {
           const targetTable = tables.find(t => t.id === uq.targetTableId);
           if (!targetTable) return;
           
-          let setParts = [];
-          let defaultReplacements = {};
+          let setParts: string[] = [];
+          let defaultReplacements: Record<string, any> = {};
           
           Object.entries(uq.updateMap || {}).forEach(([fieldId, val], idx) => {
               const field = targetTable.fields.find(f => f.id === fieldId);
@@ -521,7 +521,7 @@ app.post('/api/actions/${routeName}', async (req, res) => {
           });
           const setSql = setParts.length > 0 ? `SET ` + setParts.join(', ') : '';
           
-          let whereConditions = [];
+          let whereConditions: string[] = [];
           (uq.criteria || []).forEach((c, idx) => {
               const field = targetTable.fields.find(f => f.id === c.fieldId);
               if (!field) return;
@@ -562,8 +562,8 @@ app.post('/api/actions/${routeName}', async (req, res) => {
           const targetTable = tables.find(t => t.id === iq.targetTableId);
           if (!sourceTable || !targetTable) return;
           
-          let targetCols = [];
-          let sourceCols = [];
+          let targetCols: string[] = [];
+          let sourceCols: string[] = [];
           
           Object.entries(iq.fieldMapping || {}).forEach(([tId, sId]) => {
               const tField = targetTable.fields.find(f => f.id === tId);
@@ -809,7 +809,7 @@ db.sequelize.sync(${config.dbType === DbType.SQLite ? '' : '{ alter: true }'})
                 try {
                     const count = await db.${modelName}.count();
                     if (count === 0) {
-                        const seedRows = ${JSON.stringify(t.data.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [toCamelCase(key), value]))))};
+                        const seedRows = ${JSON.stringify((t.data || []).map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [toCamelCase(key), value]))))};
                         for (let i = 0; i < seedRows.length; i += 100) {
                             await db.${modelName}.bulkCreate(seedRows.slice(i, i + 100), { ignoreDuplicates: true, validate: false });
                         }

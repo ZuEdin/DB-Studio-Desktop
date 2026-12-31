@@ -87,7 +87,7 @@ export class AccessMdbParser {
       return BrowserAccess.parseAccessBuffer(buffer, fileName, password);
     }
     const worker = new Worker(new URL('./access.worker.ts', import.meta.url), { type: 'module' });
-    let abort: () => void;
+    let abort: (() => void) | undefined;
     try {
       return await new Promise<AccessDatabaseMetadata>((resolve, reject) => {
         abort = () => reject(signal.reason);
@@ -97,7 +97,7 @@ export class AccessMdbParser {
         worker.postMessage({ buffer, name: fileName, password }, [buffer]);
       });
     } finally {
-      signal.removeEventListener('abort', abort);
+      if (abort) signal.removeEventListener('abort', abort);
       worker.terminate();
     }
   }

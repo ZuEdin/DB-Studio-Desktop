@@ -251,7 +251,7 @@ export const WordPressGeneratorModal: React.FC<WordPressGeneratorModalProps> = (
               tables={tables}
               forms={forms}
               reports={reports}
-              pages={pages}
+              pages={pages || []}
               queries={queries}
             />
           )}
@@ -262,7 +262,7 @@ export const WordPressGeneratorModal: React.FC<WordPressGeneratorModalProps> = (
               tables={tables}
               forms={forms}
               reports={reports}
-              pages={pages}
+              pages={pages || []}
             />
           )}
 

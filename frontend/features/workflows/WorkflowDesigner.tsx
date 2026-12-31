@@ -533,7 +533,7 @@ export const WorkflowDesigner: React.FC<WorkflowDesignerProps> = ({
             onDragOver={onDragOver}
             onNodeClick={(_, node) => setSelectedNodeId(node.id)}
             onPaneClick={() => setSelectedNodeId(null)}
-            nodeTypes={customNodeTypes}
+            nodeTypes={customNodeTypes as any}
             fitView
             snapToGrid
             snapGrid={[15, 15]}

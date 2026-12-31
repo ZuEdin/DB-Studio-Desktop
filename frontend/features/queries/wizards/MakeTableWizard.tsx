@@ -176,7 +176,7 @@ export const MakeTableWizard: React.FC<MakeTableWizardProps> = ({
               alias: k,
               tableName: '',
               isCalculated: false,
-              originalCol: undefined
+              originalCol: undefined as any
             });
           }
         });

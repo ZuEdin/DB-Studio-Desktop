@@ -95,7 +95,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
     if (globalSearch.trim()) {
         const qLower = globalSearch.toLowerCase().trim();
         processedRows = processedRows.filter(row => {
-            return allColumns.some(colName => {
+            return allColumns.some((colName: string) => {
                 const val = getNestedValueCaseInsensitive(row, colName);
                 return val !== undefined && val !== null && String(val).toLowerCase().includes(qLower);
             });
@@ -303,7 +303,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                         <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
                             <thead className="bg-slate-50 dark:bg-slate-800/60">
                                 <tr>
-                                    {allColumns.length > 0 ? allColumns.map(k => {
+                                    {allColumns.length > 0 ? allColumns.map((k: string) => {
                                         const isSorted = sortField === k;
                                         const colCfg = columnsConfig.find(c => c.field === k);
                                         const colLabel = colCfg?.label || k;
@@ -328,7 +328,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                 </tr>
                                 {showFilters && allColumns.length > 0 && (
                                     <tr className="bg-slate-100/40 dark:bg-slate-800/40">
-                                        {allColumns.map(k => (
+                                        {allColumns.map((k: string) => (
                                             <th key={k} className="px-2 py-1">
                                                 <input 
                                                     type="text"
@@ -370,7 +370,7 @@ export const LiveTable: React.FC<LiveTableProps> = ({ node, context, fetchedData
                                             onDoubleClick={() => handleRowDoubleClick(row)}
                                             className={`hover:bg-slate-50 dark:hover:bg-slate-800/60 transition cursor-pointer select-none ${isSelected ? 'bg-indigo-50/50 dark:bg-indigo-950/30' : ''}`}
                                         >
-                                            {allColumns.map((colName, vIdx) => {
+                                            {allColumns.map((colName: string, vIdx: number) => {
                                                 const rawVal = getNestedValueCaseInsensitive(row, colName);
                                                 const colCfg = columnsConfig.find(c => c.field === colName);
                                                 const { formatted } = formatColumnValue(rawVal, colCfg);

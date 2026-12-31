@@ -254,28 +254,28 @@ export const generateCustomComponentNode = (node: any, ctx: GeneratorContext): s
            imports.add('BarChart');
            imports.add('Bar');
            chartComponent = 'BarChart';
-           seriesHtml = series.map((s, idx) => 
+           seriesHtml = series.map((s: any, idx: number) => 
                `<Bar key={idx} dataKey="${s.key}" name="${s.label || s.key}" fill="${s.color || '#3b82f6'}" />`
            ).join('\\n');
        } else if (chartType === 'line') {
            imports.add('LineChart');
            imports.add('Line');
            chartComponent = 'LineChart';
-           seriesHtml = series.map((s, idx) => 
+           seriesHtml = series.map((s: any, idx: number) => 
                `<Line key={idx} type="monotone" dataKey="${s.key}" name="${s.label || s.key}" stroke="${s.color || '#3b82f6'}" />`
            ).join('\\n');
        } else if (chartType === 'area') {
            imports.add('AreaChart');
            imports.add('Area');
            chartComponent = 'AreaChart';
-           seriesHtml = series.map((s, idx) => 
+           seriesHtml = series.map((s: any, idx: number) => 
                `<Area key={idx} type="monotone" dataKey="${s.key}" name="${s.label || s.key}" stroke="${s.color || '#3b82f6'}" fill="${s.color || '#3b82f6'}" fillOpacity={0.3} />`
            ).join('\\n');
        } else if (chartType === 'pie') {
            imports.add('PieChart');
            imports.add('Pie');
            chartComponent = 'PieChart';
-           seriesHtml = series.map((s, idx) => 
+           seriesHtml = series.map((s: any, idx: number) => 
                `<Pie key={idx} dataKey="${s.key}" nameKey="${xAxisKey}" cx="50%" cy="50%" outerRadius={80} fill="${s.color || '#3b82f6'}" label />`
            ).join('\\n');
        }
@@ -300,7 +300,7 @@ export const generateCustomComponentNode = (node: any, ctx: GeneratorContext): s
                            <${chartComponent} 
                              data={${stateName}.map((row: any) => {
                                const newRow = { ...row };
-                               [${conf.series ? conf.series.map(s => `'${s.key}'`).join('\\n,') : ''}].forEach(k => {
+                               [${conf.series ? conf.series.map((s: any) => `'${s.key}'`).join('\\n,') : ''}].forEach(k => {
                                  if (newRow[k] !== undefined) newRow[k] = Number(newRow[k]) || 0;
                                });
                                return newRow;
@@ -325,7 +325,7 @@ export const generateCustomComponentNode = (node: any, ctx: GeneratorContext): s
        
        if (tbl) {
            const tblCamel = toCamelCase(tbl.name);
-           const fieldsToRender = tbl.fields.filter(f => !f.isAutoIncrement);
+           const fieldsToRender = tbl.fields.filter((f: any) => !f.isAutoIncrement);
            const formDataState = `formData_${idSuffix}`;
            states.push(`const [${formDataState}, set_${formDataState}] = useState<Record<string, any>>({});`);
            imports.add('post');
@@ -347,7 +347,7 @@ export const generateCustomComponentNode = (node: any, ctx: GeneratorContext): s
                    }
                }} className="space-y-4 text-left">
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                       ${fieldsToRender.map(f => {
+                       ${fieldsToRender.map((f: any) => {
                            const fCamel = toCamelCase(f.name);
                            return `
                            <div key="${f.id}" className="space-y-1">
@@ -570,7 +570,7 @@ export const generateCustomComponentNode = (node: any, ctx: GeneratorContext): s
                                startAccessor="start"
                                endAccessor="end"
                                defaultView="${defaultView}"
-                               views={[${availableViews.split(',').map(v => `'${v.trim()}'`).join(',')}]}
+                               views={[${availableViews.split(',').map((v: string) => `'${v.trim()}'`).join(',')}]}
                                culture="de"
                                style={{ height: '100%' }}
                                eventPropGetter={(event: any) => ({
@@ -608,7 +608,7 @@ export const generateCustomComponentNode = (node: any, ctx: GeneratorContext): s
        }
 
        
-       const groupByFieldObj = tbl ? tbl.fields.find(f => toCamelCase(f.name) === groupBy) : null;
+       const groupByFieldObj = tbl ? tbl.fields.find((f: any) => toCamelCase(f.name) === groupBy) : null;
        const isNumericGroup = groupByFieldObj && ['INTEGER', 'DECIMAL', 'DOUBLE'].includes(groupByFieldObj.type);
 
        let kanbanLookupDataState = '';

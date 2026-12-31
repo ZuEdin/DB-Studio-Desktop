@@ -74,11 +74,11 @@ export const useAppController = () => {
     } else if (view.type === 'report_view' || view.type === 'report_designer') {
       foundObject = freshState.reports.find((r) => r.id === view.reportId) || null;
     } else if (view.type === 'chart_view') {
-      foundObject = freshState.charts.find((c) => c.id === view.chartId) || null;
+      foundObject = (freshState.charts || []).find((c) => c.id === view.chartId) || null;
     } else if (view.type === 'page_designer' || view.type === 'page_view') {
       foundObject = freshState.pages?.find((p) => p.id === view.pageId) || null;
     } else if (view.type === 'workflow_designer') {
-      foundObject = freshState.workflows.find((w) => w.id === view.workflowId) || null;
+      foundObject = (freshState.workflows || []).find((w) => w.id === view.workflowId) || null;
     }
 
     if (view.type === 'chart_view' && pendingChart.current?.id === view.chartId) {
@@ -174,19 +174,21 @@ export const useAppController = () => {
         const exists = store.reports.some((r) => r.id === activeObject.id);
         store.setReports(exists ? store.reports.map((r) => (r.id === activeObject.id ? (activeObject as Report) : r)) : [...store.reports, activeObject as Report]);
       } else if ('config' in activeObject) {
-        if (store.charts.some((c) => c.id !== activeObject.id && c.name.trim().toLowerCase() === nameClean.toLowerCase())) {
+        const currentCharts = store.charts || [];
+        if (currentCharts.some((c) => c.id !== activeObject.id && c.name.trim().toLowerCase() === nameClean.toLowerCase())) {
           ui.showMessage('Namenskonflikt', `Ein Diagramm mit dem Namen "${nameClean}" existiert bereits!`, 'error');
           return;
         }
-        const exists = store.charts.some((c) => c.id === activeObject.id);
-        store.setCharts(exists ? store.charts.map((c) => (c.id === activeObject.id ? (activeObject as Chart) : c)) : [...store.charts, activeObject as Chart]);
+        const exists = currentCharts.some((c) => c.id === activeObject.id);
+        store.setCharts(exists ? currentCharts.map((c) => (c.id === activeObject.id ? (activeObject as Chart) : c)) : [...currentCharts, activeObject as Chart]);
       } else if ('nodes' in activeObject) {
-        if (store.workflows.some((w) => w.id !== activeObject.id && w.name.trim().toLowerCase() === nameClean.toLowerCase())) {
+        const currentWorkflows = store.workflows || [];
+        if (currentWorkflows.some((w) => w.id !== activeObject.id && w.name.trim().toLowerCase() === nameClean.toLowerCase())) {
           ui.showMessage('Namenskonflikt', `Ein Workflow mit dem Namen "${nameClean}" existiert bereits!`, 'error');
           return;
         }
-        const exists = store.workflows.some((w) => w.id === activeObject.id);
-        store.setWorkflows(exists ? store.workflows.map((w) => (w.id === activeObject.id ? (activeObject as Workflow) : w)) : [...store.workflows, activeObject as Workflow]);
+        const exists = currentWorkflows.some((w) => w.id === activeObject.id);
+        store.setWorkflows(exists ? currentWorkflows.map((w) => (w.id === activeObject.id ? (activeObject as Workflow) : w)) : [...currentWorkflows, activeObject as Workflow]);
       }
     }
 
@@ -424,7 +426,7 @@ export const useAppController = () => {
           const source = { sourceId: selected.id, sourceType: 'fields' in selected ? 'table' as const : 'query' as const };
           const chart: Chart = {
             id: crypto.randomUUID(),
-            name: getUniqueName(i18n.t('ribbon.actions.chart', 'Diagramm'), store.charts.map(c => c.name)),
+            name: getUniqueName(i18n.t('ribbon.actions.chart', 'Diagramm'), (store.charts || []).map(c => c.name)),
             type: 'bar',
             ...source,
             config: getChartSource(source, store.tables, queries, store.executeQuery).config
@@ -482,7 +484,7 @@ export const useAppController = () => {
           const existingNames = (store.workflows || []).map((w: Workflow) => w.name);
           const uniqueName = getUniqueName('Neuer Workflow', existingNames);
           const newWorkflow: Workflow = { id: 'workflow_' + Date.now(), name: uniqueName, active: false, nodes: [], edges: [] };
-          store.setWorkflows([...store.workflows, newWorkflow]);
+          store.setWorkflows([...(store.workflows || []), newWorkflow]);
           setActiveObject(newWorkflow);
           setCurrentView({ type: 'workflow_designer', workflowId: newWorkflow.id });
           setIsDirty(true);
@@ -525,17 +527,17 @@ export const useAppController = () => {
       saveQuery: (q: any) => store.setQueries([...store.queries, q]),
       saveReport: (r: any) => store.setReports([...store.reports, r]),
       saveForm: (f: any) => store.setForms([...store.forms, f]),
-      saveWorkflow: (w: any) => store.setWorkflows([...store.workflows, w]),
+      saveWorkflow: (w: any) => store.setWorkflows([...(store.workflows || []), w]),
       deleteRelationship: (id: string) => store.setRelationships(store.relationships.filter((r) => r.id !== id)),
       updateRelationship: (rel: any) => store.setRelationships(store.relationships.map((r) => (r.id === rel.id ? rel : r))),
       setRelationships: store.setRelationships,
       executeQuery: store.executeQuery,
       exportProject,
     },
+    ...ui,
     currentView, activeTab, setActiveTab, activeObject, isDirty,
     backendConfig: store.backendConfig, setBackendConfig: store.setBackendConfig,
     savePrompt,
-    ...ui,
     relationshipNodes: store.layout || [],
     setRelationshipNodes: store.setLayout,
     ...chat,

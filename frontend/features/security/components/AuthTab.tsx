@@ -92,7 +92,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
     const currentMap = authConfig.adMapping || [];
     setAuthConfig({
       ...authConfig,
-      adMapping: currentMap.filter((_, i) => i !== idx),
+      adMapping: currentMap.filter((_: any, i: number) => i !== idx),
     });
   };
 

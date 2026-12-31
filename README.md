@@ -28,6 +28,17 @@ DB Studio Pro **2.6.0 (Public Beta)** is a **free, local-first, open-source visu
 
 ---
 
+## Generator Surfaces & Support Scope ([ADR 0001](docs/adr/0001-deterministic-rust-codegen.md))
+
+DB Studio Pro separates two clearly scoped generator surfaces — their guarantees are intentionally not mixed:
+
+| Surface | Authoritative For | Frontend Status | Live Verification |
+| --- | --- | --- | --- |
+| **Desktop GUI Export** (`frontend/utils/generators/`) | Full-stack exports (Backend + runnable Frontend, forms/reports, fail-closed HS256 JWT auth, Make-Table, transactional action queries) | Runnable frontend projects | Live HTTP contract suite `C1–C7` (`scripts/run-contract-matrix.mjs`) |
+| **Headless Rust CLI** (`dbstudio-cli`, `src-tauri/src/codegen/`) | `.dbsp` v2.0 validation, schema evolution (`diff`/`migrate`), SHA-256 `Generated/` vs. `Custom/` ownership, `--ai-context`, `quality-check`, SQLite contract backends (`api.rs`) | **Experimental fragments only** (missing entry/package files; `quality-check` exits `1`) | 25 live HTTP checks per stack (`scripts/test-native-exports.mjs`) |
+
+---
+
 ## Headless CLI (`dbstudio-cli`) & MCP
 
 **Experimental CLI frontends.** All five Rust targets emit frontend fragments. React, Angular and Vue currently lack entry files and package declarations. `quality-check` inspects freshly generated files and returns a nonzero exit code for these omissions. `--out` selects the report destination. Optional analyzers check selected files and the backend. They do not start a frontend app.

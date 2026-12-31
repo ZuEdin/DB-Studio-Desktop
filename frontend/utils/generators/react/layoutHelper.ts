@@ -477,7 +477,7 @@ ${optionsJsx}
              }
              if (lookupTable) {
                  const listVar = `${toCamelCase(lookupTable.name)}List`;
-                 const valField = lookupTable.fields.find(f => f.id === element.lookup!.valueFieldId);
+                 const valField = lookupTable.fields.find((f: any) => f.id === element.lookup!.valueFieldId);
                  const valProp = valField ? toCamelCase((valField as any).name || (valField as any).alias || (valField as any).fieldName) : "id";
                  const modalId = `lookup_${element.id}`;
 

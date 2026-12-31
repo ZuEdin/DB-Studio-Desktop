@@ -148,7 +148,7 @@ export function useGlobalShortcuts({
         } else if (type === 'chart') {
           store.setCharts([...(store.charts || []), { ...(activeObject as Chart), id: newId, name }]);
         } else if (type === 'workflow') {
-          store.setWorkflows([...store.workflows, { ...(activeObject as Workflow), id: newId, name }]);
+          store.setWorkflows([...(store.workflows || []), { ...(activeObject as Workflow), id: newId, name }]);
         }
         ui.addToast(`Objekt "${activeObject.name}" wurde dupliziert als "${name}".`, 'success');
         return;
@@ -184,7 +184,7 @@ export function useGlobalShortcuts({
             if (type === 'query') latestStore.setQueries(latestStore.queries.filter((q) => q.id !== id));
             if (type === 'form') latestStore.setForms(latestStore.forms.filter((f) => f.id !== id));
             if (type === 'report') latestStore.setReports(latestStore.reports.filter((r) => r.id !== id));
-            if (type === 'workflow') latestStore.setWorkflows(latestStore.workflows.filter((w) => w.id !== id));
+            if (type === 'workflow') latestStore.setWorkflows((latestStore.workflows || []).filter((w) => w.id !== id));
 
             const tabsStore = useWorkspaceTabsStore.getState();
             if (tabsStore.activeTabKey) {

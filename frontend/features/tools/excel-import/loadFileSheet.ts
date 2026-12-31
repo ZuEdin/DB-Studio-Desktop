@@ -9,7 +9,7 @@ export async function loadFileSheet(file: File, signal: AbortSignal, index?: num
     return parser.readSheetRows(bytes, file.name, index);
   }
   const worker = new Worker(new URL('./sheet.worker.ts', import.meta.url), { type: 'module' });
-  let abort: () => void;
+  let abort: (() => void) | undefined;
   try {
     return await new Promise<ReturnType<typeof readSheetRows>>((resolve, reject) => {
       abort = () => reject(signal.reason);
@@ -19,7 +19,7 @@ export async function loadFileSheet(file: File, signal: AbortSignal, index?: num
       worker.postMessage({ bytes, name: file.name, index }, [bytes]);
     });
   } finally {
-    signal.removeEventListener('abort', abort);
+    if (abort) signal.removeEventListener('abort', abort);
     worker.terminate();
   }
 }

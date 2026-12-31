@@ -195,7 +195,7 @@ export const TableViewHeader: React.FC<TableViewHeaderProps> = ({
         <input
           type="file"
           accept=".csv"
-          ref={fileInputRef}
+          ref={fileInputRef as React.RefObject<HTMLInputElement>}
           style={{ display: 'none' }}
           onChange={onImportCSV}
         />

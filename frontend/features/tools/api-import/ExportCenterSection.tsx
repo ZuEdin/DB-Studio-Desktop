@@ -36,7 +36,7 @@ export const ExportCenterSection: React.FC = () => {
 
   const triggerExcelExport = () => {
     if (!selectedExportTable) return;
-    const ws = XLSX.utils.json_to_sheet(selectedExportTable.data);
+    const ws = XLSX.utils.json_to_sheet(selectedExportTable.data || []);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, selectedExportTable.name);
     XLSX.writeFile(wb, `${selectedExportTable.name}_export.xlsx`);
@@ -47,7 +47,7 @@ export const ExportCenterSection: React.FC = () => {
     if (!selectedExportTable) return;
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
     xml += `<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" generated="${new Date().toISOString()}">\n`;
-    selectedExportTable.data.forEach((row) => {
+    (selectedExportTable.data || []).forEach((row) => {
       xml += `  <${selectedExportTable.name}>\n`;
       selectedExportTable.fields.forEach(f => {
         const val = row[f.name];
@@ -96,9 +96,9 @@ export const ExportCenterSection: React.FC = () => {
     sql += colDefs.join(',\n');
     sql += `\n);\n\n`;
     
-    if (selectedExportTable.data.length > 0) {
+    if ((selectedExportTable.data || []).length > 0) {
       sql += `-- Einfügen von Daten für ${selectedExportTable.name}\n`;
-      selectedExportTable.data.forEach(row => {
+      (selectedExportTable.data || []).forEach(row => {
         const columns: string[] = [];
         const values: string[] = [];
         selectedExportTable.fields.forEach(f => {
@@ -161,7 +161,7 @@ export const ExportCenterSection: React.FC = () => {
             onChange={(e) => setSelectedExportTableId(e.target.value)}
           >
             {store.tables.map(t => (
-              <option key={t.id} value={t.id}>{t.name} ({t.data.length} Zeilen)</option>
+              <option key={t.id} value={t.id}>{t.name} ({(t.data || []).length} Zeilen)</option>
             ))}
           </select>
         </div>

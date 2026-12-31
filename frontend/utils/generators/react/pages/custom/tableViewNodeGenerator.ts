@@ -144,7 +144,7 @@ export const generateTableViewNode = (node: any, ctx: GeneratorContext): string 
   const targetTable = node.props?.dataSourceType === 'table' && node.props?.dataSourceId 
       ? ctx.tables.find(t => t.id === node.props.dataSourceId) 
       : null;
-  const pkField = targetTable?.fields.find(f => f.isPrimaryKey) || targetTable?.fields[0];
+  const pkField = targetTable?.fields.find((f: any) => f.isPrimaryKey) || targetTable?.fields[0];
   const pkFieldName = pkField ? toCamelCase(pkField.name) : 'id';
 
   const detailsPage = node.props?.detailsPageId 

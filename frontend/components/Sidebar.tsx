@@ -185,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onSetView }) => {
   const { t } = useTranslation();
 
   const toggleGroup = (group: keyof typeof openGroups) => {
-    setOpenGroups(prev => {
+    setOpenGroups((prev: typeof openGroups) => {
         const next = { ...prev, [group]: !prev[group] };
         localStorage.setItem('sidebar_openGroups', JSON.stringify(next));
         return next;

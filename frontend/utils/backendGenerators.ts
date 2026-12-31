@@ -36,10 +36,10 @@ export const generateBackendCode = (
 ): VirtualFile[] => {
   let files: VirtualFile[] = [];
 
-    const toPascalCase = (str) => {
+    const toPascalCase = (str: string) => {
         if (!str) return '';
         const words = str.match(/[a-z]+/gi) || [];
-        return words.map(w => w.charAt(0).toUpperCase() + w.substr(1).toLowerCase()).join('');
+        return words.map((w: string) => w.charAt(0).toUpperCase() + w.substr(1).toLowerCase()).join('');
     };
     
 

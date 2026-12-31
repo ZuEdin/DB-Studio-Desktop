@@ -318,7 +318,7 @@ export const QueryResultsView: React.FC<QueryResultsViewProps> = ({ query, resul
                 headers={headers}
                 dataKeys={dataKeys}
                 sortColumn={sortColumn}
-                sortDirection={sortDirection}
+                sortDirection={sortDirection || 'asc'}
                 onSort={handleSort}
                 getRowVal={getRowVal}
               />

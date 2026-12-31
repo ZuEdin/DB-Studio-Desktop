@@ -160,9 +160,9 @@ export const DetachedWindowView: React.FC = () => {
     if (v.queryId) return queries.find((q) => q.id === v.queryId) || draftActiveObject;
     if (v.reportId) return reports.find((r) => r.id === v.reportId) || draftActiveObject;
     if (v.formId) return forms.find((f) => f.id === v.formId) || draftActiveObject;
-    if (v.chartId) return charts.find((c) => c.id === v.chartId) || draftActiveObject;
-    if (v.workflowId) return workflows.find((w) => w.id === v.workflowId) || draftActiveObject;
-    if (v.pageId) return pages.find((p) => p.id === v.pageId) || draftActiveObject;
+    if (v.chartId) return (charts || []).find((c) => c.id === v.chartId) || draftActiveObject;
+    if (v.workflowId) return (workflows || []).find((w) => w.id === v.workflowId) || draftActiveObject;
+    if (v.pageId) return (pages || []).find((p) => p.id === v.pageId) || draftActiveObject;
     return draftActiveObject;
   }, [localView, tables, queries, reports, forms, charts, workflows, pages, draftActiveObject]);
 
@@ -173,8 +173,8 @@ export const DetachedWindowView: React.FC = () => {
       const exists = tables.some((t) => t.id === obj.id);
       if (exists) updateTable(obj);
     } else if ('nodes' in obj && 'active' in obj) {
-      const exists = workflows.some((w) => w.id === obj.id);
-      if (exists) setWorkflows(workflows.map((w) => (w.id === obj.id ? obj : w)));
+      const exists = (workflows || []).some((w) => w.id === obj.id);
+      if (exists) setWorkflows((workflows || []).map((w) => (w.id === obj.id ? obj : w)));
     } else if ('nodes' in obj && 'type' in obj && !('triggers' in obj)) {
       const exists = queries.some((q) => q.id === obj.id);
       if (exists) setQueries(queries.map((q) => (q.id === obj.id ? obj : q)));
@@ -188,11 +188,11 @@ export const DetachedWindowView: React.FC = () => {
       const exists = forms.some((f) => f.id === obj.id);
       if (exists) setForms(forms.map((f) => (f.id === obj.id ? obj : f)));
     } else if ('config' in obj && 'type' in obj) {
-      const exists = charts.some((c) => c.id === obj.id);
-      if (exists) setCharts(charts.map((c) => (c.id === obj.id ? obj : c)));
+      const exists = (charts || []).some((c) => c.id === obj.id);
+      if (exists) setCharts((charts || []).map((c) => (c.id === obj.id ? obj : c)));
     } else if ('layout' in obj && !('sourceType' in obj)) {
-      const exists = pages.some((p) => p.id === obj.id);
-      if (exists) setPages(pages.map((p) => (p.id === obj.id ? obj : p)));
+      const exists = (pages || []).some((p) => p.id === obj.id);
+      if (exists) setPages((pages || []).map((p) => (p.id === obj.id ? obj : p)));
     }
   };
 
@@ -364,7 +364,7 @@ export const DetachedWindowView: React.FC = () => {
             showMessage={showMessage}
             onOpenDeployment={() => {}}
             onUpdateWorkflow={(wf) =>
-              setWorkflows(workflows.map((w) => (w.id === wf.id ? wf : w)))
+              setWorkflows((workflows || []).map((w) => (w.id === wf.id ? wf : w)))
             }
           />
         </ErrorBoundary>

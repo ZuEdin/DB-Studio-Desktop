@@ -262,7 +262,7 @@ export const KanbanBoardViewDesigner: React.FC<KanbanBoardViewDesignerProps> = (
                 className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded p-1.5 text-xs dark:text-white"
               >
                 <option value="">-- Feld wählen --</option>
-                {fields.map(f => <option key={f.name} value={f.name}>{f.name}</option>)}
+                {fields.map((f: any) => <option key={f.name} value={f.name}>{f.name}</option>)}
               </select>
             </div>
           );

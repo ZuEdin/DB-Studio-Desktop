@@ -105,7 +105,15 @@ async function run(stack) {
     unlinkSync(dbPath);
   }
 }
-for (const stack of ['python-react','node-angular','node-vue','dotnet-react','laravel-react']) {
+const allStacks = ['python-react', 'node-angular', 'node-vue', 'dotnet-react', 'laravel-react'];
+const stacksArg = process.argv.find(arg => arg.startsWith('--stacks='));
+const selectedStacks = stacksArg
+  ? stacksArg.slice('--stacks='.length).split(',').map(s => s.trim()).filter(Boolean)
+  : allStacks;
+for (const stack of selectedStacks) {
+  if (!allStacks.includes(stack)) throw Error(`Unknown stack "${stack}". Allowed: ${allStacks.join(', ')}`);
+}
+for (const stack of selectedStacks) {
   try { await run(stack); }
   catch (e) { console.error(stack, e.message); process.exitCode = 1; }
 }

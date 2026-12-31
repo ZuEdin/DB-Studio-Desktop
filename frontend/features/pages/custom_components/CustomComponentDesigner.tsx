@@ -535,7 +535,7 @@ export const CustomComponentDesigner: React.FC<CustomComponentDesignerProps> = (
                 <ButtonViewDesigner 
                   configObj={configObj}
                   updateVisualConfig={updateVisualConfig}
-                  pages={pages}
+                  pages={pages || []}
                 />
               )}
 

@@ -230,8 +230,8 @@ export const generateHtmlForLayout = (
                   valKeys.add(valPropOrig.charAt(0).toLowerCase() + valPropOrig.slice(1));
                   valKeys.add(valPropOrig.charAt(0).toUpperCase() + valPropOrig.slice(1));
                   if (/^[A-Z]{2,}/.test(valPropOrig)) {
-                      valKeys.add(valPropOrig.replace(/^[A-Z]+/, match => match.toLowerCase()));
-                      valKeys.add(valPropOrig.replace(/^[A-Z]+/, match => match.charAt(0).toLowerCase() + match.slice(1).toLowerCase()));
+                      valKeys.add(valPropOrig.replace(/^[A-Z]+/, (match: string) => match.toLowerCase()));
+                      valKeys.add(valPropOrig.replace(/^[A-Z]+/, (match: string) => match.charAt(0).toLowerCase() + match.slice(1).toLowerCase()));
                   }
                   valKeys.add('id');
                   valKeys.add('ID');
@@ -258,8 +258,8 @@ export const generateHtmlForLayout = (
                           keys.add(propOrig.charAt(0).toLowerCase() + propOrig.slice(1));
                           keys.add(propOrig.charAt(0).toUpperCase() + propOrig.slice(1));
                           if (/^[A-Z]{2,}/.test(propOrig)) {
-                              keys.add(propOrig.replace(/^[A-Z]+/, match => match.toLowerCase()));
-                              keys.add(propOrig.replace(/^[A-Z]+/, match => match.charAt(0).toLowerCase() + match.slice(1).toLowerCase()));
+                              keys.add(propOrig.replace(/^[A-Z]+/, (match: string) => match.toLowerCase()));
+                              keys.add(propOrig.replace(/^[A-Z]+/, (match: string) => match.charAt(0).toLowerCase() + match.slice(1).toLowerCase()));
                           }
                           const expr = Array.from(keys).map(k => `item['${k}']`).join(' ?? ');
                           return `${fmt.prefix || ''}{{(${expr} ?? '')}}${fmt.suffix || ''}`;
@@ -281,8 +281,8 @@ export const generateHtmlForLayout = (
                           keys.add(propOrig.charAt(0).toLowerCase() + propOrig.slice(1));
                           keys.add(propOrig.charAt(0).toUpperCase() + propOrig.slice(1));
                           if (/^[A-Z]{2,}/.test(propOrig)) {
-                              keys.add(propOrig.replace(/^[A-Z]+/, match => match.toLowerCase()));
-                              keys.add(propOrig.replace(/^[A-Z]+/, match => match.charAt(0).toLowerCase() + match.slice(1).toLowerCase()));
+                              keys.add(propOrig.replace(/^[A-Z]+/, (match: string) => match.toLowerCase()));
+                              keys.add(propOrig.replace(/^[A-Z]+/, (match: string) => match.charAt(0).toLowerCase() + match.slice(1).toLowerCase()));
                           }
                           const expr = Array.from(keys).map(k => `item['${k}']`).join(' ?? ');
                           return `{{(${expr} ?? '')}}`;
@@ -306,7 +306,7 @@ export const generateHtmlForLayout = (
                                      <button type="button" class="btn-close" (click)="closeModal('lookup_${element.id}')"></button>
                                  </div>
                                  <div class="modal-body">
-                                     ${lookupTable.fields.filter(f=>!f.isAutoIncrement).map(f => {
+                                     ${lookupTable.fields.filter((f: any)=>!f.isAutoIncrement).map((f: any) => {
                                          const fName = toCamelCase(((f as any).name || (f as any).alias || (f as any).fieldName) || f.alias || f.fieldName);
                                          if (f.type === 'BOOLEAN') {
                                              return `
@@ -352,7 +352,7 @@ export const generateHtmlForLayout = (
                          <div class="bg-white p-6 rounded-xl w-96 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95">
                              <h3 class="font-bold mb-4 text-lg border-b pb-2 text-slate-800">Neu: ${lookupTable.name}</h3>
                              <div class="space-y-3">
-                                 ${lookupTable.fields.filter(f=>!f.isAutoIncrement).map(f => {
+                                 ${lookupTable.fields.filter((f: any)=>!f.isAutoIncrement).map((f: any) => {
                                      const fName = toCamelCase(((f as any).name || (f as any).alias || (f as any).fieldName) || f.alias || f.fieldName);
                                      if (f.type === 'BOOLEAN') {
                                          return `

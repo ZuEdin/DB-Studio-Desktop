@@ -28,6 +28,17 @@ DB Studio Pro **2.6.0 (Public Beta)** ist ein **kostenloses, lokal laufendes Ope
 
 ---
 
+## Generator-Ebenen & Verbindlichkeit ([ADR 0001](docs/adr/0001-deterministic-rust-codegen.md))
+
+DB Studio Pro trennt bewusst zwei klar abgegrenzte Generator-Ebenen — ihre Zusagen werden nicht vermischt:
+
+| Ebene | Verbindlich für | Frontend-Status | Live-Verifikation |
+| --- | --- | --- | --- |
+| **Desktop-GUI-Export** (`frontend/utils/generators/`) | Vollständige Full-Stack-Exporte (Backend + startbares Frontend, Formulare/Berichte, Fail-Closed HS256-JWT-Auth, Make-Table, transaktionale Aktionsabfragen) | Startbare Frontend-Projekte | Live-HTTP-Contract-Suite `C1–C7` (`scripts/run-contract-matrix.mjs`) |
+| **Headless Rust-CLI** (`dbstudio-cli`, `src-tauri/src/codegen/`) | `.dbsp`-v2.0-Validierung, Schema-Evolution (`diff`/`migrate`), SHA-256-Ownership (`Generated/` vs. `Custom/`), `--ai-context`, `quality-check`, SQLite-Vertrags-Backends (`api.rs`) | **Nur experimentelle Fragmente** (ohne Startdateien/Pakete; `quality-check` liefert Exitcode `1`) | 25 Live-HTTP-Checks pro Stack (`scripts/test-native-exports.mjs`) |
+
+---
+
 ## Headless CLI (`dbstudio-cli`) & MCP
 
 **Experimentelle CLI-Frontends.** Alle fünf Rust-Zielstacks erzeugen Frontend-Fragmente. Für React, Angular und Vue fehlen derzeit Startdateien und Paketdeklarationen. `quality-check` prüft den frisch erzeugten Dateibaum und meldet dafür einen Fehlercode. `--out` legt das Berichtsziel fest. Die optionalen Analyzer prüfen einzelne Dateien und das jeweilige Backend. Sie starten keine Frontend-App.

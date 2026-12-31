@@ -67,7 +67,7 @@ import (
 
       for (const field of table.fields) {
         const fieldName = toPascalCase(field.name);
-        const goType = mapToGoType(field.type, field.isNullable);
+        const goType = mapToGoType(field.type, Boolean(field.isNullable));
         const tags: string[] = [];
 
         // GORM tag
@@ -151,7 +151,7 @@ class Base(DeclarativeBase):
       saCode += `    __tablename__ = "${table.name}"\n\n`;
 
       for (const field of table.fields) {
-        const pyType = mapToPythonType(field.type, field.isNullable);
+        const pyType = mapToPythonType(field.type, Boolean(field.isNullable));
         const colArgs: string[] = [];
 
         if (field.isPrimaryKey) colArgs.push('primary_key=True');
@@ -178,7 +178,7 @@ from pydantic import BaseModel, ConfigDict, Field
       pydanticCode += `class ${clsName}Base(BaseModel):\n`;
       for (const field of table.fields) {
         if (field.isPrimaryKey) continue;
-        const pyType = mapToPythonType(field.type, field.isNullable);
+        const pyType = mapToPythonType(field.type, Boolean(field.isNullable));
         pydanticCode += `    ${field.name}: ${pyType}\n`;
       }
 
@@ -234,7 +234,7 @@ use chrono::{NaiveDate, NaiveDateTime};
       rustCode += `pub struct ${structName} {\n`;
 
       for (const field of table.fields) {
-        const rustType = mapToRustType(field.type, field.isNullable);
+        const rustType = mapToRustType(field.type, Boolean(field.isNullable));
         rustCode += `    pub ${field.name}: ${rustType},\n`;
       }
       rustCode += `}\n\n`;
@@ -308,7 +308,7 @@ namespace DbStudio.Generated.Entities
           entitiesCode += `        [MaxLength(${field.length})]\n`;
         }
         entitiesCode += `        [Column("${field.name}")]\n`;
-        entitiesCode += `        public ${mapToCSharpType(field.type, field.isNullable)} ${toPascalCase(field.name)} { get; set; }\n\n`;
+        entitiesCode += `        public ${mapToCSharpType(field.type, Boolean(field.isNullable))} ${toPascalCase(field.name)} { get; set; }\n\n`;
       }
       entitiesCode += `    }\n\n`;
     }

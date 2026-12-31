@@ -84,10 +84,10 @@ ${tables
   .map(
     (t) => `      ${t.name}: {
         Row: {
-${t.fields.map((f) => `          ${f.name}: ${mapToTsType(f.type, f.isNullable)};`).join('\n')}
+${t.fields.map((f) => `          ${f.name}: ${mapToTsType(f.type, Boolean(f.isNullable))};`).join('\n')}
         };
         Insert: {
-${t.fields.map((f) => `          ${f.name}${f.isNullable || f.isPrimaryKey ? '?' : ''}: ${mapToTsType(f.type, f.isNullable)};`).join('\n')}
+${t.fields.map((f) => `          ${f.name}${f.isNullable || f.isPrimaryKey ? '?' : ''}: ${mapToTsType(f.type, Boolean(f.isNullable))};`).join('\n')}
         };
       };`
   )

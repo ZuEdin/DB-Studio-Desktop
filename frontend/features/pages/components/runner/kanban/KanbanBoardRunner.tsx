@@ -359,7 +359,7 @@ export const KanbanBoardRunner: React.FC<KanbanBoardRunnerProps> = ({
                 const currentParentId = String(getNestedValueCaseInsensitive(current, parentField) || '');
                 if (!currentParentId) return false;
                 if (currentParentId === pId) return true;
-                current = targetT.data.find(r => String(getNestedValueCaseInsensitive(r, pkName)) === currentParentId);
+                current = (targetT.data || []).find(r => String(getNestedValueCaseInsensitive(r, pkName)) === currentParentId);
             }
             return false;
         };

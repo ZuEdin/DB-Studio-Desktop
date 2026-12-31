@@ -33,8 +33,8 @@ describe('P3 Live Integrations', () => {
     it('reports missing required fields and mismatched property types', () => {
       const issues = validateJsonSchema({ temperatur_celsius: 'warm' }, schema);
       expect(issues.length).toBe(2);
-      expect(issues.map((i) => i.field)).toContain('baustelle_id');
-      expect(issues.map((i) => i.field)).toContain('temperatur_celsius');
+      expect(issues.map((i: any) => i.field)).toContain('baustelle_id');
+      expect(issues.map((i: any) => i.field)).toContain('temperatur_celsius');
     });
 
     it('rejects array or primitive root payloads', () => {

@@ -51,7 +51,7 @@ describe('cleanCodeNaming', () => {
       []
     );
     expect(res.tables[0].fields.map((f) => f.name)).toEqual(['first_name', 'first_name_2']);
-    expect(res.tables[0].data[0]).toEqual({ first_name: 'Anna', first_name_2: 'Lukas' });
+    expect(res.tables[0].data?.[0]).toEqual({ first_name: 'Anna', first_name_2: 'Lukas' });
   });
 
   it('derives consistent PascalCase and camelCase from any input', () => {
@@ -113,7 +113,7 @@ describe('cleanCodeNaming', () => {
     expect(res.tables[0].fields[0].caption).toBe('userId');
     expect(res.tables[0].fields[1].name).toBe('betrag');
     expect(res.tables[0].fields[1].caption).toBe('Betrag (€)');
-    expect(res.tables[0].data[0]).toEqual({ user_id: 42, betrag: 99.5 });
+    expect(res.tables[0].data?.[0]).toEqual({ user_id: 42, betrag: 99.5 });
     expect((res.queries[0] as any).columns[0].fieldName).toBe('user_id');
     expect((res.forms[0].fields[0] as any).fieldName).toBe('betrag');
   });

@@ -30,7 +30,7 @@ const collectAngularSubforms = (
       }
   }
   if (element.children) {
-      element.children.forEach(child => collectAngularSubforms(child, tables, forms, accumulated, visitedNodes));
+      element.children.forEach((child: any) => collectAngularSubforms(child, tables, forms, accumulated, visitedNodes));
   }
   return accumulated;
 };

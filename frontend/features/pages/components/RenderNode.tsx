@@ -597,7 +597,7 @@ export const RenderNode: React.FC<RenderNodeProps> = ({
                                           <Layers size={10} /> Inhalt Vorschau
                                       </div>
                                       {subPage.layout ? (
-                                          <SubPagePreviewNode node={subPage.layout} queries={queries} tables={tables} pages={pages} />
+                                          <SubPagePreviewNode node={subPage.layout} queries={queries} tables={tables} pages={pages || []} />
                                       ) : (
                                           <div className="text-slate-400 text-xs italic">Unterseite ist leer.</div>
                                       )}
