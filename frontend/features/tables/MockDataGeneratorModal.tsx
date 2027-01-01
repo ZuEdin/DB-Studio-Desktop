@@ -98,12 +98,15 @@ export const MockDataGeneratorModal: React.FC<MockDataGeneratorModalProps> = ({ 
           setGeneratedData(res.output);
           return;
         }
-      } catch {
-        // Fall back to JS faker below
+      } catch (err) {
+        console.warn('[MockDataGeneratorModal] Native mock generation unavailable, falling back to browser faker:', err);
       }
     }
 
-    const { faker } = await import('@faker-js/faker');
+    const lang = (typeof navigator !== 'undefined' && navigator.language) || 'de';
+    const { faker } = lang.toLowerCase().startsWith('de')
+      ? await import('@faker-js/faker/locale/de')
+      : await import('@faker-js/faker/locale/en');
     const fields = table.fields.filter(f => !f.isAutoIncrement); // skip auto increment for inserts
     const data: any[] = [];
     

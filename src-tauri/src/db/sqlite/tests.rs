@@ -150,3 +150,89 @@ fn ipc_sqlite_restricts_secondary_files_without_breaking_crud() {
     assert!(!other.exists());
   }
 }
+
+#[test]
+fn t25_reference_data_fidelity_and_idempotent_retry_after_abort() {
+  let dir = tempfile::tempdir().unwrap();
+  let make_payload = |duplicate_pk: bool| -> Vec<SyncTablePayload> {
+    let mut rows = vec![
+      json!({
+        "id": 1,
+        "code": "00123",
+        "label": "Müller & Söhne — 100€",
+        "note": "",
+        "optional_tag": null,
+        "leap_date": "2028-02-29",
+        "amount_text": "149.9000"
+      }),
+      json!({
+        "id": 2,
+        "code": "00000",
+        "label": "Österreich / Äpfel / ß",
+        "note": "non-empty",
+        "optional_tag": "ok",
+        "leap_date": "2024-02-29",
+        "amount_text": "-0.0001"
+      }),
+    ];
+    if duplicate_pk {
+      rows.push(json!({
+        "id": 1,
+        "code": "DUP",
+        "label": "Should rollback",
+        "note": "",
+        "optional_tag": null,
+        "leap_date": "2028-02-29",
+        "amount_text": "0.0000"
+      }));
+    }
+    serde_json::from_value(json!([{
+      "name": "ref_records",
+      "fields": [
+        { "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+        { "name": "code", "type": "VARCHAR" },
+        { "name": "label", "type": "TEXT" },
+        { "name": "note", "type": "TEXT" },
+        { "name": "optional_tag", "type": "TEXT" },
+        { "name": "leap_date", "type": "DATE" },
+        { "name": "amount_text", "type": "TEXT" }
+      ],
+      "data": rows
+    }]))
+    .unwrap()
+  };
+
+  let db_path = sync::sync_project(dir.path(), "t25-ref", "RefTest", Some(false), make_payload(false)).unwrap();
+
+  // Independent read-back verifies exact preservation of leading zeros, NULL vs "", umlauts, leap date, decimals
+  let conn = Connection::open(&db_path).unwrap();
+  let row1: (String, String, String, String, String, String, String) = conn
+    .query_row(
+      "SELECT code, label, note, typeof(note), typeof(optional_tag), leap_date, amount_text FROM ref_records WHERE id = 1",
+      [],
+      |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)),
+    )
+    .unwrap();
+  assert_eq!(row1.0, "00123");
+  assert_eq!(row1.1, "Müller & Söhne — 100€");
+  assert_eq!(row1.2, "");
+  assert_eq!(row1.3, "text");
+  assert_eq!(row1.4, "null");
+  assert_eq!(row1.5, "2028-02-29");
+  assert_eq!(row1.6, "149.9000");
+
+  // Aborted / failed import mid-batch (duplicate PK) must roll back completely without corrupting existing rows
+  assert!(sync::sync_project(dir.path(), "t25-ref", "RefTest", Some(false), make_payload(true)).is_err());
+  let count_after_abort: i64 = conn
+    .query_row("SELECT COUNT(*) FROM ref_records", [], |r| r.get(0))
+    .unwrap();
+  assert_eq!(count_after_abort, 2);
+
+  // Repeated valid sync must remain idempotent with zero duplicates
+  sync::sync_project(dir.path(), "t25-ref", "RefTest", Some(false), make_payload(false)).unwrap();
+  sync::sync_project(dir.path(), "t25-ref", "RefTest", Some(false), make_payload(false)).unwrap();
+  let count_after_retry: i64 = conn
+    .query_row("SELECT COUNT(*) FROM ref_records", [], |r| r.get(0))
+    .unwrap();
+  assert_eq!(count_after_retry, 2);
+}

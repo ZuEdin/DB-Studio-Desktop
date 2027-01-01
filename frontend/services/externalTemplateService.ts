@@ -220,7 +220,9 @@ export const externalTemplateService = {
       window.dispatchEvent(new CustomEvent('dbstudio:external-templates-updated', {
         detail: { totalCount: 0 }
       }));
-    } catch (_e) {}
+    } catch (e) {
+      console.warn('[ExternalTemplateService] Could not dispatch cache-cleared event:', e);
+    }
   },
 
   async testProviderConnection(url: string, providerId = 'test', providerName = 'Test Provider'): Promise<{
@@ -355,7 +357,9 @@ export const externalTemplateService = {
       window.dispatchEvent(new CustomEvent('dbstudio:external-templates-updated', {
         detail: { totalCount: allExternalTemplates.length }
       }));
-    } catch (_e) {}
+    } catch (e) {
+      console.warn('[ExternalTemplateService] Could not dispatch cache-cleared event:', e);
+    }
 
     return {
       templates: allExternalTemplates,

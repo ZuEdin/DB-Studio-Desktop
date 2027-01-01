@@ -206,7 +206,11 @@ export const useUIStore = create<UIStore>((set) => ({
   })(),
   toggleDarkMode: () => set((state) => {
     const next = !state.darkMode;
-    try { localStorage.setItem('editor-theme', next ? 'dark' : 'light'); } catch (e) {}
+    try {
+      localStorage.setItem('editor-theme', next ? 'dark' : 'light');
+    } catch (e) {
+      console.warn('[UIStore] Could not persist theme preference:', e);
+    }
     if (next) document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
     return { darkMode: next };

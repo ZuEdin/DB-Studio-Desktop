@@ -46,8 +46,8 @@ export const AccessFormImportPanel: React.FC<AccessFormImportPanelProps> = ({
         const text = await file.text();
         const form = parseAccessSaveAsTextForm(text, file.name);
         if (form) parsed.push(form);
-      } catch {
-        // ignore unreadable file
+      } catch (err) {
+        console.warn(`[AccessFormImportPanel] Could not parse file "${file.name}":`, err);
       }
     }
     if (parsed.length === 0) {

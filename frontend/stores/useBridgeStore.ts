@@ -343,7 +343,9 @@ export const useBridgeStore = create<BridgeStoreState>()(
               });
               return isActuallyOnline;
             }
-          } catch (_) {}
+          } catch (err) {
+            console.warn('[BridgeStore] Health check attempt failed:', err);
+          }
         }
 
         // If offline, increment reconnect attempt and schedule exponential backoff reconnect if needed
@@ -432,7 +434,9 @@ export const useBridgeStore = create<BridgeStoreState>()(
                   });
                 }
               }
-            } catch (_) {}
+            } catch (err) {
+              console.warn('[BridgeStore] Relay log polling failed:', err);
+            }
           }, 1500);
         }
 
@@ -518,7 +522,9 @@ export const useBridgeStore = create<BridgeStoreState>()(
             try {
               const parsed = JSON.parse(errorText);
               parsedError = parsed.message || parsed.error || errorText;
-            } catch {}
+            } catch (err) {
+              console.warn('[BridgeStore] Deploy error response was not valid JSON:', err);
+            }
 
             addLog({
               type: 'stderr',
@@ -592,7 +598,9 @@ export const useBridgeStore = create<BridgeStoreState>()(
                     }));
                   }
                 }
-              } catch (_) {}
+              } catch (err) {
+                console.warn('[BridgeStore] Relay result polling failed:', err);
+              }
 
               if (pollCount > 25) {
                 clearInterval(resultPoller);
@@ -707,7 +715,9 @@ export const useBridgeStore = create<BridgeStoreState>()(
             let resData: any = {};
             try {
               resData = await response.json();
-            } catch (_) {}
+            } catch (err) {
+              console.warn('[BridgeStore] Process action response was not valid JSON:', err);
+            }
 
             const successMsg = resData.message || (
               normalizedAction === 'stop' 

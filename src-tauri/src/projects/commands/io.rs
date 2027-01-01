@@ -49,8 +49,34 @@ pub(super) fn write_atomic(target_path: &Path, content: &str) -> Result<(), Stri
     .map_err(|e| format!("Temporäre Datei konnte nicht erstellt werden: {e}"))?;
   tmp.write_all(content.as_bytes()).map_err(|e| e.to_string())?;
   tmp.as_file().sync_all().map_err(|e| e.to_string())?;
-  tmp.persist(target_path)
-    .map_err(|e| format!("Atomares Umbenennen fehlgeschlagen ({}): {e}", target_path.display()))?;
+
+  let mut current = tmp;
+  for attempt in 0..6u64 {
+    match current.persist(target_path) {
+      Ok(_) => return Ok(()),
+      Err(err) => {
+        let is_readonly = fs::metadata(target_path)
+          .map(|m| m.permissions().readonly())
+          .unwrap_or(false);
+        let is_transient_lock = cfg!(windows)
+          && !is_readonly
+          && matches!(
+            err.error.kind(),
+            std::io::ErrorKind::PermissionDenied | std::io::ErrorKind::WouldBlock
+          );
+        if is_transient_lock && attempt < 5 {
+          current = err.file;
+          std::thread::sleep(std::time::Duration::from_millis(5u64 << attempt));
+          continue;
+        }
+        return Err(format!(
+          "Atomares Umbenennen fehlgeschlagen ({}): {}",
+          target_path.display(),
+          err
+        ));
+      }
+    }
+  }
   Ok(())
 }
 

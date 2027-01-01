@@ -133,3 +133,100 @@ fn concurrent_saves_remain_valid_json_without_corruption() {
     .collect();
   assert!(leftovers.is_empty(), "Unexpected temp files: {leftovers:?}");
 }
+
+#[test]
+fn t21_aborted_temp_artifacts_and_recovery_keep_project_intact() {
+  let tmp = tempfile::tempdir().unwrap();
+  let dir = tmp.path();
+  let initial = json!({
+    "id": "crash-rec-1",
+    "name": "RecoveryApp",
+    "data": {
+      "tables": [{"id": "t1", "name": "Invoices", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": 42}]}]
+    }
+  });
+  save_in_dir(dir, &initial).unwrap();
+
+  // Simulate leftover truncated temp artifact from a mid-write crash
+  fs::write(dir.join(".tmpCRASH99"), r#"{"id":"crash-rec-1","name":"TRUNCATED"#).unwrap();
+
+  let located = locate_project(dir, "crash-rec-1").unwrap().expect("project must still be located");
+  assert_eq!(located, dir.join("RecoveryApp.dbsp"));
+  let parsed: Value = serde_json::from_str(&fs::read_to_string(&located).unwrap()).unwrap();
+  assert_eq!(parsed["data"]["tables"][0]["data"][0]["id"], 42);
+
+  // Subsequent save after crash recovery succeeds cleanly
+  let updated = json!({
+    "id": "crash-rec-1",
+    "name": "RecoveryApp",
+    "data": {
+      "tables": [{"id": "t1", "name": "Invoices", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": 42}, {"id": 43}]}]
+    }
+  });
+  save_in_dir(dir, &updated).unwrap();
+  let after: Value = serde_json::from_str(&fs::read_to_string(&located).unwrap()).unwrap();
+  assert_eq!(after["data"]["tables"][0]["data"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn t22_concurrent_readers_and_writers_never_observe_partial_json() {
+  use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc,
+  };
+
+  let tmp = tempfile::tempdir().unwrap();
+  let dir = tmp.path().to_path_buf();
+  let seed = json!({
+    "id": "rw-stress",
+    "name": "ConcurrentApp",
+    "rev": 0,
+    "data": {"tables": [{"id": "t1", "name": "Items", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": 0}]}]}
+  });
+  save_in_dir(&dir, &seed).unwrap();
+
+  let done = Arc::new(AtomicBool::new(false));
+  let mut writers = Vec::new();
+  for w in 0..4 {
+    let d = dir.clone();
+    writers.push(std::thread::spawn(move || {
+      for rev in 1..=10 {
+        let proj = json!({
+          "id": "rw-stress",
+          "name": "ConcurrentApp",
+          "rev": w * 100 + rev,
+          "data": {
+            "tables": [{"id": "t1", "name": "Items", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": w * 100 + rev}]}]
+          }
+        });
+        save_in_dir(&d, &proj).unwrap();
+      }
+    }));
+  }
+
+  let mut readers = Vec::new();
+  for _ in 0..2 {
+    let d = dir.clone();
+    let flag = Arc::clone(&done);
+    readers.push(std::thread::spawn(move || {
+      let path = d.join("ConcurrentApp.dbsp");
+      while !flag.load(Ordering::Relaxed) {
+        if let Ok(raw) = fs::read_to_string(&path) {
+          let parsed: Value = serde_json::from_str(&raw)
+            .expect("atomic rename must never expose truncated or corrupted JSON");
+          assert_eq!(parsed["id"], "rw-stress");
+          assert!(parsed["data"]["tables"].is_array());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(2));
+      }
+    }));
+  }
+
+  for w in writers {
+    w.join().unwrap();
+  }
+  done.store(true, Ordering::Relaxed);
+  for r in readers {
+    r.join().unwrap();
+  }
+}
