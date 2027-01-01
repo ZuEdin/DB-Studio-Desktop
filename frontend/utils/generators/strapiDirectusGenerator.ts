@@ -32,7 +32,7 @@ export const generateStrapiV5Project = (
         '@strapi/strapi': '^5.0.0',
         '@strapi/plugin-users-permissions': '^5.0.0',
         '@strapi/plugin-cloud': '^5.0.0',
-        better_sqlite3: '^11.0.0',
+        'better-sqlite3': '^11.0.0',
       },
       engines: {
         node: '>=18.0.0 <=22.x.x',
@@ -45,10 +45,10 @@ export const generateStrapiV5Project = (
 
   // 2. Strapi Config Files
   files['config/server.js'] = `module.exports = ({ env }) => ({
-  host: env('HOST', '0.0.0.0'),
+  host: env('HOST', '127.0.0.1'),
   port: env.int('PORT', 1337),
   app: {
-    keys: env.array('APP_KEYS', ['key1', 'key2']),
+    keys: env.array('APP_KEYS'),
   },
 });`;
 
@@ -75,7 +75,8 @@ export const generateStrapiV5Project = (
 
       let attrType = 'string';
       if (f.type === 'INTEGER' || f.type === 'BIGINT') attrType = 'integer';
-      else if (f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'DOUBLE') attrType = 'decimal';
+      else if (f.type === 'DECIMAL' || f.type === 'NUMERIC' || f.type === 'CURRENCY' || f.type === 'MONEY' || f.type === 'SMALLMONEY') attrType = 'decimal';
+      else if (f.type === 'FLOAT' || f.type === 'DOUBLE' || f.type === 'REAL') attrType = 'float';
       else if (f.type === 'BOOLEAN') attrType = 'boolean';
       else if (f.type === 'DATE') attrType = 'date';
       else if (f.type === 'DATETIME' || f.type === 'TIMESTAMP') attrType = 'datetime';
@@ -215,7 +216,10 @@ export const generateDirectusProject = (
       if (f.type === 'INTEGER' || f.type === 'BIGINT') {
         fieldType = 'integer';
         interfaceName = 'input';
-      } else if (f.type === 'DECIMAL' || f.type === 'FLOAT' || f.type === 'DOUBLE') {
+      } else if (f.type === 'DECIMAL' || f.type === 'NUMERIC' || f.type === 'CURRENCY' || f.type === 'MONEY' || f.type === 'SMALLMONEY') {
+        fieldType = 'decimal';
+        interfaceName = 'input';
+      } else if (f.type === 'FLOAT' || f.type === 'DOUBLE' || f.type === 'REAL') {
         fieldType = 'float';
         interfaceName = 'input';
       } else if (f.type === 'BOOLEAN') {
@@ -289,10 +293,10 @@ services:
     ports:
       - '8055:8055'
     environment:
-      KEY: 'db-studio-pro-directus-key'
-      SECRET: 'db-studio-pro-directus-secret'
-      ADMIN_EMAIL: 'admin@example.com'
-      ADMIN_PASSWORD: 'dbs-password-123'
+      KEY: '\${DIRECTUS_KEY:?Set DIRECTUS_KEY}'
+      SECRET: '\${DIRECTUS_SECRET:?Set DIRECTUS_SECRET}'
+      ADMIN_EMAIL: '\${DIRECTUS_ADMIN_EMAIL:?Set DIRECTUS_ADMIN_EMAIL}'
+      ADMIN_PASSWORD: '\${DIRECTUS_ADMIN_PASSWORD:?Set DIRECTUS_ADMIN_PASSWORD}'
       DB_CLIENT: 'sqlite3'
       DB_FILENAME: './data/data.db'
     volumes:

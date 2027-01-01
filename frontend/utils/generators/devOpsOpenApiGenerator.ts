@@ -26,7 +26,17 @@ export const generateDevOpsArtifacts = (
               schema: {
                 type: 'object',
                 properties: (t.fields || []).reduce((acc, c) => {
-                  acc[c.name] = { type: c.type === 'INTEGER' || c.type === 'INT' || c.type === 'DECIMAL' || c.type === 'FLOAT' || c.type === 'DOUBLE' ? 'number' : 'string' };
+                  if (c.type === 'INTEGER' || c.type === 'INT' || c.type === 'BIGINT') {
+                    acc[c.name] = { type: 'integer' };
+                  } else if (c.type === 'DECIMAL' || c.type === 'NUMERIC' || c.type === 'CURRENCY' || c.type === 'MONEY' || c.type === 'SMALLMONEY') {
+                    acc[c.name] = { type: 'string', format: 'decimal' };
+                  } else if (c.type === 'FLOAT' || c.type === 'DOUBLE' || c.type === 'REAL') {
+                    acc[c.name] = { type: 'number' };
+                  } else if (c.type === 'BOOLEAN' || c.type === 'BIT') {
+                    acc[c.name] = { type: 'boolean' };
+                  } else {
+                    acc[c.name] = { type: 'string' };
+                  }
                   return acc;
                 }, {} as Record<string, any>),
               },
@@ -102,8 +112,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - DATABASE_URL=postgres://postgres:postgres@db:5432/appdb
-      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=\${DATABASE_URL:?Set DATABASE_URL}
+      - REDIS_URL=\${REDIS_URL:-redis://redis:6379}
     depends_on:
       - db
       - redis
@@ -111,9 +121,9 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: appdb
+      POSTGRES_USER: \${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: \${POSTGRES_DB:-appdb}
     ports:
       - "5432:5432"
     volumes:
@@ -152,13 +162,13 @@ jobs:
         run: npm ci
 
       - name: Run Linter
-        run: npm run lint || true
+        run: npm run lint
 
       - name: Run Integration Tests
-        run: npm test || true
+        run: npm test
 
       - name: Build Production Bundle
-        run: npm run build || true
+        run: npm run build
 `;
 
   return files;

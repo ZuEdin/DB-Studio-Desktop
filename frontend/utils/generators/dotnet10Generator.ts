@@ -68,10 +68,27 @@ export const generateDotNet10Solution = (
   tables.forEach((t) => {
     const props = (t.fields || [])
       .map((c) => {
-        const isNum = c.type === 'INTEGER' || c.type === 'INT' || c.type === 'BIGINT' || c.type === 'DOUBLE' || c.type === 'FLOAT' || c.type === 'DECIMAL';
-        const typeStr = isNum ? 'int' : c.type === 'BOOLEAN' ? 'bool' : c.type === 'DATE' || c.type === 'DATETIME' || c.type === 'TIMESTAMP' ? 'DateTime' : 'string';
+        const isInt = c.type === 'INTEGER' || c.type === 'INT' || c.type === 'SMALLINT' || c.type === 'TINYINT' || c.type === 'MEDIUMINT';
+        const isBigInt = c.type === 'BIGINT';
+        const isDecimal = c.type === 'DECIMAL' || c.type === 'NUMERIC' || c.type === 'CURRENCY' || c.type === 'MONEY' || c.type === 'SMALLMONEY' || c.type === 'PERCENTAGE';
+        const isFloat = c.type === 'DOUBLE' || c.type === 'FLOAT' || c.type === 'REAL';
+        const typeStr = isBigInt
+          ? 'long'
+          : isInt
+            ? 'int'
+            : isDecimal
+              ? 'decimal'
+              : isFloat
+                ? 'double'
+                : c.type === 'BOOLEAN' || c.type === 'BIT'
+                  ? 'bool'
+                  : c.type === 'DATE' || c.type === 'DATETIME' || c.type === 'TIMESTAMP'
+                    ? 'DateTime'
+                    : 'string';
         const propName = c.name === t.name ? `${c.name}Value` : c.name;
-        return `    public ${typeStr}${c.isNullable || c.allowNull ? '?' : ''} ${propName} { get; set; }`;
+        const nullable = Boolean(c.isNullable || c.allowNull);
+        const initSuffix = typeStr === 'string' && !nullable ? ' = string.Empty;' : '';
+        return `    public ${typeStr}${nullable ? '?' : ''} ${propName} { get; set; }${initSuffix}`;
       })
       .join('\n');
 
@@ -141,7 +158,9 @@ app.Run();`;
   </ItemGroup>
 </Project>`;
 
+  const firstEntity = tables[0]?.name;
   files[`${name}.Tests/EntityTests.cs`] = `using Xunit;
+${firstEntity ? `using ${name}.Domain.Entities;` : ''}
 
 namespace ${name}.Tests;
 
@@ -150,7 +169,7 @@ public class EntityTests
     [Fact]
     public void Test_Entity_Initialization()
     {
-        Assert.True(true);
+        ${firstEntity ? `var entity = new ${firstEntity}();\n        Assert.NotNull(entity);` : 'Assert.NotNull(typeof(EntityTests));'}
     }
 }`;
 

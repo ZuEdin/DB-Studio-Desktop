@@ -121,7 +121,7 @@ export default defineConfig({
           paths: {
             '@/*': ['./src/*'],
           },
-          strict: false,
+          strict: true,
         },
         include: ['src'],
       },
@@ -182,7 +182,7 @@ import { Component, signal, computed } from '@angular/core';
   selector: 'app-root',
   standalone: true,
   template: \`
-    <div className="p-6">
+    <div class="p-6">
       <h1 class="text-xl font-bold">Angular 19 Standalone Signals</h1>
       <p>Count: {{ count() }}</p>
       <button (click)="increment()" class="px-3 py-1 bg-blue-600 text-white rounded">Increment</button>
@@ -198,6 +198,17 @@ export class AppComponent {
   }
 }`;
   } else if (options.framework === 'VUE_35') {
+    files['src/stores/main.ts'] = `import { defineStore } from 'pinia';
+import { ref } from 'vue';
+
+export const useMainStore = defineStore('main', () => {
+  const count = ref(0);
+  const increment = () => {
+    count.value += 1;
+  };
+  return { count, increment };
+});
+`;
     files['src/App.vue'] = `<script setup lang="ts">
 import './index.css';
 import { ref } from 'vue';
