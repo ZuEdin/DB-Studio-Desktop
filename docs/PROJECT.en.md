@@ -80,11 +80,11 @@ Third-party software remains subject to its respective owners' license terms. Ge
 - `buffer@6.0.3` — MIT
 - `events@3.3.0` — MIT
 - `i18next-browser-languagedetector@7.2.0` — MIT
-- `i18next@23.10.0` — MIT
+- `i18next@26.7.2` — MIT
 - `immer@10.0.3` — MIT
 - `jsbarcode@3.12.3` — MIT
-- `jspdf-autotable@3.8.1` — MIT
-- `jspdf@2.5.1` — MIT
+- `jspdf-autotable@5.0.9` — MIT
+- `jspdf@4.2.1` — MIT
 - `jszip@3.10.2` — (MIT OR GPL-3.0-or-later)
 - `lucide-react@0.294.0` — ISC
 - `md5@2.3.0` — BSD-3-Clause
@@ -102,22 +102,24 @@ Third-party software remains subject to its respective owners' license terms. Ge
 
 **Cargo**
 
+- `argon2@0.5.3` — MIT OR Apache-2.0
 - `axum-server@0.7.3` — MIT
 - `axum@0.8.9` — MIT
-- `calamine@0.26.1` — MIT
+- `calamine@0.41.0` — MIT
 - `ed25519-dalek@2.2.0` — BSD-3-Clause
+- `keyring@3.6.3` — MIT OR Apache-2.0
 - `lettre@0.11.26` — MIT
 - `log@0.4.35` — MIT OR Apache-2.0
 - `open@5.4.5` — MIT
 - `rand@0.8.8` — MIT OR Apache-2.0
 - `rcgen@0.13.2` — MIT OR Apache-2.0
 - `reqwest@0.12.28` — MIT OR Apache-2.0
-- `rusqlite@0.32.1` — MIT
-- `rust_xlsxwriter@0.79.4` — MIT OR Apache-2.0
+- `rusqlite@0.44.0` — MIT
+- `rust_xlsxwriter@0.107.0` — MIT OR Apache-2.0
 - `serde@1.0.230` — MIT OR Apache-2.0
 - `serde_json@1.0.157` — MIT OR Apache-2.0
 - `sha2@0.10.9` — MIT OR Apache-2.0
-- `sqlx@0.8.6` — MIT OR Apache-2.0
+- `sqlx@0.9.1` — MIT OR Apache-2.0
 - `tauri-build@2.8.1` — Apache-2.0 OR MIT
 - `tauri-plugin-dialog@2.9.0` — Apache-2.0 OR MIT
 - `tauri-plugin-fs@2.8.0` — Apache-2.0 OR MIT
@@ -127,10 +129,10 @@ Third-party software remains subject to its respective owners' license terms. Ge
 - `tauri-plugin-single-instance@2.5.5` — Apache-2.0 OR MIT
 - `tauri@2.13.1` — Apache-2.0 OR MIT
 - `tempfile@3.27.0` — MIT OR Apache-2.0
-- `tiberius@0.12.3` — MIT/Apache-2.0
+- `tiberius@0.13.0` — MIT/Apache-2.0
 - `tokio-util@0.7.20` — MIT
 - `tokio@1.54.2` — MIT
-- `zip@2.2.2` — MIT
+- `zip@9.10.1` — MIT
 
 **npm dev**
 
@@ -168,7 +170,6 @@ Third-party software remains subject to its respective owners' license terms. Ge
 - `(Apache-2.0 OR MIT) AND BSD-3-Clause`
 - `(MIT AND BSD-3-Clause)`
 - `(MIT AND Zlib)`
-- `(MIT OR Apache-2.0)`
 - `(MIT OR Apache-2.0) AND Unicode-3.0`
 - `(MIT OR GPL-3.0-or-later)`
 - `(MPL-2.0 OR Apache-2.0)`

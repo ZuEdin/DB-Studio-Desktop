@@ -413,7 +413,7 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
             <div className="flex items-center gap-2 min-w-0">
                 <FileCode size={14} className="text-slate-400 shrink-0" />
                 <span className="font-mono text-sm text-slate-700 font-medium truncate">{selectedFile?.path}</span>
-                {['python', 'nodejs', 'dotnet'].includes(config.language) ? (
+                {['python', 'nodejs', 'dotnet', 'laravel'].includes(config.language) ? (
                   <span
                     title={isGerman
                       ? 'Dieses Backend ist Teil der automatisierten Live-HTTP-Contract-CI (C1–C7). Vor Produktiveinsatz im Zielprojekt prüfen.'

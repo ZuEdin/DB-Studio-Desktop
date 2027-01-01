@@ -1,0 +1,49 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2027-01-02T00:00:00Z",
+    "component": {
+      "type": "application",
+      "name": "DB Studio Pro",
+      "version": "2.6.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "vex:profile",
+        "value": "BSI-TR-03183-2-aligned"
+      },
+      {
+        "name": "vex:license-note-jszip",
+        "value": "jszip@3.10.2 is dual-licensed (MIT OR GPL-3.0-or-later); DB Studio Pro elects the MIT license."
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "id": "AUDIT-NPM-2026-12-31",
+      "description": "Frontend npm production dependencies (jspdf, jspdf-autotable, i18next, dompurify override) upgraded; npm audit --omit=dev --audit-level=high reports 0 vulnerabilities.",
+      "analysis": {
+        "state": "resolved",
+        "detail": "Resolved in commit cc0e995 and enforced via CI high/critical audit gate in .github/workflows/desktop.yml."
+      }
+    },
+    {
+      "id": "AUDIT-CARGO-2026-12-31",
+      "description": "Locked Rust dependencies in src-tauri/Cargo.lock scanned via cargo-audit 0.23.0 against RustSec; 0 vulnerabilities reported.",
+      "analysis": {
+        "state": "resolved",
+        "detail": "Enforced via rust-audit job in .github/workflows/desktop.yml."
+      }
+    }
+  ]
+}

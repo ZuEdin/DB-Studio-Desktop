@@ -49,9 +49,9 @@ DB Studio Pro separates its generator surfaces clearly so prototyping templates 
 
 | Surface | Scope | Status | Automated CI Verification |
 | --- | --- | --- | --- |
-| **Classic Desktop GUI Export** (`frontend/utils/generators/`) | Full-stack prototype exports (Backend + runnable Frontend, forms/reports, HS256 JWT auth, Make-Table, transactional action queries) | Primary full-stack scaffolding surface | Live HTTP contract suite `C1–C7` in CI for **`python`**, **`node`**, **`dotnet`** (`scripts/run-contract-matrix.mjs`); **`laravel`** currently static-tested only |
+| **Classic Desktop GUI Export** (`frontend/utils/generators/`) | Full-stack prototype exports (Backend + runnable Frontend, forms/reports, HS256 JWT auth, Make-Table, transactional action queries) | Primary full-stack scaffolding surface | Live HTTP contract suite `C1–C7` in CI for **`python`**, **`node`**, **`dotnet`**, **`laravel`** (`scripts/run-contract-matrix.mjs`) |
 | **Quick CodeGen Modal Templates** (`FullStackCodeGenModal`) | Multi-framework starter templates (Next.js, Filament, Fastify/Drizzle, Svelte, WordPress, Directus, Strapi, etc.) | **Prototyping templates / Experimental** — review before use | Not part of live HTTP contract CI |
-| **Headless Rust CLI** (`dbstudio-cli`, `src-tauri/src/codegen/`) | `.dbsp` v2.0 validation, schema evolution (`diff`/`migrate`), SHA-256 ownership, `--ai-context`, `quality-check`, SQLite contract backends (`api.rs`) | Backends contract-tested; **CLI frontends are experimental fragments only** (`quality-check` exits `1`) | 25 live HTTP checks/stack in CI for **`python-react`**, **`node-angular`**, **`node-vue`**, **`dotnet-react`** (`scripts/test-native-exports.mjs`) |
+| **Headless Rust CLI** (`dbstudio-cli`, `src-tauri/src/codegen/`) | `.dbsp` v2.0 validation, schema evolution (`diff`/`migrate`), SHA-256 ownership, `--ai-context`, `quality-check`, SQLite contract backends (`api.rs`) | Backends contract-tested; **CLI frontends are experimental fragments only** (`quality-check` exits `1`) | 25 live HTTP checks/stack in CI for all 5 stacks (`python-react`, `node-angular`, `node-vue`, `dotnet-react`, `laravel-react`) via `scripts/test-native-exports.mjs` |
 
 ---
 
@@ -100,5 +100,5 @@ dbstudio-cli diagnostics
 
 ![React UI, Rust core and standalone code export](docs/Architecture.en.svg)
 
-- **Supply Chain (SBOM):** `node scripts/generate-sbom.mjs` generates a CycloneDX 1.5 SBOM (`sbom.cdx.json`) from the npm and Cargo lockfiles.
+- **Supply Chain (SBOM & VEX):** `node scripts/generate-sbom.mjs --artifact <binary>` generates a CycloneDX 1.6 SBOM (`sbom.cdx.json`) with SHA-256 artifact binding; VEX document at [docs/security/db-studio-pro.vex.json](docs/security/db-studio-pro.vex.json).
 - **License:** Copyright 2026 Edin Zubovic · [Apache License 2.0](LICENSE.txt) · [Notice](NOTICE.txt) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Generated applications](docs/PROJECT.en.md#2-generated-applications)

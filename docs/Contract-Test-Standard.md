@@ -66,11 +66,11 @@ Der Composer-Pfad gilt für die lokale Windows-Installation. Die Matrix startet 
 **Prüfumfang der Live-HTTP-Matrix (`scripts/run-contract-matrix.mjs`).** C1 prüft den Statuswert (`status: "ok"`), C2 die zwei Listen mit verknüpften Daten, C3 und C4 die Ablehnung (`400`/`422` bzw. `409`) sowie unveränderte Datensätze. C5 prüft den gesperrten Demo-Login (`503`), die verweigerte anonyme Aktionsvorschau sowie explizit die Ablehnung gefälschter Bypass-Header (`X-User-Role: admin` und `Bearer dummy-jwt-token-for-admin` → `401`/`403`). C6 prüft die Liste und Bestellung 10 samt Betrag in der Vorschau. C7 prüft den Fehlergrund `preview_required` (`422`), die Aktionsvorschau und bei `DELETE`-Aktionen mit Treffern die reale Zeilenänderung plus `backupLabel`. Für autorisierte Testaufrufe signiert die Matrix ein echtes **HS256-JWT** mit einem pro Lauf erzeugten 256-Bit-`JWT_SECRET`.
 
 **Aktuelle CI-Abdeckung nach Einstiegspunkt (Stand 02.01.2027):**
-- **Klassischer Desktop-GUI-Export (`.github/workflows/desktop.yml` → `live-contract-matrix`):** Live-HTTP-Matrix `C1–C7` läuft für **`python`**, **`node`** und **`dotnet`**. **`laravel`** wird in der CI bislang nur statisch (`generatorContractParity.test.ts`) geprüft (lokal mit PHP + Composer über `scripts/run-contract-matrix.mjs` ausführbar).
+- **Klassischer Desktop-GUI-Export (`.github/workflows/desktop.yml` → `live-contract-matrix`):** Live-HTTP-Matrix `C1–C7` läuft für alle 4 Backends (**`python`**, **`node`**, **`dotnet`**, **`laravel`**).
 - **Quick-CodeGen-Modal (`FullStackCodeGenModal`):** Experimentelle Prototyping-Vorlagen; nicht Teil der Live-HTTP-Contract-CI.
-- **Rust-CLI (`dbstudio-cli` / `scripts/test-native-exports.mjs`):** 25 Live-HTTP-Checks je Stack laufen in der CI für **`python-react`**, **`node-angular`**, **`node-vue`** und **`dotnet-react`**; die CLI-Frontends sind explizit experimentelle Fragmente.
+- **Rust-CLI (`dbstudio-cli` / `scripts/test-native-exports.mjs`):** 25 Live-HTTP-Checks je Stack laufen in der CI für alle 5 Stacks (**`python-react`**, **`node-angular`**, **`node-vue`**, **`dotnet-react`**, **`laravel-react`**); die CLI-Frontends sind explizit experimentelle Fragmente.
 
-Offen bleiben u. a. die 401/403-Differenzierung mit einem externen Identitätsanbieter (OIDC/AD), die vollständige Backup-/Restore-Kette im Produktivbetrieb sowie Laravel in der automatisierten CI-Matrix.
+Offen bleiben u. a. die 401/403-Differenzierung mit einem externen Identitätsanbieter (OIDC/AD) sowie die vollständige Backup-/Restore-Kette im Produktivbetrieb.
 
 ### D) CLI-Strukturprüfung und Grenzen
 

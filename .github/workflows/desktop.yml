@@ -41,6 +41,10 @@ jobs:
     name: Frontend, Roundtrip, E2E & Tauri Build
     runs-on: windows-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -76,8 +80,15 @@ jobs:
         env:
           CLUB_EXPORT: ${{ runner.temp }}/club/standalone
       - run: npm run tauri -- build --no-bundle
-      - name: Generate CycloneDX 1.5 SBOM
-        run: node scripts/generate-sbom.mjs --out sbom.cdx.json
+      - name: Generate CycloneDX 1.6 SBOM bound to built desktop binary
+        run: node scripts/generate-sbom.mjs --out sbom.cdx.json --artifact src-tauri/target/release/app.exe --platform windows-x64
+      - name: Attest build provenance (SLSA)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            src-tauri/target/release/app.exe
+            sbom.cdx.json
       - name: Run npm vulnerability audit gate (high/critical)
         run: npm --prefix frontend audit --omit=dev --audit-level=high
       - name: Export npm audit JSON report
@@ -127,19 +138,30 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, fileinfo, mbstring
+          tools: composer:v2
       - run: npm --prefix frontend ci
       - name: Export GUI contract apps (ContractParityApp)
         run: npx --prefix frontend vitest run tests/generatorContractParity.test.ts
         env:
           CONTRACT_EXPORT: ${{ runner.temp }}/contract-gui
-      - name: Install Python, Node & .NET dependencies for GUI contract backends
+      - name: Install Python, Node, .NET & Laravel dependencies for GUI contract backends
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r "${{ runner.temp }}/contract-gui/python/Backend/ContractParityApp/requirements.txt"
           npm --prefix "${{ runner.temp }}/contract-gui/node/Backend/ContractParityApp" install --no-audit --no-fund
           dotnet build "${{ runner.temp }}/contract-gui/dotnet/Backend/ContractParityApp/ContractParityApp.csproj" --nologo
-      - name: Run live GUI HTTP contract matrix (C1-C7 on Python, Node & .NET)
-        run: node scripts/run-contract-matrix.mjs "${{ runner.temp }}/contract-gui" --stacks=python,node,dotnet
+          cd "${{ runner.temp }}/contract-gui/laravel/Backend/ContractParityApp"
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --seed --no-interaction
+      - name: Run live GUI HTTP contract matrix (C1-C7 on Python, Node, .NET & Laravel)
+        run: node scripts/run-contract-matrix.mjs "${{ runner.temp }}/contract-gui" --stacks=python,node,dotnet,laravel
       - name: Install Linux Tauri build libraries for dbstudio-cli
         run: |
           sudo apt-get update
@@ -147,12 +169,13 @@ jobs:
       - name: Build dbstudio-cli & generate native contract backends
         run: |
           cargo build --manifest-path src-tauri/Cargo.toml --locked --bin dbstudio-cli
-          for stack in python-react node-angular node-vue dotnet-react; do
+          for stack in python-react node-angular node-vue dotnet-react laravel-react; do
             src-tauri/target/debug/dbstudio-cli generate "${{ runner.temp }}/contract-gui/ContractParityApp.dbsp" \
               --stack "$stack" --out "${{ runner.temp }}/contract-cli/$stack" --incremental
           done
           npm --prefix "${{ runner.temp }}/contract-cli/node-angular/backend" install --no-audit --no-fund
           npm --prefix "${{ runner.temp }}/contract-cli/node-vue/backend" install --no-audit --no-fund
           dotnet build "${{ runner.temp }}/contract-cli/dotnet-react/backend/App.csproj" --nologo -warnaserror
+          composer --working-dir="${{ runner.temp }}/contract-cli/laravel-react/backend" install --no-interaction --no-progress
       - name: Run live Rust-CLI HTTP contract matrix (25 checks/stack)
-        run: node scripts/test-native-exports.mjs "${{ runner.temp }}/contract-cli" --stacks=python-react,node-angular,node-vue,dotnet-react
+        run: node scripts/test-native-exports.mjs "${{ runner.temp }}/contract-cli" --stacks=python-react,node-angular,node-vue,dotnet-react,laravel-react
