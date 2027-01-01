@@ -409,12 +409,31 @@ export const BackendView: React.FC<BackendViewProps> = ({ tables, relationships,
 
       {/* Editor Area */}
       <div className="flex-1 flex flex-col min-w-0 bg-white">
-        <div className="h-9 border-b border-slate-200 bg-white flex items-center px-4 justify-between">
-            <div className="flex items-center gap-2">
-                <FileCode size={14} className="text-slate-400" />
-                <span className="font-mono text-sm text-slate-700 font-medium">{selectedFile?.path}</span>
+        <div className="h-9 border-b border-slate-200 bg-white flex items-center px-4 justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+                <FileCode size={14} className="text-slate-400 shrink-0" />
+                <span className="font-mono text-sm text-slate-700 font-medium truncate">{selectedFile?.path}</span>
+                {['python', 'nodejs', 'dotnet'].includes(config.language) ? (
+                  <span
+                    title={isGerman
+                      ? 'Dieses Backend ist Teil der automatisierten Live-HTTP-Contract-CI (C1–C7). Vor Produktiveinsatz im Zielprojekt prüfen.'
+                      : 'This backend is covered by automated live HTTP contract CI (C1–C7). Review and test before production use.'}
+                    className="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0"
+                  >
+                    {isGerman ? 'CI-Contract-getestet (Prototyping)' : 'CI Contract Tested (Prototyping)'}
+                  </span>
+                ) : (
+                  <span
+                    title={isGerman
+                      ? 'Dieser Ziel-Stack ist aktuell nicht Teil der Live-HTTP-Contract-CI und gilt als experimentelle Prototyping-Vorlage.'
+                      : 'This target stack is currently not covered by live HTTP contract CI and is an experimental prototyping template.'}
+                    className="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0"
+                  >
+                    {isGerman ? 'Experimental / Vorlage' : 'Experimental / Template'}
+                  </span>
+                )}
             </div>
-            <button onClick={handleExportZip} className="text-slate-400 hover:text-blue-600 text-xs flex items-center gap-1">
+            <button onClick={handleExportZip} className="text-slate-400 hover:text-blue-600 text-xs flex items-center gap-1 shrink-0">
                 <Download size={14}/> {t('backend.common.download')}
             </button>
         </div>

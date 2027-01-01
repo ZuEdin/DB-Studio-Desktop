@@ -63,9 +63,14 @@ node scripts/run-contract-matrix.mjs "$root"
 
 Der Composer-Pfad gilt für die lokale Windows-Installation. Die Matrix startet die vier Prozesse nacheinander auf freien Loopback-Ports und beendet sie nach den Prüfungen. Die JSON-Ausgabe enthält HTTP-Status und Dauer je Fall. Bei Fehlern liefert der Prozess einen von null verschiedenen Exitcode.
 
-**Prüfumfang der 28 Fälle.** C1 prüft den Statuswert, C2 die zwei Listen mit verknüpften Daten, C3 und C4 die Ablehnung sowie unveränderte Datensätze. C5 prüft den gesperrten Demo-Login und die verweigerte anonyme Aktionsvorschau. C6 prüft die Liste und Bestellung 10 samt Betrag in der Vorschau. C7 prüft den Fehlergrund `preview_required`, die Aktionsvorschau und unveränderte Bestellungen. Für die autorisierten Testaufrufe setzt die Matrix den Rollenheader des lokalen Beispiels.
+**Prüfumfang der Live-HTTP-Matrix (`scripts/run-contract-matrix.mjs`).** C1 prüft den Statuswert (`status: "ok"`), C2 die zwei Listen mit verknüpften Daten, C3 und C4 die Ablehnung (`400`/`422` bzw. `409`) sowie unveränderte Datensätze. C5 prüft den gesperrten Demo-Login (`503`), die verweigerte anonyme Aktionsvorschau sowie explizit die Ablehnung gefälschter Bypass-Header (`X-User-Role: admin` und `Bearer dummy-jwt-token-for-admin` → `401`/`403`). C6 prüft die Liste und Bestellung 10 samt Betrag in der Vorschau. C7 prüft den Fehlergrund `preview_required` (`422`), die Aktionsvorschau und bei `DELETE`-Aktionen mit Treffern die reale Zeilenänderung plus `backupLabel`. Für autorisierte Testaufrufe signiert die Matrix ein echtes **HS256-JWT** mit einem pro Lauf erzeugten 256-Bit-`JWT_SECRET`.
 
-Der Standard in Abschnitt 1 geht weiter. Offen bleiben die Unterscheidung 401/403 mit echtem Identitätsanbieter, die vollständige Backup- und Restore-Kette sowie die serverseitige Bindung einer `dryRunId` an die tatsächliche Transaktion. Der Rollenheader allein ist kein Nachweis einer authentifizierten Rolle. Die separat erzeugten Rust-Backends sind nicht Gegenstand dieser HTTP-Matrix.
+**Aktuelle CI-Abdeckung nach Einstiegspunkt (Stand 02.01.2027):**
+- **Klassischer Desktop-GUI-Export (`.github/workflows/desktop.yml` → `live-contract-matrix`):** Live-HTTP-Matrix `C1–C7` läuft für **`python`**, **`node`** und **`dotnet`**. **`laravel`** wird in der CI bislang nur statisch (`generatorContractParity.test.ts`) geprüft (lokal mit PHP + Composer über `scripts/run-contract-matrix.mjs` ausführbar).
+- **Quick-CodeGen-Modal (`FullStackCodeGenModal`):** Experimentelle Prototyping-Vorlagen; nicht Teil der Live-HTTP-Contract-CI.
+- **Rust-CLI (`dbstudio-cli` / `scripts/test-native-exports.mjs`):** 25 Live-HTTP-Checks je Stack laufen in der CI für **`python-react`**, **`node-angular`**, **`node-vue`** und **`dotnet-react`**; die CLI-Frontends sind explizit experimentelle Fragmente.
+
+Offen bleiben u. a. die 401/403-Differenzierung mit einem externen Identitätsanbieter (OIDC/AD), die vollständige Backup-/Restore-Kette im Produktivbetrieb sowie Laravel in der automatisierten CI-Matrix.
 
 ### D) CLI-Strukturprüfung und Grenzen
 

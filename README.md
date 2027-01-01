@@ -39,7 +39,7 @@ DB Studio Pro **2.6.0 (Public Beta)** is a **free, local-first, open-source visu
 | **Versioned `.dbsp` v2.0 & Schema Evolution** | Open JSON format with `formatVersion`, SHA-256 checksum, format upgrade with backup, ID-based semantic diff (`ALTER TABLE RENAME`), destructive-change guard, and SQL migration/rollback planning for SQLite, PostgreSQL, MySQL/MariaDB, and MSSQL. |
 | **AI Context Generator & MCP Server** | `--ai-context` generates `AGENTS.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_CONTRACT.json`, `openapi.json` (3.1.0), `GENERATED_FILES.json` & `.dbstudio/*.json`. Zero-dependency MCP stdio server (`scripts/dbstudio-mcp-server.mjs`) for Antigravity, Codex & Claude. |
 | **CLI Quality Gate** | Combines 14 structural indicators with one criterion for frontend build and startup evidence. Missing frontend entry files or package declarations trigger `FAIL`; frontend build and startup are separately marked `not_run`. |
-| **Native Rust Core & 18 UI Languages** | Local Rust SQLite/CSV/Excel processing (sample local release-build benchmark on 1M synthetic rows: seed `627 ms`, `GROUP BY` `100 ms`, CSV stream `255 ms`) and 18 UI languages with lazy chunk loading. |
+| **Native Rust Core & 18 UI Languages** | Local Rust SQLite/CSV/Excel processing (single local Windows x64 release run via `dbstudio-cli benchmark-suite 1000000`, 2026-12-30, synthetic dataset: seed `627 ms`, `GROUP BY` `100 ms`, CSV stream `255 ms` — not a cross-machine SLA) and 18 UI languages with lazy chunk loading. |
 
 ---
 

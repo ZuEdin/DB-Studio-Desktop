@@ -39,7 +39,7 @@ DB Studio Pro **2.6.0 (Public Beta)** ist ein **kostenloses, lokal laufendes Ope
 | **Versioniertes `.dbsp` v2.0 & Schema-Evolution** | Offenes JSON-Format mit `formatVersion`, SHA-256-Prüfsumme, Format-Upgrade mit Backup, ID-basiertem semantischem Diff (`ALTER TABLE RENAME`), Destructive-Guard sowie SQL-Migrations-/Rollback-Planung für SQLite, PostgreSQL, MySQL/MariaDB und MSSQL. |
 | **KI-Kontextgenerator & MCP-Server** | Option `--ai-context` erzeugt `AGENTS.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_CONTRACT.json`, `openapi.json` (3.1.0), `GENERATED_FILES.json` & `.dbstudio/*.json`. Zero-Dependency MCP-Server (`scripts/dbstudio-mcp-server.mjs`) für Antigravity, Codex & Claude. |
 | **CLI Quality Gate** | Umfasst 14 Strukturmerkmale und ein Kriterium für den Nachweis von Frontend-Build und -Start. Fehlende Frontend-Startdateien oder Paketdeklarationen führen zu `FAIL`; Build und Start werden separat als `not_run` ausgewiesen. |
-| **Nativer Rust-Kern & 18 UI-Sprachen** | Lokale Rust-SQLite-/CSV-/Excel-Verarbeitung (lokaler Beispiel-Benchmark im Release-Build auf 1 Mio. synthetischen Zeilen: Seed `627 ms`, `GROUP BY` `100 ms`, CSV-Stream `255 ms`) und 18 UI-Sprachen mit Lazy-Chunk-Loading. |
+| **Nativer Rust-Kern & 18 UI-Sprachen** | Lokale Rust-SQLite-/CSV-/Excel-Verarbeitung (einzelner lokaler Windows-x64-Release-Lauf via `dbstudio-cli benchmark-suite 1000000`, 30.12.2026, synthetischer Datensatz: Seed `627 ms`, `GROUP BY` `100 ms`, CSV-Stream `255 ms` — kein geräteübergreifendes SLA) und 18 UI-Sprachen mit Lazy-Chunk-Loading. |
 
 ---
 
