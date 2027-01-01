@@ -80,6 +80,8 @@ jobs:
         env:
           CLUB_EXPORT: ${{ runner.temp }}/club/standalone
       - run: npm run tauri -- build --no-bundle
+      - name: Smoke-test built desktop binary in fresh isolated profile (AUD-006)
+        run: node scripts/verify-desktop-binary.mjs src-tauri/target/release/app.exe --hold-ms 4000
       - name: Generate CycloneDX 1.6 SBOM bound to built desktop binary
         run: node scripts/generate-sbom.mjs --out sbom.cdx.json --artifact src-tauri/target/release/app.exe --platform windows-x64
       - name: Attest build provenance (SLSA)

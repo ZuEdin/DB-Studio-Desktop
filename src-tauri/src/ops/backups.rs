@@ -225,6 +225,126 @@ mod tests {
     }
   }
 
+  #[test]
+  fn physical_end_to_end_backup_and_restore_preserves_data_currency_and_original_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let backups_root = dir.path().join("backups");
+    let projects_root = dir.path().join("projects");
+    fs::create_dir_all(&projects_root).unwrap();
+
+    let orig_id = "proj_e2e_restore_01";
+    let original = json!({
+      "formatVersion": "2.0",
+      "id": orig_id,
+      "name": "FinanzDemo",
+      "isCloud": true,
+      "localFilePath": "C:/temp/original.dbsp",
+      "owner": "alice",
+      "lastModified": 1700000000000u64,
+      "data": {
+        "tables": [
+          {
+            "id": "t_kunden",
+            "name": "kunden",
+            "fields": [
+              {"id": "f_kid", "name": "id", "type": "INTEGER", "isPrimaryKey": true},
+              {"id": "f_kname", "name": "name", "type": "VARCHAR", "allowNull": false}
+            ],
+            "data": [
+              {"id": 1, "name": "Müller GmbH"},
+              {"id": 2, "name": "Österreich AG"}
+            ]
+          },
+          {
+            "id": "t_buchungen",
+            "name": "buchungen",
+            "fields": [
+              {"id": "f_bid", "name": "id", "type": "INTEGER", "isPrimaryKey": true},
+              {"id": "f_bkid", "name": "kunde_id", "type": "INTEGER", "allowNull": false},
+              {"id": "f_betrag", "name": "betrag_eur", "type": "CURRENCY", "precision": 18, "scale": 4}
+            ],
+            "data": [
+              {"id": 10, "kunde_id": 1, "betrag_eur": "149.9000"},
+              {"id": 11, "kunde_id": 1, "betrag_eur": "-0.0001"},
+              {"id": 12, "kunde_id": 2, "betrag_eur": "99999999999999.9999"}
+            ]
+          }
+        ],
+        "relationships": [
+          {
+            "id": "r_kb",
+            "fromTableId": "t_kunden",
+            "fromFieldId": "f_kid",
+            "toTableId": "t_buchungen",
+            "toFieldId": "f_bkid",
+            "type": "1:N"
+          }
+        ],
+        "forms": [{"id": "form_main", "name": "Buchungsformular", "sourceId": "t_buchungen"}],
+        "reports": [{"id": "rep_main", "name": "Saldenliste", "sourceId": "t_buchungen"}]
+      }
+    });
+
+    let orig_bytes = serde_json::to_vec_pretty(&original).unwrap();
+    let orig_path = projects_root.join(format!("{orig_id}.dbsp"));
+    fs::write(&orig_path, &orig_bytes).unwrap();
+    let orig_sha_before = format!("{:x}", Sha256::digest(&orig_bytes));
+
+    // 1. Create physical backup snapshot
+    let backup = create_snapshot(&backups_root, orig_id, &orig_bytes, 5).unwrap();
+    assert!(backup.success);
+    let backup_path = PathBuf::from(&backup.file_path);
+    assert!(backup_path.is_file(), "Backup file must physically exist");
+    let backup_bytes = fs::read(&backup_path).unwrap();
+    let backup_sha = format!("{:x}", Sha256::digest(&backup_bytes));
+    assert_eq!(backup_sha, orig_sha_before, "Backup file must match original bytes bit-for-bit");
+
+    // 2. Restore into projects directory as an isolated copy
+    let backup_file_name = backup_path.file_name().unwrap().to_string_lossy().into_owned();
+    let restored_name = restore_copy(&backups_root, &projects_root, orig_id, &backup_file_name, false).unwrap();
+    assert!(restored_name.starts_with("FinanzDemo (Wiederherstellung "));
+
+    // 3. Original project file must remain byte-for-bit unchanged
+    let orig_bytes_after = fs::read(&orig_path).unwrap();
+    let orig_sha_after = format!("{:x}", Sha256::digest(&orig_bytes_after));
+    assert_eq!(orig_sha_after, orig_sha_before, "Original project must never be mutated by restore");
+
+    // 4. Find restored project file and verify metadata delta + 100% content & FK fidelity
+    let restored_files: Vec<PathBuf> = fs::read_dir(&projects_root)
+      .unwrap()
+      .filter_map(|e| e.ok().map(|x| x.path()))
+      .filter(|p| p != &orig_path && p.extension().and_then(|s| s.to_str()) == Some("dbsp"))
+      .collect();
+    assert_eq!(restored_files.len(), 1, "Expected exactly one restored project file");
+
+    let restored: Value = serde_json::from_slice(&fs::read(&restored_files[0]).unwrap()).unwrap();
+    assert_ne!(restored["id"].as_str().unwrap(), orig_id, "Restore assigns a new isolated project ID");
+    assert_eq!(restored["name"].as_str().unwrap(), restored_name);
+    assert_eq!(restored["isCloud"], json!(false));
+    assert!(restored.get("localFilePath").is_none());
+    assert!(restored.get("owner").is_none());
+
+    // Exact content fidelity (tables, currency decimals, relationships, forms, reports)
+    assert_eq!(restored["data"], original["data"]);
+
+    // Verify internal FK integrity (every buchungen.kunde_id exists in kunden.id)
+    let kunden_ids: Vec<i64> = restored["data"]["tables"][0]["data"]
+      .as_array()
+      .unwrap()
+      .iter()
+      .map(|r| r["id"].as_i64().unwrap())
+      .collect();
+    for row in restored["data"]["tables"][1]["data"].as_array().unwrap() {
+      let fk = row["kunde_id"].as_i64().unwrap();
+      assert!(kunden_ids.contains(&fk), "Broken FK reference kunde_id={fk}");
+    }
+
+    println!(
+      "BACKUP_RESTORE_PROOF_OK orig_sha={orig_sha_before} backup_sha={backup_sha} restored_id={}",
+      restored["id"].as_str().unwrap()
+    );
+  }
+
   fn restored_club(club: &Value) -> Value {
     let dir = tempfile::tempdir().unwrap();
     let projects = tempfile::tempdir().unwrap();
