@@ -1,0 +1,142 @@
+{
+  "schema": "dbstudio-stride-threat-model/1.0",
+  "project": "DB Studio Pro Desktop",
+  "version": "2.6.0",
+  "updatedAt": "2027-01-02",
+  "trustBoundaries": [
+    {
+      "id": "TB-1",
+      "name": "WebView Frontend <-> Tauri Rust Core (IPC)",
+      "description": "Untrusted UI inputs or secondary windows invoking privileged native commands."
+    },
+    {
+      "id": "TB-2",
+      "name": "External Files (Excel/Access/.dbsp/Plugins) -> Local Storage",
+      "description": "Untrusted imported files, paths, symlinks, and external plugin bundles."
+    },
+    {
+      "id": "TB-3",
+      "name": "LAN / HTTP Clients -> Local LAN Server & Generated Backends",
+      "description": "Network requests targeting the team LAN server or exported REST APIs."
+    },
+    {
+      "id": "TB-4",
+      "name": "Local SQLite Engine -> Host Filesystem",
+      "description": "User-supplied SQL queries executed against local project SQLite databases."
+    }
+  ],
+  "threats": [
+    {
+      "id": "STRIDE-S-01",
+      "category": "Spoofing",
+      "boundary": "TB-3",
+      "description": "Forged X-User-Role headers or dummy JWT tokens bypassing auth in generated backends.",
+      "mitigation": "Constant-time HS256 JWT verification with JWT_SECRET >= 16 chars and exp check; header/dummy bypasses removed.",
+      "evidence": [
+        "frontend/utils/generators/makeTableBackend/jwtAuthSnippets.ts",
+        "frontend/tests/generatedAuthSecurity.test.ts",
+        "scripts/run-contract-tests.mjs"
+      ],
+      "status": "mitigated"
+    },
+    {
+      "id": "STRIDE-S-02",
+      "category": "Spoofing",
+      "boundary": "TB-3",
+      "description": "Unauthorized LAN clients accessing or overwriting projects on the team server.",
+      "mitigation": "Default loopback bind 127.0.0.1, per-session 256-bit OsRng pairing token, active project ID check (HTTP 403).",
+      "evidence": [
+        "src-tauri/src/network/lan_server/server.rs"
+      ],
+      "status": "mitigated"
+    },
+    {
+      "id": "STRIDE-T-01",
+      "category": "Tampering",
+      "boundary": "TB-2",
+      "description": "Unsigned or tampered third-party plugins executing native CLI commands.",
+      "mitigation": "Ed25519 signature verification against compiled trust anchor (plugin-trust.json empty by default) and explicit CLI allowlist.",
+      "evidence": [
+        "src-tauri/src/plugins.rs",
+        "src-tauri/src/plugin-trust.json"
+      ],
+      "status": "mitigated"
+    },
+    {
+      "id": "STRIDE-T-02",
+      "category": "Tampering",
+      "boundary": "TB-2",
+      "description": "Path traversal, symlink/junction escapes, or corrupt writes during export/backup.",
+      "mitigation": "Dialog-granted path checks in ipc_guard.rs, symlink/junction rejection in writer, atomic temp-file publish in backups.rs.",
+      "evidence": [
+        "src-tauri/src/ipc_guard.rs",
+        "src-tauri/src/codegen/writer/tests.rs",
+        "src-tauri/src/ops/backups.rs"
+      ],
+      "status": "mitigated"
+    },
+    {
+      "id": "STRIDE-R-01",
+      "category": "Repudiation",
+      "boundary": "TB-3",
+      "description": "Fake success responses (HTTP 201 / scheduler Ok) masking failed or unimplemented actions.",
+      "mitigation": "Fail-closed HTTP 501 in Express/Drizzle scaffold, real transactional SQL in action queries, strict webhook-only allowlist in scheduler.rs.",
+      "evidence": [
+        "frontend/utils/generators/nodeNestFastifyGenerator.ts",
+        "frontend/utils/generators/makeTableBackend/actionQueriesBackendGenerator.ts",
+        "src-tauri/src/ops/scheduler.rs"
+      ],
+      "status": "mitigated"
+    },
+    {
+      "id": "STRIDE-I-01",
+      "category": "Information Disclosure",
+      "boundary": "TB-4",
+      "description": "SQLite ATTACH or VACUUM INTO reading/writing arbitrary host files via IPC SQL.",
+      "mitigation": "rusqlite authorizer blocks secondary file access while preserving standard CRUD.",
+      "evidence": [
+        "src-tauri/src/db/sqlite/query.rs",
+        "src-tauri/src/db/sqlite/tests.rs"
+      ],
+      "status": "mitigated"
+    },
+    {
+      "id": "STRIDE-I-02",
+      "category": "Information Disclosure",
+      "boundary": "TB-2",
+      "description": "Weak local password hashes (1-round SHA-256 with timestamp salt).",
+      "mitigation": "Argon2id with OsRng salt and transparent legacy upgrade on verified login.",
+      "evidence": [
+        "src-tauri/src/network/auth_ad/crypto.rs",
+        "src-tauri/src/network/auth_ad/local_auth.rs"
+      ],
+      "status": "mitigated"
+    },
+    {
+      "id": "STRIDE-D-01",
+      "category": "Denial of Service",
+      "boundary": "TB-1",
+      "description": "Resource exhaustion on oversized imports or unbounded project files.",
+      "mitigation": "Bounded SQLite batching and streaming CSV/Excel exports; formal load limits remain part of T26.",
+      "evidence": [
+        "frontend/tests/sqlBatch.test.ts",
+        "src-tauri/src/db/streaming.rs"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "STRIDE-E-01",
+      "category": "Elevation of Privilege",
+      "boundary": "TB-1",
+      "description": "Auxiliary windows invoking privileged IPC commands or frontend eval executing arbitrary JS.",
+      "mitigation": "Window-scoped Tauri capabilities (default.json vs auxiliary.json), ipc_guard.rs, strict CSP without unsafe-eval, safeExpressionParser.ts.",
+      "evidence": [
+        "src-tauri/capabilities/default.json",
+        "src-tauri/capabilities/auxiliary.json",
+        "src-tauri/src/ipc_guard.rs",
+        "frontend/tests/cspSafeExpressions.test.ts"
+      ],
+      "status": "mitigated"
+    }
+  ]
+}

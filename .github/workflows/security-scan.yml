@@ -1,0 +1,101 @@
+name: Security & Mutation Gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      run_mutations:
+        description: 'Run cargo-mutants on critical Rust security modules'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  secret-and-sca-canary-scan:
+    name: Secret History (Gitleaks + Canary) & Trivy SCA/License
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+      - name: Planted Canary Gate for Gitleaks (must detect synthetic secret)
+        run: |
+          mkdir -p /tmp/gitleaks-canary
+          printf 'GITHUB_TOKEN=%s%s\n' 'ghp_' '1234567890abcdef1234567890abcdef1234' > /tmp/gitleaks-canary/canary.env
+          if gitleaks detect --no-git --source /tmp/gitleaks-canary --exit-code 1; then
+            echo "ERROR: Gitleaks failed to detect planted canary secret — scan invalid!"
+            exit 1
+          fi
+          rm -rf /tmp/gitleaks-canary
+          echo "Gitleaks canary gate PASSED."
+      - name: Scan full Git history with Gitleaks (SARIF)
+        run: gitleaks detect --source . --report-format sarif --report-path gitleaks.sarif --redact
+      - name: Run Trivy filesystem vulnerability, secret & license scan (SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,license
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-results.sarif
+      - name: Run local canary & security model validator
+        run: node scripts/security-canary-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-sarif-reports
+          path: |
+            gitleaks.sarif
+            trivy-results.sarif
+          retention-days: 14
+
+  codeql-typescript:
+    name: CodeQL SAST (JavaScript / TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@v3
+
+  rust-mutation-testing:
+    name: Rust Mutation Testing (cargo-mutants on critical modules)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_mutations == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux Tauri build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
+      - run: cargo install cargo-mutants --locked
+      - name: Run cargo-mutants on security & correctness core modules
+        run: |
+          cargo mutants --manifest-path src-tauri/Cargo.toml \
+            --file src-tauri/src/ipc_guard.rs \
+            --file src-tauri/src/plugins.rs \
+            --file src-tauri/src/ops/scheduler.rs \
+            --file src-tauri/src/network/auth_ad/crypto.rs \
+            --output mutants-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-mutation-report
+          path: mutants-out
+          retention-days: 14
