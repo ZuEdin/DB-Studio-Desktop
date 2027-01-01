@@ -41,7 +41,25 @@ fn now_ms() -> u64 {
     .unwrap_or(0)
 }
 
+pub fn validate_scheduled_job(job: &ScheduledJobDef) -> Result<(), String> {
+  match job.job_type.as_str() {
+    "webhook" => {
+      let target = job.target.trim();
+      if !(target.starts_with("http://") || target.starts_with("https://")) {
+        return Err(
+          "Ungültiges Webhook-Ziel: URL muss mit http:// oder https:// beginnen.".to_string(),
+        );
+      }
+      Ok(())
+    }
+    other => Err(format!(
+      "Nicht unterstützter Scheduler-Auftragstyp '{other}'. Unterstützt wird ausschließlich 'webhook'."
+    )),
+  }
+}
+
 async fn execute_job_once(job: &ScheduledJobDef) -> Result<String, String> {
+  validate_scheduled_job(job)?;
   match job.job_type.as_str() {
     "webhook" => {
       let client = reqwest::Client::builder()
@@ -62,7 +80,9 @@ async fn execute_job_once(job: &ScheduledJobDef) -> Result<String, String> {
       }
       Ok(format!("Webhook OK (HTTP {status})"))
     }
-    _ => Ok(format!("Job '{}' ausgeführt ({})", job.name, job.target)),
+    other => Err(format!(
+      "Nicht unterstützter Scheduler-Auftragstyp '{other}'. Unterstützt wird ausschließlich 'webhook'."
+    )),
   }
 }
 
@@ -72,6 +92,7 @@ pub fn register_scheduled_job(
   state: State<'_, SchedulerState>,
   job: ScheduledJobDef,
 ) -> Result<Vec<ScheduledJobDef>, String> {
+  validate_scheduled_job(&job)?;
   let job_id = job.id.clone();
   {
     let mut jobs = state.jobs.lock().map_err(|_| "Lock-Fehler".to_string())?;
@@ -201,4 +222,70 @@ pub async fn run_scheduled_job_now(
   };
   let _ = app.emit("scheduler-job-executed", ev.clone());
   Ok(ev)
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+  use tokio::io::{AsyncReadExt, AsyncWriteExt};
+  use tokio::net::TcpListener;
+
+  fn sample_job(job_type: &str, target: &str) -> ScheduledJobDef {
+    ScheduledJobDef {
+      id: "job_test".to_string(),
+      name: "Test Job".to_string(),
+      interval_secs: 60,
+      job_type: job_type.to_string(),
+      target: target.to_string(),
+      payload: Some("{\"ping\":true}".to_string()),
+      enabled: true,
+      last_run_ms: None,
+      last_status: None,
+    }
+  }
+
+  #[tokio::test]
+  async fn rejects_unsupported_job_types_on_validation_and_execution() {
+    for bad_type in ["backup_project", "command", "", "shell"] {
+      let job = sample_job(bad_type, "C:/tmp/nonexistent-backup.dbsp");
+      assert!(
+        validate_scheduled_job(&job).is_err(),
+        "validate_scheduled_job must reject {bad_type:?}"
+      );
+      assert!(
+        execute_job_once(&job).await.is_err(),
+        "execute_job_once must reject {bad_type:?}"
+      );
+    }
+    let bad_url = sample_job("webhook", "file:///etc/passwd");
+    assert!(validate_scheduled_job(&bad_url).is_err());
+    assert!(execute_job_once(&bad_url).await.is_err());
+  }
+
+  #[tokio::test]
+  async fn webhook_executes_against_local_http_server_and_reports_http_errors() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind local listener");
+    let addr = listener.local_addr().expect("local addr");
+
+    let server = tokio::spawn(async move {
+      for status_line in ["HTTP/1.1 200 OK", "HTTP/1.1 500 Internal Server Error"] {
+        let (mut socket, _) = listener.accept().await.expect("accept");
+        let mut buf = [0u8; 1024];
+        let _ = socket.read(&mut buf).await;
+        let resp = format!("{status_line}\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK");
+        let _ = socket.write_all(resp.as_bytes()).await;
+      }
+    });
+
+    let job = sample_job("webhook", &format!("http://{addr}/hook"));
+    assert!(validate_scheduled_job(&job).is_ok());
+
+    let ok_res = execute_job_once(&job).await;
+    assert!(ok_res.is_ok(), "expected 200 webhook to succeed: {ok_res:?}");
+
+    let err_res = execute_job_once(&job).await;
+    assert!(err_res.is_err(), "expected 500 webhook to fail: {err_res:?}");
+
+    server.await.expect("server task");
+  }
 }

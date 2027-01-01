@@ -551,7 +551,7 @@ export interface ScheduledJobDef {
   id: string;
   name: string;
   intervalSecs: number;
-  jobType: 'backup_project' | 'webhook' | 'command' | string;
+  jobType: 'webhook';
   target: string;
   payload?: string | null;
   enabled: boolean;

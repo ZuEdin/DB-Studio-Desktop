@@ -73,7 +73,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
       break;
     case 'NODE_NEST':
       generatedFiles = generateNodeBackendProject(tables, relationships, {
-        framework: 'FASTIFY',
+        framework: 'EXPRESS',
         orm: 'DRIZZLE',
         useZod: true,
         useSwagger: true,
@@ -199,7 +199,7 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
         <div className="bg-slate-100 border-b border-slate-300 p-2 flex gap-1 overflow-x-auto text-xs shrink-0">
           {[
             { id: 'DOTNET_10', label: 'C# .NET 10 EF Core', icon: Cpu },
-            { id: 'NODE_NEST', label: 'Node.js Fastify / Drizzle', icon: Server },
+            { id: 'NODE_NEST', label: 'Node.js Express / Drizzle (Vorlage · 501)', icon: Server },
             { id: 'PHP_LARAVEL', label: 'PHP 8.4 Laravel', icon: FileCode },
             { id: 'FILAMENT_V3', label: 'Filament v3 Admin Panel', icon: Layers },
             { id: 'NEXTJS_REFINE', label: 'Next.js 15 & Refine Admin', icon: Globe },
@@ -234,6 +234,16 @@ export const FullStackCodeGenModal: React.FC<FullStackCodeGenModalProps> = ({
               </button>
             );
           })}
+        </div>
+
+        {/* Experimental / Template Banner */}
+        <div className="bg-amber-50 border-b border-amber-200 px-5 py-2 text-xs text-amber-900 flex items-center justify-between gap-2 shrink-0">
+          <span>
+            <strong>Experimental / Vorlage:</strong>{' '}
+            {activeStack === 'NODE_NEST'
+              ? 'Express + Drizzle Schema-Vorlage — CRUD-Endpunkte sind bewusst mit HTTP 501 gesperrt, bis eine Datenbankanbindung implementiert wird (kein produktiver CRUD-Stack).'
+              : 'Code-Vorlagen zum Prototyping und Weiterentwickeln. Vor einem Produktiveinsatz im Zielprojekt prüfen und testen.'}
+          </span>
         </div>
 
         {['REACT_19', 'ANGULAR_19', 'VUE_35', 'SVELTE_5'].includes(activeStack) && (
