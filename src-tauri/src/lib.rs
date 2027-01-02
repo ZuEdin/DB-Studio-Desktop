@@ -130,6 +130,8 @@ pub fn run() {
       runtimes::cache::update_shared_runtime,
       runtimes::cache::link_project_to_shared_runtime,
       runtimes::cache::clean_shared_runtime,
+      runtimes::toolchains::check_system_toolchains,
+      runtimes::toolchains::install_system_toolchain,
       runtimes::deployer::deploy_and_run_local_project,
       runtimes::deployer::restart_local_runner,
       runtimes::deployer::open_runner_window,

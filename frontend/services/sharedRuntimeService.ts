@@ -102,3 +102,30 @@ export async function inspectDeployDirState(targetDir: string): Promise<DeployDi
   }
   return invokeIpc<DeployDirInspection>('inspect_deploy_dir_state', { targetDir });
 }
+
+export interface SystemToolchainStatus {
+  id: string;
+  label: string;
+  requiredFor: string;
+  installed: boolean;
+  version?: string | null;
+  wingetAvailable: boolean;
+  installCommand: string;
+  downloadUrl: string;
+}
+
+export interface ToolchainInstallResult {
+  success: boolean;
+  toolId: string;
+  message: string;
+  restartRecommended: boolean;
+}
+
+export async function checkSystemToolchains(): Promise<SystemToolchainStatus[]> {
+  if (!isTauriRuntime()) return [];
+  return invokeIpc<SystemToolchainStatus[]>('check_system_toolchains');
+}
+
+export async function installSystemToolchain(toolId: string): Promise<ToolchainInstallResult> {
+  return invokeIpc<ToolchainInstallResult>('install_system_toolchain', { toolId });
+}

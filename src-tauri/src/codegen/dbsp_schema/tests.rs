@@ -58,3 +58,28 @@ fn detects_corrupted_checksum_on_validation() {
   assert!(!report.valid);
   assert_eq!(report.checksum_status, "mismatch");
 }
+
+#[test]
+fn t18_property_dbsp_parser_never_panics_on_malformed_or_fuzzed_inputs() {
+  let mut state: u64 = 0x2027_0102_u64;
+  let mut next_u64 = || -> u64 {
+    state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+    state
+  };
+
+  let fragments = [
+    "{", "}", "[", "]", "\"id\":", "\"tables\":", "null", "true", "12345",
+    "\"name\":\"Ümlaut\"", ",\"fields\":[]", "\\u0000", "999999999999999999999",
+  ];
+
+  for _ in 0..200 {
+    let mut payload = String::new();
+    let count = (next_u64() % 12) + 1;
+    for _ in 0..count {
+      payload.push_str(fragments[(next_u64() as usize) % fragments.len()]);
+    }
+    if let Ok(parsed) = parse_dbsp_str(&payload) {
+      let _ = validate_dbsp_project(&parsed);
+    }
+  }
+}

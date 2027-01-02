@@ -103,7 +103,30 @@ pub(super) fn save_in_dir(dir: &Path, project: &Value) -> Result<(), String> {
   let previous = locate_project(dir, id)?;
   let target_path = resolve_named_project_file(dir, id, name)?;
 
-  let serialized = serde_json::to_string_pretty(project)
+  // Optimistic locking (T22): if caller supplies _expectedLastModified, reject stale overwrites
+  if let Some(expected_lm) = project.get("_expectedLastModified").and_then(|v| v.as_i64()) {
+    if let Some(existing_path) = previous.as_ref() {
+      if let Ok(existing_raw) = fs::read_to_string(existing_path) {
+        if let Ok(existing_val) = serde_json::from_str::<Value>(&existing_raw) {
+          if let Some(disk_lm) = existing_val.get("lastModified").and_then(|v| v.as_i64()) {
+            if disk_lm != expected_lm {
+              return Err(format!(
+                "CONFLICT: Projekt '{}' wurde zwischenzeitlich extern geändert (erwartet {}, auf Platte {}). Speichern abgebrochen, um Datenverlust zu verhindern.",
+                name, expected_lm, disk_lm
+              ));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  let mut clean_project = project.clone();
+  if let Some(obj) = clean_project.as_object_mut() {
+    obj.remove("_expectedLastModified");
+  }
+
+  let serialized = serde_json::to_string_pretty(&clean_project)
     .map_err(|e| format!("Fehler beim Serialisieren des Projekts: {e}"))?;
 
   write_atomic(&target_path, &serialized)?;

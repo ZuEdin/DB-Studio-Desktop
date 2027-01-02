@@ -230,3 +230,66 @@ fn t22_concurrent_readers_and_writers_never_observe_partial_json() {
     r.join().unwrap();
   }
 }
+
+#[test]
+fn t22_optimistic_locking_blocks_stale_overwrite_and_preserves_newer_save() {
+  let tmp = tempfile::tempdir().unwrap();
+  let dir = tmp.path();
+
+  // Initial shared project state loaded by both Instance A and Instance B
+  let seed = json!({
+    "id": "conflict-proj",
+    "name": "SharedApp",
+    "lastModified": 1000,
+    "data": {
+      "tables": [{"id": "t1", "name": "Orders", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": 1, "note": "initial"}]}]
+    }
+  });
+  save_in_dir(dir, &seed).unwrap();
+
+  // Instance A modifies and saves with expectedLastModified = 1000 -> succeeds
+  let save_a = json!({
+    "id": "conflict-proj",
+    "name": "SharedApp",
+    "lastModified": 2000,
+    "_expectedLastModified": 1000,
+    "data": {
+      "tables": [{"id": "t1", "name": "Orders", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": 1, "note": "from_A"}]}]
+    }
+  });
+  save_in_dir(dir, &save_a).unwrap();
+
+  // Instance B still holds stale expectedLastModified = 1000 -> must be rejected with CONFLICT
+  let save_b_stale = json!({
+    "id": "conflict-proj",
+    "name": "SharedApp",
+    "lastModified": 2001,
+    "_expectedLastModified": 1000,
+    "data": {
+      "tables": [{"id": "t1", "name": "Orders", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": 1, "note": "stale_from_B"}]}]
+    }
+  });
+  let err = save_in_dir(dir, &save_b_stale).unwrap_err();
+  assert!(err.starts_with("CONFLICT:"), "Expected CONFLICT error, got: {err}");
+
+  // Verify A's saved state is 100% intact and _expectedLastModified was not persisted
+  let disk_val: Value = serde_json::from_str(&fs::read_to_string(dir.join("SharedApp.dbsp")).unwrap()).unwrap();
+  assert_eq!(disk_val["lastModified"], 2000);
+  assert_eq!(disk_val["data"]["tables"][0]["data"][0]["note"], "from_A");
+  assert!(disk_val.get("_expectedLastModified").is_none());
+
+  // After reloading latest state (expectedLastModified = 2000), B can save cleanly
+  let save_b_fresh = json!({
+    "id": "conflict-proj",
+    "name": "SharedApp",
+    "lastModified": 3000,
+    "_expectedLastModified": 2000,
+    "data": {
+      "tables": [{"id": "t1", "name": "Orders", "fields": [{"name": "id", "type": "INTEGER"}], "data": [{"id": 1, "note": "merged_B"}]}]
+    }
+  });
+  save_in_dir(dir, &save_b_fresh).unwrap();
+  let after_val: Value = serde_json::from_str(&fs::read_to_string(dir.join("SharedApp.dbsp")).unwrap()).unwrap();
+  assert_eq!(after_val["lastModified"], 3000);
+  assert_eq!(after_val["data"]["tables"][0]["data"][0]["note"], "merged_B");
+}

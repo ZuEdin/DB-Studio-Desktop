@@ -63,3 +63,51 @@ pub fn projection(name: &str, scale: u32) -> String {
   let factor = 10_i64.pow(scale);
   format!("CASE WHEN {name} IS NOT NULL THEN printf('%s%d.%0{scale}d', CASE WHEN {name} < 0 THEN '-' ELSE '' END, abs({name} / {factor}), abs({name} % {factor})) END AS {name}")
 }
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn t18_property_money_units_roundtrip_and_no_implicit_rounding() {
+    let mut state: u64 = 0x2027_0102_u64;
+    let mut next_u64 = || -> u64 {
+      state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+      state
+    };
+
+    for _ in 0..400 {
+      let scale = (next_u64() % 7) as u32; // scales 0..=6
+      let factor = 10_i64.pow(scale);
+      let neg = (next_u64() & 1) == 1;
+      let whole = (next_u64() % 9_999_999_999) as i64;
+      let frac = if scale == 0 { 0 } else { (next_u64() % (factor as u64)) as i64 };
+      let expected = whole.checked_mul(factor).and_then(|v| v.checked_add(frac)).unwrap();
+      let signed = if neg { -expected } else { expected };
+
+      let raw = if scale == 0 {
+        format!("{}{whole}", if neg { "-" } else { "" })
+      } else {
+        format!("{}{whole}.{frac:0width$}", if neg { "-" } else { "" }, width = scale as usize)
+      };
+
+      assert_eq!(units(&raw, scale), Some(signed), "raw={raw} scale={scale}");
+
+      // Adding one extra non-zero fractional digit must NEVER silently round
+      let too_precise = if scale == 0 {
+        format!("{raw}.1")
+      } else {
+        format!("{raw}1")
+      };
+      assert_eq!(units(&too_precise, scale), None, "must reject extra precision: {too_precise} scale={scale}");
+
+      // SQL projection must be generated cleanly for every scale
+      let proj = projection("\"amount\"", scale);
+      assert!(proj.contains("AS \"amount\""));
+    }
+
+    // Overflow beyond i64 must return None
+    assert_eq!(units("99999999999999999999.0000", 4), None);
+    assert_eq!(units("-99999999999999999999.0000", 4), None);
+  }
+}

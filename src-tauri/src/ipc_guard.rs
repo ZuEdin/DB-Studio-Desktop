@@ -209,4 +209,38 @@ mod tests {
     std::os::unix::fs::symlink(dir.path(), dir.path().join("link")).unwrap();
     assert!(check_local_path(&dir.path().join("link/demo.txt")).is_err());
   }
+
+  #[test]
+  fn t18_property_ipc_guard_rejects_fuzzed_paths_and_secondary_privileged_commands() {
+    let mut state: u64 = 0x2027_0102_u64;
+    let mut next_u64 = || -> u64 {
+      state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+      state
+    };
+
+    let bad_segments = ["..", "CON", "PRN", "AUX", "NUL", "COM1", "LPT9", "bad:stream", "trail.", "trail "];
+    for i in 0..250 {
+      let seg = bad_segments[(next_u64() as usize) % bad_segments.len()];
+      let candidate = if i % 4 == 0 {
+        format!(r"\\host{i}\share\{seg}.db")
+      } else if i % 4 == 1 {
+        format!("relative/{seg}/file_{i}.sql")
+      } else {
+        format!(r"C:\tmp_{i}\{seg}")
+      };
+      assert!(check_local_path(Path::new(&candidate)).is_err(), "must reject: {candidate}");
+    }
+
+    let privileged = ["save_local_project", "sqlite_execute_query", "write_text_file", "run_plugin_command"];
+    for i in 0..150 {
+      let label = match i % 3 {
+        0 => format!("detached-{i}"),
+        1 => format!("runner-js-console-{i}"),
+        _ => format!("popup_{i}"),
+      };
+      for cmd in privileged {
+        assert!(!window_allowed(&label, cmd), "window={label} must not execute {cmd}");
+      }
+    }
+  }
 }

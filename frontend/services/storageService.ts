@@ -8,7 +8,15 @@ const DB_NAME = 'DBStudioProDB';
 const STORE_METADATA = 'projects_meta';
 const STORE_PAYLOAD = 'projects_data';
 const STORE_LEGACY = 'projects';
-const DB_VERSION = 3; 
+const DB_VERSION = 3;
+
+// Tracks the last persisted lastModified timestamp per project ID for optimistic locking (T22).
+const knownProjectLastModified = new Map<string, number>();
+
+export const resetKnownProjectVersion = (projectId?: string) => {
+  if (projectId) knownProjectLastModified.delete(projectId);
+  else knownProjectLastModified.clear();
+};
 
 // Helper to get remote URL (routed to server.ts /api/*)
 const getRemoteUrl = (path: string) => {
@@ -89,7 +97,14 @@ export const saveProjectToStorage = async (project: Project): Promise<void> => {
   }
 
   if (isTauriRuntime()) {
-    await invokeIpc<void>('save_local_project', { project });
+    const expected = knownProjectLastModified.get(project.id);
+    const payload = expected !== undefined
+      ? { ...project, _expectedLastModified: expected }
+      : project;
+    await invokeIpc<void>('save_local_project', { project: payload });
+    if (typeof project.lastModified === 'number') {
+      knownProjectLastModified.set(project.id, project.lastModified);
+    }
     return;
   }
 
@@ -190,6 +205,9 @@ export const getProjectById = async (id: string): Promise<Project | undefined> =
 
   if (isTauriRuntime()) {
     const project = await invokeIpc<Project | null>('get_local_project', { id });
+    if (project && typeof project.lastModified === 'number') {
+      knownProjectLastModified.set(project.id, project.lastModified);
+    }
     return project ?? undefined;
   }
 
