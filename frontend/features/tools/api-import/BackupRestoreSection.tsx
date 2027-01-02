@@ -88,7 +88,15 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({ show
           </div>
 
           <button 
-            onClick={() => { store.saveProject().then(() => ui.addToast("Daten erfolgreich in IndexedDB gespeichert!", "success")); }}
+            onClick={() => {
+              void store
+                .saveProject()
+                .then(() => ui.addToast("Projekt erfolgreich gespeichert!", "success"))
+                .catch((err: unknown) => {
+                  const msg = err instanceof Error ? err.message : String(err);
+                  ui.addToast(`Speichern fehlgeschlagen: ${msg}`, "error");
+                });
+            }}
             className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl text-sm flex items-center gap-2 shadow-md transition-colors shrink-0 cursor-pointer"
           >
             <Save size={18}/> {t('toolButtons.saveInDatabase')}

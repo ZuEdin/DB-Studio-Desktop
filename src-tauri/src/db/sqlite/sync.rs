@@ -86,18 +86,19 @@ fn map_to_sqlite_col_type(t: &str) -> &'static str {
     "INT"
   } else if upper == "ANY" {
     "ANY"
-  } else if upper == "NUMERIC" {
-    "NUMERIC"
   } else if upper.ends_with("BLOB") || upper.ends_with("BINARY") || upper == "IMAGE" {
     "BLOB"
   } else if upper.contains("INT") || upper.contains("BOOL") {
     "INTEGER"
-  } else if upper.contains("REAL")
-    || upper.contains("FLOAT")
-    || upper.contains("DOUBLE")
-    || upper.contains("DEC")
+  } else if upper.contains("DEC")
     || upper.contains("CURR")
+    || upper.contains("MONEY")
+    || upper == "NUMERIC"
   {
+    // Store fixed-point / currency / decimal values as TEXT in SQLite desktop sync
+    // to prevent silent IEEE-754 REAL rounding of large amounts or fractional cents.
+    "TEXT"
+  } else if upper.contains("REAL") || upper.contains("FLOAT") || upper.contains("DOUBLE") {
     "REAL"
   } else {
     "TEXT"

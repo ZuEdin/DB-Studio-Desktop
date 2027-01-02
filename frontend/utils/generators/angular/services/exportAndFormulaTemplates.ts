@@ -149,7 +149,19 @@ export class ExportService {
     }
   }
 
+  private escapeHtml(value: any): string {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   openPrintIframeOrWindow(title: string, data: any[], columns: string[], filename: string) {
+    const safeTitle = this.escapeHtml(title);
+    const thead = columns.map(c => \`<th>\${this.escapeHtml(c)}</th>\`).join('');
+    const tbody = data.map(r => \`<tr>\${columns.map(c => \`<td>\${this.escapeHtml(r[c])}</td>\`).join('')}</tr>\`).join('');
     let printWindow = window.open('', '_blank');
     if (!printWindow) {
       const iframe = document.createElement('iframe');
@@ -162,7 +174,7 @@ export class ExportService {
       document.body.appendChild(iframe);
       const doc = iframe.contentWindow?.document;
       if (doc) {
-        doc.write(\`<html><head><title>\${title}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${title}</h1><table><thead><tr>\${columns.map(c => \`<th>\${c}</th>\`).join('')}</tr></thead><tbody>\${data.map(r => \`<tr>\${columns.map(c => \`<td>\${r[c] ?? ''}</td>\`).join('')}</tr>\`).join('')}</tbody></table></body></html>\`);
+        doc.write(\`<html><head><title>\${safeTitle}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${safeTitle}</h1><table><thead><tr>\${thead}</tr></thead><tbody>\${tbody}</tbody></table></body></html>\`);
         doc.close();
         setTimeout(() => {
           iframe.contentWindow?.focus();
@@ -172,7 +184,7 @@ export class ExportService {
       }
       return;
     }
-    printWindow.document.write(\`<html><head><title>\${title}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${title}</h1><button onclick="window.print()">Drucken / Als PDF Speichern</button><table><thead><tr>\${columns.map(c => \`<th>\${c}</th>\`).join('')}</tr></thead><tbody>\${data.map(r => \`<tr>\${columns.map(c => \`<td>\${r[c] ?? ''}</td>\`).join('')}</tr>\`).join('')}</tbody></table></body></html>\`);
+    printWindow.document.write(\`<html><head><title>\${safeTitle}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${safeTitle}</h1><button onclick="window.print()">Drucken / Als PDF Speichern</button><table><thead><tr>\${thead}</tr></thead><tbody>\${tbody}</tbody></table></body></html>\`);
     printWindow.document.close();
     setTimeout(() => {
       try { printWindow.print(); } catch(e) {}
@@ -271,14 +283,61 @@ export function evaluateFormFormula(formula: string, record: Record<string, any>
       return String(Math.abs(Number(num || 0)));
     });
 
-    const safeExpr = expr.replace(/[^0-9.\\-/*+()% ]/g, '');
+    const safeExpr = expr.replace(/[^0-9.\\-/*+()% ]/g, '').trim();
     if (!safeExpr) return '';
-    const fn = new Function('"use strict"; return (' + safeExpr + ');');
-    const res = fn();
-    return typeof res === 'number' && !isNaN(res) ? (Number.isInteger(res) ? res : Number(res.toFixed(2))) : res ?? '';
+    const res = evalSafeArithmetic(safeExpr);
+    return typeof res === 'number' && !isNaN(res) ? (Number.isInteger(res) ? res : Number(res.toFixed(2))) : '';
   } catch {
     return '';
   }
+}
+
+function evalSafeArithmetic(input: string): number {
+  let pos = 0;
+  const skipWs = () => { while (pos < input.length && input[pos] === ' ') pos++; };
+  const parseExpr = (): number => {
+    let left = parseTerm();
+    while (true) {
+      skipWs();
+      const op = input[pos];
+      if (op === '+' || op === '-') {
+        pos++;
+        const right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      } else break;
+    }
+    return left;
+  };
+  const parseTerm = (): number => {
+    let left = parseFactor();
+    while (true) {
+      skipWs();
+      const op = input[pos];
+      if (op === '*' || op === '/' || op === '%') {
+        pos++;
+        const right = parseFactor();
+        left = op === '*' ? left * right : op === '/' ? left / right : left % right;
+      } else break;
+    }
+    return left;
+  };
+  const parseFactor = (): number => {
+    skipWs();
+    if (input[pos] === '+') { pos++; return parseFactor(); }
+    if (input[pos] === '-') { pos++; return -parseFactor(); }
+    if (input[pos] === '(') {
+      pos++;
+      const val = parseExpr();
+      skipWs();
+      if (input[pos] === ')') pos++;
+      return val;
+    }
+    const start = pos;
+    while (pos < input.length && /[0-9.]/.test(input[pos])) pos++;
+    if (pos === start) return NaN;
+    return Number(input.slice(start, pos));
+  };
+  return parseExpr();
 }
 `;
 

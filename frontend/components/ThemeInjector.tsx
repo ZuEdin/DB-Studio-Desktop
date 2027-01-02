@@ -23,7 +23,7 @@ export const ThemeInjector: React.FC = () => {
                 styleTag.id = styleId;
                 document.head.appendChild(styleTag);
             }
-            styleTag.innerHTML = wl.customCss;
+            styleTag.textContent = wl.customCss;
         } else {
             if (styleTag) {
                 styleTag.remove();

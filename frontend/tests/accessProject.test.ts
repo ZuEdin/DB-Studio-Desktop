@@ -9,7 +9,7 @@ import { saveAccessProject } from '../features/access-migration/services/accessP
 import type { Project } from '../types';
 
 vi.mock('../services/backupBeforeChange', () => ({ backupBeforeChange: vi.fn() }));
-vi.mock('../services/storageService', () => ({ getProjectById: vi.fn(), saveProjectToStorage: vi.fn() }));
+vi.mock('../services/storageService', () => ({ getProjectById: vi.fn(), saveProjectToStorage: vi.fn(), rememberProjectVersion: vi.fn() }));
 vi.mock('../services/sqlEngine', () => ({ syncTablesToSql: vi.fn() }));
 
 const batch = () => ({

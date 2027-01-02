@@ -7,7 +7,7 @@ import { isTauriRuntime } from '../services/tauriIpc';
 import { sqliteSyncProjectTables } from '../services/nativeDbService';
 import { executeSelectQuery as executeJsQuery, prepareSafeRawSql } from '../features/queries/utils/queryExecution';
 import { generateSqlSelect } from '../utils/sqlHelper';
-import { saveProjectToStorage } from '../services/storageService';
+import { saveProjectToStorage, rememberProjectVersion } from '../services/storageService';
 import { sanitizeProjectName, getUniqueName } from '../utils/nameUtils';
 import { normalizeIdentifierForCleanCode } from '../utils/cleanCodeNaming';
 import { DEFAULT_CLEAN_CODE_CONFIG, useConfigStore } from './useConfigStore';
@@ -350,6 +350,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
             console.warn("Attempted to load project without full data. Skipping.");
             return;
         }
+        rememberProjectVersion(project.id, project.lastModified);
         try {
             localStorage.setItem('lastProjectId', project.id);
         } catch (e) {

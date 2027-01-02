@@ -13,6 +13,12 @@ const DB_VERSION = 3;
 // Tracks the last persisted lastModified timestamp per project ID for optimistic locking (T22).
 const knownProjectLastModified = new Map<string, number>();
 
+export const rememberProjectVersion = (projectId: string, lastModified?: number) => {
+  if (projectId && typeof lastModified === 'number' && Number.isFinite(lastModified)) {
+    knownProjectLastModified.set(projectId, lastModified);
+  }
+};
+
 export const resetKnownProjectVersion = (projectId?: string) => {
   if (projectId) knownProjectLastModified.delete(projectId);
   else knownProjectLastModified.clear();

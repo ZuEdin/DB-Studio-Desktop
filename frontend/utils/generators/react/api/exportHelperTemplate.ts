@@ -133,7 +133,19 @@ export function exportDataToFile(options: ExportDataOptions) {
   }
 }
 
+function escapeHtml(value: any): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function openPrintIframeOrWindow(title: string, data: any[], columns: string[]) {
+  const safeTitle = escapeHtml(title);
+  const thead = columns.map(c => \`<th>\${escapeHtml(c)}</th>\`).join('');
+  const tbody = data.map(r => \`<tr>\${columns.map(c => \`<td>\${escapeHtml(r[c])}</td>\`).join('')}</tr>\`).join('');
   let printWindow = window.open('', '_blank');
   if (!printWindow) {
     const iframe = document.createElement('iframe');
@@ -146,7 +158,7 @@ function openPrintIframeOrWindow(title: string, data: any[], columns: string[]) 
     document.body.appendChild(iframe);
     const doc = iframe.contentWindow?.document;
     if (doc) {
-      doc.write(\`<html><head><title>\${title}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${title}</h1><table><thead><tr>\${columns.map(c => \`<th>\${c}</th>\`).join('')}</tr></thead><tbody>\${data.map(r => \`<tr>\${columns.map(c => \`<td>\${r[c] ?? ''}</td>\`).join('')}</tr>\`).join('')}</tbody></table></body></html>\`);
+      doc.write(\`<html><head><title>\${safeTitle}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${safeTitle}</h1><table><thead><tr>\${thead}</tr></thead><tbody>\${tbody}</tbody></table></body></html>\`);
       doc.close();
       setTimeout(() => {
         iframe.contentWindow?.focus();
@@ -156,7 +168,7 @@ function openPrintIframeOrWindow(title: string, data: any[], columns: string[]) 
     }
     return;
   }
-  printWindow.document.write(\`<html><head><title>\${title}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${title}</h1><button onclick="window.print()">Drucken / Als PDF Speichern</button><table><thead><tr>\${columns.map(c => \`<th>\${c}</th>\`).join('')}</tr></thead><tbody>\${data.map(r => \`<tr>\${columns.map(c => \`<td>\${r[c] ?? ''}</td>\`).join('')}</tr>\`).join('')}</tbody></table></body></html>\`);
+  printWindow.document.write(\`<html><head><title>\${safeTitle}</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}</style></head><body><h1>\${safeTitle}</h1><button onclick="window.print()">Drucken / Als PDF Speichern</button><table><thead><tr>\${thead}</tr></thead><tbody>\${tbody}</tbody></table></body></html>\`);
   printWindow.document.close();
   setTimeout(() => {
     try { printWindow.print(); } catch(e) {}

@@ -2,9 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   saveProjectToStorage,
   getProjectById,
+  rememberProjectVersion,
   resetKnownProjectVersion,
 } from '../services/storageService';
 import * as tauriIpc from '../services/tauriIpc';
+import { buildReactExportHelperTemplate } from '../utils/generators/react/api/exportHelperTemplate';
+import {
+  buildAngularExportServiceTemplate,
+  buildAngularFormulaEvaluatorTemplate,
+} from '../utils/generators/angular/services/exportAndFormulaTemplates';
 
 describe('Q1 & T22 – Critical save/error UX & optimistic locking contract', () => {
   beforeEach(() => {
@@ -95,5 +101,39 @@ describe('Q1 & T22 – Critical save/error UX & optimistic locking contract', ()
     const logged = warnSpy.mock.calls.flat().join(' ');
     expect(logged).toContain('HTTP 500');
     expect(logged).not.toContain(secret);
+  });
+
+  it('S2 & S5: generated React/Angular print helpers escape HTML and Angular formula evaluator contains zero new Function()', () => {
+    const reactExport = buildReactExportHelperTemplate();
+    expect(reactExport).toContain('function escapeHtml(');
+    expect(reactExport).toContain('escapeHtml(r[c])');
+
+    const angularExport = buildAngularExportServiceTemplate();
+    expect(angularExport).toContain('private escapeHtml(');
+    expect(angularExport).toContain('this.escapeHtml(r[c])');
+
+    const angularFormula = buildAngularFormulaEvaluatorTemplate();
+    expect(angularFormula).not.toMatch(/new Function\s*\(/);
+    expect(angularFormula).toContain('function evalSafeArithmetic(');
+  });
+
+  it('S6: rememberProjectVersion seeds optimistic locking even when loaded via loadProject() instead of getProjectById()', async () => {
+    vi.spyOn(tauriIpc, 'isTauriRuntime').mockReturnValue(true);
+    const invokeSpy = vi.spyOn(tauriIpc, 'invokeIpc').mockResolvedValue(undefined);
+
+    rememberProjectVersion('p-dblclick', 4200);
+    await saveProjectToStorage({
+      id: 'p-dblclick',
+      name: 'OpenedViaFile',
+      lastModified: 4300,
+      data: { tables: [] },
+    } as any);
+
+    expect(invokeSpy).toHaveBeenCalledWith('save_local_project', {
+      project: expect.objectContaining({
+        id: 'p-dblclick',
+        _expectedLastModified: 4200,
+      }),
+    });
   });
 });

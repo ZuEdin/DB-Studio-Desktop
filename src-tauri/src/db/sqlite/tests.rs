@@ -236,3 +236,38 @@ fn t25_reference_data_fidelity_and_idempotent_retry_after_abort() {
     .unwrap();
   assert_eq!(count_after_retry, 2);
 }
+
+#[test]
+fn s1_sqlite_sync_preserves_exact_currency_and_decimal_as_text_not_float() {
+  let dir = tempfile::tempdir().unwrap();
+  let payload: Vec<SyncTablePayload> = serde_json::from_value(json!([{
+    "name": "ledger",
+    "fields": [
+      { "name": "id", "type": "INTEGER", "isPrimaryKey": true },
+      { "name": "betrag_curr", "type": "CURRENCY" },
+      { "name": "betrag_dec", "type": "DECIMAL" },
+      { "name": "betrag_money", "type": "MONEY" }
+    ],
+    "data": [{
+      "id": 1,
+      "betrag_curr": "99999999999999.9999",
+      "betrag_dec": "-0.0001",
+      "betrag_money": "149.9000"
+    }]
+  }]))
+  .unwrap();
+
+  let db_path = sync::sync_project(dir.path(), "s1-money", "Ledger", Some(false), payload).unwrap();
+  let conn = Connection::open(&db_path).unwrap();
+  let row: (String, String, String, String) = conn
+    .query_row(
+      "SELECT betrag_curr, betrag_dec, betrag_money, typeof(betrag_curr) FROM ledger WHERE id = 1",
+      [],
+      |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+    )
+    .unwrap();
+  assert_eq!(row.0, "99999999999999.9999");
+  assert_eq!(row.1, "-0.0001");
+  assert_eq!(row.2, "149.9000");
+  assert_eq!(row.3, "text");
+}

@@ -58,13 +58,21 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  const escapeHtml = (value: string) =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
   const handlePrint = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
     printWindow.document.write(`
       <html>
         <head>
-          <title>${t('relationships.dictionary.print_title')}</title>
+          <title>${escapeHtml(t('relationships.dictionary.print_title'))}</title>
           <style>
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #111; }
             h1 { font-size: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
@@ -75,7 +83,7 @@ export const DataDictionaryModal: React.FC<DataDictionaryModalProps> = ({
           </style>
         </head>
         <body>
-          <pre style="white-space: pre-wrap; font-family: monospace; font-size: 11px;">${markdownDoc}</pre>
+          <pre style="white-space: pre-wrap; font-family: monospace; font-size: 11px;">${escapeHtml(markdownDoc)}</pre>
         </body>
       </html>
     `);

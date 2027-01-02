@@ -71,7 +71,17 @@ if (typeof window !== 'undefined') {
     errorDiv.style.fontFamily = 'monospace';
     errorDiv.style.fontSize = '14px';
     errorDiv.style.borderBottom = '2px solid #ef4444';
-    errorDiv.innerHTML = '<strong>Runtime Error:</strong> ' + event.message + '<br/><small>' + event.filename + ':' + event.lineno + '</small><pre style="margin-top:8px; white-space:pre-wrap;">' + (event.error?.stack || '') + '</pre>';
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = 'Runtime Error: ';
+    const msgNode = document.createTextNode(String(event.message || ''));
+    const br = document.createElement('br');
+    const locEl = document.createElement('small');
+    locEl.textContent = String(event.filename || '') + ':' + String(event.lineno ?? '');
+    const stackEl = document.createElement('pre');
+    stackEl.style.marginTop = '8px';
+    stackEl.style.whiteSpace = 'pre-wrap';
+    stackEl.textContent = String(event.error?.stack || '');
+    errorDiv.append(titleEl, msgNode, br, locEl, stackEl);
     document.body.appendChild(errorDiv);
   });
 
@@ -89,7 +99,9 @@ if (typeof window !== 'undefined') {
     errorDiv.style.fontFamily = 'monospace';
     errorDiv.style.fontSize = '14px';
     errorDiv.style.borderBottom = '2px solid #f59e0b';
-    errorDiv.innerHTML = '<strong>Unhandled Promise Rejection:</strong> ' + event.reason;
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = 'Unhandled Promise Rejection: ';
+    errorDiv.append(titleEl, document.createTextNode(String(event.reason || '')));
     document.body.appendChild(errorDiv);
   });
 }

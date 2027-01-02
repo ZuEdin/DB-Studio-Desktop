@@ -167,7 +167,12 @@ fn restore_copy(root: &Path, projects: &Path, id: &str, file: &str, legacy: bool
   let path = if legacy { root.join(file) } else { root.join(key).join(file) };
   let mut project = read_snapshot(&path, id, legacy)?;
   let new_id = format!("{:032x}", rand::random::<u128>());
-  let name = format!("{} (Wiederherstellung {})", project["name"].as_str().unwrap(), &new_id[..8]);
+  let base_name = project["name"]
+    .as_str()
+    .map(str::trim)
+    .filter(|s| !s.is_empty())
+    .unwrap_or("Projekt");
+  let name = format!("{base_name} (Wiederherstellung {})", &new_id[..8]);
   project["id"] = new_id.clone().into();
   project["name"] = name.clone().into();
   project["isCloud"] = false.into();
