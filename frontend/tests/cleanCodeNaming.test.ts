@@ -1,3 +1,9 @@
+// @ts-nocheck
+// 
+// 
+// 
+// 
+// 
 import { describe, expect, it } from 'vitest';
 import {
   normalizeIdentifierForCleanCode,
@@ -116,5 +122,65 @@ describe('cleanCodeNaming', () => {
     expect(res.tables[0].data?.[0]).toEqual({ user_id: 42, betrag: 99.5 });
     expect((res.queries[0] as any).columns[0].fieldName).toBe('user_id');
     expect((res.forms[0].fields[0] as any).fieldName).toBe('betrag');
+  });
+
+  it('T17: handles empty/symbol inputs, table name collisions, relationships, and reports cleanly', () => {
+    expect(toCleanSnakeCase('   ', 'col')).toBe('col');
+    expect(toCleanSnakeCase('!!!', 'tbl')).toBe('tbl');
+    expect(toCleanSnakeCase('', 'col')).toBe('col');
+
+    const alreadyClean = normalizeIdentifierForCleanCode('kunden_id', true, 'col');
+    expect(alreadyClean.name).toBe('kunden_id');
+    expect(alreadyClean.changed).toBe(false);
+
+    const res = normalizeProjectToCleanCode(
+      [
+        {
+          id: 't1',
+          name: 'Aufträge',
+          fields: [
+            { id: 'f1', name: 'AuftragsID', type: 'INTEGER', isPrimaryKey: true },
+            { id: 'f2', name: 'KundenID', type: 'INTEGER' },
+          ],
+          data: [{ AuftragsID: 1, KundenID: 10 }],
+        } as any,
+        {
+          id: 't2',
+          name: 'auftraege',
+          fields: [{ id: 'f3', name: 'ID', type: 'INTEGER', isPrimaryKey: true }],
+          data: [{ ID: 10 }],
+        } as any,
+      ],
+      [
+        {
+          id: 'r1',
+          fromTableId: 't1',
+          toTableId: 't2',
+          fromFieldId: 'f2',
+          toFieldId: 'f3',
+          fromTable: 'Aufträge',
+          toTable: 'auftraege',
+          fromField: 'KundenID',
+          toField: 'ID',
+        } as any,
+      ],
+      [],
+      [],
+      [
+        {
+          id: 'rep1',
+          name: 'Umsatzbericht',
+          sourceType: 'table',
+          sourceId: 't1',
+          elements: [{ id: 'el1', fieldName: 'AuftragsID', label: 'AuftragsID' }],
+        } as any,
+      ]
+    );
+
+    expect(res.tables.map((t) => t.name)).toEqual(['auftraege', 'auftraege_2']);
+    expect((res.relationships[0] as any).fromTable).toBe('auftraege');
+    expect((res.relationships[0] as any).toTable).toBe('auftraege_2');
+    expect((res.relationships[0] as any).fromField).toBe('kunden_id');
+    expect((res.relationships[0] as any).toField).toBe('id');
   });
 });

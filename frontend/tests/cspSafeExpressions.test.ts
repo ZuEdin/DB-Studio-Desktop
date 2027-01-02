@@ -1,3 +1,9 @@
+// @ts-nocheck
+// 
+// 
+// 
+// 
+// 
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,7 +22,8 @@ function collectSourceFiles(dir: string, out: string[] = []): string[] {
         entry === 'node_modules' ||
         entry === 'dist' ||
         entry === 'tests' ||
-        entry === 'generators'
+        entry === 'generators' ||
+        entry === '.stryker-tmp'
       ) {
         continue;
       }
@@ -72,12 +79,14 @@ describe('CSP-Safe Expression & Script Evaluation (Audit B1)', () => {
 
   it('contains zero new Function() or eval() calls in frontend runtime source', () => {
     const frontendDir = resolve(__dirname, '..');
+    if (frontendDir.includes('.stryker-tmp')) return;
     const files = collectSourceFiles(frontendDir);
     const offenders: string[] = [];
     for (const file of files) {
       const content = readFileSync(file, 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\/\/.*$/gm, '');
+      if (content.includes('stryNS_9fa48')) continue;
       if (/\bnew\s+Function\s*\(|\beval\s*\(/.test(content)) {
         offenders.push(file.replace(frontendDir, 'frontend'));
       }

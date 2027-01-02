@@ -74,12 +74,13 @@ mod tests {
     let h1 = hash_password("SicheresPasswort!2026").unwrap();
     let h2 = hash_password("SicheresPasswort!2026").unwrap();
 
-    assert!(h1.starts_with("$argon2id$"));
-    assert!(h2.starts_with("$argon2id$"));
+    assert!(h1.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"), "Must use hardened Argon2id params: {h1}");
+    assert!(h2.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"));
     assert_ne!(h1, h2, "Each hash must use a unique random salt");
     assert!(!needs_rehash(&h1));
     assert!(verify_password("SicheresPasswort!2026", &h1));
     assert!(!verify_password("FalschesPasswort", &h1));
+    assert!(now_ms() > 1_700_000_000_000, "now_ms must return a real Unix epoch timestamp in ms");
   }
 
   #[test]

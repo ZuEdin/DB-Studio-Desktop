@@ -109,5 +109,44 @@ mod tests {
     // Overflow beyond i64 must return None
     assert_eq!(units("99999999999999999999.0000", 4), None);
     assert_eq!(units("-99999999999999999999.0000", 4), None);
+    // Empty and non-digit inputs must return None (kills || -> && mutant)
+    assert_eq!(units("", 4), None);
+    assert_eq!(units("   ", 4), None);
+    assert_eq!(units(".50", 4), None);
+    assert_eq!(units("12a.34", 4), None);
+  }
+
+  #[test]
+  fn t17_money_column_boundary_guards_kill_all_mutants() {
+    let base_field = |auto_inc: bool, default_val: Option<Value>| DbspField {
+      id: "f1".into(),
+      name: "betrag".into(),
+      field_type: "CURRENCY".into(),
+      length: None,
+      precision: None,
+      scale: Some(4),
+      is_primary_key: Some(false),
+      is_auto_increment: Some(auto_inc),
+      allow_null: Some(true),
+      is_unique: None,
+      default_value: default_val,
+      caption: None,
+      is_indexed: None,
+    };
+
+    // Boundary scale=18 allowed, scale=19 rejected (kills > -> == and > -> >=)
+    assert!(column(&base_field(false, None), "\"betrag\"", 18).is_ok());
+    assert!(column(&base_field(false, None), "\"betrag\"", 19).is_err());
+
+    // Auto-increment money rejected even with valid scale (kills || -> &&)
+    assert!(column(&base_field(true, None), "\"betrag\"", 4).is_err());
+
+    // Empty string default produces no DEFAULT clause (kills s.is_empty() -> false)
+    let sql_empty_def = column(&base_field(false, Some(Value::String(String::new()))), "\"betrag\"", 4).unwrap();
+    assert!(!sql_empty_def.contains("DEFAULT"), "Empty default string must not emit DEFAULT: {sql_empty_def}");
+
+    // Non-empty default emits scaled DEFAULT value
+    let sql_def = column(&base_field(false, Some(Value::String("12.50".into()))), "\"betrag\"", 4).unwrap();
+    assert!(sql_def.contains("DEFAULT 125000"), "Expected scaled default: {sql_def}");
   }
 }
